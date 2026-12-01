@@ -277,7 +277,10 @@ async function sample(manifest, site, n) {
     Array.from({length: 8}, async () => {
       while (queue.length) {
         const key = queue.pop();
-        const res = await fetch(urlOf(site, key), {method: 'HEAD', headers: UA, signal: AbortSignal.timeout(20000)}).catch(() => null);
+        // a unique query string misses the edge cache, so the ETag is R2's own (functions/_middleware.js answers HEAD
+        // from R2); a plain HEAD can be answered by a cached copy that predates the last upload of that file
+        const fresh = `${urlOf(site, key)}?verify=${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+        const res = await fetch(fresh, {method: 'HEAD', headers: UA, signal: AbortSignal.timeout(20000)}).catch(() => null);
         const etag = (res?.headers.get('etag') ?? '').replace(/^W\//, '').replace(/"/g, '');
         if (res?.status === 404) bad.push(`${key}: missing`);
         else if (res?.status !== 200 || !isSum(etag)) unknown++; // blocked, down, or a multipart ETag: cannot tell

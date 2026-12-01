@@ -1,0 +1,504 @@
+"""Citizen tender files (contract 2.2, documented in app/public/data/DATA_CONTRACT.md "Tenders"):
+
+    tenders/index.json         totals by sector / kind / state, per-portal coverage, the most-extended tenders,
+                               and the file of each state
+    tenders/<state-slug>.json  one compact row per transport tender in that state (road, bridge, metro, rail,
+                               other transport): org, title, sector, kind, district, published, original vs
+                               current closing, extensions, days slipped, est. cost (estimate-flagged), linked
+                               project id, source URL; and the state's districts
+    tenders/<state-slug>/<district-slug>.json   only for a state whose file would exceed SPLIT_BYTES (UP, MP, ...):
+                               its rows move to one file per district (phones), the state file keeps the districts
+    tenders/d/<id>.json        one detail file per listed tender (tender_detail.py, contract 2.22; served from R2)
+
+Rows: live tenders of every selected org on every crawled GePNIC portal, plus tenders that left the live list in
+the last CLOSED_DAYS days (status "closed"). Tenders of a selected org that are not transport (a PWD's building
+works) are counted in the index (`non_transport`) but not listed. Read-only on the DB (in-memory copy); every file
+is written atomically, index last; state files that are no longer produced are removed.
+
+Also here: `reclassify` (tracker tenders classify) and `summary` (tracker tenders stats).
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import statistics
+from collections import Counter, defaultdict
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from sqlalchemy import func, select
+
+from . import config, db, export, plain
+from .costs import calibrate_emd, calibration_org, rupees
+from .tender_class import RULES_VERSION, SECTORS, SIMPLE_KINDS, TRANSPORT_SECTORS
+from .tender_geo import canon_district, official_districts, slug
+
+IST = ZoneInfo("Asia/Kolkata")
+CLOSED_DAYS = 60
+DIR = "tenders"
+INDEX = f"{DIR}/index.json"
+SPLIT_BYTES = 400_000  # a state file larger than this is split into one file per district
+UNKNOWN_DISTRICT = "district-unknown"  # slug of the rows whose district is not known
+
+
+def contract_version() -> str:
+    """The citizen contract's version (citizen_export.CONTRACT_VERSION; tenders/ arrived in 2.2)."""
+    from .citizen_export import CONTRACT_VERSION
+    return CONTRACT_VERSION
+
+
+def _encode(obj) -> bytes:
+    return json.dumps(export._clean(plain.annotate(obj)), ensure_ascii=False, separators=(",", ":"),  # 2.19
+                      default=str).encode("utf-8")
+NHAI = "National Highways Authority of India"
+# labels from the strings file (2.19: tender.sector.<key> / tender.kind.<key>, so `label_i18n` carries the key)
+SECTOR_LABELS = {k: plain.t(f"tender.sector.{k}") for k in SECTORS}
+KIND_LABELS = {k: plain.t(f"tender.kind.{k}") for k in SIMPLE_KINDS}
+
+
+def _portals():
+    """config/portals.toml plus the metro corporations' own tender pages (config/metro_tender_pages.toml)."""
+    from .sources.gepnic import load_portals
+    from .sources.metro_corp_tenders import with_corp_pages
+    return with_corp_pages(load_portals())
+
+
+def tender_slug(tender_id: str) -> str:
+    """URL-safe id: "rj:2026_CEPWD_605686_1" -> "rj-2026-cepwd-605686-1"; CPPP ids get a "cppp-" prefix."""
+    tid = tender_id if ":" in tender_id else f"cppp:{tender_id}"
+    return slug(tid)
+
+
+def _d(v: str | None) -> str | None:
+    return v[:10] if v else None
+
+
+def extension_view(t, detail: dict, corrs: list, diffs: list[dict]) -> dict:
+    """Original vs current closing, number of extensions and days slipped; same rules as the analyst export
+    (export.build_tender_rows): exact from the corrigendum history ("history"), 0 when the detail page lists no
+    date corrigendum ("none_listed"), from crawl diffs ("diff"), else only the corrigendum count in the titles."""
+    current = detail.get("bid_submission_end_at") or t.closing_at
+    original, chain = export._date_history(corrs)
+    ext, basis, slipped, steps = None, None, None, []
+    date_corr = [c for c in (detail.get("corrigenda") or []) if (c.get("type") or "").lower() == "date"]
+    if original is not None or chain:
+        steps = [c["delta_days"] for c in chain if (c["delta_days"] or 0) > 0]
+        ext, basis = len(steps), "history"
+        slipped = export._days(current, original) if original else None
+    elif diffs:
+        olds = sorted(x.get("old") for x in diffs if x.get("old"))
+        original = olds[0] if olds else None
+        ext, basis = len(diffs), "diff"
+        slipped = export._days(current, original) if original else None
+    elif t.detail and not date_corr:
+        ext, basis, slipped, original = 0, "none_listed", 0, current
+    seen = None
+    if date_corr:
+        nums = [n for n in (export.corrigendum_number(c.get("title")) for c in date_corr) if n]
+        seen = max(nums) if nums else len(date_corr)
+        if ext is None:
+            basis = "detail_titles"
+    return {"original": original, "current": current, "extensions": ext, "basis": basis, "slipped": slipped,
+            "corrigenda_seen": seen, "steps": steps}
+
+
+def build_rows(conn, today: date, keep: set[str] | None = None) -> tuple[list[dict], dict]:
+    """(rows of every exported tender incl. non-transport, context) from a DB connection. `keep`: tender ids to
+    return whatever their age (a project's tender history, contract 2.11), not only the live ones and those closed in
+    the last CLOSED_DAYS days; the state files never pass it."""
+    from .tender_link import accepted_links
+
+    cfg = _portals()
+    by_source = {p.source: p for p in cfg.portals.values()}
+    meta = {m.tender_id: m for m in conn.execute(select(db.tender_meta))}
+    corr: dict[str, list] = defaultdict(list)
+    for c in conn.execute(select(db.corrigenda).where(db.corrigenda.c.tender_id.in_(select(db.tender_meta.c.tender_id)))):
+        corr[c.tender_id].append(c)
+    diffs = export._diff_extensions(conn)
+    costs = export._cost_rows_by_item(conn)
+    cal = calibrate_emd(conn.engine)
+    links = accepted_links(conn)
+    excluded_orgs = {(o.portal, o.sub_org or o.org) for o in conn.execute(
+        select(db.portal_orgs.c.portal, db.portal_orgs.c.org, db.portal_orgs.c.sub_org)
+        .where(db.portal_orgs.c.decision == "exclude"))}
+    cutoff = (today - timedelta(days=CLOSED_DAYS)).isoformat()
+    official = official_districts()  # one spelling per district; another state's district is "not known"
+    rows = []
+    for t in conn.execute(select(db.tenders).where(db.tenders.c.tender_id.in_(select(db.tender_meta.c.tender_id)))):
+        m = meta.get(t.tender_id)
+        p = by_source.get(t.source)
+        if m is None or p is None:
+            continue
+        if m.org_decision == "exclude" or (m.portal, m.org_unit or t.org) in excluded_orgs:
+            continue  # the org's decision changed to exclude since it was crawled
+        d = db.loads(t.detail, {}) or {}
+        ext = extension_view(t, d, corr.get(t.tender_id, []), diffs.get(t.tender_id, []))
+        if t.status != "live" and (ext["current"] or "") < cutoff and t.tender_id not in (keep or ()):
+            continue
+        cost = export.est_cost(d, costs.get(t.tender_id, []), cal, calibration_org(t.source, t.org), t.title)
+        lk = links.get(t.tender_id) or []
+        rows.append({
+            "id": tender_slug(t.tender_id),
+            "tender_id": m.native_id,
+            "ref": t.ref_no,
+            "portal": m.portal,
+            "org": m.org_unit or t.org,
+            "title": t.title,
+            "sector": m.sector,
+            "kind": m.kind,
+            "mode": m.mode,
+            "state": m.state,
+            "district": canon_district(m.state, m.district, official),
+            "published": _d(t.published_at),
+            "closing_original": ext["original"],
+            "closing_current": ext["current"],
+            "extensions": ext["extensions"],
+            "extensions_basis": ext["basis"],
+            "corrigenda_seen": ext["corrigenda_seen"],
+            "days_slipped": ext["slipped"],
+            "est_cost_inr": cost["amount_inr"],
+            "est_cost_cr": round(cost["amount_inr"] / 1e7, 2) if cost["amount_inr"] else None,
+            "est_cost_is_estimate": cost["is_estimate"],
+            "est_cost_basis": cost["basis"],
+            "status": "live" if t.status == "live" else "closed",
+            "project": lk[0]["project_id"] if lk else None,
+            "url": p.org_page,
+            "_steps": ext["steps"],
+            "_tid": t.tender_id,
+            "_nhai": t.source == "cppp" and t.org == NHAI,
+        })
+    rows.sort(key=lambda r: (r["published"] or "", r["id"]), reverse=True)
+    return rows, {"cfg": cfg}
+
+
+ROW_KEYS = ("id", "tender_id", "ref", "portal", "org", "title", "sector", "kind", "mode", "state", "district",
+            "published", "closing_original", "closing_current", "extensions", "extensions_basis", "corrigenda_seen",
+            "days_slipped", "est_cost_inr", "est_cost_cr", "est_cost_is_estimate", "est_cost_basis", "status",
+            "project", "url")
+
+
+def _public(r: dict) -> dict:
+    return {k: r[k] for k in ROW_KEYS}
+
+
+def _agg(rows: list[dict]) -> dict:
+    transport = [r for r in rows if r["sector"] != "non_transport"]
+    ext = [r for r in transport if r["extensions_basis"] in ("history", "diff") and (r["extensions"] or 0) > 0]
+    slips = [r["days_slipped"] for r in ext if r["days_slipped"] is not None]
+    return {
+        "tenders": len(transport),
+        "live": sum(1 for r in transport if r["status"] == "live"),
+        "non_transport": len(rows) - len(transport),
+        "by_sector": {s: sum(1 for r in transport if r["sector"] == s) for s in TRANSPORT_SECTORS},
+        "by_kind": {k: sum(1 for r in transport if r["kind"] == k) for k in SIMPLE_KINDS},
+        "extended": len(ext),
+        "extensions_verified": sum(1 for r in transport if r["extensions_basis"] in ("history", "diff", "none_listed")),
+        "days_slipped_median": statistics.median(slips) if slips else None,
+        "with_est_cost": sum(1 for r in transport if r["est_cost_inr"]),
+        "est_cost_estimated": sum(1 for r in transport if r["est_cost_is_estimate"]),
+        "est_cost_cr_total": round(sum(r["est_cost_inr"] or 0 for r in transport) / 1e7, 2),
+        "linked": sum(1 for r in transport if r["project"]),
+    }
+
+
+def most_extended(rows: list[dict], limit: int = 20, exclude_nhai: bool = False) -> list[dict]:
+    c = [r for r in rows if r["sector"] != "non_transport" and r["extensions_basis"] in ("history", "diff")
+         and (r["extensions"] or 0) > 0 and (not exclude_nhai or not r["_nhai"])]
+    c.sort(key=lambda r: (-(r["extensions"] or 0), -(r["days_slipped"] or 0), r["id"]))
+    return [{k: r[k] for k in ("id", "portal", "state", "org", "title", "sector", "extensions", "days_slipped",
+                               "closing_original", "closing_current", "project")} for r in c[:limit]]
+
+
+def build(engine, today: date | None = None) -> dict:
+    """{relative path: obj} for the tenders/ directory (index last when written)."""
+    today = today or datetime.now(IST).date()
+    from . import tender_detail
+    with engine.connect() as conn:
+        rows, ctx = build_rows(conn, today)
+        details = tender_detail.build_files(conn, rows)  # tenders/d/<id>.json (contract 2.22), stable day to day
+        status = {r.portal: r for r in conn.execute(select(db.portal_status))}
+        corr_by_portal = dict(conn.execute(
+            select(db.tender_meta.c.portal, func.count(func.distinct(db.corrigenda.c.tender_id)))
+            .join(db.corrigenda, db.corrigenda.c.tender_id == db.tender_meta.c.tender_id)
+            .group_by(db.tender_meta.c.portal)).all())
+    cfg = ctx["cfg"]
+    cv = contract_version()
+    generated = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+    by_state: dict[str, list[dict]] = defaultdict(list)
+    for r in rows:
+        by_state[r["state"] or "Unknown"].append(r)
+    files: dict[str, dict] = {}
+    states = []
+    for st in sorted(by_state):
+        srows = by_state[st]
+        name = None if st == "Unknown" else st
+        s = "unknown" if st == "Unknown" else slug(st)
+        path = f"{DIR}/{s}.json"
+        pub = [_public(r) for r in srows if r["sector"] != "non_transport"]
+        head = {"contract_version": cv, "generated_at": generated, "today": today.isoformat(), "state": name,
+                "slug": s, "count": len(pub)}
+        by_d: dict[str | None, list[dict]] = defaultdict(list)
+        for r in pub:
+            by_d[r["district"]].append(r)
+        split = len(_encode({**head, "rows": pub})) > SPLIT_BYTES
+        districts = []
+        for d in sorted(by_d, key=lambda x: (x is None, x or "")):
+            drows = by_d[d]
+            ds = slug(d) if d else UNKNOWN_DISTRICT
+            entry = {"name": d, "slug": ds, "tenders": len(drows), "live": sum(1 for r in drows if r["status"] == "live"),
+                     "extended": sum(1 for r in drows if r["extensions_basis"] in ("history", "diff")
+                                     and (r["extensions"] or 0) > 0)}
+            if split:
+                dpath = f"{DIR}/{s}/{ds}.json"
+                files[dpath] = {**head, "state_slug": s, "district": d, "slug": ds, "count": len(drows), "rows": drows}
+                entry.update(file=dpath, bytes=len(_encode(files[dpath])))
+            districts.append(entry)
+        files[path] = {**head, "split": split, "districts": districts, "rows": [] if split else pub}
+        states.append({"name": name, "slug": s, "file": path, "bytes": len(_encode(files[path])), "split": split,
+                       **_agg(srows),
+                       "districts": [{"name": d["name"], "slug": d["slug"], "tenders": d["tenders"], "live": d["live"]}
+                                     for d in districts]})
+    portals = []
+    for k, p in cfg.portals.items():
+        st = status.get(k)
+        prow = [r for r in rows if r["portal"] == k]
+        portals.append({"key": k, "name": p.name, "state": p.state, "url": p.org_page,
+                        "status": (st.status if st else ("not_run" if p.enabled else p.status)),
+                        "reason": (st.reason if st and st.reason else (None if p.enabled else p.note)) or None,
+                        "note": p.note or None, "enabled": p.enabled,
+                        "orgs_total": st.orgs_total if st else None, "orgs_selected": st.orgs_selected if st else None,
+                        "tenders_total": st.tenders_total if st else None,
+                        "tenders_kept": st.tenders_selected if st else None,
+                        "tenders": sum(1 for r in prow if r["sector"] != "non_transport"),
+                        "with_corrigenda_history": corr_by_portal.get(k, 0),
+                        "checked_at": st.checked_at if st else None, "last_ok_at": st.last_ok_at if st else None})
+    index = {
+        "contract_version": cv, "generated_at": generated, "today": today.isoformat(),
+        "rules_version": RULES_VERSION,
+        "totals": _agg(rows),
+        "sectors": [{"key": s, "label": SECTOR_LABELS[s]} for s in SECTORS],
+        "kinds": [{"key": k, "label": KIND_LABELS[k]} for k in SIMPLE_KINDS],
+        "states": states,
+        "portals": portals,
+        "most_extended": most_extended(rows),
+        "files": {"state": f"{DIR}/{{slug}}.json", "detail": f"{tender_detail.DIR}/{{id}}.json"},
+        "details": len(details),
+        "closed_days": CLOSED_DAYS,
+    }
+    files.update(details)
+    files[INDEX] = index
+    return files
+
+
+def build_files(db_path: Path | None = None, today: date | None = None) -> dict[str, dict]:
+    """tenders/ files from an in-memory copy of the DB, for citizen_export.main; {} (with a warning) on failure so
+    the rest of the citizen export is never blocked by the tender files."""
+    import sys
+    import traceback
+
+    try:
+        engine = export.snapshot_engine(db_path or export._sqlite_path(config.DB_URL))
+        return build(engine, today=today)
+    except Exception as exc:  # noqa: BLE001
+        print(f"warning: tender files not written: {type(exc).__name__}: {exc}", file=sys.stderr)
+        traceback.print_exc(file=sys.stderr)
+        return {}
+
+
+def remove_stale(out_dir: Path, files: dict[str, dict]) -> int:
+    """Delete tenders/ files (state and district) that this build did not produce."""
+    root = Path(out_dir)
+    keep = {rel for rel in files if rel.startswith(DIR + "/")}
+    removed = 0
+    for p in sorted((root / DIR).rglob("*.json")):
+        if p.relative_to(root).as_posix() not in keep:
+            p.unlink()
+            removed += 1
+    for d in sorted((root / DIR).glob("*/"), reverse=True):
+        if d.is_dir() and not any(d.iterdir()):
+            d.rmdir()
+    return removed
+
+
+def _write_atomic(path: Path, data: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.tmp")
+    tmp.write_bytes(data)
+    os.replace(tmp, path)
+
+
+def write(files: dict[str, dict], out_dir: Path) -> dict:
+    """Standalone write of tenders/ (`tracker tenders export`); citizen-export writes them with its own files."""
+    sizes = {}
+    for rel, obj in files.items():
+        if rel == INDEX:
+            continue
+        data = _encode(obj)
+        _write_atomic(out_dir / rel, data)
+        sizes[rel] = len(data)
+    removed = remove_stale(out_dir, files)
+    data = _encode(files[INDEX])
+    _write_atomic(out_dir / INDEX, data)
+    sizes[INDEX] = len(data)
+    return {"sizes": sizes, "removed": removed}
+
+
+def check(out_dir: Path) -> list[str]:
+    """Contract check of tenders/ (run by citizen-export)."""
+    errs: list[str] = []
+    try:
+        index = json.loads((out_dir / DIR / "index.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return [f"{DIR}/index.json unreadable: {exc}"]
+    if index.get("contract_version") != contract_version():
+        errs.append(f"{DIR}/index.json: contract_version {index.get('contract_version')!r}")
+    for k in ("generated_at", "totals", "sectors", "kinds", "states", "portals", "most_extended", "files"):
+        if k not in index:
+            errs.append(f"{DIR}/index.json: missing {k}")
+    ids: set[str] = set()
+
+    def read(rel: str):
+        try:
+            return json.loads((out_dir / rel).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            errs.append(f"{rel}: unreadable ({exc})")
+            return None
+
+    for s in index.get("states", []):
+        f = read(s["file"])
+        if f is None:
+            continue
+        parts = [(s["file"], f)]
+        if f.get("split"):
+            if f.get("rows"):
+                errs.append(f"{s['file']}: split, but rows are inline")
+            parts = [(d["file"], read(d["file"])) for d in f.get("districts", [])]
+            parts = [(rel, x) for rel, x in parts if x is not None]
+            if sum(x.get("count", 0) for _, x in parts) != f.get("count"):
+                errs.append(f"{s['file']}: district files do not add up to the state count")
+        if f.get("count") != s["tenders"] or f.get("contract_version") != index.get("contract_version") or \
+                sum(d["tenders"] for d in f.get("districts", [])) != f.get("count"):
+            errs.append(f"{s['file']}: count mismatch")
+        for rel, x in parts:
+            if x.get("count") != len(x.get("rows", [])) or x.get("contract_version") != index.get("contract_version"):
+                errs.append(f"{rel}: count or version mismatch")
+            errs.extend(_check_rows(rel, x.get("rows", []), ids))
+    missing = [i for i in ids if not (out_dir / DIR / "d" / f"{i}.json").exists()]
+    if missing:
+        errs.append(f"{DIR}/d: {len(missing)} listed tenders without a detail file (e.g. {sorted(missing)[:3]})")
+    return errs
+
+
+def _check_rows(rel: str, rows: list[dict], ids: set[str]) -> list[str]:
+    errs: list[str] = []
+    for r in rows:
+        miss = [k for k in ROW_KEYS if k not in r]
+        if miss:
+            errs.append(f"{rel}[{r.get('id')}]: missing {miss}")
+            break
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", r["id"]) or r["id"] in ids:
+            errs.append(f"{rel}: bad or duplicate id {r['id']!r}")
+        ids.add(r["id"])
+        if r["sector"] not in TRANSPORT_SECTORS or r["kind"] not in SIMPLE_KINDS:
+            errs.append(f"{rel}[{r['id']}]: bad sector/kind")
+        if re.search(r"[\w.+-]+@[\w-]+\.[\w.-]+|(?<!\d)[6-9]\d{9}(?!\d)", r["title"] or ""):
+            errs.append(f"{rel}[{r['id']}]: contact details in the title")
+    return errs
+
+
+def write_tenders(out_dir: Path, *, db_path: Path | None = None, engine=None, today: date | None = None) -> dict:
+    """Build from an in-memory copy of the DB and write tenders/ under out_dir; returns sizes + check errors."""
+    if engine is None:
+        engine = export.snapshot_engine(db_path or export._sqlite_path(config.DB_URL))
+    files = build(engine, today=today)
+    w = write(files, Path(out_dir))
+    errs = check(Path(out_dir))
+    idx = files[f"{DIR}/index.json"]
+    return {"files": len(w["sizes"]), "bytes_total": sum(w["sizes"].values()), "index_bytes": w["sizes"][f"{DIR}/index.json"],
+            "largest": sorted(((v, k) for k, v in w["sizes"].items()), reverse=True)[:5], "removed": w["removed"],
+            "tenders": idx["totals"]["tenders"], "errors": errs}
+
+
+# ---------------------------------------------------------------------------
+# tracker tenders classify / stats
+# ---------------------------------------------------------------------------
+
+def reclassify(engine, batch: int = 500) -> dict:
+    """Recompute tender_meta (sector, kind, mode, state, district) for every GePNIC tender from what is stored."""
+    from .sources.gepnic import PortalCrawler
+    from .tender_geo import gazetteer
+
+    cfg = _portals()
+    by_source = {p.source: p for p in cfg.portals.values()}
+    crawlers = {s: PortalCrawler(p, cfg.rules) for s, p in by_source.items()}
+    gaz = gazetteer(engine)
+    with engine.connect() as conn:
+        tenders = conn.execute(select(db.tenders.c.tender_id, db.tenders.c.source, db.tenders.c.org,
+                                      db.tenders.c.org_chain, db.tenders.c.title, db.tenders.c.detail)).fetchall()
+    stats = Counter()
+    for i in range(0, len(tenders), batch):
+        with engine.begin() as conn:
+            for t in tenders[i:i + batch]:
+                c = crawlers.get(t.source)
+                if c is None:
+                    continue
+                c._gaz = gaz
+                dec, unit = c.decision_for(t.org or "", t.org_chain)
+                meta = c.meta_row(engine, t.tender_id, t.title, t.org_chain, db.loads(t.detail, None), dec, unit)
+                db.upsert(conn, db.tender_meta, meta, ["tender_id"], [k for k in meta if k != "tender_id"])
+                stats[meta["sector"]] += 1
+    # the stored org decisions follow the current rules too (until the next crawl rewrites them)
+    from .sources.gepnic import decide_org, UMBRELLA_DEFAULT, DEFAULT_EXCLUDE
+    changed = 0
+    with engine.begin() as conn:
+        for o in conn.execute(select(db.portal_orgs)).fetchall():
+            p = cfg.portals.get(o.portal)
+            if p is None:
+                continue
+            d = decide_org(o.sub_org or o.org, p, cfg.rules, sub_org=bool(o.sub_org))
+            if o.sub_org and d == DEFAULT_EXCLUDE:
+                d = UMBRELLA_DEFAULT
+            if (d.decision, d.rule, d.sector) != (o.decision, o.rule, o.sector):
+                conn.execute(db.portal_orgs.update().where(db.portal_orgs.c.id == o.id).values(
+                    decision=d.decision, rule=d.rule, reason=d.reason, sector=d.sector, updated_at=db.now_iso()))
+                changed += 1
+    return {"classified": sum(stats.values()), "by_sector": dict(stats), "rules_version": RULES_VERSION,
+            "org_decisions_changed": changed}
+
+
+def summary(engine) -> dict[str, list[dict]]:
+    today = datetime.now(IST).date()
+    from . import tender_detail
+    with engine.connect() as conn:
+        rows, ctx = build_rows(conn, today)
+        details = tender_detail.build_files(conn, rows)  # tenders/d/<id>.json (contract 2.22), stable day to day
+        status = {r.portal: r for r in conn.execute(select(db.portal_status))}
+        held = dict(conn.execute(select(db.tender_meta.c.portal, func.count()).group_by(db.tender_meta.c.portal)).all())
+        corr = dict(conn.execute(select(db.tender_meta.c.portal, func.count(func.distinct(db.corrigenda.c.tender_id)))
+                                 .join(db.corrigenda, db.corrigenda.c.tender_id == db.tender_meta.c.tender_id)
+                                 .group_by(db.tender_meta.c.portal)).all())
+        detailed = dict(conn.execute(select(db.tender_meta.c.portal, func.count())
+                                     .join(db.tenders, db.tenders.c.tender_id == db.tender_meta.c.tender_id)
+                                     .where(db.tenders.c.detail.is_not(None)).group_by(db.tender_meta.c.portal)).all())
+    out: dict[str, list[dict]] = {}
+    out["Portals"] = [{"portal": k, "state": p.state or "central",
+                       "status": status[k].status if k in status else ("not run" if p.enabled else p.status),
+                       "orgs": status[k].orgs_total if k in status else None,
+                       "selected": status[k].orgs_selected if k in status else None,
+                       "kept (last listing)": status[k].tenders_selected if k in status else None,
+                       "held": held.get(k, 0), "with detail": detailed.get(k, 0), "with corrigenda": corr.get(k, 0),
+                       "transport exported": sum(1 for r in rows if r["portal"] == k and r["sector"] != "non_transport"),
+                       "secs": status[k].run_seconds if k in status else None}
+                      for k, p in ctx["cfg"].portals.items()]
+    out["By sector"] = [{"sector": s, "tenders": sum(1 for r in rows if r["sector"] == s),
+                         "extended": sum(1 for r in rows if r["sector"] == s and (r["extensions"] or 0) > 0
+                                         and r["extensions_basis"] in ("history", "diff"))} for s in SECTORS]
+    st = Counter(r["state"] or "Unknown" for r in rows if r["sector"] != "non_transport")
+    out["By state (transport)"] = [{"state": k, "tenders": v} for k, v in st.most_common()]
+    out["Most extended outside NHAI"] = [{"portal": r["portal"], "state": r["state"], "org": r["org"][:40],
+                                          "title": r["title"][:90], "ext": r["extensions"], "slip d": r["days_slipped"]}
+                                         for r in most_extended(rows, 10, exclude_nhai=True)]
+    return out

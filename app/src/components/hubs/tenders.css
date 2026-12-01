@@ -1,0 +1,27 @@
+/* The tender hubs (/tenders/, /tenders/<state>/): the deadline slide under a pushed-back tender (deadline-slide.tsx).
+   Final state unless a script set data-dl="wait" (motion on, the row not yet in view). */
+.dl { margin-top: 6px; max-width: 520px; }
+.dl-track { position: relative; height: 26px; }
+.dl-rail { position: absolute; left: 0; right: 0; top: 15px; height: 2px; border-radius: 1px; background: var(--line); }
+.dl-slip { position: absolute; top: 14px; height: 4px; border-radius: 2px; left: var(--p0); width: calc(var(--p1) - var(--p0)); background: var(--late); transform-origin: left center; opacity: 0.85; }
+.dl-today { position: absolute; top: 9px; left: var(--pt); width: 3px; height: 14px; margin-left: -1.5px; border-radius: 1.5px; background: var(--cap); }
+.dl-first { position: absolute; top: 10px; left: var(--p0); width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; border: 2px dashed var(--ink-2); background: var(--ground); box-sizing: border-box; }
+.dl-now { position: absolute; top: 9px; left: var(--p1); width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--late-text); box-shadow: 0 0 0 2px var(--ground); }
+.dl-x {
+  position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%); padding: 0 5px; border-radius: 6px; background: var(--late-wash);
+  font: 700 11.5px/16px var(--font); font-variant-numeric: tabular-nums; color: var(--late-text); white-space: nowrap;
+}
+.dl-text { margin: 2px 0 0; font-size: 13.5px; color: var(--ink-2); }
+.dl-plus { margin-left: 8px; color: var(--late-text); font-weight: 600; }
+/* the slide: the mark starts on the first deadline and travels to the current one, the slip grows behind it */
+.dl[data-dl='wait'] .dl-now { left: var(--p0); }
+.dl[data-dl='wait'] .dl-slip { transform: scaleX(0); }
+.dl[data-dl='play'] .dl-now { transition: left var(--dl-ms) var(--ease-in-out); }
+.dl[data-dl='play'] .dl-slip { transition: transform var(--dl-ms) var(--ease-in-out); }
+.dl[data-dl='wait'] .dl-x { opacity: 0; }
+.dl[data-dl='play'] .dl-x { opacity: 1; transition: opacity var(--dur-2) var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .dl * { transition: none !important; } }
+@media print { .dl[data-dl] .dl-now { left: var(--p1) !important; } .dl[data-dl] .dl-slip { transform: none !important; } }
+/* the two pages' answer lines and state bars (tenders/page.tsx) */
+.tn-states-chart { margin-top: 4px; }
+.tn-states-more { margin-top: 12px; }

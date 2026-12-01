@@ -1,0 +1,648 @@
+# State highways (SH-numbered roads) and major state road projects: the state bodies that build them, the externally
+# aided programmes that pay for them (World Bank / ADB), and the agency pages the tracker reads.
+# Read by src/infra_tracker/sources/sh_*.py (`tracker sh ...`); the survey behind every choice is
+# docs/research/state-highways.md.
+#
+# This file holds identity and matching only: names, the state body, states, the lender's project id, the agency pages
+# to read, regexes that tie a page section to a programme. Nothing here is shown as a fact: dates, costs, lengths,
+# progress and status come from the World Bank / ADB documents, the agency's own pages / PDFs, or curated corrections,
+# each with its source and the words it was read from. A programme gets a registry row only once its lender's record
+# (or the agency's page) has been read.
+#
+# Out of scope: rural roads (PMGSY and the lenders' rural-connectivity programmes), city / municipal roads (the
+# city_road layer, config/city_roads.toml) and anything in the state-expressway layer (config/state_expressways.toml).
+#
+# Hard rules (enforced in code, sh_common.py): robots.txt, UA infra-tracker/0.1, >= 2 s per host, no captcha / login
+# pages, never a land-acquisition / plot / khasra / R&R / land-record page, PDF or column (skipped by URL and title
+# before any request; land columns are dropped from tables), no personal data (lender staff names, officers' phone
+# numbers and e-mails are never stored: only whitelisted fields / cleaned excerpts reach the database).
+
+[settings]
+# lender records and agency pages change slowly: re-read at most once per this many days (daily runs skip them)
+page_refresh_days = 6
+# OpenStreetMap: overpass.openstreetmap.fr only (overpass-api.de disallows /api/ in robots.txt), cached this long
+osm_cache_days = 30
+# a state road work that is not on a state highway counts as "major" from this cost (crore, any published basis)
+major_min_cost_cr = 25
+# work records made from tenders (sh_tender_works.py; decision of 2026-11-26): a tender whose title names a state
+# highway as the road worked on becomes a work, in these states only (the state PWD's tenders in Uttar Pradesh, MoRTH
+# RO Bengaluru's CRIF works in Karnataka). The record says it comes from a tender; its status is what the tender shows.
+tender_work_states = ["Uttar Pradesh", "Karnataka"]
+wb_projects_api = "https://search.worldbank.org/api/v2/projects"
+wb_docs_api = "https://search.worldbank.org/api/v2/wds"
+adb_iati = "https://www.adb.org/iati/iati-activities-in.xml"
+adb_project = "https://www.adb.org/projects/{id}/main"
+
+# ---------------------------------------------------------------------------------------------------------------
+# state bodies (the registry `agency` of every row; `usable` = we read its own site)
+# ---------------------------------------------------------------------------------------------------------------
+
+[[agency]]
+key = "KSHIP"
+name = "Karnataka State Highways Improvement Project (Karnataka PWD)"
+state = "Karnataka"
+site = "https://kship.in/"
+usable = true
+note = "package tables (contract amount, expenditure, contract and actual completion dates, status) for KSHIP-I / II and the ADB-assisted packages; KSHIP-III corridor list. R&R / LAQ links are never followed"
+
+[[agency]]
+key = "HSRDC"
+name = "Haryana State Roads and Bridges Development Corporation"
+state = "Haryana"
+site = "https://hsrdc.org.in/"
+usable = true
+note = "one 'All Works' PDF (works in progress and in the pipeline: length, administrative approval, agreement amount, start and completion dates, % done); the land column of the pipeline tables is dropped"
+
+[[agency]]
+key = "JHRCD"
+name = "Road Construction Department, Government of Jharkhand"
+state = "Jharkhand"
+site = "https://rcd.jharkhand.gov.in/"
+usable = true
+note = "major road projects table (length, administrative approval, approval date, % physical achievement, contractor) and the list of state highways"
+
+[[agency]]
+key = "RBDCK"
+name = "Roads and Bridges Development Corporation of Kerala"
+state = "Kerala"
+site = "https://web.rbdck.com/"
+usable = true
+note = "ROBs, river bridges and roads from the RBDCK project listing and detail pages (crawled by `tracker cr`, config/city_roads.toml; its flyovers are city roads)"
+
+[[agency]]
+key = "RSHA"
+name = "Rajasthan State Highway Authority (PWD Rajasthan)"
+state = "Rajasthan"
+site = "https://pwd.rajasthan.gov.in/"
+usable = false
+note = "the PWD portal is an Angular app with no published data; RSRDC does not resolve. Facts come from World Bank / ADB records"
+
+[[agency]]
+key = "HPRIDC"
+name = "Himachal Pradesh Road and Other Infrastructure Development Corporation"
+state = "Himachal Pradesh"
+site = "https://hppwd.hp.gov.in/"
+usable = false
+note = "HP PWD lists SHs / MDRs but no project status; facts come from World Bank records"
+
+[[agency]]
+key = "MIDFC"
+name = "Meghalaya Infrastructure Development Finance Corporation (Meghalaya PWD)"
+state = "Meghalaya"
+site = "https://megpwd.gov.in/"
+usable = false
+note = "the PWD projects page names schemes only"
+
+[[agency]]
+key = "UPPWD"
+name = "Uttar Pradesh Public Works Department"
+state = "Uttar Pradesh"
+site = "https://uppwd.gov.in/"
+usable = false
+note = "uppwd.gov.in fails certificate verification; UPSHA does not resolve. UP's SH tenders are in our tenders table (etender.up.nic.in)"
+
+[[agency]]
+key = "TNHD"
+name = "Tamil Nadu Highways Department"
+state = "Tamil Nadu"
+site = "https://www.tnhighways.tn.gov.in/"
+usable = false
+note = "content loaded by script; TNRDC disallows all crawling in robots.txt"
+
+[[agency]]
+key = "MZPWD"
+name = "Public Works Department, Government of Mizoram"
+state = "Mizoram"
+site = "https://pwd.mizoram.gov.in/"
+usable = false
+note = "monthly progress report workbooks (XLSX, one sheet per division) are published; not read yet (small works dominate)"
+
+[[agency]]
+key = "GJRB"
+name = "Roads and Buildings Department, Government of Gujarat"
+state = "Gujarat"
+site = "https://rnb.gujarat.gov.in/"
+usable = false
+note = "photo 'glimpses' only; GSRDC does not resolve"
+
+[[agency]]
+key = "KLPWD"
+name = "Public Works Department, Government of Kerala (Kerala State Transport Project)"
+state = "Kerala"
+site = "https://www.pwd.kerala.gov.in/"
+usable = false
+note = "kstp.kerala.gov.in answers 403; KIIFB's project-status form returns an empty table (2026-11-25)"
+
+[[agency]]
+key = "ASPWD"
+name = "Public Works (Roads) Department, Government of Assam"
+state = "Assam"
+site = "https://pwdroads.assam.gov.in/"
+usable = false
+note = "scheme pages with the 2012 project appraisal document and a 2017 status PDF"
+
+[[agency]]
+key = "APRDC"
+name = "Andhra Pradesh Road Development Corporation (R&B Department)"
+state = "Andhra Pradesh"
+site = "https://aprdc.ap.gov.in/"
+usable = false
+note = "aprdc.ap.gov.in fails certificate verification"
+
+[[agency]]
+key = "PBPWD"
+name = "Punjab PWD (B&R) / Punjab Roads and Bridges Development Board"
+state = "Punjab"
+site = "https://pwdpunjab.gov.in/"
+usable = false
+note = "pwdpunjab.gov.in does not resolve"
+
+[[agency]]
+key = "OWD"
+name = "Works Department, Government of Odisha"
+state = "Odisha"
+site = "https://works.odisha.gov.in/"
+usable = false
+note = "flagship-programme pages (SHDP, Biju Expressway) with programme totals only; site content CC BY 4.0"
+
+[[agency]]
+key = "BSRDCL"
+name = "Bihar State Road Development Corporation"
+state = "Bihar"
+site = "https://bsrdcl.bihar.gov.in/"
+usable = false
+note = "project dashboard / all-projects links return the home page; facts come from ADB records"
+
+[[agency]]
+key = "MPRDC"
+name = "Madhya Pradesh Road Development Corporation"
+state = "Madhya Pradesh"
+site = "https://mprdc.gov.in/"
+usable = false
+note = "self-signed certificate that expired in Jan 2024 (Progress1.pdf / Completed1.pdf behind it); certificate checks are never disabled. Facts come from ADB records"
+
+[[agency]]
+key = "CGPWD"
+name = "Public Works Department, Government of Chhattisgarh"
+state = "Chhattisgarh"
+site = "https://pwd.cg.gov.in/"
+usable = false
+note = "pwd.cg.gov.in does not resolve; cgrdc.in loops on redirects"
+
+[[agency]]
+key = "UKPWD"
+name = "Public Works Department, Government of Uttarakhand"
+state = "Uttarakhand"
+site = "https://pwd.uk.gov.in/"
+usable = false
+note = "allotment orders for ADB works (PDF letters), no project status"
+
+[[agency]]
+key = "MHPWD"
+name = "Public Works Department, Government of Maharashtra"
+state = "Maharashtra"
+site = "https://pwd.maharashtra.gov.in/"
+usable = false
+note = "pwd.maharashtra.gov.in does not resolve; MSRDC serves a certificate for another domain"
+
+[[agency]]
+key = "SKRBD"
+name = "Roads and Bridges Department, Government of Sikkim"
+state = "Sikkim"
+site = "https://sikkimrmdd.gov.in/"
+usable = false
+note = "timed out"
+
+# ---------------------------------------------------------------------------------------------------------------
+# externally aided programmes (one registry row each, kind "programme")
+#   id        stable slug: "wb-<P-number lower>" or "adb-<project number>"; registry id "<agency lower>:<id>"
+#   wb / adb  the lender's project id (World Bank P-number; ADB project number; `iati` = ADB's IATI identifier)
+#   kship_prefix / kship_past   which KSHIP page packages belong to this programme (package-number prefix / the KSHIP-I table)
+# Dropped / rural / national / urban lender projects are not listed (see docs/research/state-highways.md).
+# ---------------------------------------------------------------------------------------------------------------
+
+[[programme]]
+id = "wb-p157141"
+name = "Rajasthan State Highways Development Program II"
+agency = "RSHA"
+states = ["Rajasthan"]
+wb = "P157141"
+
+[[programme]]
+id = "wb-p130164"
+name = "Rajasthan Road Sector Modernization Project"
+agency = "RSHA"
+states = ["Rajasthan"]
+wb = "P130164"
+
+[[programme]]
+id = "adb-49228-002"
+name = "Rajasthan State Highway Investment Program – Tranche 1"
+agency = "RSHA"
+states = ["Rajasthan"]
+adb = "49228-002"
+
+[[programme]]
+id = "adb-49228-003"
+name = "Rajasthan State Highway Investment Program – Tranche 2"
+agency = "RSHA"
+states = ["Rajasthan"]
+adb = "49228-003"
+
+[[programme]]
+id = "adb-49228-004"
+name = "Rajasthan State Highway Investment Program – Tranche 3"
+agency = "RSHA"
+states = ["Rajasthan"]
+adb = "49228-004"
+
+[[programme]]
+id = "wb-p163328"
+name = "Himachal Pradesh State Roads Transformation Project"
+agency = "HPRIDC"
+states = ["Himachal Pradesh"]
+wb = "P163328"
+
+[[programme]]
+id = "wb-p096019"
+name = "Himachal Pradesh State Roads Project"
+agency = "HPRIDC"
+states = ["Himachal Pradesh"]
+wb = "P096019"
+
+[[programme]]
+id = "wb-p168097"
+name = "Meghalaya Integrated Transport Project"
+agency = "MIDFC"
+states = ["Meghalaya"]
+wb = "P168097"
+
+[[programme]]
+id = "wb-p147864"
+name = "Uttar Pradesh Core Road Network Development Project"
+agency = "UPPWD"
+states = ["Uttar Pradesh"]
+wb = "P147864"
+
+[[programme]]
+id = "wb-p067606"
+name = "Uttar Pradesh State Roads Project"
+agency = "UPPWD"
+states = ["Uttar Pradesh"]
+wb = "P067606"
+
+[[programme]]
+id = "adb-43574-025"
+name = "Uttar Pradesh Major District Roads Improvement Project"
+agency = "UPPWD"
+states = ["Uttar Pradesh"]
+adb = "43574-025"
+
+[[programme]]
+id = "wb-p143751"
+name = "Second Tamil Nadu Road Sector Project"
+agency = "TNHD"
+states = ["Tamil Nadu"]
+wb = "P143751"
+
+[[programme]]
+id = "wb-p050649"
+name = "Tamil Nadu Road Sector Project"
+agency = "TNHD"
+states = ["Tamil Nadu"]
+wb = "P050649"
+
+[[programme]]
+id = "adb-51337-001"
+name = "Tamil Nadu Industrial Connectivity Project"
+agency = "TNHD"
+states = ["Tamil Nadu"]
+adb = "51337-001"
+
+[[programme]]
+id = "wb-p145778"
+name = "Mizoram State Roads II – Regional Transport Connectivity Project"
+agency = "MZPWD"
+states = ["Mizoram"]
+wb = "P145778"
+
+[[programme]]
+id = "wb-p069889"
+name = "Mizoram State Roads Project"
+agency = "MZPWD"
+states = ["Mizoram"]
+wb = "P069889"
+
+[[programme]]
+id = "wb-p114827"
+name = "Second Gujarat State Highway Project"
+agency = "GJRB"
+states = ["Gujarat"]
+wb = "P114827"
+
+[[programme]]
+id = "wb-p010566"
+name = "Gujarat State Highway Project"
+agency = "GJRB"
+states = ["Gujarat"]
+wb = "P010566"
+
+[[programme]]
+id = "wb-p130339"
+name = "Second Kerala State Transport Project"
+agency = "KLPWD"
+states = ["Kerala"]
+wb = "P130339"
+
+[[programme]]
+id = "wb-p072539"
+name = "Kerala State Transport Project"
+agency = "KLPWD"
+states = ["Kerala"]
+wb = "P072539"
+
+[[programme]]
+id = "wb-p096018"
+name = "Assam State Roads Project"
+agency = "ASPWD"
+states = ["Assam"]
+wb = "P096018"
+
+[[programme]]
+id = "adb-53335-001"
+name = "Assam South Asia Subregional Economic Cooperation Corridor Connectivity Improvement Project"
+agency = "ASPWD"
+states = ["Assam"]
+adb = "53335-001"
+
+[[programme]]
+id = "wb-p107649"
+name = "Second Karnataka State Highway Improvement Project (KSHIP-II)"
+agency = "KSHIP"
+states = ["Karnataka"]
+wb = "P107649"
+kship_prefix = '^(?:w|rob)'   # KSHIP page packages WEP / WAP / WAEP / WCP / ROB (World Bank-assisted KSHIP-II)
+
+[[programme]]
+id = "wb-p070421"
+name = "Karnataka State Highways Improvement Project (KSHIP-I)"
+agency = "KSHIP"
+states = ["Karnataka"]
+wb = "P070421"
+kship_past = true             # the KSHIP-I table (kship.in project_past_works.aspx)
+
+[[programme]]
+id = "adb-42513-013"
+name = "Karnataka State Highway Improvement Project (ADB-assisted packages)"
+agency = "KSHIP"
+states = ["Karnataka"]
+adb = "42513-013"
+kship_prefix = '^a'           # KSHIP page packages AEP-* (ADB-assisted)
+
+[[programme]]
+id = "adb-42513-014"
+name = "Karnataka State Highways Improvement III Project"
+agency = "KSHIP"
+states = ["Karnataka"]
+adb = "42513-014"
+
+[[programme]]
+id = "wb-p096021"
+name = "Andhra Pradesh and Telangana Road Sector Project"
+agency = "APRDC"
+states = ["Andhra Pradesh", "Telangana"]
+wb = "P096021"
+
+[[programme]]
+id = "wb-p009995"
+name = "Andhra Pradesh State Highway Project"
+agency = "APRDC"
+states = ["Andhra Pradesh", "Telangana"]
+wb = "P009995"
+
+[[programme]]
+id = "wb-p090585"
+name = "Punjab State Road Sector Project"
+agency = "PBPWD"
+states = ["Punjab"]
+wb = "P090585"
+
+[[programme]]
+id = "wb-p096023"
+name = "Odisha State Roads Project"
+agency = "OWD"
+states = ["Odisha"]
+wb = "P096023"
+
+[[programme]]
+id = "adb-41127-013"
+name = "Bihar State Highways Project"
+agency = "BSRDCL"
+states = ["Bihar"]
+adb = "41127-013"
+
+[[programme]]
+id = "adb-41629-013"
+name = "Bihar State Highways II Project"
+agency = "BSRDCL"
+states = ["Bihar"]
+adb = "41629-013"
+
+[[programme]]
+id = "adb-51180-001"
+name = "Bihar State Highways III Project"
+agency = "BSRDCL"
+states = ["Bihar"]
+adb = "51180-001"
+
+[[programme]]
+id = "adb-54364-001"
+name = "Enhancing Connectivity and Sustainability in Bihar Roads Project"
+agency = "BSRDCL"
+states = ["Bihar"]
+adb = "54364-001"
+
+[[programme]]
+id = "adb-48373-007"
+name = "Bihar New Ganga Bridge Project"
+agency = "BSRDCL"
+states = ["Bihar"]
+adb = "48373-007"
+
+[[programme]]
+id = "adb-37328-013"
+name = "Madhya Pradesh State Roads Sector Project II"
+agency = "MPRDC"
+states = ["Madhya Pradesh"]
+adb = "37328-013"
+
+[[programme]]
+id = "adb-43063-013"
+name = "Madhya Pradesh State Roads Project III"
+agency = "MPRDC"
+states = ["Madhya Pradesh"]
+adb = "43063-013"
+
+[[programme]]
+id = "adb-47270-001"
+name = "Madhya Pradesh District Connectivity Sector Project"
+agency = "MPRDC"
+states = ["Madhya Pradesh"]
+adb = "47270-001"
+
+[[programme]]
+id = "adb-49377-001"
+name = "Madhya Pradesh District Roads II Sector Project"
+agency = "MPRDC"
+states = ["Madhya Pradesh"]
+adb = "49377-001"
+
+[[programme]]
+id = "adb-51375-001"
+name = "Public–Private Partnership in Madhya Pradesh Road Sector Project"
+agency = "MPRDC"
+states = ["Madhya Pradesh"]
+adb = "51375-001"
+
+[[programme]]
+id = "adb-56364-001"
+name = "Enhancing Connectivity and Resilience of the Madhya Pradesh Road Network Project"
+agency = "MPRDC"
+states = ["Madhya Pradesh"]
+adb = "56364-001"
+
+[[programme]]
+id = "adb-40005-013"
+name = "Jharkhand State Roads Project"
+agency = "JHRCD"
+states = ["Jharkhand"]
+adb = "40005-013"
+
+[[programme]]
+id = "adb-49125-001"
+name = "Second Jharkhand State Road Project"
+agency = "JHRCD"
+states = ["Jharkhand"]
+adb = "49125-001"
+
+[[programme]]
+id = "adb-44427-013"
+name = "Chhattisgarh State Road Sector Project"
+agency = "CGPWD"
+states = ["Chhattisgarh"]
+adb = "44427-013"
+
+[[programme]]
+id = "adb-52002-001"
+name = "Chhattisgarh Road Connectivity Project"
+agency = "CGPWD"
+states = ["Chhattisgarh"]
+adb = "52002-001"
+
+[[programme]]
+id = "adb-38255-023"
+name = "Uttarakhand State-Road Investment Program – Tranche 1"
+agency = "UKPWD"
+states = ["Uttarakhand"]
+adb = "38255-023"
+
+[[programme]]
+id = "adb-38255-033"
+name = "Uttarakhand State-Road Investment Program – Tranche 2"
+agency = "UKPWD"
+states = ["Uttarakhand"]
+adb = "38255-033"
+
+[[programme]]
+id = "adb-38255-043"
+name = "Uttarakhand State-Road Investment Program – Tranche 3"
+agency = "UKPWD"
+states = ["Uttarakhand"]
+adb = "38255-043"
+
+[[programme]]
+id = "adb-52298-001"
+name = "Maharashtra State Road Improvement Project"
+agency = "MHPWD"
+states = ["Maharashtra"]
+adb = "52298-001"
+
+[[programme]]
+id = "adb-52298-003"
+name = "Maharashtra Roads Connectivity for Inclusive Growth Program"
+agency = "MHPWD"
+states = ["Maharashtra"]
+adb = "52298-003"
+
+[[programme]]
+id = "adb-52159-003"
+name = "Sikkim Major District Roads Upgradation Project"
+agency = "SKRBD"
+states = ["Sikkim"]
+adb = "52159-003"
+
+# ---------------------------------------------------------------------------------------------------------------
+# agency pages (crawler = the parser that reads them; see sh_agency.py)
+# ---------------------------------------------------------------------------------------------------------------
+
+[[page]]
+agency = "KSHIP"
+url = "https://kship.in/en/project_present_works.aspx"
+crawler = "kship_present"
+
+[[page]]
+agency = "KSHIP"
+url = "https://kship.in/en/project_past_works.aspx"
+crawler = "kship_past"
+
+[[page]]
+agency = "KSHIP"
+url = "https://kship.in/en/project_future_works.aspx"
+crawler = "kship_future"
+
+[[page]]
+agency = "HSRDC"
+url = "https://hsrdc.org.in/Projects.aspx"
+crawler = "hsrdc_works"
+# the page links the current "All Works" PDF (HSRDC-All-Works-<dd-mm-yyyy>.pdf); its date is the report date
+
+[[page]]
+agency = "JHRCD"
+url = "https://rcd.jharkhand.gov.in/major_road.php"
+crawler = "jhrcd_major"
+
+[[page]]
+agency = "JHRCD"
+url = "https://rcd.jharkhand.gov.in/shighs.php"
+crawler = "jhrcd_sh_list"
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# curated registry entries (as config/city_roads.toml `[[project]]`): a state road corridor no page of ours lists,
+# entered by hand from an OFFICIAL page fetched into data/raw/curated_city_roads/2026-11-29/; every fact names its
+# field, value, URL, publisher and the words it was read from. A field without a fact stays unknown. The page is
+# undated and describes the position at the end of 2016-17, so its 2019 target is not entered as a due date.
+# ---------------------------------------------------------------------------------------------------------------
+
+[[project]]
+id = "biju-expressway"
+agency = "OWD"
+name = "Biju Expressway (Rourkela – Jagdalpur corridor)"
+states = ["Odisha"]
+
+[[project.fact]]
+field = "length_km"
+value = 650.64
+url = "https://works.odisha.gov.in/en/schemes-programmes/biju-expressway"
+publisher = "Works Department, Government of Odisha (page undated; read 29-Nov-2026)"
+quote = "Biju Expressway connecting Rourkela to Jagdalpur for a length of 650.64 km"
+
+[[project.fact]]
+field = "cost"
+cost_cr = 3630
+kind = "sanctioned"
+basis_key = "approved_amount_as_stated"
+label = "approved by the State Government for developing the corridor"
+url = "https://works.odisha.gov.in/en/schemes-programmes/biju-expressway"
+publisher = "Works Department, Government of Odisha (page undated; read 29-Nov-2026)"
+quote = "Stater Government has approved Rs. 3630 Crore for development of this corridor"

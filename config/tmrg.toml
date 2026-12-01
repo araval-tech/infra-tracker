@@ -1,0 +1,35 @@
+# The Metro Rail Guy (themetrorailguy.com): evidence tier and project mapping (sources/tmrg.py).
+#
+# Tier "specialist": below official sources (agency pages, PIB, Parliament, NHAI / NHIDCL lists) and above general
+# news. Designated reliable by the user (25-Nov-2026). Every fact is "as of" its post's publication date (info pages:
+# their last-modified date) and is HISTORY: it never sets a project's current status / progress, and a fact older
+# than the project's latest official update cannot change current fields (the staleness guard, tmrg.can_set_current).
+
+[tier]
+name = "specialist"
+label = "The Metro Rail Guy"
+rank = 0.5                 # official 0 < specialist 0.5 < news 1 (metro_store.TIER_RANK / sx tier order)
+confidence = 0.8           # quote verified + an event word + an explicit date (stated, or the post itself reports it)
+undated_confidence = 0.7   # event word + verified quote, date only from the post
+stale_cap = 0.7            # an event older than the project's latest official update, of a type that can move the
+                           # current status chip (opening, award, L1, termination, completion): never above this
+max_quote_words = 15       # copyright: a short verifying quote per fact, never the post's text
+weekly_check_days = 7      # `tracker tmrg check` does nothing until this many days after the last check
+
+# Posts / pages -> our ids where the metro catalogue (config/metro.toml) and the corridor index cannot tell.
+# pattern: regex on the post title (case-insensitive); entity: our public id; kind: hsr | rrts | metro_line |
+# metro_project | expressway | corridor | package.
+[[map]]
+pattern = "(?:mumbai|mumbai[- ]ahmedabad|ahmedabad)\\b.*\\b(?:hsr|high[- ]speed|bullet train)|\\bMAHSR\\b|bullet train"
+entity = "hsr-nhsrcl-mumbai-ahmedabad-hsr"
+kind = "hsr"
+
+[[map]]
+pattern = "delhi[- ]?(?:ghaziabad[- ]?)?meerut\\s+(?:rrts|namo bharat|rapid rail)|namo bharat|\\bRRTS\\b.*meerut|meerut.*\\bRRTS\\b"
+entity = "rrts-ncrtc-delhi-meerut"
+kind = "rrts"
+
+[[map]]
+pattern = "meerut metro"
+entity = "metro-ncrtc-meerut-metro"
+kind = "metro_line"

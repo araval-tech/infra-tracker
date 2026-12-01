@@ -1,0 +1,365 @@
+# Corridor overrides (read by `tracker enrich corridors`, module src/infra_tracker/corridors.py).
+#
+# Corridors are formed automatically from NHAI's corridor code (UPC N/<programme><corridor>/...) and from shared
+# package-name stems; an entry here renames / merges code corridors, adds or drops packages, or defines a section
+# (a child corridor) inside another corridor. Fields:
+#   id             the citizen id becomes "corridor-<id>" (keep it stable: it is the page URL)
+#   name           display name
+#   upc_codes      NHAI corridor codes whose packages form this corridor (replaces the automatic code corridor)
+#   parent         id of the corridor this one is a section of; its packages are picked from the parent's
+#   name_patterns  regexes on package names (within the parent / the codes); empty = every package of the codes
+#   include / exclude   registry ids ("nhai:N/01001/12010/MH") added / removed
+#   aliases        other names people use (search and document matching)
+#   nh             expressway / NH numbers to show; places: extra place names for document matching
+#   tender_terms   regexes for the tender linker (tender_link Target terms); news_queries: news searches
+#   auto_sections  false: no automatic name-stem sections inside this one (default true)
+#
+# Sources for names and numbers: NHAI's own corridor names in the Data Lake (`concession`), PIB releases.
+
+[[corridor]]
+id = "ahmedabad-dholera"
+name = "Ahmedabad–Dholera Expressway"
+upc_codes = ["N/01008"]
+kind = "expressway"
+nh = ["NE-8"]
+aliases = ["Ahmedabad–Dholera Expressway", "Ahmedabad Dholera Expressway", "Ahmedabad-Dholera Expressway",
+           "Ahmedabad–Dholera expressway", "NE-8", "NE 8", "NE-08", "Ahmedabad Dholera Expressway (NE-8)"]
+places = ["Ahmedabad", "Dholera", "Sardar Patel Ring Road", "Adhelai", "Sindhrej", "Vejalka", "DSIR"]
+tender_terms = ['ahmedabad\W{1,6}dholera', '\bNE[\s-]*0?8\b(?!\d)']
+news_queries = ["Ahmedabad Dholera Expressway", "Ahmedabad Dholera expressway opened", "Dholera expressway inauguration"]
+
+[[corridor]]
+id = "delhi-mumbai-expressway"
+name = "Delhi–Mumbai Expressway"
+upc_codes = ["N/01001"]
+kind = "expressway"
+include = ["nhai:N/03002/01002/DL", "nhai:N/03002/01003/HR", "nhai:N/03002/01004/HR"]  # the DND–Sohna spur (below)
+nh = ["NE-4", "NH-148N"]
+aliases = ["Delhi–Mumbai Expressway", "Delhi Mumbai Expressway", "Delhi-Mumbai Expressway", "DME", "NE-4", "NE 4",
+           "Delhi–Mumbai Expressway (NE-4)"]
+tender_terms = ['delhi\W{1,6}mumbai\W{1,6}expressway', '\bNE[\s-]*0?4\b(?!\d)', '(?-i:\bDME\b)']
+news_queries = ["Delhi Mumbai Expressway", "Delhi Mumbai Expressway section opened"]
+
+# The DND–Faridabad–Sohna highway (NH-148NA, NHAI code N/03002) is the Delhi-side spur of the Delhi–Mumbai
+# Expressway: "Delhi-Faridabad-Ballabhgarh-Sohna Spur of the Delhi-Mumbai Expressway" (PIB, 10-Mar-2026,
+# https://www.pib.gov.in/PressReleasePage.aspx?PRID=2237579); "Package 1 & 2 of DND Sohna Highway on National
+# Highway-148 NA including spur of Delhi Mumbai Expressway" (PIB, 14-Feb-2024, PRID=2005890). Its three packages are
+# added to the corridor and kept as a section with their own page (the id keeps the code corridor's page).
+[[corridor]]
+id = "delhi-faridabad-sohna-national-corridor"
+parent = "delhi-mumbai-expressway"
+name = "DND–Faridabad–Sohna Spur (NH-148NA)"
+kind = "section"
+name_patterns = ['(?!)']
+include = ["nhai:N/03002/01002/DL", "nhai:N/03002/01003/HR", "nhai:N/03002/01004/HR"]
+auto_sections = false
+nh = ["NH-148NA"]
+aliases = ["DND–Faridabad–Sohna", "DND Sohna Highway", "DND-Faridabad-Ballabhgarh-Sohna Spur", "Delhi–Faridabad–Sohna",
+           "DND–Sohna spur"]
+
+[[corridor]]
+id = "vadodara-mumbai-expressway"
+parent = "delhi-mumbai-expressway"
+name = "Vadodara–Mumbai Expressway"
+kind = "section"
+name_patterns = ['vadodara\W{1,6}mumbai\W{1,6}expressway', '\bVME\b']
+include = ["nhai:N/01001/12010/MH"]
+nh = ["NE-4"]
+aliases = ["Vadodara–Mumbai Expressway", "Vadodara Mumbai Expressway", "Vadodara-Mumbai Expressway", "VME", "NE-4",
+           "Delhi Mumbai Expressway", "Mumbai Vadodara Expressway"]
+places = ["Vadodara", "Padra", "Sanpa", "Manubar", "Ankleshwar", "Kim", "Ena", "Gandeva", "Jujuwa", "Karvad",
+          "Talsari", "Ganjad", "Masvan", "Shirsad", "Akloli", "Amne", "Bhoj", "Morbe", "Borivali", "Kirawali"]
+tender_terms = ['vadodara\W{1,6}mumbai\W{1,6}expressway', '(?-i:\bVME\b)']
+news_queries = ["Vadodara Mumbai Expressway", "Vadodara Mumbai Expressway Maharashtra section"]
+
+[[corridor]]
+id = "delhi-vadodara-expressway"
+parent = "delhi-mumbai-expressway"
+name = "Delhi–Vadodara Expressway (NH-148N)"
+kind = "section"
+name_patterns = ['delhi\W{1,6}vadodara greenfield']
+nh = ["NH-148N"]
+aliases = ["Delhi–Vadodara Expressway", "Delhi Vadodara Expressway", "Delhi-Vadodara Greenfield Alignment",
+           "Delhi–Dausa–Lalsot", "NH-148N"]
+tender_terms = ['delhi\W{1,6}vadodara']
+news_queries = ["Delhi Vadodara Expressway"]
+
+[[corridor]]
+id = "delhi-amritsar-katra-expressway"
+name = "Delhi–Amritsar–Katra Expressway"
+upc_codes = ["N/01004"]
+kind = "expressway"
+nh = ["NE-5"]
+aliases = ["Delhi–Amritsar–Katra Expressway", "Delhi Amritsar Katra Expressway", "DAK Expressway", "NE-5",
+           "Delhi-Amritsar-Katra Expressway"]
+tender_terms = ['delhi\W{1,6}amritsar\W{1,6}katra', '\bNE[\s-]*0?5\b(?!\d)']
+news_queries = ["Delhi Amritsar Katra Expressway"]
+
+[[corridor]]
+id = "bengaluru-chennai-expressway"
+name = "Bengaluru–Chennai Expressway"
+upc_codes = ["N/01003"]
+kind = "expressway"
+nh = ["NE-7"]
+aliases = ["Bengaluru–Chennai Expressway", "Bengaluru Chennai Expressway", "Bangalore Chennai Expressway",
+           "Chennai Bengaluru Expressway", "NE-7"]
+tender_terms = ['(?:bengaluru|bangalore)\W{1,6}chennai\W{1,6}expressway', '\bNE[\s-]*0?7\b(?!\d)']
+news_queries = ["Bengaluru Chennai Expressway"]
+
+[[corridor]]
+id = "eastern-peripheral-expressway"
+name = "Eastern Peripheral Expressway"
+upc_codes = ["N/01005"]
+kind = "expressway"
+nh = ["NE-2"]
+aliases = ["Eastern Peripheral Expressway", "KGP Expressway", "Kundli–Ghaziabad–Palwal Expressway", "NE-2"]
+tender_terms = ['eastern peripheral expressway', '\bKGP\b']
+news_queries = ["Eastern Peripheral Expressway"]
+
+[[corridor]]
+id = "delhi-meerut-expressway"
+name = "Delhi–Meerut Expressway"
+upc_codes = ["N/01007"]
+kind = "expressway"
+nh = ["NE-3"]
+aliases = ["Delhi–Meerut Expressway", "Delhi Meerut Expressway", "NE-3"]
+tender_terms = ['delhi\W{1,6}meerut\W{1,6}expressway']
+news_queries = ["Delhi Meerut Expressway"]
+
+# NHAI's own record N/01006/01003/UP names it "Kanpur - Lucknow (Exeressway)" with NH "NE-6"; N/01006 sits in the
+# expressway programme (N/010xx) beside NE-1 ... NE-8. One package, so no automatic code corridor forms (needs 2).
+[[corridor]]
+id = "kanpur-lucknow-expressway"
+name = "Kanpur–Lucknow Expressway"
+upc_codes = ["N/01006"]
+kind = "expressway"
+nh = ["NE-6"]
+aliases = ["Kanpur–Lucknow Expressway", "Kanpur Lucknow Expressway", "Kanpur-Lucknow Expressway",
+           "Lucknow–Kanpur Expressway", "Lucknow Kanpur Expressway", "NE-6"]
+
+[[corridor]]
+id = "ahmedabad-vadodara-expressway"
+name = "Ahmedabad–Vadodara Expressway"
+upc_codes = ["N/01002"]
+kind = "expressway"
+nh = ["NE-1"]
+aliases = ["Ahmedabad–Vadodara Expressway", "Ahmedabad Vadodara Expressway", "NE-1", "Mahatma Gandhi Expressway"]
+tender_terms = ['ahmedabad\W{1,6}vadodara\W{1,6}expressway', '\bNE[\s-]*0?1\b(?!\d)']
+
+[[corridor]]
+id = "amritsar-bathinda-jamnagar-economic-corridor"
+name = "Amritsar–Bathinda–Jamnagar Economic Corridor"
+upc_codes = ["N/04003"]
+kind = "economic_corridor"
+aliases = ["Amritsar–Bathinda–Jamnagar Economic Corridor", "Amritsar Bhatinda Jamnagar corridor",
+           "Amritsar Jamnagar Economic Corridor"]
+
+[[corridor]]
+id = "amritsar-jamnagar-expressway"
+parent = "amritsar-bathinda-jamnagar-economic-corridor"
+name = "Amritsar–Jamnagar Expressway"
+kind = "section"
+name_patterns = ['\bAJ[/\-]', 'amritsar\W{1,6}ba?t?h?inda greenfield']
+nh = ["NH-754A", "NH-754K"]
+aliases = ["Amritsar–Jamnagar Expressway", "Amritsar Jamnagar Expressway", "Amritsar-Jamnagar Expressway",
+           "Amritsar–Jamnagar Greenfield Corridor"]
+tender_terms = ['amritsar\W{1,6}jamnagar']
+news_queries = ["Amritsar Jamnagar Expressway"]
+
+[[corridor]]
+id = "raipur-visakhapatnam-economic-corridor"
+name = "Raipur–Visakhapatnam Economic Corridor"
+upc_codes = ["N/04018"]
+kind = "economic_corridor"
+aliases = ["Raipur–Visakhapatnam Economic Corridor", "Raipur Visakhapatnam Expressway", "Raipur Vizag Expressway",
+           "Raipur-Visakhapatnam Economic Corridor"]
+tender_terms = ['raipur\W{1,6}vi(?:sa|sha|za)\w*']
+news_queries = ["Raipur Visakhapatnam Expressway"]
+
+[[corridor]]
+id = "bengaluru-kadapa-vijayawada-expressway"
+name = "Bengaluru–Kadapa–Vijayawada Expressway"
+upc_codes = ["N/04041"]
+kind = "economic_corridor"
+aliases = ["Bengaluru–Kadapa–Vijayawada Expressway", "Bengaluru Vijayawada Expressway",
+           "Bengaluru Kadapa Vijayawada Economic Corridor"]
+tender_terms = ['(?:bengaluru|bangalore)\W{1,6}(?:kad[a]?pa\W{1,6})?vijayawada']
+news_queries = ["Bengaluru Vijayawada Expressway"]
+
+[[corridor]]
+id = "varanasi-ranchi-kolkata-expressway"
+name = "Varanasi–Ranchi–Kolkata Expressway"
+upc_codes = ["N/04044", "N/10005"]
+kind = "economic_corridor"
+aliases = ["Varanasi–Ranchi–Kolkata Expressway", "Varanasi Ranchi Kolkata Expressway", "Varanasi Kolkata Expressway",
+           "Varanasi–Ranchi–Kolkata Greenfield Corridor"]
+tender_terms = ['varanasi\W{1,6}(?:ranchi\W{1,6})?kolkata']
+news_queries = ["Varanasi Ranchi Kolkata Expressway"]
+
+[[corridor]]
+id = "delhi-saharanpur-dehradun-expressway"
+name = "Delhi–Saharanpur–Dehradun Expressway"
+upc_codes = ["N/11009"]
+kind = "expressway"
+aliases = ["Delhi–Dehradun Expressway", "Delhi Dehradun Expressway", "Delhi Saharanpur Dehradun Expressway",
+           "Delhi-Dehradun Expressway"]
+tender_terms = ['delhi\W{1,6}(?:saharanpur\W{1,6})?dehradun', 'delhi\W{1,6}saharanpur']
+news_queries = ["Delhi Dehradun Expressway"]
+
+[[corridor]]
+id = "hyderabad-visakhapatnam-corridor"
+name = "Hyderabad–Visakhapatnam Inter-Corridor Route (Suryapet–Devarapalli)"
+upc_codes = ["N/05011"]
+kind = "inter_corridor"
+aliases = ["Khammam Devarapalli", "Suryapet Devarapalli", "Hyderabad Visakhapatnam Greenfield"]
+tender_terms = ['khammam\W{1,6}devarapall?i', 'suryapet\W{1,6}khammam']
+
+# Indore–Hyderabad (N/04005): NHAI numbers the packages inside sub-projects, not along the corridor (three different
+# packages are "Pkg II"). Indore–Edlabad on NH-347BG: Pkg II "Indore - Edlabad (Pkg-II) [Tejajinagar to Balwara]",
+# Pkg III "4L of Indore - Boregaon (Pkg-III) [Balwara to Dhangaon] from km 42.260 to km 82.660" and Pkg IV
+# "Dhangaon - Borgaon section (km 81.000 to km 139.000) [Indore - Edlabad Pkg IV]" (NHAI's own names; Pkg III is
+# filed as "Indore - Boregaon", and its Balwara–Dhangaon km range continues Pkg II and meets Pkg IV at Dhangaon).
+# Pkg I (Bhawarkuan–Tejaji Nagar, km 0–6.5, "Indore-Edlabad, Pkg-I") is in NHAI's award lists but not in the Data Lake.
+# The id keeps the page the automatic section would have.
+[[corridor]]
+id = "indore-hyderabad-economic-corridor--indore-edlabad"
+parent = "indore-hyderabad-economic-corridor"
+name = "Indore–Edlabad (NH-347BG)"
+kind = "section"
+name_patterns = ['indore\W{1,6}(?:edlabad|boregaon)\b']
+auto_sections = false
+nh = ["NH-347BG"]
+aliases = ["Indore–Edlabad", "Indore Edlabad", "Indore–Boregaon", "Indore Borgaon"]
+
+# Solapur–Kurnool–Chennai (N/04008, NH-150C): NHAI's name for Pkg XIV (Maharashtra) says it is "part of Akkalkot –
+# KN/TS Border section"; the Karnataka Pkgs II–IV run on from the MH/KN border (Nimbal) to the KN/TS border
+# (Singnodi). One section with all four, so the Karnataka packages' page names the Maharashtra one too. The id keeps
+# the page of the automatic section ("MH/KN Border to KN/TS Border", the Karnataka packages only).
+[[corridor]]
+id = "solapur-kurnool-chennai-economic-corridor--mh-kn-border-to-kn-ts-border"
+parent = "solapur-kurnool-chennai-economic-corridor"
+name = "Akkalkot–KN/TS Border (NH-150C)"
+kind = "section"
+name_patterns = ['MH/KN Border \(Nimbal', 'part of Akkalkot\W{1,6}KN/TS Border']
+auto_sections = false
+nh = ["NH-150C"]
+aliases = ["Akkalkot–KN/TS Border", "Akkalkot KN/TS Border", "MH/KN Border to KN/TS Border", "Surat–Chennai Expressway",
+           "Surat Chennai Expressway"]
+
+# -------------------------------------------------------------------------------------------------------------------
+# Greenfield expressways / access-controlled corridors listed by MoRTH, for the map's "Expressways" filter (contract
+# 2.7; read by src/infra_tracker/map_category.py, never by the corridor grouping above). Source for every entry below
+# unless it says otherwise: Lok Sabha Unstarred Question 3258, answered 12-Mar-2026 by MoRTH, Annexure-I "Details of
+# Greenfield Expressways/Access-controlled Corridors taken up by the Ministry of Road Transport & Highways" (35
+# corridors, 10,196 km), https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU3258_bcP5x0.pdf?source=lsapps
+# (stored in data/tracker.db). Fields: corridor (citizen id without "corridor-"; the corridor and its sections), listed_as
+# (the row as MoRTH wrote it), name_patterns (only the packages whose name matches, where our corridor is broader than
+# the listed stretch), source, source_url.
+# Rows already of kind "expressway" need no entry (Ahmedabad–Dholera, Ahmedabad–Vadodara, Delhi–Meerut, Eastern
+# Peripheral, Bengaluru–Chennai, Delhi–Saharanpur–Dehradun's greenfield part, Delhi–Mumbai, Delhi–Amritsar–Katra,
+# Kanpur–Lucknow). Not entered, because no corridor in NHAI's data can be narrowed to the listed stretch: Kota–Indore
+# (Garoth–Ujjain), Solapur–Kurnool–Chennai, Chandigarh–Ambala–Shamli, Chittoor–Thatchur, Raipur–Ranchi,
+# Kurnool–Kadapa–Tirupati, Paniyala–Barodameo, Bengaluru–Mysuru, Sahebganj–Areraj–Bettiah, Agra–Gwalior and the
+# Ludhiana–Bathinda part of Bhatinda–Ludhiana–Rupnagar (their packages named "access controlled" count by name).
+
+[[access_controlled]]
+corridor = "dwarka-expressway"
+listed_as = "7 | Dwarka Expressway | 29 km | Completed | Delhi, Haryana"
+source = "MoRTH, Lok Sabha Unstarred Q.3258 (12-Mar-2026), Annexure-I"
+source_url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU3258_bcP5x0.pdf?source=lsapps"
+
+[[access_controlled]]
+corridor = "bengaluru-kadapa-vijayawada-expressway"
+listed_as = "28 | Bengaluru - Kadappa - Vijayawada | 342 km | Under Implementation | Andhra Pradesh"
+source = "MoRTH, Lok Sabha Unstarred Q.3258 (12-Mar-2026), Annexure-I"
+source_url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU3258_bcP5x0.pdf?source=lsapps"
+
+[[access_controlled]]
+corridor = "hyderabad-visakhapatnam-corridor"
+listed_as = "17 | Hyderabad Vishakhapatnam | 222 km | Partially completed, partial length under implementation"
+source = "MoRTH, Lok Sabha Unstarred Q.3258 (12-Mar-2026), Annexure-I"
+source_url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU3258_bcP5x0.pdf?source=lsapps"
+
+[[access_controlled]]
+corridor = "varanasi-ranchi-kolkata-expressway"
+listed_as = "31 | Varanasi - Ranchi - Kolkata | 639 km | Partially under implementation"
+source = "MoRTH, Lok Sabha Unstarred Q.3258 (12-Mar-2026), Annexure-I; also 'Expressway' in Lok Sabha Unstarred Q.3114 (06-Aug-2026), Annexure-A row 11"
+source_url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU3258_bcP5x0.pdf?source=lsapps"
+
+[[access_controlled]]
+corridor = "ambala-kotputli-national-corridor"
+listed_as = "8 | Ambala - Kotputli | 336 km | Partially completed, partial length under implementation | Haryana"
+source = "MoRTH, Lok Sabha Unstarred Q.3258 (12-Mar-2026), Annexure-I"
+source_url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU3258_bcP5x0.pdf?source=lsapps"
+
+[[access_controlled]]
+corridor = "delhi-mumbai-national-corridor--uer-ii"
+listed_as = "6 | UER II | 75 km | Completed | Delhi, Haryana"
+source = "MoRTH, Lok Sabha Unstarred Q.3258 (12-Mar-2026), Annexure-I"
+source_url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU3258_bcP5x0.pdf?source=lsapps"
+
+[[access_controlled]]
+corridor = "doraha-ludhiana-rupnagar-hp-feeder-route"
+listed_as = "29 | Bhatinda - Ludhiana - Rupnagar | 229 km (its Ludhiana–Rupnagar greenfield highway)"
+source = "MoRTH, Lok Sabha Unstarred Q.3258 (12-Mar-2026), Annexure-I"
+source_url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU3258_bcP5x0.pdf?source=lsapps"
+
+[[access_controlled]]
+corridor = "kharagpur-siliguri-till-morgam-economic-corridor"
+listed_as = "32 | Kharagpur – Moregram | 235 km | Awarded, not appointed | West Bengal"
+source = "MoRTH, Lok Sabha Unstarred Q.3258 (12-Mar-2026), Annexure-I"
+source_url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU3258_bcP5x0.pdf?source=lsapps"
+
+[[access_controlled]]
+corridor = "amritsar-jamnagar-expressway"
+listed_as = "16 | Amritsar - Bhatinda - Jamnagar | 1070 km (the greenfield Amritsar–Jamnagar section)"
+source = "MoRTH, Lok Sabha Unstarred Q.3258 (12-Mar-2026), Annexure-I"
+source_url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU3258_bcP5x0.pdf?source=lsapps"
+
+[[access_controlled]]
+corridor = "indore-hyderabad-economic-corridor"
+listed_as = "13 | Indore – Hyderabad | 527 km | Partially completed, partial length under implementation"
+source = "MoRTH, Lok Sabha Unstarred Q.3258 (12-Mar-2026), Annexure-I"
+source_url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU3258_bcP5x0.pdf?source=lsapps"
+
+[[access_controlled]]
+corridor = "raipur-visakhapatnam-economic-corridor"
+listed_as = "18 | Raipur – Vishakhapatnam | 465 km (NH-130CD; not the Raipur–Dhamtari NH-30 packages)"
+name_patterns = ['130\W{0,3}CD']
+source = "MoRTH, Lok Sabha Unstarred Q.3258 (12-Mar-2026), Annexure-I"
+source_url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU3258_bcP5x0.pdf?source=lsapps"
+
+[[access_controlled]]
+corridor = "aurangabad-darbhanga-inter-corridor-route"
+listed_as = "30 | Amas – Darbhanga | 213 km (NH-119D; not the Patna Ring Road packages)"
+name_patterns = ['\b119\s*D\b']
+source = "MoRTH, Lok Sabha Unstarred Q.3258 (12-Mar-2026), Annexure-I"
+source_url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU3258_bcP5x0.pdf?source=lsapps"
+
+[[access_controlled]]
+corridor = "delhi-saharanpur-dehradun-economic-corridor"
+listed_as = "12 | Delhi - Saharanpur - Dehradun | 264 km (Akshardham–EPE and the access-controlled packages; not NH-709B)"
+name_patterns = ['access', 'Akshardham', 'DL/UP Border\W+EPE']
+source = "MoRTH, Lok Sabha Unstarred Q.3258 (12-Mar-2026), Annexure-I"
+source_url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU3258_bcP5x0.pdf?source=lsapps"
+
+[[access_controlled]]
+corridor = "mumbai-kolkata-economic-corridor"
+listed_as = "27 | Durg Raipur Arang | 92 km | Under Implementation | Chhattisgarh"
+name_patterns = ['\bdurg\W{1,3}raipur']
+source = "MoRTH, Lok Sabha Unstarred Q.3258 (12-Mar-2026), Annexure-I"
+source_url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU3258_bcP5x0.pdf?source=lsapps"
+
+[[access_controlled]]
+corridor = "bengaluru-chennai-national-corridor"
+listed_as = "22 | Bangalore Ring Road | 280 km | Partially completed"
+name_patterns = ['Bangalore Ring Road', '\bSTRR\b']
+source = "MoRTH, Lok Sabha Unstarred Q.3258 (12-Mar-2026), Annexure-I"
+source_url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU3258_bcP5x0.pdf?source=lsapps"
+
+[[access_controlled]]
+corridor = "sasaram-patna-hajipur-muzaffarpur-inter-corridor-route"
+listed_as = "34 | Sasaram - Arrah – Patna | 121 km | Awarded, not appointed | Bihar"
+name_patterns = ['sasaram']
+source = "MoRTH, Lok Sabha Unstarred Q.3258 (12-Mar-2026), Annexure-I"
+source_url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU3258_bcP5x0.pdf?source=lsapps"

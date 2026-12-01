@@ -1,0 +1,83 @@
+// Overlay and legend for metro pages (a line, or a city's lines): each line in its own colour, dashed while being
+// built, faded when the route is approximate; stations as dots. Built on the server, passed to the client map.
+import type {T} from '@/i18n';
+import type {MetroLine} from '@/lib/model-extra';
+import type {Overlay} from '../map/india-map';
+import type {LegendItem} from '../project/overlay-map';
+
+const stnNorm = (s: string) =>
+  s
+    .toLowerCase()
+    .split('(')[0]
+    .replace(/\b(metro|station|stn|dead end|depot|gam)\b/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+/** The line's end stations: the stations named like its termini, else (or as well) the two farthest apart. */
+export function terminalNames(l: MetroLine): Set<string> {
+  const st = l.stations_geo;
+  const out = new Set<string>();
+  if (st.length < 2) return out;
+  for (const term of l.facts.termini ?? []) {
+    const tn = stnNorm(term);
+    if (tn.length < 3) continue;
+    const hit = st.find(([, , n]) => {
+      const sn = stnNorm(n);
+      return sn === tn || (sn.length >= 4 && tn.length >= 4 && (tn.includes(sn) || sn.includes(tn)));
+    });
+    if (hit) out.add(hit[2]);
+  }
+  if (out.size < 2) {
+    let best: [number, number] = [0, 1];
+    let far = -1;
+    for (let i = 0; i < st.length; i++)
+      for (let j = i + 1; j < st.length; j++) {
+        const d = (st[i][0] - st[j][0]) ** 2 + (st[i][1] - st[j][1]) ** 2;
+        if (d > far) (far = d), (best = [i, j]);
+      }
+    out.add(st[best[0]][2]);
+    out.add(st[best[1]][2]);
+  }
+  return out;
+}
+
+export function metroOverlay(lines: MetroLine[], t: T): Overlay {
+  const features: GeoJSON.Feature[] = [];
+  const points: GeoJSON.Feature[] = [];
+  const seen = new Map<string, GeoJSON.Feature>();
+  for (const l of lines) {
+    if (l.geometry && l.route.status !== 'none') {
+      const d = l.status.key === 'partly_open' || l.status.key === 'fully_open' ? 0 : 1;
+      features.push({type: 'Feature', properties: {id: l.id, c: l.colour ?? '', a: l.route.status === 'approximate' ? 1 : 0, d, tip: [l.short, t('metro.status.' + l.status.key), l.route.status === 'approximate' ? t('map.approx_tip') : null].filter(Boolean).join(t('list.dot'))}, geometry: l.geometry});
+    }
+    const ends = terminalNames(l);
+    for (const [x, y, n, o] of l.stations_geo) {
+      // one dot per station: an interchange lists every line it serves (hover / tap shows them)
+      const k = n.toLowerCase() + '|' + x.toFixed(2) + '|' + y.toFixed(2);
+      const at = seen.get(k);
+      if (at) {
+        const pr = at.properties as Record<string, string | number>;
+        pr.ln += '|' + l.short;
+        pr.lc += '|' + (l.colour ?? '');
+        pr.lid += '|' + l.id;
+        if (o) pr.o = 1;
+        if (ends.has(n)) pr.t = 1;
+        continue;
+      }
+      // t: an end station of one of its lines (labelled, with the interchanges, from the city view)
+      const f: GeoJSON.Feature = {type: 'Feature', properties: {n, c: l.colour ?? '', o, ln: l.short, lc: l.colour ?? '', lid: l.id, t: ends.has(n) ? 1 : 0}, geometry: {type: 'Point', coordinates: [x, y]}};
+      seen.set(k, f);
+      points.push(f);
+    }
+  }
+  return {colour: 'own', lines: {type: 'FeatureCollection', features}, points: {type: 'FeatureCollection', features: points}, attribution: t('map.osm_credit')};
+}
+export function metroLegend(lines: MetroLine[], t: T): LegendItem[] {
+  const out: LegendItem[] = [];
+  const colour = lines.length === 1 ? lines[0].colour ?? 'var(--metro-neutral)' : 'var(--ink-2)';
+  if (lines.some((l) => l.geometry && l.route.status === 'osm' && (l.status.key === 'partly_open' || l.status.key === 'fully_open'))) out.push({kind: 'exact', label: t('metro.status.partly_open') + ' / ' + t('metro.status.fully_open').toLowerCase(), colour});
+  if (lines.some((l) => l.geometry && l.route.status === 'osm' && !(l.status.key === 'partly_open' || l.status.key === 'fully_open'))) out.push({kind: 'dash', label: t('metro.status.under_construction'), colour});
+  if (lines.some((l) => l.geometry && l.route.status === 'approximate')) out.push({kind: 'approx', label: t('map.legend_approx'), colour});
+  if (lines.some((l) => l.stations_geo.length)) out.push({kind: 'station', label: t('map.legend_station'), colour});
+  return out;
+}
+

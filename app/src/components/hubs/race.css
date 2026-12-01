@@ -1,0 +1,50 @@
+/* /builders/: the bar-chart race (builder-race.tsx). One series colour (--viz-bar); text in text colours. */
+.br { margin: 28px 0 0; }
+.br-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.br-head .fv-title { margin: 0; }
+.br-unit { font-size: 13.5px; color: var(--ink-2); }
+.br-stage { --rowh: 34px; position: relative; height: calc(var(--rowh) * 10); margin-top: 12px; overflow: hidden; border-bottom: 1px solid var(--line); }
+.br-year {
+  position: absolute; right: 4px; bottom: 6px; font: 700 clamp(44px, 9vw, 76px)/1 var(--font-cond); font-variant-numeric: tabular-nums;
+  color: var(--line-strong); letter-spacing: 0.01em; pointer-events: none;
+}
+.br-bars { list-style: none; margin: 0; padding: 0; }
+.br-bar { position: absolute; left: 0; right: 0; top: 0; height: var(--rowh); display: flex; align-items: center; gap: 8px; will-change: transform; }
+.br-fill { position: absolute; left: 0; top: 5px; bottom: 5px; width: calc(var(--w, 0%) * 0.62); min-width: 2px; background: var(--viz-bar, var(--metro-neutral)); border-radius: 0 4px 4px 0; }
+.br-name { position: relative; z-index: 1; margin-left: calc(var(--w, 0%) * 0.62 + 8px); font-size: 14px; font-weight: 600; color: var(--ink); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40%; }
+/* while the race runs (script): the bar scales and its label slides, transforms only (no layout per frame) */
+.br-bar[data-live] .br-fill { width: 62%; transform-origin: left center; transform: scaleX(var(--f, 0)); border-radius: 0 4px 4px 0; }
+.br-bar[data-live] .br-name { margin-left: 8px; }
+.br-bar[data-live] .br-name, .br-bar[data-live] .br-val { transform: translateX(var(--x, 0px)); }
+.br-name:hover { text-decoration: underline; }
+.br-val { position: relative; z-index: 1; font-size: 13.5px; font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
+.br-ctl { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.br-btn {
+  flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer;
+  background: var(--ink); color: var(--ground); transition: transform var(--dur-1) var(--ease-out);
+}
+.br-btn.is-ghost { background: transparent; color: var(--ink); border: 1px solid var(--line-strong); }
+.br-btn:active { transform: scale(0.94); }
+.br-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.br-btn svg { width: 18px; height: 18px; fill: currentColor; }
+.br-btn.is-ghost svg { fill: none; }
+.br-btn[hidden] { display: none; }
+.br-slider { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.br-slider input { width: 100%; min-height: 32px; accent-color: var(--ink); }
+.br-ticks { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.br-note { margin-top: 8px; }
+@media (max-width: 719px) {
+  .br-stage { --rowh: 32px; }
+  /* the bars take at most 46% of the width, a name at most a third: the leader's value stays on screen */
+  .br-name { font-size: 13px; max-width: 32%; }
+  .br-fill { width: calc(var(--w, 0%) * 0.46); }
+  .br-name { margin-left: calc(var(--w, 0%) * 0.46 + 6px); }
+  .br-bar[data-live] .br-fill { width: 46%; }
+  .br-bar[data-live] .br-name { margin-left: 6px; }
+}
+@media print { .br-ctl { display: none; } }
+/* phones: the bars take the full width, so the year gets a strip of its own under them */
+@media (max-width: 719px) {
+  .br-stage { height: calc(var(--rowh) * 10 + 44px); }
+  .br-year { bottom: 4px; font-size: 36px; }
+}

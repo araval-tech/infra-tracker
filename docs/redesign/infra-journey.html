@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaam Chalu Hai — Project discovery wireframe</title>
+<style>
+:root{color-scheme:light;font:16px/1.5 system-ui,sans-serif;background:#f4f4ed;color:#17251d;--ink:#17251d;--muted:#4d5e54;--line:#d1d8ce;--lime:#e0f599}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}a{color:inherit}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ad5329;outline-offset:3px}h1,h2,h3,p{margin:0}h1{font-size:clamp(2.35rem,7vw,4.55rem);letter-spacing:-.055em;line-height:1.04;max-width:18ch;margin:8px 0 12px}h2{letter-spacing:-.025em}p{max-width:62ch}.wrap{width:min(1040px,calc(100% - 42px));margin:auto}.bar,.row,.item-head,.foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.bar,.item-head,.foot{justify-content:space-between}.bar{padding:20px 0;border-bottom:1px solid var(--line)}.brand{display:flex;gap:8px;align-items:center;font-weight:850}.mark{width:18px;height:18px;border-radius:4px;background:repeating-linear-gradient(135deg,var(--ink) 0 3px,var(--lime) 3px 6px)}.flag,.eyebrow{font-size:.71rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase}.flag{background:#e7eddd;padding:5px 9px;border-radius:4px}.hero{padding:clamp(24px,5vw,50px) 0 22px}.hero>a{display:inline-block;margin-bottom:22px;font-size:.86rem}.muted{color:var(--muted)}.panel,.item,.facts>div,.map{background:white;border:1px solid var(--line);border-radius:10px}.panel{padding:clamp(15px,3vw,24px)}.filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.25fr);gap:12px}.filters label{display:grid;gap:5px;font-weight:700;font-size:.85rem}input,select,button{font:inherit;color:inherit}input,select{min-width:0;width:100%;padding:9px 10px;background:white;border:1px solid #9baaa0;border-radius:6px;min-height:44px}.panel .row{margin-top:14px}.button,button{display:inline-block;border:1px solid #9baaa0;border-radius:6px;padding:8px 12px;background:white;font-size:.89rem;font-weight:720;cursor:pointer;text-decoration:none;min-height:39px}.button:hover,button:hover{background:#eff4e6}.primary,button[aria-pressed="true"]{background:var(--ink);color:white;border-color:var(--ink)}.primary:hover,button[aria-pressed="true"]:hover{background:#365543}.result-bar{margin:21px 0 10px}.items{display:grid;gap:10px}.item{padding:17px;text-decoration:none;display:block}.item:hover{border-color:#395e49;background:#fbfdf7}.item h3{margin:5px 0}.chip{padding:4px 8px;border-radius:4px;background:#e8f0db;font-size:.78rem;font-weight:750}.chip.neutral{background:#ecefeb}.map{background:#e7eee1;padding:12px;margin-bottom:12px}.map svg{display:block;width:100%;height:auto;max-height:265px}.map p{font-size:.85rem}.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 24px}.facts>div{padding:15px}.facts dt{font-size:.83rem;color:var(--muted)}.facts dd{font-size:1.08rem;font-weight:750;margin:5px 0 0}.facts small{display:block;margin-top:4px;color:var(--muted)}.detail-grid{display:grid;grid-template-columns:1.65fr 1fr;gap:14px;align-items:start}.detail-grid h2{font-size:1.18rem;margin-bottom:12px}.event{border-top:1px solid var(--line);padding:12px 0}.event p,.context p,details p{font-size:.93rem;margin-top:5px}.context p+p{margin-top:12px}summary{cursor:pointer;font-weight:700}.source{font-size:.87rem}.foot{margin-top:34px;border-top:1px solid var(--line);padding:18px 0 30px;font-size:.83rem;color:var(--muted)}
+@media(max-width:660px){.wrap{width:calc(100% - 26px)}.filters{grid-template-columns:1fr 1fr}.filters label:first-child{grid-column:1/-1}.detail-grid{grid-template-columns:1fr}.facts{grid-template-columns:1fr;gap:6px}.facts>div{padding:10px 14px}.hero>a{margin-bottom:16px}}
+@media(max-width:350px){.filters{grid-template-columns:1fr}}
+</style>
+</head>
+<body><div class="wrap">
+<header class="bar"><span class="brand"><span class="mark" aria-hidden="true"></span>Kaam Chalu Hai</span><span class="flag">Clickable wireframe · Sample data</span></header>
+<main>
+<section id="results" aria-labelledby="results-title">
+<div class="hero"><a href="infra-wireframes.html">← Compare design directions</a><div class="eyebrow" id="entry-label">State directory</div><h1 id="results-title" tabindex="-1">Projects in Telangana</h1><p class="muted">Two example records show how search, filters and project details could work.</p></div>
+<form class="panel" id="filters">
+<div class="filters"><label>Find a project<input id="query" type="search" placeholder="Place, route or project name"></label><label>Transport type<select id="type"><option value="">All transport</option><option value="highway">Highways</option><option value="metro">Metro</option></select></label><label>Reported status<select id="status"><option value="">Any status</option><option value="building">Under construction</option><option value="planning">Planning</option></select></label></div>
+<div class="row"><button class="primary" type="submit">Apply filters</button><button id="clear" type="reset">Clear filters</button></div>
+</form>
+<div class="item-head result-bar"><p id="count" role="status"></p><div class="row" role="group" aria-label="Results view"><button id="list-button" type="button" aria-pressed="true">List</button><button id="map-button" type="button" aria-pressed="false">Map</button></div></div>
+<div class="map" id="result-map" hidden><svg viewBox="0 0 560 220" role="img" aria-label="Schematic NH-563 route between Jagtial and Karimnagar"><path d="M0 45L145 80 274 9 395 73 560 19M-5 162L115 142 292 211 411 119 560 158" fill="none" stroke="white" stroke-width="11"/><path d="M105 60L176 108 267 119 331 161 446 156" stroke="#236049" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><g fill="white" stroke="#236049" stroke-width="4"><circle cx="105" cy="60" r="8"/><circle cx="446" cy="156" r="8"/></g><g fill="#17251d" font-family="system-ui" font-size="20" font-weight="700"><text x="75" y="39">Jagtial</text><text x="388" y="190">Karimnagar</text><text x="218" y="98">NH-563</text></g></svg><p>Illustrative NH-563 route · not to scale. Project details remain available in the list.</p></div>
+<p id="no-map" class="panel" hidden>No map geometry for the current results. You can still open projects from the list.</p>
+<div class="items">
+<a class="item" id="highway-result" href="#nh563" data-type="highway" data-status="building" data-query="jagtial karimnagar nh563 highway telangana four-laning"><div class="item-head"><span class="eyebrow">Highway / NH-563</span><span class="chip">Under construction</span></div><h3>Jagtial–Karimnagar four-laning →</h3><p class="muted">Jagtial to Karimnagar · Telangana</p></a>
+<a class="item" id="metro-result" href="#metro" data-type="metro" data-status="planning" data-query="hyderabad metro airport corridor telangana planning"><div class="item-head"><span class="eyebrow">Metro / Hyderabad</span><span class="chip neutral">Planning</span></div><h3>Hyderabad Metro airport corridor →</h3><p class="muted">Hyderabad · Telangana</p></a>
+<div class="panel" id="empty" hidden><h3>No projects match</h3><p>Try a broader search or clear your filters. This prototype includes only two records.</p></div>
+</div>
+</section>
+
+<article id="nh563" hidden aria-labelledby="highway-title">
+<div class="hero"><a class="back" href="#results">← Back to results</a><div class="eyebrow">Highway / NH-563 / Telangana</div><h1 id="highway-title" tabindex="-1">Jagtial–Karimnagar four-laning</h1><p class="muted">Widening the highway between Jagtial and Karimnagar.</p></div>
+<dl class="facts"><div><dt>Reported status</dt><dd>Under construction</dd><small>Illustrative status</small></div><div><dt>Completion target</dt><dd>June 2027</dd><small>Illustrative target, not a forecast</small></div><div><dt>Latest update</dt><dd>12 Nov 2026</dd><a class="source" href="#highway-source" data-source>View sample source ↓</a></div></dl>
+<div class="detail-grid"><section class="panel"><h2>What changed</h2><div class="event"><div class="eyebrow">12 Nov 2026 / Target revised</div><p>In this example, the agency moves the target from March to June 2027. This does not show how much work was completed.</p></div><div class="event"><div class="eyebrow">3 Jul 2026 / Earlier report</div><p>The previous example record listed March 2027 as its target.</p></div><details id="highway-source"><summary>Sample source</summary><p>NHAI project status register is the kind of source this design would cite. The dates and timeline above are illustrative, not extracted from a live record.</p></details></section><section class="panel context"><h2>Route &amp; scope</h2><p><strong>Route:</strong> Jagtial to Karimnagar, NH-563</p><p><strong>Work:</strong> Four-laning</p><p><strong>Agency:</strong> National Highways Authority of India</p></section></div>
+</article>
+
+<article id="metro" hidden aria-labelledby="metro-title">
+<div class="hero"><a class="back" href="#results">← Back to results</a><div class="eyebrow">Metro / Hyderabad / Telangana</div><h1 id="metro-title" tabindex="-1">Hyderabad Metro airport corridor</h1><p class="muted">A proposed metro connection to Hyderabad’s airport.</p></div>
+<dl class="facts"><div><dt>Reported status</dt><dd>Planning</dd><small>Illustrative status</small></div><div><dt>Completion target</dt><dd>No date published</dd><small>Not enough information to assess a delay</small></div><div><dt>Latest update</dt><dd>8 Oct 2026</dd><a class="source" href="#metro-source" data-source>View sample source ↓</a></div></dl>
+<div class="detail-grid"><section class="panel"><h2>What changed</h2><div class="event"><div class="eyebrow">8 Oct 2026 / Planning update</div><p>This example reports a planning update without a completion date. It does not establish whether construction has started.</p></div><details id="metro-source"><summary>Sample source</summary><p>An official metro agency update would be linked here. This example is not a live project record.</p></details></section><section class="panel context"><h2>Route &amp; scope</h2><p><strong>Area:</strong> Hyderabad</p><p><strong>Work:</strong> Proposed airport metro connection</p><p><strong>Mapped route:</strong> Not shown in this example</p></section></div>
+</article>
+</main>
+<footer class="foot"><span>Prototype only · Dates, statuses and updates are illustrative.</span><a href="infra-wireframes.html">All five directions →</a></footer>
+</div>
+<script>
+const get = (id) => document.getElementById(id);
+const entries = {
+  'from-search': {label: 'Search / Karimnagar', query: 'Karimnagar'},
+  'from-map': {label: 'Map / NH-563', query: 'NH-563', map: true},
+  'from-state': {label: 'State directory'},
+  'from-highway': {label: 'Network / Highways', type: 'highway'},
+  'from-metro': {label: 'Network / Metro', type: 'metro'},
+};
+const records = Array.from(document.querySelectorAll('[data-type]'));
+const normalize = (value) => value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+let mapMode = false;
+let applied = {query: '', type: '', status: ''};
+function updateResults() {
+  const term = normalize(applied.query);
+  for (const record of records) {
+    record.hidden = !normalize(record.dataset.query).includes(term)
+      || !!(applied.type && record.dataset.type !== applied.type)
+      || !!(applied.status && record.dataset.status !== applied.status);
+  }
+  const count = records.filter((record) => !record.hidden).length;
+  const highwayVisible = !get('highway-result').hidden;
+  get('count').textContent = `${count} ${count === 1 ? 'project' : 'projects'} in this demo`;
+  get('empty').hidden = count > 0;
+  get('result-map').hidden = !mapMode || !highwayVisible;
+  get('no-map').hidden = !mapMode || highwayVisible || !count;
+  get('list-button').setAttribute('aria-pressed', String(!mapMode));
+  get('map-button').setAttribute('aria-pressed', String(mapMode));
+}
+function showRoute(focus) {
+  const route = location.hash.slice(1);
+  const project = route === 'nh563' || route === 'metro' ? route : null;
+  const entry = Object.hasOwn(entries, route) ? entries[route] : null;
+  if (entry) {
+    get('entry-label').textContent = entry.label;
+    applied = {query: entry.query || '', type: entry.type || '', status: ''};
+    for (const field of Object.keys(applied)) get(field).value = applied[field];
+    mapMode = !!entry.map;
+  }
+  get('results').hidden = !!project;
+  get('nh563').hidden = project !== 'nh563';
+  get('metro').hidden = project !== 'metro';
+  updateResults();
+  window.scrollTo(0, 0);
+  if (focus) (project ? get(project).querySelector('h1') : get('results-title')).focus({preventScroll: true});
+}
+get('filters').addEventListener('submit', (event) => {
+  event.preventDefault();
+  for (const field of Object.keys(applied)) applied[field] = get(field).value;
+  updateResults();
+});
+get('filters').addEventListener('reset', () => {
+  applied = {query: '', type: '', status: ''};
+  updateResults();
+});
+get('list-button').addEventListener('click', () => { mapMode = false; updateResults(); });
+get('map-button').addEventListener('click', () => { mapMode = true; updateResults(); });
+document.querySelectorAll('[data-source]').forEach((link) => link.addEventListener('click', (event) => {
+  event.preventDefault();
+  const details = get(link.hash.slice(1));
+  details.open = true;
+  details.querySelector('summary').focus();
+}));
+window.addEventListener('hashchange', () => showRoute(true));
+showRoute(false);
+</script>
+</body></html>

@@ -1,0 +1,378 @@
+# Rail registry configuration (owned by the rail work: sources/rail_*.py).
+# Scope: Indian Railways capacity works (new lines, doubling / 3rd / 4th lines, gauge conversion), Dedicated Freight
+# Corridors (DFCCIL), the Mumbai–Ahmedabad High Speed Rail (NHSRCL), and separately tracked major bridges / tunnels.
+# Out of scope for now (future): station redevelopment, electrification-only works, metro and RRTS (the METRO work).
+
+# ---------------------------------------------------------------------------------------------------------------
+# PIB: title search (JSON endpoint behind AdvanceSearch.aspx). kind "cabinet" = Cabinet / CCEA approvals of works
+# (filtered by title in rail_pib.is_cabinet_rail_works); other kinds keep titles matching title_re.
+# ---------------------------------------------------------------------------------------------------------------
+[pib]
+start = "2019-01-01"
+
+[[pib.queries]]
+text = "Rail"
+ministry = "ccea"
+kind = "cabinet"
+
+[[pib.queries]]
+text = "Rail"
+ministry = "cabinet"
+kind = "cabinet"
+
+[[pib.queries]]
+text = "Rail"
+ministry = "cabinet_decisions"
+kind = "cabinet"
+
+[[pib.queries]]
+text = "Rail"
+ministry = "cci"
+kind = "cabinet"
+
+[[pib.queries]]
+text = "line"
+ministry = "ccea"
+kind = "cabinet"
+
+[[pib.queries]]
+text = "doubling"
+ministry = "ccea"
+kind = "cabinet"
+
+[[pib.queries]]
+text = "tracking"
+ministry = "ccea"
+kind = "cabinet"
+
+[[pib.queries]]
+text = "gauge"
+ministry = "ccea"
+kind = "cabinet"
+
+[[pib.queries]]
+text = "Bullet Train"
+kind = "hsr"
+title_re = "bullet train|high[- ]speed rail|mahsr"
+
+[[pib.queries]]
+text = "High-Speed Rail"
+kind = "hsr"
+title_re = "mumbai|ahmedabad|bullet|mahsr|high[- ]speed rail (?:corridors?|future|network)"
+
+[[pib.queries]]
+text = "High Speed Rail"
+kind = "hsr"
+title_re = "mumbai|ahmedabad|bullet|mahsr|high[- ]speed rail (?:corridors?|future|network)"
+
+# Union Budget 2026-27 (1-Feb-2026) announced seven new HSR corridors: the Railways budget-day releases
+[[pib.queries]]
+text = "High Speed Connectivity"
+ministry = "railways"
+kind = "hsr"
+title_re = "high[- ]speed connectivity"
+
+[[pib.queries]]
+text = "Union Budget"
+ministry = "railways"
+kind = "hsr"
+title_re = "^union budget 20\\d\\d.{1,3}\\d\\d drives"
+
+[[pib.queries]]
+text = "Freight Corridor"
+kind = "dfc"
+title_re = "dedicated freight corridor|\\bdfc"
+
+[[pib.queries]]
+text = "Chenab"
+kind = "usbrl"
+title_re = "chenab|usbrl|udhampur|srinagar|baramulla|anji"
+
+[[pib.queries]]
+text = "Rail Renaissance"
+kind = "usbrl"
+title_re = "jammu|kashmir"
+
+# ---------------------------------------------------------------------------------------------------------------
+# Parliament (Lok Sabha JSON API; keyword = subject). Kept: ministry RAILWAYS and subject matching subject_re.
+# ---------------------------------------------------------------------------------------------------------------
+[sansad]
+lok_sabhas = [18, 17]
+terms = ["Railway Project", "Rail Project", "Railway Line", "Rail Line", "New Line", "Doubling", "Bullet Train",
+         "High Speed", "Freight Corridor", "Gauge Conversion", "Rail Link", "Railway Connectivity",
+         "Rail Connectivity", "Multitracking", "Third Line", "Chenab"]
+subject_re = "project|line|doubling|tracking|corridor|bullet|high.?speed|gauge|connectivity|rail link|chenab|usbrl|bridge"
+max_answers = 450
+
+# ---------------------------------------------------------------------------------------------------------------
+# Flagship projects: identity, scope and official pages. Facts shown on the site still come from sources
+# (PIB, Parliament, NHSRCL pages, news); these entries only say what the project is and where to look.
+# ---------------------------------------------------------------------------------------------------------------
+[[flagship]]
+key = "hsr:nhsrcl-mumbai-ahmedabad-hsr"
+agency = "hsr"
+name = "Mumbai–Ahmedabad High Speed Rail (bullet train)"
+kind = "high_speed"
+executing_agency = "NHSRCL"
+endpoints = ["Mumbai (Bandra Kurla Complex)", "Sabarmati (Ahmedabad)"]
+# places the approximate line passes through when OSM geometry is unavailable (stations named by NHSRCL; "Mumbai" =
+# the city point used for the BKC terminal)
+stations = ["Mumbai", "Thane", "Virar", "Boisar", "Vapi", "Bilimora", "Surat", "Bharuch", "Vadodara", "Anand", "Ahmedabad", "Sabarmati"]
+states = ["Maharashtra", "Gujarat", "Dadra and Nagar Haveli and Daman and Diu"]
+official_url = "https://www.nhsrcl.in/project-overview.aspx"
+aliases = ["MAHSR", "Mumbai-Ahmedabad Bullet Train", "Mumbai–Ahmedabad High-Speed Rail", "bullet train"]
+osm_name_re = "(?i)high.?speed|bullet|MAHSR|Shinkansen"
+osm_bbox = [18.95, 72.75, 23.15, 73.25]
+
+# ---------------------------------------------------------------------------------------------------------------
+# High-speed rail corridors announced but not sanctioned (added 2026-11-25). Identity and route places only; every
+# fact (announcement, survey / DPR status, "none sanctioned", combined length / investment) is read from PIB releases
+# and Lok Sabha answers by rail_hsr.py, or from sourced entries in config/corrections.toml.
+#   stations        route places as published (end cities, plus the places named for the DPR corridor in PIB,
+#                   10-Mar-2021, PRID=1703806, or for the 2026 corridor in PIB, 1-Feb-2026, PRID=2221838); the
+#                   approximate line on the map is a straight line through them, never the alignment
+#   states          only the states of the places named (the states in between are not published)
+#   also_listed_as  how older official lists name a longer corridor this one is part of (facts from those lists are
+#                   shown "as part of ...")
+#   announced_in    "budget-2026" for the seven corridors of the Union Budget 2026-27 (speech, 1-Feb-2026, para 40)
+#   progress_sentences = false: the MAHSR progress / cost sentence rules never run on these corridors
+# Lengths and costs per corridor are not published: "can be firmed up only after DPR is finalised" (Lok Sabha
+# Unstarred Q.2899, 05-Aug-2026).
+# ---------------------------------------------------------------------------------------------------------------
+[[flagship]]
+key = "hsr:nhsrcl-mumbai-pune-hsr"
+agency = "hsr"
+name = "Mumbai–Pune High Speed Rail (bullet train)"
+kind = "high_speed"
+dpr_agency = "NHSRCL"
+endpoints = ["Mumbai", "Pune"]
+stations = ["Mumbai", "Pune"]
+states = ["Maharashtra"]
+also_listed_as = ["Mumbai–Pune–Hyderabad", "Mumbai–Hyderabad"]
+announced_in = "budget-2026"
+aliases = ["Mumbai–Pune high-speed rail", "Mumbai-Pune HSR", "Mumbai–Pune bullet train"]
+progress_sentences = false
+
+[[flagship]]
+key = "hsr:nhsrcl-pune-hyderabad-hsr"
+agency = "hsr"
+name = "Pune–Hyderabad High Speed Rail (bullet train)"
+kind = "high_speed"
+dpr_agency = "NHSRCL"
+endpoints = ["Pune", "Hyderabad"]
+stations = ["Pune", "Hyderabad"]
+states = ["Maharashtra", "Telangana"]
+also_listed_as = ["Mumbai–Pune–Hyderabad", "Mumbai–Hyderabad"]
+announced_in = "budget-2026"
+aliases = ["Pune–Hyderabad high-speed rail", "Pune-Hyderabad HSR", "Pune–Hyderabad bullet train"]
+progress_sentences = false
+
+[[flagship]]
+key = "hsr:nhsrcl-hyderabad-bengaluru-hsr"
+agency = "hsr"
+name = "Hyderabad–Bengaluru High Speed Rail (bullet train)"
+kind = "high_speed"
+endpoints = ["Hyderabad", "Bengaluru"]
+stations = ["Hyderabad", "Bengaluru"]
+states = ["Telangana", "Karnataka"]
+announced_in = "budget-2026"
+aliases = ["Hyderabad–Bengaluru high-speed rail", "Bengaluru–Hyderabad high-speed", "Hyderabad-Bengaluru HSR"]
+progress_sentences = false
+
+[[flagship]]
+key = "hsr:nhsrcl-hyderabad-chennai-hsr"
+agency = "hsr"
+name = "Hyderabad–Chennai High Speed Rail (bullet train)"
+kind = "high_speed"
+endpoints = ["Hyderabad", "Chennai"]
+stations = ["Hyderabad", "Chennai"]
+states = ["Telangana", "Tamil Nadu"]
+announced_in = "budget-2026"
+aliases = ["Hyderabad–Chennai high-speed rail", "Chennai–Hyderabad high-speed", "Hyderabad-Chennai HSR"]
+progress_sentences = false
+
+[[flagship]]
+key = "hsr:nhsrcl-chennai-bengaluru-hsr"
+agency = "hsr"
+name = "Chennai–Bengaluru High Speed Rail (bullet train)"
+kind = "high_speed"
+dpr_agency = "NHSRCL"
+endpoints = ["Chennai", "Bengaluru"]
+stations = ["Chennai", "Bengaluru"]
+states = ["Tamil Nadu", "Karnataka"]
+also_listed_as = ["Chennai–Bangalore–Mysore", "Chennai–Mysore"]
+announced_in = "budget-2026"
+aliases = ["Chennai–Bengaluru high-speed rail", "Chennai-Bengaluru HSR", "CBHSR"]
+tender_terms = ["\\bCBHSR\\b", "chennai[\\s-]*bengaluru", "chennai[\\s-]*bangalore"]
+progress_sentences = false
+
+[[flagship]]
+key = "hsr:nhsrcl-delhi-varanasi-hsr"
+agency = "hsr"
+name = "Delhi–Varanasi High Speed Rail (bullet train)"
+kind = "high_speed"
+dpr_agency = "NHSRCL"
+endpoints = ["Delhi", "Varanasi"]
+# places named for the DPR corridor "Delhi-Noida-Agra-Kanpur-Lucknow-Varanasi" (PIB, 10-Mar-2021)
+stations = ["Delhi", "Noida", "Agra", "Kanpur", "Lucknow", "Varanasi"]
+states = ["Delhi", "Uttar Pradesh"]
+announced_in = "budget-2026"
+aliases = ["Delhi–Varanasi high-speed rail", "Delhi-Varanasi HSR", "DVHSR"]
+progress_sentences = false
+
+[[flagship]]
+key = "hsr:nhsrcl-varanasi-siliguri-hsr"
+agency = "hsr"
+name = "Varanasi–Siliguri High Speed Rail (bullet train)"
+kind = "high_speed"
+endpoints = ["Varanasi", "Siliguri"]
+# "from Varanasi via Patna to Siliguri" (PIB, 1-Feb-2026); "Varanasi–Patna–Siliguri" (PIB, 3-Jul-2026)
+stations = ["Varanasi", "Patna", "Siliguri"]
+states = ["Uttar Pradesh", "Bihar", "West Bengal"]
+announced_in = "budget-2026"
+aliases = ["Varanasi–Siliguri high-speed rail", "Varanasi-Siliguri HSR"]
+progress_sentences = false
+
+# corridors on the earlier official survey / DPR list (PIB 10-Mar-2021; Lok Sabha 2022-2023) that the 2026 Budget
+# did not name
+[[flagship]]
+key = "hsr:nhsrcl-delhi-ahmedabad-hsr"
+agency = "hsr"
+name = "Delhi–Ahmedabad High Speed Rail (bullet train)"
+kind = "high_speed"
+dpr_agency = "NHSRCL"
+endpoints = ["Delhi", "Ahmedabad"]
+stations = ["Delhi", "Jaipur", "Udaipur", "Ahmedabad"]
+states = ["Delhi", "Rajasthan", "Gujarat"]
+aliases = ["Delhi–Ahmedabad high-speed rail", "Delhi-Ahmedabad HSR"]
+progress_sentences = false
+
+[[flagship]]
+key = "hsr:nhsrcl-delhi-amritsar-hsr"
+agency = "hsr"
+name = "Delhi–Amritsar High Speed Rail (bullet train)"
+kind = "high_speed"
+dpr_agency = "NHSRCL"
+endpoints = ["Delhi", "Amritsar"]
+stations = ["Delhi", "Chandigarh", "Ludhiana", "Jalandhar", "Amritsar"]
+states = ["Delhi", "Chandigarh", "Punjab"]
+aliases = ["Delhi–Amritsar high-speed rail", "Delhi-Amritsar HSR"]
+progress_sentences = false
+
+[[flagship]]
+key = "hsr:nhsrcl-mumbai-nagpur-hsr"
+agency = "hsr"
+name = "Mumbai–Nagpur High Speed Rail (bullet train)"
+kind = "high_speed"
+dpr_agency = "NHSRCL"
+endpoints = ["Mumbai", "Nagpur"]
+stations = ["Mumbai", "Nashik", "Nagpur"]
+states = ["Maharashtra"]
+aliases = ["Mumbai–Nagpur high-speed rail", "Mumbai-Nagpur HSR"]
+progress_sentences = false
+
+[[flagship]]
+key = "hsr:nhsrcl-varanasi-howrah-hsr"
+agency = "hsr"
+name = "Varanasi–Howrah High Speed Rail (bullet train)"
+kind = "high_speed"
+dpr_agency = "NHSRCL"
+endpoints = ["Varanasi", "Howrah"]
+stations = ["Varanasi", "Patna", "Howrah"]
+states = ["Uttar Pradesh", "Bihar", "West Bengal"]
+aliases = ["Varanasi–Howrah high-speed rail", "Varanasi-Howrah HSR"]
+progress_sentences = false
+
+[[flagship]]
+key = "dfc:dfccil-western-dfc"
+agency = "dfc"
+name = "Western Dedicated Freight Corridor (JNPT–Dadri)"
+kind = "freight_corridor"
+executing_agency = "DFCCIL"
+endpoints = ["Jawaharlal Nehru Port (JNPT)", "Dadri"]
+states = ["Maharashtra", "Gujarat", "Rajasthan", "Haryana", "Uttar Pradesh"]
+official_url = "https://dfccil.com/"
+aliases = ["WDFC", "Western DFC", "Western Dedicated Freight Corridor"]
+osm_name_re = "(?i)western dedicated freight|western dfc|\\bWDFC\\b"
+osm_bbox = [18.80, 72.80, 28.75, 77.70]
+
+[[flagship]]
+key = "dfc:dfccil-eastern-dfc"
+agency = "dfc"
+name = "Eastern Dedicated Freight Corridor (Ludhiana–Sonnagar)"
+kind = "freight_corridor"
+executing_agency = "DFCCIL"
+endpoints = ["Sahnewal (Ludhiana)", "Sonnagar"]
+states = ["Punjab", "Haryana", "Uttar Pradesh", "Bihar"]
+official_url = "https://dfccil.com/"
+aliases = ["EDFC", "Eastern DFC", "Eastern Dedicated Freight Corridor"]
+osm_name_re = "(?i)eastern dedicated freight|eastern dfc|\\bEDFC\\b"
+osm_bbox = [24.80, 75.80, 31.00, 84.40]
+
+[[flagship]]
+key = "rail:nr-udhampur-srinagar-baramulla-usbrl"
+agency = "rail"
+name = "Udhampur–Srinagar–Baramulla Rail Link (USBRL), incl. the Chenab and Anji bridges"
+kind = "new_line"
+executing_agency = "Northern Railway (with KRCL and IRCON)"
+zone = "nr"
+endpoints = ["Udhampur", "Baramulla"]
+stations = ["Udhampur", "Katra", "Reasi", "Sangaldan", "Banihal", "Qazigund", "Srinagar", "Baramula"]
+states = ["Jammu and Kashmir"]
+official_url = "https://nr.indianrailways.gov.in/"
+aliases = ["USBRL", "Udhampur-Srinagar-Baramulla", "Chenab bridge", "Chenab Rail Bridge", "Anji Khad"]
+reference = true  # completed; kept as a reference project
+osm_bbox = [32.93, 74.20, 34.35, 75.35]  # north of Udhampur: the USBRL is the only railway in this box
+
+# ---------------------------------------------------------------------------------------------------------------
+# Tender organisations -> rail agency / project. For the TENDERS work's CPPP / GePNIC crawl: a tender from one of
+# these organisations belongs to the rail agency named here; `project` pins it to one project when the organisation
+# only builds that project. Matching is case-insensitive on the organisation name (any listed pattern).
+# ---------------------------------------------------------------------------------------------------------------
+[[tender_org]]
+patterns = ["National High Speed Rail Corporation", "NHSRCL"]
+agency = "hsr"
+executing_agency = "NHSRCL"
+project = "hsr:nhsrcl-mumbai-ahmedabad-hsr"
+
+[[tender_org]]
+patterns = ["Dedicated Freight Corridor Corporation", "DFCCIL"]
+agency = "dfc"
+executing_agency = "DFCCIL"
+
+[[tender_org]]
+patterns = ["Rail Vikas Nigam", "RVNL"]
+agency = "rail"
+executing_agency = "RVNL"
+
+[[tender_org]]
+patterns = ["IRCON", "Ircon International"]
+agency = "rail"
+executing_agency = "IRCON"
+
+[[tender_org]]
+patterns = ["Rail Infrastructure Development Company (Karnataka)", "K-RIDE", "KRIDE"]
+agency = "rail"
+executing_agency = "K-RIDE"
+
+[[tender_org]]
+patterns = ["Konkan Railway", "KRCL"]
+agency = "rail"
+executing_agency = "KRCL"
+
+[[tender_org]]
+patterns = ["RITES"]
+agency = "rail"
+executing_agency = "RITES"
+
+[[tender_org]]
+patterns = ["Indian Railways", "Ministry of Railways", "Railway Board"]
+agency = "rail"
+executing_agency = "Indian Railways"
+
+# ---------------------------------------------------------------------------------------------------------------
+# Sources that are checked but not crawled (robots.txt / login / captcha). Recorded on every snapshot.
+# ---------------------------------------------------------------------------------------------------------------
+[gated]
+ireps = "https://www.ireps.gov.in/"
+dfccil = "https://dfccil.com/"

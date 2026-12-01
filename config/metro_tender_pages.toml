@@ -1,0 +1,213 @@
+# Metro corporations' own tender pages (sources/metro_corp_tenders.py; `tracker metro tenders-crawl`, daily after
+# the metro step). Only pages that robots.txt allows and that are plain HTML tables (no login, no captcha, no
+# JavaScript-only rendering) are crawled. Survey of 2026-11-25: docs/research/metro-corp-tenders.md.
+#
+# One [[corp_tender_page]] per corporation:
+#   key          tender source and id prefix ("gmrc" -> tenders.source "gmrc", tender ids "gmrc:<ref slug>")
+#   org          tenders.org; must match the corporation's [[tender_org]] pattern in config/metro.toml so the
+#                metro tender linker (sources/metro_tenders.py) links its tenders to lines
+#   org_match    regex for the same corporation's tenders from other sources (CPPP / GePNIC): a live row whose
+#                reference number one of them already holds is not stored twice
+#   system       metro.toml system of its tenders; title_systems = {word = system} when a title / project names
+#                another city's system (GMRC: Surat)
+#   pages        {kind = "live" | "awarded", url, nit_pdf?, columns?}: every <table> on a page whose header names a
+#                tender number and a work column is read; "awarded" tables (a contractor column) become award facts
+#   nit_pdf      read the first pages of each new live tender's NIT PDF for its approximate cost and completion
+#                period (once per document; at most `max_pdfs` per corporation per run)
+#   enabled      false = never fetched; `status` / `note` record the survey verdict
+#
+# Columns are recognised by their header text (see HEADER_FIELDS in the module); `columns = {field = 'regex'}`
+# overrides one field's header pattern for a page.
+
+[defaults]
+min_interval = 2.0      # seconds between requests to one host (the metro sources' floor; never below 1.5)
+max_pdfs = 100          # NIT PDFs read per corporation per run (first run of GMRC: ~85; later runs: the new ones)
+pdf_max_bytes = 8000000 # larger documents are not read
+pdf_pages = 3           # pages of a NIT read for cost / period (the summary table is on page 1 or 2)
+
+[[corp_tender_page]]
+key = "gmrc"
+name = "Gujarat Metro Rail Corporation (GMRC) Limited"
+short = "GMRC website"
+org = "Gujarat Metro Rail Corporation (GMRC) Limited"
+org_match = '(?i)gujarat metro rail|\bgmrc'
+site = "https://www.gujaratmetrorail.com"
+state = "Gujarat"
+system = "ahmedabad-metro"
+title_systems = { surat = "surat-metro" }
+status = "usable"
+note = "86 live tenders (6 columns, NIT / addendum PDFs) and 354 award rows (352 distinct) (contractor, work order date; no value) on 2026-11-25; GMRC tenders run on nprocure.com, which the tracker does not crawl"
+pages = [
+  { kind = "live", url = "https://www.gujaratmetrorail.com/tenders/", nit_pdf = true },
+  { kind = "awarded", url = "https://www.gujaratmetrorail.com/awarded-tenders/" },
+]
+
+[[corp_tender_page]]
+key = "punemetro"
+name = "Maharashtra Metro Rail Corporation (Maha-Metro): Pune Metro"
+short = "Pune Metro website"
+org = "Maharashtra Metro Rail Corporation Limited (Maha-Metro), Pune Metro Rail Project"
+org_match = '(?i)maharashtra metro rail|maha-?metro|pune metro'
+site = "https://punemetrorail.org"
+state = "Maharashtra"
+system = "pune-metro"
+project = "Pune Metro Rail Project"
+ref_phase = { '^P1' = "Phase 1", '^P2' = "Phase 2" }  # Pune's tender numbers start with the phase
+status = "usable"
+note = "one 6.5 MB page: 54 live tenders (Phase 1 and Phase 2 tables) and two award tables (141 distinct visible awards, 102 with an amount; ~270 hidden placeholder rows are skipped) on 2026-11-25; NITs give the EMD, not the cost; Mahatenders (GePNIC) is robots-blocked, so these tenders are not held from any other source"
+pages = [
+  { kind = "live", url = "https://punemetrorail.org/tenders", nit_pdf = true },
+]
+
+[[corp_tender_page]]
+key = "cmrl"
+name = "Chennai Metro Rail Limited"
+short = "CMRL website"
+org = "Chennai Metro Rail Limited"
+org_match = '(?i)chennai metro rail|\bcmrl\b'
+site = "https://chennaimetrorail.org"
+state = "Tamil Nadu"
+system = "chennai-metro"
+status = "usable (awards only)"
+note = "live tenders are on CPPP eprocure.gov.in (crawled); the awarded-tenders page (101 awards with contractor, value incl. GST and award date) and its archive (78 Phase II awards) are read for award facts"
+pages = [
+  { kind = "awarded", url = "https://chennaimetrorail.org/awarded-tenders/" },
+  { kind = "awarded", url = "https://chennaimetrorail.org/archive-awarded-tenders/", columns = { contractor = '(?i)name of the firm', value = '(?i)^details$' } },
+]
+
+# --- surveyed, not crawled (2026-11-25) ---------------------------------------------------------------------------
+
+[[corp_tender_page]]
+key = "dmrc"
+name = "Delhi Metro Rail Corporation Limited"
+site = "https://www.delhimetrorail.com/tenders"
+system = "delhi-metro"
+enabled = false
+status = "covered"
+note = "JavaScript-only page (5.7 KB shell, no table in the HTML); DMRC tenders are held from CPPP etenders + eprocure (64)"
+
+[[corp_tender_page]]
+key = "mmrcl"
+name = "Mumbai Metro Rail Corporation Limited"
+site = "https://mmrcl.com/tenders"
+system = "mumbai-metro"
+enabled = false
+status = "js-only"
+note = "JavaScript-only page (4.4 KB shell); Mahatenders is robots-blocked, so MMRCL tenders are not held"
+
+[[corp_tender_page]]
+key = "mmrda"
+name = "Mumbai Metropolitan Region Development Authority"
+site = "https://mmrda.maharashtra.gov.in/tenders"
+system = "mumbai-metro"
+enabled = false
+status = "unreachable"
+note = "TLS certificate does not verify (incomplete chain); not fetched with verification turned off"
+
+[[corp_tender_page]]
+key = "nagpurmetro"
+name = "Maha-Metro Nagpur"
+site = "https://www.metrorailnagpur.com/nagpur-metro-tenders"
+system = "nagpur-metro"
+enabled = false
+status = "blocked"
+note = "JavaScript-only page with a captcha; robots.txt is served as an HTML page"
+
+[[corp_tender_page]]
+key = "bmrcl"
+name = "Bangalore Metro Rail Corporation Limited"
+site = "https://english.bmrc.co.in/"
+system = "namma-metro"
+enabled = false
+status = "covered"
+note = "no tender page on the English site (/tenders and /tender are 404); BMRCL tenders are on CPPP (held) and Karnataka KPPP"
+
+[[corp_tender_page]]
+key = "hmrl"
+name = "Hyderabad Metro Rail Limited"
+site = "https://hmrl.co.in/tenders/"
+system = "hyderabad-metro"
+enabled = false
+status = "usable (not built)"
+note = "WordPress / Elementor list (tender name, start / close date, PDF), ~6 per page over 2 pages, no <table>; awards page has no list; left for a later pass (low volume)"
+
+[[corp_tender_page]]
+key = "ltmrhl"
+name = "L&T Metro Rail (Hyderabad) Limited"
+site = "https://www.ltmetro.com/"
+system = "hyderabad-metro"
+enabled = false
+status = "unreachable"
+note = "TLS certificate does not verify"
+
+[[corp_tender_page]]
+key = "kmrc"
+name = "Kolkata Metro Rail Corporation"
+site = "https://kmrc.in/kmrc_tenders.php?content_type=active"
+system = "kolkata-metro"
+enabled = false
+status = "stale"
+note = "plain HTML, but the 'active' list (239 rows) is stale: newest entry 2020, half are discharge notices, no dates; awarded / evaluation lists are empty; KMRC now tenders on kmrcl.ewizard.in"
+
+[[corp_tender_page]]
+key = "upmrc"
+name = "Uttar Pradesh Metro Rail Corporation Limited"
+site = "https://www.upmetrorail.com/en/tenders"
+system = "lucknow-metro"
+enabled = false
+status = "covered"
+note = "JavaScript-only page (3.2 KB shell); UPMRC tenders are held from CPPP (13)"
+
+[[corp_tender_page]]
+key = "kmrl"
+name = "Kochi Metro Rail Limited"
+site = "https://kochimetro.org/tenders/"
+system = "kochi-metro"
+enabled = false
+status = "unreachable"
+note = "timed out twice (robots.txt and page); KMRL tenders are held from Kerala eTenders (12)"
+
+[[corp_tender_page]]
+key = "mpmrcl"
+name = "Madhya Pradesh Metro Rail Corporation Limited"
+site = "https://mpmetrorail.com/tenders"
+system = "bhopal-metro"
+enabled = false
+status = "unreachable"
+note = "TLS handshake fails (server needs unsafe legacy renegotiation); MPMRCL tenders are held from CPPP / MP Tenders"
+
+[[corp_tender_page]]
+key = "pmrcl"
+name = "Patna Metro Rail Corporation"
+site = "https://patnametro.in/"
+system = "patna-metro"
+enabled = false
+status = "robots"
+note = "robots.txt disallows the site for our user agent (parked-domain rules); Patna Metro tenders are on Bihar eProc"
+
+[[corp_tender_page]]
+key = "ncrtc"
+name = "National Capital Region Transport Corporation"
+site = "https://ncrtc.in/tender-awarded-2/"
+system = "ncrtc-rrts"
+enabled = false
+status = "covered"
+note = "live tenders link to CPPP (held, 9); 'Tender Awarded' is 10 pages of WordPress posts without a table; not built"
+
+[[corp_tender_page]]
+key = "jmrc"
+name = "Jaipur Metro Rail Corporation"
+site = "https://transport.rajasthan.gov.in/content/transportportal/en/metro/business-with-us/current-tenders.html"
+system = "jaipur-metro"
+enabled = false
+status = "covered"
+note = "'Current Tenders' links to Rajasthan eProc (held, 12); the Phase 2 tender-status table has 4 packages"
+
+[[corp_tender_page]]
+key = "nmrc"
+name = "Noida Metro Rail Corporation"
+site = "https://www.nmrcnoida.com/Tenders"
+system = "noida-metro"
+enabled = false
+status = "unreachable"
+note = "the server sends a malformed HTTP header (space before the colon); NMRC tenders are held from UP eTenders (6)"

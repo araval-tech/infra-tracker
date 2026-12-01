@@ -1,0 +1,63 @@
+# MMRDA's own project pages for the Mumbai metro lines it builds (sources/metro_mmrda.py, `tracker metro mmrda`).
+# One page per line; only the Overview / Project Features / Details of Project / Present Status tabs are read.
+# `line` = the catalogue line (config/metro.toml) the whole page is about. A page that covers two lines gives
+# `sections` instead: the "Metro Line N" headings of its Present Status tab -> line ids (its combined length,
+# stations and cost are then skipped: they belong to neither line).
+# Never add a land, resettlement or PAP page here.
+
+[[page]]
+url = "https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-1/overview"
+line = "mmopl-line-1"
+about = "Metro Line 1 (Versova – Andheri – Ghatkopar)"
+
+[[page]]
+url = "https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-2A/overview"
+line = "mmrda-line-2a"
+about = "Metro Line 2A (Dahisar – D.N. Nagar)"
+
+[[page]]
+url = "https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-2b/overview"
+line = "mmrda-line-2b"
+about = "Metro Line 2B (D.N. Nagar – Mandale)"
+
+[[page]]
+url = "https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"
+line = "mmrda-line-4"
+about = "Metro Line 4 (Wadala – Kasarvadavali)"
+
+[[page]]
+url = "https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4-A/metro-line-4"
+line = "mmrda-line-4a"
+about = "Metro Line 4A (Kasarvadavali – Gaimukh)"
+
+[[page]]
+url = "https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-5/overview"
+line = "mmrda-line-5"
+about = "Metro Line 5 (Thane – Bhiwandi – Kalyan)"
+
+[[page]]
+url = "https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-6/overview"
+line = "mmrda-line-6"
+about = "Metro Line 6 (Swami Samarth Nagar – Vikhroli)"
+
+[[page]]
+url = "https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-7/overview"
+line = "mmrda-line-7"
+about = "Metro Line 7 (Andheri East – Dahisar East)"
+
+[[page]]
+url = "https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-9/overview"
+about = "Metro Line 9 and 7A (Line 7 extensions)"
+  [page.sections]
+  "Metro Line 7A" = "mmrda-line-7a"
+  "Metro Line 9" = "mmrda-line-9"
+
+[[page]]
+url = "https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-12/overview"
+line = "mmrda-line-12"
+about = "Metro Line 12 (Kalyan – Taloja)"
+
+[[page]]
+url = "https://mmrda.maharashtra.gov.in/en/projects/transport/mumbai-monorail/overview"
+line = "mmrda-monorail"
+about = "Mumbai Monorail (Chembur – Wadala – Sant Gadge Maharaj Chowk)"

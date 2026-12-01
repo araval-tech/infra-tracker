@@ -1,0 +1,7 @@
+# rendered films and their frame folders stay local (large, reproducible with tools/record.cjs)
+recordings/*.mp4
+recordings/*.webm
+recordings/*.frames/
+
+# the extracted concept data is small (1.2 MB) and needed to run; the repo root ignores data/
+!data/

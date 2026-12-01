@@ -1,0 +1,1121 @@
+{
+  "_meta": {
+    "note": "Earlier English wordings of keys whose text changed (2026-11 brevity pass). Never shown or translated: plain.recover() / recover_note() read event titles, notes and labels stored in the database in an older wording with these, and re-render them in today's words from strings/en.json. Add the old value of a key here whenever you change a stored-sentence string (hist., rail.ev., rail.hist., sh.ev., sh.hist., metro.ev., metro.hist., sx.ev., sx.hist., src., costnote., costlabel., geo.note., attr., route.approx.) or a label."
+  },
+  "late.no_date": [
+    "No scheduled completion date published"
+  ],
+  "late.caveat": [
+    "against the scheduled date in NHAI's data; extensions may have been granted"
+  ],
+  "late.caveat.nhidcl": [
+    "against the scheduled date in NHIDCL's monthly report; extensions may have been granted"
+  ],
+  "dq.uc_progress_99": [
+    "Shown as being built, but work done is {pct}%."
+  ],
+  "dq.completed_zero_progress": [
+    "Shown as finished, but work done is recorded as 0%."
+  ],
+  "dq.not_started_with_progress": [
+    "Shown as not started, but work done is {pct}%."
+  ],
+  "dq.uc_no_schedule": [
+    "Shown as being built, but no scheduled completion date is published."
+  ],
+  "dq.schedule_before_start": [
+    "The scheduled completion date ({scheduled}) is before the start date ({start})."
+  ],
+  "dq.progress_over_100": [
+    "Work done is recorded as more than 100% ({pct}%)."
+  ],
+  "dq.stale_record": [
+    "This record was last updated on {date}."
+  ],
+  "dq.cost_unit_unclear": [
+    "The published cost (₹{cost} crore for {km} km) looks too small for the length; the unit may not be crore."
+  ],
+  "mode.epc": [
+    "Government-funded, built by a contractor (EPC)"
+  ],
+  "mode.epc.explain": [
+    "The government pays for the work. A contractor designs and builds the road for a fixed price."
+  ],
+  "mode.ham.explain": [
+    "The government pays 40% of the cost while the road is built. The builder raises the rest and is repaid in instalments over 15 years while it maintains the road."
+  ],
+  "mode.bot_toll.explain": [
+    "A private company pays for and builds the road, then collects tolls for a fixed number of years to get its money back."
+  ],
+  "mode.bot_annuity.explain": [
+    "A private company pays for and builds the road. The government repays it in fixed instalments over the concession period."
+  ],
+  "mode.bot.explain": [
+    "A private company pays for and builds the road and runs it for a fixed number of years before handing it back."
+  ],
+  "mode.omt.explain": [
+    "A private company runs and maintains an existing road and collects tolls for a fixed period."
+  ],
+  "mode.tot.explain": [
+    "The government leased a finished road to a private company for an upfront payment. The company collects tolls and maintains the road."
+  ],
+  "mode.item_rate": [
+    "Government-funded, paid per item of work (item rate)"
+  ],
+  "mode.item_rate.explain": [
+    "The government pays the contractor for each item of work done, at agreed rates."
+  ],
+  "mode.dbfot.explain": [
+    "A private company designs, pays for and builds the road, then collects tolls for a fixed number of years to get its money back."
+  ],
+  "mode.tbd": [
+    "Contract type not decided yet"
+  ],
+  "mode.tbd.explain": [
+    "NHAI's data says the contract type is still to be decided."
+  ],
+  "mode.unknown.explain": [
+    "The record does not say how the work is contracted."
+  ],
+  "what.new_road": [
+    "Building a new {lanes}-lane road, {km} km"
+  ],
+  "what.new_expressway": [
+    "Building a new {lanes}-lane expressway, {km} km"
+  ],
+  "what.study": [
+    "Planning study and project report for {km} km"
+  ],
+  "where.state_from_map": [
+    "State worked out from the route on the map"
+  ],
+  "rail.where.from_map": [
+    "Worked out from the route on the map"
+  ],
+  "who.mode_contractor": [
+    "{mode}. Builder: {contractor}"
+  ],
+  "who.mode_withheld": [
+    "{mode}. Builder: name withheld (may be an individual)"
+  ],
+  "cost.nhai": [
+    "₹{cost} crore (total capital cost in NHAI's data)"
+  ],
+  "cost.morth": [
+    "₹{cost} crore (total project cost in MoRTH's data)"
+  ],
+  "cost.nhidcl": [
+    "₹{cost} crore (total project cost in NHIDCL's data)"
+  ],
+  "cost.registry.undated": [
+    "NHAI's Data Lake does not date this figure"
+  ],
+  "cost.registry.sum.one": [
+    "sum of {n} packages"
+  ],
+  "costnote.combined_sections": [
+    "combined figure: also covers other sections"
+  ],
+  "costnote.combined_works": [
+    "combined figure: also covers other works"
+  ],
+  "costnote.combined_also": [
+    "combined figure: also covers {others}"
+  ],
+  "costnote.rail_combined_n": [
+    "combined figure for {n} projects approved together"
+  ],
+  "costnote.rail_combined_corridors": [
+    "combined figure for {corridors}; the cost of one corridor alone is not published"
+  ],
+  "costnote.land_incl": [
+    "including the cost of land (as published)"
+  ],
+  "costnote.land_excl": [
+    "excluding the cost of land (as published)"
+  ],
+  "when.awarded": [
+    "Contract awarded: {date}"
+  ],
+  "when.started": [
+    "Work started: {date}"
+  ],
+  "when.scheduled": [
+    "Scheduled completion: {date}"
+  ],
+  "when.scheduled_none": [
+    "Scheduled completion: not published"
+  ],
+  "when.progress": [
+    "Work done: {pct}%"
+  ],
+  "when.financial": [
+    "Paid out: {pct}% of the cost"
+  ],
+  "when.updated": [
+    "Record last updated: {date}"
+  ],
+  "field.appointed_date": [
+    "Work start date"
+  ],
+  "field.loa_date": [
+    "Contract award date"
+  ],
+  "field.source_updated_at": [
+    "Record last updated"
+  ],
+  "field.geometry": [
+    "Route on the map"
+  ],
+  "hist.baseline": [
+    "First recorded by this tracker"
+  ],
+  "hist.listed": [
+    "First listed in the {agency} data"
+  ],
+  "hist.delisted": [
+    "No longer listed in the {agency} data"
+  ],
+  "hist.relisted": [
+    "Listed again in the {agency} data"
+  ],
+  "hist.status": [
+    "Status changed from “{old}” to “{new}”"
+  ],
+  "hist.scheduled_set": [
+    "Scheduled completion set to {new}"
+  ],
+  "hist.scheduled_removed": [
+    "Scheduled completion date ({old}) removed"
+  ],
+  "hist.scheduled_moved": [
+    "Scheduled completion moved from {old} to {new} ({delta})"
+  ],
+  "hist.cost_removed": [
+    "Cost (₹{old} crore) removed"
+  ],
+  "hist.cost_changed": [
+    "Cost changed from ₹{old} crore to ₹{new} crore ({pct}%)"
+  ],
+  "hist.progress": [
+    "Work done went from {old}% to {new}%"
+  ],
+  "hist.progress_set": [
+    "Work done recorded as {new}%"
+  ],
+  "hist.financial": [
+    "Paid out went from {old}% to {new}%"
+  ],
+  "hist.appointed_set": [
+    "Work start date set to {new}"
+  ],
+  "hist.appointed_moved": [
+    "Work start date changed from {old} to {new}"
+  ],
+  "hist.appointed_removed": [
+    "Work start date ({old}) removed"
+  ],
+  "hist.field": [
+    "{label} changed from {old} to {new}"
+  ],
+  "hist.field_removed": [
+    "{label} ({old}) removed"
+  ],
+  "hist.geometry": [
+    "Route on the map changed"
+  ],
+  "hist.observed": [
+    "{agency}'s data lists it as “{status}” ({mode}, {cost})"
+  ],
+  "hist.observed_no_cost": [
+    "{agency}'s data lists it as “{status}” ({mode})"
+  ],
+  "cmp.registry_vs_sanctioned": [
+    "Approved total capital cost ({sanctioned_source}, {sanctioned_date}) vs the {registry_source} figure"
+  ],
+  "cmp.mode_changed": [
+    "{registry_source} lists the project as {from_mode}; the approved figure is for {to_mode}. The difference may reflect the change of contract type and a later estimate."
+  ],
+  "cmp.no_sanctioned": [
+    "No approved figure on the same basis to compare with"
+  ],
+  "cmp.bases_differ": [
+    "Bases differ ({a} vs {b}): the difference is not an overrun measure"
+  ],
+  "cmp.scope_differs": [
+    "NHAI's figure adds up its packages' total capital costs; the reported figure is for the whole road and may cover more (land, interchanges, connecting works), so the difference is not an overrun measure"
+  ],
+  "source.nhai_dl.long": [
+    "NHAI Data Lake GIS dashboard (open GeoServer layers behind it)"
+  ],
+  "source.nhai_dl.copy": [
+    "Copy of the NHAI Data Lake record as published, minus contact numbers"
+  ],
+  "source.nhidcl_status.copy": [
+    "This project's row in NHIDCL's monthly project status report, minus contact details"
+  ],
+  "corridor.what": [
+    "{kind}: {n} packages, {km} km in all"
+  ],
+  "corridor.what.no_km": [
+    "{kind}: {n} packages"
+  ],
+  "corridor.length_overlap": [
+    "Sum of the package lengths. Some packages overlap (for example widening of an earlier road), so the road itself is shorter."
+  ],
+  "corridor.km_derived": [
+    "derived: between {a} and {b}, from the lengths NHAI gives"
+  ],
+  "corridor.cost.sum": [
+    "₹{cost} crore: total capital cost of {k} of {n} packages in NHAI's data, added up"
+  ],
+  "corridor.cost.missing.one": [
+    "1 package publishes no cost"
+  ],
+  "corridor.cost.missing.other": [
+    "{count} packages publish no cost"
+  ],
+  "corridor.cost.mixed": [
+    "Packages publish costs on different bases; only those on the most common basis are added up"
+  ],
+  "corridor.when.range": [
+    "Packages scheduled to finish between {first} and {last} (NHAI's data)"
+  ],
+  "corridor.when.one": [
+    "Scheduled completion {date} (NHAI's data)"
+  ],
+  "route.approx.label": [
+    "Approximate route: not the real alignment"
+  ],
+  "route.approx.chainage": [
+    "Approximate route: a straight line placed by kilometre chainage between {a} and {b} (NHAI publishes no route for this package)"
+  ],
+  "route.approx.sequence": [
+    "Approximate route: a straight line placed by package order and length between {a} and {b} (NHAI publishes no route for this package)"
+  ],
+  "route.approx.endpoints": [
+    "Approximate route: a straight line between {a} and {b} (places from GeoNames; NHAI publishes no route for this package)"
+  ],
+  "geo.note.approx_segments": [
+    "approximate routes (straight segments); never the real alignment"
+  ],
+  "geo.note.metro_osm": [
+    "Line geometry and stations are derived from OpenStreetMap and licensed ODbL; no boundaries are taken from OpenStreetMap."
+  ],
+  "geo.note.osm_sh": [
+    "the state highway as mapped by OpenStreetMap contributors"
+  ],
+  "geo.note.osm_sh_cut": [
+    "the state highway as mapped by OpenStreetMap, cut between the places named"
+  ],
+  "geo.note.osm_sh_on": [
+    "the whole state highway the work is on, as mapped by OpenStreetMap; the work may cover only part of it"
+  ],
+  "geo.note.place_line": [
+    "straight line between the places named; not the alignment"
+  ],
+  "geo.note.osm_structure_place": [
+    "the structure as named in OpenStreetMap; matched on its place name"
+  ],
+  "geo.note.osm_route": [
+    "route mapped by OpenStreetMap contributors; may be incomplete"
+  ],
+  "geo.note.agency_places": [
+    "straight lines between places the agency names; not the alignment"
+  ],
+  "geo.note.rail_stations": [
+    "straight lines between the end stations named in the project; not the alignment"
+  ],
+  "geo.note.rail_corridor_places": [
+    "straight lines between the places named for this corridor; not the alignment (not published)"
+  ],
+  "enrich.ev.opened_trial": [
+    "Opened to traffic on a trial / testing basis"
+  ],
+  "enrich.ev.retender": [
+    "Put out to bid again (remaining work or a new call for bids)"
+  ],
+  "enrich.ev.status_under_construction": [
+    "status under construction"
+  ],
+  "enrich.ev_planned.opened_trial": [
+    "Trial opening to traffic"
+  ],
+  "enrich.ev_planned.retender": [
+    "New call for bids"
+  ],
+  "enrich.ev_planned.dpr_submitted": [
+    "Submission of the project report (DPR)"
+  ],
+  "enrich.ev_planned.dpr_approved": [
+    "Approval of the project report (DPR)"
+  ],
+  "enrich.unverified": [
+    "The quoted words were not found in the stored source text"
+  ],
+  "recon.opened": [
+    "Opened {date} ({sources}). {agency}'s list shows “{status}” as of {snapshot}."
+  ],
+  "recon.opened_trial": [
+    "Opened on a trial basis {date} ({sources}). {agency}'s list shows “{status}” as of {snapshot}."
+  ],
+  "recon.inauguration": [
+    "Inaugurated {date} ({sources}). {agency}'s list shows “{status}” as of {snapshot}."
+  ],
+  "recon.completion": [
+    "Reported complete {date} ({sources}). {agency}'s list shows “{status}” as of {snapshot}."
+  ],
+  "recon.termination": [
+    "Contract reported cancelled {date} ({sources}). {agency}'s list shows “{status}” as of {snapshot}."
+  ],
+  "recon.award": [
+    "Contract award reported {date} ({sources}). {agency}'s list shows “{status}” as of {snapshot}."
+  ],
+  "recon.foundation_stone": [
+    "Foundation stone laid {date} ({sources}). {agency}'s list shows “{status}” as of {snapshot}."
+  ],
+  "recon.unpublished": [
+    "{event} {date} ({sources}). {agency}'s list publishes no status for this project."
+  ],
+  "recon.corridor": [
+    "{event} {date} ({sources}). NHAI's list shows {rollup} as of {snapshot}."
+  ],
+  "recon.registry_done_opened_later": [
+    "NHAI's list shows “{status}” with completion scheduled {scheduled}; the public opening was reported on {date} ({sources})."
+  ],
+  "recon.corridor_done_opened_later": [
+    "NHAI's list shows {rollup} (scheduled {first} to {last}); the public opening was reported on {date} ({sources})."
+  ],
+  "recon.registry_terminated_retender": [
+    "NHAI's list shows the contract cancelled; a remaining-work or new call for bids was published on {date} ({sources})."
+  ],
+  "recon.registry_terminated_bid_l1": [
+    "NHAI's list shows the contract cancelled; a lowest bid for the work put out to bid again was reported on {date} ({sources}). A lowest bid is not an award."
+  ],
+  "recon.note": [
+    "Both are shown; neither replaces the other."
+  ],
+  "story.none": [
+    "No public record found yet"
+  ],
+  "story.status.registry": [
+    "{status} (NHAI's data, {date})"
+  ],
+  "story.status.nhidcl": [
+    "{status} (NHIDCL's monthly report, {date})"
+  ],
+  "story.when.scheduled": [
+    "Scheduled completion {date} (NHAI's data)"
+  ],
+  "story.when.planned": [
+    "Target: {event} by {date} ({sources})"
+  ],
+  "story.late.opened_after": [
+    "{opened} on {date}: about {human} after the scheduled completion date in NHAI's data ({scheduled})"
+  ],
+  "story.late.opened_after_range": [
+    "{opened} on {date}: about {human} after the last of the packages' scheduled completion dates in NHAI's data (scheduled {first} to {last})"
+  ],
+  "story.late.opened_on_time": [
+    "Opened by the scheduled completion date in NHAI's data ({scheduled})"
+  ],
+  "story.late.corridor": [
+    "{late} of {n} packages being built are past their scheduled dates in NHAI's data"
+  ],
+  "story.late.corridor_none": [
+    "No package being built is past its scheduled date in NHAI's data"
+  ],
+  "story.late.not_started": [
+    "Not applicable yet: work has not started"
+  ],
+  "story.late.done_no_opening": [
+    "Done in NHAI's data; no sourced opening date to compare with the schedule"
+  ],
+  "story.cost.not_comparable": [
+    "The reported figures have different or unstated bases, so the difference is not called an overrun."
+  ],
+  "story.cost.comparable": [
+    "Same basis: {later} vs {earlier} is {delta} ({pct}%)."
+  ],
+  "story.happened.latest": [
+    "{count} sourced events; latest: {latest}"
+  ],
+  "story.next.tenders.other": [
+    "{count} open tenders, for example: {title}"
+  ],
+  "story.next.award": [
+    "The contract is still to be awarded (NHAI's data)"
+  ],
+  "story.next.construction": [
+    "Construction continues; scheduled completion {date} (NHAI's data)"
+  ],
+  "rail.status.sanctioned.long": [
+    "Approved; no official source reports work on the ground yet"
+  ],
+  "rail.status.sanctioned_not_started.long": [
+    "Approved; an official source says work has not started"
+  ],
+  "rail.status.under_construction.long": [
+    "Being built (listed by the Ministry of Railways among projects taken up)"
+  ],
+  "rail.status.partly_commissioned.long": [
+    "Partly open: some sections are running, the rest is being built"
+  ],
+  "rail.status.commissioned.long": [
+    "Open (listed as completed by an official source)"
+  ],
+  "rail.status.not_published.long": [
+    "No official source gives a status for this project"
+  ],
+  "rail.status.announced.long": [
+    "Announced by the government; not approved, no project report yet"
+  ],
+  "rail.status.dpr.long": [
+    "Announced; the detailed project report (DPR) is being prepared. Not approved yet"
+  ],
+  "rail.story.under_construction": [
+    "Being built (as reported in a {source}, {date})"
+  ],
+  "rail.story.under_construction_km": [
+    "Being built: {done} of {total} km done"
+  ],
+  "rail.story.partly": [
+    "Partly open: {done} of {total} km open"
+  ],
+  "rail.story.hsr_progress": [
+    "Being built: piers on {piers} km, girders on {girders} km and track bed on {track} km of {total} km ({source}, {date})"
+  ],
+  "rail.story.commissioned": [
+    "Open (listed as completed in a {source}, {date})"
+  ],
+  "rail.story.sanctioned": [
+    "Approved by {body} on {date}; no later source reports progress yet"
+  ],
+  "rail.late.on_time": [
+    "Official target not passed yet ({target})"
+  ],
+  "rail.late.no_target": [
+    "No official target date published"
+  ],
+  "rail.late.full": [
+    "{late_by} past the official target ({target}), {caveat}"
+  ],
+  "rail.late.caveat": [
+    "against the target in the {source} of {date}; a revised target may have been set since"
+  ],
+  "rail.what.new_line": [
+    "A new {km} km railway line"
+  ],
+  "rail.what.new_line.no_km": [
+    "A new railway line"
+  ],
+  "rail.what.doubling": [
+    "Doubling {km} km of single line (a second track alongside)"
+  ],
+  "rail.what.doubling.no_km": [
+    "Doubling a single line (a second track alongside)"
+  ],
+  "rail.what.third_line": [
+    "Adding a third line on {km} km"
+  ],
+  "rail.what.third_line.no_km": [
+    "Adding a third line"
+  ],
+  "rail.what.fourth_line": [
+    "Adding a fourth line on {km} km"
+  ],
+  "rail.what.fourth_line.no_km": [
+    "Adding a fourth line"
+  ],
+  "rail.what.third_fourth_line": [
+    "Adding third and fourth lines on {km} km"
+  ],
+  "rail.what.third_fourth_line.no_km": [
+    "Adding third and fourth lines"
+  ],
+  "rail.what.fifth_sixth_line": [
+    "Adding fifth and sixth lines on {km} km"
+  ],
+  "rail.what.fifth_sixth_line.no_km": [
+    "Adding fifth and sixth lines"
+  ],
+  "rail.what.multitracking": [
+    "Adding tracks (multi-tracking) on {km} km"
+  ],
+  "rail.what.multitracking.no_km": [
+    "Adding tracks (multi-tracking)"
+  ],
+  "rail.what.freight_corridor": [
+    "A {km} km freight-only railway (dedicated freight corridor)"
+  ],
+  "rail.what.freight_corridor.no_km": [
+    "A freight-only railway (dedicated freight corridor)"
+  ],
+  "rail.where.fully_or_partly": [
+    "Parliament answers list the project under these states because it falls fully or partly in them"
+  ],
+  "rail.cost.latest": [
+    "₹{cost} crore latest cost ({source}, {date})"
+  ],
+  "rail.cost.revised_up": [
+    "Up ₹{delta} crore ({pct}%) since it was approved"
+  ],
+  "rail.cost.revised_down": [
+    "Down ₹{delta} crore ({pct}%) since it was approved"
+  ],
+  "rail.cost.differs_down": [
+    "The Lok Sabha figure is ₹{delta} crore ({pct}%) lower than the Cabinet figure; the two may be on different bases"
+  ],
+  "rail.cost.basis_note": [
+    "Cabinet releases often give the completion cost including escalation, while Lok Sabha tables list the project's cost estimate, so a lower later figure is not necessarily a cut."
+  ],
+  "rail.cost.combined": [
+    "Approved together with other projects for ₹{cost} crore in all ({n} projects, {date}); the cost of this project alone was not published"
+  ],
+  "rail.cost.combined_reported": [
+    "₹{cost} crore for both freight corridors together ({corridors}; {source}, {date}); the cost of this corridor alone was not published"
+  ],
+  "rail.when.sanctioned": [
+    "Approved: {date}"
+  ],
+  "rail.when.target_fy": [
+    "by financial year {fy} (end {date})"
+  ],
+  "rail.when.commissioned_km": [
+    "Open so far: {done} of {total} km"
+  ],
+  "rail.when.section_land": [
+    "{section} ({km} km): land acquisition under way ({status})"
+  ],
+  "rail.when.section_progress": [
+    "{section} ({km} km): work in progress ({status})"
+  ],
+  "rail.when.expenditure": [
+    "Spent: ₹{cost} crore (up to {upto})"
+  ],
+  "rail.hist.delisted": [
+    "No longer found in the sources this tracker reads"
+  ],
+  "rail.hist.relisted": [
+    "Found again in the sources this tracker reads"
+  ],
+  "rail.hist.status": [
+    "Status changed from “{old}” to “{new}”"
+  ],
+  "rail.hist.cost_changed": [
+    "{label} changed from ₹{old} crore to ₹{new} crore ({pct}%)"
+  ],
+  "rail.hist.commissioned": [
+    "Length open went from {old} km to {new} km"
+  ],
+  "rail.ev.cost_reported": [
+    "Cost given as ₹{cost} crore ({source})"
+  ],
+  "rail.ev.cost_changed": [
+    "Cost given as ₹{new} crore, was ₹{old} crore ({pct}%)"
+  ],
+  "rail.geometry.approximate": [
+    "Approximate line through the end stations (not the real alignment)"
+  ],
+  "rail.geometry.none": [
+    "No route published; not drawn on the map"
+  ],
+  "rail.unverified": [
+    "Unverified: this fact comes only from a community source and is not used in summaries"
+  ],
+  "rail.dq.headline": [
+    "The official sources for this project disagree or are dated"
+  ],
+  "rail.dq.status_old": [
+    "The latest status in an official source is from {date}."
+  ],
+  "rail.dq.lists_conflict": [
+    "A later official answer still lists this project among works taken up."
+  ],
+  "rail.dq.cost_spread": [
+    "Parliament answers give very different costs (₹{low} crore to ₹{high} crore); they may cover different parts of the work."
+  ],
+  "rail.dq.unverified_quotes": [
+    "{n} figure(s) could not be matched word for word in the stored source text."
+  ],
+  "rail.source.registry.note": [
+    "Every fact on this page links to the document it was read from"
+  ],
+  "metro.status.approved_not_started": [
+    "Approved, construction not started"
+  ],
+  "metro.status.partly_open.km": [
+    "Partly open — {open_km} of {total_km} km running"
+  ],
+  "metro.status.partly_open.km_only": [
+    "Partly open — at least {open_km} km running"
+  ],
+  "metro.status.partly_open.unknown_extent": [
+    "Open in part at least: sections opened are listed; how much of the line runs is not confirmed"
+  ],
+  "metro.status.not_confirmed": [
+    "No status given by an official or news source yet"
+  ],
+  "metro.late.full": [
+    "{late_by}: the target date was {target} ({source})"
+  ],
+  "metro.late.caveat": [
+    "against the latest official target date we hold; it may have been revised since"
+  ],
+  "metro.late.derived": [
+    "planned to take {years} years from approval on {sanctioned}; {source}"
+  ],
+  "metro.late.on_time": [
+    "Target date not passed yet"
+  ],
+  "metro.late.extent_unknown": [
+    "The target date ({target}, {source}) has passed; how much of the line is open is not confirmed, so it is not called late"
+  ],
+  "metro.late.no_date": [
+    "No official target date published"
+  ],
+  "metro.late.passed": [
+    "The target date ({target}, {source}) has passed; no official record of the opening or of a new date has been found yet"
+  ],
+  "metro.package.status.tender_closed": [
+    "Tender closed; no award published yet"
+  ],
+  "metro.what.line": [
+    "Metro line, {km} km long, with {stations} stations"
+  ],
+  "metro.what.line_no_stations": [
+    "Metro line, {km} km long"
+  ],
+  "metro.what.extension": [
+    "Extension of the {parent}, {km} km long, with {stations} stations"
+  ],
+  "metro.what.extension_no_stations": [
+    "Extension of the {parent}, {km} km long"
+  ],
+  "metro.what.rrts": [
+    "Regional rapid rail (Namo Bharat) corridor, {km} km long, with {stations} stations"
+  ],
+  "metro.what.rrts_no_stations": [
+    "Regional rapid rail (Namo Bharat) corridor, {km} km long"
+  ],
+  "metro.what.unknown": [
+    "Metro line or corridor (no official length published yet)"
+  ],
+  "metro.cost.shared": [
+    "₹{cost} crore for the whole {project}{km_note} ({kind}; {source}); this line is one part of it"
+  ],
+  "metro.cost.revised": [
+    "Later figure: ₹{cost} crore ({kind}; {source}), {pct}% against the first figure of ₹{first} crore"
+  ],
+  "metro.cost.none": [
+    "Cost not published by an official source yet"
+  ],
+  "metro.when.sanctioned_no_body": [
+    "Approval date given as {date}"
+  ],
+  "metro.when.target": [
+    "Target completion: {date} ({source})"
+  ],
+  "metro.when.target_project": [
+    "Target completion of the whole {project}: {date} ({source}); this line is one part of it"
+  ],
+  "metro.when.target_derived": [
+    "Target completion: about {date} ({years} years from approval, {source})"
+  ],
+  "metro.when.opened_fy": [
+    "{section} ({km} km) opened in financial year {fy}"
+  ],
+  "metro.when.progress": [
+    "Work done: {pct}% (as of {date})"
+  ],
+  "metro.when.progress_project": [
+    "Work done on the whole {project}: {pct}% (as of {date})"
+  ],
+  "metro.dq.no_target": [
+    "Being built, but no official target date is published"
+  ],
+  "metro.dq.only_unverified": [
+    "So far only unverified sources (Wikipedia, OpenStreetMap) describe this line"
+  ],
+  "metro.dq.osm_in_service": [
+    "OpenStreetMap shows this line in service, but no official or news record of its opening has been found yet"
+  ],
+  "metro.route.approximate": [
+    "Route approximate: OpenStreetMap has only part of it, or only construction works"
+  ],
+  "metro.unverified": [
+    "Unverified (Wikipedia or OpenStreetMap only); not used in the summary"
+  ],
+  "metro.hist.open_km": [
+    "Open length went from {old} km to {new} km"
+  ],
+  "metro.hist.listed": [
+    "First listed in the metro registry"
+  ],
+  "metro.hist.delisted": [
+    "No longer listed in the metro registry"
+  ],
+  "metro.hist.relisted": [
+    "Listed again in the metro registry"
+  ],
+  "field.route": [
+    "Route on the map"
+  ],
+  "sx.note": [
+    "Expressways built by state governments' own agencies (not NHAI). Every fact comes from the agency's own website or progress reports, PIB, or a curated correction, with its source."
+  ],
+  "sx.source.registry": [
+    "Tracker (comparison of daily snapshots)"
+  ],
+  "sx.basis.total_project_cost": [
+    "project cost including land, as the agency publishes it"
+  ],
+  "sx.basis.project_cost_excl_land": [
+    "project cost excluding land, as the agency publishes it"
+  ],
+  "sx.basis.project_cost_land_unstated": [
+    "project cost (the agency does not say whether land is included)"
+  ],
+  "sx.basis.epc_contracts_sum": [
+    "sum of the construction contracts the agency lists"
+  ],
+  "sx.basis.not_stated": [
+    "what the figure covers is not stated"
+  ],
+  "sx.basis.unknown": [
+    "what the figure covers is not stated"
+  ],
+  "sx.change": [
+    "{field} changed from {old} to {new}"
+  ],
+  "sx.status.proposed": [
+    "Proposed (no approval or contract published yet)"
+  ],
+  "sx.late.no_date": [
+    "{agency} has not published a scheduled completion date"
+  ],
+  "sx.late.caveat": [
+    "against the completion date on {agency}'s own website; an extension may have been granted since"
+  ],
+  "sx.opened_late": [
+    "Opened {human} after the target of {target} that {agency} published"
+  ],
+  "sx.opened_on_time": [
+    "Opened by the target of {target}"
+  ],
+  "sx.what.expressway_lanes": [
+    "A new {lanes}-lane access-controlled expressway, {km} km"
+  ],
+  "sx.what.expressway": [
+    "A new access-controlled expressway, {km} km"
+  ],
+  "sx.what.expressway_no_length": [
+    "A new access-controlled expressway (length not published yet)"
+  ],
+  "sx.what.package_km": [
+    "One construction package of {parent}, {km} km"
+  ],
+  "sx.what.package": [
+    "One construction package of {parent}"
+  ],
+  "sx.who.grant": [
+    "The selected bidder quoted a grant of ₹{grant} crore (money the government pays the concessionaire; not the project cost)"
+  ],
+  "sx.when.progress": [
+    "{pct}% of the work done (progress report of {date})"
+  ],
+  "sx.dq.headline": [
+    "{agency}'s published data may be incomplete or out of date"
+  ],
+  "sx.dq.progress_old": [
+    "The newest progress report is from {date}"
+  ],
+  "sx.dq.opened_below_100": [
+    "Inaugurated while the newest progress report shows {pct}% of the work done"
+  ],
+  "sx.dq.proposed_only": [
+    "{agency} lists this expressway as proposed; no approval, cost or contract has been published yet"
+  ],
+  "sx.dq.agency_site_unreadable": [
+    "{agency}'s own website could not be read by the tracker, so this page rests on PIB releases and official press releases only; the status may be out of date"
+  ],
+  "sx.ev.target": [
+    "Scheduled completion {date} ({source})"
+  ],
+  "sx.ev.progress": [
+    "Progress report: {pct}% of the work done ({source})"
+  ],
+  "sx.ev.cost": [
+    "Cost published: ₹{cost} crore, {basis} ({source})"
+  ],
+  "sx.hist.listed": [
+    "First seen on the agency's website or an official release"
+  ],
+  "sx.cmp.comparable": [
+    "₹{a} crore → ₹{b} crore ({pct}%), the same basis"
+  ],
+  "sx.cmp.not_comparable": [
+    "₹{a} crore ({a_basis}) and ₹{b} crore ({b_basis}) are not comparable: they do not cover the same things, so the difference is not an overrun"
+  ],
+  "sx.cmp.basis_unknown": [
+    "₹{a} crore and ₹{b} crore: neither source says what its figure covers, so they cannot be compared"
+  ],
+  "sx.cmp.basis_unknown_one": [
+    "₹{a} crore ({a_basis}) and ₹{b} crore ({b_basis}) cannot be compared: one source does not say what its figure covers, so the difference is not an overrun"
+  ],
+  "sx.geometry.construction": [
+    "Route from OpenStreetMap, where it is mapped as under construction or proposed"
+  ],
+  "sx.geometry.approximate": [
+    "Approximate line through the places the agency names; not the real alignment"
+  ],
+  "sx.story.status": [
+    "{status}, according to {source} ({date})"
+  ],
+  "sx.story.status_nodate": [
+    "{status}, according to {source}"
+  ],
+  "sx.story.section_opened": [
+    "A section ({section}) opened on {date}"
+  ],
+  "sx.story.target": [
+    "Scheduled completion published by {agency}: {date}"
+  ],
+  "sx.story.progress": [
+    "{pct}% of the work done, by {agency}'s progress report of {date}"
+  ],
+  "sx.story.none": [
+    "No public record found yet"
+  ],
+  "sx.story.held_back": [
+    "{n} possible matches from news or state press releases are held back until verified; see the event log"
+  ],
+  "changes.status": [
+    "Status changed: {old} → {new}"
+  ],
+  "changes.schedule.later": [
+    "Due date moved later: {old} → {new}"
+  ],
+  "changes.schedule.earlier": [
+    "Due date moved earlier: {old} → {new}"
+  ],
+  "changes.cost.up": [
+    "Cost went up: ₹{old} crore → ₹{new} crore (+{pct}%)"
+  ],
+  "changes.cost.down": [
+    "Cost went down: ₹{old} crore → ₹{new} crore ({pct}%)"
+  ],
+  "changes.cost.not_comparable": [
+    "New cost figure: ₹{new} crore (not comparable with the earlier ₹{old} crore)"
+  ],
+  "changes.progress": [
+    "Work done jumped: {old}% → {new}%"
+  ],
+  "changes.event.opened_trial": [
+    "Opened to traffic on trial on {date}"
+  ],
+  "changes.event.completion": [
+    "Done on {date}"
+  ],
+  "changes.event.bid_l1": [
+    "Lowest bid made on {date}"
+  ],
+  "changes.event.retender": [
+    "Put out to bid again on {date}"
+  ],
+  "changes.reported": [
+    "Reported by {outlet}, not yet confirmed officially"
+  ],
+  "changes.reported.tier": [
+    "Reported, not yet confirmed officially"
+  ],
+  "changes.metro.section_opened": [
+    "A section opened: {new} km now open (was {old} km)"
+  ],
+  "changes.metro.section_opened.first": [
+    "First section opened: {new} km"
+  ],
+  "changes.rail.section_commissioned": [
+    "Section reported open on {date}: {section}"
+  ],
+  "changes.feed.all.description": [
+    "Status, dates, costs, openings and new tenders on Indian highway, metro and rail projects. Every item links its source."
+  ],
+  "changes.feed.state.description": [
+    "What changed on highway, metro and rail projects in {state}. Every item links its source."
+  ],
+  "changes.feed.c.description": [
+    "What changed on {name} and its packages. Every item links its source."
+  ],
+  "registry.cost_evidence": [
+    "NHAI Data Lake, layer {layer}, {agency} {native_id}: total capital cost ₹{cost} crore; mode {mode}; status {status} (first observed {observed}; NHAI does not date the figure)"
+  ],
+  "sh.tender.reason_own": [
+    "the tender this record is made from"
+  ],
+  "reports.kind.location": [
+    "The map or location is wrong"
+  ],
+  "rail.story.announced": [
+    "Announced on {date} ({source}). Not approved; no construction dates"
+  ],
+  "rail.story.dpr": [
+    "Project report (DPR) being prepared ({source}, {date}). Not approved yet"
+  ],
+  "rail.late.not_approved": [
+    "Not approved yet, so there is no completion date to be late against"
+  ],
+  "rail.what.length_tentative": [
+    "Length is tentative ({source}, {date})"
+  ],
+  "rail.cost.estimate_combined": [
+    "No cost per corridor yet. All {n} announced corridors together: about ₹{cost} expected investment, nearly {km} km ({source}, {date})"
+  ],
+  "ms.step.dpr": [
+    "Detailed plan prepared (DPR)"
+  ],
+  "ms.implied": [
+    "must have happened (no date published)"
+  ],
+  "ms.note.part_of": [
+    "as part of {corridor}"
+  ],
+  "ms.note.in_records": [
+    "in our tender records"
+  ],
+  "ms.note.lidar": [
+    "aerial LiDAR ground survey started"
+  ],
+  "ms.note.decision_pending": [
+    "decision depends on the DPR"
+  ],
+  "ms.note.dpr_tender": [
+    "tender for the project report invited"
+  ],
+  "ms.note.retendered": [
+    "put out to bid again"
+  ],
+  "ms.note.pcod_list": [
+    "on NHAI's completed / PCOD list of {date}"
+  ],
+  "ms.note.contractor_named": [
+    "contractor named in the record"
+  ],
+  "ms.note.pk_implied": [
+    "must have happened (no dates published)"
+  ],
+  "sh.note": [
+    "Built from the state body's own pages and the World Bank / ADB records of the programmes that pay for these roads."
+  ],
+  "sh.what.programme_n": [
+    "A {lender}-assisted state road programme with {n} packages listed here"
+  ],
+  "sh.who.agency": [
+    "{agency} is building it"
+  ],
+  "sh.who.contractor": [
+    "{agency} is building it; the contractor is {contractor}"
+  ],
+  "sh.who.concessionaire": [
+    "{agency} is building it; the concessionaire is {contractor}"
+  ],
+  "sh.who.withheld": [
+    "{agency} is building it; the contractor is an individual (name not shown)"
+  ],
+  "sh.who.lender": [
+    "Paid partly by a {lender} loan"
+  ],
+  "sh.late.no_date": [
+    "{agency} has not published a completion date."
+  ],
+  "sh.late.by": [
+    "Late by {human}, against the date {agency} published."
+  ],
+  "sh.late.on_time": [
+    "Not past its published completion date."
+  ],
+  "sh.prog.extended": [
+    "The loan's closing date moved by {human}: from {old} to {new}."
+  ],
+  "sh.prog.past_closing": [
+    "The loan's closing date ({date}, {lender}) has passed; the lender still lists the programme as active."
+  ],
+  "sh.prog.closing_ahead": [
+    "The loan is due to close {date} ({lender})."
+  ],
+  "sh.prog.closed_note": [
+    "The lender's loan has closed; that does not mean every road in it is finished."
+  ],
+  "sh.dq.headline": [
+    "Read this with care"
+  ],
+  "sh.dq.progress_old": [
+    "The last progress figure is from {date}."
+  ],
+  "sh.dq.programme_closed": [
+    "Programme closed at the lender; road-by-road completion is not published here."
+  ],
+  "sh.dq.status_from_parent": [
+    "Status is the programme's; the lender does not publish it per road."
+  ],
+  "sh.dq.agency_site_unreadable": [
+    "{agency}'s own website could not be read; the facts come from lender records."
+  ],
+  "sh.dq.curated_entry": [
+    "Entered by hand from an official page (see the sources); {agency}'s own website could not be read, so anything not stated there is not known."
+  ],
+  "sh.tender.tender_out.long": [
+    "Tender out: bids are being invited"
+  ],
+  "sh.tender.bids_closed.long": [
+    "Bids closed: the result is not published on the portal's open pages"
+  ],
+  "sh.tender.awarded.long": [
+    "Awarded, as the tender record shows"
+  ],
+  "sh.who.tender": [
+    "{agency} invited the tender; no builder is known yet"
+  ],
+  "sh.cost.tender": [
+    "₹{cost} crore (the value published in the tender notice: an estimate, not a contract amount)"
+  ],
+  "sh.dq.from_tender": [
+    "This record comes from a tender notice only. No agency has published its progress, so work started, progress and completion are not known."
+  ],
+  "sh.dq.progress_page_date": [
+    "The page gives no date for this progress figure; it is the date we read the page."
+  ],
+  "sh.hist.listed": [
+    "First listed here"
+  ],
+  "sh.change": [
+    "{field}: {old} → {new}"
+  ],
+  "sh.cmp.comparable": [
+    "₹{a} crore → ₹{b} crore ({pct}%), same basis"
+  ],
+  "sh.cmp.not_comparable": [
+    "₹{a} crore ({a_label}) and ₹{b} crore ({b_label}) are different kinds of figure; not compared"
+  ],
+  "sh.geometry.none": [
+    "No line drawn: the route is not mapped yet."
+  ],
+  "sh.geometry.osm_sh": [
+    "Line: the state highway as mapped by OpenStreetMap, cut to the stretch between the places named."
+  ],
+  "sh.geometry.approximate": [
+    "Approximate line between the places named; not the alignment."
+  ],
+  "sh.geometry.osm_named": [
+    "Line: the structure as mapped by OpenStreetMap."
+  ],
+  "reports.kind.open": [
+    "It's open to traffic or service"
+  ],
+  "reports.kind.stopped": [
+    "Work has stopped"
+  ],
+  "reports.kind.finished": [
+    "It's done"
+  ]
+}

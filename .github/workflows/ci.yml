@@ -1,0 +1,71 @@
+# Checks every pull request and every push to master. Read-only: no secrets, no deploy (the live site is built and
+# deployed from master by the maintainer's daily job, not by GitHub). Runs on a fresh clone: no data/, no .env files.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # setup-uv publishes no floating major tag after v7, so the release is pinned exactly
+      - uses: astral-sh/setup-uv@v10.4.0
+      - name: Install (uv.lock, Python from .python-version)
+        run: uv sync --frozen
+      - name: pytest (offline; saved fixtures and synthetic snapshots, LLM mocked)
+        run: uv run --frozen pytest -q
+      - name: Validate config/corrections.toml
+        run: uv run --frozen tracker enrich corrections --check
+
+  site:
+    name: Site typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install (package-lock.json)
+        run: npm ci --no-audit --no-fund
+      # tsc imports the build-time language files under app/.data/; this writes them from the locale files alone
+      # (no backend export needed) and leaves the tracked src/generated/ files as committed
+      - name: Generate the language files tsc reads
+        run: node scripts/prepare-i18n.mjs
+        env:
+          NEXT_PUBLIC_LOCALES: en,hi,bn,mr,te,ta,gu
+      - name: Typecheck
+        run: npm run typecheck
+
+  i18n:
+    name: Translations (all 7 languages)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Every key in en.json is in hi, bn, mr, te, ta and gu (site and backend strings)
+        run: python3 scripts/i18n/check_all.py --live-en

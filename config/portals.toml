@@ -1,0 +1,423 @@
+# GePNIC (NIC e-procurement) portals: CPPP and the state / UT portals that run the same software.
+#
+# `tracker crawl -s cppp` (part of the main daily crawl) walks the `cppp` portal (etenders.gov.in);
+# `tracker tenders crawl` walks every other enabled portal, one thread per host, >= min_interval seconds between
+# requests to the same host. Per portal: organisation list -> listing of each selected org (one page per org) ->
+# detail page of new / changed tenders -> corrigendum histories (auto: only where new or changed).
+#
+# Org selection: every org on the org page gets a decision, stored in the `portal_orgs` table (`tracker tenders orgs`):
+#   include         every tender of the org is kept (roads, highways, bridges, metro / RRTS, rail, urban transport)
+#   transport_only  mixed-mandate org (development authority, industrial / urban development, construction corp,
+#                   rural development, mandi board, district / UT administration): only tenders whose title is
+#                   transport (road, bridge, metro, rail, other transport) are kept
+#   umbrella        the org page lists one umbrella org for many departments (Haryana, Chandigarh, Lakshadweep, DNH,
+#                   Daman / Diu): the second level of each tender's org chain is decided with the same rules; a
+#                   department no rule names gets transport_only
+#   exclude         everything else
+# Order: the portal's own overrides (exclude, include, transport_only, umbrella), then the global [[rule]]s in file
+# order; the first match wins; no match = exclude. Patterns are Python regexes, matched case-insensitively.
+#
+# `enabled = false` portals are never fetched; `status`/`note` record why (checked 2026-11-08).
+# Tender ids: the `cppp` portal keeps CPPP's own Tender ID (2026_NHAI_283507_1, as before); every other portal's
+# tenders are stored as "<key>:<Tender ID>" (e.g. "rj:2026_CEPWD_605686_1") because ids are only unique per portal.
+
+[defaults]
+min_interval = 1.5      # seconds between requests to one host (never lower)
+max_minutes = 110       # per-portal time budget per run: listings always finish, then details, corrigenda last
+org_page_retries = 1    # retries of the organisation page (a portal that does not answer is "unreachable" today)
+compress_raw = true     # gzip raw-store copies (state portals; CPPP keeps plain HTML as before)
+
+# ---------------------------------------------------------------------------------------------------------------
+# global org rules (first match wins)
+# ---------------------------------------------------------------------------------------------------------------
+
+[[rule]]
+id = "water"
+decision = "exclude"
+reason = "water supply, irrigation, sewerage or flood control"
+pattern = '\bPHED?\b|public health|drinking water|water (?:supply|resources?|authority|board|transport)|\bWRD\b|\bjal\b|irrigation|sewerage|sewage|flood|drainage|\(DWS\)|\(WR\)|\bTWAD\b|CMWSS|WATCO|\bRWSS\b|ground ?water|\bbasin\b|barrage|peyjal'
+
+[[rule]]
+id = "power_housing"
+decision = "exclude"
+reason = "power / energy utility or housing board (no transport works)"
+pattern = '\bpower\b|electricity|\bvidyut\b|\bHVPNL\b|\bDHBVN|\bUHBVN|\bHPGCL\b|\bJSEB\b|\bHPSEBL\b|\bTNEB\b|\bUPCL\b|\bUJVN\b|energy|transmission|grid corporation|housing board|housing corporation|police housing|housing and development board'
+
+[[rule]]
+id = "local_body"
+decision = "exclude"
+reason = "local body or panchayat (civic works; out of scope for highway / metro / rail tracking)"
+pattern = 'local bod|local self|local government|local administration|town panchayat|village panchayat|zill?a ?parishad|zila parishad|panchayat|municipal|nagar (?:nigam|palika|panchayat)|corporation of (?:chennai|the city)|^MAWS$|^DLB$|\bPRIs?\b|\bULBs?\b'
+
+[[rule]]
+id = "metro"
+decision = "include"
+sector = "metro"
+reason = "metro / RRTS / mass rapid transit"
+pattern = '\bmetro\b|rapid transit|mass rapid|\bRRTS\b|National Capital Region Transport|\bNCRTC\b|monorail'
+
+[[rule]]
+id = "rail"
+decision = "include"
+sector = "rail"
+reason = "railway or rail infrastructure company"
+pattern = '\brail\b|railways?|\bIRCON\b|K-RIDE|\bRVNL\b|\bDFCC|dedicated freight|high speed rail|konkan railway'
+
+[[rule]]
+id = "operator_port_air"
+decision = "exclude"
+reason = "bus operator, transport regulator, port, waterway or airport (no road / rail / metro works)"
+pattern = 'road transport corporation|state transport|transport corporation|\bRSRTC\b|\bHRTC\b|\bKSRTC\b|motor vehicles|transport commissioner|^MD - Transport$|^Haryana Transport$|directorate of transport|department of transport|transport\)? department|institute of road transport|transport consultancy|shipping|\bports?\b|port trust|port authority|seaport|harbour|inland water|waterways|lighthouse|airport|aviation|maritime|river navigation'
+
+[[rule]]
+id = "road_agency"
+decision = "include"
+sector = "road"
+reason = "highway / road agency"
+pattern = 'National Highways|\bNHAI\b|\bNHIDCL\b|Road Transport and Highways|\bMoRTH\b|^Highways$|highways? (?:department|dept)|road construction|\bRCD\b|road development|roads? and bridges|road fund|rural roads?|\bRSRDCC|\bRWD\b|rural works|border roads'
+
+[[rule]]
+id = "pwd"
+decision = "include"
+reason = "public works (roads and bridges, also buildings: each tender is classified)"
+pattern = '\bPWD\b|public works|P\.?W\.?\s*\(\s*B\s*(?:and|&)\s*R\s*\)|\bB\s*(?:and|&)\s*R\b|roads? (?:and|&) buildings?|\bR\s*(?:and|&)\s*B\b|\bAPWD\b'
+
+[[rule]]
+id = "bridge_corp"
+decision = "include"
+sector = "bridge"
+reason = "bridge corporation"
+pattern = 'bridge (?:corporation|and construction|commissioners)|\bBRIDCUL\b|setu nigam'
+
+[[rule]]
+id = "urban_transport"
+decision = "include"
+sector = "other_transport"
+reason = "urban transport infrastructure (terminals, bus infrastructure, ropeways)"
+pattern = 'transport infrastructure|urban transport|transnport|ropeway|\bISBT\b'
+
+[[rule]]
+id = "mixed_mandate"
+decision = "transport_only"
+reason = "mixed mandate (urban / industrial / rural development, construction, mandi board, administration): transport tenders only"
+pattern = 'development authority|devlopment authority|develpoment authority|development board|development agency|metropolitan development|\b[A-Z][a-z]*MDA\b|\bGMDA\b|\bFMDA\b|\bSMDA\b|\bHSVP\b|\bHUDA\b|\bUIT\b|urban improvement|improvement trust|smart city|industrial (?:area )?development|industrial infrastructure|\bSIIDCUL\b|\bRIICO\b|\bIDCO\b|\bDSIIDC\b|\bHSIIDC\b|\bJIADA\b|\bTIDCL?\b|urban development|urban sector|housing and urban|urban affairs|urban infrastructure|infrastructure development|infrastructure corporation|construction corporation|nirman nigam|projects corporation|construction and infrastructure|rural development|rural engineering|\bRED\b|\bRES\b|\bRDD\b|\bUDD\b|N\.?R\.?E\.?P|mandi|agricultur\w* (?:produce )?marketing board|krishi utpadan|\bRSAMB\b|National Projects Construction|\bNPCC\b|\bNBCC\b|\bHSCL\b|Engineering Projects|Bridge and Roof|Braithwaite|\bRITES\b|territorial council|\bLAHDC\b|administration|\bdistrict\b|capital region'
+
+# ---------------------------------------------------------------------------------------------------------------
+# portals. `state` = the state / UT every tender of a state portal belongs to; central portals (state = "") take
+# each tender's state from its pincode, location or title.
+# ---------------------------------------------------------------------------------------------------------------
+
+[[portal]]
+key = "cppp"
+name = "CPPP etenders.gov.in (central PSUs)"
+short = "CPPP"
+app = "https://etenders.gov.in/eprocure/app"
+state = ""
+status = "open"
+note = "77 orgs / 1,945 tenders on 2026-11-08; NHAI, DMRC, BMRCL, MPMRCL, UPMRC, NCRTC, NHSRCL, IRCON, K-RIDE, Indian Port Rail"
+compress_raw = false
+
+[[portal]]
+key = "eprocure"
+name = "CPPP eprocure.gov.in (central ministries and departments)"
+short = "CPPP eProcure"
+app = "https://eprocure.gov.in/eprocure/app"
+state = ""
+status = "open"
+note = "254 orgs / 2,807 tenders on 2026-11-08; MoRTH (503), NHIDCL, DMRC, CMRL, Ministry of Railways (World Bank)"
+transport_only = [
+  { pattern = 'Ministry of Development of North Eastern Region', reason = "DoNER World Bank projects (some roads)" },
+]
+
+[[portal]]
+key = "rj"
+name = "Rajasthan eProcurement"
+short = "Rajasthan eProc"
+app = "https://eproc.rajasthan.gov.in/nicgep/app"
+state = "Rajasthan"
+status = "open"
+
+[[portal]]
+key = "jh"
+name = "Jharkhand Tenders"
+short = "Jharkhand Tenders"
+app = "https://jharkhandtenders.gov.in/nicgep/app"
+state = "Jharkhand"
+status = "open"
+exclude = [ { pattern = '^JRDA', reason = "Jharkhand Renewable Energy Development Agency" } ]
+
+[[portal]]
+key = "hp"
+name = "HP Tenders"
+short = "HP Tenders"
+app = "https://hptenders.gov.in/nicgep/app"
+state = "Himachal Pradesh"
+status = "open"
+include = [ { pattern = '^Ropeway and Rapid Transport', sector = "other_transport", reason = "ropeways and rapid transport (HP RTDC)" } ]
+
+[[portal]]
+key = "dl"
+name = "Delhi eTendering"
+short = "Delhi eTendering"
+app = "https://govtprocurement.delhi.gov.in/nicgep/app"
+state = "Delhi"
+status = "open"
+transport_only = [ { pattern = '^DTTDC$', reason = "Delhi Tourism and Transportation Development Corp (bridges, flyovers; also tourism)" } ]
+
+[[portal]]
+key = "la"
+name = "Ladakh eProcurement"
+short = "Ladakh eProc"
+app = "https://tenders.ladakh.gov.in/nicgep/app"
+state = "Ladakh"
+status = "open"
+
+[[portal]]
+key = "ch"
+name = "Chandigarh eTenders"
+short = "Chandigarh eTenders"
+app = "https://etenders.chd.nic.in/nicgep/app"
+state = "Chandigarh"
+status = "open"
+umbrella = [ { pattern = '^Chandigarh Administration$', reason = "one umbrella org; departments are the second level of the org chain" } ]
+
+[[portal]]
+key = "hr"
+name = "Haryana eProcurement"
+short = "Haryana eProc"
+app = "https://etenders.hry.nic.in/nicgep/app"
+state = "Haryana"
+status = "open"
+note = "two umbrella orgs on the org page; departments are the second level of the org chain"
+umbrella = [ { pattern = '^Haryana Government$' }, { pattern = '^Haryana Board Corporation$' } ]
+
+[[portal]]
+key = "mh"
+name = "Mahatenders (Maharashtra)"
+short = "Mahatenders"
+app = "https://mahatenders.gov.in/nicgep/app"
+state = "Maharashtra"
+enabled = false
+status = "robots"
+note = "robots.txt is 'User-agent: * / Disallow: /' (2026-11-08): not crawled"
+
+[[portal]]
+key = "tn"
+name = "Tamil Nadu Tenders"
+short = "TN Tenders"
+app = "https://tntenders.gov.in/nicgep/app"
+state = "Tamil Nadu"
+status = "open"
+transport_only = [ { pattern = '^PWD$', reason = "TN PWD builds government buildings; roads are under the Highways department" } ]
+
+[[portal]]
+key = "kl"
+name = "Kerala eTenders"
+short = "Kerala eTenders"
+app = "https://etenders.kerala.gov.in/nicgep/app"
+state = "Kerala"
+status = "open"
+
+[[portal]]
+key = "ga"
+name = "Goa eProcurement"
+short = "Goa eProc"
+app = "https://eprocure.goa.gov.in/nicgep/app"
+state = "Goa"
+status = "open"
+note = "the directory's etender.goa.gov.in is unreachable; eprocure.goa.gov.in is Goa's GePNIC host"
+
+[[portal]]
+key = "py"
+name = "Puducherry eProcurement"
+short = "Puducherry eProc"
+app = "https://pudutenders.gov.in/nicgep/app"
+state = "Puducherry"
+status = "open"
+
+[[portal]]
+key = "ld"
+name = "Lakshadweep eProcurement"
+short = "Lakshadweep eProc"
+app = "https://tendersutl.gov.in/nicgep/app"
+state = "Lakshadweep"
+status = "open"
+umbrella = [ { pattern = '^Lakshadweep District$', reason = "one umbrella org; departments are the second level of the org chain" } ]
+
+[[portal]]
+key = "dnh"
+name = "Dadra and Nagar Haveli eProcurement"
+short = "DNH eProc"
+app = "https://dnhtenders.gov.in/nicgep/app"
+state = "Dadra and Nagar Haveli and Daman and Diu"
+status = "open"
+umbrella = [ { pattern = '^UT Administration of Dadra and Nagar Haveli$', reason = "one umbrella org; departments are the second level of the org chain" } ]
+
+[[portal]]
+key = "dd"
+name = "Daman and Diu eProcurement"
+short = "DD eProc"
+app = "https://ddtenders.gov.in/nicgep/app"
+state = "Dadra and Nagar Haveli and Daman and Diu"
+status = "open"
+umbrella = [ { pattern = '^(?:Daman|Diu) District$', reason = "one umbrella org; departments are the second level of the org chain" } ]
+
+[[portal]]
+key = "as"
+name = "Assam Tenders"
+short = "Assam Tenders"
+app = "https://assamtenders.gov.in/nicgep/app"
+state = "Assam"
+status = "open"
+
+[[portal]]
+key = "ar"
+name = "Arunachal Tenders"
+short = "Arunachal Tenders"
+app = "https://arunachaltenders.gov.in/nicgep/app"
+state = "Arunachal Pradesh"
+status = "open"
+
+[[portal]]
+key = "ml"
+name = "Meghalaya Tenders"
+short = "Meghalaya Tenders"
+app = "https://meghalayatenders.gov.in/nicgep/app"
+state = "Meghalaya"
+status = "open"
+
+[[portal]]
+key = "mz"
+name = "Mizoram Tenders"
+short = "Mizoram Tenders"
+app = "https://mizoramtenders.gov.in/nicgep/app"
+state = "Mizoram"
+status = "open"
+
+[[portal]]
+key = "nl"
+name = "Nagaland Tenders"
+short = "Nagaland Tenders"
+app = "https://nagalandtenders.gov.in/nicgep/app"
+state = "Nagaland"
+status = "open"
+
+[[portal]]
+key = "sk"
+name = "Sikkim Tender"
+short = "Sikkim Tender"
+app = "https://sikkimtender.gov.in/nicgep/app"
+state = "Sikkim"
+status = "open"
+
+[[portal]]
+key = "tr"
+name = "Tripura Tenders"
+short = "Tripura Tenders"
+app = "https://tripuratenders.gov.in/nicgep/app"
+state = "Tripura"
+status = "open"
+
+[[portal]]
+key = "an"
+name = "Andaman and Nicobar eProcurement"
+short = "A&N eProc"
+app = "https://eprocure.andamannicobar.gov.in/nicgep/app"
+state = "Andaman and Nicobar Islands"
+status = "open"
+note = "the CPPP directory lists A&N as ePublishing only; this GePNIC route is A&N's own"
+
+[[portal]]
+key = "up"
+name = "Uttar Pradesh eTender"
+short = "UP eTender"
+app = "https://etender.up.nic.in/nicgep/app"
+state = "Uttar Pradesh"
+status = "open"
+note = "unreachable in the 2026-11-07 survey; org page answered once and timed out twice on 2026-11-08, crawled by the 2026-11-09 daily run (132 orgs, 60 selected, 4,322 tenders; the first crawl used the whole time budget)"
+include = [ { pattern = '^U\.P\. Expressways Industrial Development Authority$', sector = "road", reason = "UPEIDA builds UP's expressways" } ]
+
+[[portal]]
+key = "uk"
+name = "Uttarakhand Tenders"
+short = "UK Tenders"
+app = "https://uktenders.gov.in/nicgep/app"
+state = "Uttarakhand"
+status = "open"
+note = "listing timed out in the 2026-11-07 survey; open on 2026-11-08 (82 orgs)"
+
+[[portal]]
+key = "od"
+name = "Odisha Tenders"
+short = "Odisha Tenders"
+app = "https://tendersodisha.gov.in/nicgep/app"
+state = "Odisha"
+status = "open"
+note = "home page is a 'KPPP Portal' shell, but the GePNIC route /nicgep/app still serves the open org list (66 orgs, 2026-11-08)"
+include = [
+  { pattern = '^CE RW', sector = "road", reason = "Chief Engineer, Rural Works (rural roads and bridges)" },
+  { pattern = '^CE-NH$', sector = "road", reason = "Chief Engineer, National Highways (Works Dept)" },
+  { pattern = '^EIC-CIVIL$', reason = "Engineer-in-Chief (Civil), Works Department (roads, bridges, buildings)" },
+]
+
+[[portal]]
+key = "pb"
+name = "Punjab eProcurement"
+short = "Punjab eProc"
+app = "https://eproc.punjab.gov.in/nicgep/app"
+state = "Punjab"
+status = "open"
+note = "not in the first survey's list; GePNIC with an open org list (32 orgs, 2026-11-08)"
+
+[[portal]]
+key = "mp"
+name = "MP Tenders"
+short = "MP Tenders"
+app = "https://mptenders.gov.in/nicgep/app"
+state = "Madhya Pradesh"
+status = "open"
+note = "server disconnected on the first 2026-11-08 retry; answered later that evening (99 orgs). Slow, with timeouts: the first crawl ran into the time budget and finished on 2026-11-09"
+
+[[portal]]
+key = "jk"
+name = "JK Tenders"
+short = "JK Tenders"
+app = "https://jktenders.gov.in/nicgep/app"
+state = "Jammu and Kashmir"
+status = "open"
+note = "org page timed out on 2026-11-07 and the first 2026-11-08 retry; answered later that evening (32 orgs; PW R&B Kashmir / Jammu)"
+
+[[portal]]
+key = "wb"
+name = "West Bengal Tenders"
+short = "WB Tenders"
+app = "https://wbtenders.gov.in/nicgep/app"
+state = "West Bengal"
+status = "open"
+note = "home page meta-refreshes to the GePNIC route /nicgep/app; timed out in the survey and the first 2026-11-08 retry, answered later that evening (92 orgs; WB PWD is not on this portal)"
+transport_only = [
+  { pattern = '^WB HIDCO', reason = "New Town housing and infrastructure (roads, bridges; also buildings)" },
+  { pattern = '^NORTH BENGAL DEVELOPMENT DEPARTMENT$|^SUNDARBAN AFFAIRS DEPARTMENT$|PASCHIMANCHAL UNNAYAN', reason = "regional development department (rural roads and bridges among other works)" },
+]
+
+[[portal]]
+key = "mn"
+name = "Manipur Tenders"
+short = "Manipur Tenders"
+app = "https://manipurtenders.gov.in/nicgep/app"
+state = "Manipur"
+enabled = false
+status = "unsupported"
+note = "the org-list URL redirects to UnauthorisedAccessPage (2026-11-07 and the 2026-11-08 retry): no open listing"
+
+# Not GePNIC (custom platforms; not crawled): Andhra Pradesh, Telangana (login-first), Bihar (EPSV2), Chhattisgarh,
+# Gujarat (nProcure), Karnataka (KPPP). Also Maharashtra (robots.txt) and Manipur (above).
+
+# ---------------------------------------------------------------------------------------------------------------
+# tender -> project linking providers run by `tracker tenders link` besides the built-in NHAI / MoRTH / NHIDCL
+# registry linkers: "module:function" returning a list of tender_link.Target (see README "Tender linking hook").
+# ---------------------------------------------------------------------------------------------------------------
+[linking]
+providers = ["infra_tracker.sources.metro_tenders:tender_targets",  # metro / RRTS lines (linker metro_tenders)
+             "infra_tracker.corridors:tender_targets",  # highway corridors (linker corridors; packages: tracker enrich link-tenders)
+             "infra_tracker.sources.state_expressway_tenders:tender_targets"]  # state-built expressways (linker state_expressways)

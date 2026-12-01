@@ -1,0 +1,651 @@
+/* The shared page frame (components in this folder). Tokens come from globals.css; nothing here sets a colour of its
+   own, so both themes follow. Everything is scoped under .frame, and legacy blocks dropped into the frame (.sec,
+   .ev-fold, .details, .facts) are restyled here rather than in their own files.
+
+   Type, five sizes only:
+     --f-h1      page title
+     --f-answer  the one-line answer
+     --f-h2      section headings (21 px, ink, sentence case)
+     17 px       body (inherited)
+     --f-small   secondary text: 15 px in --ink-2, never smaller, never --muted                                  */
+
+.frame {
+  --f-h1: clamp(27px, 6.6vw, 42px);
+  --f-answer: clamp(20px, 1.1vw + 15px, 27px);
+  --f-h2: 21px;
+  --f-small: 15px;
+  --f-gap: 40px;
+}
+.frame .site-foot { padding-inline: 0; margin-top: 48px; font-size: var(--f-small); color: var(--ink-2); }
+.f-main { min-width: 0; }
+
+/* ------------------------------------------------------------------ 1. head: crumbs, title, answer */
+/* the breadcrumb is a trail of small chips (each link a 44 px target around a 30 px chip); the page itself is plain */
+.frame .crumbs { padding-top: 8px; font-size: 14px; }
+.frame .crumbs li, .frame .crumbs li span, .frame .crumbs li + li::before { color: var(--ink-2); }
+.frame .crumbs a, .frame .crumbs li span { min-height: 44px; display: inline-flex; align-items: center; }
+.frame .crumbs ol { gap: 0 2px; }
+.frame .crumbs li + li::before { margin: 0 6px; font-size: 13px; color: var(--muted); }
+.frame .crumbs a { position: relative; isolation: isolate; padding-inline: 10px; font-weight: 600; color: var(--ink-2); text-decoration: none; }
+.frame .crumbs a::before {
+  content: ''; position: absolute; z-index: -1; inset: 7px 0; border-radius: var(--r-ui); background: var(--tile-bg); border: 1px solid var(--line);
+  transition: background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+}
+.frame .crumbs a:hover { color: var(--ink); }
+.frame .crumbs a:hover::before { border-color: var(--line-strong); background: var(--surface-2); }
+.frame .crumbs a:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; border-radius: var(--r-ui); }
+.frame .crumbs [aria-current] { font-weight: 600; color: var(--ink); }
+.f-title { display: grid; gap: 14px; align-items: start; margin-top: 12px; }
+.f-title.has-mark { grid-template-columns: auto minmax(0, 1fr); }
+.f-title h1 { font-size: var(--f-h1); line-height: 1.1; letter-spacing: -0.02em; max-width: 30ch; overflow-wrap: anywhere; }
+.f-title.is-long h1 { font-size: clamp(22px, 4.6vw, 30px); line-height: 1.2; max-width: 52ch; letter-spacing: -0.01em; }
+.f-sub { margin-top: 6px; font-size: 18px; font-weight: 500; color: var(--ink-2); }
+.f-answer {
+  margin-top: 18px; display: flex; gap: 10px; align-items: flex-start; max-width: 58ch;
+  font-size: var(--f-answer); font-weight: 600; line-height: 1.3; letter-spacing: -0.012em; text-wrap: pretty;
+}
+.f-answer > svg { width: 1.05em; height: 1.05em; flex: none; margin-top: 0.14em; color: var(--ink-2); }
+.f-answer[data-s='uc_late'] > svg { color: var(--late-text); }
+.f-answer[data-s='uc_on_time'] > svg { color: var(--ontime-text); }
+.f-answer[data-s='open_pending'] > svg { color: var(--open-text); }
+.f-answer .is-late { color: var(--late-text); }
+.f-dot { color: var(--ink-2); font-weight: 400; }
+
+/* ------------------------------------------------------------------ 2. key facts: number tiles in the panel style */
+.f-facts { margin: 22px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.f-facts[data-n='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.f-facts[data-n='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.f-fact { padding: 12px 14px 14px; min-width: 0; border: 1px solid var(--line); border-radius: var(--r-tile); background: var(--tile-bg); }
+/* a page's own fact rows (the project lead's two-by-two with rules) take the tile look too */
+.frame .f-facts.f-facts { border-block: 0; }
+.frame .f-facts.f-facts > .f-fact.f-fact { padding: 12px 14px 14px; border: 1px solid var(--line); }
+.f-fact dt { font-size: var(--f-small); font-weight: 600; color: var(--ink-2); }
+.f-fact dd { margin: 4px 0 0; display: grid; gap: 5px; justify-items: start; }
+.f-val { font: 700 31px/1.08 var(--font-cond); letter-spacing: 0.005em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.f-val.is-none { font: 600 20px/1.3 var(--font); color: var(--ink-2); }
+.f-fact .bar { width: min(100%, 200px); height: 8px; border-radius: 4px; }
+.f-fact .bar > span { border-radius: 4px; }
+.f-note { font-size: var(--f-small); color: var(--ink-2); line-height: 1.35; }
+.f-note.is-late { color: var(--late-text); font-weight: 600; }
+.f-src { font-size: var(--f-small); line-height: 1.35; }
+.frame .src { font-size: var(--f-small); color: var(--ink-2); white-space: normal; }
+.frame .src svg { display: inline-block; vertical-align: -1px; }
+.f-src .srcs, .f-facts-src .srcs { display: inline-flex; flex-wrap: wrap; gap: 2px 14px; }
+.f-src .src, .f-facts-src .src { display: inline; }
+.f-src .src svg, .f-facts-src .src svg { margin-left: 4px; }
+.f-src .srcs .src + .src, .f-facts-src .srcs .src + .src { margin-left: 0; }
+.f-facts-src { margin-top: 10px; font-size: var(--f-small); color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 2px 8px; }
+.frame a.src { min-height: 24px; }
+.frame .src-mark { color: var(--ink-2); }
+
+/* ------------------------------------------------------------------ 3. main content */
+.f-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 32px; align-items: start; }
+.f-sec { min-width: 0; margin-top: 32px; }
+.f-split > .f-sec { margin-top: 0; }
+.f-sec > h2, .frame .sec > h2, .f-actions > h2 {
+  font-size: var(--f-h2); font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; text-transform: none; color: var(--ink);
+}
+.f-sec > h2 { margin-bottom: 14px; }
+
+/* the map slot (also carries .proj-map, which the map's labels look for) */
+.frame .f-map {
+  position: relative; top: auto; grid-column: auto; grid-row: auto; height: 300px; min-height: 0; margin-inline: calc(-1 * var(--gutter));
+  background: var(--map-sea); border: 0; border-block: 1px solid var(--line); overflow: hidden;
+}
+
+/* where it stands */
+.f-steps ol { list-style: none; margin: 0; padding: 0; }
+.f-steps li { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; padding-bottom: 18px; }
+.f-steps li:last-child { padding-bottom: 0; }
+.f-steps li:not(:last-child)::before { content: ''; position: absolute; left: 14px; top: 28px; bottom: 0; width: 2px; background: var(--ink-2); }
+.f-steps li:not([data-state='done'])::before, .f-steps li[data-state='done']:has(+ li:not([data-state='done']))::before {
+  background: repeating-linear-gradient(to bottom, var(--line-strong) 0 5px, transparent 5px 9px);
+}
+.f-step-mark {
+  width: 26px; height: 26px; margin: 1px 2px 0; display: grid; place-items: center; border-radius: 50%;
+  font: 700 14px/1 var(--font); color: var(--ink-2); background: var(--ground);
+}
+.f-step-mark svg { width: 16px; height: 16px; stroke-width: 2.4; }
+li[data-state='done'] > .f-step-mark { background: var(--ink); color: var(--ground); }
+li[data-state='next'] > .f-step-mark { background: var(--cap); border-radius: 12px 12px 4px 4px; box-shadow: 0 0 0 1.5px var(--ink); }
+li[data-state='todo'] > .f-step-mark { border: 1.5px dashed var(--line-strong); }
+li[data-state='unknown'] > .f-step-mark { border: 1.5px dotted var(--ink-2); }
+.f-step-label { font-size: 17px; font-weight: 600; line-height: 1.3; padding-top: 2px; }
+li[data-state='todo'] .f-step-label, li[data-state='unknown'] .f-step-label { font-weight: 500; color: var(--ink-2); }
+.f-step-next { margin-left: 8px; padding: 1px 8px 2px; border-radius: 999px; background: var(--cap); color: var(--cap-ink); font-size: 13.5px; font-weight: 700; vertical-align: 1px; }
+.f-step-meta { margin-top: 2px; display: flex; flex-wrap: wrap; gap: 0 10px; align-items: baseline; font-size: var(--f-small); color: var(--ink-2); }
+.f-step-meta:empty { display: none; }
+.f-step-meta time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.f-step-fig { color: var(--ink); font-weight: 600; }
+
+/* history: one dated line of time */
+.f-hist { list-style: none; margin: 0; padding: 0; }
+.f-hist-more { margin: 0 0 8px; }
+.f-hist-more > .f-hist { margin: 8px 0 16px; }
+.f-hist > li { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 10px; padding: 0 0 16px; }
+.f-hist > li:last-child { padding-bottom: 0; }
+.f-hist time { grid-column: 2; font-size: var(--f-small); font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.f-hist-mark { grid-column: 1; grid-row: 1 / span 3; position: relative; display: grid; justify-items: center; align-content: start; padding-top: 4px; }
+.f-hist-mark::after { content: ''; position: absolute; left: 13px; top: 20px; bottom: -18px; width: 2px; background: var(--ink-2); }
+.f-hist > li:last-child .f-hist-mark::after { display: none; }
+.f-hist > li[data-k='now'] .f-hist-mark::after, .f-hist > li[data-k='planned'] .f-hist-mark::after,
+.f-hist > li:has(+ li[data-k='planned']) .f-hist-mark::after {
+  background: repeating-linear-gradient(to bottom, var(--line-strong) 0 5px, transparent 5px 9px);
+}
+.f-hist-mark i { position: relative; z-index: 1; width: 12px; height: 12px; border-radius: 50%; background: var(--ink-2); box-shadow: 0 0 0 3px var(--ground); }
+li[data-k='planned'] .f-hist-mark i { background: var(--ground); border: 1.5px solid var(--line-strong); }
+li[data-k='reported'] .f-hist-mark i { background: var(--ground); border: 2px solid var(--ink-2); }
+li[data-k='late'] .f-hist-mark i { background: var(--late); }
+li[data-k='now'] .f-hist-mark i { width: 18px; height: 18px; margin-top: -3px; border-radius: 9px 9px 3px 3px; background: var(--cap); box-shadow: 0 0 0 1.5px var(--ink), 0 0 0 4px var(--ground); }
+.f-hist-body { grid-column: 2; min-width: 0; }
+.f-hist-text { font-size: 17px; font-weight: 500; line-height: 1.4; }
+li[data-k='now'] .f-hist-text { font-weight: 700; }
+li[data-k='planned'] .f-hist-text { color: var(--ink-2); }
+.f-hist-tag { margin-right: 8px; padding: 1px 7px 2px; border-radius: 6px; background: var(--surface-2); color: var(--ink-2); font-size: 13.5px; font-weight: 600; white-space: nowrap; vertical-align: 1px; }
+.f-hist-note { font-size: var(--f-small); color: var(--ink-2); }
+li[data-k='late'] .f-hist-note { color: var(--late-text); font-weight: 600; }
+.f-hist-fig { grid-column: 2; font: 700 21px/1.2 var(--font-cond); letter-spacing: 0.005em; white-space: nowrap; }
+
+/* the aside beside the history: the standing details (ProjectFacts and friends) */
+.frame .f-aside .sec { padding: 0; border: 0; gap: 14px; }
+.frame .f-aside .facts { font-size: 16px; gap: 10px 18px; }
+.frame .facts dt, .frame .sec dt { color: var(--ink-2); }
+.frame .facts .muted { color: var(--ink-2); font-size: var(--f-small); }
+.frame .f-aside .approx-note { display: none; } /* said once, under "Notes on this data" */
+.frame .place-links a { min-height: 32px; display: inline-flex; align-items: center; padding: 4px 12px; }
+.f-official { margin-top: 14px; font-size: var(--f-small); color: var(--ink-2); max-width: 62ch; overflow-wrap: anywhere; }
+.f-official b { font-weight: 600; color: var(--ink); }
+
+/* ------------------------------------------------------------------ 4. the bottom: folds, then follow / share */
+.f-more { margin-top: 44px; border-top: 1px solid var(--line-strong); }
+.frame .f-more > .ev-fold, .frame .f-more > .details {
+  display: block; margin: 0; padding: 0; background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
+}
+.frame .f-more > details > summary {
+  list-style: none; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 4px 8px 0; cursor: pointer;
+}
+.frame .f-more > details > summary::-webkit-details-marker { display: none; }
+.frame .f-more > details > summary h2 { flex: 1; min-width: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.005em; text-transform: none; color: var(--ink); }
+.frame .f-more > details > summary:hover h2 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.frame .f-more > details > summary .ev-count { font-size: var(--f-small); color: var(--ink-2); text-decoration: none; white-space: nowrap; }
+.frame .f-more > details > summary p, .frame .f-more > details > summary svg { display: none; }
+.frame .f-more > details > summary::after {
+  content: ''; flex: none; width: 9px; height: 9px; margin: -5px 8px 0 4px; border: solid var(--ink-2); border-width: 0 2px 2px 0;
+  transform: rotate(45deg); transition: transform 200ms var(--ease-out);
+}
+.frame .f-more > details[open] > summary::after { transform: rotate(-135deg); margin-top: 5px; }
+.frame .f-more > details[open] { padding-bottom: 24px; }
+.frame .f-more > details[open] > summary { margin-bottom: 6px; }
+.frame .f-more > .ev-fold[open] > :not(summary) { max-width: 880px; }
+.frame .f-more .details-body { padding: 0; grid-template-columns: minmax(0, 1fr); }
+.frame .f-more .details-body > * { min-width: 0; }
+.frame .f-more .near-h { display: none; } /* the fold's own title already says it */
+.frame .f-more .near-tenders { margin-top: 0; }
+.frame .f-more .sub, .frame .f-more .ct-basis, .frame .f-more .ev-meta, .frame .f-more .ev-list time, .frame .f-more .tn-meta, .frame .f-more .tn-count { font-size: var(--f-small); color: var(--ink-2); }
+.frame .f-more .ev-quote > summary, .frame .f-more .ev-rest > summary { min-height: 44px; display: flex; align-items: center; font-size: var(--f-small); color: var(--ink-2); }
+.f-notes, .f-sources { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; font-size: 16.5px; }
+.f-notes li { max-width: 72ch; }
+.f-sources li { display: grid; gap: 1px; justify-items: start; }
+.f-sources li > span:last-child:not(.src) { font-size: var(--f-small); color: var(--ink-2); overflow-wrap: anywhere; }
+.frame .f-sources .src { font-size: 16.5px; font-weight: 600; color: var(--ink); min-height: 44px; display: inline-flex; align-items: center; border-bottom: 0; text-decoration: underline; text-underline-offset: 0.2em; }
+.f-sources { gap: 4px; }
+
+.f-actions { margin-top: 28px; }
+.f-actions-row { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
+/* "Saved on this device…" rides in the button's tooltip; the line shows only once something is followed */
+.frame .f-actions [data-follow] p:not([data-on]) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* the report form has no row of its own: "Report a mistake" in the footer opens it here */
+.frame details[data-tucked]:not([open]) { display: none; }
+.frame .details-sources { margin-bottom: 14px; }
+.frame .f-actions .share { margin: 0; }
+.frame .f-actions .og-preview { display: none; }
+.frame .f-actions [data-follow] p { font-size: var(--f-small); color: var(--ink-2); }
+.frame .f-actions-row > div { margin: 0; }
+
+/* ------------------------------------------------------------------ index pages: bar + one list */
+.f-bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 4px 0 10px; border-bottom: 1px solid var(--line-strong); background: var(--ground); }
+.f-bar-search {
+  display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 4px 0 14px;
+  background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: 12px; transition: border-color 150ms, box-shadow 150ms;
+}
+.f-bar-search:focus-within { border-color: var(--ink); box-shadow: 0 0 0 3px var(--cap); }
+.f-bar-search > svg { width: 20px; height: 20px; flex: none; color: var(--ink-2); }
+.f-bar-search input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; outline: none; font-size: 17px; font-weight: 500; text-overflow: ellipsis; }
+.f-bar-search input::placeholder { color: var(--ink-2); opacity: 1; font-weight: 400; }
+.f-bar-search input::-webkit-search-cancel-button { display: none; }
+.f-bar-search .icon-btn { width: 44px; height: 44px; }
+.f-bar-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.frame .f-bar .select { height: 46px; font-size: 16px; padding: 0 10px; max-width: 100%; flex: 1 1 calc(50% - 4px); min-width: 0; cursor: pointer; }
+.frame .f-bar .select[data-on] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); font-weight: 600; }
+.f-bar-sort { display: flex; align-items: center; gap: 8px; flex: 1 1 100%; font-size: var(--f-small); font-weight: 600; color: var(--ink-2); }
+.f-bar-hint { grid-column: 1 / -1; margin: -4px 0 0; font-size: var(--f-small); color: var(--ink-2); }
+.f-bar-count { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; font-size: var(--f-small); font-weight: 600; color: var(--ink-2); }
+.f-bar-clear { min-height: 44px; padding: 0 2px; border: 0; background: none; cursor: pointer; font-size: var(--f-small); font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 0.2em; }
+.f-list-msg { padding: 18px 0; font-size: 16.5px; color: var(--ink-2); }
+.f-list-msg .f-bar-clear { font-size: inherit; }
+
+.f-rows-head { display: none; }
+.f-rows { list-style: none; margin: 0; padding: 0; }
+.f-rows > li { border-bottom: 1px solid var(--line); }
+.f-row {
+  /* the status chip takes its own width; the cost (and a long note under it) wraps in what is left */
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; align-items: center; padding: 13px 0 14px; min-height: 56px;
+  text-decoration: none; color: inherit;
+}
+.f-row-main { grid-column: 1 / -1; min-width: 0; }
+.f-row-name { display: block; font-size: 17px; font-weight: 600; line-height: 1.3; }
+.f-row-sub { display: block; font-size: var(--f-small); font-weight: 400; color: var(--ink-2); }
+.f-row-status { grid-column: 1; }
+.f-row-cost { grid-column: 2; grid-row: 2; font-size: 17px; font-weight: 600; text-align: right; }
+.f-row-late { grid-column: 1; font-size: var(--f-small); color: var(--ink-2); }
+.f-row-late.is-late { color: var(--late-text); font-weight: 600; }
+.f-row-len { grid-column: 2; font-size: var(--f-small); color: var(--ink-2); text-align: right; }
+.f-row-late:empty, .f-row-len:empty { display: none; }
+.f-row .is-none { font-size: var(--f-small); font-weight: 400; color: var(--ink-2); }
+.f-row .num, .f-rows-head .num { font-variant-numeric: tabular-nums; text-align: right; }
+.frame .more-btn { height: 52px; font-size: 16px; }
+
+/* ------------------------------------------------------------------ from tablet up */
+@media (min-width: 720px) {
+  .frame .f-map { height: 380px; margin-inline: 0; border: 1px solid var(--line); border-radius: 12px; }
+  .f-hist > li { grid-template-columns: 112px 28px minmax(0, 1fr) auto; padding-bottom: 14px; }
+  .f-hist time { grid-column: 1; grid-row: 1; padding-top: 2px; }
+  .f-hist-mark { grid-column: 2; grid-row: 1; }
+  .f-hist-mark::after { bottom: -16px; }
+  .f-hist-body { grid-column: 3; grid-row: 1; }
+  .f-hist-fig { grid-column: 4; grid-row: 1; text-align: right; }
+
+  .f-bar { position: sticky; top: 0; z-index: 5; grid-template-columns: minmax(220px, 1fr) minmax(0, auto); padding-top: 10px; }
+  /* keyboard focus lands below the sticky bar, not under it */
+  .f-list .f-rows a, .f-list .more-btn, .f-list .f-list-msg button { scroll-margin-top: 150px; }
+  /* the filters keep one row while they fit; on a tablet they wrap inside their column instead of widening the page */
+  .f-bar-filters { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+  .frame .f-bar .select { flex: 0 1 auto; max-width: 180px; }
+  .f-bar-sort { flex: none; margin-left: 6px; }
+  .f-bar-count { grid-column: 1 / -1; }
+
+  .f-rows-head, .f-row { display: grid; grid-template-columns: minmax(0, 1fr) 132px 118px 150px 84px; gap: 4px 20px; align-items: center; }
+  .f-rows-head { padding: 12px 8px 10px; border-bottom: 1px solid var(--line-strong); font-size: var(--f-small); font-weight: 600; color: var(--ink-2); }
+  .f-row { padding: 12px 8px 13px; border-radius: 6px; }
+  a.f-row:hover { background: var(--surface); }
+  a.f-row:hover .f-row-name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  .f-row-main, .f-row-status, .f-row-late, .f-row-cost, .f-row-len { grid-column: auto; grid-row: auto; }
+  .f-row-late:empty, .f-row-len:empty { display: block; }
+  .f-row-k { display: none; }
+  .f-row-len { font-size: 16px; }
+}
+
+/* ------------------------------------------------------------------ desktop: the full width, in two columns */
+@media (min-width: 1024px) {
+  .f-split { grid-template-columns: minmax(0, 1fr) 372px; gap: var(--f-gap); margin-top: 36px; }
+  .f-split-map { margin-top: 28px; align-items: stretch; }
+  .frame .f-split-map .f-map { height: auto; min-height: 440px; }
+  .f-aside { padding-left: 0; }
+  .f-bar { grid-template-columns: minmax(300px, 1fr) minmax(0, auto); }
+  .frame .f-bar .select { max-width: 210px; }
+}
+
+/* phones: key facts two by two */
+@media (max-width: 719px) {
+  .f-facts, .f-facts[data-n='3'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .f-facts[data-n='3'] > .f-fact:last-child { grid-column: 1 / -1; }
+  .f-fact { padding: 11px 12px 12px; }
+  .f-val { font-size: 27px; }
+  .f-title { gap: 12px; }
+  .frame .nh-stone { width: 44px; height: 55px; }
+  .frame .metro-mark { width: 44px; height: 44px; }
+}
+
+/* ------------------------------------------------------------------ the rest of the page types (corridor, rail, metro, tenders) */
+.f-small { font-size: var(--f-small); color: var(--ink-2); }
+.f-sec-lede { margin: -6px 0 12px; max-width: 72ch; }
+.f-lead { font-size: 17px; font-weight: 500; max-width: 72ch; }
+.frame .is-late { color: var(--late-text); }
+.f-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; min-width: 0; }
+.f-stack > .f-sec, .f-aside > .f-sec:first-child { margin-top: 0; }
+.frame .f-list .tn-list { border-top: 0; }
+.f-split > .f-about:only-child, .f-split > .f-stack:only-child { grid-column: 1 / -1; }
+.f-split > .f-about:only-child dl { max-width: 78ch; }
+
+/* a count list beside the map */
+.f-tally ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.f-tally li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: baseline; padding: 9px 0 10px; border-bottom: 1px solid var(--line); }
+.f-tally-label { font-size: 17px; font-weight: 500; }
+.f-tally-val { font: 700 24px/1.1 var(--font-cond); font-variant-numeric: tabular-nums; }
+.f-tally-note { grid-column: 1 / -1; font-size: var(--f-small); color: var(--ink-2); }
+.f-tally-note.is-late { color: var(--late-text); font-weight: 600; }
+.f-tally-more { margin-top: 10px; font-size: var(--f-small); color: var(--ink-2); }
+.f-tally-more a { display: inline-flex; align-items: center; min-height: 44px; }
+/* a corridor's status count, one line under its "Where it stands" steps (src/app/c/[slug]/page.tsx) */
+.f-stands-count { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.f-stands-count b { color: var(--ink); font-weight: 600; }
+
+/* the standing details in words */
+.f-about dl { margin: 0; display: grid; gap: 16px; }
+.f-about dt { font-size: var(--f-small); font-weight: 600; color: var(--ink-2); }
+.f-about dd { margin: 2px 0 0; font-size: 17px; line-height: 1.45; overflow-wrap: anywhere; display: grid; gap: 4px; }
+.f-about-sub { display: block; font-size: var(--f-small); color: var(--ink-2); }
+.f-about-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.f-about-list li > a, .f-about-list li > span:first-child { font-weight: 600; }
+.frame .f-about .ev-quote > summary { min-height: 44px; display: flex; align-items: center; font-size: var(--f-small); color: var(--ink-2); }
+/* an NH page (highways/[slug]): MoRTH's description of the route, verbatim, and the states it runs through */
+.f-about .nh-route { margin: 0; padding: 2px 0 2px 12px; border-left: 3px solid var(--line-strong); color: var(--ink); font-size: 16px; line-height: 1.5; max-width: 72ch; }
+.f-about .nh-states { margin-top: 2px; }
+.f-main > .nh-none { margin-top: 14px; }
+.nh-states .nh-plain { border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 14.5px; min-height: 44px; display: inline-flex; align-items: center; color: var(--ink-2); }
+
+/* a dated list that is not one line of time */
+.f-hist.is-plain .f-hist-mark::after { display: none; }
+.f-hist.is-plain > li { padding-bottom: 12px; }
+.f-hist time:empty { display: none; }
+
+/* grouped rows (a corridor's sections) */
+.f-group + .f-group { margin-top: 28px; }
+.f-group-h { font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+.f-group-h a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.f-group-h svg { width: 18px; height: 18px; }
+.f-group-h .count { font-size: var(--f-small); font-weight: 400; color: var(--ink-2); }
+.f-row-prog { display: flex; align-items: center; gap: 10px; margin-top: 6px; font-size: var(--f-small); color: var(--ink-2); }
+.f-row-prog .bar { flex: none; width: min(48%, 160px); height: 8px; border-radius: 4px; }
+.f-row-prog .bar > span { border-radius: 4px; }
+.f-row .line-sw { vertical-align: 3px; margin-right: 4px; }
+.frame .f-rows + .fold-line, .frame .f-group + .fold-line { margin-top: 10px; }
+.frame .fold-line > summary { font-size: var(--f-small); }
+
+/* the long bar (tenders): the filters wrap under the search box and the bar does not stick */
+.frame .f-bar .check { min-height: 46px; font-size: 16px; padding: 0 6px; flex: 1 1 100%; }
+.f-state-tenders .f-bar { border-bottom: 0; padding-bottom: 0; }
+
+/* legacy blocks dropped into the frame: the frame's sizes and colours */
+.frame .sub, .frame .rep, .frame .gap, .frame .tn-count, .frame .ct-when, .frame .ct-basis, .frame .story-list time, .frame .story-list .rep,
+.frame .tn-meta, .frame .tn-src, .frame .th-title, .frame .th-year, .frame .state-chips .count { font-size: var(--f-small); color: var(--ink-2); }
+.frame .state-chips .count.is-late { color: var(--late-text); font-weight: 600; }
+.frame .story-list li { font-size: 17px; }
+.frame .src-list { font-size: 16.5px; gap: 12px; max-width: 880px; }
+.frame .src-list a { display: inline-block; padding: 4px 0; }
+.frame .stations { font-size: 16.5px; gap: 8px 16px; }
+.frame .stations li[data-open='false'] { color: var(--ink-2); }
+.frame .flags li { font-size: 16.5px; }
+.frame .tbl { font-size: 15px; }
+.frame .tbl td { padding: 10px 12px; }
+.frame .tbl a { display: inline-block; padding: 4px 0; }
+.frame .cl h3 { font-size: 17px; }
+.frame .chip-btn { min-height: 44px; font-size: 16px; }
+.frame .district-chips { margin-top: 14px; gap: 8px; }
+.frame .tn-h { scroll-margin-top: 150px; margin: 28px 0 10px; font-size: var(--f-h2); font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
+.frame .tn-filters { gap: 8px; margin-bottom: 6px; }
+.frame .tn-filters .select { height: 46px; font-size: 16px; }
+.frame .tn-filters .check { min-height: 46px; font-size: 16px; }
+.frame .tn-lead, .frame .th-line { font-size: 17px; }
+.frame .tn-title.tn-title-2, .frame .th-out { font-size: var(--f-small); }
+.frame .go-link { min-height: 44px; }
+.frame .aw-more > summary { font-size: var(--f-small); }
+.frame .f-fold-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.frame .f-map .map-banner { font-size: var(--f-small); }
+.f-sec > .chips { margin-top: 0; gap: 8px; }
+
+@media (min-width: 720px) {
+  .f-bar[data-wrap] { position: static; grid-template-columns: minmax(0, 1fr); }
+  /* the long bar (tenders): the filters fill the sheet's width as a grid from the left edge, the sort in the last
+     column (no ragged right-aligned rows) */
+  .f-bar[data-wrap] .f-bar-filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); justify-content: stretch; }
+  .frame .f-bar[data-wrap] .f-bar-filters > .select { max-width: none; width: 100%; }
+  .f-bar[data-wrap] .f-bar-sort { margin-left: 0; grid-column-end: -1; }
+  .f-bar[data-wrap] .f-bar-sort .select { flex: 1 1 auto; min-width: 0; }
+  .frame .f-bar .check { flex: none; }
+  .f-state-tenders .f-bar { position: static; max-width: 640px; }
+  div.f-row { cursor: default; }
+}
+@media (min-width: 1024px) {
+  /* the map keeps a steady height when the column beside it runs long */
+  .frame .f-split-map .f-map { max-height: 620px; }
+  .f-aside .f-hist > li, .f-split-map .f-hist > li { grid-template-columns: 28px minmax(0, 1fr); }
+}
+
+@media (forced-colors: active) {
+  li[data-state='done'] > .f-step-mark, li[data-state='next'] > .f-step-mark { border: 2px solid CanvasText; }
+  .f-hist-mark i { border: 2px solid CanvasText; }
+}
+
+/* ------------------------------------------------------------------ plain list pages (/highways/…, /rail/<state>/) */
+.b-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.b-row { display: grid; gap: 2px; padding: 10px 0; min-height: 44px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.b-row:hover .b-name { text-decoration: underline; text-underline-offset: 0.2em; }
+.b-name { font-size: 16.5px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.b-meta { font-size: var(--f-small); color: var(--ink-2); }
+.b-meta .is-late { color: var(--late-text); font-weight: 600; }
+.b-group h2 .count { font-size: var(--f-small); font-weight: 400; color: var(--ink-2); }
+/* a folded list group (long state / NH lists): the heading is the toggle; 44 px tall, chevron after the count */
+.b-group.b-fold > summary h2 { margin: 0; }
+.b-group.b-fold + .b-group.b-fold { margin-top: 0; border-top: 0; }
+.b-fold[id] { scroll-margin-top: 12px; }
+.b-more { margin-top: 8px; font-size: var(--f-small); }
+.b-more a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (min-width: 900px) {
+  .b-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+  .b-list:has(> li:only-child) { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ------------------------------------------------------------------ project page: builder line, no-route note */
+.f-builder { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: 17px; overflow-wrap: anywhere; }
+.f-builder-k { font-size: var(--f-small); font-weight: 600; color: var(--ink-2); }
+.f-builder-note { font-size: var(--f-small); color: var(--ink-2); }
+.f-builder .srcs { font-size: var(--f-small); }
+.f-nomap { margin-top: 20px; padding: 12px 14px; border: 1px dashed var(--line-strong); border-radius: 12px; font-size: var(--f-small); color: var(--ink-2); max-width: 62ch; }
+.f-split-nomap { margin-top: 24px; }
+
+/* ------------------------------------------------------------------ corridor page: openness line, package filter */
+.f-open-line { margin-top: 16px; font-size: 17px; max-width: 70ch; }
+.f-open-line b { font-weight: 600; }
+.f-pk-note { margin: -4px 0 12px; font-size: var(--f-small); color: var(--ink-2); max-width: 70ch; }
+.f-pk-chips { margin: 0 0 12px; }
+.f-pk-chips .count { font-variant-numeric: tabular-nums; opacity: 0.75; margin-left: 2px; }
+.f-pk[data-filter='open'] .f-rows > li.pk-done,
+.f-pk[data-filter='late'] .f-rows > li:not(.pk-late),
+.f-pk[data-filter='building'] .f-rows > li:not(.pk-building),
+.f-pk[data-filter='open'] .f-group:not([data-has~='open']),
+.f-pk[data-filter='late'] .f-group:not([data-has~='late']),
+.f-pk[data-filter='building'] .f-group:not([data-has~='building']),
+.f-pk[data-filter='late'] > .fold-line,
+.f-pk[data-filter='building'] > .fold-line { display: none; }
+.f-pk .f-group[data-has] + .f-group { margin-top: 28px; }
+/* a state's tender page: the district list is the bar's one select, as wide as the search box */
+.frame .f-state-tenders .f-bar .select { flex: 1 1 100%; max-width: none; }
+.frame .f-state-tenders .tn-h { margin-top: 18px; scroll-margin-top: 12px; }
+
+/* ------------------------------------------------------------------ where to go next (last in <main>) */
+.f-next { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); }
+.f-next > h2 { font-size: var(--f-small); font-weight: 600; color: var(--ink-2); letter-spacing: 0; text-transform: none; margin-bottom: 4px; }
+.f-next ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 28px; }
+.f-next .go-link { min-height: 44px; }
+/* notes a reader must not miss on a record (tender-derived, no route mapped, approximate line) */
+.f-care ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.f-care { max-width: 76ch; }
+.f-split-first { margin-top: 28px; }
+
+/* ------------------------------------------------------------------ glossary page */
+.gl-jump { margin-top: 20px; }
+.gl-list { margin: 28px 0 20px; display: grid; gap: 0; max-width: 76ch; }
+.gl-list > div { padding: 16px 0; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+.gl-list > div:target { background: color-mix(in srgb, var(--cap) 16%, transparent); box-shadow: -12px 0 0 color-mix(in srgb, var(--cap) 16%, transparent), 12px 0 0 color-mix(in srgb, var(--cap) 16%, transparent); }
+.gl-list dt { font-size: 19px; font-weight: 600; }
+.gl-list dt a { color: inherit; text-decoration: none; }
+.gl-list dt a:hover { text-decoration: underline; }
+.gl-list dd { margin: 6px 0 0; color: var(--ink-2); line-height: 1.55; }
+
+/* ------------------------------------------------------------------ long index pages: jump links, folds, NH box */
+.b-jump { margin-top: 18px; }
+.b-jump.f-sec { margin-top: 32px; }
+.b-sub { font-size: var(--f-small); font-weight: 600; color: var(--ink-2); margin: 18px 0 8px; }
+.b-fold { margin-top: 16px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.b-fold > summary { min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; font-weight: 600; list-style: none; }
+.b-fold > summary::-webkit-details-marker { display: none; }
+.b-fold > summary::after { content: ''; width: 9px; height: 9px; border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); transform: rotate(45deg); margin-right: 6px; flex: none; transition: transform 150ms var(--ease-out); }
+.b-fold[open] > summary::after { transform: rotate(-135deg); }
+.b-fold > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.b-fold[open] { padding-bottom: 16px; }
+.nh-jump label { display: block; font-size: var(--f-small); font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
+.nh-jump-row { display: flex; gap: 8px; max-width: 360px; }
+.nh-jump-row input { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 12px; }
+.nh-jump-row .chip-btn { min-height: 44px; }
+.nh-jump p { margin-top: 8px; max-width: 60ch; }
+.f-sec[id], .b-group h2[id], .f-sec > h2[id] { scroll-margin-top: 12px; }
+
+/* ------------------------------------------------------------------ prose inside the frame (About) */
+.f-prose { max-width: 72ch; }
+.f-prose > p, .f-prose > ul { margin-top: 10px; color: var(--ink-2); }
+.f-prose > p.f-lead { color: var(--ink); }
+.f-prose > h2 { font-size: var(--f-h2); font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; margin: 36px 0 10px; scroll-margin-top: 12px; }
+.f-prose > ul { padding-left: 20px; }
+.f-prose .about-tellus { margin: 14px 0; }
+/* tender filters on phones: selects side by side at one width, tick boxes on their own rows after them */
+@media (max-width: 719px) {
+  .frame .tn-filters .select { flex: 1 1 calc(50% - 4px); min-width: 0; order: 0; }
+  .frame .tn-filters .check { flex: 1 1 100%; order: 1; }
+}
+
+/* metro line pages on phones: a taller map, so more station names find room */
+@media (max-width: 719px) { .frame .f-map.is-tall { height: 54svh; min-height: 340px; } }
+
+/* ---- the plain-language summary under the key facts, and "Common questions" (src/lib/summary.ts) ---- */
+.f-summary { margin-top: 18px; max-width: 72ch; font-size: 17px; line-height: 1.55; color: var(--ink-2); overflow-wrap: anywhere; }
+.f-faq dl { margin: 0; display: grid; gap: 18px; max-width: 72ch; }
+.f-faq dt { font-size: 17px; font-weight: 600; color: var(--ink); }
+.f-faq dd { margin: 4px 0 0; font-size: 17px; line-height: 1.5; color: var(--ink-2); overflow-wrap: anywhere; }
+.f-faq-src { font-size: var(--f-small); color: var(--muted); }
+/* links to the pages around this one: the road, the state, the neighbours */
+.f-related { display: grid; gap: 18px; }
+.f-related h3 { font-size: var(--f-small); font-weight: 600; color: var(--ink-2); margin: 0 0 4px; }
+.f-related ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.f-related li a { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
+.f-related li span { color: var(--muted); font-size: var(--f-small); margin-left: 8px; }
+@media (min-width: 900px) { .f-related { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); column-gap: 40px; } }
+.hub-h3 { font-size: var(--f-small); font-weight: 600; color: var(--ink-2); margin: 18px 0 8px; }
+
+/* ================================================================== the shell: the sheet and the stage
+   (docs/redesign/shell.md). Every page built on PageFrame is one SHEET under the fixed top bar.
+   - Reading pages (no map): a wide sheet, centred, over a faint survey grid (no WebGL); the window scrolls.
+   - Stage pages (a MapSlot or a FrameMap anywhere in the page, found with :has): the map is fixed behind the sheet.
+     Wide screens: the sheet floats at the left, inset, with its own scroll; the map's box runs full bleed under it
+     and the slot (with the map's overlays: legends, chips, the zoom stack) covers the part left in view.
+     Below 1024 px: the map keeps a band at the top of the window and the sheet scrolls up over it.
+   The map sits at z-index -1 in the root's back layer, under the sheet; nothing between it and the root may make a
+   stacking context or a containing block (a transform, a filter, sticky, a view-transition-name), so the wrappers
+   the pages put around their maps are flattened here. ============================================================ */
+.frame {
+  /* inside the sheet the page's ground is the sheet's own colour (marks drawn hollow in --ground, sticky heads) */
+  --ground: var(--sheet-solid);
+  position: relative;
+  width: min(calc(100% - 2 * var(--gap)), calc(1180px + 2 * var(--gutter)));
+  margin: calc(var(--bar-h) + 18px) auto 28px;
+  padding: 2px var(--gutter) 0;
+  background: var(--sheet-bg); border: 1px solid var(--sheet-edge); border-radius: var(--r-sheet); box-shadow: var(--sheet-shadow);
+}
+.frame > .mt-notice { margin-top: 12px; }
+/* sticky parts of a page: under the bar while the window scrolls, at the top of the sheet's own scroll */
+/* (a table's sticky head sits in its own sideways scroller, so it keeps top: 0) */
+.frame .f-bar, .frame .chg-month > h2 { top: var(--sticky-top); }
+.frame .f-bar, .frame .chg-month > h2 { background: var(--ground); }
+.frame .sd-mapcol { top: calc(var(--sticky-top) + 12px); }
+/* the reading backdrop: survey grid and (Field Atlas) contours, drawn once, behind everything */
+.frame::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    var(--contours) no-repeat right -60px top calc(var(--bar-h) - 24px) / 560px auto,
+    linear-gradient(var(--grid-a) 1px, transparent 1px) 0 0 / 96px 96px,
+    linear-gradient(90deg, var(--grid-a) 1px, transparent 1px) 0 0 / 96px 96px,
+    linear-gradient(var(--grid-b) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--grid-b) 1px, transparent 1px) 0 0 / 24px 24px;
+}
+@media (max-width: 720px) {
+  .frame {
+    width: 100%; margin: calc(var(--bar-h) + 10px) 0 0; padding-bottom: calc(var(--tab-h) + 6px);
+    min-height: calc(100svh - var(--bar-h) - 10px); border-inline: 0; border-bottom: 0; border-radius: calc(var(--r-sheet) + 6px) calc(var(--r-sheet) + 6px) 0 0;
+  }
+  .frame .site-foot { margin-top: 36px; }
+}
+
+/* ---- the stage: the map's box (FrameMap's .f-map, else the MapSlot) out of the page flow, behind the sheet */
+.frame:has(.map-slot, .f-map, .w2-mapcol) :is(.f-map, .map-slot:not(.f-map .map-slot)) {
+  position: fixed; z-index: -1; margin: 0; border: 0; border-radius: 0; box-shadow: none;
+  width: auto; height: auto; min-height: 0; max-height: none; overflow: visible; background: var(--map-sea);
+}
+.frame:has(.map-slot, .f-map, .w2-mapcol) .f-map .map-slot { overflow: visible; }
+/* the wrappers pages put around their maps take no room and make no layer */
+.frame:has(.map-slot, .f-map, .w2-mapcol) :is(.sh-mapcol, .w2-mapcol) { display: contents; }
+/* /metro/ and /rail/: the list's "show on map" scrolls this to the top, which uncovers the map on phones */
+.frame:has(.map-slot, .f-map, .w2-mapcol) .w2t-hub-map {
+  position: static; height: 0; min-height: 0; margin: 0; border: 0; overflow: visible; scroll-margin-top: 200vh;
+}
+.frame:has(.map-slot, .f-map, .w2-mapcol) .f-map > .map-banner, .frame:has(.map-slot, .f-map, .w2-mapcol) .map-slot > .map-banner { z-index: 3; }
+/* the map's own buttons keep clear of the bar */
+.frame:has(.map-slot, .f-map, .w2-mapcol) .map-slot .map-tools { top: calc(var(--stage-t) + 10px); }
+
+@media (min-width: 1024px) {
+  .frame:has(.map-slot, .f-map, .w2-mapcol) {
+    --gutter: 26px;
+    --stage-l: calc(var(--gap) + var(--sheet-w) + 10px);
+    --stage-t: var(--bar-h);
+    --sticky-top: 0px;
+    --f-h1: clamp(28px, 2.3vw, 36px);
+    --f-answer: clamp(19px, 0.5vw + 14px, 22px);
+    position: absolute; top: calc(var(--bar-h) + 8px); bottom: var(--gap); left: var(--gap); width: var(--sheet-w); margin: 0;
+    padding: 2px var(--gutter) 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+    scroll-timeline: --sheet block; scroll-padding-top: 12px; scrollbar-width: thin; scrollbar-gutter: stable;
+  }
+  /* the survey grid stays behind the stage: it is what shows until the map arrives (the highways hub makes its map
+     only once the page runs), and the map's box fades in over it there */
+  .frame:has(.w2-mapcol) .w2-mapcol .map-slot { animation: lm-fade var(--dur-4) var(--ease-out) both; }
+  .frame:has(.map-slot, .f-map, .w2-mapcol) :is(.f-map, .map-slot:not(.f-map .map-slot)) { inset: var(--stage-t) 0 var(--credit-h) var(--stage-l); }
+  /* the map itself runs full bleed, under the sheet, the bar and the credits' strip (map-shell.tsx measures the
+     difference and makes it the map's padding) */
+  .frame:has(.map-slot, .f-map, .w2-mapcol) .map-slot-host { left: calc(-1 * var(--stage-l)); top: calc(-1 * var(--stage-t)); right: 0; bottom: calc(-1 * var(--credit-h)); }
+  /* the credits stay in the part of the map in view, at most two lines in their strip */
+  .frame:has(.map-slot, .f-map, .w2-mapcol) .map-slot .maplibregl-ctrl-bottom-right { max-width: calc(100vw - var(--stage-l) - 8px); }
+  /* the page's own two-column layouts become one column in the sheet */
+  .frame:has(.map-slot, .f-map, .w2-mapcol) :is(.sh-page, .w2-live, .w2t-hub) { display: block; }
+  .frame:has(.map-slot, .f-map, .w2-mapcol) .f-split { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .frame:has(.map-slot, .f-map, .w2-mapcol) :is(.f-facts, .f-facts[data-n='3'], .f-facts[data-n='4']) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .frame:has(.map-slot, .f-map, .w2-mapcol) .f-facts[data-n='3'] > .f-fact:last-child { grid-column: 1 / -1; }
+  .frame:has(.map-slot, .f-map, .w2-mapcol) .b-list { grid-template-columns: minmax(0, 1fr); }
+  .frame:has(.map-slot, .f-map, .w2-mapcol) .f-bar { grid-template-columns: minmax(0, 1fr); }
+  .frame:has(.map-slot, .f-map, .w2-mapcol) .f-bar .select { max-width: none; flex: 1 1 calc(50% - 4px); }
+  .frame:has(.map-slot, .f-map, .w2-mapcol) .f-rows-head { display: none; }
+  .frame:has(.map-slot, .f-map, .w2-mapcol) .f-row { grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; padding: 13px 0 14px; }
+  .frame:has(.map-slot, .f-map, .w2-mapcol) .f-row-main { grid-column: 1 / -1; }
+  .frame:has(.map-slot, .f-map, .w2-mapcol) .f-row-status { grid-column: 1; }
+  .frame:has(.map-slot, .f-map, .w2-mapcol) .f-row-cost { grid-column: 2; grid-row: 2; }
+  .frame:has(.map-slot, .f-map, .w2-mapcol) .f-row-late { grid-column: 1; }
+  .frame:has(.map-slot, .f-map, .w2-mapcol) .f-row-len { grid-column: 2; }
+  .frame:has(.map-slot, .f-map, .w2-mapcol) :is(.f-row-late, .f-row-len):empty { display: none; }
+  .frame:has(.map-slot, .f-map, .w2-mapcol) .f-row-k { display: inline; }
+  .frame:has(.map-slot, .f-map, .w2-mapcol) .site-foot { margin-top: 36px; }
+}
+
+/* below 1024 px: the map's band at the top, the sheet rising over it as the reader scrolls (no script: the window's
+   own scroll). The highways hub keeps its map for wide screens (w2p.css): there it is a reading page. */
+@media (max-width: 1023px) {
+  /* a metro line with many stations to name (FrameMap tall) gets the taller band (the credits' strip on top) */
+  html:has(.frame .f-map.is-tall) { --band: calc(58svh + var(--credit-h)); }
+  .frame:has(.map-slot, .f-map, .w2-mapcol):not(:has([data-w2='hub'])) {
+    width: 100%; margin: calc(var(--band) - var(--lap)) 0 0; padding-bottom: calc(var(--tab-h) + 6px); min-height: calc(100svh - var(--band));
+    border-inline: 0; border-bottom: 0; border-radius: calc(var(--r-sheet) + 6px) calc(var(--r-sheet) + 6px) 0 0;
+    box-shadow: 0 -14px 30px -18px rgb(0 0 0 / 0.45);
+  }
+  /* a grab handle: the sheet can be pulled up (it is the page's own scroll) */
+  .frame:has(.map-slot, .f-map, .w2-mapcol):not(:has([data-w2='hub']))::before {
+    content: ''; position: static; display: block; inset: auto; z-index: auto; width: 40px; height: 4px; margin: 8px auto 0;
+    border-radius: 2px; background: var(--line-strong);
+  }
+  .frame:has(.map-slot, .f-map, .w2-mapcol) :is(.f-map, .map-slot:not(.f-map .map-slot)) { top: var(--bar-h); left: 0; right: 0; height: calc(var(--band) - var(--bar-h) - var(--lap) - var(--credit-h)); }
+  /* the map runs on under the credits' strip and the sheet's rounded lap; its overlays keep above the strip */
+  .frame:has(.map-slot, .f-map, .w2-mapcol) .map-slot-host { bottom: calc(-1 * (var(--lap) + var(--credit-h))); }
+  .frame:has(.map-slot, .f-map, .w2-mapcol) .map-slot .maplibregl-ctrl-bottom-right, .frame:has(.map-slot, .f-map, .w2-mapcol) .map-slot .maplibregl-ctrl-bottom-left { bottom: var(--lap); }
+  /* an open panel (map-shell.tsx: html[data-panel-open]) lifts the band over the sheet, so its item is in view */
+  html[data-panel-open] .frame:has(.map-slot, .f-map, .w2-mapcol) :is(.f-map, .map-slot:not(.f-map .map-slot)) { z-index: 25; box-shadow: 0 10px 30px -16px rgb(0 0 0 / 0.5); }
+  .frame:has([data-w2='hub']) :is(.f-map, .map-slot:not(.f-map .map-slot)) { display: none; }
+}
+@media print {
+  .frame, .frame:has(.map-slot, .f-map, .w2-mapcol) { position: static; width: auto; margin: 0; padding: 0; overflow: visible; border: 0; box-shadow: none; background: none; }
+  .frame::before { display: none; }
+}

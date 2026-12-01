@@ -1,0 +1,867 @@
+# Curated corrections: sourced facts the crawlers miss or get wrong, added by hand (`tracker enrich corrections`
+# validates and applies them; `tracker enrich daily` applies them every day). The pipeline treats each entry like any
+# sourced event, marked `curated`, and never lets it silently replace NHAI's data: both are shown.
+#
+# Required per [[correction]]:
+#   id          stable id (letters, digits, hyphens)
+#   entity      a project id (projects/<id>.json, e.g. "nhai-n-01008-01002-gj") or a corridor id ("corridor-...")
+#   claim       the fact in one plain sentence
+#   event_type  sanction | foundation_stone | award | appointed_date | opened_trial | opened | inauguration |
+#               completion | termination | retender | bid_l1 (a lowest bidder declared: not an award) | cost_revision
+#   date        YYYY-MM-DD (or YYYY-MM)
+#   sources     at least one {url = "https://...", publisher = "..."}; add `quote` with the words that say it
+# Optional: date_kind (actual | planned | reported; default actual), scope ("whole" | "section") + section,
+# quote, note, confidence (default 0.95), contractor (who won / was awarded it) and period_months (months to build),
+# both shown in the card event's `extra`, and costs = [{amount, unit ("crore"), cost_kind, basis, as_of, quote,
+# source_url, publisher, note}] (cost_kind / basis as in the costs model; use basis = "unknown" unless the source says).
+#
+# A package of a state-built expressway whose agency's own pages cannot be read (e.g. MSRDC): entity
+# "<expressway public id>-package-<n>" (e.g. "msrdc-samruddhi-mahamarg-package-7") plus a `package` table creates the
+# package under its expressway (tracker sx snapshot): package = {no, stretch, length_km, quote, source_url, publisher}
+# (only what the source states; length_quote / length_source_url / length_publisher when the length comes from another
+# source), `contractor` (with contractor_quote / contractor_source_url / contractor_publisher when they differ from
+# sources[0]) and the contract value in `costs` (cost_kind awarded_bid, basis epc_contract: a construction contract,
+# as for the packages read from agency pages; never compared with the whole road's cost). event_type = "award" + date
+# give the award date (date_kind "reported" when only the day a filing reported the LoA is known: shown as an event,
+# never as the LoA date); a package record with no published award date leaves both out. `n_packages` on the
+# expressway's own entry: how many packages it was built as, when a source says so (no dated event needed).
+
+[[correction]]
+id = "ahmedabad-dholera-inauguration-2026-03-31"
+entity = "corridor-ahmedabad-dholera"
+event_type = "inauguration"
+date = "2026-03-31"
+date_kind = "actual"
+claim = "The Prime Minister formally inaugurated the Ahmedabad–Dholera Expressway on 31-Mar-2026."
+quote = "Prime Minister Narendra Modi on Tuesday (31 March) inaugurated the Ahmedabad–Dholera Expressway, an access-controlled highway constructed at an estimated cost of more than Rs 5,100 crore."
+note = "Opened to the public on a testing basis about a month earlier (PIB, 27-Feb-2026). NHAI's data lists all four packages as complete (CC issued), with scheduled completions from Jul-2023 to Jan-2024."
+sources = [
+  { url = "https://swarajyamag.com/amp/story/news-brief/pm-modi-inaugurates-ahmedabaddholera-expressway-lays-foundation-for-key-highway-and-flyover-projects-across-gujarat", publisher = "Swarajya", quote = "Prime Minister Narendra Modi on Tuesday (31 March) inaugurated the Ahmedabad–Dholera Expressway" },
+  { url = "https://newindiasamachar.pib.gov.in/WriteReadData/flipbook/2026/Apr/2nd/English/files/basic-html/page52.html", publisher = "New India Samachar (PIB)", note = "user-supplied; newindiasamachar.pib.gov.in robots.txt disallows automated fetching, so the tracker does not read it" },
+]
+costs = [
+  { amount = 5100, unit = "crore", cost_kind = "unspecified", basis = "unknown", as_of = "2026-03-31", quote = "an access-controlled highway constructed at an estimated cost of more than Rs 5,100 crore", source_url = "https://swarajyamag.com/amp/story/news-brief/pm-modi-inaugurates-ahmedabaddholera-expressway-lays-foundation-for-key-highway-and-flyover-projects-across-gujarat", publisher = "Swarajya", note = "'more than Rs 5,100 crore', reported at the inauguration; what the figure covers is not stated" },
+]
+
+# Delhi–Vadodara Expressway, Godhra (Bhamaiya) – Vadodara (Dodka): Packages 29, 30 and 31.
+# Added 2026-11-25 after a user report that Pkg-31 has been in use for about six months; NHAI's data still lists
+# Pkg-31 as under construction (100% progress) with a scheduled completion of 18-May-2023.
+
+[[correction]]
+id = "dve-pkg29-trial-opening-2026-04-13"
+entity = "nhai-n-01001-05005-gj"
+event_type = "opened_trial"
+date = "2026-04-13"
+date_kind = "actual"
+claim = "The Godhra (Bhamaiya) – Vadodara (Dodka) stretch, which includes this package, opened to traffic on a trial basis on 13-Apr-2026."
+quote = "The Union Ministry of Road Transport and Highways today announced that the Godhra–Vadodara stretch of the Delhi–Mumbai Expressway has been completed and opened to traffic on a trial basis from April 13, 2026."
+note = "MoRTH announcement as reported by DeshGujarat; the stretch is Packages 29, 30 and 31 (DeshGujarat, 20-May-2026)."
+sources = [
+  { url = "https://deshgujarat.com/2026/04/14/godhra-vadodara-section-of-delhi-mumbai-expressway-opens-to-traffic-on-trial-basis/", publisher = "DeshGujarat", quote = "the newly operational section runs from Bhamaiya village near Godhra in Panchmahal district to Dodka village near Vadodara" },
+  { url = "https://deshgujarat.com/2026/05/20/delhi-mumbai-expressway-vadodara-godhra-stretch-opens-officially/", publisher = "DeshGujarat", quote = "The section, comprising Packages 29, 30, and 31 of the Vadodara–Virar segment of the country’s largest greenfield expressway, had remained open for public trials since April 13." },
+]
+
+[[correction]]
+id = "dve-pkg29-inauguration-2026-05-20"
+entity = "nhai-n-01001-05005-gj"
+event_type = "inauguration"
+date = "2026-05-20"
+date_kind = "actual"
+claim = "The Godhra – Vadodara section (Packages 29, 30 and 31) was officially inaugurated on 20-May-2026."
+quote = "the Vadodara-Godhra section of the Delhi-Mumbai Expressway was officially inaugurated on May 20"
+sources = [
+  { url = "https://deshgujarat.com/2026/05/20/delhi-mumbai-expressway-vadodara-godhra-stretch-opens-officially/", publisher = "DeshGujarat", quote = "The section, comprising Packages 29, 30, and 31 of the Vadodara–Virar segment of the country’s largest greenfield expressway, had remained open for public trials since April 13." },
+]
+
+[[correction]]
+id = "dve-pkg30-trial-opening-2026-04-13"
+entity = "nhai-n-01001-05006-gj"
+event_type = "opened_trial"
+date = "2026-04-13"
+date_kind = "actual"
+claim = "The Godhra (Bhamaiya) – Vadodara (Dodka) stretch, which includes this package, opened to traffic on a trial basis on 13-Apr-2026."
+quote = "The Union Ministry of Road Transport and Highways today announced that the Godhra–Vadodara stretch of the Delhi–Mumbai Expressway has been completed and opened to traffic on a trial basis from April 13, 2026."
+note = "MoRTH announcement as reported by DeshGujarat; the stretch is Packages 29, 30 and 31 (DeshGujarat, 20-May-2026)."
+sources = [
+  { url = "https://deshgujarat.com/2026/04/14/godhra-vadodara-section-of-delhi-mumbai-expressway-opens-to-traffic-on-trial-basis/", publisher = "DeshGujarat", quote = "the newly operational section runs from Bhamaiya village near Godhra in Panchmahal district to Dodka village near Vadodara" },
+  { url = "https://deshgujarat.com/2026/05/20/delhi-mumbai-expressway-vadodara-godhra-stretch-opens-officially/", publisher = "DeshGujarat", quote = "The section, comprising Packages 29, 30, and 31 of the Vadodara–Virar segment of the country’s largest greenfield expressway, had remained open for public trials since April 13." },
+]
+
+[[correction]]
+id = "dve-pkg30-inauguration-2026-05-20"
+entity = "nhai-n-01001-05006-gj"
+event_type = "inauguration"
+date = "2026-05-20"
+date_kind = "actual"
+claim = "The Godhra – Vadodara section (Packages 29, 30 and 31) was officially inaugurated on 20-May-2026."
+quote = "the Vadodara-Godhra section of the Delhi-Mumbai Expressway was officially inaugurated on May 20"
+sources = [
+  { url = "https://deshgujarat.com/2026/05/20/delhi-mumbai-expressway-vadodara-godhra-stretch-opens-officially/", publisher = "DeshGujarat", quote = "The section, comprising Packages 29, 30, and 31 of the Vadodara–Virar segment of the country’s largest greenfield expressway, had remained open for public trials since April 13." },
+]
+
+[[correction]]
+id = "dve-pkg31-trial-opening-2026-04-13"
+entity = "nhai-n-01001-05007-gj"
+event_type = "opened_trial"
+date = "2026-04-13"
+date_kind = "actual"
+claim = "The Godhra (Bhamaiya) – Vadodara (Dodka) stretch, which includes this package, opened to traffic on a trial basis on 13-Apr-2026."
+quote = "The Union Ministry of Road Transport and Highways today announced that the Godhra–Vadodara stretch of the Delhi–Mumbai Expressway has been completed and opened to traffic on a trial basis from April 13, 2026."
+note = "MoRTH announcement as reported by DeshGujarat; the stretch is Packages 29, 30 and 31 (DeshGujarat, 20-May-2026)."
+sources = [
+  { url = "https://deshgujarat.com/2026/04/14/godhra-vadodara-section-of-delhi-mumbai-expressway-opens-to-traffic-on-trial-basis/", publisher = "DeshGujarat", quote = "the newly operational section runs from Bhamaiya village near Godhra in Panchmahal district to Dodka village near Vadodara" },
+  { url = "https://deshgujarat.com/2026/05/20/delhi-mumbai-expressway-vadodara-godhra-stretch-opens-officially/", publisher = "DeshGujarat", quote = "The section, comprising Packages 29, 30, and 31 of the Vadodara–Virar segment of the country’s largest greenfield expressway, had remained open for public trials since April 13." },
+]
+
+[[correction]]
+id = "dve-pkg31-inauguration-2026-05-20"
+entity = "nhai-n-01001-05007-gj"
+event_type = "inauguration"
+date = "2026-05-20"
+date_kind = "actual"
+claim = "The Godhra – Vadodara section (Packages 29, 30 and 31) was officially inaugurated on 20-May-2026."
+quote = "the Vadodara-Godhra section of the Delhi-Mumbai Expressway was officially inaugurated on May 20"
+sources = [
+  { url = "https://deshgujarat.com/2026/05/20/delhi-mumbai-expressway-vadodara-godhra-stretch-opens-officially/", publisher = "DeshGujarat", quote = "The section, comprising Packages 29, 30, and 31 of the Vadodara–Virar segment of the country’s largest greenfield expressway, had remained open for public trials since April 13." },
+]
+
+# Vadodara–Mumbai Expressway Packages VIII (Jujuwa–Gandeva) and IX (Karvad–Jujuwa): re-tendered balance work, 2026.
+# Added 2026-11-25 after a user report ("package 8, 9 of DME are retendered and already given to Ashoka Buildcon").
+# Checked: Package IX has a Letter of Acceptance (9-Nov-2026). Package VIII only has Ashoka declared lowest (L1)
+# bidder (~17-Nov-2026); no award letter has been reported, so it is recorded as the re-tender's result, not an award.
+
+[[correction]]
+id = "vme-pkg9-retender-l1-2026-11-05"
+entity = "nhai-n-01001-11008-gj"
+event_type = "bid_l1"
+contractor = "Ashoka Buildcon"
+date = "2026-11-05"
+date_kind = "actual"
+claim = "The balance work was re-tendered; Ashoka Buildcon was declared the lowest bidder at ₹865.90 crore (excluding GST)."
+quote = "In a regulatory filing dated November 5, the infrastructure company said it had been declared the L1 bidder for the project, which involves completing the balance construction work on the Karvad-Jujuwa section (Package 9)"
+sources = [
+  { url = "https://deshgujarat.com/2026/11/06/vadodara-mumbai-expressway-ashoka-buildcon-emerges-lowest-bidder-for-%e2%82%b9866-crore-package-9/", publisher = "DeshGujarat", quote = "Ashoka Buildcon Limited has emerged as the lowest bidder (L1) for a ₹865.90 crore National Highways Authority of India (NHAI) project" },
+]
+
+[[correction]]
+id = "vme-pkg9-award-ashoka-2026-11-09"
+entity = "nhai-n-01001-11008-gj"
+event_type = "award"
+contractor = "Ashoka Buildcon"
+period_months = 18
+date = "2026-11-09"
+date_kind = "actual"
+claim = "NHAI awarded the balance work to Ashoka Buildcon (Letter of Acceptance, ₹865.90 crore excluding GST, 18 months to build)."
+quote = "after the company received an LoA worth Rs 865.90 crore from NHAI for balance construction work on the Vadodara–Mumbai Expressway"
+note = "Ashoka Buildcon's stock-exchange disclosure, as reported. Execution period 18 months; defect liability 10 years (DeshGujarat, 06-Nov-2026)."
+sources = [
+  { url = "https://www.indiainfoline.com/news/companies/ashoka-buildcon-shares-jump-14-on-866-crore-nhai-order-for-vadodara-mumbai-expressway", publisher = "IndiaInfoline", quote = "after the company received an LoA worth Rs 865.90 crore from NHAI for balance construction work on the Vadodara–Mumbai Expressway" },
+  { url = "https://deshgujarat.com/2026/11/19/delhi-mumbai-expressway-stalled-package-8-of-vadodara-virar-section-gets-new-contractor/", publisher = "DeshGujarat", quote = "The company has also recently been awarded the construction contract for Package 9 of the expressway." },
+]
+costs = [
+  { amount = 865.90, unit = "crore", cost_kind = "balance_work", basis = "epc_contract", as_of = "2026-11-09", quote = "an LoA worth Rs 865.90 crore from NHAI for balance construction work", source_url = "https://www.indiainfoline.com/news/companies/ashoka-buildcon-shares-jump-14-on-866-crore-nhai-order-for-vadodara-mumbai-expressway", publisher = "IndiaInfoline", note = "balance work only, excluding GST; not comparable with the original contract's total capital cost" },
+]
+
+[[correction]]
+id = "vme-pkg8-retender-l1-2026-11-17"
+entity = "nhai-n-01001-11007-gj"
+event_type = "bid_l1"
+contractor = "Ashoka Buildcon"
+date = "2026-11-17"
+date_kind = "reported"
+claim = "In the re-tender of the balance work, Ashoka Buildcon was declared the lowest bidder at ₹1,465 crore; NHAI's award had not been reported as of 19-Nov-2026."
+quote = "The National Highways Authority of India (NHAI) has selected Ashoka Buildcon as the lowest (L1) bidder for the much-delayed Package 8 of the Delhi-Mumbai Expressway's Vadodara-Virar section in Gujarat, with a bid of ₹1,465 crore."
+note = "This is the second re-tender: Bansal Construction Works, L1 in the previous round, declined the contract and NHAI encashed its bid security (DeshGujarat, 19-Nov-2026). Progress on the package is 4.85%."
+sources = [
+  { url = "https://deshgujarat.com/2026/11/19/delhi-mumbai-expressway-stalled-package-8-of-vadodara-virar-section-gets-new-contractor/", publisher = "DeshGujarat", quote = "has selected Ashoka Buildcon as the lowest (L1) bidder for the much-delayed Package 8" },
+  { url = "https://www.businesstoday.in/markets/stocks/story/ashoka-buildcon-stock-in-focus-as-firm-emerges-lowest-bidder-for-rs-1465-crore-nhai-project-568046-2026-11-18", publisher = "Business Today" },
+]
+costs = [
+  { amount = 1465, unit = "crore", cost_kind = "balance_work", basis = "epc_contract", as_of = "2026-11-17", quote = "with a bid of ₹1,465 crore", source_url = "https://deshgujarat.com/2026/11/19/delhi-mumbai-expressway-stalled-package-8-of-vadodara-virar-section-gets-new-contractor/", publisher = "DeshGujarat", note = "lowest bid for the remaining work, not yet a signed contract" },
+]
+
+# NH-1 (Srinagar–Kargil–Leh), NHIDCL: the Z-Morh (Sonamarg) and Zojila tunnels. NHIDCL's records in the NHAI GeoServer
+# layer (last updated 2016–18) carry no status, so the site hid them. Added 2026-11-25 after a user report ("I don't
+# see NH 1"). PIB and Lok Sabha answers only. nhidcl-60060 "Gagangir-Sonamarg" is the Z-Morh tunnel: PIB (10-Apr-2023)
+# "Z-morh tunnel ... at a cost of Rs 2680 crore ... between Gagangir and Sonamarg" (the record's cost is ₹2,680 cr).
+
+[[correction]]
+id = "zmorh-award-apco-2019-12-19"
+entity = "nhidcl-60060"
+event_type = "award"
+contractor = "APCO Infrastructure Pvt. Ltd."
+period_months = 42
+date = "2019-12-19"
+date_kind = "actual"
+claim = "After the earlier contract was foreclosed, the Z-Morh tunnel was re-bid and awarded to APCO Infrastructure (Letter of Acceptance 19-Dec-2019), on DBFOT (annuity) basis, to be completed in 3.5 years."
+quote = "The LoA for the project was subsequently issued on 19.12.2019 to the M/s APCO Infrastructure Pvt. Ltd."
+sources = [
+  { url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1599686", publisher = "PIB (MoRTH), 17-Jan-2020", quote = "The LoA for the project was subsequently issued on 19.12.2019 to the M/s APCO Infrastructure Pvt. Ltd." },
+]
+costs = [
+  { amount = 2378.76, unit = "crore", cost_kind = "unspecified", basis = "total_project_cost", as_of = "2019-06-24", quote = "Bids for the project were re-invited on 24.06.2019 with a TPC of Rs. 2378.76 Cr on BOT (Annuity) basis.", source_url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1599686", publisher = "PIB (MoRTH), 17-Jan-2020", note = "total project cost (TPC) of the re-bid, BOT (annuity)" },
+]
+
+[[correction]]
+id = "zmorh-inauguration-2025-01-13"
+entity = "nhidcl-60060"
+event_type = "inauguration"
+date = "2025-01-13"
+date_kind = "actual"
+claim = "The Prime Minister inaugurated the Sonamarg (Z-Morh) tunnel on 13-Jan-2025: a 6.4 km main tunnel, an egress tunnel and approach roads, about 12 km in all."
+quote = "The Prime Minister Shri Narendra Modi inaugurated the Sonamarg tunnel in Jammu & Kashmir today."
+note = "Construction began in 2015 (the Prime Minister, same release). MoRTH's Year End Review 2025 (PIB, 30-Dec-2025) gives the same date."
+sources = [
+  { url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2092468", publisher = "PIB (PMO), 13-Jan-2025", quote = "The Prime Minister Shri Narendra Modi inaugurated the Sonamarg tunnel in Jammu & Kashmir today." },
+  { url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2209837", publisher = "PIB (MoRTH Year End Review 2025), 30-Dec-2025", quote = "Hon'ble Prime Minister inaugurated the Sonamarg tunnel in Jammu & Kashmir on 13 January, 2025." },
+]
+costs = [
+  { amount = 2700, unit = "crore", cost_kind = "unspecified", basis = "unknown", as_of = "2025-01-13", quote = "The Sonamarg Tunnel project, around 12 km long, has been constructed at a cost of over Rs 2,700 crore.", source_url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2092468", publisher = "PIB (PMO), 13-Jan-2025", note = "'over Rs 2,700 crore', given at the inauguration; what it covers is not stated" },
+]
+
+[[correction]]
+id = "zojila-award-meil-2020-08-25"
+entity = "nhidcl-60059"
+event_type = "award"
+contractor = "Megha Engineering & Infrastructure Ltd"
+date = "2020-08-25"
+date_kind = "actual"
+claim = "The Zojila tunnel was awarded to Megha Engineering & Infrastructure at its quoted ₹4,509.50 crore (Letter of Acceptance 25-Aug-2020), after the earlier contract with ITNL (IL&FS) was terminated on 15-Jan-2019; work began on 15-Oct-2020."
+quote = "M/s. Megha Engineering & Infrastructure Limited was awarded the work for its quoted rate of Rs 4509.50 crore, and the Letter of Acceptance (LOA) was issued on 25.08.2020."
+sources = [
+  { url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1664707", publisher = "PIB (MoRTH), 15-Oct-2020", quote = "M/s. Megha Engineering & Infrastructure Limited was awarded the work for its quoted rate of Rs 4509.50 crore, and the Letter of Acceptance (LOA) was issued on 25.08.2020." },
+]
+costs = [
+  { amount = 4509.50, unit = "crore", cost_kind = "awarded_bid", basis = "unknown", as_of = "2020-08-25", quote = "awarded the work for its quoted rate of Rs 4509.50 crore", source_url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1664707", publisher = "PIB (MoRTH), 15-Oct-2020", note = "the contractor's quoted rate (contract), not the whole project's cost" },
+]
+
+[[correction]]
+id = "zojila-breakthrough-2026-06-09"
+entity = "nhidcl-60059"
+event_type = "status_under_construction"
+date = "2026-06-09"
+date_kind = "actual"
+claim = "Still being built: the main tunnel broke through at the eastern portal (Minamarg) on 09-Jun-2026."
+quote = "Shri Nitin Gadkari today witnessed the historic breakthrough of the main tunnel at the eastern portal of the Zojila Tunnel Project at Minamarg in Kargil district."
+sources = [
+  { url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2270874", publisher = "PIB (MoRTH), 09-Jun-2026", quote = "Shri Nitin Gadkari today witnessed the historic breakthrough of the main tunnel at the eastern portal of the Zojila Tunnel Project at Minamarg in Kargil district." },
+  { url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2324629", publisher = "PIB Backgrounder, 17-Oct-2026", quote = "With construction beginning in October 2020, the main tunnel achieved breakthrough in June 2026." },
+]
+
+[[correction]]
+id = "zojila-target-2028-02"
+entity = "nhidcl-60059"
+event_type = "completion"
+date = "2028-02"
+date_kind = "planned"
+claim = "Targeted for completion by February 2028 (physical progress 64% on 31-Jul-2025); the scheduled completion had been 29-Sep-2026."
+quote = "The current physical progress stands at 64%, and the project is now targeted for completion by February 2028."
+sources = [
+  { url = "https://sansad.in/getFile/loksabhaquestions/annex/185/AU2067_nMAZZf.pdf?source=pqals", publisher = "Lok Sabha Unstarred Q.2067 (MoRTH), 31-Jul-2025", quote = "The current physical progress stands at 64%, and the project is now targeted for completion by February 2028." },
+  { url = "https://sansad.in/getFile/loksabhaquestions/annex/182/AU2921_SM4WZv.pdf?source=pqals", publisher = "Lok Sabha Unstarred Q.2921 (MoRTH), 08-Aug-2024", quote = "The scheduled completion date of the project is 29.09.2026." },
+]
+costs = [
+  { amount = 6809.69, unit = "crore", cost_kind = "unspecified", basis = "total_project_cost", as_of = "2024-08-08", quote = "The total Project cost (TPC) of the Project is Rs. 6,809.69 crore.", source_url = "https://sansad.in/getFile/loksabhaquestions/annex/182/AU2921_SM4WZv.pdf?source=pqals", publisher = "Lok Sabha Unstarred Q.2921 (MoRTH), 08-Aug-2024", note = "total project cost (TPC): 13.153 km tunnel and 17.030 km of approach roads" },
+]
+
+# Mumbai–Nagpur Samruddhi Mahamarg (MSRDC): its 16 civil packages. MSRDC's own site cannot be read (wrong
+# certificate), so no package ever came in from the agency. Added 2026-11-25 after a user report. Sources: the
+# contractors' own filings / releases / project pages first, then news; The Metro Rail Guy (named by the user as
+# reliable) only where nothing official was found, always with its URL and a short quote. Award dates only where a
+# source states the LoA date (Pkg 4); otherwise the day a filing or release reported it (date_kind reported).
+
+[[correction]]
+id = "samruddhi-16-packages"
+entity = "msrdc-samruddhi-mahamarg"
+n_packages = 16
+claim = "MSRDC built the Samruddhi Mahamarg as 16 civil packages."
+sources = [
+  { url = "https://www.pncinfratech.com/pdfs/press-release-31-05-2018.pdf", publisher = "PNC Infratech press release, 31-May-2018", quote = "(MSRDC) is the proponent for this 700.0 km long Green Field Expressway Project comprising 16 individual packages." },
+  { url = "https://www.business-standard.com/article/news-ians/rinfra-among-13-lowest-bidders-for-nagpur-mumbai-expressway-118053101502_1.html", publisher = "Business Standard (IANS), 31-May-2018", quote = "The construction of the NMSCE has been divided into 16 packages" },
+]
+
+[[correction]]
+id = "samruddhi-pkg01"
+entity = "msrdc-samruddhi-mahamarg-package-1"
+contractor = "Megha Engineering (MEIL)"
+contractor_quote = "Package I is being executed by Megha Engineering"
+contractor_source_url = "https://timesofindia.indiatimes.com/city/nagpur/work-on-nag-mum-eway-begins-in-full-swing/articleshow/67631967.cms"
+contractor_publisher = "Times of India, 22-Jan-2019"
+claim = "Package 1 (km 0–31, Shivmadka to Khadki Amgaon, Nagpur district) was built by Megha Engineering."
+note = "MEIL's page names the stretch, not the package number; the Times of India gives package I as km 0–31 built by Megha Engineering, and The Metro Rail Guy lists Package 1 as km 0–31, Shivmadka to Khadki Amgaon."
+package = { no = "1", stretch = "Shivmadka – Khadki Amgaon (Nagpur district), km 0–31", quote = "a 31-km-long access-controlled super expressway stretch from Shivmadka to Khadki Amgaon in the Nagpur district", source_url = "https://meil.in/node/80", publisher = "Megha Engineering & Infrastructures (MEIL), project page", length_km = 31 }
+sources = [
+  { url = "https://timesofindia.indiatimes.com/city/nagpur/work-on-nag-mum-eway-begins-in-full-swing/articleshow/67631967.cms", publisher = "Times of India, 22-Jan-2019", quote = "Package I is being executed by Megha Engineering" },
+  { url = "https://themetrorailguy.com/msrdc-mumbai-nagpur-expressway-information-route-map-status/", publisher = "The Metro Rail Guy (updated 08-Jul-2024)", quote = "From Km. 0.000 to Km. 31.000 (Section – Village Shivmadka to Village Khadki Amgaon)" },
+]
+
+[[correction]]
+id = "samruddhi-pkg02"
+entity = "msrdc-samruddhi-mahamarg-package-2"
+contractor = "Afcons Infrastructure"
+contractor_quote = "Bagged Package 2 and Package 14 of Nagpur-Mumbai Expressway (Maharashtra Samruddhi Mahamarg)"
+contractor_source_url = "https://www.sebi.gov.in/sebi_data/attachdocs/feb-2025/1739361842532.pdf"
+contractor_publisher = "Afcons Infrastructure, prospectus (SEBI), 29-Oct-2024"
+claim = "Package 2 (58.41 km, Wardha district) was built by Afcons Infrastructure as a standalone EPC contract."
+note = "The prospectus gives 2019 as the year of award in its table but lists the package under 2018 in its history, so no award date is recorded. Chainage and end villages from The Metro Rail Guy."
+package = { no = "2", stretch = "Khadki Amgaon – Pimpalgaon (Wardha district), km 31–89.413", quote = "From Km. 31.000 to Km. 89.413 (Section – Village Khadki Amgaon to Village Pimpalgaon)", source_url = "https://themetrorailguy.com/msrdc-mumbai-nagpur-expressway-information-route-map-status/", publisher = "The Metro Rail Guy (updated 08-Jul-2024)", length_km = 58.41, length_quote = "Maharashtra Construction of a 58.41 km, Maharashtra Wardha, 2019 EPC Standalone 30,557", length_source_url = "https://www.sebi.gov.in/sebi_data/attachdocs/feb-2025/1739361842532.pdf", length_publisher = "Afcons Infrastructure, prospectus (SEBI), 29-Oct-2024" }
+sources = [
+  { url = "https://www.sebi.gov.in/sebi_data/attachdocs/feb-2025/1739361842532.pdf", publisher = "Afcons Infrastructure, prospectus (SEBI), 29-Oct-2024", quote = "Bagged Package 2 and Package 14 of Nagpur-Mumbai Expressway (Maharashtra Samruddhi Mahamarg)" },
+]
+costs = [
+  { amount = 3055.70, unit = "crore", cost_kind = "unspecified", basis = "epc_contract", quote = "Maharashtra Construction of a 58.41 km, Maharashtra Wardha, 2019 EPC Standalone 30,557", source_url = "https://www.sebi.gov.in/sebi_data/attachdocs/feb-2025/1739361842532.pdf", publisher = "Afcons Infrastructure, prospectus (SEBI), 29-Oct-2024", note = "Afcons' prospectus 'contract value' of ₹30,557 million (its share; a standalone contract), not necessarily the bid" },
+]
+
+[[correction]]
+id = "samruddhi-pkg03"
+entity = "msrdc-samruddhi-mahamarg-package-3"
+contractor = "NCC Ltd"
+contractor_quote = "on EPC mode for Package -03, (from km.89.300 to km.162.667) (Section - Village Ashta to Village Wadhona Ramnath) in district Amravati"
+contractor_source_url = "https://ncclimited.com/roads.html"
+contractor_publisher = "NCC Ltd, projects page"
+claim = "Package 3 (km 89.300–162.667, Ashta to Wadhona Ramnath, Amravati district) was built by NCC Ltd on EPC mode."
+note = "NCC's management gave only approximate values on analyst calls (about ₹2,850 crore), so no contract value is recorded. Length from The Metro Rail Guy."
+package = { no = "3", stretch = "Ashta – Wadhona Ramnath (Amravati district), km 89.300–162.667", quote = "on EPC mode for Package -03, (from km.89.300 to km.162.667) (Section - Village Ashta to Village Wadhona Ramnath) in district Amravati", source_url = "https://ncclimited.com/roads.html", publisher = "NCC Ltd, projects page", length_km = 73.367, length_quote = "(73.367 km): From Km. 89.300 to Km. 162.667", length_source_url = "https://themetrorailguy.com/msrdc-mumbai-nagpur-expressway-information-route-map-status/", length_publisher = "The Metro Rail Guy (updated 08-Jul-2024)" }
+sources = [
+  { url = "https://ncclimited.com/roads.html", publisher = "NCC Ltd, projects page", quote = "on EPC mode for Package -03, (from km.89.300 to km.162.667) (Section - Village Ashta to Village Wadhona Ramnath) in district Amravati" },
+]
+
+[[correction]]
+id = "samruddhi-pkg04"
+entity = "msrdc-samruddhi-mahamarg-package-4"
+event_type = "award"
+date = "2018-08-30"
+date_kind = "actual"
+contractor = "PNC Infratech"
+claim = "Package 4 (54.4 km, Donad Bk. to Januana Kh., Washim district) was awarded to PNC Infratech on 30-Aug-2018 for ₹1,999.52 crore on EPC basis."
+quote = "on EPC basis for a negotiated contract quoted price of Rs. 1999.52 crore on 30 August 2018."
+note = "Appointed date 15-Jan-2019 (PNC Infratech, BSE filing, 28-May-2024)."
+package = { no = "4", stretch = "Donad Bk. – Januana Kh. (Washim district), km 162.667–217.023", quote = "from Km. 162.667 to Km. 217.023, village Donad Bk. to village Januana Kh. section in Washim District", source_url = "https://www.pncinfratech.com/pdfs/press-release-31-05-2018.pdf", publisher = "PNC Infratech press release, 31-May-2018", length_km = 54.4, length_quote = "the 54.4 km long 4th Package", length_source_url = "https://www.pncinfratech.com/pdfs/press-release-30-08-2018.pdf", length_publisher = "PNC Infratech press release, 30-Aug-2018" }
+sources = [
+  { url = "https://www.pncinfratech.com/pdfs/press-release-30-08-2018.pdf", publisher = "PNC Infratech press release, 30-Aug-2018", quote = "on EPC basis for a negotiated contract quoted price of Rs. 1999.52 crore on 30 August 2018." },
+]
+costs = [
+  { amount = 1999.52, unit = "crore", cost_kind = "awarded_bid", basis = "epc_contract", quote = "on EPC basis for a negotiated contract quoted price of Rs. 1999.52 crore on 30 August 2018.", source_url = "https://www.pncinfratech.com/pdfs/press-release-30-08-2018.pdf", publisher = "PNC Infratech press release, 30-Aug-2018", note = "negotiated contract price at the LoA (the lowest bid was ₹2,099.52 crore)" },
+]
+
+[[correction]]
+id = "samruddhi-pkg05"
+entity = "msrdc-samruddhi-mahamarg-package-5"
+event_type = "award"
+date = "2018-08-31"
+date_kind = "reported"
+contractor = "Sadbhav Engineering"
+claim = "Package 5 (42.88 km, Kinhiraja to Kenwad, Washim district) was awarded to Sadbhav Engineering for ₹1,620 crore; Sadbhav reported the Letter of Acceptance on 31-Aug-2018."
+quote = "for a negotiated contract value of Rs. 1620.00 Crores."
+note = "Appointed date 05-Jan-2019 (Sadbhav, BSE filing, 08-Jan-2019). The Metro Rail Guy lists the contractor as APCO Infratech (previously Sadbhav Engineering); no official source for the change was found."
+package = { no = "5", stretch = "Kinhiraja – Kenwad (Washim district), km 217.023–259.900", quote = "Package 5, From Km. 217.023 to Km. 259.900 (Section -Village Kinhiraja to Village Kenwad) in District Washim", source_url = "https://bseindia.com/xml-data/corpfiling/AttachHis/ad910253-66d1-420c-9605-50a17a12082a.pdf", publisher = "Sadbhav Engineering, BSE filing, 08-Jan-2019", length_km = 42.88, length_quote = "1 Construction of Six lane divided 42.88 1495.00 1665.00 Construction", length_source_url = "https://bseindia.com/xml-data/corpfiling/CorpAttachment/2018/5/99e5d68b-6294-418e-b966-d772684748ad.pdf", length_publisher = "Sadbhav Engineering, BSE filing, 31-May-2018" }
+sources = [
+  { url = "https://bseindia.com/xml-data/corpfiling/CorpAttachment/2018/8/7c6b6c31-d2c2-4bbe-b9ac-6340c25dc3c4.pdf", publisher = "Sadbhav Engineering, BSE filing, 31-Aug-2018", quote = "for a negotiated contract value of Rs. 1620.00 Crores." },
+]
+costs = [
+  { amount = 1620.00, unit = "crore", cost_kind = "awarded_bid", basis = "epc_contract", quote = "contract value of the project as per contract agreement is INR 1620.00 crores.", source_url = "https://bseindia.com/xml-data/corpfiling/AttachHis/ad910253-66d1-420c-9605-50a17a12082a.pdf", publisher = "Sadbhav Engineering, BSE filing, 08-Jan-2019", note = "contract value as per the contract agreement (excluding GST); the lowest bid was ₹1,665.00 crore" },
+]
+
+[[correction]]
+id = "samruddhi-pkg06"
+entity = "msrdc-samruddhi-mahamarg-package-6"
+contractor = "APCO Infratech"
+contractor_quote = "APCO Infratech"
+contractor_source_url = "https://themetrorailguy.com/msrdc-mumbai-nagpur-expressway-information-route-map-status/"
+contractor_publisher = "The Metro Rail Guy (updated 08-Jul-2024)"
+claim = "Package 6 (36.10 km, Belgaon to Parda, Buldhana district) was built by APCO Infratech."
+note = "No official source found: The Metro Rail Guy only. MSRDC's bid results (Business Standard, 31-May-2018) named APCO lowest bidder for 'Buldana East Package 6'."
+package = { no = "6", stretch = "Belgaon – Parda (Buldhana district), km 259.900–296.000", quote = "From Km. 259.900 to Km. 296.000 (Section – Village Belgaon to Village Parda)", source_url = "https://themetrorailguy.com/msrdc-mumbai-nagpur-expressway-information-route-map-status/", publisher = "The Metro Rail Guy (updated 08-Jul-2024)", length_km = 36.1, length_quote = "(36.10 km): From Km. 259.900 to Km. 296.000", length_source_url = "https://themetrorailguy.com/msrdc-mumbai-nagpur-expressway-information-route-map-status/", length_publisher = "The Metro Rail Guy (updated 08-Jul-2024)" }
+sources = [
+  { url = "https://themetrorailguy.com/msrdc-mumbai-nagpur-expressway-information-route-map-status/", publisher = "The Metro Rail Guy (updated 08-Jul-2024)", quote = "APCO Infratech" },
+  { url = "https://www.business-standard.com/article/news-ians/rinfra-among-13-lowest-bidders-for-nagpur-mumbai-expressway-118053101502_1.html", publisher = "Business Standard (IANS), 31-May-2018", quote = "APCO (Buldana East Package 6)" },
+]
+
+[[correction]]
+id = "samruddhi-pkg07"
+entity = "msrdc-samruddhi-mahamarg-package-7"
+event_type = "award"
+date = "2018-08-31"
+date_kind = "reported"
+contractor = "Reliance Infrastructure"
+claim = "Package 7 (51 km, Bande to Sawargaon Mal, Buldhana district) was awarded to Reliance Infrastructure on its ₹1,907 crore bid; the Letter of Acceptance was announced on 31-Aug-2018."
+quote = "Mumbai, August 31, 2018: Reliance Infrastructure has received the Letter of Acceptance (LOA)"
+package = { no = "7", stretch = "Bande – Sawargaon Mal (Buldhana district), km 296–347", quote = "package - 7 from km 296 to km 347 (Section – Village Bande to Village Sawargaon Mal in District Buldhana).", source_url = "https://www.rinfra.com/documents/1142822/1189698/Letter_to_SE_Media_Release_31082018+%281%29.pdf", publisher = "Reliance Infrastructure, letter to stock exchanges and media release, 31-Aug-2018", length_km = 51, length_quote = "extends 51 km from Bade village to Sawargaon Mal village in Buldhana district.", length_source_url = "https://www.thestatesman.com/business/rinfra-gets-rs-1907-cr-mumbai-nagpur-expressway-package-1502679794.html", length_publisher = "The Statesman (IANS), 31-Aug-2018" }
+sources = [
+  { url = "https://www.rinfra.com/documents/1142822/1189698/Letter_to_SE_Media_Release_31082018+%281%29.pdf", publisher = "Reliance Infrastructure, letter to stock exchanges and media release, 31-Aug-2018", quote = "Mumbai, August 31, 2018: Reliance Infrastructure has received the Letter of Acceptance (LOA)" },
+]
+costs = [
+  { amount = 1907.00, unit = "crore", cost_kind = "awarded_bid", basis = "epc_contract", quote = "RELIANCE INFRASTRUCTURE BID OF Rs. 1,907 CRORE", source_url = "https://www.rinfra.com/documents/1142822/1189698/Letter_to_SE_Media_Release_31082018+%281%29.pdf", publisher = "Reliance Infrastructure, letter to stock exchanges and media release, 31-Aug-2018", note = "Reliance Infrastructure's bid" },
+]
+
+[[correction]]
+id = "samruddhi-pkg08"
+entity = "msrdc-samruddhi-mahamarg-package-8"
+contractor = "Montecarlo"
+contractor_quote = "Montecarlo"
+contractor_source_url = "https://themetrorailguy.com/msrdc-mumbai-nagpur-expressway-information-route-map-status/"
+contractor_publisher = "The Metro Rail Guy (updated 08-Jul-2024)"
+claim = "Package 8 (42.72 km, Jalna district) was built by Montecarlo."
+note = "No official source found: The Metro Rail Guy only (its end-village names for this package are garbled). MSRDC's bid results (Business Standard, 31-May-2018) named Montecarlo lowest bidder for 'Jalna Package 8'."
+package = { no = "8", stretch = "Jalna district, km 347.725–390.445", quote = "(42.720 km): From Km. 347.725 to Km. 390.445", source_url = "https://themetrorailguy.com/msrdc-mumbai-nagpur-expressway-information-route-map-status/", publisher = "The Metro Rail Guy (updated 08-Jul-2024)", length_km = 42.72 }
+sources = [
+  { url = "https://themetrorailguy.com/msrdc-mumbai-nagpur-expressway-information-route-map-status/", publisher = "The Metro Rail Guy (updated 08-Jul-2024)", quote = "Montecarlo" },
+  { url = "https://www.business-standard.com/article/news-ians/rinfra-among-13-lowest-bidders-for-nagpur-mumbai-expressway-118053101502_1.html", publisher = "Business Standard (IANS), 31-May-2018", quote = "MonteCarlo gets Jalna Package 8" },
+]
+
+[[correction]]
+id = "samruddhi-pkg09"
+entity = "msrdc-samruddhi-mahamarg-package-9"
+contractor = "Megha Engineering (MEIL)"
+contractor_quote = "another 54 Km long stretch from Bendewadi to Fatiwabad in Aurangabad"
+contractor_source_url = "https://meil.in/node/80"
+contractor_publisher = "Megha Engineering & Infrastructures (MEIL), project page"
+claim = "Package 9 (about 54 km, Bendewadi to Fatiwabad, Aurangabad district) was built by Megha Engineering."
+note = "MEIL's page names the stretch, not the package number; The Metro Rail Guy lists Package 9 as Bendewadi to Fatiwabad (Megha Engineering), and MSRDC's bid results named Megha Engineering lowest bidder for 'Aurangabad East Package 9'."
+package = { no = "9", stretch = "Bendewadi – Fatiwabad (Aurangabad district), km 390.445–444.485", quote = "another 54 Km long stretch from Bendewadi to Fatiwabad in Aurangabad", source_url = "https://meil.in/node/80", publisher = "Megha Engineering & Infrastructures (MEIL), project page", length_km = 54 }
+sources = [
+  { url = "https://meil.in/node/80", publisher = "Megha Engineering & Infrastructures (MEIL), project page", quote = "another 54 Km long stretch from Bendewadi to Fatiwabad in Aurangabad" },
+  { url = "https://themetrorailguy.com/msrdc-mumbai-nagpur-expressway-information-route-map-status/", publisher = "The Metro Rail Guy (updated 08-Jul-2024)", quote = "From Km. 390.445 to Km. 444.485 (Section – Village Bendewadi to Village Fatiwabad)" },
+  { url = "https://www.business-standard.com/article/news-ians/rinfra-among-13-lowest-bidders-for-nagpur-mumbai-expressway-118053101502_1.html", publisher = "Business Standard (IANS), 31-May-2018", quote = "Megha Engineering (Aurangabad East Package 9)" },
+]
+
+[[correction]]
+id = "samruddhi-pkg10"
+entity = "msrdc-samruddhi-mahamarg-package-10"
+event_type = "award"
+date = "2018-09-03"
+date_kind = "reported"
+contractor = "Larsen & Toubro"
+contractor_quote = "constructed Package no. 10 of this super communication project from KM 444+845 to KM 502+752"
+contractor_source_url = "https://www.lntecc.com/transportation-infrastructure/mumbai-nagpur-expressway/"
+contractor_publisher = "L&T Construction, project page"
+claim = "Package 10 (58 km, Fatiyabad to Surala, Aurangabad district) was built by Larsen & Toubro; the ₹2,095 crore order was reported on 03-Sep-2018."
+quote = "bagged a new order worth Rs 2,095 crore from Maharashtra State Road Development Corporation (MSRDC), for the construction of Package 10"
+package = { no = "10", stretch = "Fatiyabad – Surala (Aurangabad district), km 444.845–502.752", quote = "constructed Package no. 10 of this super communication project from KM 444+845 to KM 502+752, village Fatiyabad to village Surala section in Aurangabad District", source_url = "https://www.lntecc.com/transportation-infrastructure/mumbai-nagpur-expressway/", publisher = "L&T Construction, project page", length_km = 58, length_quote = "the L&T-built 58 kms features 151 structures", length_source_url = "https://www.lntecc.com/transportation-infrastructure/mumbai-nagpur-expressway/", length_publisher = "L&T Construction, project page" }
+sources = [
+  { url = "https://www.business-standard.com/article/news-cm/larsen-toubro-wins-orders-worth-rs-2654-crore-118090300222_1.html", publisher = "Business Standard, 03-Sep-2018", quote = "bagged a new order worth Rs 2,095 crore from Maharashtra State Road Development Corporation (MSRDC), for the construction of Package 10" },
+]
+costs = [
+  { amount = 2095.00, unit = "crore", cost_kind = "awarded_bid", basis = "epc_contract", quote = "bagged a new order worth Rs 2,095 crore from Maharashtra State Road Development Corporation (MSRDC), for the construction of Package 10", source_url = "https://www.business-standard.com/article/news-cm/larsen-toubro-wins-orders-worth-rs-2654-crore-118090300222_1.html", publisher = "Business Standard, 03-Sep-2018", note = "order value as reported" },
+]
+
+[[correction]]
+id = "samruddhi-pkg11"
+entity = "msrdc-samruddhi-mahamarg-package-11"
+event_type = "award"
+date = "2018-10-03"
+date_kind = "reported"
+contractor = "Gayatri Projects"
+claim = "Package 11 (km 502.698–532.094, Dhotre to Darde Karhale, Ahmednagar district) was awarded to Gayatri Projects for ₹1,312 crore; Gayatri reported the order on 03-Oct-2018."
+quote = "Company has bagged a new order of Rs. 1312.00 Crores for Construction of Access Controlled"
+package = { no = "11", stretch = "Dhotre – Darde Karhale (Ahmednagar district), km 502.698–532.094", quote = "11, from Km. 502.698 to Km.532.094 (Section - Village Dhotre to Village Darde Karhale) in District Ahmednagar", source_url = "https://bseindia.com/xml-data/corpfiling/CorpAttachment/2018/10/a4218bc7-89ec-4f16-b336-3ba5d3023d98.pdf", publisher = "Gayatri Projects, BSE filing, 03-Oct-2018" }
+sources = [
+  { url = "https://bseindia.com/xml-data/corpfiling/CorpAttachment/2018/10/a4218bc7-89ec-4f16-b336-3ba5d3023d98.pdf", publisher = "Gayatri Projects, BSE filing, 03-Oct-2018", quote = "Company has bagged a new order of Rs. 1312.00 Crores for Construction of Access Controlled" },
+]
+costs = [
+  { amount = 1312.00, unit = "crore", cost_kind = "awarded_bid", basis = "epc_contract", quote = "Company has bagged a new order of Rs. 1312.00 Crores for Construction of Access Controlled", source_url = "https://bseindia.com/xml-data/corpfiling/CorpAttachment/2018/10/a4218bc7-89ec-4f16-b336-3ba5d3023d98.pdf", publisher = "Gayatri Projects, BSE filing, 03-Oct-2018", note = "order value (EPC mode)" },
+]
+
+[[correction]]
+id = "samruddhi-pkg12"
+entity = "msrdc-samruddhi-mahamarg-package-12"
+event_type = "award"
+date = "2018-08-30"
+date_kind = "reported"
+contractor = "Dilip Buildcon"
+contractor_quote = "Package-12, from Km. 532.094 to Km. 577.739 in section-Village Pathare Kh. To Village Sonari in district Nashik"
+contractor_source_url = "https://bseindia.com/xml-data/corpfiling/AttachHis/efa3c5db-bc1b-4ea4-8dc3-cb393a45a52c.pdf"
+contractor_publisher = "Dilip Buildcon, BSE filing, 14-Jul-2023"
+claim = "Package 12 (km 532.094–577.739, Pathare Kh. to Sonari, Nashik district) was built by Dilip Buildcon at an EPC cost of ₹1,698 crore; its Letter of Acceptance was reported on 30-Aug-2018 and it was declared fit for commercial operation on 03-Dec-2022."
+quote = "Dilip Buildcon has received Letter of Acceptance from the from Maharashtra State Road Development Corporation (MSRDC)"
+note = "Length from The Metro Rail Guy."
+package = { no = "12", stretch = "Pathare Kh. – Sonari (Nashik district), km 532.094–577.739", quote = "Package-12, from Km. 532.094 to Km. 577.739 in section-Village Pathare Kh. To Village Sonari in district Nashik", source_url = "https://bseindia.com/xml-data/corpfiling/AttachHis/efa3c5db-bc1b-4ea4-8dc3-cb393a45a52c.pdf", publisher = "Dilip Buildcon, BSE filing, 14-Jul-2023", length_km = 45.645, length_quote = "(45.645 km): From Km. 532.094 To Km. 577.739", length_source_url = "https://themetrorailguy.com/msrdc-mumbai-nagpur-expressway-information-route-map-status/", length_publisher = "The Metro Rail Guy (updated 08-Jul-2024)" }
+sources = [
+  { url = "https://www.business-standard.com/article/news-cm/dilip-buildcon-receives-loa-for-nagpur-mumbai-expressway-project-118083001194_1.html", publisher = "Business Standard, 30-Aug-2018", quote = "Dilip Buildcon has received Letter of Acceptance from the from Maharashtra State Road Development Corporation (MSRDC)" },
+]
+costs = [
+  { amount = 1698.00, unit = "crore", cost_kind = "awarded_bid", basis = "epc_contract", quote = "EPC 1698.00 15.01.2019 12.07.2021 08.11.2022 08.11.2022 03.12.2022", source_url = "https://bseindia.com/xml-data/corpfiling/AttachHis/efa3c5db-bc1b-4ea4-8dc3-cb393a45a52c.pdf", publisher = "Dilip Buildcon, BSE filing, 14-Jul-2023", note = "EPC project cost in Dilip Buildcon's completion filing (appointed date 15-Jan-2019)" },
+]
+
+[[correction]]
+id = "samruddhi-pkg13"
+entity = "msrdc-samruddhi-mahamarg-package-13"
+contractor = "BSCPL – GVPR JV"
+contractor_quote = "BSCPL – GVPR JV"
+contractor_source_url = "https://themetrorailguy.com/msrdc-mumbai-nagpur-expressway-information-route-map-status/"
+contractor_publisher = "The Metro Rail Guy (updated 08-Jul-2024)"
+claim = "Package 13 (45.64 km, Sonari to Taranganpada, Nashik district) was built by a BSCPL – GVPR joint venture."
+note = "No official source found: The Metro Rail Guy only. MSRDC's bid results (Business Standard, 31-May-2018) named BSCPL lowest bidder for 'Nashik West Package 13'."
+package = { no = "13", stretch = "Sonari – Taranganpada (Nashik district), km 577.739–623.379", quote = "From KM. 577.739 TO KM. 623.379 (Section – Village Sonari to Village Taranganpada)", source_url = "https://themetrorailguy.com/msrdc-mumbai-nagpur-expressway-information-route-map-status/", publisher = "The Metro Rail Guy (updated 08-Jul-2024)", length_km = 45.64, length_quote = "(45.64 km): From KM. 577.739 TO KM. 623.379", length_source_url = "https://themetrorailguy.com/msrdc-mumbai-nagpur-expressway-information-route-map-status/", length_publisher = "The Metro Rail Guy (updated 08-Jul-2024)" }
+sources = [
+  { url = "https://themetrorailguy.com/msrdc-mumbai-nagpur-expressway-information-route-map-status/", publisher = "The Metro Rail Guy (updated 08-Jul-2024)", quote = "BSCPL – GVPR JV" },
+  { url = "https://www.business-standard.com/article/news-ians/rinfra-among-13-lowest-bidders-for-nagpur-mumbai-expressway-118053101502_1.html", publisher = "Business Standard (IANS), 31-May-2018", quote = "BSCPL for Nashik West Package 13 are the other lowest bidders." },
+]
+
+[[correction]]
+id = "samruddhi-pkg14"
+entity = "msrdc-samruddhi-mahamarg-package-14"
+contractor = "Afcons Infrastructure"
+contractor_quote = "Bagged Package 2 and Package 14 of Nagpur-Mumbai Expressway (Maharashtra Samruddhi Mahamarg)"
+contractor_source_url = "https://www.sebi.gov.in/sebi_data/attachdocs/feb-2025/1739361842532.pdf"
+contractor_publisher = "Afcons Infrastructure, prospectus (SEBI), 29-Oct-2024"
+claim = "Package 14, with the twin tunnels at Igatpuri, was built by Afcons Infrastructure as a standalone EPC contract."
+note = "The prospectus gives 2019 as the year of award in its table but lists the package under 2018 in its history, so no award date is recorded. Chainage, end villages and length from The Metro Rail Guy."
+package = { no = "14", stretch = "Taranganpada – Vashala Bk (twin tunnels at Igatpuri), km 623.379–636.479", quote = "From Km. 623.379 to Km. 636.479 in section – Village Taranganpada- Pimpri Sadroddin", source_url = "https://themetrorailguy.com/msrdc-mumbai-nagpur-expressway-information-route-map-status/", publisher = "The Metro Rail Guy (updated 08-Jul-2024)", length_km = 13.1, length_quote = "(13.10 km): From Km. 623.379 to Km. 636.479", length_source_url = "https://themetrorailguy.com/msrdc-mumbai-nagpur-expressway-information-route-map-status/", length_publisher = "The Metro Rail Guy (updated 08-Jul-2024)" }
+sources = [
+  { url = "https://www.sebi.gov.in/sebi_data/attachdocs/feb-2025/1739361842532.pdf", publisher = "Afcons Infrastructure, prospectus (SEBI), 29-Oct-2024", quote = "Bagged Package 2 and Package 14 of Nagpur-Mumbai Expressway (Maharashtra Samruddhi Mahamarg)" },
+  { url = "https://www.sebi.gov.in/sebi_data/attachdocs/feb-2025/1739361842532.pdf", publisher = "Afcons Infrastructure, prospectus (SEBI), 29-Oct-2024", quote = "Package 14 twin tunnels at Igatpuri for the Development India received" },
+]
+costs = [
+  { amount = 3165.20, unit = "crore", cost_kind = "unspecified", basis = "epc_contract", quote = "Maharashtra Construction of six lane, 7.8 Maharashtra Igatpuri, 2019 EPC Standalone 31,652", source_url = "https://www.sebi.gov.in/sebi_data/attachdocs/feb-2025/1739361842532.pdf", publisher = "Afcons Infrastructure, prospectus (SEBI), 29-Oct-2024", note = "Afcons' prospectus 'contract value' of ₹31,652 million (its share; a standalone contract), not necessarily the bid" },
+]
+
+[[correction]]
+id = "samruddhi-pkg15"
+entity = "msrdc-samruddhi-mahamarg-package-15"
+contractor = "Navayuga Engineering Company"
+contractor_quote = "Navayuga Engineering Company"
+contractor_source_url = "https://themetrorailguy.com/msrdc-mumbai-nagpur-expressway-information-route-map-status/"
+contractor_publisher = "The Metro Rail Guy (updated 08-Jul-2024)"
+claim = "Package 15 (28 km, Vashala Bk to Birwadi, Thane district) was built by Navayuga Engineering Company."
+note = "No official source found: The Metro Rail Guy only."
+package = { no = "15", stretch = "Vashala Bk – Birwadi (Thane district), km 636.479–664.479", quote = "From Km. 636.479 to Km. 664.479 in section – Village Vashala BK to Village Birwadi", source_url = "https://themetrorailguy.com/msrdc-mumbai-nagpur-expressway-information-route-map-status/", publisher = "The Metro Rail Guy (updated 08-Jul-2024)", length_km = 28.0, length_quote = "(28.00 km) From Km. 636.479 to Km. 664.479", length_source_url = "https://themetrorailguy.com/msrdc-mumbai-nagpur-expressway-information-route-map-status/", length_publisher = "The Metro Rail Guy (updated 08-Jul-2024)" }
+sources = [
+  { url = "https://themetrorailguy.com/msrdc-mumbai-nagpur-expressway-information-route-map-status/", publisher = "The Metro Rail Guy (updated 08-Jul-2024)", quote = "Navayuga Engineering Company" },
+]
+
+[[correction]]
+id = "samruddhi-pkg16"
+entity = "msrdc-samruddhi-mahamarg-package-16"
+contractor = "Navayuga Engineering Company"
+contractor_quote = "Navayuga Engineering Company"
+contractor_source_url = "https://themetrorailguy.com/msrdc-mumbai-nagpur-expressway-information-route-map-status/"
+contractor_publisher = "The Metro Rail Guy (updated 08-Jul-2024)"
+claim = "Package 16 (37 km, Birwadi to Amne, Thane district) was built by Navayuga Engineering Company."
+note = "No official source found: The Metro Rail Guy only."
+package = { no = "16", stretch = "Birwadi – Amne (Thane district), km 664.479–701.362", quote = "From Km. 664.479 to Km. 701.362 in section – Village Birwadi to Village Amne", source_url = "https://themetrorailguy.com/msrdc-mumbai-nagpur-expressway-information-route-map-status/", publisher = "The Metro Rail Guy (updated 08-Jul-2024)", length_km = 37.0, length_quote = "(37.00 km) From Km. 664.479 to Km. 701.362", length_source_url = "https://themetrorailguy.com/msrdc-mumbai-nagpur-expressway-information-route-map-status/", length_publisher = "The Metro Rail Guy (updated 08-Jul-2024)" }
+sources = [
+  { url = "https://themetrorailguy.com/msrdc-mumbai-nagpur-expressway-information-route-map-status/", publisher = "The Metro Rail Guy (updated 08-Jul-2024)", quote = "Navayuga Engineering Company" },
+]
+
+# High-speed rail corridors announced in the Union Budget 2026-27 (Budget speech, 1-Feb-2026, para 40). Added
+# 2026-11-25. PIB and Lok Sabha restate the list (read by the rail pipeline, sources/rail_hsr.py); these entries cite
+# the speech itself. None is sanctioned: "the decision to sanction any HSR Corridor/Project depends on many factors
+# such as outcome of DPR" (Lok Sabha Unstarred Q.2899, 05-Aug-2026). No length or cost per corridor is published; the
+# seven together "span nearly 4,000 kilometres" with "approximately ₹16 lakh crore" expected investment (PIB, 1-Feb-2026).
+# Speech copy read 2026-11-25: data/raw/rail_budget/2026-11-25/f874eeb4f4e6c1a3e50340c31ac76815d72a8777cc08c5ac4845701006fcc8fc.pdf
+
+[[correction]]
+id = "hsr-mumbai-pune-announced-2026-02-01"
+entity = "hsr-nhsrcl-mumbai-pune-hsr"
+event_type = "announcement"
+date = "2026-02-01"
+date_kind = "actual"
+claim = "The Union Budget 2026-27 speech announced a Mumbai–Pune high-speed rail corridor, one of seven 'growth connectors'."
+quote = "we will develop seven High-Speed Rail corridors between cities as ‘growth connectors’, namely i) Mumbai-Pune, ii) Pune-Hyderabad, iii) Hyderabad-Bengaluru, iv) Hyderabad-Chennai, v) Chennai-Bengaluru, vi) Delhi-Varanasi, vii) Varanasi-Siliguri."
+note = "Announced, not sanctioned; no length or cost per corridor published."
+milestone = { step = "announced", state = "done", tier = "official" }
+sources = [
+  { url = "https://www.indiabudget.gov.in/doc/budget_speech.pdf", publisher = "Budget speech 2026-27 (Ministry of Finance)", quote = "we will develop seven High-Speed Rail corridors between cities as ‘growth connectors’" },
+  { url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2221838", publisher = "PIB (Ministry of Railways)", quote = "the Government has announced the development of seven high-speed rail corridors between cities as ‘growth connectors’" },
+]
+
+[[correction]]
+id = "hsr-pune-hyderabad-announced-2026-02-01"
+entity = "hsr-nhsrcl-pune-hyderabad-hsr"
+event_type = "announcement"
+date = "2026-02-01"
+date_kind = "actual"
+claim = "The Union Budget 2026-27 speech announced a Pune–Hyderabad high-speed rail corridor, one of seven 'growth connectors'."
+quote = "we will develop seven High-Speed Rail corridors between cities as ‘growth connectors’, namely i) Mumbai-Pune, ii) Pune-Hyderabad, iii) Hyderabad-Bengaluru, iv) Hyderabad-Chennai, v) Chennai-Bengaluru, vi) Delhi-Varanasi, vii) Varanasi-Siliguri."
+note = "Announced, not sanctioned; no length or cost per corridor published."
+milestone = { step = "announced", state = "done", tier = "official" }
+sources = [
+  { url = "https://www.indiabudget.gov.in/doc/budget_speech.pdf", publisher = "Budget speech 2026-27 (Ministry of Finance)", quote = "we will develop seven High-Speed Rail corridors between cities as ‘growth connectors’" },
+  { url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2221838", publisher = "PIB (Ministry of Railways)", quote = "the Government has announced the development of seven high-speed rail corridors between cities as ‘growth connectors’" },
+]
+
+[[correction]]
+id = "hsr-hyderabad-bengaluru-announced-2026-02-01"
+entity = "hsr-nhsrcl-hyderabad-bengaluru-hsr"
+event_type = "announcement"
+date = "2026-02-01"
+date_kind = "actual"
+claim = "The Union Budget 2026-27 speech announced a Hyderabad–Bengaluru high-speed rail corridor, one of seven 'growth connectors'."
+quote = "we will develop seven High-Speed Rail corridors between cities as ‘growth connectors’, namely i) Mumbai-Pune, ii) Pune-Hyderabad, iii) Hyderabad-Bengaluru, iv) Hyderabad-Chennai, v) Chennai-Bengaluru, vi) Delhi-Varanasi, vii) Varanasi-Siliguri."
+note = "Announced, not sanctioned; no length or cost per corridor published."
+milestone = { step = "announced", state = "done", tier = "official" }
+sources = [
+  { url = "https://www.indiabudget.gov.in/doc/budget_speech.pdf", publisher = "Budget speech 2026-27 (Ministry of Finance)", quote = "we will develop seven High-Speed Rail corridors between cities as ‘growth connectors’" },
+  { url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2221838", publisher = "PIB (Ministry of Railways)", quote = "the Government has announced the development of seven high-speed rail corridors between cities as ‘growth connectors’" },
+]
+
+[[correction]]
+id = "hsr-hyderabad-chennai-announced-2026-02-01"
+entity = "hsr-nhsrcl-hyderabad-chennai-hsr"
+event_type = "announcement"
+date = "2026-02-01"
+date_kind = "actual"
+claim = "The Union Budget 2026-27 speech announced a Hyderabad–Chennai high-speed rail corridor, one of seven 'growth connectors'."
+quote = "we will develop seven High-Speed Rail corridors between cities as ‘growth connectors’, namely i) Mumbai-Pune, ii) Pune-Hyderabad, iii) Hyderabad-Bengaluru, iv) Hyderabad-Chennai, v) Chennai-Bengaluru, vi) Delhi-Varanasi, vii) Varanasi-Siliguri."
+note = "Announced, not sanctioned; no length or cost per corridor published."
+milestone = { step = "announced", state = "done", tier = "official" }
+sources = [
+  { url = "https://www.indiabudget.gov.in/doc/budget_speech.pdf", publisher = "Budget speech 2026-27 (Ministry of Finance)", quote = "we will develop seven High-Speed Rail corridors between cities as ‘growth connectors’" },
+  { url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2221838", publisher = "PIB (Ministry of Railways)", quote = "the Government has announced the development of seven high-speed rail corridors between cities as ‘growth connectors’" },
+]
+
+[[correction]]
+id = "hsr-chennai-bengaluru-announced-2026-02-01"
+entity = "hsr-nhsrcl-chennai-bengaluru-hsr"
+event_type = "announcement"
+date = "2026-02-01"
+date_kind = "actual"
+claim = "The Union Budget 2026-27 speech announced a Chennai–Bengaluru high-speed rail corridor, one of seven 'growth connectors'."
+quote = "we will develop seven High-Speed Rail corridors between cities as ‘growth connectors’, namely i) Mumbai-Pune, ii) Pune-Hyderabad, iii) Hyderabad-Bengaluru, iv) Hyderabad-Chennai, v) Chennai-Bengaluru, vi) Delhi-Varanasi, vii) Varanasi-Siliguri."
+note = "Announced, not sanctioned; no length or cost per corridor published."
+milestone = { step = "announced", state = "done", tier = "official" }
+sources = [
+  { url = "https://www.indiabudget.gov.in/doc/budget_speech.pdf", publisher = "Budget speech 2026-27 (Ministry of Finance)", quote = "we will develop seven High-Speed Rail corridors between cities as ‘growth connectors’" },
+  { url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2221838", publisher = "PIB (Ministry of Railways)", quote = "the Government has announced the development of seven high-speed rail corridors between cities as ‘growth connectors’" },
+]
+
+[[correction]]
+id = "hsr-delhi-varanasi-announced-2026-02-01"
+entity = "hsr-nhsrcl-delhi-varanasi-hsr"
+event_type = "announcement"
+date = "2026-02-01"
+date_kind = "actual"
+claim = "The Union Budget 2026-27 speech announced a Delhi–Varanasi high-speed rail corridor, one of seven 'growth connectors'."
+quote = "we will develop seven High-Speed Rail corridors between cities as ‘growth connectors’, namely i) Mumbai-Pune, ii) Pune-Hyderabad, iii) Hyderabad-Bengaluru, iv) Hyderabad-Chennai, v) Chennai-Bengaluru, vi) Delhi-Varanasi, vii) Varanasi-Siliguri."
+note = "Announced, not sanctioned. NHSRCL had been preparing a DPR for a Delhi–Varanasi corridor since 2020 (PIB, 7-Dec-2020)."
+milestone = { step = "announced", state = "done", tier = "official" }
+sources = [
+  { url = "https://www.indiabudget.gov.in/doc/budget_speech.pdf", publisher = "Budget speech 2026-27 (Ministry of Finance)", quote = "we will develop seven High-Speed Rail corridors between cities as ‘growth connectors’" },
+  { url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2221838", publisher = "PIB (Ministry of Railways)", quote = "the Government has announced the development of seven high-speed rail corridors between cities as ‘growth connectors’" },
+]
+
+[[correction]]
+id = "hsr-varanasi-siliguri-announced-2026-02-01"
+entity = "hsr-nhsrcl-varanasi-siliguri-hsr"
+event_type = "announcement"
+date = "2026-02-01"
+date_kind = "actual"
+claim = "The Union Budget 2026-27 speech announced a Varanasi–Siliguri high-speed rail corridor (via Patna), one of seven 'growth connectors'."
+quote = "we will develop seven High-Speed Rail corridors between cities as ‘growth connectors’, namely i) Mumbai-Pune, ii) Pune-Hyderabad, iii) Hyderabad-Bengaluru, iv) Hyderabad-Chennai, v) Chennai-Bengaluru, vi) Delhi-Varanasi, vii) Varanasi-Siliguri."
+note = "Announced, not sanctioned. PIB names the route 'from Varanasi via Patna to Siliguri'."
+milestone = { step = "announced", state = "done", tier = "official" }
+sources = [
+  { url = "https://www.indiabudget.gov.in/doc/budget_speech.pdf", publisher = "Budget speech 2026-27 (Ministry of Finance)", quote = "we will develop seven High-Speed Rail corridors between cities as ‘growth connectors’" },
+  { url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2221838", publisher = "PIB (Ministry of Railways)", quote = "the high-speed rail corridor from Varanasi via Patna to Siliguri in West Bengal" },
+]
+
+# Survey / DPR tenders for the HSR corridors on the earlier DPR list (2020-2021). No official page in the crawl gives
+# these dates; The Metro Rail Guy's project pages (a specialist source the user trusts; page updated 15-Sep-2025) do.
+# Recorded as milestone tier "specialist" (below official): short verifying quote + link only. Their DPRs are not
+# finalised (Lok Sabha Q.2899, 05-Aug-2026); none is sanctioned.
+
+[[correction]]
+id = "hsr-delhi-varanasi-dpr-bids-2020-02"
+entity = "hsr-nhsrcl-delhi-varanasi-hsr"
+event_type = "tender_invited"
+date = "2020-02"
+date_kind = "actual"
+claim = "NHSRCL invited bids in February 2020 for the final alignment design (aerial LiDAR survey) of the Delhi–Varanasi corridor."
+quote = "invited bids for preparing the line’s final alignment design"
+note = "Survey / design tenders for the DPR, not construction; contracts awarded end-August 2020 per the same page."
+milestone = { step = "tenders", state = "done", tier = "specialist" }
+sources = [
+  { url = "https://themetrorailguy.com/nhsrcl-delhi-varanasi-high-speed-rail-information-route-map-fares-timings-tenders-status-updates/", publisher = "The Metro Rail Guy (updated 15-Sep-2025)", quote = "invited bids for preparing the line’s final alignment design" },
+]
+
+[[correction]]
+id = "hsr-mumbai-pune-dpr-bids-2020-10"
+entity = "hsr-nhsrcl-mumbai-pune-hsr"
+event_type = "tender_invited"
+date = "2020-10"
+date_kind = "actual"
+claim = "DPR tenders for the Mumbai–Hyderabad high-speed corridor, which runs via Pune, began in October 2020."
+quote = "basic tendering activity commenced in October 2020"
+note = "As part of the Mumbai–Pune–Hyderabad DPR corridor; survey / DPR tenders, not construction."
+milestone = { step = "tenders", state = "done", tier = "specialist" }
+sources = [
+  { url = "https://themetrorailguy.com/nhsrcl-mumbai-hyderabad-high-speed-rail-information-route-map-fares-timings-tenders-status-updates/", publisher = "The Metro Rail Guy (updated 15-Sep-2025)", quote = "basic tendering activity commenced in October 2020" },
+]
+
+[[correction]]
+id = "hsr-pune-hyderabad-dpr-bids-2020-10"
+entity = "hsr-nhsrcl-pune-hyderabad-hsr"
+event_type = "tender_invited"
+date = "2020-10"
+date_kind = "actual"
+claim = "DPR tenders for the Mumbai–Hyderabad high-speed corridor, which runs via Pune, began in October 2020."
+quote = "basic tendering activity commenced in October 2020"
+note = "As part of the Mumbai–Pune–Hyderabad DPR corridor; survey / DPR tenders, not construction."
+milestone = { step = "tenders", state = "done", tier = "specialist" }
+sources = [
+  { url = "https://themetrorailguy.com/nhsrcl-mumbai-hyderabad-high-speed-rail-information-route-map-fares-timings-tenders-status-updates/", publisher = "The Metro Rail Guy (updated 15-Sep-2025)", quote = "basic tendering activity commenced in October 2020" },
+]
+
+[[correction]]
+id = "hsr-chennai-bengaluru-dpr-bids-2020-12"
+entity = "hsr-nhsrcl-chennai-bengaluru-hsr"
+event_type = "tender_invited"
+date = "2020-12"
+date_kind = "actual"
+claim = "DPR tenders for the Chennai–Mysuru high-speed corridor, whose first phase is Chennai–Bengaluru, began in December 2020."
+quote = "basic tendering activity commenced in December 2020"
+note = "As part of the Chennai–Bengaluru–Mysuru DPR corridor; survey / DPR tenders, not construction. NHSRCL's tender for updating the Chennai–Bengaluru DPR (13-Jul-2026) is in our tender records."
+milestone = { step = "tenders", state = "done", tier = "specialist" }
+sources = [
+  { url = "https://themetrorailguy.com/nhsrcl-chennai-mysore-high-speed-rail-information-route-map-fares-timings-tenders-status-updates/", publisher = "The Metro Rail Guy (updated 15-Sep-2025)", quote = "basic tendering activity commenced in December 2020" },
+]
+
+[[correction]]
+id = "hsr-delhi-ahmedabad-dpr-bids-2020-09"
+entity = "hsr-nhsrcl-delhi-ahmedabad-hsr"
+event_type = "tender_invited"
+date = "2020-09"
+date_kind = "actual"
+claim = "NHSRCL invited bids in September 2020 for the final alignment design (LiDAR surveys) of the Delhi–Ahmedabad corridor."
+quote = "invited bids for preparing the line’s final alignment design (using LiDAR surveys)"
+note = "Survey / design tenders for the DPR, not construction."
+milestone = { step = "tenders", state = "done", tier = "specialist" }
+sources = [
+  { url = "https://themetrorailguy.com/nhsrcl-delhi-ahmedabad-high-speed-rail-information-route-map-fares-timings-tenders-status-updates/", publisher = "The Metro Rail Guy (updated 15-Sep-2025)", quote = "invited bids for preparing the line’s final alignment design" },
+]
+
+[[correction]]
+id = "hsr-delhi-amritsar-dpr-bids-2020-10"
+entity = "hsr-nhsrcl-delhi-amritsar-hsr"
+event_type = "tender_invited"
+date = "2020-10"
+date_kind = "actual"
+claim = "DPR tenders for the Delhi–Amritsar high-speed corridor began in October 2020."
+quote = "basic tendering activity commenced in October 2020"
+note = "Survey / DPR tenders, not construction."
+milestone = { step = "tenders", state = "done", tier = "specialist" }
+sources = [
+  { url = "https://themetrorailguy.com/nhsrcl-delhi-amritsar-high-speed-rail-information-route-map-fares-timings-tenders-status-updates/", publisher = "The Metro Rail Guy (updated 15-Sep-2025)", quote = "basic tendering activity commenced in October 2020" },
+]
+
+[[correction]]
+id = "hsr-mumbai-nagpur-dpr-bids-2020-09"
+entity = "hsr-nhsrcl-mumbai-nagpur-hsr"
+event_type = "tender_invited"
+date = "2020-09"
+date_kind = "actual"
+claim = "NHSRCL invited bids in September 2020 for survey and DPR work on the Mumbai–Nagpur corridor."
+quote = "In September 2020, NHSRCL invited bids"
+note = "Survey / DPR tenders, not construction."
+milestone = { step = "tenders", state = "done", tier = "specialist" }
+sources = [
+  { url = "https://themetrorailguy.com/nhsrcl-mumbai-nagpur-high-speed-rail-information-route-map-fares-timings-tenders-status-updates/", publisher = "The Metro Rail Guy (updated 15-Sep-2025)", quote = "In September 2020, NHSRCL invited bids" },
+]
+
+[[correction]]
+id = "hsr-varanasi-howrah-dpr-bids-2020-12"
+entity = "hsr-nhsrcl-varanasi-howrah-hsr"
+event_type = "tender_invited"
+date = "2020-12"
+date_kind = "actual"
+claim = "Tenders for preparing the Varanasi–Howrah corridor's DPR began in December 2020."
+quote = "Tendering activity for preparing its Detailed Project Report (DPR) began in December 2020"
+note = "Survey / DPR tenders, not construction."
+milestone = { step = "tenders", state = "done", tier = "specialist" }
+sources = [
+  { url = "https://themetrorailguy.com/nhsrcl-varanasi-howrah-high-speed-rail-information-route-map-fares-timings-tenders-status-updates/", publisher = "The Metro Rail Guy (updated 15-Sep-2025)", quote = "Tendering activity for preparing its Detailed Project Report (DPR) began in December 2020" },
+]
+
+
+# Land acquisition and clearances stated for a whole project in an official document we hold (round 4, 2026-11-26).
+# Aggregate statements only; each package of the project carries the statement with the words "whole project".
+# Bhubaneswar Capital Region Ring Road (Rameshwar - Tangi, 111 km, three HAM packages; two are in the registry):
+# PIB release of 10-Feb-2026 (PRID 2225790).
+
+[[correction]]
+id = "crrr-bhubaneswar-pkg-06003-land-2026-02-10"
+entity = "nhai-n-02004-06003-or"
+event_type = "land_acquisition"
+date = "2026-02-10"
+date_kind = "reported"
+claim = "For the whole Capital Region Ring Road (Bhubaneswar Bypass) project, around 96 percent of the land acquisition was complete as of 10-Feb-2026."
+quote = "Around 96 percent of the land acquisition, along with forest, wildlife and environment clearance has been completed for the implementation of the project."
+note = "Stated for the whole 111 km project (three packages), not for this package alone."
+milestone = { step = "land", state = "partial", figure = 96, unit = "%", figure_text = "around 96% (whole project)", tier = "official" }
+sources = [
+  { url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2225790", publisher = "PIB (Ministry of Road Transport and Highways)", quote = "Around 96 percent of the land acquisition, along with forest, wildlife and environment clearance has been completed for the implementation of the project." },
+]
+
+[[correction]]
+id = "crrr-bhubaneswar-pkg-06003-clearance-2026-02-10"
+entity = "nhai-n-02004-06003-or"
+event_type = "clearance"
+date = "2026-02-10"
+date_kind = "reported"
+claim = "For the whole Capital Region Ring Road (Bhubaneswar Bypass) project, forest, wildlife and environment clearance was reported complete on 10-Feb-2026."
+quote = "Around 96 percent of the land acquisition, along with forest, wildlife and environment clearance has been completed for the implementation of the project."
+note = "Stated for the whole 111 km project (three packages), not for this package alone."
+milestone = { step = "clearances", state = "done", figure_text = "forest, wildlife and environment (whole project)", tier = "official" }
+sources = [
+  { url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2225790", publisher = "PIB (Ministry of Road Transport and Highways)", quote = "Around 96 percent of the land acquisition, along with forest, wildlife and environment clearance has been completed for the implementation of the project." },
+]
+
+[[correction]]
+id = "crrr-bhubaneswar-pkg-06004-land-2026-02-10"
+entity = "nhai-n-02004-06004-or"
+event_type = "land_acquisition"
+date = "2026-02-10"
+date_kind = "reported"
+claim = "For the whole Capital Region Ring Road (Bhubaneswar Bypass) project, around 96 percent of the land acquisition was complete as of 10-Feb-2026."
+quote = "Around 96 percent of the land acquisition, along with forest, wildlife and environment clearance has been completed for the implementation of the project."
+note = "Stated for the whole 111 km project (three packages), not for this package alone."
+milestone = { step = "land", state = "partial", figure = 96, unit = "%", figure_text = "around 96% (whole project)", tier = "official" }
+sources = [
+  { url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2225790", publisher = "PIB (Ministry of Road Transport and Highways)", quote = "Around 96 percent of the land acquisition, along with forest, wildlife and environment clearance has been completed for the implementation of the project." },
+]
+
+[[correction]]
+id = "crrr-bhubaneswar-pkg-06004-clearance-2026-02-10"
+entity = "nhai-n-02004-06004-or"
+event_type = "clearance"
+date = "2026-02-10"
+date_kind = "reported"
+claim = "For the whole Capital Region Ring Road (Bhubaneswar Bypass) project, forest, wildlife and environment clearance was reported complete on 10-Feb-2026."
+quote = "Around 96 percent of the land acquisition, along with forest, wildlife and environment clearance has been completed for the implementation of the project."
+note = "Stated for the whole 111 km project (three packages), not for this package alone."
+milestone = { step = "clearances", state = "done", figure_text = "forest, wildlife and environment (whole project)", tier = "official" }
+sources = [
+  { url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2225790", publisher = "PIB (Ministry of Road Transport and Highways)", quote = "Around 96 percent of the land acquisition, along with forest, wildlife and environment clearance has been completed for the implementation of the project." },
+]
+
+# Kadapa - Renigunta (NH-716), two packages: Rajya Sabha Unstarred Q.1541 answered 12-Mar-2025. The position on that
+# day only; both packages have since been reported under construction, and no later clearance statement is held.
+
+[[correction]]
+id = "kadapa-renigunta-pkg1-clearance-2025-03-12"
+entity = "nhai-n-04008-06002-ap"
+event_type = "clearance"
+date = "2025-03-12"
+date_kind = "reported"
+claim = "On 12-Mar-2025 the ministry told the Rajya Sabha that Stage-1 forest clearance had been obtained for the Kadapa-Renigunta highway and wildlife / eco-sensitive-zone clearance was awaited."
+quote = "Stage-1 Forest Clearance has been obtained and Wildlife/ESZ Clearance is awaited."
+note = "Stated for the whole Kadapa-Renigunta project (two packages), as on 12-Mar-2025."
+milestone = { step = "clearances", state = "partial", figure_text = "Stage-1 forest clearance obtained; wildlife / eco-sensitive-zone clearance awaited (12-Mar-2025)", tier = "official" }
+sources = [
+  { url = "https://bucketapi.rajyasabha.digital/public-bucket/rsdebate/assetstore/86/25/30/86253040323170944982701271224085344159?response-content-type=application%2Fpdf&response-content-disposition=inline%3B+filename%3D%2286253040323170944982701271224085344159.pdf%22", publisher = "Rajya Sabha Unstarred Q.1541 (12-Mar-2025)", quote = "Stage-1 Forest Clearance has been obtained and Wildlife/ESZ Clearance is awaited." },
+]
+
+[[correction]]
+id = "kadapa-renigunta-pkg2-clearance-2025-03-12"
+entity = "nhai-n-04008-06003-ap"
+event_type = "clearance"
+date = "2025-03-12"
+date_kind = "reported"
+claim = "On 12-Mar-2025 the ministry told the Rajya Sabha that Stage-1 forest clearance had been obtained for the Kadapa-Renigunta highway and wildlife / eco-sensitive-zone clearance was awaited."
+quote = "Stage-1 Forest Clearance has been obtained and Wildlife/ESZ Clearance is awaited."
+note = "Stated for the whole Kadapa-Renigunta project (two packages), as on 12-Mar-2025."
+milestone = { step = "clearances", state = "partial", figure_text = "Stage-1 forest clearance obtained; wildlife / eco-sensitive-zone clearance awaited (12-Mar-2025)", tier = "official" }
+sources = [
+  { url = "https://bucketapi.rajyasabha.digital/public-bucket/rsdebate/assetstore/86/25/30/86253040323170944982701271224085344159?response-content-type=application%2Fpdf&response-content-disposition=inline%3B+filename%3D%2286253040323170944982701271224085344159.pdf%22", publisher = "Rajya Sabha Unstarred Q.1541 (12-Mar-2025)", quote = "Stage-1 Forest Clearance has been obtained and Wildlife/ESZ Clearance is awaited." },
+]

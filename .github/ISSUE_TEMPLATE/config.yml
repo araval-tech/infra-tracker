@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/araval-tech/infra-tracker/security/policy
+    about: Please report security problems privately (SECURITY.md), never as a public issue.
+  - name: Tell us about a project without a GitHub account
+    url: https://kaamchaluhai.in/
+    about: Every project page has a "Tell us" form; reports are checked against a public source before anything changes.

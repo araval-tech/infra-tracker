@@ -1,0 +1,76 @@
+name: Data correction
+description: A project, tender, date, cost, status or route on the site is wrong or out of date.
+title: "[Data] "
+labels: ["data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Every fact on Kaam Chalu Hai links to a public record, so a correction needs one too: please give the
+        **official source** that shows the right value. We check it before anything changes.
+        No GitHub account? Use the "Tell us" form on the project's page instead.
+        Please don't include personal information about anyone (names of private individuals, phone numbers, addresses).
+  - type: input
+    id: page
+    attributes:
+      label: Page on kaamchaluhai.in
+      placeholder: https://kaamchaluhai.in/p/...
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of record
+      options:
+        - Highway project (NHAI, MoRTH, NHIDCL)
+        - State expressway, state highway or city road
+        - Metro or RRTS line
+        - Rail project
+        - Tender
+        - Agency or builder page
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: record
+    attributes:
+      label: Project or tender name and ID
+      description: As the page shows it, e.g. the project name and its NHAI code, or the tender ID.
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong
+      description: The field and the value the page shows.
+    validations:
+      required: true
+  - type: textarea
+    id: correct
+    attributes:
+      label: What it should be
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Official source link
+      description: |
+        A public record that states the right value: NHAI, MoRTH or a ministry, a state department or agency,
+        CPPP or a state e-procurement portal, PIB, a Parliament answer, a metro corporation. If you only have a news
+        report, link it and say so below.
+      placeholder: https://...
+    validations:
+      required: true
+  - type: textarea
+    id: quote
+    attributes:
+      label: The words in the source that say it, and the source's date
+      description: Quote the sentence or table row, and the page number for a PDF.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: This report contains no personal information about anyone.
+          required: true

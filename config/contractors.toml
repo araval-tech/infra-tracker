@@ -1,0 +1,209 @@
+# Listed road / metro / rail builders whose stock-exchange disclosures (SEBI LODR regulation 30: L1, Letter of Award /
+# Acceptance, appointed date, termination) the tracker reads - from each company's OWN investor-relations page.
+# Read by sources/exchange_filings.py (`tracker awards filings`, daily via `tracker awards daily`).
+#
+# Exchange routes are not used: BSE's announcement API (api.bseindia.com) answers HTTP 403 to infra-tracker/0.1 and
+# NSE's terms of use prohibit automated data collection. Verdicts and evidence: docs/research/award-sources.md.
+#
+# Fields
+#   key, name        short id (used in award_documents.company) and the company's name
+#   site             home page
+#   listing_urls     page(s) listing the company's stock-exchange intimations (newest first)
+#   adapter          html (PDF links in page blocks) | kec_json (JSON embedded in the page) | rvnl_api (the page's JSON)
+#   enabled          false = not read (the reason is in `verdict`)
+#   pdfs             false = the listing may be read but not the PDFs (robots.txt) -> title-only items
+#   title_filter     orders (only titles that look like order / L1 / LoA / appointed-date / termination filings,
+#                    plus generic "Regulation 30" titles) | all
+#   sectors          what the company builds that the tracker follows
+#   nse, bse         exchange symbols (reference only; never fetched)
+#   verdict          robots.txt / terms verdict, checked 2026-11-25 with the tracker's own client identity
+
+[[company]]
+key = "ashoka"
+name = "Ashoka Buildcon Ltd"
+site = "https://www.ashokabuildcon.com/"
+listing_urls = ["https://www.ashokabuildcon.com/company-anouncements.php"]
+adapter = "html"
+sectors = ["road", "rail", "metro"]
+nse = "ASHOKA"
+bse = "533271"
+verdict = "usable: robots.txt allows (Disallow only /backup/ /beta/ /testing/); no terms page linked. Static list 'Announcement dtd. DD.MM.YYYY reg. ...'; some filings are missing from it (e.g. the 09-Nov-2026 LoA), and some entries carry no date."
+
+[[company]]
+key = "pnc"
+name = "PNC Infratech Ltd"
+site = "https://www.pncinfratech.com/"
+listing_urls = []
+enabled = false
+sectors = ["road"]
+nse = "PNCINFRA"
+bse = "539150"
+verdict = "not usable: the site publishes no regulation-30 announcements (financials.html holds reports and results only). Its footer terms link to IndiaMART's terms, which prohibit systematic retrieval by robots."
+
+[[company]]
+key = "knr"
+name = "KNR Constructions Ltd"
+site = "https://www.knrcl.com/"
+listing_urls = ["https://www.knrcl.com/announcements-2023-24.html"]
+enabled = false
+sectors = ["road"]
+nse = "KNRCON"
+bse = "532942"
+verdict = "allowed but stale: robots.txt 404, no terms page; the regulation-30 list stops at FY 2023-24 (the 2024-25 .. 2026-27 pages return 404), so nothing in the 24-month window."
+
+[[company]]
+key = "hgie"
+name = "H.G. Infra Engineering Ltd"
+site = "https://www.hginfra.com/"
+listing_urls = ["https://www.hginfra.com/announcements"]
+adapter = "html"
+sectors = ["road", "metro", "rail"]
+nse = "HGINFRA"
+bse = "541019"
+verdict = "usable: robots.txt Allow: /; disclaimer has no scraping / reproduction clause. One static page (~630 entries, 'Title - Month DD, YYYY'); some L1 filings are missing; many titles are generic 'Intimation under Regulations 30 & 51'."
+
+[[company]]
+key = "grinfra"
+name = "G R Infraprojects Ltd"
+site = "https://www.grinfra.com/"
+listing_urls = ["https://www.grinfra.com/intimations-under-regulation-30/"]
+adapter = "html"
+sectors = ["road", "rail"]
+nse = "GRINFRA"
+bse = "543317"
+verdict = "usable, partly: robots.txt Allow: / (Disallow staging / dms / backup); no terms page. Some PDFs are 'Microsoft: Print To PDF' files with no text layer (glyphs drawn as curves; 6 of 28 in the 2026-11-25 backfill): those keep only the dated title (which never names the authority or project); the rest read normally."
+
+[[company]]
+key = "dbl"
+name = "Dilip Buildcon Ltd"
+site = "https://dilipbuildcon.com/"
+listing_urls = ["https://dilipbuildcon.com/investors/intimation-to-stock-exchanges/",
+                "https://dilipbuildcon.com/investors/intimation-to-stock-exchanges/2/"]
+adapter = "html"
+sectors = ["road", "metro", "rail"]
+nse = "DBL"
+bse = "540047"
+verdict = "allowed, selective: robots.txt allows (/wp-admin/ only); terms (Privacy-2020.pdf) forbid overloading servers / obtaining material 'not intentionally made available', no scraping clause. The list is selective (no FY 2026-27 regulation-30 group; L1 filings of Aug / Sep 2025 missing)."
+
+[[company]]
+key = "irb"
+name = "IRB Infrastructure Developers Ltd"
+site = "https://www.irb.co.in/"
+listing_urls = ["https://www.irb.co.in/home/disclosurescorp-announcements/"]
+adapter = "html"
+pdfs = false
+sectors = ["road"]
+nse = "IRB"
+bse = "532947"
+verdict = "titles only: the listing is allowed, but robots.txt disallows /home/wp-content/uploads/ where every PDF sits, so the PDFs are never fetched; privacy policy only, no scraping clause."
+
+[[company]]
+key = "ceigall"
+name = "Ceigall India Ltd"
+site = "https://ceigall.com/"
+listing_urls = ["https://ceigall.com/regulation-46-of-sebi-lodr/"]
+adapter = "html"
+sectors = ["road", "metro", "rail"]
+nse = "CEIGALL"
+bse = "544223"
+verdict = "usable: robots.txt allows (Disallow /wp-admin/ only); no terms or disclaimer page found. One static Elementor page (~1.5 MB), dates inside the titles (formats vary)."
+
+[[company]]
+key = "ncc"
+name = "NCC Ltd"
+site = "https://ncclimited.com/"
+listing_urls = ["https://ncclimited.com/announcements-disclosures.html"]
+adapter = "html"
+sectors = ["road", "metro", "rail"]
+nse = "NCC"
+bse = "500294"
+verdict = "usable (non-commercial use): robots.txt Allow: /; copyright-and-terms.html allows use 'for personal and non-commercial purposes' (this site is non-commercial). Static table 'DD-MM-YYYY - Title'; monthly 'Order(s) received' summaries give totals only."
+
+[[company]]
+key = "jkumar"
+name = "J. Kumar Infraprojects Ltd"
+site = "https://www.jkumar.com/"
+listing_urls = []
+enabled = false
+sectors = ["road", "metro"]
+nse = "JKIL"
+bse = "532940"
+verdict = "blocked: the listing comes only from jkumar.com/jkumar-api, which answers HTTP 401 without an Authorization header (a bearer token embedded in the site's JS); we send no credentials. robots.txt 404."
+
+[[company]]
+key = "afcons"
+name = "Afcons Infrastructure Ltd"
+site = "https://afcons.com/"
+listing_urls = []
+enabled = false
+sectors = ["metro", "rail", "road"]
+nse = "AFCONS"
+bse = "544280"
+verdict = "blocked: robots.txt allows, but every page (home and the announcements page) is behind a Sucuri CloudProxy JavaScript challenge; no challenge solving."
+
+[[company]]
+key = "hcc"
+name = "Hindustan Construction Company Ltd"
+site = "https://www.hccindia.com/"
+listing_urls = []
+enabled = false
+sectors = ["metro", "rail", "road"]
+nse = "HCC"
+bse = "500185"
+verdict = "blocked: the stock-exchange intimation list is a form POST that needs a session cookie + CSRF token (HTTP 500 TokenMismatch without); terms: 'No material from this site may be copied, ... reproduced ... without prior written permission from HCC'."
+
+[[company]]
+key = "wel"
+name = "Welspun Enterprises Ltd"
+site = "https://www.welspunenterprises.com/"
+listing_urls = ["https://www.welspunenterprises.com/company-disclosure.php"]
+adapter = "html"
+sectors = ["road"]
+nse = "WELENT"
+bse = "532553"
+verdict = "usable: robots.txt sets no rules ('Disalow' misspelt); privacy policy only, no terms. Static accordion without dates (dates come from the letters); some titles are generic."
+
+[[company]]
+key = "sadbhav"
+name = "Sadbhav Engineering Ltd"
+site = "https://www.sadbhaveng.com/"
+listing_urls = []
+enabled = false
+sectors = ["road"]
+nse = "SADBHAV"
+bse = "532710"
+verdict = "robots-blocked: robots.txt has 'User-agent: * / Disallow: /' (only googlebot allowed)."
+
+[[company]]
+key = "rvnl"
+name = "Rail Vikas Nigam Ltd"
+site = "https://rvnl.org/"
+listing_urls = ["https://rvnl.org/Intimation_to_stock_exchange"]
+adapter = "rvnl_api"
+sectors = ["rail", "metro", "road"]
+nse = "RVNL"
+bse = "542649"
+verdict = "usable: robots.txt is the SPA page (no rules); no website terms (footer Terms link is '#'). The page's own JSON (RVNL_cms/frontend/getGeneralDisclosures/en/<FY>); created_on is the upload time; uploader names are dropped before storing."
+
+[[company]]
+key = "ircon"
+name = "IRCON International Ltd"
+site = "https://www.ircon.org/"
+listing_urls = ["https://www.ircon.org/investor-relations/notices-and-other-announcements/other-announcements?items_per_page=200&page=0",
+                "https://www.ircon.org/investor-relations/notices-and-other-announcements/other-announcements?items_per_page=200&page=1"]
+adapter = "html"
+sectors = ["rail", "road", "metro"]
+nse = "IRCON"
+bse = "541956"
+verdict = "usable: robots.txt 404; no terms / copyright page (privacy policy only). Static Drupal table, full date in <time datetime>; uploads can lag the filing by months."
+
+[[company]]
+key = "kec"
+name = "KEC International Ltd"
+site = "https://www.kecrpg.com/"
+listing_urls = ["https://www.kecrpg.com/stock-exchange-intimations"]
+adapter = "kec_json"
+sectors = ["rail"]
+nse = "KEC"
+bse = "532714"
+verdict = "allowed, restrictive terms: robots.txt empty; terms: 'No material from this site may be copied, ... reproduced, republished ... without prior written permission from KEC' (fair use excepted) - only facts + a short quote + link are kept. Order filings are press releases of several orders ('wins New Orders of Rs X Crores') without project names, mostly transmission."

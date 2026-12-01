@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaam Chalu Hai — Five experiments in tracking public works</title>
+<style>
+:root{color-scheme:light;--paper:#f9f6ed;--ink:#232340;--dim:#58576d;--line:#c9c4bb;--amber:#ffbc71;--dark:#24233e;--white:#fffdf7;font:16px/1.5 system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+*{box-sizing:border-box}body,h1,h2,h3,p,figure,dl,dd{margin:0}a{color:inherit;text-underline-offset:4px}button,summary{font:inherit;color:inherit;cursor:pointer}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #a44a1b;outline-offset:4px}.dark :focus-visible{outline-color:var(--amber)}[hidden]{display:none!important}.wrap{width:min(1160px,calc(100% - 48px));margin-inline:auto}.bar,.row,.heading,.foot{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.bar,.heading,.foot{justify-content:space-between}.bar{padding:19px 0;border-bottom:1px solid var(--line)}.brand{font-weight:850;letter-spacing:-.035em}.brand::before{content:"";display:inline-block;width:15px;height:15px;margin-right:8px;background:repeating-linear-gradient(135deg,var(--ink) 0 3px,var(--amber) 3px 6px);vertical-align:-1px}.mono,.badge,.eyebrow{font:700 .75rem/1.4 ui-monospace,monospace;letter-spacing:.07em;text-transform:uppercase}.badge{border:1px solid var(--line);padding:5px 8px}.cover{display:grid;grid-template-columns:1.45fr 1fr;gap:20px;align-items:end;padding:clamp(32px,7vw,77px) 0 25px}.cover p{color:var(--dim);max-width:37ch;font-size:1.04rem;padding-bottom:4px}h1,h2,h3{letter-spacing:-.055em;line-height:1.04}h1{font-size:clamp(2.8rem,7.5vw,6.15rem);max-width:14ch}h2{font-size:clamp(1.85rem,4vw,3.25rem)}h3{font-size:clamp(1.55rem,3vw,2.6rem)}nav{padding:0 0 20px;border-bottom:1px solid var(--line)}.navlink,.choice{padding:8px 12px;border:1px solid currentColor;background:transparent;text-decoration:none;font-size:.87rem;font-weight:700}.navlink:hover,.choice:hover{background:#f4e4ce}.choice[aria-pressed="true"]{color:var(--white);background:var(--ink);border-color:var(--ink)}.dark .choice[aria-pressed="true"]{color:var(--ink);background:var(--amber);border-color:var(--amber)}.dark .choice:hover:not([aria-pressed="true"]){background:#3e3d5a}.heading{align-items:end;margin:0 0 14px}.heading p{color:var(--dim);max-width:43ch;font-size:.92rem}.heading .eyebrow{display:block;margin-bottom:6px;color:var(--dim)}.concept{padding:30px 0;scroll-margin-top:10px}.panel{border:1px solid var(--line);padding:clamp(18px,4vw,38px)}.dark{background:var(--dark);color:var(--white);border-color:var(--dark)}.panel-head{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:start;gap:16px;margin:0 0 20px}.panel-head h3{margin-top:6px}.dark .eyebrow,.dark .hint{color:#d5cfe6}.dark .badge{border-color:#79758f}.replay{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.75fr);gap:clamp(20px,4vw,44px)}.timeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative;padding:0;list-style:none;margin:21px 0 15px}.timeline::before{content:"";height:3px;background:#74718e;position:absolute;top:16px;left:12.5%;right:12.5%}.timeline li{position:relative;text-align:center;padding:0 3px;font-size:.76rem}.timeline li::before{content:"";display:block;width:17px;height:17px;border:3px solid #b1abc7;border-radius:50%;background:var(--dark);margin:9px auto}.timeline li.active::before{background:var(--amber);border-color:var(--amber);outline:2px solid var(--amber);outline-offset:3px}.timeline li strong{display:block;font-size:clamp(.69rem,2vw,.9rem)}.metric{border-left:1px solid #74718e;padding-left:20px}.metric strong{display:block;color:var(--amber);font-size:clamp(2rem,5vw,4.8rem);line-height:1;letter-spacing:-.08em;margin:6px 0 8px}.hint{font-size:.85rem;color:var(--dim)}.source-link{display:inline-block;margin-top:12px;font-size:.86rem;font-weight:700}.route{background:#e5e9fa}.segment-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 14px}.segment-controls .choice{text-align:left;padding:10px;border-top-width:6px;overflow-wrap:anywhere}.segment-controls small{display:block;font-weight:500;margin-top:3px}.segment-readout{padding:12px;background:var(--white);border:1px solid #aab2cd}.segment-readout p{margin-top:4px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.two .concept{min-width:0}.two .heading{display:block}.two .heading p{margin-top:8px}.receipt{background:var(--white);border-top:5px solid #8a3f27}.receipt hr{border:0;border-top:1px dashed var(--line);margin:14px 0}.receipt dl>div{display:flex;justify-content:space-between;gap:12px;margin:5px 0}.receipt dd{text-align:right;font-weight:750}.receipt del{color:#6e514a}.receipt details,.row-note{border-top:1px solid var(--line);padding-top:9px;margin-top:12px}.receipt summary{font-weight:750}.receipt details p{margin-top:6px}.calendar{background:#f7e4cd;border-top:5px solid #a55429}.calendar .row{gap:6px;margin-bottom:15px}.calendar-output{padding:14px;background:var(--white);overflow-wrap:anywhere}.calendar-output strong,.calendar-output span{display:block}.calendar-output:focus{outline:none}.evidence{background:#e5e8dc}.evidence details{border-top:1px solid #a9ad9d;padding:11px 0}.evidence summary{font-weight:750}.evidence .decision{display:inline-block;font:700 .72rem ui-monospace,monospace;text-transform:uppercase;padding:3px 5px;margin-right:6px;background:var(--white)}.evidence details p{margin-top:7px;max-width:68ch}.foot{border-top:1px solid var(--line);font-size:.87rem;padding:19px 0 30px}.foot p{color:var(--dim)}
+@media(max-width:700px){.wrap{width:calc(100% - 28px)}.cover,.two,.replay{grid-template-columns:1fr}.two{gap:0}.metric{border-left:0;border-top:1px solid #74718e;padding:15px 0 0}.concept{padding:24px 0}}
+@media(max-width:375px){.panel{padding:14px}.segment-controls{grid-template-columns:1fr}.segment-controls .choice{border-top-width:1px;border-left-width:5px}}
+</style>
+</head>
+<body>
+<main class="wrap" id="top">
+<header class="bar"><span class="brand">Kaam Chalu Hai</span><span class="badge">Design lab / not live data</span></header>
+<div class="cover"><h1>Follow the work.</h1><p>Five different ways to track a public project after it’s announced. Each wireframe tests a different question, not a different menu.</p></div>
+<nav class="row" aria-label="Five wireframes">
+<a class="navlink" href="#replay">01 Promise Replay</a><a class="navlink" href="#roadbook">02 Roadbook</a><a class="navlink" href="#receipt">03 Change Receipt</a><a class="navlink" href="#calendar">04 Opening Window</a><a class="navlink" href="#evidence">05 Evidence Desk</a>
+</nav>
+
+<section class="concept" id="replay" aria-labelledby="replay-heading">
+<div class="heading"><div><span class="eyebrow">01 / The moving deadline</span><h2 id="replay-heading">Promise Replay</h2></div><p>What did the agency say last time, and what does it say now?</p></div>
+<div class="panel dark">
+<div class="panel-head"><div><span class="eyebrow">NH-563 / Telangana</span><h3>Jagtial–Karimnagar four-laning</h3></div><span class="badge">Illustrative timeline</span></div>
+<div class="replay"><div><div class="row" role="group" aria-label="Choose a report"><button class="choice" type="button" data-replay="original" aria-pressed="false">Original report</button><button class="choice" type="button" data-replay="latest" aria-pressed="true">Latest report</button></div>
+<ol class="timeline" aria-label="Completion targets on record"><li><strong>Dec 2026</strong></li><li id="march"><strong>Mar 2027</strong><span>Original target</span></li><li id="june" class="active" aria-current="true"><strong>Jun 2027</strong><span>Revised target</span></li><li><strong>Sep 2027</strong></li></ol><p class="hint">Dates are agency targets in this example, not predicted opening dates.</p></div>
+<div class="metric" aria-live="polite"><span class="eyebrow" id="replay-label">Target moved by</span><strong id="replay-number">+3 mo</strong><p id="replay-note">March → June 2027, as recorded in the sample November update.</p><a class="source-link" href="infra-journey.html#nh563">Read the update →</a></div></div></div>
+</section>
+
+<section class="concept" id="roadbook" aria-labelledby="roadbook-heading">
+<div class="heading"><div><span class="eyebrow">02 / One corridor, different sections</span><h2 id="roadbook-heading">Roadbook</h2></div><p>Which bit of the route does this update actually apply to?</p></div>
+<div class="panel route"><div class="panel-head"><div><span class="eyebrow">NH-563 / Jagtial → Karimnagar</span><h3>A route you can read without a map.</h3></div><span class="badge">Example sections · not to scale</span></div>
+<div class="segment-controls" role="group" aria-label="Select a route section"><button class="choice" type="button" data-segment="jagtial" aria-pressed="true">01 Jagtial approach<small>Work reported</small></button><button class="choice" type="button" data-segment="middle" aria-pressed="false">02 Middle section<small>No separate update</small></button><button class="choice" type="button" data-segment="karimnagar" aria-pressed="false">03 Karimnagar approach<small>Opening not confirmed</small></button></div>
+<div class="segment-readout" aria-live="polite"><strong id="segment-title">Jagtial approach · Work reported</strong><p id="segment-copy">In this example, the record covers widening at the Jagtial end only. It does not establish progress for the whole corridor.</p></div></div>
+</section>
+
+<div class="two">
+<section class="concept" id="receipt" aria-labelledby="receipt-heading">
+<div class="heading"><span class="eyebrow">03 / A shareable update</span><h2 id="receipt-heading">Change Receipt</h2><p>Send someone the exact revision instead of the entire project page.</p></div>
+<div class="panel receipt"><div class="panel-head"><div><span class="eyebrow">NH-563 / Sample update 02</span><h3>Target revised</h3></div><span class="mono">12 Nov 2026</span></div>
+<dl><div><dt>Previous report</dt><dd><del>March 2027</del></dd></div><div><dt>Latest report</dt><dd>June 2027</dd></div></dl><hr><p class="hint">Only the target date changed in this example. This tells us nothing about physical progress.</p><details><summary>What would the receipt link to?</summary><p>Both dated records, so a reader can check each value in context. This prototype does not link to real records.</p><a class="source-link" href="infra-journey.html#nh563">Open sample project →</a></details></div>
+</section>
+
+<section class="concept" id="calendar" aria-labelledby="calendar-heading">
+<div class="heading"><span class="eyebrow">04 / Dates with an escape hatch</span><h2 id="calendar-heading">Opening Window</h2><p>See what’s due, what actually opened, and what has no date.</p></div>
+<div class="panel calendar"><div class="panel-head"><div><span class="eyebrow">Telangana / Sample calendar</span><h3>When can I use it?</h3></div></div>
+<div class="row" role="group" aria-label="Date category"><button class="choice" type="button" data-calendar="target" aria-pressed="true">Target dates</button><button class="choice" type="button" data-calendar="opened" aria-pressed="false">Confirmed open</button><button class="choice" type="button" data-calendar="undated" aria-pressed="false">No date</button></div>
+<div class="calendar-output" aria-live="polite"><span class="eyebrow" id="calendar-label">June 2027 / Target only</span><strong id="calendar-title">Jagtial–Karimnagar four-laning</strong><span class="hint" id="calendar-copy">A published target is not a confirmed opening date.</span><a class="source-link" id="calendar-link" href="infra-journey.html#nh563">Open sample project →</a></div></div>
+</section>
+</div>
+
+<section class="concept" id="evidence" aria-labelledby="evidence-heading">
+<div class="heading"><div><span class="eyebrow">05 / Test a claim</span><h2 id="evidence-heading">Evidence Desk</h2></div><p>Start with a question people ask, then show what the records can and can’t answer.</p></div>
+<div class="panel evidence"><div class="panel-head"><div><span class="eyebrow">NH-563 / Illustrative evidence</span><h3>What do we actually know?</h3></div></div>
+<details open><summary><span class="decision">Supported</span> Did the target date move?</summary><p>Yes, in this example. The previous update gives March 2027 and the latest gives June 2027. <a href="#receipt">Compare the two dates</a>.</p></details>
+<details><summary><span class="decision">Not established</span> Is the road open to traffic?</summary><p>The sample records contain a target date, not an opening notice. A target does not establish that traffic can use the road.</p></details>
+<details><summary><span class="decision">Not comparable</span> Did the cost go up?</summary><p>Not on this evidence. An estimate and an awarded contract value are different things. Compare figures for the same scope and cost basis before calling it an overrun.</p></details></div>
+</section>
+
+<footer class="foot"><p>Wireframes only. Dates, route sections and source outcomes are illustrative.</p><div class="row"><a href="infra-journey.html">Explore the existing project journey</a><a href="#top">Back to top ↑</a></div></footer>
+</main>
+<script>
+const get = (id) => document.getElementById(id);
+function bindChoice(group, render) {
+  const buttons = document.querySelectorAll(`[data-${group}]`);
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      for (const peer of buttons) peer.setAttribute('aria-pressed', String(peer === button));
+      render(button.dataset[group]);
+    });
+  }
+}
+bindChoice('replay', (value) => {
+  const original = value === 'original';
+  for (const [id, selected] of [['march', original], ['june', !original]]) {
+    get(id).classList.toggle('active', selected);
+    if (selected) get(id).setAttribute('aria-current', 'true');
+    else get(id).removeAttribute('aria-current');
+  }
+  get('replay-label').textContent = original ? 'Original target' : 'Target moved by';
+  get('replay-number').textContent = original ? 'Mar ’27' : '+3 mo';
+  get('replay-note').textContent = original ? 'March 2027, as recorded in the sample July update.' : 'March → June 2027, as recorded in the sample November update.';
+});
+const segments = {
+  jagtial: ['Jagtial approach · Work reported', 'In this example, the record covers widening at the Jagtial end only. It does not establish progress for the whole corridor.'],
+  middle: ['Middle section · No separate update', 'The corridor has an overall update, but this section has no separate progress record in the example.'],
+  karimnagar: ['Karimnagar approach · Opening not confirmed', 'The sample contains no opening notice for this stretch. Check an official traffic notice before planning a trip.'],
+};
+bindChoice('segment', (value) => {
+  const [title, copy] = segments[value];
+  get('segment-title').textContent = title;
+  get('segment-copy').textContent = copy;
+});
+const dates = {
+  target: ['June 2027 / Target only', 'Jagtial–Karimnagar four-laning', 'A published target is not a confirmed opening date.', 'nh563'],
+  opened: ['Confirmed openings', 'None in this sample', 'Neither sample record includes an opening notice. Check Target dates for published plans.', null],
+  undated: ['No published date', 'Hyderabad Metro airport corridor', 'The sample record has no target date. That is not evidence of a delay.', 'metro'],
+};
+bindChoice('calendar', (value) => {
+  const [label, title, copy, project] = dates[value];
+  get('calendar-label').textContent = label;
+  get('calendar-title').textContent = title;
+  get('calendar-copy').textContent = copy;
+  get('calendar-link').hidden = !project;
+  if (project) get('calendar-link').href = `infra-journey.html#${project}`;
+});
+</script>
+</body>
+</html>

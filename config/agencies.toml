@@ -1,0 +1,319 @@
+# Agency pages (/agencies/, /agency/<slug>/; contract 2.21, src/infra_tracker/agencies_export.py).
+#
+# One [[agency]] per page: a body that owns (commissions) highway, state road, metro or rail work. The site counts its
+# records, how many are late, the contracts it has awarded and the live tenders it has put out.
+#
+#   slug       the page's address (/agency/<slug>/), lower case
+#   label      the short name the site uses ("NHAI")
+#   long       the full name
+#   kind       road   highway records (projects.min.json `agency`)
+#              state  state highway, city road and state expressway records (sh/, cr/ rows' `agency`; projects.min.json
+#                     for the state expressway bodies)
+#              metro  metro / RRTS lines (metro/lines.min.json `corp`)
+#              rail   rail projects (rail/projects.min.json `agency`)
+#   match      the records' agency key(s) (metro: the `corp` values; rail: rail | hsr | dfc)
+#   state      the state of a state body (shown under the name)
+#   tenders    the organisations whose tenders are this agency's: {portal, org} where org is a regular expression
+#              matched against the tender row's `org` (portal = the row's `portal`)
+#
+# Not here on purpose: MoRTH. Its 1,584 records in the NHAI GeoServer were last updated in 2016-18 and carry no
+# status; /agencies/ names them in a separate "older records" note, outside every count and figure. State bodies with
+# fewer than 20 records have no page of their own yet (their records stay on the state highway and city road pages).
+
+# ---------------------------------------------------------------------------------------------------- national roads
+[[agency]]
+slug = "nhai"
+label = "NHAI"
+long = "National Highways Authority of India"
+kind = "road"
+match = ["NHAI"]
+tenders = [{portal = "cppp", org = '(?i)^national highways authority of india$'}]
+
+[[agency]]
+slug = "nhidcl"
+label = "NHIDCL"
+long = "National Highways and Infrastructure Development Corporation"
+kind = "road"
+match = ["NHIDCL"]
+tenders = [{portal = "eprocure", org = '(?i)^national highways and infrastructure development corporation'}]
+
+# ---------------------------------------------------------------------------------------------------- state bodies
+[[agency]]
+slug = "rbdck"
+label = "RBDCK"
+long = "Roads and Bridges Development Corporation of Kerala"
+kind = "state"
+state = "Kerala"
+match = ["RBDCK"]
+
+[[agency]]
+slug = "kship"
+label = "KSHIP"
+long = "Karnataka State Highways Improvement Project (Karnataka PWD)"
+kind = "state"
+state = "Karnataka"
+match = ["KSHIP"]
+
+[[agency]]
+slug = "up-pwd"
+label = "UP PWD"
+long = "Public Works Department, Uttar Pradesh (its zones' Chief Engineers)"
+kind = "state"
+state = "Uttar Pradesh"
+# the zones' own keys (records made from their tenders) and the department's
+match = ["UPPWD", "CEAZPA", "CEAZPAU", "CEBZPB", "CECDBZPB", "CEDGZPG", "CEEMPL", "CEGZPGU", "CEJZPJU", "CEKZPK",
+         "CEMZPM", "CEMZPMU", "CEPAZA", "CEPCZL", "CEPFZ", "CEPVZ", "CESZPS"]
+tenders = [{portal = "up", org = '(?i)(zone.*pwd|pwd.*zone|electrical mechanical pwd)'}]
+
+[[agency]]
+slug = "jhrcd"
+label = "Jharkhand RCD"
+long = "Road Construction Department, Government of Jharkhand"
+kind = "state"
+state = "Jharkhand"
+match = ["JHRCD"]
+
+[[agency]]
+slug = "hsrdc"
+label = "HSRDC"
+long = "Haryana State Roads and Bridges Development Corporation"
+kind = "state"
+state = "Haryana"
+match = ["HSRDC"]
+
+[[agency]]
+slug = "bsrdcl"
+label = "BSRDCL"
+long = "Bihar State Road Development Corporation"
+kind = "state"
+state = "Bihar"
+match = ["BSRDCL"]
+
+[[agency]]
+slug = "upeida"
+label = "UPEIDA"
+long = "Uttar Pradesh Expressways Industrial Development Authority"
+kind = "state"
+state = "Uttar Pradesh"
+match = ["UPEIDA"]
+tenders = [{portal = "up", org = '(?i)^u\.?p\.? expressways industrial development authority'}]
+
+[[agency]]
+slug = "mprdc"
+label = "MPRDC"
+long = "Madhya Pradesh Road Development Corporation"
+kind = "state"
+state = "Madhya Pradesh"
+match = ["MPRDC"]
+tenders = [{portal = "mp", org = '(?i)^madhya pradesh road development corporation'}]
+
+[[agency]]
+slug = "msrdc"
+label = "MSRDC"
+long = "Maharashtra State Road Development Corporation"
+kind = "state"
+state = "Maharashtra"
+match = ["MSRDC"]
+
+# ---------------------------------------------------------------------------------------------------- metro and RRTS
+[[agency]]
+slug = "dmrc"
+label = "DMRC"
+long = "Delhi Metro Rail Corporation"
+kind = "metro"
+match = ["DMRC"]
+tenders = [{portal = "eprocure", org = '(?i)^delhi metro rail corporation'}, {portal = "cppp", org = '(?i)^delhi metro rail corporation'}]
+
+[[agency]]
+slug = "gmrc"
+label = "GMRC"
+long = "Gujarat Metro Rail Corporation"
+kind = "metro"
+match = ["GMRC"]
+tenders = [{portal = "gmrc", org = '(?i)gujarat metro rail'}]
+
+[[agency]]
+slug = "mmrda"
+label = "MMRDA"
+long = "Mumbai Metropolitan Region Development Authority"
+kind = "metro"
+match = ["MMRDA"]
+
+[[agency]]
+slug = "maha-metro"
+label = "Maha-Metro"
+long = "Maharashtra Metro Rail Corporation"
+kind = "metro"
+match = ["Maha-Metro"]
+tenders = [{portal = "punemetro", org = '(?i)maharashtra metro rail'}]
+
+[[agency]]
+slug = "bmrcl"
+label = "BMRCL"
+long = "Bangalore Metro Rail Corporation"
+kind = "metro"
+match = ["BMRCL"]
+tenders = [{portal = "cppp", org = '(?i)^bangalore metro rail corporation'}]
+
+[[agency]]
+slug = "upmrc"
+label = "UPMRC"
+long = "Uttar Pradesh Metro Rail Corporation"
+kind = "metro"
+match = ["UPMRC"]
+tenders = [{portal = "cppp", org = '(?i)^uttar pradesh metro rail corporation'}]
+
+[[agency]]
+slug = "cmrl"
+label = "CMRL"
+long = "Chennai Metro Rail Limited"
+kind = "metro"
+match = ["CMRL"]
+tenders = [{portal = "eprocure", org = '(?i)^chennai metro rail'}]
+
+[[agency]]
+slug = "metro-railway-kolkata"
+label = "Metro Railway, Kolkata"
+long = "Metro Railway, Kolkata (a zone of Indian Railways)"
+kind = "metro"
+match = ["Metro Railway Kolkata"]
+
+[[agency]]
+slug = "nmrc"
+label = "NMRC"
+long = "Noida Metro Rail Corporation"
+kind = "metro"
+match = ["NMRC"]
+tenders = [{portal = "up", org = '(?i)^noida metro rail corporation'}]
+
+[[agency]]
+slug = "mpmrcl"
+label = "MPMRCL"
+long = "Madhya Pradesh Metro Rail Corporation"
+kind = "metro"
+match = ["MPMRCL"]
+tenders = [{portal = "cppp", org = '(?i)^madhya pradesh metro rail corporation'}]
+
+[[agency]]
+slug = "l-and-t-mrhl"
+label = "L&T MRHL"
+long = "L&T Metro Rail (Hyderabad) Limited (the concessionaire that built and runs Hyderabad's first lines)"
+kind = "metro"
+match = ["L&T MRHL"]
+
+[[agency]]
+slug = "jmrc"
+label = "JMRC"
+long = "Jaipur Metro Rail Corporation"
+kind = "metro"
+match = ["JMRC"]
+tenders = [{portal = "rj", org = '(?i)^jaipur metro rail corporation'}]
+
+[[agency]]
+slug = "ncrtc"
+label = "NCRTC"
+long = "National Capital Region Transport Corporation"
+kind = "metro"
+match = ["NCRTC"]
+
+[[agency]]
+slug = "hmrl"
+label = "HMRL"
+long = "Hyderabad Metro Rail Limited"
+kind = "metro"
+match = ["HMRL"]
+
+[[agency]]
+slug = "kmrl"
+label = "KMRL"
+long = "Kochi Metro Rail Limited"
+kind = "metro"
+match = ["KMRL"]
+tenders = [{portal = "kl", org = '(?i)^kochi metro rail'}]
+
+[[agency]]
+slug = "pmrcl"
+label = "PMRCL"
+long = "Patna Metro Rail Corporation"
+kind = "metro"
+match = ["PMRCL"]
+
+[[agency]]
+slug = "bmrc-odisha"
+label = "BMRC (Odisha)"
+long = "Bhubaneswar Metro Rail Corporation"
+kind = "metro"
+match = ["BMRC (Odisha)"]
+
+[[agency]]
+slug = "gmrl"
+label = "GMRL"
+long = "Gurugram Metro Rail Limited"
+kind = "metro"
+match = ["GMRL"]
+tenders = [{portal = "hr", org = '(?i)^gurugram metro rail'}]
+
+[[agency]]
+slug = "hmrtc"
+label = "HMRTC"
+long = "Haryana Mass Rapid Transport Corporation"
+kind = "metro"
+match = ["HMRTC"]
+
+[[agency]]
+slug = "kmrc"
+label = "KMRC"
+long = "Kolkata Metro Rail Corporation"
+kind = "metro"
+match = ["KMRC"]
+
+[[agency]]
+slug = "mmopl"
+label = "MMOPL"
+long = "Mumbai Metro One Private Limited (runs Mumbai Metro Line 1)"
+kind = "metro"
+match = ["MMOPL"]
+
+[[agency]]
+slug = "mmrcl"
+label = "MMRCL"
+long = "Mumbai Metro Rail Corporation"
+kind = "metro"
+match = ["MMRCL"]
+
+[[agency]]
+slug = "cidco"
+label = "CIDCO"
+long = "City and Industrial Development Corporation of Maharashtra"
+kind = "metro"
+match = ["CIDCO"]
+
+[[agency]]
+slug = "pmrda"
+label = "PMRDA"
+long = "Pune Metropolitan Region Development Authority"
+kind = "metro"
+match = ["PMRDA"]
+
+# ---------------------------------------------------------------------------------------------------- rail
+[[agency]]
+slug = "indian-railways"
+label = "Indian Railways"
+long = "Indian Railways (Ministry of Railways): new lines, doubling, multi-tracking and gauge conversion"
+kind = "rail"
+match = ["rail"]
+
+[[agency]]
+slug = "nhsrcl"
+label = "NHSRCL"
+long = "National High Speed Rail Corporation Limited (bullet train)"
+kind = "rail"
+match = ["hsr"]
+tenders = [{portal = "cppp", org = '(?i)^national high speed rail corporation'}]
+
+[[agency]]
+slug = "dfccil"
+label = "DFCCIL"
+long = "Dedicated Freight Corridor Corporation of India"
+kind = "rail"
+match = ["dfc"]

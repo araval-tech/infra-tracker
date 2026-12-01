@@ -1,0 +1,161 @@
+{
+  "generated": "2026-11-08",
+  "generator": "app/scripts/geo/build_basemap.py",
+  "legal_rule": "India's outer boundary and coastline come only from the Survey of India outline (layer `land`). State lines are edges shared by two states, clipped to the SoI polygon buffered inward by 2000 m; no third-party line depicts the international boundary or coast.",
+  "sources": {
+    "outline": {
+      "used": "original SoI shapefile (full resolution)",
+      "origin": "local copy (Outline_of_India.zip) of the Survey of India download",
+      "file": "Outline_of_India.zip",
+      "bytes": 7513409,
+      "sha256": "bf48477f01fe8addd6384490fc6f8decc9643110331ffef2c3f17e5cccd53b88",
+      "sha256_expected": "bf48477f01fe8addd6384490fc6f8decc9643110331ffef2c3f17e5cccd53b88",
+      "sha256_matches": true,
+      "source_crs": "LCC_WGS84 (from Outline_of_India.prj)",
+      "source": "Survey of India, Outline of India (generalised 1:16M)",
+      "url": "https://surveyofindia.gov.in/documents/Outline_of_India.zip",
+      "page": "https://surveyofindia.gov.in/pages/outline-maps-of-india",
+      "permission_notice": "https://www.surveyofindia.gov.in/documents/ibd-vectorformat.pdf",
+      "usage": "website purposes; no commercial usage permitted by SOI notice",
+      "usage_notice_text": "Individual, internal, educational, research and website purposes; no commercial usage permitted by SOI notice",
+      "bounds": [
+        68.1775,
+        6.7528,
+        97.4129,
+        37.0883
+      ],
+      "polygons": 1151
+    },
+    "states": {
+      "file": "states.geojson",
+      "path": "app/public/data/geo/states.geojson",
+      "bytes": 1041923,
+      "sha256": "20d7b4f87615ba096c95116de044455656ca65ef62e95769ff374e685254d22b",
+      "name_property": "name",
+      "code_property": "(none: ISO 3166-2 looked up from the name)",
+      "features": 36,
+      "missing": [],
+      "unrecognised": [],
+      "role": "FIXTURE: internal state boundaries only; never used for the outer border or coast",
+      "attribution": "NHAI Data Lake: tbl_india_state_boundary (internal edges only)"
+    }
+  },
+  "parameters": {
+    "zooms": [
+      2,
+      8
+    ],
+    "extent": 4096,
+    "tile_buffer_units": 64,
+    "tile_projection": "EPSG:3857 (Web Mercator XYZ tiles)",
+    "tolerance_per_zoom": {
+      "2": {
+        "tolerance_px": 0.5,
+        "tolerance_m": 19567.9,
+        "tiles": 2,
+        "bytes": 3136
+      },
+      "3": {
+        "tolerance_px": 0.5,
+        "tolerance_m": 9783.9,
+        "tiles": 2,
+        "bytes": 4983
+      },
+      "4": {
+        "tolerance_px": 0.5,
+        "tolerance_m": 4892.0,
+        "tiles": 4,
+        "bytes": 9354
+      },
+      "5": {
+        "tolerance_px": 0.5,
+        "tolerance_m": 2446.0,
+        "tiles": 11,
+        "bytes": 17352
+      },
+      "6": {
+        "tolerance_px": 0.5,
+        "tolerance_m": 1223.0,
+        "tiles": 30,
+        "bytes": 32269
+      },
+      "7": {
+        "tolerance_px": 0.5,
+        "tolerance_m": 611.5,
+        "tiles": 79,
+        "bytes": 63072
+      },
+      "8": {
+        "tolerance_px": 0.25,
+        "tolerance_m": 152.9,
+        "tiles": 238,
+        "bytes": 141102
+      }
+    },
+    "inward_buffer_m": 2000,
+    "inward_buffer_crs": "SoI LCC_WGS84 (metres)",
+    "shared_edge_snap_m": 50,
+    "lo_geojson": {
+      "tolerance_m": 2500,
+      "decimals": 3,
+      "land_polygons": 550,
+      "state_lines": 452,
+      "state_pairs": 64
+    },
+    "states_json_decimals": 4,
+    "label_method": "polylabel (Web Mercator) on the largest piece of state ∩ SoI land inside its main region (pieces within 3000 m merged)",
+    "bounds": [
+      68.0,
+      6.5,
+      97.5,
+      37.2
+    ],
+    "center": [
+      82.75,
+      21.85,
+      4
+    ]
+  },
+  "outputs": {
+    "basemap.pmtiles": {
+      "bytes": 271527,
+      "sha256": "692dbca8c08c397366b127884031ec7a2e7b901ee8f5a77835ccd194f312639f",
+      "format": "PMTiles v3, MVT, gzip tiles",
+      "layers": {
+        "land": {
+          "type": "polygon",
+          "properties": {}
+        },
+        "states": {
+          "type": "line",
+          "properties": {
+            "kind": "state",
+            "a": "state/UT name",
+            "b": "its neighbour (a < b)"
+          }
+        }
+      }
+    },
+    "india-lo.geojson": {
+      "bytes": 141076,
+      "sha256": "2fe34f5e1ce3bcc34e627118921ba8a4f461f8d9d16337845073074f598e544f",
+      "properties": {
+        "layer": [
+          "land",
+          "states"
+        ],
+        "kind, a, b": "state; the two neighbouring states (states only)"
+      }
+    },
+    "states.json": {
+      "bytes": 4090,
+      "sha256": "69934f93b903a4a788b6ea463baeb8ff94cfb0233484063581714897bd373dbd",
+      "entries": 36
+    }
+  },
+  "attribution": {
+    "outline": "Outline of India: Survey of India (website purposes; no commercial usage permitted by SOI notice)",
+    "states": "NHAI Data Lake: tbl_india_state_boundary (internal edges only)"
+  },
+  "replace_states_with": "The states layer is a FIXTURE (geoBoundaries IND ADM1). Swap in the backend's own state export with: build_basemap.py --states <export.geojson> --state-name-prop <prop> [--state-code-prop <prop>] [--states-attribution ...]. The SoI outline and land layer stay as they are."
+}

@@ -1,0 +1,62 @@
+{
+ "_metadata": {
+  "currentPageNumber": 1,
+  "perPageSize": 200,
+  "totalElements": 3,
+  "totalPages": 1
+ },
+ "records": [
+  {
+   "qslno": 629776,
+   "qtitle": "Declaration of Kodad-Jagityal stretch as National Highway",
+   "mp_code": 0,
+   "qtype": "UNSTARRED ",
+   "ans_date": "22.12.2014",
+   "adate": "2014-12-22",
+   "shri": "",
+   "qno": 3253,
+   "name": "DEVENDER GOUD T.",
+   "min_name": "ROAD TRANSPORT AND HIGHWAYS",
+   "min_code": 29,
+   "qn_text": null,
+   "ans_text": null,
+   "ses_no": 233,
+   "depc": 0,
+   "status": null,
+   "p_flag": null,
+   "files": "https://bucketapi.rajyasabha.digital/public-bucket/rsdebate/assetstore/20/64/62/20646202026327782412724927612745864378?response-content-type=application%2Fpdf&response-content-disposition=inline%3B+filename%3D%2220646202026327782412724927612745864378.pdf%22",
+   "hindifiles": null,
+   "eng_file_name": "20646202026327782412724927612745864378.pdf",
+   "hindi_file_name": null,
+   "eng_file_dsp": null,
+   "hindi_file_dsp": null,
+   "supp": null
+  },
+  {
+   "qslno": 608661,
+   "qtitle": "Declaration for Kodad-Jagityal stretch as NH in Andhra Pradesh",
+   "mp_code": 0,
+   "qtype": "UNSTARRED ",
+   "ans_date": "07.03.2013",
+   "adate": "2013-03-07",
+   "shri": "",
+   "qno": 1180,
+   "name": "GUNDU SUDHARANI",
+   "min_name": "ROAD TRANSPORT AND HIGHWAYS",
+   "min_code": 29,
+   "qn_text": null,
+   "ans_text": null,
+   "ses_no": 228,
+   "depc": 0,
+   "status": null,
+   "p_flag": null,
+   "files": "https://bucketapi.rajyasabha.digital/public-bucket/rsdebate/assetstore/85/87/77/85877709693609260276439729645583620822?response-content-type=application%2Fpdf&response-content-disposition=inline%3B+filename%3D%2285877709693609260276439729645583620822.pdf%22",
+   "hindifiles": null,
+   "eng_file_name": "85877709693609260276439729645583620822.pdf",
+   "hindi_file_name": null,
+   "eng_file_dsp": null,
+   "hindi_file_dsp": null,
+   "supp": null
+  }
+ ]
+}

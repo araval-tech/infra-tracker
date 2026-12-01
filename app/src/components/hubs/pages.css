@@ -1,0 +1,29 @@
+/* Glossary, about, privacy and the 404 page (wave 2): light polish only. Themed by the tokens; no motion but the
+   glossary's arrival flash on a jumped-to word (it says where you landed) and the page transitions all pages have. */
+.f-head + .f-lead, .f-head + .f-prose { margin-top: 14px; }
+.gl-list > div:target { animation: gl-flash 1600ms var(--ease-out) both; }
+@keyframes gl-flash { from { background: color-mix(in srgb, var(--cap) 42%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .gl-list > div:target { animation: none; } }
+.gl-list dt { font-family: var(--font-head); font-weight: var(--head-weight); font-size: 20px; letter-spacing: var(--head-track); }
+
+/* 404: the kilometre stone that marks where the road ran out, then search and the ways back */
+.nf { position: relative; padding-top: 18px; }
+.nf-top { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: center; margin-top: 8px; }
+.nf-stone {
+  width: 86px; height: 104px; display: grid; align-content: end; justify-items: center; padding-bottom: 12px; border-radius: 44px 44px 6px 6px;
+  background: linear-gradient(var(--cap) 0 34%, var(--surface) 34%); border: 2px solid var(--ink); box-shadow: var(--shadow);
+  font: 700 28px/1 var(--font-cond); color: var(--ink); letter-spacing: 0.02em;
+}
+.nf-stone small { font: 600 11px/1.2 var(--tag-font); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+.nf .f-title { margin: 0; }
+.nf h1 { margin: 0; }
+.nf .nf-body { margin-top: 14px; max-width: 60ch; }
+.nf .search { margin-top: 18px; max-width: 640px; }
+.nf h2 { margin-top: 30px; }
+.nf-stone small { white-space: nowrap; }
+@media (max-width: 479px) {
+  .nf-top { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .nf-stone { width: 82px; height: 92px; font-size: 24px; padding-bottom: 10px; }
+  .nf-stone small { font-size: 9.5px; letter-spacing: 0.06em; }
+}
+.nf-frame .prose.nf { padding-inline: 0; max-width: 760px; }

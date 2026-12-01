@@ -1,0 +1,55 @@
+# data.gov.in (Open Government Data platform) as a source: `tracker datagov run | relink | status`
+# (src/infra_tracker/sources/datagov.py). Only api.data.gov.in is read; www.data.gov.in's robots.txt disallows
+# everything and is never fetched. Rules only, never an LLM.
+
+[api]
+host = "api.data.gov.in"
+# The registered key is read from this file at run time only (mode 0600). It is never printed, logged, stored in the
+# DB or the raw store, or put in a saved URL / error message. There is no fallback key.
+key_file = "~/.config/datagovin.key"
+catalogue_refresh_days = 7      # the catalogue searches are repeated at most weekly
+page_size = 100                 # rows per request (catalogue and datasets)
+max_keyword_hits = 3000         # a search that returns more is one the API did not filter (it then lists everything)
+max_dataset_rows = 3000         # larger tables are not project lists; not fetched
+max_fetch_per_run = 400         # datasets fetched in one run (new, or whose `updated` changed)
+
+[discovery]
+# The API's title filter matches whole words of the title, any of them (a phrase or a hyphenated word is not
+# filtered at all), so every entry is ONE word; phrases ("new line", "high speed rail", "gauge conversion") are
+# covered by their distinctive word and by the domain patterns below.
+keywords = [
+  "highway", "highways", "NH", "NHs", "NHAI", "NHIDCL", "MoRTH", "expressway", "expressways", "bharatmala",
+  "greenfield", "corridor", "corridors", "bypass", "tunnel", "tunnels", "ring",
+  "metro", "RRTS", "MRTS",
+  "railway", "railways", "rail", "doubling", "gauge", "speed", "bullet", "freight", "DFC",
+]
+
+[domains]
+# first match wins, tested on the title in this order
+metro = '(?i)\bmetro\b(?!\s*(?:cit|polit))|\bmetros\b|\bRRTS\b|\bMRTS\b|rapid\s+(?:rail\s+)?transit|namo\s+bharat|metrolite|metro\s*neo'
+highway = '(?i)national\s+highways?|\bNHs?\b|\bNHAI\b|\bNHIDCL\b|\bMoRTH\b|express\s*ways?|bharatmala|green\s*field\s+(?:corridor|highway)|economic\s+corridor|ring\s+road|access\s+controlled|\bhighways?\b'
+rail = '(?i)\brailways?\b|\brail\b|new\s+lines?\b|\bdoubling\b|gauge\s+conversion|high\s+speed\s+rail|bullet\s+train|dedicated\s+freight|\bDFC\b|multi\s*tracking'
+
+[keep]
+# "<unit>-wise" at the start of a title: project-level units are kept when the table also has a project-name column
+# and at least one fact column (date, cost, status, progress, length)
+project_units = '(?i)^(?:projects?|phases?|stretch(?:es)?|packages?|corridors?|works?|sections?|lines?|schemes?|expressways?|highways?|routes?|name)\b'
+# aggregate units: kept only when the columns still show one project per row (a project-name column)
+aggregate_units = '(?i)^(?:state|states|state/ut|states/uts|ut|year|years|month|district|zone|zones|category|categor(?:y|ies)|sector|ministry|city|cities|scheme|agency|mode|bank|country|type|item|head|component|division|railway|quarter|plan|date|activity|station|train|commodity|company|organisation|port)\b'
+
+[skip]
+# land-acquisition / plot-level material: never fetched (aggregate state-wise LA expenditure tables are catalogued
+# with this reason, and not read)
+land = '(?i)land\s+acqui|\bacquisition\s+of\s+land|\bLA\s+(?:cost|expenditure|compensation)|\bplots?\b|khasra|khata|survey\s+no|compensat|land\s*owner|land\s+los|awardee|displaced|affected\s+(?:person|famil)|rehabilitat|resettle|3[\s-]?[AD]\s+notification'
+# tables about people
+personal = '(?i)name\s+of\s+(?:the\s+)?(?:member|mp|mla|officer|official|employee|person|beneficiar|owner|proprietor|allottee|applicant|candidate|accused|victim|deceased|passenger)|\b(?:mobile|phone|telephone|e-?mail|aadhaar|address|pan\s+no)\b|accident\s+victim|casualt|deceased|killed|injured|fatalit|deaths?\b'
+# subjects that carry "project" words but are not works (kept out even when a name column exists)
+not_works = '(?i)\b(?:fund|funds|budget|allocation|allocat\w*|expenditure|released|revenue|earning|toll\s+collect|fee\s+plaza|accident|black\s*spot|ridership|passenger|vacanc|complaint|plantation|trees?|fastag|charging\s+station|train\s+services?|stoppage|halts?|vande\s+bharat|coaches|wagons?|loco\w*|kavach|station\s+redevelop|amrit\s+bharat|survey\w*\s+sanction|surveys?)\b'
+# never works of ours, whatever the columns say
+out_of_scope = '(?i)jal\s+jeevan|recruitment|employment\s+notif|coach\s+factor|toll\s+plazas?|charging|wayside|way\s+side|electrification|station\s+(?:re)?develop|passenger\s+amenit|railway\s+passengers'
+
+[status]
+# a table whose title says every row is finished ("Projects Recently Completed in Indian Railways"): highways and rail
+# only (a metro "inaugurated length" is a section, not the line), and never when the title mixes stages
+title_completed = '(?i)\b(?:recently\s+)?completed\b|\bcommissioned\b'
+title_mixed = '(?i)ongoing|on-going|under\s+construction|under\s+implementation|sanction|pending|delay|remaining|awarded|progress|stages?\b|status|proposed|approved|being|/\s*under|taken\s+up|length\s+commissioned'

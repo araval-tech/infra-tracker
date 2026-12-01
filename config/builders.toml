@@ -1,0 +1,184 @@
+# Builder pages (/builders/, /builder/<slug>/; contract 2.21, src/infra_tracker/builders_export.py).
+#
+# What decides which builder gets a page, and the names that belong together. Every rule is in builders_export.py;
+# this file holds the switches and the curated part. tests/test_builders_export.py checks both.
+
+[settings]
+# a builder gets a page with at least this many works contracts from official lists (MoRTH's 2016-18 records and
+# blog / news reports never count)
+min_contracts = 3
+# false: no page and no name for any firm whose name reads as a person's (names.reads_as_person), registered or not;
+# they are counted only, in aggregate. true: a registered company (Ltd / Pvt / LLP) named after a person gets a page.
+person_named_registered = false
+# false: builder pages say nothing about lateness. true: "N of M being built are past the original due date; the
+# cause is not known" (agency pages always show lateness: it is the agency's own date)
+builder_lateness = false
+
+[guard]
+# A name too common to tell firms apart: once business words (Construction, Builders, Infra ...) are taken away, all
+# that is left is one of these words ("Krishna Constructions" in Punjab, Uttar Pradesh, Haryana, Rajasthan, Manipur
+# and Chhattisgarh is not one firm). Such a name gets no page unless a [[firm]] below says which names are one firm.
+common_words = [
+  "krishna", "bharat", "shiva", "shiv", "sai", "balaji", "durga", "ganesh", "ganesha", "ganpati", "laxmi", "lakshmi",
+  "mahalaxmi", "ganga", "jai", "maa", "om", "hari", "ram", "raj", "radhe", "shyam", "shree", "sri", "new", "national",
+  "modern", "royal", "supreme", "star", "sun", "india", "indian", "hindustan", "jai", "vijay", "ajay", "anand", "amar",
+  "kumar", "singh", "sharma", "gupta", "verma", "patel", "shah", "jain", "agarwal", "agrawal", "aggarwal", "yadav",
+  "reddy", "rao", "nair", "das", "mishra", "pandey", "tiwari", "global", "united", "eastern", "western", "northern",
+  "southern", "central", "classic", "standard", "prime", "perfect", "progressive", "popular", "excel", "unique", "apex",
+  "alpha", "omega", "delta", "tirupati", "venkateswara", "venkateshwara", "srinivasa", "murugan", "annapurna", "kamakhya",
+  "ambika", "bhagwati", "saraswati", "mahadev", "shankar", "mahavir", "gurukripa", "sairam", "shubham", "mangalam",
+]
+
+# [[firm]]: names that are one firm. `match`: other ways the lists write it (abbreviations, old names), compared after
+# the usual tidying (case, punctuation, "M/s", Ltd / Pvt, a trailing town); `spv_prefix`: the start of its project
+# companies' names ("Montecarlo Munger Mirzachauki 1 Highway Pvt Ltd" -> Montecarlo), which join the firm only when the
+# rest names a project company (Highway, Expressway, Tollway ...) and the name carries Ltd / Pvt.
+# Add a firm here only when its contracts are certainly one firm's.
+
+[[firm]]
+name = "Larsen & Toubro Ltd"
+match = ["L&T", "Larsen", "Larsen & Tubro", "Larsen & Tourbo", "Larsen & Toubro (L&T)", "LnT", "L&T Construction", "Larson & Toubro"]
+
+[[firm]]
+name = "Dilip Buildcon Ltd"
+match = ["DBL", "Dilipbuildcon", "Dilip Buildcon"]
+spv_prefix = ["DBL", "Dilip Buildcon"]
+
+[[firm]]
+name = "Gawar Construction Ltd"
+match = ["Gawar", "Gawar Constructions"]
+spv_prefix = ["Gawar"]
+
+[[firm]]
+name = "G R Infraprojects Ltd"
+match = ["GR Infraprojects", "GR Infra Projects", "G R Infra Projects", "G R Infraproject", "GR Infraproject", "GRIL", "GR Infra"]
+spv_prefix = ["GR"]
+
+[[firm]]
+name = "Megha Engineering and Infrastructures Ltd"
+match = ["MEIL", "Megha Engineering", "Megha Engineering (MEIL)", "Megha Engineering & Infrastructure", "Megha Engineering and Infrastructure Ltd (MEIL)", "Megha"]
+spv_prefix = ["MEIL"]
+
+[[firm]]
+name = "PNC Infratech Ltd"
+match = ["PNC"]
+spv_prefix = ["PNC"]
+
+[[firm]]
+name = "KNR Constructions Ltd"
+match = ["KNR", "KNR Construction"]
+spv_prefix = ["KNR"]
+
+[[firm]]
+name = "IRB Infrastructure Developers Ltd"
+match = ["IRB", "IRB Infra Developers"]
+spv_prefix = ["IRB"]
+
+[[firm]]
+name = "Hindustan Construction Company Ltd"
+match = ["HCC", "Hindustan Construction", "Hindustan Construction Co"]
+
+[[firm]]
+name = "ITD Cementation India Ltd"
+match = ["ITD", "ITD Cem", "ITD Cementation", "ITD ITD Cem"]
+
+[[firm]]
+name = "Afcons Infrastructure Ltd"
+match = ["Afcons", "Afcons Infra", "Afcon Infrastructure", "Afcon"]
+
+[[firm]]
+name = "Ashoka Buildcon Ltd"
+match = ["Ashoka", "Ashoka Buildcon (ABL)"]
+spv_prefix = ["Ashoka"]
+
+[[firm]]
+name = "Montecarlo Ltd"
+match = ["Montecarlo", "Monte Carlo"]
+spv_prefix = ["Montecarlo"]
+
+[[firm]]
+name = "APCO Infratech Ltd"
+match = ["APCO"]
+spv_prefix = ["APCO"]
+
+[[firm]]
+name = "Sadbhav Engineering Ltd"
+match = ["Sadbhav"]
+spv_prefix = ["Sadbhav"]
+
+[[firm]]
+name = "H.G. Infra Engineering Ltd"
+match = ["HG Infra Engineering", "HG Infra", "H G Infra", "HGIEL", "HGIEPL", "H.G. Infra Engineering Pvt. Ltd.(HGIEPL)"]
+spv_prefix = ["HG"]
+
+[[firm]]
+name = "Tata Projects Ltd"
+match = ["Tata Projects"]
+
+[[firm]]
+name = "Rail Vikas Nigam Ltd"
+match = ["RVNL", "Rail Vikas Nigam"]
+public = true
+
+[[firm]]
+name = "IRCON International Ltd"
+match = ["IRCON", "IRCON International"]
+public = true
+
+[[firm]]
+name = "NCC Ltd"
+match = ["NCC", "Nagarjuna Construction Company"]
+
+[[firm]]
+name = "Ceigall India Ltd"
+match = ["Ceigall"]
+
+[[firm]]
+name = "KEC International Ltd"
+match = ["KEC", "KEC International"]
+
+[[firm]]
+name = "Patel Engineering Ltd"
+match = ["Patel Engineering", "Patel Engineering Company"]
+
+[[firm]]
+name = "Simplex Infrastructures Ltd"
+match = ["Simplex", "Simplex Infrastructure"]
+
+[[firm]]
+name = "Welspun Enterprises Ltd"
+match = ["Welspun"]
+
+[[firm]]
+name = "Madhucon Projects Ltd"
+match = ["Madhucon"]
+
+[[firm]]
+name = "Navayuga Engineering Company Ltd"
+match = ["Navayuga", "Navayuga Engineering", "Navyuga Engineering", "Navyuga"]
+
+[[firm]]
+name = "Gammon India Ltd"
+match = ["Gammon"]
+
+[[firm]]
+name = "Soma Enterprise Ltd"
+match = ["Soma", "Soma Enterprises"]
+
+[[firm]]
+name = "Prakash Asphaltings and Toll Highways (India) Ltd"
+match = ["Prakash Asphaltings", "PATH", "Prakash Asphaltings & Toll Highways"]
+
+[[firm]]
+name = "SRM Contractors Ltd"
+match = ["SRM Contractors"]  # a person named in brackets after "SRM" is dropped before matching
+
+# named after a person: held back while `person_named_registered` is false; listed so that, if it is switched on,
+# their spellings are one firm
+[[firm]]
+name = "J. Kumar Infraprojects Ltd"
+match = ["J Kumar", "J Kumar Infra Projects", "J. Kumar Infra Projects"]
+
+[[firm]]
+name = "Dineshchandra R. Agrawal Infracon Pvt Ltd"
+match = ["Dineshchandra R. Agarwal Infracon", "Dineshchandra R Aggarwal Infracon", "Dinesh Chandra R. Agrawal Infracon", "DRAIPL"]

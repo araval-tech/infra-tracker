@@ -1,0 +1,22 @@
+node_modules/
+.next/
+out/
+out-preview/
+out-deploy/
+.data/
+.cache/
+public/d/
+public/og/
+public/vendor/
+next-env.d.ts
+tsconfig.tsbuildinfo
+screenshots/frames/
+.wrangler/
+ui-audit-out/
+seo-audit-out/
+out-i18n*/
+
+# stale build copies and capture output (kept on disk, not in git)
+out-ga/
+screenshots/
+perf-out/

@@ -1,0 +1,42 @@
+{
+  "name": "infra-tracker-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "data": "node scripts/vendor.mjs && node scripts/prepare-data.mjs && node scripts/prepare-shell.mjs && node scripts/prepare-state-roads.mjs && node scripts/prepare-firms.mjs && node scripts/prepare-seo.mjs && node scripts/prepare-w2p.mjs && node scripts/prepare-i18n.mjs",
+    "og": "node scripts/og-images.mjs",
+    "dev": "node scripts/vendor.mjs && node scripts/prepare-data.mjs && node scripts/prepare-shell.mjs && node scripts/prepare-state-roads.mjs && node scripts/prepare-firms.mjs && node scripts/prepare-seo.mjs && node scripts/prepare-w2p.mjs && node scripts/prepare-i18n.mjs && next dev --hostname 127.0.0.1",
+    "build": "node scripts/vendor.mjs && node scripts/prepare-data.mjs && node scripts/prepare-shell.mjs && node scripts/prepare-state-roads.mjs && node scripts/prepare-firms.mjs && node scripts/prepare-seo.mjs && node scripts/prepare-w2p.mjs && node scripts/og-images.mjs && node scripts/prepare-i18n.mjs && next build && node scripts/postbuild.mjs && node scripts/sitemap.mjs",
+    "build:preview": "node scripts/vendor.mjs && node scripts/prepare-data.mjs --preview && node scripts/prepare-shell.mjs && node scripts/prepare-state-roads.mjs && node scripts/prepare-firms.mjs && node scripts/prepare-seo.mjs && node scripts/prepare-w2p.mjs && node scripts/og-images.mjs && node scripts/prepare-i18n.mjs && EXPORT_DIR=out-preview next build && node scripts/preview-report.mjs",
+    "build:ga-test": "EXPORT_DIR=out-ga NEXT_PUBLIC_GA_ID=G-KCHTEST0001 SITE_URL=http://localhost:4174 next build && node scripts/postbuild.mjs out-ga",
+    "fixtures": "node scripts/build-fixtures.mjs",
+    "typecheck": "tsc --noEmit",
+    "seo:audit": "node scripts/seo-audit.mjs",
+    "serve": "node scripts/serve.mjs",
+    "build:i18n": "EXPORT_DIR=${EXPORT_DIR:-out-i18n} npm run build"
+  },
+  "dependencies": {
+    "maplibre-gl": "6.12.0",
+    "motion": "14.0.0",
+    "next": "16.3.8",
+    "pmtiles": "4.5.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/noto-sans-bengali": "5.3.0",
+    "@fontsource-variable/noto-sans-devanagari": "5.3.0",
+    "@fontsource-variable/noto-sans-gujarati": "5.3.0",
+    "@fontsource/barlow": "5.3.0",
+    "@fontsource/barlow-condensed": "5.3.0",
+    "@fontsource/noto-sans-tamil": "5.3.0",
+    "@fontsource/noto-sans-telugu": "5.3.0",
+    "@types/node": "24.19.1",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "satori": "0.63.2",
+    "sharp": "0.35.5",
+    "typescript": "5.9.3"
+  }
+}

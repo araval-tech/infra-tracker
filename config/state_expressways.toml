@@ -1,0 +1,375 @@
+# State-built expressways (UPEIDA, MSRDC, HSIIDC, ...): agencies, the expressways each one builds, and where the
+# tracker reads them. Read by src/infra_tracker/sources/state_expressway_*.py (`tracker sx ...`).
+#
+# This file holds identity and matching only (names, agency, states, the agency pages to read, regexes that find
+# the expressway in PIB / state press-release / news titles, OpenStreetMap name patterns, the places an approximate
+# line may be drawn through). Nothing here is shown as a fact: lengths, costs, dates, progress and status come from
+# the agency's own pages / PDFs, PIB releases whose title names the expressway, or curated corrections, each with
+# its source. An expressway gets a registry row only once an official source (its agency's page or list, a PIB
+# release, a state information-department release) names it; until then it is watched (searched) but not shown.
+#
+# NHAI's expressways (Delhi–Mumbai, Delhi–Dehradun, Kanpur–Lucknow, ...) are NOT listed here: they are in the NHAI
+# Data Lake registry already. Never list a road twice.
+#
+# Hard rules (enforced in code, see state_expressway_common.py): robots.txt, UA infra-tracker/0.1, >= 2.5 s per host,
+# no captcha / login pages, never a land-acquisition / plot / khasra / land-record page or PDF (skipped by URL and
+# title before any request), contact names / phone numbers / e-mails removed before anything is stored.
+
+[settings]
+# agency pages and progress PDFs change slowly: a page is re-read at most once per this many days (daily runs skip it)
+page_refresh_days = 6
+# PIB title searches: the first run reads from this date; later runs only the last `pib_recent_days`
+pib_start = "2015-01-01"
+pib_recent_days = 45
+# news (Bing News RSS; GDELT for the expressways marked gdelt = true): expressways per daily run, rotating
+news_per_day = 14
+news_max_articles = 20
+# OpenStreetMap: overpass.openstreetmap.fr only (overpass-api.de disallows /api/ in robots.txt), cached this long
+osm_cache_days = 30
+
+# ---------------------------------------------------------------------------------------------------------------
+# agencies (the survey verdict lives in docs/research/state-expressways.md; `usable` decides whether we crawl)
+# ---------------------------------------------------------------------------------------------------------------
+
+[[agency]]
+key = "UPEIDA"
+name = "Uttar Pradesh Expressways Industrial Development Authority"
+state = "Uttar Pradesh"
+site = "https://upeida.up.gov.in/"
+usable = true
+crawler = "upeida"
+tender_org = 'Expressways\s+Industrial\s+Development\s+Authority'
+note = "per-expressway pages (length, cost, districts, packages, developers, dates) and Progress Report PDFs"
+
+[[agency]]
+key = "MSRDC"
+name = "Maharashtra State Road Development Corporation"
+state = "Maharashtra"
+site = "https://msrdc.in/"
+usable = false
+note = "msrdc.in serves a certificate for *.mahaonline.gov.in (hostname mismatch); certificate checks are never disabled. msrdc.org is NOT MSRDC (a real-estate blog on that domain). Facts come from PIB; Maharashtra DGIPR (Mahasamvad) and news go to the event log"
+
+[[agency]]
+key = "HSIIDC"
+name = "Haryana State Industrial and Infrastructure Development Corporation"
+state = "Haryana"
+site = "https://hsiidc.org.in/"
+usable = true
+crawler = "page"
+tender_org = 'Haryana\s+State\s+Industrial'
+note = "one static project page for the KMP Expressway"
+
+[[agency]]
+key = "HMDA"
+name = "Hyderabad Metropolitan Development Authority (Hyderabad Growth Corridor Ltd)"
+state = "Telangana"
+site = "https://www.hmda.gov.in/"
+usable = false
+note = "ORR page lists toll-rate PDFs only (no length, cost or dates as text)"
+
+[[agency]]
+key = "TNHD"
+name = "Tamil Nadu Highways Department"
+state = "Tamil Nadu"
+site = "https://tnhighways.tn.gov.in/"
+usable = false
+note = "content loaded by script into a single page; TNRDC (tnrdc.com) disallows all crawling in robots.txt"
+
+[[agency]]
+key = "MPRDC"
+name = "Madhya Pradesh Road Development Corporation"
+state = "Madhya Pradesh"
+site = "https://mprdc.gov.in/"
+usable = false
+note = "self-signed certificate that expired in Jan 2024 (Progress1.pdf linked from mppwd.gov.in is behind it); certificate checks are never disabled"
+
+# ---------------------------------------------------------------------------------------------------------------
+# expressways
+#   id            stable slug; registry id "<agency lower>:<id>", public id "<agency lower>-<id>"
+#   pages         the agency's own pages for this expressway (crawled; packages / progress PDFs found there)
+#   listed_on     an agency list that names it (e.g. UPEIDA "Proposed Plans"), with the row title as written there
+#   aliases       regexes on titles (PIB, state press releases, news): the expressway is named in the title
+#   osm           regex on OpenStreetMap way names (highway=motorway|trunk, construction=motorway|trunk);
+#                 osm_not drops ways whose name also matches it (e.g. the DND–KMP Expressway is not the KMP)
+#   route_places  places (GeoNames) a dashed approximate line may be drawn through when OSM has no route
+#   tender_terms  regexes for the tender linker (short forms in titles; a parent expressway's terms skip tenders that
+#                 mention a link expressway)
+#   news / dipr   search queries (Bing News RSS / Mahasamvad); gdelt = true adds a GDELT query
+# ---------------------------------------------------------------------------------------------------------------
+
+[[expressway]]
+id = "agra-lucknow-expressway"
+name = "Agra–Lucknow Expressway"
+agency = "UPEIDA"
+states = ["Uttar Pradesh"]
+pages = ["https://upeida.up.gov.in/en/page/agra-lucknow-expressway"]
+aliases = ['agra\W{0,3}lucknow\s+expressway']
+pib = ["Agra-Lucknow", "Agra Lucknow Expressway"]
+tender_terms = ['^(?![\s\S]*\blink\b)[\s\S]*agra\W{0,3}lucknow\s+expressway', '^(?![\s\S]*\blink\b)[\s\S]*\bALE\b']
+osm = 'agra.{0,4}lucknow.{0,3}expressway'
+route_places = ["Agra", "Lucknow"]
+news = ['"Agra-Lucknow Expressway"']
+
+[[expressway]]
+id = "purvanchal-expressway"
+name = "Purvanchal Expressway"
+agency = "UPEIDA"
+states = ["Uttar Pradesh"]
+pages = ["https://upeida.up.gov.in/en/page/the-purvanchal-expressway"]
+aliases = ['purvanchal\s+expressway']
+pib = ["Purvanchal"]
+tender_terms = ['^(?![\s\S]*\blink\b)[\s\S]*purvanchal\s+expressway']
+osm = 'purvanchal expressway'
+route_places = ["Lucknow", "Ghazipur"]
+news = ['"Purvanchal Expressway"']
+
+[[expressway]]
+id = "bundelkhand-expressway"
+name = "Bundelkhand Expressway"
+agency = "UPEIDA"
+states = ["Uttar Pradesh"]
+pages = ["https://upeida.up.gov.in/en/page/bundelkhand-expressway"]
+aliases = ['bundelkhand\s+expressway']
+pib = ["Bundelkhand Expressway"]
+tender_terms = ['bundelkhand\s+expressway']
+osm = 'bundelkhand expressway'
+route_places = ["Chitrakoot", "Etawah"]
+news = ['"Bundelkhand Expressway"']
+
+[[expressway]]
+id = "gorakhpur-link-expressway"
+name = "Gorakhpur Link Expressway"
+agency = "UPEIDA"
+states = ["Uttar Pradesh"]
+pages = ["https://upeida.up.gov.in/en/page/gorakhpur-link-expressway"]
+aliases = ['gorakhpur\s+link\s+expressway']
+pib = ["Gorakhpur Link"]
+tender_terms = ['gorakhpur\s+link']
+osm = 'gorakhpur link expressway'
+route_places = ["Gorakhpur", "Azamgarh"]
+news = ['"Gorakhpur Link Expressway"']
+
+[[expressway]]
+id = "ganga-expressway"
+name = "Ganga Expressway"
+agency = "UPEIDA"
+states = ["Uttar Pradesh"]
+pages = ["https://upeida.up.gov.in/en/page/ganga-expressway"]
+aliases = ['\bganga\s+expressway']
+pib = ["Ganga Expressway"]
+tender_terms = ['^(?![\s\S]*\blink\b)[\s\S]*\bganga\s+expressway']
+not_aliases = ['ganga\s+expressway\s+(?:link|extension)', 'link\s+expressway\s+(?:from|to)\b.*ganga']
+osm = '^ganga expressway'
+route_places = ["Meerut", "Budaun", "Hardoi", "Prayagraj"]
+news = ['"Ganga Expressway"']
+gdelt = true
+
+# UPEIDA "Proposed Plans" (https://upeida.up.gov.in/en/page/proposed-plans): names only. The detail pages linked
+# from that list ("post/en/proposed-plans-project-N") still carry 2008-era text about other roads, so they are not
+# read; project 4's page is also listed in UPEIDA's robots.txt.
+[[expressway]]
+id = "chitrakoot-link-expressway"
+name = "Chitrakoot Link Expressway"
+agency = "UPEIDA"
+states = ["Uttar Pradesh"]
+listed_on = { url = "https://upeida.up.gov.in/en/page/proposed-plans", title = 'Chitrakoot Link Expressway' }
+aliases = ['chitrakoot\s+link\s+expressway']
+pib = ["Chitrakoot Link"]
+tender_terms = ['chitrakoot\s+link']
+osm = 'chitrakoot link expressway'
+news = ['"Chitrakoot Link Expressway"']
+
+[[expressway]]
+id = "agra-lucknow-purvanchal-link-expressway"
+name = "Agra–Lucknow to Purvanchal Link Expressway"
+agency = "UPEIDA"
+states = ["Uttar Pradesh"]
+listed_on = { url = "https://upeida.up.gov.in/en/page/proposed-plans", title = 'Link.{0,3} Expressway from Agra-Lucknow to Purvanchal' }
+aliases = ['agra\W{0,3}lucknow.{0,40}purvanchal.{0,20}link\s+expressway', 'link\s+expressway.{0,40}agra\W{0,3}lucknow.{0,30}purvanchal']
+pib = ["Link Expressway"]
+tender_terms = ['ALE[\s_-]*PE\s+link', 'agra\W{0,3}lucknow.{0,40}purvanchal.{0,20}link']
+news = ['"Agra-Lucknow" "Purvanchal" "link expressway"']
+
+[[expressway]]
+id = "farrukhabad-link-expressway"
+name = "Farrukhabad Link Expressway (Agra–Lucknow to Ganga Expressway)"
+agency = "UPEIDA"
+states = ["Uttar Pradesh"]
+listed_on = { url = "https://upeida.up.gov.in/en/page/proposed-plans", title = 'Agra-Lucknow Expressway to Ganga Expressway via Farrukhabad' }
+aliases = ['farrukhabad\s+link\s+expressway', 'link\s+expressway.{0,60}farrukhabad']
+pib = ["Farrukhabad"]
+tender_terms = ['\bFLE\b', 'farrukhabad\s+link']
+osm = 'farrukhabad link expressway'
+news = ['"Farrukhabad Link Expressway"']
+
+[[expressway]]
+id = "jewar-ganga-link-expressway"
+name = "Jewar Airport–Ganga Expressway Link (via Bulandshahr)"
+agency = "UPEIDA"
+states = ["Uttar Pradesh"]
+listed_on = { url = "https://upeida.up.gov.in/en/page/proposed-plans", title = 'Link Expressway from Jewar Airport to Ganga Expressway' }
+aliases = ['jewar.{0,40}ganga\s+expressway.{0,20}link', 'link\s+expressway.{0,40}jewar.{0,40}ganga']
+pib = ["Link Expressway"]
+tender_terms = ['jewar\s+link', 'jewar.{0,40}ganga']
+news = ['"Jewar" "Ganga Expressway" "link expressway"']
+
+[[expressway]]
+id = "jhansi-link-expressway"
+name = "Jhansi Link Expressway"
+agency = "UPEIDA"
+states = ["Uttar Pradesh"]
+listed_on = { url = "https://upeida.up.gov.in/en/page/proposed-plans", title = 'Jhansi Link Expressway' }
+aliases = ['jhansi\s+link\s+expressway']
+pib = ["Jhansi Link"]
+tender_terms = ['jhansi\s+link']
+osm = 'jhansi link expressway'
+news = ['"Jhansi Link Expressway"']
+
+[[expressway]]
+id = "meerut-haridwar-expressway"
+name = "Meerut–Haridwar Expressway"
+agency = "UPEIDA"
+states = ["Uttar Pradesh", "Uttarakhand"]
+listed_on = { url = "https://upeida.up.gov.in/en/page/proposed-plans", title = 'Meerut.{0,3}Haridwar Expressway' }
+aliases = ['meerut\W{0,3}haridwar\s+expressway', 'ganga\s+expressway.{0,20}(?:extension|extended).{0,30}haridwar']
+pib = ["Haridwar Expressway"]
+tender_terms = ['meerut\W{0,3}haridwar']
+osm = 'meerut.{0,3}haridwar'
+news = ['"Meerut-Haridwar Expressway"']
+
+[[expressway]]
+id = "vindhya-expressway"
+name = "Vindhya Expressway"
+agency = "UPEIDA"
+states = ["Uttar Pradesh"]
+listed_on = { url = "https://upeida.up.gov.in/en/page/proposed-plans", title = 'Vindhya Expressway' }
+aliases = ['\bvindhya\s+expressway']
+pib = ["Vindhya Expressway"]
+tender_terms = ['\bvindhya\s+expressway']
+not_aliases = ['vindhya\W{0,3}purvanchal']
+osm = '^vindhya expressway'
+news = ['"Vindhya Expressway" Uttar Pradesh']
+
+[[expressway]]
+id = "vindhya-purvanchal-spur"
+name = "Vindhya–Purvanchal Expressway Spur"
+agency = "UPEIDA"
+states = ["Uttar Pradesh"]
+listed_on = { url = "https://upeida.up.gov.in/en/page/proposed-plans", title = 'Vindhya.{0,3}Purvanchal Expressway Spur' }
+aliases = ['vindhya\W{0,3}purvanchal\s+(?:expressway\s+)?spur', 'vindhya\W{0,3}purvanchal\s+link']
+pib = ["Vindhya"]
+tender_terms = ['vindhya\W{0,3}purvanchal']
+news = ['"Vindhya-Purvanchal" expressway']
+
+# ---- Maharashtra (MSRDC: the agency site cannot be read, see [[agency]] MSRDC) ----
+[[expressway]]
+id = "samruddhi-mahamarg"
+name = "Mumbai–Nagpur Samruddhi Mahamarg (Hindu Hrudaysamrat Balasaheb Thackeray Maharashtra Samruddhi Mahamarg)"
+short_name = "Samruddhi Mahamarg"
+agency = "MSRDC"
+states = ["Maharashtra"]
+aliases = ['samr[iu]ddhi\s+(?:mahamarg|expressway|highway)', 'nagpur\W{0,3}mumbai\s+super\s+communication', 'mumbai\W{0,3}nagpur\s+(?:samruddhi|expressway)']
+pib = ["Samruddhi", "Samriddhi"]
+osm = 'samruddhi|samriddhi|समृद्धी'
+route_places = ["Nagpur", "Shirdi", "Bhiwandi"]
+news = ['"Samruddhi Mahamarg"', '"Samruddhi Expressway"']
+dipr = ["समृद्धी महामार्ग"]
+gdelt = true
+
+[[expressway]]
+id = "mumbai-pune-expressway"
+name = "Mumbai–Pune Expressway (Yashwantrao Chavan Expressway) and Missing Link"
+short_name = "Mumbai–Pune Expressway"
+agency = "MSRDC"
+states = ["Maharashtra"]
+aliases = ['mumbai\W{0,3}pune\s+expressway', 'yashwantrao\s+chavan\s+expressway', 'missing\s+link.{0,30}(?:mumbai|pune|expressway)']
+pib = ["Mumbai-Pune Expressway", "Mumbai Pune Expressway", "Missing Link"]
+osm = 'mumbai.{0,3}pune expressway|yashwantrao chavan'
+route_places = ["Kalamboli", "Pune"]
+news = ['"Mumbai-Pune Expressway" "missing link"']
+dipr = ["मिसिंग लिंक"]
+
+[[expressway]]
+id = "shaktipeeth-mahamarg"
+name = "Nagpur–Goa Shaktipeeth Mahamarg"
+short_name = "Shaktipeeth Mahamarg"
+agency = "MSRDC"
+states = ["Maharashtra"]
+aliases = ['shaktip(?:ee|i)th\s+(?:mahamarg|expressway|highway)', 'nagpur\W{0,3}goa\s+(?:shaktip|expressway)']
+pib = ["Shaktipeeth", "Shaktipith"]
+osm = 'shaktip'
+news = ['"Shaktipeeth Mahamarg"', '"Shaktipeeth Expressway"']
+dipr = ["शक्तिपीठ महामार्ग"]
+
+[[expressway]]
+id = "pune-ring-road"
+name = "Pune Ring Road (MSRDC)"
+agency = "MSRDC"
+states = ["Maharashtra"]
+aliases = ['pune\s+ring\s+road']
+pib = ["Pune Ring Road"]
+osm = 'pune ring road'
+news = ['"Pune Ring Road" MSRDC']
+dipr = ["पुणे रिंग रोड"]
+
+[[expressway]]
+id = "jalna-nanded-expressway"
+name = "Jalna–Nanded Expressway (Samruddhi connector)"
+agency = "MSRDC"
+states = ["Maharashtra"]
+aliases = ['jalna\W{0,3}nanded\s+(?:expressway|samruddhi|highway)']
+pib = ["Jalna"]
+osm = 'jalna.{0,3}nanded'
+news = ['"Jalna-Nanded Expressway"']
+dipr = ["जालना-नांदेड"]
+
+[[expressway]]
+id = "virar-alibaug-multimodal-corridor"
+name = "Virar–Alibaug Multimodal Corridor"
+agency = "MSRDC"
+states = ["Maharashtra"]
+aliases = ['virar\W{0,3}alibaug']
+pib = ["Virar"]
+osm = 'virar.{0,3}alibaug'
+news = ['"Virar-Alibaug" corridor']
+dipr = ["विरार-अलिबाग"]
+
+# ---- Haryana ----
+[[expressway]]
+id = "kmp-expressway"
+name = "Kundli–Manesar–Palwal (KMP) Expressway"
+short_name = "KMP Expressway"
+agency = "HSIIDC"
+states = ["Haryana"]
+pages = ["https://hsiidc.org.in/activities-and-services/infrastructure-mega-projects/kundli-manesar-palwal-expressway"]
+aliases = ['kundli\W{0,3}manesar\W{0,3}palwal', '\bkmp\s+expressway', 'western\s+peripheral\s+expressway']
+pib = ["KMP Expressway", "Kundli", "Western Peripheral"]
+tender_terms = ['\bKMP\b', 'kundli\W{0,3}manesar']
+not_aliases = ['dnd\W{0,3}kmp']
+osm = 'kundli.{0,3}manesar|western peripheral expressway|kmp expressway'
+osm_not = 'dnd'
+route_places = ["Kundli", "Manesar", "Palwal"]
+news = ['"KMP Expressway"']
+
+# ---- Telangana / Tamil Nadu (agency pages not readable as data; watched through PIB and news) ----
+[[expressway]]
+id = "hyderabad-outer-ring-road"
+name = "Hyderabad Outer Ring Road (Nehru ORR)"
+agency = "HMDA"
+states = ["Telangana"]
+aliases = ['outer\s+ring\s+road.{0,30}hyderabad', 'hyderabad.{0,30}outer\s+ring\s+road', 'nehru\s+outer\s+ring\s+road']
+pib = ["Outer Ring Road"]
+osm = 'nehru outer ring road|^outer ring road$'
+osm_bbox = [17.15, 78.15, 17.65, 78.75]
+news = ['"Hyderabad Outer Ring Road" HMDA']
+
+[[expressway]]
+id = "chennai-peripheral-ring-road"
+name = "Chennai Peripheral Ring Road"
+agency = "TNHD"
+states = ["Tamil Nadu"]
+aliases = ['chennai\s+peripheral\s+ring\s+road', 'peripheral\s+ring\s+road.{0,30}chennai']
+pib = ["Peripheral Ring Road"]
+osm = 'peripheral ring road'
+osm_bbox = [12.6, 79.7, 13.5, 80.4]
+news = ['"Chennai Peripheral Ring Road"']

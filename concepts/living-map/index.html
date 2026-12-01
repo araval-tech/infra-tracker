@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0c0a">
+<title>Kaam Chalu Hai · Living map</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 56 70%22%3E%3Cpath d=%22M3 68V24C3 11 14 2 28 2s25 9 25 22v44Z%22 fill=%22%23f4f1e8%22/%3E%3Cpath d=%22M3.8 25C3.8 12 14.5 2.8 28 2.8S52.2 12 52.2 25Z%22 fill=%22%23f2b705%22/%3E%3C/svg%3E">
+<link rel="preload" href="vendor/fonts/barlow-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
+<script>if (new URLSearchParams(location.search).get('theme') === 'atlas') document.documentElement.dataset.theme = 'atlas';</script>
+<link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app" data-scene="home">
+  <div id="map" role="img" aria-label="Map of India with NHAI highway projects"></div>
+  <div id="labels" aria-hidden="true"></div>
+  <div class="shade" aria-hidden="true"></div>
+
+  <header class="top">
+    <a class="brand" href="./" aria-label="Kaam Chalu Hai, concept home">
+      <svg class="stone stone-brand" viewBox="0 0 56 70" aria-hidden="true">
+        <path class="body" d="M3 68V24C3 11 14 2 28 2s25 9 25 22v44Z"/>
+        <path class="cap" d="M3.8 25C3.8 12 14.5 2.8 28 2.8S52.2 12 52.2 25Z"/>
+        <path class="capline" d="M3 25h50"/>
+        <text x="28" y="19" text-anchor="middle" font-size="12">NH</text>
+        <text x="28" y="53" text-anchor="middle" font-size="21">0</text>
+      </svg>
+      <span class="wordmark">Kaam Chalu Hai</span>
+    </a>
+    <nav class="picker" aria-label="Scenes">
+      <button type="button" data-go="home" aria-pressed="true"><span class="n">1</span><span class="long">Opening · time machine</span><span class="short">Opening</span></button>
+      <button type="button" data-go="corridor" aria-pressed="false"><span class="n">2</span><span class="long">Delhi–Mumbai fly-through</span><span class="short">Fly-through</span></button>
+      <button type="button" data-go="project" aria-pressed="false"><span class="n">3</span><span class="long">Project page</span><span class="short">Project</span></button>
+    </nav>
+    <button type="button" class="skin" id="btn-skin" aria-label="Switch skin">
+      <span class="skin-opt skin-night">Night</span><span class="skin-opt skin-atlas">Field Atlas</span>
+    </button>
+    <p class="concept-tag">Concept · not the live site</p>
+    <div class="transport">
+      <button type="button" class="icon-btn" id="btn-play" aria-label="Pause">
+        <svg viewBox="0 0 24 24" class="i-pause" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+        <svg viewBox="0 0 24 24" class="i-play" aria-hidden="true"><path d="M7 4.8v14.4L19 12Z"/></svg>
+      </button>
+      <button type="button" class="icon-btn" id="btn-replay" aria-label="Replay this scene">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="film" aria-hidden="true"><div class="film-fill"></div></div>
+
+  <!-- 1 · opening + time machine -->
+  <section class="ui ui-home" aria-label="National picture">
+    <div class="headline">
+      <p class="tag atlas-only">India / NHAI highways</p>
+      <p class="hl" aria-live="polite">
+        <span class="hl-lead"></span>
+        <span class="hl-num"><svg class="late-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><path d="M10 5.6v4.8l3 1.8"/></svg><b class="num">0</b></span>
+        <span class="hl-rest">of <b class="num hl-total">354</b> NHAI highway projects being built are past their scheduled date.</span>
+      </p>
+      <p class="hl-more"></p>
+    </div>
+    <div class="timebar">
+      <button type="button" class="tb-play" aria-label="Play the years">
+        <svg viewBox="0 0 24 24" class="i-play" aria-hidden="true"><path d="M7 4.8v14.4L19 12Z"/></svg>
+        <svg viewBox="0 0 24 24" class="i-pause" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+      </button>
+      <div class="tb-body">
+        <div class="tb-read">
+          <span class="tb-date"><span class="tb-m">Nov</span><span class="tb-y">2026</span></span>
+          <span class="tb-note"></span>
+        </div>
+        <div class="tb-track" role="slider" tabindex="0" aria-label="Date" aria-valuemin="2015" aria-valuemax="2029">
+          <div class="tb-rail"></div>
+          <div class="tb-past"></div>
+          <div class="tb-ticks"></div>
+          <div class="tb-today"><span>Today</span></div>
+          <div class="tb-head">
+            <svg class="stone" viewBox="0 0 56 70" aria-hidden="true">
+              <path class="body" d="M3 68V24C3 11 14 2 28 2s25 9 25 22v44Z"/>
+              <path class="cap" d="M3.8 25C3.8 12 14.5 2.8 28 2.8S52.2 12 52.2 25Z"/>
+              <path class="capline" d="M3 25h50"/>
+            </svg>
+          </div>
+        </div>
+        <ul class="tb-key">
+          <li><i class="sw sw-ontime"></i>Started, not yet due</li>
+          <li><i class="sw sw-late"></i>Past its scheduled date, still being built</li>
+          <li><i class="sw sw-done"></i>Done or open by today</li>
+          <li><i class="sw sw-fill"></i>Work done (NHAI, today)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · corridor fly-through -->
+  <aside class="ui ui-corridor panel" aria-label="Delhi–Mumbai Expressway">
+    <header class="ph">
+      <svg class="stone stone-lg" viewBox="0 0 56 70" aria-hidden="true">
+        <path class="body" d="M3 68V24C3 11 14 2 28 2s25 9 25 22v44Z"/>
+        <path class="cap" d="M3.8 25C3.8 12 14.5 2.8 28 2.8S52.2 12 52.2 25Z"/>
+        <path class="capline" d="M3 25h50"/>
+        <text x="28" y="19" text-anchor="middle" font-size="12">NE</text>
+        <text x="28" y="53" text-anchor="middle" font-size="21">4</text>
+      </svg>
+      <div>
+        <p class="tag atlas-only">Six states / Expressway</p>
+        <h2 class="c-title"></h2>
+        <p class="meta c-meta"></p>
+        <span class="route-id atlas-only">NE 4</span>
+      </div>
+    </header>
+    <div class="c-now">
+      <p class="c-count">Package <b class="num c-n">0</b> <span>of</span> <b class="num c-of">54</b></p>
+      <p class="c-state"></p>
+    </div>
+    <ul class="c-tally"></ul>
+    <div class="c-stack">
+      <ol class="c-ticker" aria-live="polite"></ol>
+      <div class="c-final">
+        <p class="c-rollup"></p>
+        <p class="c-cost"></p>
+        <p class="c-due"></p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 3 · project page -->
+  <aside class="ui ui-project panel" aria-label="Project">
+    <div class="pp-scroll">
+      <header class="ph pp-head">
+        <svg class="stone stone-lg" viewBox="0 0 56 70" aria-hidden="true">
+          <path class="body" d="M3 68V24C3 11 14 2 28 2s25 9 25 22v44Z"/>
+          <path class="cap" d="M3.8 25C3.8 12 14.5 2.8 28 2.8S52.2 12 52.2 25Z"/>
+          <path class="capline" d="M3 25h50"/>
+          <text x="28" y="19" text-anchor="middle" font-size="12">NH</text>
+          <text class="stone-num" x="28" y="53" text-anchor="middle" font-size="21">563</text>
+        </svg>
+        <div>
+          <p class="tag atlas-only pp-tag">Telangana / Highway</p>
+          <h2 class="pp-title"></h2>
+          <p class="meta pp-sub"></p>
+          <span class="route-id atlas-only pp-badge">NH 563</span>
+        </div>
+      </header>
+      <div class="pp-lead">
+        <span class="chip pp-chip"></span>
+        <p class="pp-verdict"></p>
+      </div>
+
+      <section class="pp-sec sec-deadline">
+        <h3>Bid deadline pushed back</h3>
+        <div class="dl"></div>
+      </section>
+
+      <section class="pp-sec sec-cost">
+        <h3>Cost figures</h3>
+        <div class="odo" aria-live="polite"></div>
+        <div class="cost-bars"></div>
+      </section>
+
+      <section class="pp-sec sec-road">
+        <h3>Where it stands</h3>
+        <div class="road"></div>
+      </section>
+
+      <section class="pp-sec sec-progress">
+        <h3>Work done</h3>
+        <div class="pg"></div>
+      </section>
+    </div>
+  </aside>
+
+  <button type="button" class="skin skin-m" aria-label="Switch skin">
+    <span class="skin-opt skin-night">Night</span><span class="skin-opt skin-atlas">Field Atlas</span>
+  </button>
+  <p class="attrib">India outline: Survey of India · Projects: NHAI Data Lake, CPPP, PIB · Places: GeoNames (CC BY 4.0) · Relief: AWS Terrain Tiles (SRTM and others)</p>
+  <div class="loading" role="status"><span>Loading the map</span></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

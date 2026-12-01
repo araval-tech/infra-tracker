@@ -1,0 +1,3540 @@
+{
+  "locale": {
+    "name": "English",
+    "dir": "ltr",
+    "months": [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec"
+    ]
+  },
+  "site": {
+    "name": "Kaam Chalu Hai",
+    "tagline": "Where India's highway, metro and rail projects stand.",
+    "description": "Status, delays and costs of Indian highway, metro and rail projects, each fact linked to its official record.",
+    "skip": "Skip to content",
+    "home": "Home",
+    "about": "About",
+    "theme": {
+      "label": "Colour theme",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "Match device"
+    },
+    "footer": "Independent; not a government site. Figures from public records, each linked to its source.",
+    "fixture_note": "Preview data: NHAI's project list as pulled on {date}. Routes are approximate until NHAI's route map is added.",
+    "data_note": {
+      "one": "NHAI Data Lake, {date}. {none} project has no published route and is in lists only.",
+      "other": "NHAI Data Lake, {date}. {none} projects have no published route and are in lists only."
+    },
+    "about_short": "About"
+  },
+  "money": {
+    "crore": "₹{value} crore",
+    "lakh": "₹{value} lakh",
+    "rupees": "₹{value}",
+    "unknown": "Not published"
+  },
+  "duration": {
+    "short": {
+      "ym": "{y} yr {m} mo",
+      "y": {
+        "one": "{n} yr",
+        "other": "{n} yr"
+      },
+      "m": {
+        "one": "{n} mo",
+        "other": "{n} mo"
+      },
+      "d": {
+        "one": "{n} day",
+        "other": "{n} days"
+      },
+      "join": "{a} {b}"
+    },
+    "long": {
+      "ym": "{y} and {m}",
+      "y": {
+        "one": "{n} year",
+        "other": "{n} years"
+      },
+      "m": {
+        "one": "{n} month",
+        "other": "{n} months"
+      },
+      "d": {
+        "one": "{n} day",
+        "other": "{n} days"
+      }
+    },
+    "span_join": "{a} {b}",
+    "obl": {
+      "y": {
+        "one": "{n} year",
+        "other": "{n} years"
+      },
+      "m": {
+        "one": "{n} month",
+        "other": "{n} months"
+      },
+      "d": {
+        "one": "{n} day",
+        "other": "{n} days"
+      },
+      "ym": "{y} and {m}"
+    }
+  },
+  "status": {
+    "uc_late": "Being built · late",
+    "uc_on_time": "Being built · on time",
+    "open_pending": "Open, some work left",
+    "completed": "Done",
+    "awarded": "Builder chosen, not started",
+    "approved": "Approved, no builder yet",
+    "terminated": "Contract cancelled",
+    "unknown": "No status given",
+    "work_done": "Work done, awaiting sign-off",
+    "opened": "Opened to traffic",
+    "reawarded": "Remaining work re-awarded"
+  },
+  "status_short": {
+    "uc_late": "Being built · late",
+    "uc_on_time": "Being built · on time",
+    "open_pending": "Open, some work left",
+    "completed": "Done",
+    "awarded": "Builder chosen",
+    "approved": "No builder yet",
+    "terminated": "Cancelled",
+    "unknown": "No status given",
+    "work_done": "Work done, awaiting sign-off",
+    "opened": "Opened",
+    "reawarded": "Re-awarded"
+  },
+  "home": {
+    "title": "Is your road on time?",
+    "sentence": {
+      "one": "{late} of {total} NHAI highway projects under construction is past its deadline.",
+      "other": "{late} of {total} NHAI highway projects under construction are past their deadline."
+    },
+    "sentence_caveat_label": "How this is counted",
+    "sentence_basis": "NHAI's list only. MoRTH and NHIDCL have {o_total} more under construction, {o_late} of them late; the map and colour key include them.",
+    "key_basis": "All agencies: {late} late, {on_time} on time. The headline counts NHAI only ({h_late} of {h_total}); MoRTH and NHIDCL add {o_late} late, {o_on_time} on time.",
+    "sentence_caveat": "Deadline means the scheduled completion date in NHAI's list ({date}). Extensions are often granted without a new date being published.",
+    "half_late": "Half of them are over {duration} late.",
+    "source_line": "From {source}, {date}.",
+    "search_label": "Search a town, district or road",
+    "search_placeholder": "Town, district, MP seat, NH, expressway or metro",
+    "search_hint": "Try “Karimnagar”, “VME”, “Bengaluru metro” or “NH 44”",
+    "key_title": "What the colours mean",
+    "key_hint": "Tap to light these up on the map",
+    "show_all": "Show all",
+    "map_label": "Map of India showing {total} highway projects coloured by status",
+    "map_loading": "Drawing the map…",
+    "map_failed": "The map didn't load. Every project is still listed below.",
+    "map_list_link": "Browse the projects as a list",
+    "replay": "Replay intro",
+    "most_late": "Late the longest",
+    "top_states": "Most in",
+    "in_state": {
+      "one": "{n} in {state}",
+      "other": "{n} in {state}"
+    },
+    "older_toggle": "Older records (MoRTH, NHIDCL)",
+    "older_on": "Show older records on the map",
+    "older_line": "Search also covers {n} older MoRTH and NHIDCL records ({from}–{to}).",
+    "metro_sentence": {
+      "one": "{late} of {total} metro lines under construction or partly open is past an official target date.",
+      "other": "{late} of {total} metro lines under construction or partly open are past an official target date."
+    },
+    "metro_link": "All metro lines",
+    "metro_caveat": "Metro lines are measured against the latest official target on record; a line whose open length is unconfirmed is not called late.",
+    "rail_line": "{late} of {with_target} rail projects with an official target date are past it, out of {total} tracked.",
+    "layers_hint": "Turn layers on or off.",
+    "layer": {
+      "rail_soon": "Rail projects (coming soon)",
+      "older": "Older records (MoRTH, NHIDCL)",
+      "older_years": "Older MoRTH, NHIDCL records ({from}–{to})"
+    },
+    "filter": {
+      "label": "Show on the map",
+      "roads": "Roads",
+      "expressways": "Expressways",
+      "rail": "Rail",
+      "metro": "Metro",
+      "fast": "Fast trains",
+      "count": {
+        "one": "{n} project, {drawn} mapped",
+        "other": "{n} projects, {drawn} mapped"
+      },
+      "xw_units": {
+        "one": "{n} expressway",
+        "other": "{n} expressways"
+      },
+      "xw_packages": {
+        "one": "{n} package",
+        "other": "{n} packages"
+      },
+      "xw_count": {
+        "one": "{n} package, {drawn} mapped",
+        "other": "{n} packages, {drawn} mapped"
+      },
+      "none_drawn": "No route published, nothing to draw",
+      "older_needs_roads": "Older records are roads: turn on Roads to see them.",
+      "state": "State & city roads",
+      "maint": "Maintenance"
+    },
+    "status_key_title": "Highway status",
+    "linekey": {
+      "label": "Line styles",
+      "metro_open": "Metro, open",
+      "metro_build": "Metro, being built",
+      "approx": "Approximate route",
+      "station": "Station",
+      "rail": "Rail works (approximate line)",
+      "fast": "Fast trains, running or being built",
+      "state": "State & city roads (dashed: approximate line)",
+      "fast_plan": "Fast trains, planned (not approved)"
+    },
+    "not_counted": "Excludes {work_done} at 99–100% work done awaiting sign-off, {opened} verified open to traffic and {reawarded} whose remaining work was re-awarded.",
+    "mode": {
+      "label": "What the map shows",
+      "highways": "Highways",
+      "metro": "Metro",
+      "rail": "Rail",
+      "all": "All",
+      "rail_sentence": {
+        "one": "{building} rail project is being built; {late} of the {with_target} with a published target date are past it.",
+        "other": "{building} rail projects are being built; {late} of the {with_target} with a published target date are past it."
+      },
+      "all_sentence": {
+        "one": "Past their dates: {h_late} of {h_total} NHAI highway projects being built, {m_late} of {m_total} metro lines and {r_late} of {r_target} rail projects with a published target.",
+        "other": "Past their dates: {h_late} of {h_total} NHAI highway projects being built, {m_late} of {m_total} metro lines and {r_late} of {r_target} rail projects with a published target."
+      },
+      "rail_link": "All rail works",
+      "key": {
+        "metro": "Metro lines",
+        "rail": "Rail works",
+        "all": "What the colours mean"
+      },
+      "approx_line": "Approximate line",
+      "drawn": "{drawn} of {n} have a line on the map.",
+      "maint_counted": "Maintenance, repair, road-safety and other contracts ({n}, {running} of them running) are not counted as being built. The map draws one line per stretch, for its construction contract; the others are listed on its card and page. Maintenance contracts with no construction contract on their stretch show under the Maintenance filter.",
+      "metro_hint": "Tap a city to see its lines.",
+      "note_metro": "Metro: corporation pages, PIB and Lok Sabha; routes from OpenStreetMap; {date}. {none} of {n} lines have no mapped route and are in lists only.",
+      "note_rail": "Rail: PIB and Lok Sabha answers; routes from OpenStreetMap; {date}. Of {n} works, {exact} are drawn exactly and {approx} as an approximate line; {none} have no line and are in lists only.",
+      "note_all": "{date}: highways from NHAI's Data Lake, metro and rail from official releases with OpenStreetMap routes. In lists only, with no line: {h} highway projects, {m} metro lines, {r} rail works."
+    },
+    "find_kicker": "Highways · Metro · Rail",
+    "find_title": "Find infrastructure projects near you",
+    "find_sub": "Search a town, district, MP seat, road or project, or browse by state. No location permission needed.",
+    "browse_states": "Browse by state",
+    "browse_states_all": "All states and union territories",
+    "state_built": {
+      "one": "{built} being built",
+      "other": "{built} being built"
+    },
+    "state_late": {
+      "one": "{late} late",
+      "other": "{late} late"
+    }
+  },
+  "search": {
+    "results_for": "Projects in {place}",
+    "results_count": {
+      "one": "{n} project",
+      "other": "{n} projects"
+    },
+    "late_count": {
+      "one": "{n} late",
+      "other": "{n} late"
+    },
+    "no_results": "No match for “{q}”. Try a town, NH 48 or an expressway. English names only for now.",
+    "corrected": "Results for “{q}”",
+    "near": {
+      "button": "Use my location",
+      "busy": "Locating…",
+      "privacy": "Find projects near you",
+      "denied": "Location blocked. Type your town or district.",
+      "unavailable": "Could not find your location. Type your town or district.",
+      "unsupported": "This browser can't share location. Type your town or district.",
+      "outside": "Location is outside India. Type an Indian town or district.",
+      "found": "Nearest place: {place}, about {km} km away."
+    },
+    "loading": "Loading places…",
+    "back": "Back to all of India",
+    "type": {
+      "state": "State",
+      "district": "District",
+      "pc": "MP seat",
+      "nh": "Highway",
+      "project": "Project",
+      "city": "City",
+      "town": "Town",
+      "corridor": "Expressway / corridor",
+      "section": "Section",
+      "metro": "Metro line",
+      "metro_city": "Metro city",
+      "rail": "Rail project",
+      "place": "Place"
+    },
+    "in": "in {state}",
+    "projects_n": {
+      "one": "{n} project",
+      "other": "{n} projects"
+    },
+    "sort_label": "Sort",
+    "sort": {
+      "late": "Most delayed",
+      "cost": "Costliest",
+      "name": "Name"
+    },
+    "filter_all": "All statuses",
+    "not_in_preview": "Not in this preview",
+    "list_only": "Listed by the agency; no details published",
+    "clear": "Clear search",
+    "listbox": "Search suggestions",
+    "more": {
+      "one": "Show {n} more",
+      "other": "Show {n} more"
+    },
+    "results_near": "Projects near {place}",
+    "near_note": {
+      "route": "Routes that pass within {km} km of {place}.",
+      "district": "Routes that pass within {km} km of {place}, and projects NHAI lists in {place} district."
+    },
+    "corridor_meta": {
+      "one": "{n} package",
+      "other": "{n} packages"
+    },
+    "corridor_late": {
+      "one": "{n} late",
+      "other": "{n} late"
+    },
+    "metro_city_meta": {
+      "one": "{n} line",
+      "other": "{n} lines"
+    },
+    "part_of": "part of {name}",
+    "tenders_title": "Live tenders here",
+    "loading_place": "Finding what's near…",
+    "highways_n": {
+      "one": "{n} highway project",
+      "other": "{n} highway projects"
+    },
+    "kind": {
+      "city": "city",
+      "district": "district",
+      "seats": {
+        "one": "MP seat",
+        "other": "{n} MP seats"
+      },
+      "and": "and"
+    },
+    "kind_first": {
+      "city": "City",
+      "district": "District"
+    }
+  },
+  "card": {
+    "view": "View project",
+    "late_by": "Late by {duration}",
+    "progress": "{pct}% built",
+    "progress_cancelled": "{pct}% built before cancellation",
+    "progress_label": "Work done, as reported by NHAI",
+    "progress_unknown": "Progress not published",
+    "cost": "Cost",
+    "open": "Open project",
+    "older": "Older record, updated {from}–{to}",
+    "nh": "NH {nh}",
+    "nh_mark": "NH",
+    "opened_late": "Opened {duration} late",
+    "opened_on_time": "Opened on time",
+    "not_marked_complete": "Awaiting sign-off",
+    "retendered": "Re-tendered",
+    "stretch_others": {
+      "one": "+{n} other contract on this stretch",
+      "other": "+{n} other contracts on this stretch"
+    },
+    "stretch_under": "On the map, this stretch is drawn as"
+  },
+  "project": {
+    "back": "All projects",
+    "state_agency": "Built by {agency}, a state government agency (not NHAI)",
+    "on_map": "Route map",
+    "approx_route": "Approximate line",
+    "what": "What",
+    "where": "Where",
+    "status": "Status now",
+    "when": "When will it be ready?",
+    "late": "Is it late?",
+    "cost": "What it costs",
+    "happened": "What happened so far",
+    "next": "What's next",
+    "timeline": "Timeline",
+    "flags": "Things to know about this data",
+    "share": "Share",
+    "details": "Raw data",
+    "details_hint": "NHAI fields, change history, tenders, events and sources.",
+    "what_body": {
+      "widening": "Building or widening a {km} km stretch of national highway{nh} to {lanes}.",
+      "maintenance": "Maintenance work on a {km} km stretch of national highway{nh}.",
+      "generic": "A {km} km national highway project{nh}.",
+      "no_length": "A national highway project{nh}."
+    },
+    "what_nh": " (NH {nh})",
+    "lanes": {
+      "2L": "two lanes",
+      "2L+PS": "two lanes with paved shoulders",
+      "4L": "four lanes",
+      "6L": "six lanes",
+      "8L": "eight lanes",
+      "other": "{lanes}"
+    },
+    "built_by": "Run by {agency}. How it's paid for:",
+    "mode_unknown": "How it's paid for: not published.",
+    "mode_conflict": "NHAI's project list says {nhai} instead.",
+    "field": "Field",
+    "where_body": "{state}",
+    "districts": "Districts",
+    "constituencies": "MP seats (Lok Sabha)",
+    "see_place": "All projects in {place}",
+    "status_as_of": "NHAI's wording: “{raw}”, as of {date}.",
+    "progress": "{pct}% of the work done, as of last month.",
+    "progress_dated": "{pct}% of the work done, by the agency's progress report of {date}.",
+    "progress_financial": "{pct}% of the money spent.",
+    "ready": {
+      "scheduled": "Scheduled for {date}.",
+      "scheduled_passed": "It was scheduled for {date}. That date has passed and no new date is published.",
+      "floor": "No date has been published. The earliest it could be ready is {date}, and only if the builder were chosen today.",
+      "none": "No date has been published.",
+      "done": "It's finished."
+    },
+    "late_answer": {
+      "late": "Yes. It is {duration} past its scheduled completion date of {date}.",
+      "on_time": "Not yet. {left} remain until its scheduled date of {date}.",
+      "not_started": "Can't tell yet: there is no completion date to measure against.",
+      "slip": {
+        "one": "But the tender deadline has already moved once, by {span}.",
+        "other": "But the tender deadlines have already moved {n} times, by up to {span}."
+      },
+      "done": "Finished. NHAI's list does not say when, so we can't tell if it finished late.",
+      "unknown": "Can't tell: NHAI hasn't published the dates."
+    },
+    "cost_headline": {
+      "nhai_listed": "NHAI lists the total capital cost as {amount}.",
+      "sanctioned": "The approved cost is {amount}.",
+      "none": "No cost has been published.",
+      "listed": "{agency} lists the cost as {amount}."
+    },
+    "per_km": "About {amount} per km.",
+    "cost_compare_ok": "The approved cost is {delta} ({pct}) more than the figure in NHAI's list. Both are total project cost, so they can be compared.",
+    "cost_compare_not": "These figures may not cover the same things (for example, land or tax may be in one and not the other), so we don't call the difference an overrun.",
+    "cost_compare_single": "This is the only figure on record.",
+    "cost_trail": "Cost history",
+    "share_whatsapp": "Share on WhatsApp",
+    "share_copy": "Copy link",
+    "share_copied": "Link copied",
+    "share_text": "{name}: {status}. {extra}",
+    "source": "Source",
+    "sources": "Sources",
+    "source_none": "Derived by us",
+    "sourced_from": "From {label}",
+    "as_of": "as of {date}",
+    "not_deep": "Opens the portal's list; search the tender ID there.",
+    "loading_details": "Loading…",
+    "details_failed": "Didn't load.",
+    "raw_fields": "NHAI record, as published",
+    "history": "Change history",
+    "history_none": "No changes yet. Record seen once, on {date}.",
+    "tenders": "Tenders and extensions",
+    "tender_row": "{kind}: published {published}; bids due {due} (first due {first}).",
+    "extensions_n": {
+      "one": "{n} extension",
+      "other": "{n} extensions"
+    },
+    "events": "All events",
+    "costs_all": "All cost figures",
+    "sources_all": "Sources checked",
+    "value": "Value",
+    "corr": "Corrigendum {n}: moved from {old} to {new} ({span} later)",
+    "date_kind": {
+      "actual": "happened",
+      "reported": "reported",
+      "planned": "planned"
+    },
+    "contractor": "Builder: {name}.",
+    "reset_view": "Show the whole route",
+    "reset_india": "Show all of India",
+    "crumbs": "Breadcrumb",
+    "package_of": {
+      "one": "{pkg} of {n} in the {name}",
+      "other": "{pkg} of {n} in the {name}"
+    },
+    "package_of_nolabel": {
+      "one": "The only package in the {name}",
+      "other": "One of {n} packages in the {name}"
+    },
+    "approx_note": "Approximate line",
+    "tenders_title": "Tenders for this project",
+    "tenders_none": "No live tender is linked to this project.",
+    "tenders_near": "Live tenders in {place}",
+    "events_title": "Event log",
+    "official_name": "Official name",
+    "work_done_chip": "Work done (NHAI: {pct}%), awaiting sign-off",
+    "lead_label": "In short",
+    "dates": "Dates",
+    "cost_figures": "Cost figures",
+    "tenders_near_fold": "Tenders nearby",
+    "tenders_history": "Tender history",
+    "stretch_title": {
+      "one": "Other contract on this stretch",
+      "other": "Other contracts on this stretch"
+    },
+    "stretch_under_a": "This stretch was built under",
+    "stretch_under_b": "; this contract is {kind}.",
+    "stretch_status": {
+      "under_construction": "being built",
+      "awarded_not_started": "awarded, not started",
+      "approved_not_awarded": "approved, no contract yet",
+      "open_to_traffic": "open, some work left",
+      "completed": "done",
+      "terminated": "contract cancelled",
+      "not_published": "no status given",
+      "unknown": "no status given"
+    }
+  },
+  "happened": {
+    "loa": "NHAI signed the builder's contract.",
+    "appointed": "Work officially began.",
+    "progress": "{pct}% of the work done by last month, per NHAI.",
+    "status_completed": "NHAI now lists it as done.",
+    "status_open_pending": "NHAI now lists it as open, some work left before final sign-off.",
+    "status_terminated": "Contract cancelled. NHAI's list gives no date.",
+    "nhai_dpr_list": "NHAI listed it as “DPR in progress” (project report being prepared).",
+    "tender_consultant": "NHAI invited bids for the independent engineer to supervise the work.",
+    "tender_civil": "NHAI invited bids for the builder, at an estimated {amount}.",
+    "cabinet": "The Union Cabinet approved the project.",
+    "extended_civil": {
+      "one": "Builder bid deadline pushed back once, from {from} to {to} ({span} later).",
+      "other": "Builder bid deadline pushed back {n} times, from {from} to {to} ({span} later)."
+    },
+    "extended_consultant": {
+      "one": "Engineer bid deadline pushed back once, from {from} to {to} ({span} later).",
+      "other": "Engineer bid deadline pushed back {n} times, from {from} to {to} ({span} later)."
+    },
+    "source_title": "{title}",
+    "first_seen": "Record first seen."
+  },
+  "next": {
+    "tender": "NHAI has to run a tender to choose a builder.",
+    "appointed": "Work can begin once NHAI sets the work start date.",
+    "finish": "Scheduled completion: {date}.",
+    "late": "It was due on {date}. NHAI's list has no new date.",
+    "cc": "The remaining works must be finished before NHAI issues the final completion certificate.",
+    "maintenance": "The road is now looked after under a maintenance contract.",
+    "terminated": "The remaining work is usually put out to bid again. No new tender is linked here yet.",
+    "unknown": "We'll update this when NHAI publishes a status.",
+    "bids_due_civil": "Bids from builders are due. They are opened on {opening}.",
+    "bids_due_consultant": "Bids for the supervising engineer are due.",
+    "award_expected": "NHAI should choose the builder by about this date, while the bids are still valid.",
+    "appointed_after_award": "After the contract is signed, NHAI sets the work start date and construction can start.",
+    "earliest_finish": "Earliest possible finish, if work started right after the bids close ({days}-day building period)."
+  },
+  "timeline": {
+    "loa": "Builder chosen",
+    "appointed": "Work began",
+    "planned_finish": "Scheduled completion",
+    "planned_finish_was": "Was due",
+    "today": "Today",
+    "dpr": "Project report being prepared",
+    "first_record": "First record",
+    "tender_consultant": "Engineer tender opens",
+    "cabinet": "Cabinet approval",
+    "tender_civil": "Builder tender opens",
+    "bids_due_civil": "Builder bids due",
+    "award_expected": "Builder expected by",
+    "earliest_finish": "Earliest finish",
+    "late_gap": "Late by {duration}",
+    "legend": {
+      "actual": "Happened",
+      "planned": "Planned",
+      "now": "Today"
+    },
+    "pkg_due": "{pkg} due",
+    "pkgs_due_year": {
+      "one": "{n} package due in {year}",
+      "other": "{n} packages due in {year}"
+    },
+    "event": "{text}",
+    "opened_gap": "Opened {duration} late",
+    "due_complete": "Due to finish",
+    "due_complete_section": "{section} due to finish"
+  },
+  "cost": {
+    "kind": {
+      "nhai_listed": "NHAI's project list",
+      "reported_early": "First reported",
+      "dpr_estimate": "Project report estimate",
+      "sanctioned": "Cabinet-approved",
+      "tender_estimate": "Builder tender estimate",
+      "awarded_bid": "Winning bid",
+      "revised": "Revised",
+      "anticipated": "Expected final",
+      "final": "Final",
+      "listed": "{agency}'s project list"
+    },
+    "basis": {
+      "total_project_cost": "total project cost, including land",
+      "total_capital_cost_nhai": "NHAI's “total capital cost”",
+      "civil_cost": "building cost only",
+      "epc_contract": "contract price",
+      "bid_project_cost": "bid project cost",
+      "land": "land",
+      "unknown": "basis not stated"
+    },
+    "part": {
+      "civil_cost": "Building",
+      "land": "Land and pre-construction"
+    },
+    "also_nhai": "NHAI's list still shows this figure.",
+    "not_like_for_like": "Different basis from the figure before it.",
+    "same_basis": "Same basis as the figure before it.",
+    "estimate": "Estimate",
+    "missing_award": "Winning bid not public yet.",
+    "part_amount": "{part} {amount}",
+    "basis_parts": "{basis}: {parts}"
+  },
+  "flags": {
+    "progress_behind_status": "NHAI lists it as finished or open, but its progress figure is {pct}%. One of the two is out of date.",
+    "progress_full": "Progress is {pct}%, but NHAI hasn't marked it open.",
+    "late_no_new_date": "NHAI's list still shows {date} as the deadline. Any extension is unpublished.",
+    "dates_inconsistent": "NHAI's record puts completion before the start date.",
+    "no_cost": "{agency} hasn't published a cost.",
+    "location_approximate": "Route not published. The map line joins the centres of its MP seats.",
+    "location_point": "Route not published. The map shows the centre of its MP seat.",
+    "location_endpoints": "Route not published. The map line joins the two towns it connects.",
+    "location_none": "{agency} hasn't published the route, so it isn't on the map.",
+    "mode_conflict": "NHAI's list says {nhai}, but the Cabinet approved it as {cabinet}; the builder tender follows the Cabinet.",
+    "nhai_stage_list_old": "NHAI's stage lists on nhai.gov.in were last updated {date}.",
+    "deadline_moved": {
+      "one": "Tender deadline pushed back once, by {span}.",
+      "other": "Tender deadlines pushed back {n} times, by up to {span}."
+    },
+    "awards_hidden": "The tender portal hides award results behind a captcha, so awards may show up late.",
+    "location_approx": "{agency} hasn't published the route. The map shows an approximate line placed from the corridor, not the real alignment."
+  },
+  "glossary": {
+    "title": "Words used here",
+    "open": "Meaning of “{term}”",
+    "what": "What is this?",
+    "close": "Close",
+    "EPC": {
+      "term": "EPC",
+      "body": "Engineering, Procurement and Construction. The government pays the builder the full price, then owns and runs the road."
+    },
+    "HAM": {
+      "term": "HAM",
+      "body": "Hybrid Annuity Model. The government pays 40% of the cost during construction and the rest, with interest, in instalments over about 15 years. The builder also maintains the road."
+    },
+    "BOT": {
+      "term": "BOT / DBFOT",
+      "body": "Build, Operate, Transfer (Design, Build, Finance, Operate, Transfer). A private company pays for the road, collects toll for a fixed number of years to recover its money, then hands the road to the government."
+    },
+    "BOT_ANNUITY": {
+      "term": "BOT (Annuity)",
+      "body": "Like BOT, but the government pays the company fixed yearly amounts instead of toll."
+    },
+    "ITEM_RATE": {
+      "term": "Item rate",
+      "body": "The builder is paid a rate for each item of work done (per cubic metre of earth, per tonne of steel)."
+    },
+    "OMT": {
+      "term": "OMT / TOT",
+      "body": "Operate, Maintain, Transfer / Toll, Operate, Transfer. A company runs and maintains an existing road for some years and collects toll."
+    },
+    "TENDER": {
+      "term": "Tender",
+      "body": "An open call for companies to bid for the work. The government picks one, usually the lowest qualified bid."
+    },
+    "CORRIGENDUM": {
+      "term": "Corrigendum / extension",
+      "body": "An official change to a published tender, most often a later bid deadline. Repeated extensions usually mean few bidders or open questions."
+    },
+    "APPOINTED": {
+      "term": "Work start date",
+      "body": "The official start date of a highway contract: NHAI's “appointed date” (“AD issued” in its lists means work has started). The construction period, and so the scheduled completion date, counts from it."
+    },
+    "LOA": {
+      "term": "Contract awarded",
+      "body": "The Letter of Award or Letter of Acceptance (LoA), which tells the winning bidder it has the contract."
+    },
+    "PCC": {
+      "term": "Opened provisionally",
+      "body": "A provisional completion certificate (PCC; or PCOD, provisional commercial operation date) lets the road open to traffic while small works remain. The final completion certificate follows."
+    },
+    "TCC": {
+      "term": "Total capital cost",
+      "body": "NHAI's figure for the full cost of a project. It does not always say whether land, tax or price changes are included, so it is compared only with figures on the same basis."
+    },
+    "PACKAGE": {
+      "term": "Package",
+      "body": "One stretch of a long road, built by one builder under one contract, with its own dates and cost."
+    },
+    "COMPLETION": {
+      "term": "Completion certificate",
+      "body": "The agency's written sign-off that the work is finished. A provisional certificate lets the road open while small works remain; the final one closes the contract."
+    },
+    "PAID": {
+      "term": "% paid",
+      "body": "Share of the contract price the agency says it has paid the builder so far. It usually tracks the work done, but measures money paid, not road built."
+    },
+    "POSSIBLE": {
+      "term": "Possible match, not verified",
+      "body": "A news item, press release or Parliament answer that software has matched to this project but no person has checked yet. It appears only in the event log, never in the main story."
+    },
+    "DPR": {
+      "term": "Project report (DPR)",
+      "body": "Detailed Project Report: the study that fixes the route, design and estimated cost before the government approves the project."
+    },
+    "LATE": {
+      "term": "late",
+      "body": "Still listed as being built after the scheduled completion date in NHAI's own list. Delay runs from that published date to the day the data was pulled; NHAI often grants extensions without publishing the new date.",
+      "title": "Late"
+    },
+    "SH": {
+      "term": "State highway (SH)",
+      "body": "A main road owned by a state government, numbered SH-1, SH-2 and so on within each state. The state's public works department or road corporation builds and repairs it, not NHAI."
+    },
+    "NH": {
+      "term": "National highway (NH)",
+      "body": "A main road owned by the central government, numbered NH 44, NH 48 and so on. Most are built by NHAI; some by the road ministry (MoRTH), or by NHIDCL in hill and border states."
+    },
+    "ROB": {
+      "term": "ROB / RUB",
+      "body": "Road over-bridge or road under-bridge: a bridge carrying a road over a railway line, or an underpass taking it below, so the level crossing can close."
+    },
+    "SANCTION": {
+      "term": "Administrative sanction",
+      "body": "The government order approving a work and the money for it, issued before tenders. A “revised” sanction raises or otherwise changes the approved amount."
+    },
+    "LENDER": {
+      "term": "Lender-funded programme",
+      "body": "State roads paid for partly by a World Bank or Asian Development Bank loan. The lender publishes the loan amount in US dollars, with opening and closing dates; “closed” means the loan ended, not that every road is finished."
+    },
+    "APPROX": {
+      "term": "Approximate line",
+      "body": "A dashed map line used where the exact route is unpublished. Drawn between the places named, or along the whole road the work is on, it shows roughly where the work is, not its real path."
+    },
+    "EXPRESSWAY": {
+      "term": "Expressway",
+      "body": "A highway entered and left only at set points, with no crossings or roadside access. The expressway layer covers roads on MoRTH's list of expressways and access-controlled corridors, NHAI's expressway corridors, and packages named as one."
+    },
+    "CORRIDOR": {
+      "term": "Corridor",
+      "body": "One long road or expressway, such as Delhi–Mumbai, built as many packages. Its corridor page adds the packages up."
+    },
+    "intro": "Tap a dotted-underlined word on any page for its meaning.",
+    "page_title": "Glossary",
+    "jump": "Jump to a word",
+    "all": "Full glossary",
+    "seo_title": "Glossary of highway, metro and rail project terms",
+    "seo_description": "Meanings of {n} terms used in Indian road, metro and rail projects: EPC, HAM, DPR, tender, appointed date, package and more.",
+    "back_top": "Back to all terms",
+    "IMPLIED": {
+      "term": "Date not published",
+      "body": "No source dates this step, but a later step has happened, so this one must have too. Work cannot start before a contract is signed."
+    }
+  },
+  "mode": {
+    "epc": "Government pays the builder in full (EPC)",
+    "ham": "Part now, rest over 15 years (HAM)",
+    "bot_toll": "Private builder, repaid by toll (BOT)",
+    "bot_annuity": "Private builder, paid yearly by the government (BOT annuity)",
+    "dbfot": "Private company designs, builds, finances and runs it (DBFOT)",
+    "item_rate": "Paid per item of work (item rate)",
+    "omt": "Operator runs it and keeps toll for a set period (OMT)",
+    "tot": "Company pays a lump sum upfront for toll on a finished road (TOT)",
+    "other": "{raw}"
+  },
+  "mode_glossary": {
+    "epc": "EPC",
+    "ham": "HAM",
+    "bot_toll": "BOT",
+    "bot_annuity": "BOT_ANNUITY",
+    "dbfot": "BOT",
+    "item_rate": "ITEM_RATE",
+    "omt": "OMT",
+    "tot": "OMT"
+  },
+  "about": {
+    "title": "About Kaam Chalu Hai",
+    "who_title": "Who runs it",
+    "who_body": "Araval Technologies runs it as a free public service. No government body, builder or party pays for it or decides what it shows.",
+    "contact": "Write to {email}.",
+    "report_title": "Report a mistake",
+    "report_mail": "Or e-mail {email}.",
+    "intro": "All figures come from public government records. Where records disagree or are old, the page says so.",
+    "data_title": "Sources",
+    "map_title": "The map",
+    "map_body": "The outline and coastline are the Survey of India's official outline map, used under its notice for non-commercial websites. No third-party map tiles, so no other border is drawn; state lines are approximate.",
+    "routes_body": "Routes come from NHAI's published route map; projects without one appear in lists and search only. Older MoRTH and NHIDCL records are a separate map layer, off by default.",
+    "late_title": "When a project counts as late",
+    "late_body": "When NHAI still lists it as being built and the scheduled completion date in its list has passed. The delay counts from that date to the day of the data pull.",
+    "cost_title": "Costs",
+    "cost_body": "Two cost figures count as an overrun only when both cover the same thing, such as total cost with land, or building cost only.",
+    "preview_title": "This is a preview",
+    "preview_body": "This build includes full pages for the showcase project and about twenty others. The map and search still cover every project.",
+    "places_body": "Town names come from GeoNames (geonames.org, CC BY 4.0).",
+    "metro_title": "Metro, rail and tenders",
+    "metro_body": "Metro, Namo Bharat and rail figures come from PIB releases, Parliament answers, metro corporations and NHSRCL. Their map lines are from OpenStreetMap (© OpenStreetMap contributors, ODbL); most rail lines are dashed straight lines between end stations. Tenders come from CPPP and the state eProcurement portals.",
+    "evidence_title": "Which events reach the story",
+    "evidence_body": "A page's story uses only events checked by hand, tender-portal records, or PIB releases that name the project; automatic matches from releases, Parliament answers and news are right only about four times in five. The rest sit in the event log, marked “Possible match, not verified”.",
+    "lead": "Kaam Chalu Hai (“work in progress”) shows the status, delays and costs of India's highway, metro and rail projects.",
+    "roads_body": "State and city road records come from state road agencies, city bodies, the World Bank and the Asian Development Bank. Coverage is partial: many states publish nothing project by project."
+  },
+  "map": {
+    "zoom_group": "Zoom",
+    "zoom_in": "Zoom in",
+    "zoom_out": "Zoom out",
+    "hint_ctrl": "Ctrl + scroll to zoom",
+    "hint_cmd": "⌘ + scroll to zoom",
+    "hint_touch": "Two fingers to move, pinch to zoom",
+    "places_credit": "Places:",
+    "approx_tip": "Approximate line, not the real route",
+    "metro_tip": "{name} · {status}",
+    "rail_tip": "{name}",
+    "osm_credit": "Metro and rail: <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">© OpenStreetMap contributors</a> (ODbL)",
+    "osm_credit_roads": "State expressway routes: <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">© OpenStreetMap contributors</a> (ODbL)",
+    "stations_hint": "Zoom in to see stations",
+    "legend_exact": "Route",
+    "legend_approx": "Approximate line",
+    "legend_station": "Station",
+    "card_close": "Close",
+    "card_loading": "Loading…",
+    "card_label": "Map selection",
+    "station": "Metro station",
+    "station_planned": "Metro station, being built",
+    "station_lines": "Lines",
+    "station_lines_unknown": "Lines not known",
+    "station_tip": "{name} · {lines}",
+    "metro_city": {
+      "one": "{city}: {n} metro line on the map, {late} past its target. Zoom in to see it.",
+      "other": "{city}: {n} metro lines on the map, {late} past their target. Zoom in to see them."
+    }
+  },
+  "a11y": {
+    "status_icon": {
+      "uc_late": "Late",
+      "uc_on_time": "On time",
+      "open_pending": "Open",
+      "completed": "Done",
+      "awarded": "Not started",
+      "approved": "Not started",
+      "terminated": "Cancelled",
+      "unknown": "Unknown",
+      "work_done": "Work done"
+    },
+    "map_region": "Map",
+    "external": "(new tab)",
+    "progress": "{pct} percent of work done"
+  },
+  "nav": {
+    "label": "Sections",
+    "highways": "Highways",
+    "metro": "Metro",
+    "rail": "Rail",
+    "tenders": "Tenders",
+    "home": "Home",
+    "glossary": "Glossary",
+    "changes": "What changed"
+  },
+  "notfound": {
+    "title": "Page not found",
+    "body": "Check the address, or search for a place, road or metro line.",
+    "browse": "Browse",
+    "home": "Home page and map"
+  },
+  "story": {
+    "label": {
+      "what": "What",
+      "where": "Where",
+      "status": "Status now",
+      "when_ready": "When will it be ready?",
+      "late": "Is it late?",
+      "cost": "What it costs",
+      "happened": "What happened so far",
+      "next": "What's next"
+    },
+    "none": "No public record yet",
+    "held": {
+      "one": "{n} possible match is held back until it is verified; it is in the event log below.",
+      "other": "{n} possible matches are held back until they are verified; they are in the event log below."
+    },
+    "sources_more": {
+      "one": "+{n} more",
+      "other": "+{n} more"
+    },
+    "held_short": {
+      "one": "{n} unverified match in the event log",
+      "other": "{n} unverified matches in the event log"
+    }
+  },
+  "recon": {
+    "title_conflict": "Records disagree",
+    "title_info": "Also on record",
+    "note": "Both shown; neither overrides the other.",
+    "unverified": "Possible match, not verified"
+  },
+  "events": {
+    "title": "Event log",
+    "intro": "From PIB releases, Parliament answers, news and tender portals, newest first. Only verified items are used above.",
+    "none": "No sourced events yet.",
+    "possible": "Possible match, not verified",
+    "why": {
+      "curated": "Checked by hand",
+      "tender": "Tender portal record",
+      "confidence": "High confidence",
+      "pib_title": "Named in PIB release",
+      "pib_quote": "Named in PIB quote",
+      "official": "Official source, quote checked",
+      "corroborated": "Two publishers, quote checked"
+    },
+    "kind": {
+      "planned": "planned",
+      "reported": "reported",
+      "actual": "happened"
+    },
+    "section": "Section: {name}",
+    "inherited": "About the whole {name}",
+    "quote": "Quote",
+    "quote_unverified": "Not found word for word in the stored source",
+    "show_all": "Show all {n} events",
+    "confidence": "confidence {pct}%",
+    "recon_note": "If this match is right: {text}",
+    "costs_title": "Unverified cost figures",
+    "count": {
+      "one": "{n} item, {firm} verified",
+      "other": "{n} items, {firm} verified"
+    }
+  },
+  "costlog": {
+    "title": "Cost figures on record",
+    "intro": "Verified figures on one ₹ scale. A hollow bar means the basis isn't stated.",
+    "registry": "NHAI's data",
+    "registry_sum": "NHAI's data, sum of {k} of {n} packages",
+    "kind": {
+      "sanctioned": "Approved",
+      "revised": "Revised",
+      "anticipated": "Expected final",
+      "final": "Final",
+      "awarded_bid": "Winning bid",
+      "tender_estimate": "Tender estimate",
+      "dpr_estimate": "Project report estimate",
+      "unspecified": "As reported",
+      "land_compensation": "Land compensation",
+      "balance_work": "Remaining work"
+    },
+    "basis": {
+      "total_project_cost": "total capital cost",
+      "civil_cost": "building cost only",
+      "epc_contract": "contract price",
+      "bid_project_cost": "bid project cost",
+      "land": "land",
+      "unknown": "basis not stated"
+    },
+    "not_dated": "undated",
+    "also": "Also reported by {list}",
+    "neq": "Different basis from the figure above; the gap is not an overrun.",
+    "eq": "Same basis as the figure above.",
+    "possible": "Possible match, not verified",
+    "combined": "Combined figure for several projects; not compared",
+    "eq_registry": "Same basis as NHAI's figure, so comparable.",
+    "neq_registry": "Different basis or stretch from NHAI's figure; the gap is not an overrun."
+  },
+  "corridor": {
+    "eyebrow": "{kind}",
+    "aka": "Also called {names}",
+    "rollup_title": "Package status",
+    "rollup": {
+      "completed": {
+        "one": "{n} done",
+        "other": "{n} done"
+      },
+      "open_to_traffic": {
+        "one": "{n} open, some work left",
+        "other": "{n} open, some work left"
+      },
+      "under_construction": {
+        "one": "{n} being built",
+        "other": "{n} being built"
+      },
+      "awarded_not_started": {
+        "one": "{n} builder chosen, not started",
+        "other": "{n} builder chosen, not started"
+      },
+      "approved_not_awarded": {
+        "one": "{n} approved, no builder yet",
+        "other": "{n} approved, no builder yet"
+      },
+      "terminated": {
+        "one": "{n} cancelled",
+        "other": "{n} cancelled"
+      },
+      "not_published": {
+        "one": "{n} with no status",
+        "other": "{n} with no status"
+      },
+      "work_done": {
+        "one": "{n} work done, awaiting sign-off",
+        "other": "{n} work done, awaiting sign-off"
+      },
+      "re_awarded": {
+        "one": "{n} re-awarded (remaining work)",
+        "other": "{n} re-awarded (remaining work)"
+      }
+    },
+    "all_late": "(all late)",
+    "some_late": {
+      "one": "({n} late)",
+      "other": "({n} late)"
+    },
+    "other": {
+      "one": "plus {n} maintenance or study contract",
+      "other": "plus {n} maintenance or study contracts"
+    },
+    "facts": "{km} km · {n} packages · {states}",
+    "length_overlap": "Sum of package lengths. Some packages overlap, so the road is shorter.",
+    "packages_title": "Packages along the road",
+    "section_group": "{name}",
+    "section_link": "Open the {name} page",
+    "km": "km {from}–{to}",
+    "km_unknown": "km not published",
+    "spur": "Spur",
+    "km_approx": "(approx.)",
+    "role": {
+      "om": "Maintenance contract",
+      "study": "Study / project report"
+    },
+    "route": {
+      "exact": "On the map",
+      "approx": "Approximate line",
+      "none": "Not on the map"
+    },
+    "map_title": "On the map",
+    "map_legend_exact": "NHAI route",
+    "map_legend_approx": "Approximate line",
+    "off_map_title": "Not on the map",
+    "off_map": {
+      "no_km": "NHAI publishes no route or kilometre range for it.",
+      "no_neighbours": "NHAI publishes no route for it, and it can't be placed reliably along the corridor."
+    },
+    "timeline_title": "Timeline",
+    "cost_title": "What it costs",
+    "tenders_title": "Linked tenders",
+    "tenders_none": "No live tender is linked to this corridor.",
+    "children_title": "Sections",
+    "section_of": "Section of the {name}",
+    "section_title": "{name}, a section of the {parent}",
+    "parent": "Part of the {name}",
+    "share_text": "{name}: {rollup}.",
+    "not_in_preview": "Not in this preview",
+    "aka_label": "Also called",
+    "due_range": "Due {first} – {last}",
+    "first_opened": "First opened {date}",
+    "late_now": {
+      "one": "{n} package late",
+      "other": "{n} packages late"
+    },
+    "cost_of": {
+      "one": "for {k} of {n} package",
+      "other": "for {k} of {n} packages"
+    },
+    "cost_sum": "sum of packages",
+    "note_not_done": {
+      "one": "Reported open, but NHAI lists {n} package unfinished as of {date}.",
+      "other": "Reported open, but NHAI lists {n} packages unfinished as of {date}."
+    },
+    "off_map_short": {
+      "one": "{n} package is listed but not mapped: no published route.",
+      "other": "{n} packages are listed but not mapped: no published route."
+    },
+    "tally": {
+      "not_published": "No status",
+      "re_awarded": "Re-awarded (remaining work)"
+    },
+    "rollup_note": "{part} {note}",
+    "km_about": "km {from}–{to} (approx.)",
+    "phase": "Phase {n}"
+  },
+  "tenders": {
+    "title": "Live transport tenders",
+    "intro": "Open transport tenders from central and state portals, read daily. Repeated deadline extensions usually mean few bidders.",
+    "count": {
+      "one": "{n} live tender",
+      "other": "{n} live tenders"
+    },
+    "extended_count": {
+      "one": "{n} had its deadline pushed back",
+      "other": "{n} had deadlines pushed back"
+    },
+    "most_title": "Deadlines pushed back the most",
+    "states_title": "By state",
+    "state_title": "Live tenders in {state}",
+    "district_title": "Live tenders in {district} district",
+    "district_all": "All districts",
+    "district_unknown": "District not known",
+    "pick_district": {
+      "one": "{n} open tender in {state}, by district.",
+      "other": "{n} open tenders in {state}, by district."
+    },
+    "pick_hint": "Pick a district or search.",
+    "portals_title": "Portals checked",
+    "portal_status": {
+      "open": "read",
+      "partial": "partly read",
+      "unreachable": "unreachable",
+      "blocked": "blocked",
+      "robots": "robots.txt disallows",
+      "unsupported": "no open list",
+      "not_run": "not run yet"
+    },
+    "filters": "Filter tenders",
+    "sector_all": "All kinds of work",
+    "kind_all": "All contract types",
+    "extended_only": "Pushed back only",
+    "sort_label": "Sort",
+    "sort": {
+      "extended": "Pushed back most",
+      "closing": "Closing soon",
+      "biggest": "Biggest",
+      "newest": "Newest"
+    },
+    "sector": {
+      "road": "Road",
+      "bridge": "Bridge / flyover",
+      "metro": "Metro / RRTS",
+      "rail": "Rail",
+      "other_transport": "Other transport",
+      "non_transport": "Not transport"
+    },
+    "kind": {
+      "works": "Works",
+      "consultancy": "Consultancy",
+      "om": "Operation and maintenance",
+      "supply": "Supply",
+      "other": "Other"
+    },
+    "pushed": {
+      "one": "Deadline pushed back once, by {span}",
+      "other": "Deadline pushed back {n} times, by {span}"
+    },
+    "not_moved": "Deadline not moved",
+    "unknown_moves": "Deadline changes not checked",
+    "moves_seen": {
+      "one": "Deadline changed at least once",
+      "other": "Deadline changed at least {n} times"
+    },
+    "due": "Bids due {date}",
+    "due_first": "first due {date}",
+    "closed": "Closed",
+    "cost": "{amount}",
+    "cost_est": "≈ {amount} (from bid security)",
+    "cost_none": "Value not published",
+    "where": "{district}, {state}",
+    "portal_hint": "Search ID {id} under “Tenders by organisation” on the portal",
+    "linked": "For: {name}",
+    "linked_open": "Project page",
+    "loading": "Loading tenders…",
+    "failed": "Tenders didn't load.",
+    "none": "No live tender matches.",
+    "more": {
+      "one": "Show {n} more",
+      "other": "Show {n} more"
+    },
+    "shown": {
+      "one": "{shown} of {n}",
+      "other": "{shown} of {n}"
+    },
+    "see_all": "All live tenders in {place}",
+    "caveat": "≈ = estimate from the bid security. Closed tenders stay listed {days} days; results are not public.",
+    "work": {
+      "new_road": "New road",
+      "widening": "Widening",
+      "upgrade": "Strengthening / upgrade",
+      "concrete": "Concrete paving",
+      "structure": "Bridge, flyover or underpass",
+      "repair": "Repair / resurfacing",
+      "maintenance": "Maintenance",
+      "safety": "Safety, signs, lights",
+      "tolling": "Toll collection",
+      "consultancy": "Consultancy / supervision",
+      "supply": "Supply",
+      "other": "Other work"
+    },
+    "history": {
+      "km": "Km {from}–{to}",
+      "est": "≈ {amount}",
+      "open": "Bids due {date}",
+      "closed": "Closed {date}",
+      "closed_nodate": "Closed",
+      "awarded": "Contract signed with {name} on {date} ({amount})",
+      "awarded_noamount": "Contract signed with {name} on {date}",
+      "awarded_nodate": "Contract signed with {name} ({amount})",
+      "awarded_name": "Contract signed with {name}",
+      "awarded_plain": "Contract signed {date}",
+      "withheld": "a contractor (name withheld)",
+      "l1": "{name} bid lowest ({amount}); not signed yet",
+      "l1_noamount": "{name} bid lowest; not signed yet",
+      "retendered": "Re-tendered {date}",
+      "to_award": "Not awarded yet",
+      "cancelled": "Cancelled",
+      "count": {
+        "one": "{n} tender or contract",
+        "other": "{n} tenders and contracts"
+      },
+      "show_all": "Show all {n}",
+      "show_less": "Show fewer",
+      "source": "Source",
+      "to_award_on": "To be awarded (NHAI list, {date})"
+    },
+    "district_label": "District",
+    "district_pick": "Pick a district",
+    "district_option": {
+      "one": "{district} · {n} open",
+      "other": "{district} · {n} open"
+    },
+    "shown_open": {
+      "one": "{shown} of {n} open tender",
+      "other": "{shown} of {n} open tenders"
+    },
+    "shown_all": {
+      "one": "{shown} of {n} tender ({open} open, {closed} recently closed)",
+      "other": "{shown} of {n} tenders ({open} open, {closed} recently closed)"
+    },
+    "with_closed": {
+      "one": "Show {n} recently closed",
+      "other": "Show {n} recently closed"
+    },
+    "none_open": "No open tender here.",
+    "open_on": "Open on {portal}",
+    "gloss": {
+      "ar": "annual repair",
+      "sr": "special repair",
+      "mo": "maintenance of",
+      "co": "construction of",
+      "pl": "providing and laying",
+      "rm": "repair and maintenance",
+      "km": "stretch between these km marks",
+      "ch": "chainage, distance mark along the road",
+      "nh": "National Highway",
+      "sh": "State Highway",
+      "mdr": "major district road",
+      "odr": "other district road",
+      "vr": "village road",
+      "pmgsy": "Pradhan Mantri Gram Sadak Yojana (rural roads scheme)",
+      "crif": "Central Road and Infrastructure Fund",
+      "rob": "road bridge over a railway",
+      "rub": "road under a railway",
+      "rcc": "reinforced cement concrete",
+      "pcc": "plain cement concrete",
+      "cc": "cement concrete",
+      "bt": "black top (tar road)",
+      "wbm": "crushed-stone road layer",
+      "lane": "4-lane, 6-lane",
+      "epc": "government pays; builder designs and builds",
+      "ham": "government pays part; builder funds the rest",
+      "bot": "builder funds it and collects toll",
+      "dpr": "detailed project report"
+    },
+    "pushed_short": {
+      "one": "Pushed back once",
+      "other": "Pushed back {n} times"
+    },
+    "closed_recent": "+ {n} closed in the last {days} days",
+    "search": {
+      "label": "Search tenders",
+      "label_state": "Search tenders in {state}",
+      "placeholder": "Place, NH 47, work, tender ID…",
+      "state_all": "All states",
+      "status_label": "Status",
+      "status": {
+        "open": "Open",
+        "closed": "Closed",
+        "all": "Open and closed"
+      },
+      "value": {
+        "all": "Any value",
+        "lt1": "Under ₹1 crore",
+        "1-10": "₹1–10 crore",
+        "10-100": "₹10–100 crore",
+        "gt100": "Over ₹100 crore"
+      },
+      "sort": {
+        "closing": "Closing soon",
+        "extended": "Pushed back most",
+        "newest": "Newest",
+        "biggest": "Biggest"
+      },
+      "clear": "Clear",
+      "loading": "Loading tenders…",
+      "count": {
+        "one": "{n} tender",
+        "other": "{n} tenders"
+      },
+      "teaser": {
+        "one": "Biggest open tenders first. Search or filter all {n}.",
+        "other": "Biggest open tenders first. Search or filter all {n}."
+      },
+      "none": "No tender matches."
+    },
+    "state_unknown": "State not known",
+    "name_withheld": "(name withheld)",
+    "portal_generic": "{portal} eProcurement",
+    "open_on_portal": "Open on the portal",
+    "portal_word": "Portal",
+    "detail": {
+      "toggle": "Details",
+      "loading": "Loading the details…",
+      "failed": "The details could not be loaded. Try again later.",
+      "none": "No details are kept for this tender.",
+      "at_time": ", {time}",
+      "range": "{from} to {to}",
+      "state": {
+        "past": "passed",
+        "next": "next",
+        "later": "coming"
+      },
+      "moved": {
+        "one": "Moved once; first set for {date}",
+        "other": "Moved {n} times; first set for {date}"
+      },
+      "moved_first": "First set for {date}",
+      "moves_title": {
+        "one": "{n} date change by corrigendum",
+        "other": "{n} date changes by corrigendum"
+      },
+      "corr_no": "Corrigendum {n}",
+      "published_on": "published {date}",
+      "move": "{what} from {from} to {to}",
+      "w": {
+        "bids_to": "bids close",
+        "open": "bids open",
+        "docs_to": "documents until",
+        "prebid": "pre-bid meeting",
+        "clar_to": "questions until",
+        "clar_from": "questions from",
+        "docs_from": "documents from",
+        "bids_from": "bids from"
+      },
+      "dates_title": "Key dates",
+      "d": {
+        "published": "Published",
+        "docs": "Documents available",
+        "prebid": "Pre-bid meeting",
+        "clar": "Questions (clarifications)",
+        "bids": "Bids accepted",
+        "open": "Bids opened"
+      },
+      "money_title": "Money",
+      "value": "Estimated value",
+      "value_row": "Value",
+      "value_est": "{amount}, estimated from the EMD",
+      "emd": "Earnest money (EMD)",
+      "emd_pct": "{pct} of the value",
+      "exempt_yes": "exemption allowed",
+      "exempt_no": "no exemption",
+      "fee": "Tender fee",
+      "processing": "Processing fee",
+      "terms_title": "Terms",
+      "tender_type": "Type of tender",
+      "contract": "Contract",
+      "period": "Period of work",
+      "validity": "Bids valid for",
+      "days": {
+        "one": "{n} day",
+        "other": "{n} days"
+      },
+      "covers": "Bid covers (envelopes)",
+      "category": "Category",
+      "tenderer_class": "Bidder class",
+      "where_title": "Where",
+      "location": "Location",
+      "district": "District",
+      "office": "Inviting office",
+      "org": "Organisation",
+      "pin": "PIN {pin}",
+      "project_title": "Linked project",
+      "docs_title": "Documents",
+      "kb": "{n} KB",
+      "docs_more": "and {n} more on the portal",
+      "docs_public": "Linked from {portal}'s own website.",
+      "docs_portal": "Download them on the portal (captcha); we do not copy them.",
+      "corr_title": {
+        "one": "Corrigendum",
+        "other": "Corrigenda ({n})"
+      },
+      "corr_type": "({type})",
+      "portal_title": "Open it on the portal",
+      "ref": "Reference",
+      "tender_id": "Tender ID",
+      "copy": "Copy",
+      "copied": "Copied",
+      "share": "Link to this tender",
+      "steps": {
+        "portal": {
+          "1": "Open the portal's “Tenders by Organisation” page:",
+          "2": "Choose the organisation: {org}.",
+          "3": "Find Tender ID {id} in its list (your browser's Find helps) and open the title.",
+          "4": "The notice and documents are there; downloading asks for a captcha."
+        },
+        "metro": {
+          "1": "Open the corporation's tender page:",
+          "2": "Find the reference {ref}.",
+          "3": "The notice and documents are linked there, and above."
+        }
+      },
+      "captcha": "Who bid and at what price is behind a captcha on the portal; we do not read it. An award shows on the project page once NHAI's lists or the company's filing name it.",
+      "share_title": "Tender details",
+      "share_desc": "One tender's key dates, money, terms and documents, from the portal's own notice, with the Tender ID to open it there.",
+      "share_none": "No tender was given. Open a tender's Details on a tender list and use “Link to this tender”.",
+      "share_missing": "This tender is not in our lists any more (they keep tenders closed in the last 60 days; data as of {date})."
+    }
+  },
+  "src": {
+    "pib": "PIB",
+    "sansad": "Parliament answer",
+    "news": "News",
+    "curated": "Curated correction",
+    "tender": "Tender portal",
+    "nhai_dl": "NHAI Data Lake",
+    "corp": "Metro corporation",
+    "osm": "OpenStreetMap",
+    "wiki": "Wikipedia",
+    "official": "Official",
+    "rail_pib": "PIB",
+    "rail_sansad": "Lok Sabha answer",
+    "rail_nhsrcl": "NHSRCL",
+    "metro_pib": "PIB",
+    "metro_sansad": "Parliament answer",
+    "metro_corp": "Metro corporation",
+    "metro_news": "News",
+    "metro_osm": "OpenStreetMap",
+    "metro_wiki": "Wikipedia",
+    "mark": "Source: {label}",
+    "mark_dated": "Source: {label}, {date}",
+    "corp_tenders": "Metro corporation, awarded tenders",
+    "long": {
+      "pib": "PIB press release",
+      "sansad": "Parliament answer (Lok Sabha / Rajya Sabha)",
+      "cppp": "CPPP eTenders: NHAI tender list",
+      "nhai": "NHAI project data",
+      "news": "News report",
+      "news_host": "News: {host}",
+      "other": "Source"
+    }
+  },
+  "metro": {
+    "title": "Metro and Namo Bharat lines",
+    "intro": "{lines} lines in {cities} cities, Namo Bharat included.",
+    "eyebrow": "{system} · {city}",
+    "status": {
+      "awaiting_approval": "Proposed, awaiting approval",
+      "approved_not_started": "Approved, not started",
+      "under_construction": "Being built",
+      "partly_open": "Partly open",
+      "fully_open": "Fully open",
+      "on_hold": "On hold",
+      "not_confirmed": "No status given"
+    },
+    "late_by": "Late by {duration}",
+    "open_km": "{open} of {total} km running",
+    "open_km_only": "at least {open} km running",
+    "cities_title": "Cities",
+    "city_title": "Metro in {city}",
+    "city_intro": {
+      "one": "{n} line or corridor in {city}, {state}.",
+      "other": "{n} lines and corridors in {city}, {state}."
+    },
+    "lines_title": "Lines",
+    "line_open": "Open the line",
+    "s": {
+      "what": "What",
+      "where": "Where",
+      "status": "Status",
+      "stands": "Where it stands",
+      "when": "When ready",
+      "late": "Late?",
+      "cost": "Cost",
+      "who": "Builder",
+      "sections": "Sections opened",
+      "targets": "Target dates",
+      "stations": "Stations",
+      "tenders": "Tenders",
+      "sources": "Sources",
+      "unverified": "Unverified figures (not used)",
+      "dq": "Things to know about this data",
+      "events": "History",
+      "awards": "Contracts awarded"
+    },
+    "progress": "{pct}% done, as of {date}",
+    "no_route": "No route on OpenStreetMap yet, so not on the map.",
+    "approx_route": "Route approximate: OpenStreetMap has only part of it, or only construction works.",
+    "stations_n": {
+      "one": "{n} station",
+      "other": "{n} stations"
+    },
+    "stations_osm": "Station names and status from OpenStreetMap.",
+    "station_open": "open",
+    "station_construction": "being built",
+    "moved": "moved {days} days later",
+    "repeated": {
+      "one": "repeated in {n} later document",
+      "other": "repeated in {n} later documents"
+    },
+    "parent": "Extension of the {name}",
+    "children": "Extensions",
+    "tenders_none": "No live tender linked.",
+    "tenders_near": "Live metro tenders in {place}",
+    "sources_n": {
+      "one": "{n} source",
+      "other": "{n} sources"
+    },
+    "share_text": "{name}: {status}. {extra}",
+    "national_title": "Across India",
+    "national": "{late} of {total} lines being built or partly open are past an official target date. Half of the late ones are more than {duration} past it.",
+    "not_drawn": {
+      "one": "{n} line is listed but not mapped: no route yet.",
+      "other": "{n} lines are listed but not mapped: no route yet."
+    },
+    "osm_credit": "Line routes and stations: © OpenStreetMap contributors (ODbL).",
+    "cost_scope_project": "for the whole project, not this line",
+    "cost_scope_named": "for the whole {project}",
+    "cost_project_named": "whole {project}",
+    "target_passed": "target {date} passed",
+    "target_passed_project": "whole-project target {date} passed",
+    "past_not_counted": {
+      "one": "{n} more is past a target but not counted: open length unconfirmed",
+      "other": "{n} more are past a target but not counted: open length unconfirmed"
+    },
+    "moved_later": "moved {duration} later",
+    "target_scope_project": "for the whole {project}",
+    "late_caveat_prefix": "Measured",
+    "when_target": "target {date}",
+    "section_unnamed": "Unnamed section",
+    "cost_project_short": "whole project",
+    "late_short": "Late = past the latest official target on record (may be outdated).",
+    "awards_recent": {
+      "one": "Recent contracts ({n})",
+      "other": "Recent contracts ({n})"
+    },
+    "awards_all": "All {n} contracts",
+    "awards_wider": {
+      "one": "{n} more contract covers the whole project or network:",
+      "other": "{n} more contracts cover the whole project or network:"
+    },
+    "awards_no_values": "{corp} publishes no contract values.",
+    "award_gst_incl": "incl. GST",
+    "award_gst_excl": "excl. GST",
+    "count": {
+      "fully_open": {
+        "one": "{n} fully open",
+        "other": "{n} fully open"
+      },
+      "partly_open": {
+        "one": "{n} partly open",
+        "other": "{n} partly open"
+      },
+      "under_construction": {
+        "one": "{n} being built",
+        "other": "{n} being built"
+      },
+      "approved_not_started": {
+        "one": "{n} approved, not started",
+        "other": "{n} approved, not started"
+      },
+      "awaiting_approval": {
+        "one": "{n} proposed, awaiting approval",
+        "other": "{n} proposed, awaiting approval"
+      }
+    },
+    "late_caveat_full": "Against the latest official target on record; it may have been revised."
+  },
+  "rail": {
+    "title": "Rail projects",
+    "intro": "{n} railway works: new lines, doubling, more tracks, gauge conversion, the freight corridors and the bullet train. From Cabinet releases and Lok Sabha answers.",
+    "eyebrow": "{kind}",
+    "status": {
+      "sanctioned": "Approved, no work reported yet",
+      "announced": "Announced, not approved",
+      "dpr": "Project report being prepared",
+      "sanctioned_not_started": "Approved, not started",
+      "under_construction": "Being built",
+      "partly_commissioned": "Partly open",
+      "commissioned": "Open",
+      "not_published": "No status given"
+    },
+    "status_short": {
+      "sanctioned": "Approved",
+      "announced": "Announced",
+      "dpr": "DPR stage",
+      "sanctioned_not_started": "Not started",
+      "under_construction": "Being built",
+      "partly_commissioned": "Partly open",
+      "commissioned": "Open",
+      "not_published": "No status given"
+    },
+    "s": {
+      "what": "What",
+      "where": "Where",
+      "status": "Status",
+      "stands": "Where it stands",
+      "when": "When ready",
+      "late": "Late?",
+      "cost": "Cost",
+      "who": "Agencies",
+      "sections": "Sections",
+      "progress": "Progress",
+      "lineage": "All cost figures",
+      "sources": "Sources",
+      "dq": "Things to know about this data",
+      "events": "History",
+      "tenders": "Tenders"
+    },
+    "late_none": "Can't tell: no official target date published.",
+    "late_on_time": "Not yet: the official target ({target}) is still ahead.",
+    "late_done": "Open. The sources don't show whether it finished late.",
+    "late_not_approved": "Not approved yet, so no completion date",
+    "combined": {
+      "one": "Part of a {amount} approval for {n} project ({date}); no per-project split published.",
+      "other": "Part of a {amount} approval for {n} projects ({date}); no per-project split published."
+    },
+    "combined_short": "Part of a combined approval",
+    "revision_up": "The latest figure is {delta} ({pct}%) above the approved cost. Both are total project cost.",
+    "revision_not": "The figures may be on different bases (completion cost vs estimate), so they are not compared.",
+    "repeated": {
+      "one": "repeated in {n} later answer (to {date})",
+      "other": "repeated in {n} later answers (to {date})"
+    },
+    "approx_route": "Approximate line through the end stations.",
+    "no_route": "No route published; not on the map.",
+    "by_state": "By state",
+    "list_title": "Every rail project",
+    "filter_state": "State",
+    "filter_status": "Status",
+    "all_states": "All states",
+    "all_statuses": "All statuses",
+    "count": {
+      "one": "{n} project",
+      "other": "{n} projects"
+    },
+    "late_count": "{n} past an official target",
+    "national": "{late} of {with_target} projects with an official target are past it. Only {with_target} of {total} have one.",
+    "no_line_n": {
+      "one": "{n} project is listed but not mapped.",
+      "other": "{n} projects are listed but not mapped."
+    },
+    "tenders_none": "No live tender linked.",
+    "share_text": "{name}: {status}. {extra}",
+    "km": "{km} km",
+    "spent": "",
+    "quote": "Quotes",
+    "facts_n": {
+      "one": "{n} figure used",
+      "other": "{n} figures used"
+    },
+    "since_sanction": "+{pct}% since approval",
+    "cost_spread_note": "Parliament answers give widely different costs, so the figures may cover different parts of the work.",
+    "approx_route_short": "Approximate line",
+    "source_wording": "The source says “{raw}”"
+  },
+  "verdict": {
+    "due": "Due {date}",
+    "was_due": "Was due {date}",
+    "late": "{duration} late",
+    "left": "{duration} to go",
+    "opened_trial": "Opened {date} (trial)",
+    "opened": "Opened {date}",
+    "opened_also": "fully opened {date}",
+    "inaugurated": "Inaugurated {date}",
+    "inaugurated_also": "inaugurated {date}",
+    "opened_late": "{duration} after the scheduled date",
+    "opened_on_time": "On time",
+    "months": {
+      "one": "{n} month",
+      "other": "{n} months"
+    },
+    "reawarded_to": "Old contract terminated; remaining work re-awarded to {name} on {date}",
+    "reawarded": "Old contract terminated; remaining work re-awarded on {date}",
+    "l1_named": "Re-tendered; {name} lowest bidder ({amount}), contract not yet signed",
+    "l1": "Re-tendered; lowest bid {amount}, contract not yet signed",
+    "reported": "(reported {date})",
+    "retendered": "Re-tendered {date}",
+    "no_counter": "Finish date not published",
+    "open_pending": "Open; final sign-off pending",
+    "completed": "Signed off by NHAI",
+    "awarded_on": "Builder chosen {date}; work not started",
+    "awarded": "Builder chosen; work not started",
+    "approved": "Approved; no builder yet",
+    "approved_floor": "Approved; no builder yet. Earliest finish {date}",
+    "terminated": "Contract ended early",
+    "unknown": "No status given",
+    "l1_named_noamount": "Re-tendered; {name} lowest bidder, contract not yet signed",
+    "l1_noamount": "Re-tendered; contract not yet signed"
+  },
+  "note": {
+    "nhai_still": "NHAI's list still shows it as {status} ({pct}% done) as of {date}.",
+    "nhai_old_contract": "NHAI's list still shows the old contract ({pct}% done, due {due}) as of {date}.",
+    "nhai_still_plain": "NHAI's list still shows it as {status} as of {date}.",
+    "status": {
+      "uc_late": "being built",
+      "uc_on_time": "being built",
+      "work_done": "being built",
+      "open_pending": "open, some work left",
+      "completed": "done",
+      "awarded": "builder chosen, not started",
+      "approved": "approved, no builder yet",
+      "terminated": "cancelled",
+      "unknown": "without a status",
+      "opened": "opened to traffic",
+      "reawarded": "remaining work re-awarded"
+    },
+    "nhai_wording": "NHAI's wording: “{raw}”"
+  },
+  "lead": {
+    "cost": "Cost",
+    "cost_old": "Original contract",
+    "cost_balance": "Remaining work",
+    "cost_l1": "Lowest bid",
+    "not_compared": "(not comparable)",
+    "tcc_short": "total capital cost",
+    "work": "Work done",
+    "work_old": "Old contract",
+    "pct": "{pct}% built",
+    "paid": "{pct}% paid"
+  },
+  "facts": {
+    "title": "Details",
+    "what": "What",
+    "part_of": "Part of",
+    "package_of": "{pkg} of {n} in the",
+    "where": "Where",
+    "mp_seats": "MP seats",
+    "paid": "Model",
+    "builder": "Builder",
+    "builder_new": "(remaining work)",
+    "builder_old": "earlier: {name}",
+    "office": "Office",
+    "km": "{km} km",
+    "office_unit": "{piu} ({ro})"
+  },
+  "event_short": {
+    "opened_trial": "Opened (trial)",
+    "opened": "Opened",
+    "inauguration": "Inaugurated",
+    "award": "Contract awarded",
+    "bid_l1": "Lowest bid declared",
+    "retender": "Re-tendered",
+    "termination": "Contract cancelled",
+    "foundation_stone": "Foundation stone laid",
+    "sanction": "Approved",
+    "completion": "Signed off as done",
+    "appointed_date": "Work began",
+    "completion_planned": "Due to finish",
+    "cost_revision": "Cost revised",
+    "status_under_construction": "Reported being built",
+    "reported": "(reported)"
+  },
+  "place": {
+    "list_title": "Everything near {place}",
+    "h": {
+      "near": "Near {place}",
+      "district": "{place} district",
+      "seat": "{place} MP seat",
+      "in": "In {place}",
+      "built": {
+        "one": "{n} project being built",
+        "other": "{n} projects being built"
+      },
+      "late": {
+        "one": "{n} late",
+        "other": "{n} late"
+      },
+      "none_built": "nothing being built",
+      "opened": {
+        "one": "{n} opened since {since}",
+        "other": "{n} opened since {since}"
+      },
+      "money": "{amount} of highway work being built",
+      "money_tip": "NHAI's total capital cost for its highway projects being built here, added up. Rail and metro costs are on other bases and not included.",
+      "done": {
+        "one": "{n} done",
+        "other": "{n} done"
+      },
+      "line": "{lead}: {parts}"
+    },
+    "area": {
+      "label": "Which area",
+      "city": "Around the city",
+      "district": "{name} district",
+      "seat": "MP seat (Lok Sabha)",
+      "seat_named": "{name} seat"
+    },
+    "note": {
+      "city": "Routes within {km} km of {place}.",
+      "city_hq": "Routes within {km} km of {place}, plus highways NHAI files under {district} district.",
+      "district": "Highways NHAI files under {place} district.",
+      "seat": "Highways NHAI files under the {place} seat.",
+      "others_city": "Rail, metro and fast trains within {km} km of {place}.",
+      "others_seat": "Rail, metro and fast trains within {km} km of the seat's centre.",
+      "no_point": "Rail and metro are matched to towns; search a town to see them.",
+      "state": "Everything filed under {place}: highways, rail, metro and fast trains.",
+      "nh": "Projects NHAI lists on {place}."
+    },
+    "group": {
+      "hw": "Highways",
+      "xw": "Expressways",
+      "rail": "Rail works",
+      "metro": "Metro lines",
+      "fast": "Fast trains",
+      "tenders": "Live tenders",
+      "awards": "Recent contracts"
+    },
+    "line": {
+      "built": {
+        "one": "{n} being built",
+        "other": "{n} being built"
+      },
+      "late": {
+        "one": "({n} late)",
+        "other": "({n} late)"
+      },
+      "work_done": {
+        "one": "{n} work done, awaiting sign-off",
+        "other": "{n} work done, awaiting sign-off"
+      },
+      "opened": {
+        "one": "{n} opened since {since}",
+        "other": "{n} opened since {since}"
+      },
+      "open_left": {
+        "one": "{n} open, some work left",
+        "other": "{n} open, some work left"
+      },
+      "not_started": {
+        "one": "{n} not started",
+        "other": "{n} not started"
+      },
+      "stopped": {
+        "one": "{n} cancelled",
+        "other": "{n} cancelled"
+      },
+      "on_hold": {
+        "one": "{n} on hold",
+        "other": "{n} on hold"
+      },
+      "done": {
+        "one": "{n} done",
+        "other": "{n} done"
+      },
+      "tenders": {
+        "one": "{n} in {place}",
+        "other": "{n} in {place}"
+      },
+      "tenders_moved": {
+        "one": "({n} deadline pushed back)",
+        "other": "({n} deadlines pushed back)"
+      },
+      "awards": {
+        "one": "{n} contract on record",
+        "other": "{n} contracts on record"
+      },
+      "built_partly": {
+        "one": "{n} being built or partly open",
+        "other": "{n} being built or partly open"
+      }
+    },
+    "tenders_in_district": "{place} district",
+    "tenders_title": "Live tenders in {place}",
+    "awards_all": "All {n} contracts in {city}",
+    "awards_more": {
+      "one": "{n} more",
+      "other": "{n} more"
+    },
+    "nothing": "No published status here yet."
+  },
+  "fold": {
+    "no_status": {
+      "one": "{n} more with no published status",
+      "other": "{n} more with no published status"
+    }
+  },
+  "follow": {
+    "button": "Follow",
+    "button_on": "Following",
+    "note_off": "Saved on this device; shows on your home page.",
+    "note_on": "Following on this device. Tap again to stop.",
+    "rss": "RSS feed",
+    "rss_title": "RSS feed of changes to {name}",
+    "rss_state": "RSS feed for {state}",
+    "panel_title": {
+      "one": "Following {n}",
+      "other": "Following {n}"
+    },
+    "updates": {
+      "one": "{n} update since last visit",
+      "other": "{n} updates since last visit"
+    },
+    "no_updates": "no updates since last visit",
+    "checking": "checking…",
+    "load_failed": "Changes didn't load. Try again later.",
+    "new": "New",
+    "new_count": {
+      "one": "{n} new",
+      "other": "{n} new"
+    },
+    "nothing_recent": "No changes in {days} days.",
+    "unfollow": "Unfollow",
+    "unfollow_label": "Unfollow {name}",
+    "mark_seen": "Mark all seen",
+    "more": {
+      "one": "{n} more change on its page",
+      "other": "{n} more changes on its page"
+    },
+    "device_only": "Saved on this device only."
+  },
+  "tellus": {
+    "summary": "Spotted a change? Tell us",
+    "what": "What did you see?",
+    "kind": {
+      "open": "Open to traffic or service",
+      "stopped": "Work stopped",
+      "finished": "Finished",
+      "location": "Wrong map or location",
+      "other": "Something else"
+    },
+    "since": "Since when?",
+    "optional": "optional",
+    "month": "Month",
+    "year": "Year",
+    "since_both": "Pick both month and year, or neither.",
+    "link": "Source link",
+    "link_hint": "News report, government notice or photo.",
+    "link_bad": "Not a web link. It should start with https://",
+    "text": "Anything else?",
+    "text_hint": "No names, phone numbers or e-mail addresses.",
+    "count": {
+      "one": "{n} of {max}",
+      "other": "{n} of {max}"
+    },
+    "check": "Every report is checked against a public source before any change.",
+    "send": "Send report",
+    "send_mail": "Write the e-mail",
+    "mail_note": "Opens your email app; your address will be visible.",
+    "post_note": "No name, phone or e-mail needed. IP address not kept.",
+    "sending": "Sending…",
+    "thanks": "Thanks. It will be checked against a public source before any change.",
+    "mail_opened": "Your email app should open with the report filled in. Nothing is sent until you send it.",
+    "mail_again": "Didn't open? Try this link",
+    "retry_rate": "Too many reports from here. Try again in a few minutes.",
+    "retry_error": "Couldn't send. Try again later.",
+    "bad_field": "Check this: {field}",
+    "need_kind": "Choose what you saw.",
+    "another": "Report something else",
+    "mail_subject": "Kaam Chalu Hai report: {name}"
+  },
+  "ms": {
+    "title": "Milestones",
+    "next": "Next",
+    "now": "Now",
+    "planned_for": "planned {date}",
+    "implied": "date not published",
+    "folded_implied": "Done, date not published: {steps}",
+    "folded_unknown": "Not known: {steps}",
+    "step": {
+      "announced": "Announced",
+      "survey": "Survey",
+      "dpr": "Project report (DPR)",
+      "dpr_approved": "Project report approved",
+      "state_approval": "State approval",
+      "sanction": "Sanctioned",
+      "land": "Land acquired",
+      "clearances": "Clearances",
+      "tenders": "Tenders out",
+      "awarded": "Contracts awarded",
+      "works": "Construction",
+      "progress": "Progress",
+      "opened": "Opened",
+      "completion_certificate": "Completion certificate",
+      "sections_open": "Sections open"
+    },
+    "metro": {
+      "step": {
+        "sanction": "Central approval"
+      }
+    },
+    "road": {
+      "step": {
+        "sanction": "Approved",
+        "works": "Work started"
+      }
+    },
+    "state": {
+      "done": "Done",
+      "partial": "Under way",
+      "not_yet": "Not yet",
+      "unknown": "Not known"
+    },
+    "tenders_n": {
+      "one": "{n} tender",
+      "other": "{n} tenders"
+    },
+    "contracts_n": {
+      "one": "{n} contract",
+      "other": "{n} contracts"
+    },
+    "show_list": "List",
+    "closes": "closes {date}",
+    "no_value": "value not published",
+    "on_page": "below",
+    "summary": {
+      "one": "{done} of {total} steps done",
+      "other": "{done} of {total} steps done"
+    }
+  },
+  "frame": {
+    "answer_label": "In short",
+    "facts_label": "Key facts",
+    "not_known": "Not known",
+    "source": "Source",
+    "being_built": "Being built",
+    "due": "due {date}",
+    "built": "{pct}% built",
+    "fact": {
+      "status": "Status",
+      "due": "Due",
+      "was_due": "Was due",
+      "opened": "Opened",
+      "cost": "Cost",
+      "cost_old": "Original contract",
+      "work": "Work done",
+      "work_old": "Built under old contract",
+      "work_cancelled": "Built before cancellation",
+      "finish": "Finish date",
+      "expected": "Expected"
+    },
+    "note": {
+      "nhai_as_of": "NHAI data, {date}",
+      "as_of": "as of {date}",
+      "late_by": "Late by {duration}",
+      "to_go": "{duration} to go",
+      "on_time": "On time",
+      "after_due": "{duration} late",
+      "paid": "{pct}% paid",
+      "remaining": "Remaining work {amount}, not comparable",
+      "lowest_bid": "Lowest bid {amount}, not comparable",
+      "to": "to {name}",
+      "old_contract": "old contract",
+      "no_date": "No date published",
+      "first_service": "First trains; no date for the full line",
+      "per_km": "{amount} per km",
+      "not_approved": "Not approved yet",
+      "status_from": "From {source}"
+    },
+    "map_title": "Map",
+    "no_route": "{agency} has not published the route, so there is no map.",
+    "steps": {
+      "title": "Milestones",
+      "approved": "Approved",
+      "builder": "Builder chosen",
+      "work": "Work began",
+      "reaward": "Contract terminated, rest re-awarded",
+      "rebid": "Re-tendered",
+      "open": "Open to traffic",
+      "done": "Signed off",
+      "state": {
+        "done": "Done",
+        "next": "Next",
+        "todo": "Not yet",
+        "unknown": "Not known"
+      }
+    },
+    "history": {
+      "title": "History",
+      "tag": {
+        "tender": "Tender",
+        "cost": "Cost"
+      },
+      "planned_tag": "Planned",
+      "alt_date": "Other source: {date}",
+      "tender_published": "Bids invited: {title}",
+      "tender_due": "Bids due",
+      "tender_due_moved": {
+        "one": "Bids due (moved {n} time; first {first})",
+        "other": "Bids due (moved {n} times; first {first})"
+      },
+      "planned": "planned",
+      "reported": "reported",
+      "earlier": {
+        "one": "Show {n} earlier entry",
+        "other": "Show {n} earlier entries"
+      }
+    },
+    "about": "Details",
+    "more": {
+      "title": "More",
+      "cost": "Cost figures",
+      "tenders": "Tenders",
+      "notes": "Data notes",
+      "sources": "Sources",
+      "n": "{n}"
+    },
+    "actions": "Follow and share",
+    "list": {
+      "search": "Search",
+      "clear": "Clear filters",
+      "sort": "Sort",
+      "all_types": "All types",
+      "filter_type": "Type",
+      "none": "No match. Clear a filter or try another word.",
+      "col": {
+        "project": "Project",
+        "status": "Status",
+        "late": "Late by",
+        "cost": "Cost",
+        "length": "Length",
+        "package": "Package",
+        "line": "Line",
+        "note": "Note"
+      },
+      "km": "{km} km",
+      "show_no_status": "Show them",
+      "hidden_no_status": {
+        "one": "{n} more has no status",
+        "other": "{n} more have no status"
+      },
+      "retry": "Try again",
+      "clear_all": "Clear filters"
+    },
+    "rail": {
+      "search_ph": "Name, state or district",
+      "fact": {
+        "built": "Being built",
+        "open": "Open",
+        "approved": "Approved, not started",
+        "late": "Late"
+      },
+      "note": {
+        "partly": {
+          "one": "plus {n} partly open",
+          "other": "plus {n} partly open"
+        },
+        "late": {
+          "one": "of {n} with a target date",
+          "other": "of {n} with a target date"
+        },
+        "no_target": {
+          "one": "{n} has no target date",
+          "other": "{n} have no target date"
+        },
+        "no_status": {
+          "one": "{n} more has no status",
+          "other": "{n} more have no status"
+        },
+        "early": {
+          "one": "{n} more is at project-report stage",
+          "other": "{n} more are at project-report stage"
+        }
+      },
+      "sources": "From Cabinet releases and Lok Sabha answers."
+    },
+    "answer": {
+      "reawarded_to": "Contract terminated; rest re-awarded to {name}",
+      "reawarded": "Contract terminated; rest re-awarded",
+      "earliest": "Earliest finish {date}"
+    },
+    "corridor": {
+      "range": "{first} – {last}",
+      "fact": {
+        "late": "Packages late"
+      },
+      "note": {
+        "of_works": {
+          "one": "of {n} package",
+          "other": "of {n} packages"
+        },
+        "all_late": "all late"
+      },
+      "range_note": "first to last package",
+      "plus_other": {
+        "one": "plus {n} repair or study contract",
+        "other": "plus {n} repair or study contracts"
+      },
+      "open": {
+        "all": {
+          "one": "Its one package is open or finished.",
+          "other": "All {n} packages are open or finished."
+        },
+        "some": "{k} of {n} packages not open to traffic yet.",
+        "none": {
+          "one": "Not open yet.",
+          "other": "None of its {n} packages is open yet."
+        },
+        "unknown": {
+          "one": "No status for {n} package; the rest are open or finished.",
+          "other": "No status for {n} packages; the rest are open or finished."
+        },
+        "list": "Still closed: {names}.",
+        "list_more": "{names} and {n} more"
+      },
+      "filter": {
+        "label": "Which packages to show",
+        "open": "Not done",
+        "late": "Late",
+        "building": "Being built",
+        "all": "All",
+        "show_done": {
+          "one": "Show {n} done package",
+          "other": "Show {n} done packages"
+        },
+        "hide_done": "Hide done packages"
+      }
+    },
+    "metro": {
+      "list_title": "All lines",
+      "search_ph": "Line, city or state",
+      "filter_city": "City",
+      "all_cities": "All cities",
+      "fact": {
+        "not_started": "Approved, not started",
+        "running": "Running"
+      },
+      "note": {
+        "awaiting": {
+          "one": "{n} awaiting approval",
+          "other": "{n} awaiting approval"
+        },
+        "late": {
+          "one": "of {n} being built or partly open",
+          "other": "of {n} being built or partly open"
+        },
+        "median": "Half of them over {duration} late"
+      },
+      "tally": "Lines by status",
+      "target": "Target date",
+      "cost_scope": "A cost marked “whole project” is {note}."
+    },
+    "tenders": {
+      "source": "Central and state tender portals",
+      "closed_recent": {
+        "one": "{n} closed in the last {days} days",
+        "other": "{n} closed in the last {days} days"
+      },
+      "none_near": "No other live tender here."
+    },
+    "next_label": "Where to go next",
+    "next_title": "Next",
+    "next_corridor": "All of {name}",
+    "next_corridors": "All expressways and corridors",
+    "next_rail": "All rail projects",
+    "next_metro": "All metro cities",
+    "next_metro_city": "All {city} metro lines",
+    "next_tenders": "Tenders in another state"
+  },
+  "changes": {
+    "title": "Recent changes",
+    "strip_title": "Recent changes",
+    "all": "All changes",
+    "intro": "Openings, status changes, new dates, contracts signed or cancelled, and new tenders in the last {days} days.",
+    "none": "No changes in this period.",
+    "list_title": "Changes, newest first",
+    "capped": "Newest {n} of {total} changes.",
+    "source": "source",
+    "source_sr": "Source:",
+    "feed_lead": "The same list is available as an",
+    "feed_link": "RSS feed",
+    "back_home": "Back to the map",
+    "h1": "Recent changes",
+    "answer_total": {
+      "one": "{n} change in {days} days",
+      "other": "{n} changes in {days} days"
+    },
+    "answer_main": {
+      "one": "{n} status or contract change",
+      "other": "{n} status and contract changes"
+    },
+    "answer_tenders": {
+      "one": "{n} new tender",
+      "other": "{n} new tenders"
+    },
+    "filter_label": "Show",
+    "filter": {
+      "main": "Status, dates and contracts",
+      "tender": "New tenders",
+      "all": "All"
+    },
+    "state_label": "State",
+    "all_states": "All states",
+    "count": {
+      "one": "{n} change",
+      "other": "{n} changes"
+    },
+    "none_filtered": "No changes match.",
+    "show_all": "Show all",
+    "more": {
+      "one": "Show {n} more",
+      "other": "Show {n} more"
+    },
+    "as_of": "Records as on {date}.",
+    "in_state": "Changes in {state}",
+    "next_tenders": "Live tenders by state",
+    "next_follow": "Follow a project: open its page and tap Follow",
+    "reported_title": "Reported, not officially confirmed",
+    "reported_lede": "News reports not yet confirmed by an official source. Not in the counts, home page or feeds.",
+    "reported_by": "Reported by {outlet}",
+    "feed_line": "Also as an {link}."
+  },
+  "seo": {
+    "changes_title": "What changed on India's highway, metro and rail projects",
+    "changes_description": "Latest changes on Indian highway, metro and rail projects: status, openings, target dates, contracts and new tenders, each with its date and official source.",
+    "home_title": "Kaam Chalu Hai: India highway, metro and rail project status",
+    "home_description": "Status, delays, cost and dates of India's highway, expressway, metro and rail projects on one map. Free, with an official source behind every fact.",
+    "org_description": "An independent, free and non-commercial citizen project that tracks Indian highway, metro and rail projects from public government records.",
+    "tail": "Every fact links to its official source.",
+    "facet": {
+      "status": "status",
+      "completion": "completion date",
+      "opening": "opening date",
+      "opening_dates": "opening dates",
+      "target": "target date",
+      "cost": "cost"
+    },
+    "p_record": "{name}: highway project record",
+    "p_older": "An older {agency} record that may be out of date.",
+    "was_due": "Was due {date}",
+    "target": "Official target: {date}",
+    "c_section": "A section of the {parent}",
+    "r_record": "{name}: rail project record",
+    "r_what_where": "{what} in {where}",
+    "m_status": "{line} status: {route}",
+    "about_title": "About Kaam Chalu Hai: who runs it, sources and methods",
+    "about_more": "Where each figure comes from, how lateness and cost are worked out, and what the map does not show.",
+    "rail_title": "Rail projects in India: status, dates, cost",
+    "metro_title": "Metro lines in India: status, dates, delays",
+    "metro_description": "{n} metro and Namo Bharat lines in {cities} Indian cities: which are open, being built or late, with opening dates, target dates and cost for each line.",
+    "metro_city_title": "Metro in {city}: status of every line",
+    "metro_city_late": {
+      "one": "{n} is past its official target date",
+      "other": "{n} are past their official target date"
+    },
+    "metro_city_more": "Open length, stations, target and cost for each.",
+    "tenders_title": "Live road, rail and metro tenders in India",
+    "tenders_description": "{live} live road, bridge, rail and metro tenders from government portals, state by state, with bid dates and values.",
+    "tenders_state_title": "Live road, rail and metro tenders in {state}",
+    "tenders_state_description": {
+      "one": "{live} live road, bridge, rail or metro tender in {state}, from government portals.",
+      "other": "{live} live road, bridge, rail and metro tenders in {state}, from government portals."
+    },
+    "tenders_state_more": "Bid dates, values and every deadline change, by district.",
+    "hw_title": "India highway projects by state and NH number",
+    "hw_description": "All {n} national highway and expressway projects, by state and NH number, with the status of each, plus {corridors} expressways and corridors.",
+    "hw_state_title": "{state} highway projects: NH-wise status list",
+    "hw_state_description": {
+      "one": "{n} national highway or expressway project in {state}, NH by NH: {parts}. It links to a page of dates, cost and official sources.",
+      "other": "{n} national highway and expressway projects in {state}, NH by NH: {parts}. Each links to a page of dates, cost and official sources."
+    },
+    "hw_nh_title": {
+      "one": "{nh} work status: the one project",
+      "other": "{nh} work status: all {n} projects"
+    },
+    "hw_nh_description": {
+      "one": "{n} project on {nh} in {states}: {parts}. It links to a page of dates, cost and official sources.",
+      "other": "{n} projects on {nh} in {states}: {parts}. Each links to a page of dates, cost and official sources."
+    },
+    "nh_title_route_tenders": "{nh}: route, length and live tenders",
+    "nh_title_route": "{nh}: route, length and states",
+    "nh_title_tenders": "{nh}: states and live tenders",
+    "nh_title_bare": "{nh}: national highway in {states}",
+    "nh_desc_km": "{nh} runs {km} km through {states}, as MoRTH lists it.",
+    "nh_desc": "{nh} runs through {states}, as MoRTH lists it.",
+    "nh_desc_tenders": {
+      "one": "{n} live tender names it.",
+      "other": "{n} live tenders name it."
+    },
+    "nh_desc_none": "No project record is published yet.",
+    "rail_state_title": "Rail projects in {state}: status, dates, cost",
+    "rail_state_description": {
+      "one": "{n} railway project in {state}: {parts}. Its page has its status, target date, cost and sources.",
+      "other": "{n} railway projects in {state}: {parts}. New lines, doubling, gauge conversion and more, each with its status, target date, cost and sources."
+    },
+    "rail_other_description": {
+      "one": "{n} railway project whose official sources name no state: {parts}. With its status, target date, cost and sources.",
+      "other": "{n} railway projects whose official sources name no state: {parts}. Each with its status, target date, cost and sources."
+    },
+    "metro_city_counts": {
+      "one": "{n} line or corridor in {city}, {state}: {counts}.",
+      "other": "{n} lines and corridors in {city}, {state}: {counts}."
+    }
+  },
+  "browse": {
+    "footer_link": "All highways",
+    "crumb": "Highways",
+    "hw_h1": "Highway projects by state and NH number",
+    "hw_answer_total": {
+      "one": "{n} project",
+      "other": "{n} projects"
+    },
+    "hw_answer_states": {
+      "one": "{n} state or union territory",
+      "other": "{n} states and union territories"
+    },
+    "by_state": "By state",
+    "by_nh": "By NH number",
+    "by_nh_note": "Projects with no clear NH number are on their state's list.",
+    "corridors": "Expressways and corridors",
+    "no_state": "State not given",
+    "state_h1": "Highway projects in {state}",
+    "nh_h1": "{nh}: highway projects",
+    "no_nh": "NH number not given",
+    "all_on_nh": {
+      "one": "The {n} on {nh}",
+      "other": "All {n} on {nh}"
+    },
+    "also": "Also in {state}",
+    "also_tenders": "Live tenders in {state}",
+    "also_rail": "Rail projects in {state}",
+    "also_metro": "Metro in {city}",
+    "being_built": {
+      "one": "{n} being built",
+      "other": "{n} being built"
+    },
+    "late": {
+      "one": "{n} late",
+      "other": "{n} late"
+    },
+    "done": {
+      "one": "{n} done",
+      "other": "{n} done"
+    },
+    "open": {
+      "one": "{n} open",
+      "other": "{n} open"
+    },
+    "older": {
+      "one": "{n} older record",
+      "other": "{n} older records"
+    },
+    "older_tag": "older record",
+    "late_word": "late",
+    "km": "{km} km",
+    "rail_h1": "Rail projects in {state}",
+    "rail_other_h1": "Rail projects with no state given",
+    "rail_other": "State not given",
+    "rail_by_state": "Rail projects by state",
+    "rail_answer_total": {
+      "one": "{n} rail project",
+      "other": "{n} rail projects"
+    },
+    "list_note": "Status as of {date}.",
+    "building_now": "Being built now",
+    "building_more": {
+      "one": "{n} more in the full list below.",
+      "other": "{n} more in the full list below."
+    },
+    "all_by_nh": "All projects, by NH number",
+    "all_by_state": "All projects, by state",
+    "next_map": "{name} on the map",
+    "next_other_state": "Other states and NH numbers",
+    "next_other_nh": "Other NH numbers and states",
+    "next_rail_search": "Search and filter these rail projects",
+    "jump_title": "On this page",
+    "nh_go_label": "Go to an NH number",
+    "nh_go_ph": "e.g. 48",
+    "nh_go": "Go",
+    "nh_go_none": "No page for NH {n}: no project names it and it is not in MoRTH's list of national highways. Try the home search.",
+    "nh_top": "Busiest NH numbers",
+    "nh_all": {
+      "one": "The {n} NH number with projects",
+      "other": "All {n} NH numbers with projects"
+    },
+    "nh_none_all": {
+      "one": "{n} more national highway, no project record yet",
+      "other": "{n} more national highways, no project record yet"
+    },
+    "nh_none_note": "Each has a page with its route, length and states from MoRTH's list of national highways, and any live tenders that name it.",
+    "nh_h1_none": "{nh}: national highway",
+    "nh_none": "No project record is published for {nh} yet; the live tenders below name it.",
+    "nh_none_quiet": "No project record is published for {nh} yet, and no live tender names it.",
+    "nh_about": "About {nh}",
+    "nh_row_route": "Route",
+    "nh_row_states": "Runs through",
+    "nh_row_km": "Length",
+    "nh_route_none": "Not in MoRTH's 2019 list, the latest that gives each highway's route and length.",
+    "nh_km_note": "As on {date}: the sum of its lengths by state (the list gives no total).",
+    "nh_len_2019": "The 2019 list gives lengths by the states of that year: {list}.",
+    "nh_not_2024": "MoRTH's 2024-25 list does not name {nh}.",
+    "nh_src_2019": "MoRTH list of national highways, as on {date}",
+    "nh_src_2024": "MoRTH Annual Report 2024-25, as on {date}",
+    "nh_tenders_title": "Live tenders that name {nh}",
+    "nh_tenders_note": "Tenders whose title names {nh}, in a state it runs through, as of {date}. An old NH number, or a road the work only meets, does not count.",
+    "xw_title": "Expressways",
+    "corridors_all": {
+      "one": "All {n} corridor and section",
+      "other": "All {n} corridors and sections"
+    },
+    "corridors_note": "Each is one long road built in many packages.",
+    "corridor_filter": "Filter by name",
+    "being_built_late": {
+      "one": "{n} being built ({late} late)",
+      "other": "{n} being built ({late} late)"
+    },
+    "counts_basis": "These counts cover every highway agency here (NHAI, NHIDCL, MoRTH and state bodies). Being built and late count construction contracts only."
+  },
+  "roads": {
+    "title": "State & city roads",
+    "h1": "State highways and city roads",
+    "lede": "State highways, flyovers, railway overbridges, ring roads and big widenings built by states and cities, not by central agencies.",
+    "coverage": "Not a full list. Covers what state agencies, city bodies and lenders (World Bank, ADB) publish; many states publish none. Records as on {date}.",
+    "none": "No state or city road records yet.",
+    "by_state": "By state",
+    "other_states": "Other states",
+    "state_h1": "State highways and city roads in {state}",
+    "other_h1": "State and city roads, no state given",
+    "state_note": "Status as of {date}.",
+    "count": {
+      "one": "{n} project",
+      "other": "{n} projects"
+    },
+    "search_ph": "Road, town, district or SH number",
+    "search_label": "Search state and city roads",
+    "failed": "List didn't load.",
+    "kind": {
+      "programme": "State road programme",
+      "package": "State road contract",
+      "work": "State road work",
+      "city": "City road project"
+    },
+    "filter_kind": {
+      "sh": "State highways",
+      "city": "City roads",
+      "programme": "Lender-funded programmes"
+    },
+    "structure": {
+      "flyover": "Flyover",
+      "rob": "Railway overbridge",
+      "rub": "Railway underpass",
+      "bridge": "Bridge",
+      "river_bridge": "River bridge",
+      "ring_road": "Ring road",
+      "coastal_road": "Coastal road",
+      "grade_separator": "Junction flyover or underpass",
+      "corridor": "Road corridor",
+      "tunnel": "Tunnel",
+      "road": "Road"
+    },
+    "status": {
+      "under_construction": "Being built",
+      "partly_open": "Open, some work left",
+      "awarded_not_started": "Builder chosen, work not started",
+      "approved_not_awarded": "Approved, no builder yet",
+      "completed": "Done",
+      "terminated": "Contract cancelled",
+      "not_published": "No status given"
+    },
+    "layer": {
+      "sh": "State highway",
+      "cr": "City road"
+    },
+    "mark_sh": "SH",
+    "mark_city": "CITY",
+    "mark_label_sh": "State Highway {n}",
+    "usd": "US$ {m} million",
+    "usd_note": {
+      "total": "Programme total, per the lender",
+      "loan": "Loan amount, per the lender"
+    },
+    "usd_short": {
+      "total": "programme total",
+      "loan": "loan"
+    },
+    "usd_kind": {
+      "loan": "Loan",
+      "total_project_cost": "Total programme cost"
+    },
+    "usd_keep": "In US$ as the lender publishes; not converted or added to rupee figures.",
+    "cost_none": "No cost published",
+    "cost_none_long": "No cost published.",
+    "disbursed": "{pct}% of the loan paid out",
+    "progress": "{pct}% done",
+    "late_days": {
+      "one": "{n} day late",
+      "other": "{n} days late"
+    },
+    "status_from": "from {source}",
+    "fact": {
+      "finished": "Finished",
+      "closed": "Programme closed",
+      "closes": "Loan closes"
+    },
+    "care_label": "Caveats",
+    "from_tenders": "Built from tender notices only; no agency page or progress report found. Status, cost and dates are as tendered, not as built.",
+    "no_route": "Route not mapped yet.",
+    "approx_route": "Approximate map line ({how}), not the surveyed route.",
+    "approx_route_plain": "Approximate map line, not the surveyed route.",
+    "approx_tip": "Approximate line",
+    "unverified": "Quote not found in the source on recheck; unverified.",
+    "agency_long": "{short} is the {long}.",
+    "contractor_withheld": "Builder's name withheld; it may be a private person.",
+    "when_none": "No dates published.",
+    "part_of": "Part of",
+    "s": {
+      "events": "Timeline",
+      "packages": {
+        "one": "{n} road in this programme",
+        "other": "{n} roads in this programme"
+      }
+    },
+    "tender_published": "published {date}",
+    "tender_id": "Tender ID {id}",
+    "tender_review": "Possible match on the same state highway; not checked by hand.",
+    "tenders_none": "No tender linked.",
+    "tenders_state": "Live tenders in {state}",
+    "tier": {
+      "agency": "agency page",
+      "lender": "lender record",
+      "official": "official source",
+      "tender": "tender notice"
+    },
+    "share_text": "{name}: {status}.",
+    "next_state": "More state and city roads in {state}",
+    "next_all": "All state and city roads",
+    "next_national": "National highways by state and NH number",
+    "next_tenders": "Live tenders by state",
+    "next_map": "Projects on the map",
+    "next_search": "Search and filter these projects",
+    "next_nh_state": "National highway projects in {state}",
+    "seo_title": "State highways and city roads: status, cost, sources",
+    "seo_description": "{n} state highway and city road projects in {states} states: flyovers, railway bridges, ring roads and state road programmes, each with its status and cost.",
+    "seo_state_title": "State highways and city roads in {state}: status",
+    "seo_state_description": {
+      "one": "{n} state highway or city road project in {state}: {parts}.",
+      "other": "{n} state highway and city road projects in {state}: {parts}."
+    },
+    "seo_other_description": {
+      "one": "{n} state or city road project with no state given: {parts}.",
+      "other": "{n} state and city road projects with no state given: {parts}."
+    },
+    "seo_what_where": "{what}, {where}",
+    "hub_title": "State & city roads",
+    "hub_body": "{n} projects: flyovers, railway overbridges, ring roads and state programmes funded by the World Bank and ADB.",
+    "hub_link": "All state and city roads",
+    "map_chip": "State & city roads",
+    "map_tip": "{name} · {status}",
+    "map_note": "State and city roads: {n} of {total} records have a mapped line; most lines are approximate.",
+    "map_failed": "State and city roads didn't load.",
+    "late_no_days": "Late"
+  },
+  "consent": {
+    "label": "Visitor statistics: your choice",
+    "text": "Allow Google Analytics cookies to count visits?",
+    "more": "Details",
+    "accept": "Accept",
+    "reject": "Reject",
+    "settings": "Cookie settings",
+    "now_granted": "Accepted. Reject stops it and removes the cookies.",
+    "now_denied": "Rejected. Nothing is collected."
+  },
+  "privacy": {
+    "link": "Privacy",
+    "title": "Privacy",
+    "seo_title": "Privacy: what Kaam Chalu Hai collects, and when",
+    "lead": "No accounts, no ads, nothing sold. Visits are counted only if you accept.",
+    "stats_title": "Visitor statistics (Google Analytics)",
+    "stats_off": "Off at present: no visitor statistics load. If switched on, they work as described below.",
+    "stats_1": "Google Analytics 4 counts visits and pages used, to learn which pages help.",
+    "stats_2": "Nothing loads until you tap Accept. Before that, or after Reject, no Google script loads, no Google cookie is set and nothing reaches Google.",
+    "stats_3": "After Accept, Google Analytics sets cookies in your browser (names start with “_ga”; they last up to 13 months) and receives:",
+    "stats_items": [
+      "each page address here, minus anything after a “?” (so places and filters you pick are not sent), and the page title;",
+      "the site you came from, trimmed the same way;",
+      "device, browser, screen size, language and rough location (country, state, city) from your IP address, which Google Analytics 4 does not store or show;",
+      "a count when you search (found or not, never your words), open an outside source (its site name only), tap Follow or Share, or send a report (never its text)."
+    ],
+    "stats_4": "Google's ad features (Google signals, ad personalisation) are off. No user ID or location coordinates are sent, and nothing is combined with other data.",
+    "stats_5": "Google keeps visit-level records for 2 months (the shortest setting), then totals only, on servers that may be outside India.",
+    "withdraw_title": "Change your mind",
+    "withdraw_body": "Tap “Cookie settings” at the foot of any page and choose Reject. Sending stops at once and this site's Google Analytics cookies are deleted.",
+    "withdraw_off": "Nothing to withdraw: no statistics are collected.",
+    "location_title": "“Use my location”",
+    "location_body": "Your browser asks first, then gives this page your position to find nearby projects. The position stays in your browser: it is never sent anywhere and never saved.",
+    "tellus_title": "The “Tell us” form",
+    "tellus_body": "The form asks for no name, phone or e-mail. A report stores the page, the kind of report, any month and link you add, your words (up to 500 characters), the data date shown and the hour it arrived; no IP address, browser details or cookie. To stop misuse, a one-way scrambled form of the sender's IP address is kept briefly to allow five reports a minute at most, then deleted.",
+    "browser_title": "Kept in your browser",
+    "browser_body": "Followed pages, your last visit date, your theme and your cookie choice are kept in your browser's storage only; clearing the site's data removes them.",
+    "host_title": "Hosting",
+    "host_body": "Cloudflare serves the site. Its servers see your IP address and the page requested, and keep short-lived security logs, which are not used to follow visitors.",
+    "not_title": "Names withheld",
+    "not_items": [
+      "No private individual is named: where a public record names one, the name is withheld."
+    ],
+    "contact_title": "Questions",
+    "contact_body": "Araval Technologies runs Kaam Chalu Hai. Write to {email} with questions or removal requests.",
+    "updated": "Last changed {date}."
+  },
+  "summary": {
+    "label": "Summary",
+    "p": {
+      "older": "Older {agency} record; may be out of date."
+    },
+    "c": {
+      "through": "Runs through {where}."
+    },
+    "m": {
+      "open_km": "{open} of {total} km running.",
+      "length": "{km} km long.",
+      "stations": {
+        "one": "{n} station.",
+        "other": "{n} stations."
+      }
+    },
+    "join": " "
+  },
+  "faq": {
+    "title": "Common questions",
+    "source": "Source",
+    "builder_q": "Who is building {name}?",
+    "builder_one": "{names}.",
+    "builder_many": "{count} companies, including {names}; builders known for {known} of {n} packages.",
+    "builder_more": {
+      "one": "{names} and {n} other",
+      "other": "{names} and {n} others"
+    },
+    "builder_pk": {
+      "one": "{name} ({n} package)",
+      "other": "{name} ({n} packages)"
+    },
+    "builder_one_some": "{names}; builders known for {known} of {n} packages."
+  },
+  "related": {
+    "title": "Related",
+    "up": "Road and area",
+    "corridor": "{name}: all packages",
+    "nh": {
+      "one": "{nh}: {n} project",
+      "other": "{nh}: all {n} projects"
+    },
+    "state": "{state}: all projects and tenders",
+    "tenders_district": {
+      "one": "{district} district: {n} live tender",
+      "other": "{district} district: {n} live tenders"
+    },
+    "sisters": "{name}: nearby packages",
+    "package": "Package",
+    "near_district": "Other projects in {district} district",
+    "near_nh": "Other projects on {nh} in {state}",
+    "package_n": "Package {n}"
+  },
+  "hub": {
+    "crumb": "States",
+    "index_h1": "Projects by state",
+    "index_title": "India infrastructure projects by state: roads, rail, metro",
+    "index_description": "Highway, expressway, state road, rail, metro and tender status for {n} states and union territories, one page each.",
+    "index_lede": "Highways, rail, metro, state roads and tenders for each state, with delays and recent changes.",
+    "index_answer": {
+      "one": "{n} state or union territory",
+      "other": "{n} states and union territories"
+    },
+    "col_state": "State or union territory",
+    "h1": "Projects in {state}",
+    "title_1": "{state}: highway, expressway, metro and rail project status",
+    "title_2": "{state}: highway, metro and rail project status",
+    "title_3": "{state}: road, rail and metro projects",
+    "desc_lead": "{state}: {parts}.",
+    "desc_more": "What is being built, what is late and what changed lately, with sources.",
+    "p_highways": {
+      "one": "{n} national highway project",
+      "other": "{n} national highway projects"
+    },
+    "p_built": {
+      "one": "{n} being built",
+      "other": "{n} being built"
+    },
+    "p_late": {
+      "one": "{n} late",
+      "other": "{n} late"
+    },
+    "p_corridors": {
+      "one": "{n} expressway or corridor",
+      "other": "{n} expressways and corridors"
+    },
+    "p_rail": {
+      "one": "{n} rail project",
+      "other": "{n} rail projects"
+    },
+    "p_metro": {
+      "one": "{n} metro line",
+      "other": "{n} metro lines"
+    },
+    "p_roads": {
+      "one": "{n} state or city road work",
+      "other": "{n} state and city road works"
+    },
+    "p_tenders": {
+      "one": "{n} live tender",
+      "other": "{n} live tenders"
+    },
+    "sum_asof": "Records as on {date}.",
+    "late_title": "Late",
+    "late_more": "All {n} late highway projects in {state}",
+    "late_by": "late by {duration}",
+    "late_rail": "Rail project, past target date",
+    "late_metro": "Metro line, past target date",
+    "changes_title": "Recent changes in {state}",
+    "changes_more": "All changes in {state}",
+    "changes_none": "No status, date or contract change in {state} in the last {days} days.",
+    "hw_title": "National highways and expressways",
+    "hw_line": "{n} projects: {parts}.",
+    "hw_all": {
+      "one": "The {n} highway project in {state}",
+      "other": "All {n} highway projects in {state}, by NH"
+    },
+    "hw_nh": "By NH number",
+    "hw_nh_none": "Other NHs through {state}, no project here yet",
+    "corridors_title": "Expressways and corridors through {state}",
+    "corridor_note": "{rollup}",
+    "roads_title": "State highways and city roads",
+    "roads_line": {
+      "one": "{n} work: {sh} on state highways, {cr} city roads.",
+      "other": "{n} works: {sh} on state highways, {cr} city roads."
+    },
+    "roads_all": "All state and city road works in {state}",
+    "rail_title": "Rail projects",
+    "rail_line": "{n} rail projects: {parts}.",
+    "rail_building": "Being built",
+    "rail_all": {
+      "one": "The {n} rail project in {state}",
+      "other": "All {n} rail projects in {state}"
+    },
+    "metro_title": "Metro",
+    "metro_city": {
+      "one": "{city}: {n} metro line",
+      "other": "{city}: {n} metro lines"
+    },
+    "tenders_title": "Live tenders",
+    "tenders_line": {
+      "one": "{live} open tender; {moved} had its deadline pushed back.",
+      "other": "{live} open tenders; {moved} had deadlines pushed back."
+    },
+    "tenders_all": "All live tenders in {state}",
+    "tenders_district": "{district} ({n})",
+    "tenders_districts": "Districts with the most open tenders",
+    "none": "Nothing is on record here yet.",
+    "next_all": "All states and union territories",
+    "map": "{state} on the map",
+    "p_highways_built": {
+      "one": "{n} national highway project ({built} being built)",
+      "other": "{n} national highway projects ({built} being built)"
+    },
+    "p_highways_late": {
+      "one": "{n} national highway project ({built} being built, {late} late)",
+      "other": "{n} national highway projects ({built} being built, {late} late)"
+    }
+  },
+  "list": {
+    "dot": " · ",
+    "comma": ", ",
+    "stop": ".",
+    "semi": "; ",
+    "note": "{text} {note}",
+    "paren": "{text} ({note})",
+    "label": "{label}: {text}"
+  },
+  "pkgtitle": {
+    "package": "Package {n}",
+    "section": "Section {n}"
+  },
+  "i18n": {
+    "machine_notice": "Machine-translated; may contain mistakes. The English page is the reference.",
+    "switch_label": "Language",
+    "switch_current": "Language: {name}",
+    "not_here": "Not in {name} yet; opens the nearest {name} page",
+    "search_latin": "Search in English letters",
+    "machine_english": "Read in English"
+  },
+  "state_name": {
+    "andhra-pradesh": "Andhra Pradesh",
+    "arunachal-pradesh": "Arunachal Pradesh",
+    "assam": "Assam",
+    "bihar": "Bihar",
+    "chhattisgarh": "Chhattisgarh",
+    "goa": "Goa",
+    "gujarat": "Gujarat",
+    "haryana": "Haryana",
+    "himachal-pradesh": "Himachal Pradesh",
+    "jharkhand": "Jharkhand",
+    "karnataka": "Karnataka",
+    "kerala": "Kerala",
+    "madhya-pradesh": "Madhya Pradesh",
+    "maharashtra": "Maharashtra",
+    "manipur": "Manipur",
+    "meghalaya": "Meghalaya",
+    "mizoram": "Mizoram",
+    "nagaland": "Nagaland",
+    "odisha": "Odisha",
+    "punjab": "Punjab",
+    "rajasthan": "Rajasthan",
+    "sikkim": "Sikkim",
+    "tamil-nadu": "Tamil Nadu",
+    "telangana": "Telangana",
+    "tripura": "Tripura",
+    "uttar-pradesh": "Uttar Pradesh",
+    "uttarakhand": "Uttarakhand",
+    "west-bengal": "West Bengal",
+    "andaman-and-nicobar-islands": "Andaman and Nicobar Islands",
+    "chandigarh": "Chandigarh",
+    "dadra-and-nagar-haveli-and-daman-and-diu": "Dadra and Nagar Haveli and Daman and Diu",
+    "delhi": "Delhi",
+    "jammu-and-kashmir": "Jammu and Kashmir",
+    "ladakh": "Ladakh",
+    "lakshadweep": "Lakshadweep",
+    "puducherry": "Puducherry"
+  },
+  "firms": {
+    "nav_agencies": "Agencies",
+    "nav_builders": "Builders",
+    "agencies_h1": "Agencies: who commissions the work",
+    "agencies_title": "Highway, metro and rail agencies: projects and delays",
+    "agencies_desc": "{n} public bodies that commission India's highways, state roads, metro and rail: how many projects each has, how many are late, and the contracts cancelled.",
+    "agencies_count": {
+      "one": "{n} agency",
+      "other": "{n} agencies"
+    },
+    "agencies_lede": "Each agency's page counts its projects by where they stand, how many of those being built are past its own due date, the contracts it has cancelled and the tenders it has out. Every figure links to its source.",
+    "group_road": "National highways",
+    "group_state": "State road bodies",
+    "group_metro": "Metro and RRTS",
+    "group_rail": "Railways",
+    "projects": {
+      "one": "{n} project",
+      "other": "{n} projects"
+    },
+    "lines": {
+      "one": "{n} line",
+      "other": "{n} lines"
+    },
+    "older": "MoRTH's own {n} records in the NHAI GeoServer were last updated in {from}–{to} and give no status, so they are left out of every count on these pages. They stay listed under each state's highways.",
+    "agency_title": "{label}: projects, delays and tenders",
+    "agency_title_short": "{label}: projects and delays",
+    "agency_desc": "{long}: {parts}. How many are late, contracts cancelled and live tenders, each with its source.",
+    "status_title": "Where its projects stand",
+    "b": {
+      "building": {
+        "one": "{n} being built",
+        "other": "{n} being built"
+      },
+      "not_started": {
+        "one": "{n} awarded, not started",
+        "other": "{n} awarded, not started"
+      },
+      "open": {
+        "one": "{n} open, some work left",
+        "other": "{n} open, some work left"
+      },
+      "done": {
+        "one": "{n} done",
+        "other": "{n} done"
+      },
+      "cancelled": {
+        "one": "{n} contract cancelled",
+        "other": "{n} contracts cancelled"
+      },
+      "planned": {
+        "one": "{n} approved or planned, no contract yet",
+        "other": "{n} approved or planned, no contract yet"
+      },
+      "unknown": {
+        "one": "{n} with no status given",
+        "other": "{n} with no status given"
+      },
+      "awarded": {
+        "one": "{n} awarded, stage not given",
+        "other": "{n} awarded, stage not given"
+      },
+      "other_work": {
+        "one": "{n} maintenance or other contract running",
+        "other": "{n} maintenance or other contracts running"
+      }
+    },
+    "s": {
+      "building": "Being built",
+      "not_started": "Awarded, not started",
+      "open": "Open, some work left",
+      "done": "Done",
+      "cancelled": "Contract cancelled",
+      "planned": "No contract yet",
+      "unknown": "No status given",
+      "awarded": "Awarded, stage not given",
+      "other_work": "Maintenance or other contract running"
+    },
+    "late_title": "Late",
+    "late_line": {
+      "one": "{late} of the {of} being built is past {agency}'s own due date; half of the late ones by more than {median}.",
+      "other": "{late} of the {of} being built are past {agency}'s own due date; half of the late ones by more than {median}."
+    },
+    "late_none": {
+      "one": "The {of} being built is not past {agency}'s own due date.",
+      "other": "None of the {of} being built is past {agency}'s own due date."
+    },
+    "late_nodates": "{agency} gives no due dates for the works being built, so lateness cannot be counted.",
+    "late_caveat": "Due dates as {agency} gives them; an extension it granted may not be shown.",
+    "late_longest": "Longest past the due date",
+    "length": "Length",
+    "km_line": "{km} km in all ({n} of {total} records give a length).",
+    "cost_line": "Works being built: {amount} ({n} of {of} give a cost, as {agency} lists it).",
+    "nhai_title": "NHAI's own contract lists",
+    "nhai_not_started": "{n} contracts awarded, work not started ({km} km, {amount}): half have waited more than {median} since the award, {over} more than a year.",
+    "nhai_start": "From award to the start of work: half of the {n} contracts being built started within {median} of the award.",
+    "nhai_balance": "{n} stretches approved but not yet awarded ({km} km).",
+    "register_title": "NHIDCL's monthly register",
+    "register_line": "{likely} of the {n} being built are expected to finish after the scheduled date; half of those by more than {median}.",
+    "cancelled_title": "Contracts cancelled",
+    "cancelled_note": "Projects whose contract {agency}'s record shows as cancelled (terminated). Why it ended is not stated.",
+    "builders_title": "Highway and metro builders: contracts and status",
+    "agency_builders_title": "Who builds for it",
+    "builders_line": "Builders with a page here, by the number of {agency} contracts in the official lists:",
+    "builders_held": {
+      "one": "{n} contract is held by a builder not named here: a firm with fewer than {min} contracts, not a registered company, with a name too common to tell firms apart, or named after a person.",
+      "other": "{n} contracts are held by builders not named here: firms with fewer than {min} contracts, not registered companies, with names too common to tell firms apart, or named after a person."
+    },
+    "tenders_title": "Tenders",
+    "tenders_line": {
+      "one": "{n} live tender; {extended} had its deadline moved.",
+      "other": "{n} live tenders; {extended} of them had their deadline moved."
+    },
+    "tenders_value": "Estimated value of the live tenders: {amount} ({n} give one).",
+    "tenders_by_state": "Live tenders by state",
+    "lines_title": "Its lines",
+    "states_title": "Projects by state",
+    "next_agencies": "All agencies",
+    "next_builders": "Builders and their contracts",
+    "next_agency": "All {agency} projects",
+    "builders_h1": "Builders and their contracts",
+    "builders_desc": "{n} builders with at least {min} contracts in NHAI, NHIDCL, state and metro corporation lists: what each is building, has finished or had cancelled.",
+    "builders_count": {
+      "one": "{n} builder",
+      "other": "{n} builders"
+    },
+    "contracts": {
+      "one": "{n} contract",
+      "other": "{n} contracts"
+    },
+    "builders_rule": "Listed here: registered companies (Ltd, Pvt, LLP) and public companies with at least {min} works contracts in official lists, most contracts first. A joint venture's contract counts for each partner.",
+    "builders_held_all": "Not named here: {contracts} more contracts, held by firms with fewer than {min} contracts ({small}), firms that are not registered companies ({unreg}), names too common to tell firms apart ({common}) and firms named after a person ({person}).",
+    "builders_list": "Builders, most contracts first",
+    "builder_title": "{name}: contracts and status",
+    "builder_title_short": "{name}: contracts",
+    "builder_desc": "{name}: {parts} in official lists, for {agencies}. Each contract with its source and date.",
+    "contracts_title": "Its contracts",
+    "jv": "joint venture",
+    "jv_with": "joint venture with {names}",
+    "small": "small works (no km counted)",
+    "awarded_on": "awarded {date}",
+    "about_title": "About this builder",
+    "works_for": "Works for",
+    "in_states": "States",
+    "also_written": "Also written as",
+    "project_companies": "Project companies counted here",
+    "orders_label": "Other orders",
+    "orders_line": "Also {n} maintenance, supply or other orders ({amount} where a value is published), counted apart from the contracts above.",
+    "value_line": "{amount} where a value is published ({n} of {total} contracts). EPC prices and HAM or BOT project costs are added as published; they are not the same measure.",
+    "km_main": "{km} km of main works ({n} contracts give a length; small works count no km).",
+    "late_builder": "{late} of {of} being built are past the original due date; the cause is not known.",
+    "b_cancelled_note": "The project's record shows the contract as cancelled. Whether the builder or the authority ended it is not stated.",
+    "notes_status": "A contract's status is its project's, as this site shows it; a newer NHAI list wins over older data.",
+    "notes_names": "Names as the lists write them. Spellings, abbreviations and project companies are joined only where the site's list of firms says so.",
+    "next_all_builders": "All builders",
+    "src": {
+      "nhai_dl": "NHAI Data Lake",
+      "nhai_mis": "NHAI MIS list",
+      "nhai_completed": "NHAI list of completed projects",
+      "nhidcl_register": "NHIDCL monthly register",
+      "agency_site": "{agency}'s website",
+      "state": "the state body's website",
+      "metro": "metro corporation's award page",
+      "metro_sources": "metro sources",
+      "rail_sources": "rail sources",
+      "tenders": "tender portals"
+    },
+    "v": {
+      "col_agency": "Agency",
+      "col_projects": "Projects",
+      "col_building": "Being built",
+      "col_late": "Late",
+      "col_late_pct": "% late",
+      "col_done": "Done",
+      "col_cancelled": "Cancelled",
+      "col_km": "km",
+      "col_cost": "₹ crore being built",
+      "col_status": "Where they stand",
+      "col_builder": "Builder",
+      "col_contracts": "Contracts",
+      "col_works_for": "Works for",
+      "filter_all": "All",
+      "filters_label": "Show agencies",
+      "shown": "{n} of {total} shown",
+      "search_label": "Find a builder",
+      "search_ph": "Builder's name",
+      "agency_any": "Any agency",
+      "state_any": "Any state",
+      "sort_hint": "Select a column heading to sort the table.",
+      "table_scroll": "{name}, a table you can scroll sideways",
+      "late_chart": "Works being built that are past the due date",
+      "late_chart_note": "Agencies with at least {min} works being built that have a due date. Due dates as each agency gives them; an extension it granted may not be shown.",
+      "pct_of": "{pct}% ({late} of {of})",
+      "t_projects": "Projects",
+      "t_building": "Being built",
+      "t_late": "Past the due date",
+      "t_late_note": "{late} of {of} being built with a due date",
+      "t_median": "Median delay",
+      "t_median_note": "of the {n} past the due date",
+      "t_km": "Length",
+      "t_km_note": "{n} of {total} give a length",
+      "t_cost": "Works being built",
+      "t_cost_note": "{n} of {of} give a cost, as listed",
+      "t_none": "None",
+      "s_late": "Being built, past due",
+      "s_building": "Being built",
+      "bar_label": "Where the {n} stand: {parts}",
+      "hist_title": "How far past the due date",
+      "hist_note": "{n} works being built with a due date, by how far past it they are.",
+      "h": {
+        "on_time": "Not past",
+        "lt_6m": "Under 6 months",
+        "m6_12": "6–12 months",
+        "y1_2": "1–2 years",
+        "y2_5": "2–5 years",
+        "gt_5y": "Over 5 years"
+      },
+      "awards_title": "Contracts awarded per year",
+      "awards_value_title": "Value awarded per year, ₹ crore",
+      "awards_note": "Works contracts in the official lists by year of award ({n} with a date; {before} before {year}). Recent years are covered best: older contracts appear once completed.",
+      "awards_value_note": "Only where the list gives a value: {n} of {total} contracts.",
+      "builders_chart": "Who builds for it, by contracts",
+      "other_named": "Other builders with a page",
+      "not_named": "Not named here",
+      "states_chart": "Projects by state",
+      "other_states": "Other states",
+      "tenders_live": "Live tenders",
+      "tenders_moved": "Deadline moved",
+      "tenders_value": "Estimated value, live",
+      "tenders_value_note": "{n} of {live} give a value",
+      "nhai_ans": "Awarded, not started",
+      "nhai_ans_note": "half have waited over {median}",
+      "nhai_start": "From award to start",
+      "nhai_start_note": "median of {n} contracts being built",
+      "nhai_bfa": "Approved, no contract yet",
+      "nhai_bfa_note": "{km} km",
+      "reg_late": "Expected to finish late",
+      "reg_late_note": "{likely} of {n} being built; half by over {median}",
+      "top_contracts": "Most contracts",
+      "top_value": "Most work being built, ₹ crore",
+      "top_value_note": "Published contract values of works being built: EPC prices and HAM / BOT project costs are added as published and are not the same measure.",
+      "t_contracts": "Contracts",
+      "t_done": "Done",
+      "t_value": "Value published",
+      "t_value_note": "{n} of {total} contracts give a value",
+      "works_for_chart": "Agencies it works for, by contracts",
+      "states_contracts": "States, by contracts",
+      "src_link": "Source: {source}, as of {date}",
+      "group_sources": "Sources",
+      "table_caption": "{title}: the figures",
+      "not_named_line": "Not named here: {contracts} more contracts held by firms with fewer than {min} contracts, firms that are not registered companies, names too common to tell apart, or firms named after a person.",
+      "views_basis": "Being built and late count construction contracts only, as on the home page and the highway lists: maintenance and other contracts are counted apart, and records whose work is 99–100% done, verified open or re-awarded are not counted as being built.",
+      "t_late_note_all": "{late} of {of} being built"
+    }
+  },
+  "wc": {
+    "construction": "Construction",
+    "construction_more": "another construction contract (for example a re-award of the remaining work)",
+    "maintenance": "Maintenance or repair",
+    "safety": "Road safety",
+    "other": "Other work"
+  },
+  "tm": {
+    "label": "Time machine: NHAI highway projects over the years",
+    "play": "Play the years",
+    "pause": "Pause",
+    "today": "Today",
+    "invite": "Replay the years: watch each project start, and turn late.",
+    "back_today": "Back to today",
+    "slider": "Date shown on the map",
+    "count_today": {
+      "one": "{late} of {total} NHAI highway projects being built is past its scheduled date ({date}).",
+      "other": "{late} of {total} NHAI highway projects being built are past their scheduled date ({date})."
+    },
+    "count_past": {
+      "one": "By {date}, {late} NHAI project being built today had already passed its scheduled date.",
+      "other": "By {date}, {late} NHAI projects being built today had already passed their scheduled date."
+    },
+    "count_future": {
+      "one": "By {date}, {more} more falls due (scheduled, NHAI). Whether it finishes is not known yet.",
+      "other": "By {date}, {more} more fall due (scheduled, NHAI). Whether they finish is not known yet."
+    },
+    "key_label": "What the colours mean in the replay",
+    "key": {
+      "building": "Being built, not yet due",
+      "late": "Past its scheduled date, still being built today",
+      "past": "Past its scheduled date, not being built today"
+    },
+    "note": "Routes appear on their work start date (NHAI's appointed date, else the contract date). “Scheduled (NHAI)” is the date in NHAI's list, which may be the original one, before extensions.",
+    "fill_note": "Today: the filled part of each line is NHAI's work-done share, not where on the road the work is."
+  },
+  "panel": {
+    "label": "Selected on the map",
+    "close": "Close",
+    "open_page": "Open the full page",
+    "no_route": "No published route, so it is not drawn on the map.",
+    "road": "Road",
+    "where": "Where",
+    "packages": {
+      "one": "{works} package",
+      "other": "{works} packages"
+    },
+    "late_packages": {
+      "one": "{late} late",
+      "other": "{late} late"
+    },
+    "metro_open_km": "{open} of {length} km open"
+  },
+  "w2t": {
+    "ride": "Ride along the line",
+    "trains_note": "Moving trains are illustrative, on the open stretches only: not live positions.",
+    "trains_pause": "Pause the moving trains",
+    "trains_play": "Play the moving trains",
+    "along": {
+      "title": "Along the line",
+      "open_km": "{km} open",
+      "open_some": "Open in part",
+      "open_all_km": "Open end to end, {km}",
+      "open_all": "Open end to end",
+      "rest_km": "{km} not open yet",
+      "rest_unknown": "The rest: length not published",
+      "build_km": "Being built, {km}",
+      "of_total": "of {km} in all",
+      "not_to_scale": "Not to scale: the full length is not published"
+    },
+    "legend": {
+      "open": "Open",
+      "open_reported": "Reported open",
+      "late": "Being built, late",
+      "planned": "Not started",
+      "fast": "Fast train"
+    },
+    "fill": {
+      "all": "Open end to end.",
+      "share": "Filled to the reported open length: {open} of {total} km.",
+      "not_where": "The fill shows the share, not where on the line the open sections are.",
+      "none": "No section reported open yet."
+    },
+    "hub": {
+      "metro_map": "Map of India with the metro and Namo Bharat lines",
+      "rail_map": "Map of India with the rail projects and fast trains",
+      "hint_city": "Point at a city, or tap its pin, to fly there on the map.",
+      "hint_state": "Point at a state, or tap its pin, to fly there on the map.",
+      "show_on_map": "Show {name} on the map",
+      "running": "{km} km running",
+      "projects": {
+        "one": "{count} project",
+        "other": "{count} projects"
+      },
+      "projects_label": "Projects"
+    }
+  },
+  "w2h": {
+    "sd": {
+      "m_built": "Highways being built",
+      "m_late": "Late highways",
+      "by": "Rank and shade by",
+      "search_label": "Find a state or union territory",
+      "search_ph": "State or union territory",
+      "count": {
+        "one": "{n} state or union territory, ranked by {by}",
+        "other": "{n} states and union territories, ranked by {by}"
+      },
+      "none_match": "No state or union territory matches “{q}”.",
+      "none_more": {
+        "one": "{n} more with no {by} on record",
+        "other": "{n} more with no {by} on record"
+      },
+      "hint": "Point at a state, or tap it, to see its number.",
+      "open": "Open {state}"
+    },
+    "sh": {
+      "map_label": "Map of {state}: its national highway projects lit, with rail and metro lines",
+      "fit": "Show all of {state}",
+      "filter_label": "Show highway projects",
+      "f_built": "Being built",
+      "f_late": "Late",
+      "f_open": "Open, some work left",
+      "f_not_started": "Not started",
+      "f_done": "Done",
+      "f_all": "All",
+      "search_label": "Find a highway project in this state",
+      "search_ph": "Name, NH number or district",
+      "count": {
+        "one": "{n} project",
+        "other": "Showing {shown} of {n} projects"
+      },
+      "none": "No highway project here matches “{q}”.",
+      "locate": "Show {name} on the map"
+    },
+    "tn": {
+      "slide_tip": {
+        "one": "Bid deadline first set for {first}, now {now}: pushed back once",
+        "other": "Bid deadline first set for {first}, now {now}: pushed back {n} times"
+      },
+      "first_due": "First deadline {date}",
+      "plus_days": {
+        "one": "+{days} day",
+        "other": "+{days} days"
+      },
+      "states_chart": "Open tenders by state"
+    },
+    "br": {
+      "title": "Who has won the most work, year by year",
+      "unit": "Contract value awarded since {from}, ₹ crore, added up",
+      "replay": "Play again from the start",
+      "year": "Year shown",
+      "note": "Published values of works contracts by year of award: {used} of the {all} contracts on these builders' pages give both a date and a value, and only those are added up, from {from}. A joint venture's contract counts in full for each partner. Recent years are covered best."
+    },
+    "tbl": {
+      "none": "No row matches these filters.",
+      "chart_none": "None in this group.",
+      "agency_search": "Find an agency",
+      "agency_ph": "Agency's name"
+    },
+    "chg": {
+      "prev": "Previous record",
+      "next": "Latest record",
+      "recorded": "Recorded",
+      "new_tender": "New tender",
+      "prev_unknown": "Earlier record not kept",
+      "raw": "NHAI's own words: “{words}”",
+      "pct": "{n}% work done",
+      "t_status": "Status changed",
+      "t_progress": "Work done moved",
+      "t_schedule": "Due date moved",
+      "t_event": "New event on record",
+      "t_tender": "Put out to bid",
+      "f_status": "Status",
+      "f_progress": "Work done",
+      "f_schedule": "Due dates",
+      "f_event": "Contracts and events",
+      "k_highway": "Highway",
+      "k_corridor": "Corridor",
+      "k_metro": "Metro",
+      "k_rail": "Rail",
+      "k_state_expressway": "State expressway",
+      "k_state_road": "State road"
+    },
+    "nf": {
+      "stone": "Road ends"
+    }
+  },
+  "w2p": {
+    "lead": {
+      "title": "Where it stands now",
+      "reported": "Reported",
+      "observed": "Observed",
+      "target": "Promised",
+      "money": "Cost",
+      "no_date": "No completion date published. That is not evidence of a delay.",
+      "delay": "Still being built, {span} after its scheduled date",
+      "last": "Last change on record",
+      "last_change": "{what}: {value}"
+    },
+    "fill": {
+      "title": "Work done",
+      "caption": "{pct}% of the work is done, in NHAI's figures ({date}). The filled part of the line shows that share, not where on the road the work is.",
+      "label": "Route drawn {pct}% filled: NHAI's work-done share",
+      "map": "Filled: work-done share, not its place"
+    },
+    "replay": {
+      "kicker": "Promise replay",
+      "title": "What was promised, and how it moved",
+      "lede": "Each change slides the date once. These are targets and bid deadlines, not opening dates.",
+      "play": "Replay the changes",
+      "today": "Today",
+      "stamp": "Revised"
+    },
+    "lane": {
+      "target": "Completion target",
+      "bids": "Bid deadline · {work}",
+      "work_other": "other work",
+      "first_target": "Scheduled (NHAI)",
+      "first_said": "First stated",
+      "first_bids": "First due",
+      "moved": {
+        "zero": "not moved yet",
+        "one": "moved once",
+        "other": "moved {n} times"
+      },
+      "later": {
+        "zero": "no change",
+        "one": "{n} day later",
+        "other": "{n} days later"
+      },
+      "earlier": {
+        "one": "{n} day earlier",
+        "other": "{n} days earlier"
+      },
+      "summary_target": {
+        "one": "The completion target moved once: {first} at first, {now} in the latest source ({net}).",
+        "other": "The completion target moved {n} times: {first} at first, {now} in the latest source ({net})."
+      },
+      "summary_bids": {
+        "one": "The bid deadline for {work} moved once: first due {first}, now {now} ({net}).",
+        "other": "The bid deadline for {work} moved {n} times: first due {first}, now {now} ({net})."
+      },
+      "aggregate": "Only the first and the latest dates are on record, not each change.",
+      "tender_id": "Tender {id}"
+    },
+    "src": {
+      "tender": "CPPP tender notice",
+      "corrigendum": "CPPP corrigendum {n}"
+    },
+    "ledger": {
+      "kicker": "Cost ledger",
+      "title": "What it costs, figure by figure",
+      "lede": "Every verified figure on one ₹ scale, in order. A rise is called a rise only when both figures are on the same basis.",
+      "play": "Replay the figures",
+      "same": "Same figure, same basis",
+      "rise": "Up {amount} ({pct}) on the figure before, same basis",
+      "fall": "Down {amount} ({pct}) on the figure before, same basis",
+      "differ": "Different basis from the figure before: not compared",
+      "rise_nhai": "Up {amount} ({pct}) on NHAI's figure, same basis",
+      "fall_nhai": "Down {amount} ({pct}) on NHAI's figure, same basis",
+      "differ_nhai": "Different basis from NHAI's figure: not compared"
+    },
+    "rcpt": {
+      "kicker": "Change receipts",
+      "title": "What changed",
+      "lede": "Each change on its own receipt: the value before and after, each with its source. Link to one to share just that change.",
+      "before": "Before",
+      "after": "After",
+      "link": "Link to this change",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "see": "See the receipt",
+      "more": {
+        "one": "Show 1 earlier change",
+        "other": "Show {n} earlier changes"
+      },
+      "said_on": "Stated {date}",
+      "aggregate": {
+        "one": "Moved once in all.",
+        "other": "Moved {n} times in all; the dates in between are not on record."
+      },
+      "target_what": "Completion target",
+      "target_caveat": "A target is a promise, not an opening date.",
+      "bids_caveat": "Only the bid deadline changed. It says nothing about work on the road.",
+      "cost_what": "Cost figure",
+      "cost_caveat": "The two figures are on different bases, so this is not an overrun.",
+      "opened_what": "Opened to traffic",
+      "builder_what": "Builder",
+      "old_contract": "The old contract",
+      "published_on": "Corrigendum published {date}",
+      "by_date": "By {date}"
+    },
+    "fly": {
+      "ticker": {
+        "one": "Package {k} of {n}",
+        "other": "Package {k} of {n}"
+      },
+      "no_route": "route not published",
+      "approx": "approximate line",
+      "play": "Fly the route",
+      "skip": "Skip",
+      "due": "Due {range} (scheduled, NHAI)"
+    },
+    "rb": {
+      "lede": "The road from one end to the other, package by package. Point at a row to light its line on the map, or use its pin to frame it. Approximate lines are faded and dashed; packages with no published route are listed but not drawn.",
+      "show": "Show {name} on the map"
+    },
+    "tally": {
+      "label": "Projects on {name}, counted",
+      "projects": {
+        "one": "project",
+        "other": "projects"
+      },
+      "ontime": "being built, on time",
+      "late": "being built, late",
+      "done": "done",
+      "drawn": {
+        "one": "on the map (a published route)",
+        "other": "on the map (published routes)"
+      },
+      "records": {
+        "one": "record",
+        "other": "records"
+      },
+      "built": "being built",
+      "late_any": "late"
+    },
+    "win": {
+      "kicker": "Opening window",
+      "title": "When can I use it?",
+      "lede": "What is due soon, what actually opened, and what has no date yet. A published target is never a confirmed opening.",
+      "due": "Target dates",
+      "opened": "Confirmed open",
+      "undated": "No date",
+      "due_note": "Being built, with NHAI's scheduled date before {date}. These are targets only, not opening dates.",
+      "opened_note": "Openings a verified source confirms, since {date}.",
+      "undated_note": "Being built, contract signed or approved, with no completion date published. That is not evidence of a delay.",
+      "target_only": "Target only (NHAI)",
+      "trial": "trial opening",
+      "more": {
+        "one": "Show 1 more",
+        "other": "Show {n} more"
+      }
+    }
+  },
+  "w2s": {
+    "nav": {
+      "firms": "Builders",
+      "firms_title": "Builders and agencies"
+    },
+    "tab": {
+      "highways": "Highways",
+      "metro": "Metro",
+      "rail": "Rail",
+      "tenders": "Tenders",
+      "firms": "Builders"
+    },
+    "search": {
+      "open": "Search",
+      "title": "Search a place, road or project",
+      "close": "Close search",
+      "key": "Press / to search"
+    },
+    "theme": {
+      "night": "Night",
+      "atlas": "Field Atlas"
+    },
+    "menu": {
+      "open": "Language and theme"
+    },
+    "foot": {
+      "asof": "Data as of {date}",
+      "links": "About this site"
+    }
+  }
+}

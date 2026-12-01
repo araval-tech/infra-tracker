@@ -1,0 +1,404 @@
+{
+ "hi": {
+  "pages": 245,
+  "segments": 49090,
+  "leftover": 0,
+  "rate": 0.0,
+  "by_kind": {
+   "pages": {
+    "segments": 42426,
+    "leftover": 0,
+    "rate": 0.0
+   },
+   "longtail": {
+    "segments": 6664,
+    "leftover": 0,
+    "rate": 0.0
+   }
+  },
+  "pages_with_leftover": 0,
+  "raw_keys": 0,
+  "other_english_segments": 1751,
+  "distinct_leftover": 0,
+  "top_leftover": [],
+  "leftover_keys": [],
+  "top_raw": [],
+  "top_other_english": [
+   [
+    "May we count visits with Google Analytics? It sets cookies. Nothing is loaded unless you accept, and the site works the ",
+    28
+   ],
+   [
+    "National Highways Authority of India · Jaipur, Rajasthan",
+    16
+   ],
+   [
+    "National Highways Authority of India · Patna, Bihar",
+    9
+   ],
+   [
+    "National Highways Authority of India · Gandhinagar, Gujarat",
+    9
+   ],
+   [
+    "National Highways Authority of India · Ranchi, Jharkhand",
+    8
+   ],
+   [
+    "NHAI MIS: awarded, not started (2026-10)",
+    5
+   ],
+   [
+    "Avenue Plantation, Cactus Plantation works at Risk and Cost of EPC contractor, along Amritsar to Jamnagar Section of RD ",
+    5
+   ],
+   [
+    "National Highways Authority of India",
+    5
+   ],
+   [
+    "National Highways Authority of India · Varanasi, Uttar Pradesh",
+    4
+   ],
+   [
+    "National Highways Authority of India · Delhi, Delhi",
+    4
+   ]
+  ]
+ },
+ "bn": {
+  "pages": 245,
+  "segments": 46849,
+  "leftover": 0,
+  "rate": 0.0,
+  "by_kind": {
+   "pages": {
+    "segments": 40169,
+    "leftover": 0,
+    "rate": 0.0
+   },
+   "longtail": {
+    "segments": 6680,
+    "leftover": 0,
+    "rate": 0.0
+   }
+  },
+  "pages_with_leftover": 0,
+  "raw_keys": 0,
+  "other_english_segments": 2333,
+  "distinct_leftover": 0,
+  "top_leftover": [],
+  "leftover_keys": [],
+  "top_raw": [],
+  "top_other_english": [
+   [
+    "May we count visits with Google Analytics? It sets cookies. Nothing is loaded unless you accept, and the site works the ",
+    28
+   ],
+   [
+    "awarded value (INCLUDING PROVISIONAL SUM AND GST)",
+    14
+   ],
+   [
+    "National Highways Authority of India · Gandhinagar, Gujarat",
+    9
+   ],
+   [
+    "National Highways Authority of India · Jaipur, Rajasthan",
+    8
+   ],
+   [
+    "National Highways Authority of India",
+    6
+   ],
+   [
+    "Andaman and Nicobar Islands",
+    4
+   ],
+   [
+    "CONSTRUCTION OF ELEVATED VIADUCT (APPROXIMATE LENGTH -10KM) INCLUDING ELEVATED RAMP AND TEN (10) ELEVATED METRO STATIONS",
+    4
+   ],
+   [
+    "National Highways Authority of India · Thiruvananthapuram, Kerala",
+    4
+   ],
+   [
+    "National Highways Authority of India · Delhi, Delhi",
+    4
+   ],
+   [
+    "“The total estimated cost of the project is Rs 35,000 crore, with around Rs 5,994 crore allocated for Bihar alone, and R",
+    4
+   ]
+  ]
+ },
+ "mr": {
+  "pages": 245,
+  "segments": 43836,
+  "leftover": 0,
+  "rate": 0.0,
+  "by_kind": {
+   "pages": {
+    "segments": 37166,
+    "leftover": 0,
+    "rate": 0.0
+   },
+   "longtail": {
+    "segments": 6670,
+    "leftover": 0,
+    "rate": 0.0
+   }
+  },
+  "pages_with_leftover": 0,
+  "raw_keys": 0,
+  "other_english_segments": 1173,
+  "distinct_leftover": 0,
+  "top_leftover": [],
+  "leftover_keys": [],
+  "top_raw": [],
+  "top_other_english": [
+   [
+    "May we count visits with Google Analytics? It sets cookies. Nothing is loaded unless you accept, and the site works the ",
+    28
+   ],
+   [
+    "National Highways Authority of India · Gandhinagar, Gujarat",
+    6
+   ],
+   [
+    "National Highways Authority of India · Satara, Maharashtra",
+    6
+   ],
+   [
+    "Andaman and Nicobar Islands",
+    4
+   ],
+   [
+    "National Highways Authority of India · Nagpur, Maharashtra",
+    4
+   ],
+   [
+    "National Highways Authority of India · Thiruvananthapuram, Kerala",
+    4
+   ],
+   [
+    "Dadra and Nagar Haveli and Daman and Diu",
+    3
+   ],
+   [
+    "Licensing of Retail Business Spaces having area less than 100 Sq Mtr at select Metro Stations of Corridor -1 and Corrido",
+    3
+   ],
+   [
+    "Supply of 6000 MT 60e1 (UIC 60) , 1080 grade head hardened (hh) rails as per irs t-12-2009 for Pune Metro Rail Project",
+    3
+   ],
+   [
+    "“Ashoka Buildcon emerges as the lowest bidder for a 1,465 crore NHAI project to construct an eight-lane expressway secti",
+    3
+   ]
+  ]
+ },
+ "te": {
+  "pages": 245,
+  "segments": 44194,
+  "leftover": 0,
+  "rate": 0.0,
+  "by_kind": {
+   "pages": {
+    "segments": 37553,
+    "leftover": 0,
+    "rate": 0.0
+   },
+   "longtail": {
+    "segments": 6641,
+    "leftover": 0,
+    "rate": 0.0
+   }
+  },
+  "pages_with_leftover": 0,
+  "raw_keys": 0,
+  "other_english_segments": 1809,
+  "distinct_leftover": 0,
+  "top_leftover": [],
+  "leftover_keys": [],
+  "top_raw": [],
+  "top_other_english": [
+   [
+    "May we count visits with Google Analytics? It sets cookies. Nothing is loaded unless you accept, and the site works the ",
+    28
+   ],
+   [
+    "awarded value (INCLUDING PROVISIONAL SUM AND GST)",
+    12
+   ],
+   [
+    "Andaman and Nicobar Islands",
+    4
+   ],
+   [
+    "National Highways Authority of India · Nellore, Andhra Pradesh",
+    4
+   ],
+   [
+    "National Highways Authority of India · Khordha, Odisha",
+    4
+   ],
+   [
+    "National Highways Authority of India · Hyderabad, Telangana",
+    4
+   ],
+   [
+    "National Highways Authority of India · Gandhinagar, Gujarat",
+    4
+   ],
+   [
+    "Dadra and Nagar Haveli and Daman and Diu",
+    3
+   ],
+   [
+    "Licensing of Retail Business Spaces having area less than 100 Sq Mtr at select Metro Stations of Corridor -1 and Corrido",
+    3
+   ],
+   [
+    "Supply of 6000 MT 60e1 (UIC 60) , 1080 grade head hardened (hh) rails as per irs t-12-2009 for Pune Metro Rail Project",
+    3
+   ]
+  ]
+ },
+ "ta": {
+  "pages": 245,
+  "segments": 44766,
+  "leftover": 0,
+  "rate": 0.0,
+  "by_kind": {
+   "pages": {
+    "segments": 38087,
+    "leftover": 0,
+    "rate": 0.0
+   },
+   "longtail": {
+    "segments": 6679,
+    "leftover": 0,
+    "rate": 0.0
+   }
+  },
+  "pages_with_leftover": 0,
+  "raw_keys": 0,
+  "other_english_segments": 1909,
+  "distinct_leftover": 0,
+  "top_leftover": [],
+  "leftover_keys": [],
+  "top_raw": [],
+  "top_other_english": [
+   [
+    "May we count visits with Google Analytics? It sets cookies. Nothing is loaded unless you accept, and the site works the ",
+    28
+   ],
+   [
+    "awarded value (INCLUDING PROVISIONAL SUM AND GST)",
+    14
+   ],
+   [
+    "National Highways Authority of India · Gandhinagar, Gujarat",
+    8
+   ],
+   [
+    "National Highways Authority of India · Chennai, Tamil Nadu",
+    5
+   ],
+   [
+    "Andaman and Nicobar Islands",
+    4
+   ],
+   [
+    "SUPPLY, INSTALLATION, TESTING AND COMMISSIONING OF TRACK WORKS OF STANDARD GAUGE INCLUDING ALL ASSOCIATED WORKS IN UNDER",
+    4
+   ],
+   [
+    "CONSTRUCTION OF ELEVATED VIADUCT (APPROXIMATE LENGTH -10KM) INCLUDING ELEVATED RAMP AND TEN (10) ELEVATED METRO STATIONS",
+    4
+   ],
+   [
+    "National Highways Authority of India · Krishnagiri, Tamil Nadu",
+    4
+   ],
+   [
+    "National Highways Authority of India · Thiruvananthapuram, Kerala",
+    4
+   ],
+   [
+    "Dadra and Nagar Haveli and Daman and Diu",
+    3
+   ]
+  ]
+ },
+ "gu": {
+  "pages": 245,
+  "segments": 45751,
+  "leftover": 0,
+  "rate": 0.0,
+  "by_kind": {
+   "pages": {
+    "segments": 39098,
+    "leftover": 0,
+    "rate": 0.0
+   },
+   "longtail": {
+    "segments": 6653,
+    "leftover": 0,
+    "rate": 0.0
+   }
+  },
+  "pages_with_leftover": 0,
+  "raw_keys": 0,
+  "other_english_segments": 2156,
+  "distinct_leftover": 0,
+  "top_leftover": [],
+  "leftover_keys": [],
+  "top_raw": [],
+  "top_other_english": [
+   [
+    "May we count visits with Google Analytics? It sets cookies. Nothing is loaded unless you accept, and the site works the ",
+    28
+   ],
+   [
+    "National Highways Authority of India · Gandhinagar, Gujarat",
+    15
+   ],
+   [
+    "awarded value (INCLUDING PROVISIONAL SUM AND GST)",
+    12
+   ],
+   [
+    "National Highways Authority of India · Jaipur, Rajasthan",
+    9
+   ],
+   [
+    "Ahmedabad Metro · Ahmedabad and Gandhinagar",
+    9
+   ],
+   [
+    "Ahmedabad and Gandhinagar, Gujarat",
+    9
+   ],
+   [
+    "Andaman and Nicobar Islands",
+    4
+   ],
+   [
+    "M/s. Goma Engineering and Consultancy · Engagement of Agency for Geotechnical Investigation Work for Proposed Ring Corri",
+    4
+   ],
+   [
+    "GENERAL MAINTENANCE CIVIL WORK FOR 4.776 KM OF NS CORRIDOR INCLUDING GYASPUR DEPOT, 4 STATIONS & VIADUCT OF AHMEDABAD ME",
+    4
+   ],
+   [
+    "M/s. Satin Neo Dimesions Pvt Ltd · DESIGN, MANUFACTURE, SUPPLY, INSTALLATION, TESTING AND COMMISSIONING OF SIGNAGE AND G",
+    4
+   ]
+  ]
+ }
+}

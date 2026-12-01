@@ -1,0 +1,76 @@
+/* Wave 2 of the living map: the hub, list and directory pages (state directory and hubs, tenders, agencies,
+   builders, changes; docs/redesign/). Colours only from the theme tokens (globals.css: Field Atlas light, Night
+   dark); motion tokens --dur-* / --ease-* from there too. Status is never colour alone: every coloured mark has its
+   words next to it or in its row. Owned by this folder; nothing in globals.css changes. */
+
+/* ================================================================ motion over server-drawn charts (hub-motion.tsx)
+   Nothing is hidden unless a script set data-hm="wait" (it does so only with motion on, and plays it at once when
+   the element is in view), so without JavaScript, in print and under reduced motion every chart is complete. */
+[data-hm='wait'] .fv-ibar > span, [data-hm='play'] .fv-ibar > span { transform-origin: left center; }
+[data-hm='wait'] .fv-ibar > span { transform: scaleX(0); }
+[data-hm='play'] .fv-ibar > span { transform: scaleX(1); transition: transform var(--dur-5) var(--ease-out) calc(var(--hm-i, 0) * 45ms); }
+.fv-barcell[data-hm='wait'] .fv-ibar > span { transform: scaleX(0); }
+[data-hm='wait'] .fv-seg, .fv-status[data-hm='wait'] .fv-seg { clip-path: inset(0 100% 0 0 round 4px); }
+[data-hm='play'] .fv-seg, .fv-status[data-hm='play'] .fv-seg { clip-path: inset(0 0 0 0 round 4px); transition: clip-path 1100ms var(--ease-out); }
+[data-hm='wait'] .fv-legend li { opacity: 0; }
+[data-hm='play'] .fv-legend li { opacity: 1; transition: opacity var(--dur-3) var(--ease-out) 500ms; }
+.fv-col rect { transform-box: fill-box; transform-origin: center bottom; }
+[data-hm='wait'] .fv-col rect { transform: scaleY(0); }
+[data-hm='play'] .fv-col rect { transform: scaleY(1); transition: transform 760ms var(--ease-out) calc(var(--hm-i, 0) * 70ms); }
+[data-hm='wait'] .fv-colval { opacity: 0; }
+[data-hm='play'] .fv-colval { opacity: 1; transition: opacity var(--dur-3) var(--ease-out) calc(300ms + var(--hm-i, 0) * 70ms); }
+.fv-tval, [data-hm-count] { font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) {
+  [data-hm] *, [data-hm] { transition: none !important; }
+}
+@media print {
+  [data-hm] .fv-ibar > span, [data-hm] .fv-col rect { transform: none !important; }
+  [data-hm] .fv-seg { clip-path: none !important; }
+}
+
+/* ================================================================ small shared pieces */
+.hb-tag { font-family: var(--tag-font); font-size: 11.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.hb-empty {
+  margin: 12px 0 0; padding: 18px 16px; border: 1px dashed var(--line-strong); border-radius: var(--radius); background: var(--surface);
+  display: grid; gap: 6px; justify-items: start;
+}
+.hb-empty p { margin: 0; }
+.hb-empty strong { font-size: 17px; }
+.hb-clear {
+  min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--ground); color: var(--ink);
+  font: inherit; font-weight: 600; cursor: pointer; transition: transform var(--dur-1) var(--ease-out);
+}
+.hb-clear:active { transform: scale(0.97); }
+.hb-clear:focus-visible, .hb-chip:focus-visible, .hb-input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.hb-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 14px 0 10px; }
+.hb-input {
+  flex: 1 1 14rem; min-width: 0; min-height: 44px; font: inherit; font-size: 16px; padding: 6px 12px; border: 1px solid var(--line-strong);
+  border-radius: 8px; background: var(--surface); color: var(--ink);
+}
+.hb-chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.hb-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+  border: 1px dashed var(--line-strong); background: transparent; color: var(--ink-2); font: inherit; font-size: 15px; font-weight: 600;
+  transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+}
+.hb-chip[aria-pressed='true'] { border-style: solid; border-color: var(--ink); background: var(--ink); color: var(--ground); }
+.hb-chip .count { font-weight: 500; opacity: 0.85; font-variant-numeric: tabular-nums; }
+.hb-count { font-size: var(--f-small, 15px); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+@media (max-width: 719px) { .hb-chip { min-height: 44px; } }
+
+/* ================================================================ the map's statuses as a part-to-whole bar (status-strip.tsx) */
+.hb-strip [data-st='uc_late'] { background: var(--late); }
+.hb-strip [data-st='uc_on_time'] { background: var(--ontime); }
+.hb-strip [data-st='open_pending'] { background: var(--open); }
+.hb-strip [data-st='awarded'] { background: var(--notstarted); }
+.hb-strip [data-st='approved'] { background: var(--notstarted-2); }
+.hb-strip [data-st='completed'] { background: var(--done); }
+/* work done, awaiting sign-off: the completed grey, hatched (the map draws it a little heavier) */
+.hb-strip [data-st='work_done'] { background: repeating-linear-gradient(135deg, var(--done) 0 3px, color-mix(in oklab, var(--done), var(--ground) 45%) 3px 6px); }
+.hb-strip [data-st='terminated'] { background: var(--cap); }
+.hb-strip [data-st='unknown'] { background: var(--map-state-band); }
+
+/* ================================================================ agency and builder tables (firms/table-tools.tsx) */
+.fv-tools .fv-none { flex: 1 1 100%; margin: 4px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.fv-scroll[data-none] { display: none; }
+figure.fv-fig[data-none]::after { content: attr(data-none-text); display: block; margin-top: 8px; padding: 12px 14px; border: 1px dashed var(--line-strong); border-radius: var(--radius); color: var(--ink-2); font-size: var(--f-small, 15px); }

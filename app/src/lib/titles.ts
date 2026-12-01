@@ -1,0 +1,9 @@
+// A highway package's short title in the reader's language: "Delhi–Vadodara Expressway · Package 31". The build keeps
+// its parts (scripts/prepare-views.mjs, humanTitle): the corridor's name (data) and NHAI's package word and number,
+// which the page says with its own strings (pkgtitle.package, pkgtitle.section). Client-safe.
+import {dots, type T} from '@/i18n';
+
+export type TitleParts = {name: string; w: 'package' | 'section'; n: string};
+
+/** The short title, or `title` as given when it has no parts (the official name, or a title from another source). */
+export const titleOf = (t: T, title: string, k?: TitleParts | null): string => (k ? dots(t, [k.name, t('pkgtitle.' + k.w, {n: k.n})]) : title);

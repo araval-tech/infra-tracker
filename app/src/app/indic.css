@@ -1,0 +1,199 @@
+/* Indic languages: hi and mr (Devanagari), bn (Bengali), te (Telugu), ta (Tamil), gu (Gujarati).
+   Two ways text is in one of them: a whole translated page (<html lang="hi-IN">; mr-IN, bn-IN, te-IN, ta-IN, gu-IN), or
+   an English page that re-renders its main content inside <div lang="hi-IN" class="lt-body"> while <html> stays
+   en-IN. So nothing here is tied to :root: the font stacks go on the element that carries the lang attribute
+   ([lang|='hi'] matches hi and hi-IN), and every typography rule is `<original selector>:is(:lang(hi), ...)`, which
+   matches the element whether it carries the language itself or inherits it from <html> or the container. Adding
+   that pseudo-class also lifts each rule above the original's specificity, whatever order this file is imported in;
+   only the blanket letter-spacing / text-transform rule needs !important.
+   Text outside those languages is untouched, and only the stacks below name the Noto faces (each also carries its
+   script's unicode-range), so English text downloads no new font. The language switcher (section 6) is excluded
+   everywhere. docs/i18n/notes.md, sections 4 ("Fonts") and 5 ("Line length and layout"). */
+
+/* ---------------------------------------------------------------- 1. faces
+   Noto Sans (the Noto Project Authors, SIL OFL 1.1, see THIRD_PARTY_NOTICES.md), the script's own subset file from
+   fontsource 5.3.0. No Latin subset: Latin, digits and ₹ stay in Barlow, which comes first in every stack.
+   Per script, whichever is smaller of one variable file (wght 100-900) or three static weights (400, 600, 700),
+   measured in woff2 bytes:
+     Devanagari  variable 121,192   static 158,116   -> variable
+     Bengali     variable 107,720   static 139,776   -> variable
+     Gujarati    variable 112,268   static 113,516   -> variable
+     Telugu      variable 123,972   static 112,684   -> static
+     Tamil       variable  50,468   static  45,032   -> static
+   (The variable faces also give a true 500; the static ones map 500 to 400, as Barlow does.)
+   unicode-range: copied from the fontsource subset CSS. */
+@font-face { font-family: 'Noto Sans Devanagari'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../fonts/noto-sans-devanagari-wght.woff2') format('woff2'); unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09; }
+@font-face { font-family: 'Noto Sans Bengali'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../fonts/noto-sans-bengali-wght.woff2') format('woff2'); unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1; }
+@font-face { font-family: 'Noto Sans Gujarati'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../fonts/noto-sans-gujarati-wght.woff2') format('woff2'); unicode-range: U+0951-0952, U+0964-0965, U+0A80-0AFF, U+200C-200D, U+20B9, U+25CC, U+A830-A839; }
+@font-face { font-family: 'Noto Sans Telugu'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/noto-sans-telugu-400.woff2') format('woff2'); unicode-range: U+0951-0952, U+0964-0965, U+0C00-0C7F, U+1CDA, U+1CF2, U+200C-200D, U+25CC; }
+@font-face { font-family: 'Noto Sans Telugu'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fonts/noto-sans-telugu-600.woff2') format('woff2'); unicode-range: U+0951-0952, U+0964-0965, U+0C00-0C7F, U+1CDA, U+1CF2, U+200C-200D, U+25CC; }
+@font-face { font-family: 'Noto Sans Telugu'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/noto-sans-telugu-700.woff2') format('woff2'); unicode-range: U+0951-0952, U+0964-0965, U+0C00-0C7F, U+1CDA, U+1CF2, U+200C-200D, U+25CC; }
+@font-face { font-family: 'Noto Sans Tamil'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/noto-sans-tamil-400.woff2') format('woff2'); unicode-range: U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC; }
+@font-face { font-family: 'Noto Sans Tamil'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fonts/noto-sans-tamil-600.woff2') format('woff2'); unicode-range: U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC; }
+@font-face { font-family: 'Noto Sans Tamil'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/noto-sans-tamil-700.woff2') format('woff2'); unicode-range: U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC; }
+
+/* ---------------------------------------------------------------- 2. font stacks
+   Barlow first (Latin names, digits and ₹), then the script face, then globals.css's own fallbacks. The script face
+   sits before 'Barlow Fallback' because that is a local Latin font with no unicode-range. There is no condensed Indic
+   face: in --font-cond the script text falls back to the normal-width Noto face (so it runs wider than designed).
+   On <html> (a translated page) or a container ([lang|='hi'] etc.), never inside the language switcher. */
+:root:lang(hi), :root:lang(mr), :is([lang|='hi'], [lang|='mr']):not(.lang-switch *, .lang-pick *) {
+  --font: 'Barlow', 'Noto Sans Devanagari', 'Barlow Fallback', system-ui, -apple-system, 'Segoe UI', 'Noto Sans', sans-serif;
+  --font-cond: 'Barlow Condensed', 'Noto Sans Devanagari', 'Barlow Condensed Fallback', 'Barlow', system-ui, sans-serif;
+  /* headlines and tags in the script's own Noto Sans (no serif or mono Indic face is shipped) */
+  --font-head: var(--font);
+  --tag-font: var(--font);
+}
+:root:lang(bn), [lang|='bn']:not(.lang-switch *, .lang-pick *) {
+  --font: 'Barlow', 'Noto Sans Bengali', 'Barlow Fallback', system-ui, -apple-system, 'Segoe UI', 'Noto Sans', sans-serif;
+  --font-cond: 'Barlow Condensed', 'Noto Sans Bengali', 'Barlow Condensed Fallback', 'Barlow', system-ui, sans-serif;
+  /* headlines and tags in the script's own Noto Sans (no serif or mono Indic face is shipped) */
+  --font-head: var(--font);
+  --tag-font: var(--font);
+}
+:root:lang(te), [lang|='te']:not(.lang-switch *, .lang-pick *) {
+  --font: 'Barlow', 'Noto Sans Telugu', 'Barlow Fallback', system-ui, -apple-system, 'Segoe UI', 'Noto Sans', sans-serif;
+  --font-cond: 'Barlow Condensed', 'Noto Sans Telugu', 'Barlow Condensed Fallback', 'Barlow', system-ui, sans-serif;
+  /* headlines and tags in the script's own Noto Sans (no serif or mono Indic face is shipped) */
+  --font-head: var(--font);
+  --tag-font: var(--font);
+}
+:root:lang(ta), [lang|='ta']:not(.lang-switch *, .lang-pick *) {
+  --font: 'Barlow', 'Noto Sans Tamil', 'Barlow Fallback', system-ui, -apple-system, 'Segoe UI', 'Noto Sans', sans-serif;
+  --font-cond: 'Barlow Condensed', 'Noto Sans Tamil', 'Barlow Condensed Fallback', 'Barlow', system-ui, sans-serif;
+  /* headlines and tags in the script's own Noto Sans (no serif or mono Indic face is shipped) */
+  --font-head: var(--font);
+  --tag-font: var(--font);
+}
+:root:lang(gu), [lang|='gu']:not(.lang-switch *, .lang-pick *) {
+  --font: 'Barlow', 'Noto Sans Gujarati', 'Barlow Fallback', system-ui, -apple-system, 'Segoe UI', 'Noto Sans', sans-serif;
+  --font-cond: 'Barlow Condensed', 'Noto Sans Gujarati', 'Barlow Condensed Fallback', 'Barlow', system-ui, sans-serif;
+  /* headlines and tags in the script's own Noto Sans (no serif or mono Indic face is shipped) */
+  --font-head: var(--font);
+  --tag-font: var(--font);
+}
+/* A container inside an English page inherits body's already-computed English font-family, so it takes the stack
+   itself, and the body text measure. Zero specificity (:where), so any class rule on the element still wins
+   (a .f-val or .ml-t that carries lang keeps its own face and line-height). */
+:where(:is([lang|='hi'], [lang|='mr'], [lang|='bn'], [lang|='te'], [lang|='ta'], [lang|='gu']):not(.lang-switch *, .lang-pick *)) {
+  font-family: var(--font); line-height: 1.6; overflow-wrap: break-word;
+}
+/* Map labels: globals.css's .ml-t:lang(hi) / :lang(te) put local Devanagari / Telugu faces (Kohinoor, Nirmala UI,
+   Mangal) ahead of Barlow, and an untranslated (Latin) label on a translated page inherits the page's lang, so it
+   would be set in those local faces at 1.12x. Here: the stack for every label, the size step only for a label whose
+   own text was translated (labels.ts sets lang on exactly those). */
+.ml .ml-t:is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { font-family: var(--font); font-size: var(--ml-size); }
+.ml .ml-t[lang]:not([lang|='en']):is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { font-size: calc(var(--ml-size) * 1.12); }
+
+/* ---------------------------------------------------------------- 3. no tracking, no capitals
+   Any tracking breaks the joined headline of Devanagari and Bengali and looks wrong in all five scripts, and
+   uppercase does nothing to them. One blanket rule covers the 40 letter-spacing rules and the 12 uppercase ones in
+   the app's CSS (and any added later); !important because some of them are more specific than any short selector. */
+:is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { letter-spacing: normal !important; text-transform: none !important; }
+
+/* ---------------------------------------------------------------- 4. line height
+   Marks stack above and below the letters (Devanagari, Bengali, Gujarati) or hang deep below them (Telugu, Tamil). */
+/* body text: 1.5 -> 1.6 (a translated page's body; a container gets it in section 2) */
+body:is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { line-height: 1.6; overflow-wrap: break-word; }
+:is(.gloss-b, .f-summary, .f-faq dd, .f-about dd, .gl-list dd, .consent-text):is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { line-height: 1.6; }
+/* headings: 1.1-1.25 -> 1.4 (all h1-h4, and every heading rule that sets its own line-height) */
+:is(
+  h1, h2, h3, h4, .hero h1, .hero h1.place-h1, .proj-head h1, .f-title h1, .f-title.is-long h1, .f-sec > h2, .frame .sec > h2,
+  .f-actions > h2, .frame .tn-h, .f-prose > h2, .pcard h3, [class*='follow-module__'][class*='__title']
+):is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { line-height: 1.4; }
+/* the one-line answers and verdicts: 1.3-1.45 -> 1.5-1.55 */
+.f-answer:is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { line-height: 1.5; }
+:is(.verdict, .sec .answer, .rollup-line, .hero-metro, .hero-what):is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { line-height: 1.55; }
+/* big figures (mostly digits, but a unit word such as करोड़ is in the script face): 1-1.2 -> 1.35 */
+:is(.f-val, .cue .big, .ct-amt, .aw-list .aw-val, .f-hist-fig, .f-tally-val, .pkg-label):is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { line-height: 1.35; }
+.f-val.is-none:is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { line-height: 1.45; }
+/* compact UI text: 1.3-1.4 -> 1.5 */
+:is(
+  .chip, .src, .f-row-name, .pkg-name, .b-name, .f-step-label, .chg-what, .f-note, .f-src, .map-tip, .official, .f-hist-text,
+  [class*='where-it-stands-module__'][class*='__step'],
+  [class*='tell-us-module__'][class*='__hint'], [class*='tell-us-module__'][class*='__textarea'],
+  [class*='tell-us-module__'][class*='__check'], [class*='tell-us-module__'][class*='__status'],
+  [class*='follow-module__'][class*='__note'], [class*='follow-module__'][class*='__change']
+):is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { line-height: 1.5; }
+/* clamped titles (overflow: hidden): extra room so the last visible line's marks are not cut off */
+:is(.tn-title, .th-title):is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { line-height: 1.6; }
+/* map filter chips: line-height 1 / 1.1 in a fixed-height chip */
+:is(.mf-chip, .mf-chip .mf-lab, .mf-chip .mf-n):is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { line-height: 1.25; }
+
+/* ---------------------------------------------------------------- 5. sizes, wrapping, widths */
+/* Labels that relied on capitals and tracking: 12-13 px -> 14 px (they keep weight 600). */
+:is(.pcard-kind, .cue-sub, .hero-kind, .results-head .kind, .lead-facts dt, .eyebrow, .rollup-box h2):is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { font-size: 14px; }
+/* Everything else under 13 px -> 13 px. */
+:is(
+  .official span, .suggest .s-type, .tag, .tag-possible, .tag-firm, .pkg-route, .ct-axis,
+  [class*='follow-module__'][class*='__newTag'], [class*='follow-module__'][class*='__badge']
+):is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { font-size: 13px; }
+.maplibregl-ctrl-attrib:is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { font-size: 13px !important; } /* globals.css sets it with !important */
+.ml-state .ml-t:is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { --ml-size: 12.5px; } /* was 11 px capitals */
+@media (max-width: 520px) {
+  .mf-chip .mf-n:is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { font-size: 13px; }
+}
+
+/* Long words (Tamil reaches 18-20 letters: செய்திக்குறிப்பிலிருந்து; Telugu and Marathi 14). A word longer than its
+   line breaks between letters instead of overflowing: break-word everywhere (it never changes how wide anything
+   is), anywhere in the narrow tiles, chips, rows and cells, where it also lets a flex or grid child shrink below its
+   longest word. No hyphens are added (hyphens stays at its default, manual). The detail tables (.tbl) only stop
+   keeping headers on one line: they scroll sideways in .tbl-wrap, and anywhere there would let auto table layout
+   squeeze a column below its longest word. */
+:is(
+  h1, h2, h3, .f-answer, .verdict, .sec .answer,
+  .f-fact, .lead-facts, .f-steps, .f-tally, .f-rows-head, .f-row, .f-hist-body, .f-about dt,
+  .chip, .chip-btn, .mf-chip, .tag, .tag-possible, .tag-firm, .f-hist-tag, .legend-pill, .place-pill, .pkg-label,
+  .pcard, .cue-links, .key-row, .older-row, .suggest li, .city-card, .stn-lines, .line-key, .status-counts, .stations,
+  .facts, .sec dl, .ct-top, .pkg-top, .pkg-row, .tn-top, .ev-title, .f-bar-count, .f-bar-sort, .check, .near-btn,
+  .ev-fold > summary, .details > summary, .b-fold > summary, .held, .flags li, .progress-big .lbl,
+  [class*='where-it-stands-module__'][class*='__step'], [class*='tell-us-module__'][class*='__choice'],
+  [class*='follow-module__'][class*='__itemHead']
+):is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { overflow-wrap: anywhere; }
+/* flex and grid children that hold text may shrink below their longest word */
+:is(
+  .f-answer, .f-row, .f-rows-head, .pcard-row, .cue-links a, .cue-links span, .ct-top, .pkg-top, .pkg-row, .tn-top,
+  .city-head, .f-builder, .f-bar-count, .f-step-meta, .recon .recon-note, .held, .stn-lines li, .progress-big .lbl,
+  .mf-chip, .mf-txt, .ev-fold > summary, .b-fold > summary
+) > :not(svg):is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { min-width: 0; }
+/* one-line pieces that may now take two lines: status chips (also in the 132 px status column of index rows), tags,
+   "Due {date}" beside a project name, a dated history line in its 112 px column, table headers, the metro link */
+/* Tamil: "not known" (தெரியவில்லை, one word) is 172 px at the key-fact tile's 20 px and the tile on a 360-400 px
+   phone is 149-169 px, so it broke mid-word; at 17 px it fits whole (the other five fit at 20 px, 62-91 px). */
+.f-val.is-none:lang(ta) { font-size: 17px; }
+:is(.chip, .tag-possible, .tag-firm, .f-hist-tag, .cue-links .meta, .f-hist time, .tbl th, .hero-metro a):is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { white-space: normal; }
+.chip:is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { max-width: 100%; }
+.cue-links .meta:is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { text-align: end; }
+/* map filter chips: fixed 38 / 44 px height, no wrapping and no shrinking -> a label may wrap and the chip grows */
+.mf-chip:is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) {
+  flex: 0 1 auto; max-width: 100%; height: auto; min-height: 38px; padding-block: 4px; white-space: normal; text-align: start;
+}
+@media (max-width: 520px) {
+  .map-filters .mf-chip:is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { min-height: 44px; }
+}
+/* the top bar on a translated page: the switcher scrolls sideways inside its track when the names do not fit
+   (shell.css); the phone tab bar keeps the short names (w2s.tab) */
+
+/* list rows on a phone: the status chip column took the chip's whole one-line width (a Tamil status is ~320 px) and
+   squeezed the cost beside it to 19 px; here the cost keeps its own width and the chip wraps in what is left */
+@media (max-width: 719px) {
+  .f-row:is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { grid-template-columns: minmax(0, 1fr) max-content; }
+}
+
+/* Widths in ch are measured on Barlow's 0, and the same measure holds fewer Indic letters: the short caps (headings
+   and one-line leads, up to 52ch) get about 1.3x. Paragraph caps (58ch and up) only set a reading width and stay. */
+.hero h1:is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { max-width: 26ch; }
+.hero h1.place-h1:is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { max-width: 34ch; }
+.f-title h1:is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { max-width: 40ch; }
+.f-title.is-long h1:is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { max-width: 68ch; }
+.hero-metro:is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { max-width: 46ch; }
+.hero-what:is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { max-width: 56ch; }
+:is(.hero .results-note, .hero-or):is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { max-width: 68ch; }
+[class*='follow-module__'][class*='__note']:is(:lang(hi), :lang(mr), :lang(bn), :lang(te), :lang(ta), :lang(gu)) { max-width: 60ch; }
+
+/* ---------------------------------------------------------------- 6. language switcher (every page, English too)
+   The header lists each language in its own script, with lang on each name. A system stack that names none of the
+   Noto faces above, so an English page never downloads an Indic font just to show the switcher (system fallback never
+   uses a web font). Sections 2's stacks skip these elements, and this rule (0,2,0) outranks the only other
+   font-family rule that could reach them (section 2's zero-specificity container rule, which also skips them). */
+.lang-switch [lang], .lang-pick [lang] { font-family: system-ui, sans-serif; }

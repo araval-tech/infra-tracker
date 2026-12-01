@@ -1,0 +1,48 @@
+/* "Where it stands": one row per milestone step (rail, HSR, metro / RRTS pages), in the page frame's slot beside the
+   map. It matches the frame's StepList (frame.css, .f-steps): 26 px marks, 17 px labels, 15 px secondary text in
+   --ink-2. Tokens only (both themes come from :root). The marker's shape carries the state (filled tick, half, ring,
+   dotted "?"), the word is in the text too; the next pending step gets the NH yellow cap (yellow is kept for "now"
+   and focus). No motion. */
+
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.step { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; padding-bottom: 16px; font-size: 17px; line-height: 1.35; }
+.step:last-child { padding-bottom: 0; }
+/* the track joining the markers: solid after a done step, dashed ahead of it */
+.step:not(:last-child)::before { content: ''; position: absolute; left: 14px; top: 28px; bottom: 0; width: 2px; background: repeating-linear-gradient(to bottom, var(--line-strong) 0 5px, transparent 5px 9px); }
+.step[data-state='done']:has(+ .step[data-state='done'])::before { background: var(--ink-2); }
+
+.mark {
+  position: relative; z-index: 1; width: 26px; height: 26px; margin: 1px 2px 0; border-radius: 50%; display: grid; place-items: center;
+  background: var(--ground); border: 1.5px dashed var(--line-strong); color: var(--ink-2); box-sizing: border-box; font: 700 14px/1 var(--font);
+}
+.mark svg { width: 16px; height: 16px; stroke-width: 2.4; }
+.step[data-state='done'] .mark { background: var(--ink); border: 0; color: var(--ground); }
+.step[data-state='done'][data-basis='implied'] .mark { background: var(--ground); color: var(--ink); border: 1.5px dashed var(--ink); }
+.step[data-state='partial'] .mark { border: 1.5px solid var(--ink-2); background: linear-gradient(90deg, var(--ink-2) 50%, var(--ground) 50%); }
+.step[data-state='unknown'] .mark { border: 1.5px dotted var(--ink-2); }
+.step[data-next='true'] .mark { background: var(--cap); border: 0; border-radius: 12px 12px 4px 4px; box-shadow: 0 0 0 1.5px var(--ink); color: var(--cap-ink); }
+
+.body { min-width: 0; padding-top: 2px; overflow-wrap: anywhere; }
+.label { font-weight: 600; color: var(--ink); }
+.step[data-state='unknown'] .label, .step[data-state='not_yet'] .label { font-weight: 500; color: var(--ink-2); }
+.step[data-next='true'] .label { font-weight: 600; color: var(--ink); }
+.state { color: var(--ink-2); font-size: 15px; }
+.step[data-state='partial'] .state { font-weight: 600; }
+.meta { color: var(--ink-2); font-size: 15px; }
+.meta time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.next { display: inline-block; margin-left: 8px; padding: 1px 8px 2px; border-radius: 999px; background: var(--cap); color: var(--cap-ink); font-size: 13.5px; font-weight: 700; vertical-align: 1px; }
+.implied { color: var(--ink-2); font-size: 15px; font-style: italic; }
+
+/* the steps with nothing to show on a row of their own, named once under the list */
+.folded { margin: 14px 0 0; display: grid; gap: 2px; font-size: 15px; line-height: 1.4; color: var(--ink-2); overflow-wrap: anywhere; }
+
+.items { margin-top: 2px; }
+.items > summary { cursor: pointer; width: fit-content; font-size: 15px; color: var(--ink-2); text-decoration: underline dotted; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
+.items[open] > summary { text-decoration: none; }
+.items ul { list-style: none; margin: 0 0 4px; padding: 0 0 0 12px; border-left: 2px solid var(--line); display: grid; gap: 8px; font-size: 15px; }
+.items li { overflow-wrap: anywhere; }
+.items .itemMeta { color: var(--ink-2); font-size: 15px; }
+
+@media (forced-colors: active) {
+  .step[data-state='done'] .mark, .step[data-next='true'] .mark { border: 2px solid CanvasText; }
+}

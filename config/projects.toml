@@ -1,0 +1,47 @@
+# Seed projects. Each [[project]] is matched against every crawled record.
+
+[[project]]
+slug = "jagtial-karimnagar-nh563"
+name = "Jagtial–Karimnagar 4-laning, NH-563"
+state = "Telangana"
+agency = "NHAI"
+division = "Telangana Division"
+mode = "BOT (Toll) under NH(O) / DBFOT"
+length_km = 58.866
+nh_numbers = ["563"]
+old_nh_numbers = ["63"]
+aliases = ["Jagtial", "Jagityal", "Karimnagar", "NH-563", "NH 563", "NH563", "old NH-63"]
+ref_prefixes = ["TGDIV/"]
+# Design chainage of the new alignment, and the existing chainage on old NH-63 / SH-1.
+chainage_design = [0.0, 58.866]
+chainage_existing = [90.5, 170.4]
+# Tokens that identify this project almost uniquely when they appear.
+unique_tokens = ["58.866", "58.866 km"]
+# Regexes. Primary = distinctive endpoint (Jagtial and its spellings Jagityal/Jagitial);
+# secondary = the common one (Karimnagar is a district HQ and appears in lots of unrelated news).
+primary_patterns = ['\bjag[i]?t[i]?y?a?al\b', '\bjagtial\b', '\bjagityal\b']
+secondary_patterns = ['\bkarim\s?nagar\b']
+# Endpoints of neighbouring NH-563 / NH-63 sections. If these appear without
+# "Jagtial", the record is probably about a sibling project (e.g. Karimnagar–Warangal).
+conflict_terms = ["Warangal", "Mancherial", "Khammam", "Nizamabad", "Armoor", "Raipur", "Hanamkonda"]
+# Registry records that are this project (linked by `tracker link`; add more as "<agency>:<id>").
+# NHAI Data Lake UPC: lists it as HAM, ₹2,151.35 cr TCC, "Balance for Award" (the Cabinet approved BOT on 03-Jun-2026).
+registry_ids = ["nhai:N/05032/01001/TS"]
+notes = "Seed project for the MVP. Two live CPPP tenders known: IE services (2025_NHAI_255546_1) and 4L civil works on DBFOT (2026_NHAI_283507_1)."
+
+[project.queries]
+news = [
+  "Jagtial Karimnagar highway",
+  "Jagtial Karimnagar four lane",
+  "Jagtial Karimnagar NH 563",
+  "Jagityal Karimnagar road",
+  "Jagtial Karimnagar road widening",
+  "Jagtial Karimnagar NHAI",
+  "Jagtial bypass",
+  "Jagtial Karimnagar land acquisition",
+  "Karimnagar Jagtial four laning",
+  "Jagtial Karimnagar national highway tender",
+  "NH 563 Telangana",
+]
+pib = ["Jagtial", "Karimnagar", "NH-563"]
+sansad = ["Jagtial", "Karimnagar", "NH-563", "Jagityal"]

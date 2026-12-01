@@ -1,0 +1,78 @@
+[
+ {
+  "listOfQuestions": [
+   {
+    "quesNo": 4377,
+    "subjects": "Upgradation of NH 563",
+    "lokNo": "18",
+    "member": [
+     "Dr. Kadiyam Kavya"
+    ],
+    "ministry": "ROAD TRANSPORT AND HIGHWAYS",
+    "type": "UNSTARRED",
+    "date": "27.03.2025",
+    "questionText": null,
+    "answerText": null,
+    "answerTextHindi": null,
+    "questionsFilePath": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/184/AU4377_gHVpFO.pdf?source=lsapps",
+    "questionsFilePathHindi": "https://sansad.in/getFile/lsapps/loksabhaquestions/qhindi/184/AU4377_gHVpFO.pdf?source=lsapps",
+    "questionsDocPath": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/184/AU4377_gHVpFO.docx?source=lsapps",
+    "questionsDocPathHindi": "https://sansad.in/getFile/lsapps/loksabhaquestions/qhindi/184/AU4377_gHVpFO.doc?source=lsapps",
+    "sessionNo": "4",
+    "supplementaryQuestionResDtoList": null,
+    "supplementaryType": false
+   },
+   {
+    "quesNo": 3563,
+    "subjects": "e-Shram Registration in Bahraich and Gonda District ",
+    "lokNo": "18",
+    "member": [
+     "Shri Karan Bhushan Singh"
+    ],
+    "ministry": "LABOUR AND EMPLOYMENT",
+    "type": "UNSTARRED",
+    "date": "10.08.2026",
+    "questionText": null,
+    "answerText": null,
+    "answerTextHindi": null,
+    "questionsFilePath": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU3563_GzV3yL.pdf?source=lsapps",
+    "questionsFilePathHindi": "https://sansad.in/getFile/lsapps/loksabhaquestions/qhindi/188/AU3563_GzV3yL.pdf?source=lsapps",
+    "questionsDocPath": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU3563_GzV3yL.docx?source=lsapps",
+    "questionsDocPathHindi": "https://sansad.in/getFile/lsapps/loksabhaquestions/qhindi/188/AU3563_GzV3yL.docx?source=lsapps",
+    "sessionNo": "8",
+    "supplementaryQuestionResDtoList": null,
+    "supplementaryType": false
+   },
+   {
+    "quesNo": 2563,
+    "subjects": "Atal Bihari Vajpayee National Institute for Sports Training of Divyangjans",
+    "lokNo": "18",
+    "member": [
+     "Shri Bharatsinhji Shankarji Dabhi",
+     "Dr. Hemang Joshi",
+     "Shri Trivendra Singh Rawat",
+     "Shri Chintamani Maharaj",
+     "Shri Shankar Lalwani",
+     "Shri Anurag Singh Thakur",
+     "Shri Radheshyam Rathiya",
+     "Shri Kota Srinivasa Poojary"
+    ],
+    "ministry": "SOCIAL JUSTICE AND EMPOWERMENT",
+    "type": "UNSTARRED",
+    "date": "04.08.2026",
+    "questionText": null,
+    "answerText": null,
+    "answerTextHindi": null,
+    "questionsFilePath": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU2563_JSrk1j.pdf?source=lsapps",
+    "questionsFilePathHindi": "https://sansad.in/getFile/lsapps/loksabhaquestions/qhindi/188/AU2563_JSrk1j.pdf?source=lsapps",
+    "questionsDocPath": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU2563_JSrk1j.docx?source=lsapps",
+    "questionsDocPathHindi": "https://sansad.in/getFile/lsapps/loksabhaquestions/qhindi/188/AU2563_JSrk1j.doc?source=lsapps",
+    "sessionNo": "8",
+    "supplementaryQuestionResDtoList": null,
+    "supplementaryType": false
+   }
+  ],
+  "totalRecordSize": 52,
+  "_metadata": null
+ }
+]

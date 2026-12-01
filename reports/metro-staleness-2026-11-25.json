@@ -1,0 +1,610 @@
+{
+ "today": "2026-11-25",
+ "since": "2026-05-29",
+ "catalogue_updated": "2026-11-25",
+ "cities": {
+  "Agra": {
+   "lines": 2,
+   "target_passed": [
+    {
+     "id": "metro-upmrc-agra-line-1",
+     "status": "not_confirmed",
+     "target": "2025-12",
+     "stated_on": "2023-12-21",
+     "source": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/1714/AS270.pdf?source=lsapps"
+    },
+    {
+     "id": "metro-upmrc-agra-line-2",
+     "status": "under_construction",
+     "target": "2025-12",
+     "stated_on": "2023-12-21",
+     "source": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/1714/AS270.pdf?source=lsapps"
+    }
+   ],
+   "no_route": [],
+   "approximate_route": [
+    "metro-upmrc-agra-line-2"
+   ],
+   "not_confirmed": [
+    "metro-upmrc-agra-line-1"
+   ],
+   "awards": 0,
+   "awards_no_line": 0,
+   "packages": 0,
+   "packages_no_line": 0
+  },
+  "Ahmedabad and Gandhinagar": {
+   "lines": 9,
+   "target_passed": [],
+   "no_route": [
+    "metro-gmrc-ahd-2a-airport",
+    "metro-gmrc-ahd-2b-shahpur",
+    "metro-gmrc-ahd-3a-godhavi",
+    "metro-gmrc-ahd-3b-badrabad",
+    "metro-gmrc-ahd-3c-ring"
+   ],
+   "approximate_route": [],
+   "not_confirmed": [
+    "metro-gmrc-ahd-3c-ring"
+   ],
+   "awards": 298,
+   "awards_no_line": 205,
+   "packages": 45,
+   "packages_no_line": 2
+  },
+  "Bengaluru": {
+   "lines": 7,
+   "target_passed": [
+    {
+     "id": "metro-bmrcl-purple-line",
+     "status": "partly_open",
+     "target": "2025-03",
+     "stated_on": "2023-12-21",
+     "source": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/1714/AS270.pdf?source=lsapps"
+    },
+    {
+     "id": "metro-bmrcl-yellow-line",
+     "status": "partly_open",
+     "target": "2025-03",
+     "stated_on": "2023-12-21",
+     "source": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/1714/AS270.pdf?source=lsapps"
+    }
+   ],
+   "no_route": [
+    "metro-bmrcl-pink-line",
+    "metro-bmrcl-blue-line",
+    "metro-bmrcl-p3-jp-nagar-kempapura",
+    "metro-bmrcl-p3-hosahalli-kadabagere"
+   ],
+   "approximate_route": [],
+   "not_confirmed": [],
+   "awards": 0,
+   "awards_no_line": 0,
+   "packages": 0,
+   "packages_no_line": 0
+  },
+  "Bhopal": {
+   "lines": 2,
+   "target_passed": [],
+   "no_route": [
+    "metro-mpmrcl-bhopal-blue-line"
+   ],
+   "approximate_route": [],
+   "not_confirmed": [],
+   "awards": 0,
+   "awards_no_line": 0,
+   "packages": 0,
+   "packages_no_line": 0
+  },
+  "Bhubaneswar": {
+   "lines": 1,
+   "target_passed": [],
+   "no_route": [
+    "metro-bhubaneswar-metro-phase-1"
+   ],
+   "approximate_route": [],
+   "not_confirmed": [
+    "metro-bhubaneswar-metro-phase-1"
+   ],
+   "awards": 0,
+   "awards_no_line": 0,
+   "packages": 0,
+   "packages_no_line": 0
+  },
+  "Chennai": {
+   "lines": 5,
+   "target_passed": [],
+   "no_route": [],
+   "approximate_route": [
+    "metro-cmrl-line-3",
+    "metro-cmrl-line-5"
+   ],
+   "not_confirmed": [
+    "metro-cmrl-green-line",
+    "metro-cmrl-line-4"
+   ],
+   "awards": 219,
+   "awards_no_line": 160,
+   "packages": 50,
+   "packages_no_line": 7
+  },
+  "Delhi": {
+   "lines": 18,
+   "target_passed": [
+    {
+     "id": "metro-dmrc-pink-ext-majlis-maujpur",
+     "status": "under_construction",
+     "target": "2026-03",
+     "stated_on": "2023-12-21",
+     "source": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/1714/AS270.pdf?source=lsapps"
+    },
+    {
+     "id": "metro-dmrc-magenta-ext-p4",
+     "status": "partly_open",
+     "target": "2026-03",
+     "stated_on": "2023-12-21",
+     "source": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/1714/AS270.pdf?source=lsapps"
+    },
+    {
+     "id": "metro-dmrc-golden-line",
+     "status": "under_construction",
+     "target": "2026-03",
+     "stated_on": "2023-12-21",
+     "source": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/1714/AS270.pdf?source=lsapps"
+    },
+    {
+     "id": "metro-dmrc-p4-lajpat-nagar-saket",
+     "status": "under_construction",
+     "target": "2026-03",
+     "stated_on": "2024-03-13",
+     "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2014128"
+    },
+    {
+     "id": "metro-dmrc-p4-inderlok-indraprastha",
+     "status": "under_construction",
+     "target": "2026-03",
+     "stated_on": "2024-03-13",
+     "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2014128"
+    }
+   ],
+   "no_route": [
+    "metro-dmrc-red-ext-rithala-kundli",
+    "metro-dmrc-pink-ext-majlis-maujpur",
+    "metro-dmrc-magenta-ext-p5a",
+    "metro-dmrc-golden-line",
+    "metro-dmrc-golden-ext-t1",
+    "metro-dmrc-golden-ext-kalindi-kunj",
+    "metro-dmrc-p4-lajpat-nagar-saket",
+    "metro-dmrc-p4-inderlok-indraprastha"
+   ],
+   "approximate_route": [],
+   "not_confirmed": [
+    "metro-dmrc-yellow-line"
+   ],
+   "awards": 0,
+   "awards_no_line": 0,
+   "packages": 1,
+   "packages_no_line": 0
+  },
+  "Delhi–NCR": {
+   "lines": 1,
+   "target_passed": [
+    {
+     "id": "rrts-ncrtc-delhi-meerut",
+     "status": "partly_open",
+     "target": "2025-06",
+     "stated_on": "2023-12-21",
+     "source": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/1714/AS270.pdf?source=lsapps"
+    }
+   ],
+   "no_route": [],
+   "approximate_route": [],
+   "not_confirmed": [],
+   "awards": 0,
+   "awards_no_line": 0,
+   "packages": 2,
+   "packages_no_line": 0
+  },
+  "Gurugram": {
+   "lines": 2,
+   "target_passed": [],
+   "no_route": [
+    "metro-gmrl-mcc-cyber-city"
+   ],
+   "approximate_route": [
+    "metro-rapid-metro-gurugram"
+   ],
+   "not_confirmed": [
+    "metro-rapid-metro-gurugram"
+   ],
+   "awards": 0,
+   "awards_no_line": 0,
+   "packages": 1,
+   "packages_no_line": 0
+  },
+  "Hyderabad": {
+   "lines": 5,
+   "target_passed": [],
+   "no_route": [
+    "metro-hmrl-phase-2-part-a",
+    "metro-hmrl-phase-2-part-b"
+   ],
+   "approximate_route": [],
+   "not_confirmed": [
+    "metro-hmrl-blue-line",
+    "metro-hmrl-green-line",
+    "metro-hmrl-phase-2-part-a",
+    "metro-hmrl-phase-2-part-b"
+   ],
+   "awards": 0,
+   "awards_no_line": 0,
+   "packages": 0,
+   "packages_no_line": 0
+  },
+  "Indore": {
+   "lines": 1,
+   "target_passed": [],
+   "no_route": [],
+   "approximate_route": [],
+   "not_confirmed": [],
+   "awards": 0,
+   "awards_no_line": 0,
+   "packages": 1,
+   "packages_no_line": 0
+  },
+  "Jaipur": {
+   "lines": 3,
+   "target_passed": [],
+   "no_route": [
+    "metro-jmrc-pink-ext-1d",
+    "metro-jmrc-phase-2"
+   ],
+   "approximate_route": [],
+   "not_confirmed": [
+    "metro-jmrc-pink-line"
+   ],
+   "awards": 0,
+   "awards_no_line": 0,
+   "packages": 1,
+   "packages_no_line": 0
+  },
+  "Kanpur": {
+   "lines": 2,
+   "target_passed": [
+    {
+     "id": "metro-upmrc-kanpur-line-1",
+     "status": "partly_open",
+     "target": "2026-06",
+     "stated_on": "2023-12-21",
+     "source": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/1714/AS270.pdf?source=lsapps"
+    },
+    {
+     "id": "metro-upmrc-kanpur-line-2",
+     "status": "under_construction",
+     "target": "2026-06",
+     "stated_on": "2023-12-21",
+     "source": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/1714/AS270.pdf?source=lsapps"
+    }
+   ],
+   "no_route": [
+    "metro-upmrc-kanpur-line-2"
+   ],
+   "approximate_route": [],
+   "not_confirmed": [],
+   "awards": 0,
+   "awards_no_line": 0,
+   "packages": 0,
+   "packages_no_line": 0
+  },
+  "Kochi": {
+   "lines": 2,
+   "target_passed": [
+    {
+     "id": "metro-kmrl-line-1",
+     "status": "partly_open",
+     "target": "2024-01",
+     "stated_on": "2023-12-21",
+     "source": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/1714/AS270.pdf?source=lsapps"
+    }
+   ],
+   "no_route": [],
+   "approximate_route": [
+    "metro-kmrl-phase-2"
+   ],
+   "not_confirmed": [],
+   "awards": 0,
+   "awards_no_line": 0,
+   "packages": 0,
+   "packages_no_line": 0
+  },
+  "Kolkata": {
+   "lines": 6,
+   "target_passed": [
+    {
+     "id": "metro-kolkata-green-line",
+     "status": "partly_open",
+     "target": "2021-12",
+     "stated_on": "2020-10-07",
+     "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1662327"
+    }
+   ],
+   "no_route": [
+    "metro-kolkata-pink-line"
+   ],
+   "approximate_route": [],
+   "not_confirmed": [
+    "metro-kolkata-blue-line",
+    "metro-kolkata-orange-line"
+   ],
+   "awards": 0,
+   "awards_no_line": 0,
+   "packages": 0,
+   "packages_no_line": 0
+  },
+  "Lucknow": {
+   "lines": 2,
+   "target_passed": [],
+   "no_route": [
+    "metro-upmrc-lucknow-phase-1b"
+   ],
+   "approximate_route": [],
+   "not_confirmed": [
+    "metro-upmrc-lucknow-red-line"
+   ],
+   "awards": 0,
+   "awards_no_line": 0,
+   "packages": 0,
+   "packages_no_line": 0
+  },
+  "Meerut": {
+   "lines": 1,
+   "target_passed": [],
+   "no_route": [],
+   "approximate_route": [],
+   "not_confirmed": [
+    "metro-ncrtc-meerut-metro"
+   ],
+   "awards": 0,
+   "awards_no_line": 0,
+   "packages": 0,
+   "packages_no_line": 0
+  },
+  "Mumbai": {
+   "lines": 14,
+   "target_passed": [
+    {
+     "id": "metro-mmrda-line-2b",
+     "status": "under_construction",
+     "target": "2025-06",
+     "stated_on": "2023-12-21",
+     "source": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/1714/AS270.pdf?source=lsapps"
+    },
+    {
+     "id": "metro-mmrda-line-4",
+     "status": "under_construction",
+     "target": "2025-12",
+     "stated_on": "2023-12-11",
+     "source": "https://bucketapi.rajyasabha.digital/public-bucket/rsdebate/assetstore/13/51/75/135175441324901195746385500818126529092?response-content-type=application%2Fpdf&response-content-disposition=inline%3B+filename%3D%22135175441324901195746385500818126529092.pdf%22"
+    },
+    {
+     "id": "metro-mmrda-line-4a",
+     "status": "under_construction",
+     "target": "2025-12",
+     "stated_on": "2023-12-21",
+     "source": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/1714/AS270.pdf?source=lsapps"
+    },
+    {
+     "id": "metro-mmrda-line-5",
+     "status": "under_construction",
+     "target": "2024-10",
+     "stated_on": "2021-12-16",
+     "source": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/177/AU3180.pdf?source=lsapps"
+    },
+    {
+     "id": "metro-mmrda-line-6",
+     "status": "under_construction",
+     "target": "2025-12",
+     "stated_on": "2023-12-21",
+     "source": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/1714/AS270.pdf?source=lsapps"
+    },
+    {
+     "id": "metro-mmrda-line-7",
+     "status": "partly_open",
+     "target": "2022-03",
+     "stated_on": "2021-12-16",
+     "source": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/177/AU3180.pdf?source=lsapps"
+    },
+    {
+     "id": "metro-mmrda-line-9",
+     "status": "under_construction",
+     "target": "2025-12",
+     "stated_on": "2023-12-21",
+     "source": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/1714/AS270.pdf?source=lsapps"
+    },
+    {
+     "id": "metro-mmrda-line-12",
+     "status": "not_confirmed",
+     "target": "2026-10",
+     "stated_on": "2023-12-11",
+     "source": "https://bucketapi.rajyasabha.digital/public-bucket/rsdebate/assetstore/13/51/75/135175441324901195746385500818126529092?response-content-type=application%2Fpdf&response-content-disposition=inline%3B+filename%3D%22135175441324901195746385500818126529092.pdf%22"
+    }
+   ],
+   "no_route": [
+    "metro-mmrda-line-4a",
+    "metro-mmrda-line-6",
+    "metro-mmrda-line-7a",
+    "metro-mmrda-line-10",
+    "metro-mmrda-line-12",
+    "metro-mmrda-monorail"
+   ],
+   "approximate_route": [
+    "metro-mmrda-line-4",
+    "metro-mmrda-line-5"
+   ],
+   "not_confirmed": [
+    "metro-mmopl-line-1",
+    "metro-mmrda-line-7a",
+    "metro-mmrda-line-10",
+    "metro-mmrda-line-12"
+   ],
+   "awards": 0,
+   "awards_no_line": 0,
+   "packages": 0,
+   "packages_no_line": 0
+  },
+  "Nagpur": {
+   "lines": 3,
+   "target_passed": [
+    {
+     "id": "metro-nagpur-orange-line",
+     "status": "partly_open",
+     "target": "2021-12",
+     "stated_on": "2021-12-16",
+     "source": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/177/AU3180.pdf?source=lsapps"
+    },
+    {
+     "id": "metro-nagpur-aqua-line",
+     "status": "partly_open",
+     "target": "2021-12",
+     "stated_on": "2021-12-16",
+     "source": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/177/AU3180.pdf?source=lsapps"
+    }
+   ],
+   "no_route": [
+    "metro-nagpur-phase-2"
+   ],
+   "approximate_route": [],
+   "not_confirmed": [],
+   "awards": 0,
+   "awards_no_line": 0,
+   "packages": 0,
+   "packages_no_line": 0
+  },
+  "Navi Mumbai": {
+   "lines": 1,
+   "target_passed": [],
+   "no_route": [],
+   "approximate_route": [],
+   "not_confirmed": [
+    "metro-cidco-navi-mumbai-line-1"
+   ],
+   "awards": 0,
+   "awards_no_line": 0,
+   "packages": 0,
+   "packages_no_line": 0
+  },
+  "Noida": {
+   "lines": 4,
+   "target_passed": [],
+   "no_route": [
+    "metro-nmrc-aqua-ext-boraki",
+    "metro-nmrc-aqua-ext-51-gn-sector-4"
+   ],
+   "approximate_route": [
+    "metro-nmrc-aqua-ext-142-botanical"
+   ],
+   "not_confirmed": [],
+   "awards": 0,
+   "awards_no_line": 0,
+   "packages": 0,
+   "packages_no_line": 0
+  },
+  "Patna": {
+   "lines": 2,
+   "target_passed": [],
+   "no_route": [
+    "metro-pmrcl-red-line"
+   ],
+   "approximate_route": [],
+   "not_confirmed": [
+    "metro-pmrcl-blue-line"
+   ],
+   "awards": 0,
+   "awards_no_line": 0,
+   "packages": 0,
+   "packages_no_line": 0
+  },
+  "Pune": {
+   "lines": 9,
+   "target_passed": [],
+   "no_route": [
+    "metro-pune-purple-ext-nigdi",
+    "metro-pune-purple-ext-katraj",
+    "metro-pune-aqua-ext-chandani-chowk",
+    "metro-pune-aqua-ext-wagholi",
+    "metro-pune-line-4",
+    "metro-pune-line-4a"
+   ],
+   "approximate_route": [],
+   "not_confirmed": [],
+   "awards": 141,
+   "awards_no_line": 100,
+   "packages": 44,
+   "packages_no_line": 3
+  },
+  "Surat": {
+   "lines": 3,
+   "target_passed": [
+    {
+     "id": "metro-gmrc-surat-line-1",
+     "status": "under_construction",
+     "target": "2025-06",
+     "stated_on": "2023-12-21",
+     "source": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/1714/AS270.pdf?source=lsapps"
+    },
+    {
+     "id": "metro-gmrc-surat-line-2",
+     "status": "under_construction",
+     "target": "2025-06",
+     "stated_on": "2023-12-21",
+     "source": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/1714/AS270.pdf?source=lsapps"
+    }
+   ],
+   "no_route": [
+    "metro-gmrc-surat-line-2-ext-hsr"
+   ],
+   "approximate_route": [
+    "metro-gmrc-surat-line-1",
+    "metro-gmrc-surat-line-2"
+   ],
+   "not_confirmed": [],
+   "awards": 54,
+   "awards_no_line": 25,
+   "packages": 25,
+   "packages_no_line": 0
+  },
+  "Thane": {
+   "lines": 1,
+   "target_passed": [],
+   "no_route": [],
+   "approximate_route": [
+    "metro-thane-ring-metro"
+   ],
+   "not_confirmed": [],
+   "awards": 0,
+   "awards_no_line": 0,
+   "packages": 0,
+   "packages_no_line": 0
+  }
+ },
+ "approvals": [
+  {
+   "date": "2026-06-10",
+   "title": "Cabinet approves Ahmedabad Metro Rail project Phase 2A (Koteshwar Road to Airport corridor)",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2271056",
+   "read_as": [
+    "project:ahmedabad-2a"
+   ],
+   "flag": null
+  },
+  {
+   "date": "2026-11-11",
+   "title": "Cabinet Approves extension of Aqua Line Metro Rail Corridor from Noida Sector-51 to Greater Noida Sector-04 of route length of 8.449 Km with 5 stations",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2334969",
+   "read_as": [
+    "project:noida-51-gn-sector-4"
+   ],
+   "flag": null
+  }
+ ]
+}

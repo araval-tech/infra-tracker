@@ -1,0 +1,24 @@
+/* Consent banner: fixed to the bottom, so it never moves the page (no layout shift). Not a modal: the page stays usable. */
+.consent { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; padding: 0 12px calc(12px + env(safe-area-inset-bottom, 0px)); pointer-events: none; }
+.consent:focus { outline: none; }
+.consent-in { pointer-events: auto; max-width: 720px; margin: 0 auto; padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18); display: grid; gap: 10px; }
+.consent-text { font-size: 15px; line-height: 1.45; margin: 0; }
+.consent-text a { color: var(--ink); text-decoration: underline; text-underline-offset: 0.2em; }
+.consent-now { font-size: 14px; color: var(--ink-2); margin: 0; }
+.consent-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+/* the two answers look the same: same size, same weight, same colours */
+.consent-btn { min-height: 44px; justify-content: center; font-weight: 600; background: var(--surface-2); color: var(--ink); border: 1px solid var(--line-strong); }
+.foot-btn { min-height: 44px; display: inline-flex; align-items: center; padding: 0; border: 0; background: none; font: inherit; color: var(--ink-2); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+@media (min-width: 640px) {
+  .consent-in { grid-template-columns: 1fr auto; align-items: center; column-gap: 20px; }
+  .consent-now { grid-column: 1; }
+  .consent-btns { grid-column: 2; grid-row: 1 / span 2; width: 260px; }
+}
+/* phones: while the reader types in a search box the banner steps aside (the results list opens under the box and the
+   on-screen keyboard takes the rest); it is back as soon as the box loses focus */
+@media (max-width: 639px) {
+  body:has(input[role='combobox']:focus) .consent, body:has(input[type='search']:focus) .consent { visibility: hidden; }
+}
+.consent-btn:focus-visible, .consent-text a:focus-visible, .foot-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* a visitor who has already chosen (the choice is put on <html> before the first paint): no banner, unless "Cookie settings" asked for it */
+html[data-consent] .consent:not([data-force]) { display: none; }

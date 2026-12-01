@@ -1,0 +1,38 @@
+name: Feature idea
+description: Suggest something new for the site or the tracker.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are welcome. Please read the project rules in CONTRIBUTING.md first (every fact from a public source,
+        the Survey of India boundary, consent-first analytics, seven languages, low-end phones, no captcha-gated
+        sources): an idea that fits them is much easier to build.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does it solve, and for whom?
+      description: e.g. "A commuter on NH-44 can't tell which of the three packages near them is late."
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Data it needs
+      description: If it needs new data, which public source would it come from? Is that source reachable without a login or captcha, and do its robots.txt and terms allow it?
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to work on this myself.

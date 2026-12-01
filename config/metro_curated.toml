@@ -1,0 +1,190 @@
+# Curated metro facts (sources/metro_curated.py; applied by `tracker metro extract` and `tracker metro daily`).
+#
+# A fact read by a person from a named source. It is shown only while its exact quote is found in the stored copy of
+# that source and carries the figure / date stated (the same check as every extracted fact). Official sources first;
+# a news article only where no official text exists yet. No personal data. See the module text for the format.
+
+# --- GMRC: its own project overview page (official) -------------------------------------------------------------
+[[doc]]
+url = "https://www.gujaratmetrorail.com/project-overview2/"
+source = "corp"
+
+  [[doc.fact]]
+  subject = "line:gmrc-ahd-blue-line"
+  field = "opened"
+  value = { date = "2024-12", from = "Thaltej", to = "Thaltej Gam", km = 1.43, text = "section opened" }
+  quote = "An additional 1.43 km stretch from Thaltej to Thaltej Gam opened for public in December 2024"
+
+  [[doc.fact]]
+  subject = "line:gmrc-ahd-blue-line"
+  field = "length_km"
+  value = { number = 21.16 }
+  quote = "East –West 21.16"
+  note = "network table: route length of the East-West corridor"
+
+  [[doc.fact]]
+  subject = "line:gmrc-ahd-blue-line"
+  field = "status"
+  value = { text = "operational" }
+  quote = "opened for public in December 2024 , bringing the total span of Ahmedabad Metro Phase-I to 40.03 km with 31 stations"
+
+  [[doc.fact]]
+  subject = "line:gmrc-ahd-red-line"
+  field = "length_km"
+  value = { number = 18.87 }
+  quote = "North – South 18.87"
+  note = "network table: route length of the North-South corridor"
+
+  [[doc.fact]]
+  subject = "line:gmrc-ahd-red-line"
+  field = "status"
+  value = { text = "operational" }
+  quote = "bringing the total span of Ahmedabad Metro Phase-I to 40.03 km with 31 stations"
+
+  [[doc.fact]]
+  subject = "line:gmrc-ahd-phase-2-mahatma-mandir"
+  field = "opened"
+  value = { date = "2024-09-16", from = "Motera Stadium", to = "Sector-1", text = "section opened" }
+  quote = "covering the Motera to Sector-1 and GNLU to GIFT City sections, was inaugurated by the Hon’ble Prime Minister on 16 th September 2024"
+
+  [[doc.fact]]
+  subject = "line:gmrc-ahd-phase-2-mahatma-mandir"
+  field = "status"
+  value = { text = "operational" }
+  quote = "final section till Mahatma Mandir was inaugurated by the Hon’ble Prime Minister on 11 th January 2026, marking the full commissioning of Ahmedabad Metro Phase-II"
+
+  [[doc.fact]]
+  subject = "line:gmrc-ahd-phase-2-gift-city"
+  field = "opened"
+  value = { date = "2024-09-16", from = "GNLU", to = "GIFT City", text = "section opened" }
+  quote = "covering the Motera to Sector-1 and GNLU to GIFT City sections, was inaugurated by the Hon’ble Prime Minister on 16 th September 2024"
+
+  [[doc.fact]]
+  subject = "line:gmrc-ahd-phase-2-gift-city"
+  field = "status"
+  value = { text = "operational" }
+  quote = "marking the full commissioning of Ahmedabad Metro Phase-II"
+
+  [[doc.fact]]
+  subject = "project:ahmedabad-phase-2"
+  field = "stations"
+  value = { number = 22 }
+  quote = "comprises two corridors with a total length of 28.2 km and 22 stations"
+
+  [[doc.fact]]
+  subject = "line:gmrc-surat-line-2"
+  field = "length_km"
+  value = { number = 18.74 }
+  quote = "Bhesan to Saroli 18.74"
+
+  [[doc.fact]]
+  subject = "project:surat-metro"
+  field = "stations"
+  value = { number = 38 }
+  quote = "Corridor 2- Bhesan to Saroli having 38 stations with a total length of 40.35 km"
+
+  [[doc.fact]]
+  subject = "project:surat-metro"
+  field = "status"
+  value = { text = "under_construction" }
+  quote = "The civil construction work is under progress."
+
+  [[doc.fact]]
+  subject = "project:ahmedabad-2b"
+  field = "stations"
+  value = { number = 3 }
+  quote = "3.33 km elevated corridor consisting of 03 stations"
+
+# --- Union Cabinet release on Phase 2B: the whole operating network, in one sentence (official) --------------------
+[[doc]]
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2232103"
+source = "pib"
+
+  [[doc.fact]]
+  subject = "project:ahmedabad-phase-1"
+  field = "status"
+  value = { text = "operational" }
+  quote = "with total 53 stations have been successfully made operational since Sep-2022 (Phase-I) and January-2026 (Phase-II)"
+
+  [[doc.fact]]
+  subject = "project:ahmedabad-phase-2"
+  field = "status"
+  value = { text = "operational" }
+  quote = "with total 53 stations have been successfully made operational since Sep-2022 (Phase-I) and January-2026 (Phase-II)"
+
+# --- Phase 3 and the Surat extension: not sanctioned by the Union Cabinet; no official text on their stage, so news --
+[[doc]]
+url = "https://deshgujarat.com/2026/10/02/ahmedabad-metro-phase-3-gmrc-begins-tender-process-for-58-5-km-elevated-network-with-43-stations/"
+source = "news"
+title = "Ahmedabad Metro Phase 3: GMRC begins tender process for 58.5-km elevated network with 43 stations (DeshGujarat)"
+published = "2026-10-02"
+
+  [[doc.fact]]
+  subject = "line:gmrc-ahd-3a-godhavi"
+  field = "status"
+  value = { text = "awaiting_approval" }
+  quote = "has already received clearance from the Public Investment Board (PIB) and is awaiting final approval from the Union Cabinet"
+
+  [[doc.fact]]
+  subject = "line:gmrc-ahd-3b-badrabad"
+  field = "status"
+  value = { text = "awaiting_approval" }
+  quote = "has already received clearance from the Public Investment Board (PIB) and is awaiting final approval from the Union Cabinet"
+
+  [[doc.fact]]
+  subject = "line:gmrc-ahd-3a-godhavi"
+  field = "length_km"
+  value = { number = 10.26 }
+  quote = "10.26-km stretch from Thaltej Gam Dead End to Godhavi Dead End, with eight elevated stations"
+
+  [[doc.fact]]
+  subject = "line:gmrc-ahd-3b-badrabad"
+  field = "length_km"
+  value = { number = 12.527 }
+  quote = "12.527-km elevated viaduct from Shilaj Circle to Badrabad Dead End, including seven elevated stations"
+
+[[doc]]
+url = "https://deshgujarat.com/2026/05/28/surat-metro-to-connect-with-bullet-train-3-new-stations-4-4-km-new-line-to-hsr-station-at-antroli-proposed/"
+source = "news"
+title = "Surat Metro to connect with Bullet Train: 3 new stations, 4.4 km new line to HSR station at Antroli proposed (DeshGujarat)"
+published = "2026-05-28"
+
+  [[doc.fact]]
+  subject = "line:gmrc-surat-line-2-ext-hsr"
+  field = "status"
+  value = { text = "awaiting_approval" }
+  quote = "is awaiting final approval from the Union Cabinet"
+
+  [[doc.fact]]
+  subject = "line:gmrc-surat-line-2-ext-hsr"
+  field = "length_km"
+  value = { number = 4.4 }
+  quote = "The 4.4 km-long extension will include three new stations"
+
+# --- Lok Sabha Unstarred Q.1054, 2026-02-05 (MoHUA), Annexure III: phases the Ministry lists as fully operational ---
+[[doc]]
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU1054_J10HGm.pdf?source=lsapps"
+
+  [[doc.fact]]
+  subject = "line:pune-purple-line"
+  field = "status"
+  value = { text = "operational" }
+  quote = "Pune Metro Rail Project (Phase I is fully operational from September, 2024)"
+
+  [[doc.fact]]
+  subject = "line:pune-aqua-line"
+  field = "status"
+  value = { text = "operational" }
+  quote = "Pune Metro Rail Project (Phase I is fully operational from September, 2024)"
+
+  [[doc.fact]]
+  subject = "line:mmrcl-line-3"
+  field = "status"
+  value = { text = "operational" }
+  quote = "Mumbai Metro Rail Line 3 (Project is fully operational from Oct, 2025)"
+
+  [[doc.fact]]
+  subject = "project:ahmedabad-phase-1"
+  field = "status"
+  value = { text = "operational" }
+  quote = "Ahmedabad Metro Rail Project (Phase I is fully operational from December, 2024)"

@@ -1,0 +1,322 @@
+/* The living map (docs/redesign/): theme type, the home page around one map, the time machine, in-page panels and
+   cross-document view transitions. Tokens are in globals.css (Field Atlas = light, Night = dark); motion tokens
+   --dur-* and --ease-* there too. */
+
+/* ---------------------------------------------------------------- type: serif headlines (Atlas), mono caps tags */
+h1, h2 { font-family: var(--font-head); }
+h1 { font-weight: var(--head-weight); letter-spacing: var(--head-track); }
+h2 { font-weight: var(--head-weight); }
+.lm-tag {
+  font-family: var(--tag-font); font-size: 11.5px; font-weight: 600; line-height: 1.35; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--muted); margin: 0;
+}
+.hero-kind, .cue-sub, .pcard-kind { font-family: var(--tag-font); letter-spacing: 0.08em; }
+/* the boxed road badge ("NH 563"): an ink box in Field Atlas, a stone with the NH-yellow cap at night */
+.nh-badge {
+  display: inline-flex; align-items: center; padding: 4px 8px 3px; font: 700 12.5px/1.2 var(--font-mono); letter-spacing: 0.04em;
+  color: var(--ink); border: 1.5px solid var(--ink); border-top: var(--badge-top); border-radius: var(--badge-radius); background: var(--surface);
+}
+
+/* ---------------------------------------------------------------- the map slot (components/shell/map-shell.tsx) */
+.map-slot { position: relative; overflow: hidden; background: var(--map-sea); }
+/* the first-paint silhouette sits over the map's box until the map is drawn: never in the way of a tap */
+.map-slot .map-silhouette, .map-slot .map-loading { pointer-events: none; }
+/* the credits fold behind (i) on the living map and open above the time machine */
+.lm-home .stage .maplibregl-ctrl-bottom-right { z-index: 4; }
+.map-slot-host, .shell-map { position: absolute; inset: 0; }
+/* low tier: the map appears with a short fade, no camera motion (CSS only) */
+:root[data-tier='low'] .shell-map { animation: lm-fade 320ms var(--ease-out) both; }
+@keyframes lm-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------------------------------------------------------------- home: one block to start, then the answer */
+.lm-kicker { margin-bottom: 8px; }
+.hero h1.lm-find { font-size: clamp(31px, 8.4vw, 46px); line-height: 1.04; max-width: 15ch; }
+.lm-find-sub { margin-top: 10px; color: var(--ink-2); font-size: 16px; line-height: 1.45; max-width: 46ch; }
+.lm-headline { padding: 4px var(--gutter) 16px; }
+.lm-hl {
+  font-family: var(--font-head); font-weight: var(--head-weight); letter-spacing: var(--head-track);
+  font-size: clamp(21px, 5.6vw, 27px); line-height: 1.22; max-width: 26ch; text-wrap: balance;
+}
+.lm-hl .num { font-weight: 700; font-variant-numeric: proportional-nums; }
+.lm-hl .num-late { color: var(--late-text); }
+.lm-headline .hero-metro { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 16px; }
+.lm-headline .hero-metro a { font-size: 15px; color: var(--ink-2); margin-left: 2px; white-space: nowrap; display: inline-block; padding: 12px 0; }
+.lm-headline .num-late { color: var(--late-text); font-weight: 700; }
+
+/* browse by state: no search and no location needed */
+.lm-states { margin-top: 12px; max-width: 560px; }
+.lm-states > summary {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; list-style: none;
+  font-weight: 600; color: var(--ink); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 0.25em;
+}
+.lm-states > summary::-webkit-details-marker { display: none; }
+.lm-states > summary .count { font-weight: 600; color: var(--muted); font-size: 14px; text-decoration: none; }
+.lm-states > summary::after { content: ''; width: 8px; height: 8px; border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); transform: rotate(45deg); margin: -4px 2px 0; }
+.lm-states[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+.lm-state-list { list-style: none; padding: 0; margin: 4px 0 8px; columns: 2 230px; column-gap: 22px; }
+.lm-state-list li { break-inside: avoid; }
+.lm-state-list a { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; min-height: 44px; padding: 10px 0 8px; border-bottom: 1px solid var(--line); text-decoration: none; }
+.lm-state-list a:hover .nm { text-decoration: underline; }
+.lm-state-list .nm { font-weight: 600; min-width: 0; }
+.lm-state-list .meta { font-size: 13.5px; color: var(--muted); white-space: nowrap; }
+.lm-state-list .late { color: var(--late-text); font-weight: 600; }
+
+/* ---------------------------------------------------------------- the time machine bar (on the map) */
+.tm {
+  position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 3; padding: 8px 12px 8px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); color: var(--ink);
+}
+.tm-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.tm-play {
+  flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer;
+  background: var(--ink); color: var(--ground); transition: transform var(--dur-1) var(--ease-out);
+}
+.tm-play:active { transform: scale(0.94); }
+.tm-play svg { width: 18px; height: 18px; fill: currentColor; }
+.tm-play:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.tm-read { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; margin: 0; }
+.tm-when { font: 700 19px/1.1 var(--font-cond); font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+.tm-count { font-size: 13.5px; line-height: 1.3; color: var(--ink-2); }
+.tm-exit { flex: none; min-height: 40px; font-size: 14px; }
+.tm-track { position: relative; height: 32px; margin: 6px 4px 0; cursor: pointer; touch-action: none; outline: none; border-radius: 6px; }
+.tm-track:focus-visible { box-shadow: 0 0 0 3px var(--focus); }
+.tm-rail { position: absolute; left: 0; right: 0; top: 9px; height: 4px; border-radius: 2px; background: var(--line); }
+.tm-past { position: absolute; inset: 0; border-radius: 2px; background: var(--ink-2); transform-origin: left center; }
+.tm-future { position: absolute; top: 0; bottom: 0; right: 0; background: repeating-linear-gradient(90deg, var(--line-strong) 0 4px, transparent 4px 7px); }
+.tm-tick { position: absolute; top: -2px; width: 1px; height: 8px; background: var(--line-strong); }
+.tm-tick span { position: absolute; top: 9px; transform: translateX(-50%); font-size: 11px; line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tm-now { position: absolute; top: -7px; width: 4px; height: 18px; margin-left: -2px; border-radius: 2px; background: var(--cap); box-shadow: 0 0 0 1.5px var(--ground); }
+.tm-now-lab { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); font: 700 10.5px/1 var(--tag-font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
+.tm-now[data-pulse='true'] { animation: tm-pulse 900ms var(--ease-out) both; }
+@keyframes tm-pulse { from { box-shadow: 0 0 0 1.5px var(--ground), 0 0 0 0 var(--cap); } to { box-shadow: 0 0 0 1.5px var(--ground), 0 0 0 10px transparent; } }
+.tm-head { position: absolute; top: -6px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--ground); border: 3px solid var(--ink); box-shadow: var(--shadow); }
+.tm:not([data-on]) .tm-head { opacity: 0; }
+.tm-key { display: flex; flex-wrap: wrap; gap: 2px 14px; list-style: none; padding: 0; margin: 4px 0 0; font-size: 12.5px; color: var(--ink-2); }
+.tm-key li { display: inline-flex; align-items: center; gap: 6px; }
+.tm-key i { display: inline-block; width: 22px; border-radius: 3px; }
+.tm-key i[data-k='building'] { height: 3px; background: var(--ontime); }
+.tm-key i[data-k='late'] { height: 6px; background: var(--late); }
+.tm-key i[data-k='past'] { height: 2px; background: var(--done); }
+.tm-note { margin: 4px 0 0; font-size: 12px; line-height: 1.35; color: var(--muted); max-width: 90ch; }
+/* phones: the bar keeps to two lines until the replay runs */
+@media (max-width: 1023px) {
+  .tm { left: 8px; right: 8px; bottom: 8px; padding: 6px 10px 6px; }
+  .tm-count { font-size: 13px; }
+  .tm:not([data-on]) .tm-note { display: none; }
+  /* idle: one compact row (Play and the invitation) so the map keeps the band; the slider comes with the replay */
+  .tm:not([data-on]) { right: 52px; padding: 5px 12px 5px 6px; }
+  .tm:not([data-on]) .tm-track { display: none; }
+  .tm:not([data-on]) .tm-when { font-size: 16px; }
+  .tm:not([data-on]) .tm-count { font-size: 12.5px; }
+  /* while the film runs the map gets the room; the note is back when it stops */
+  .tm[data-playing] .tm-note { display: none; }
+  .tm-key { font-size: 12px; gap: 0 10px; }
+}
+
+/* ---------------------------------------------------------------- in-page panels (components/shell/panel.tsx) */
+.lm-panel {
+  position: fixed; z-index: 30; left: 0; right: 0; bottom: var(--tab-h); max-height: calc(100svh - var(--band) - var(--tab-h) + 6px); overflow: auto; overscroll-behavior: contain;
+  background: var(--surface); color: var(--ink); border-top: 1px solid var(--line-strong); border-radius: 18px 18px 0 0;
+  box-shadow: 0 -12px 32px -14px rgb(0 0 0 / 0.35); transform: translateY(0); opacity: 1;
+  transition: transform var(--dur-3) var(--ease-spring), opacity var(--dur-2) var(--ease-out);
+}
+.lm-panel[data-open='false'] { transform: translateY(104%); opacity: 0; pointer-events: none; transition-timing-function: var(--ease-in), var(--ease-out); }
+@starting-style { .lm-panel[data-open='true'] { transform: translateY(104%); opacity: 0; } }
+/* the NH-yellow cap wipes in once as the panel arrives (used sparingly: panels and arrivals on an item's page) */
+.lm-panel[data-open='true']::before { content: ''; position: sticky; display: block; top: 0; height: 4px; margin-bottom: -4px; background: var(--cap); transform-origin: left center; animation: cap-wipe 640ms var(--ease-out) both; z-index: 1; }
+.lm-panel-in { padding: 12px var(--gutter) 18px; display: grid; gap: 10px; }
+.lm-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-right: -8px; }
+.lm-panel h2 { font-size: clamp(22px, 5.6vw, 28px); line-height: 1.12; outline: none; max-width: 30ch; }
+.lm-sub { color: var(--ink-2); font-size: 15.5px; margin-top: -4px; }
+.lm-line { font-size: 15.5px; color: var(--ink-2); }
+.lm-line .late-by { color: var(--late-text); font-weight: 600; }
+.lm-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px 16px; margin: 2px 0 0; padding: 10px 0 0; border-top: 1px solid var(--line); }
+.lm-facts div { min-width: 0; }
+.lm-facts dd { margin: 3px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.lm-money { font-family: var(--font-cond); font-size: 19px; font-weight: 700; }
+.lm-prog { margin-top: 2px; }
+.lm-note { color: var(--muted); font-size: 14px; }
+.lm-open {
+  justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 10px 18px; margin-top: 4px;
+  border-radius: 999px; background: var(--ink); color: var(--ground); font-weight: 600; text-decoration: none;
+  transition: transform var(--dur-1) var(--ease-out);
+}
+.lm-open:active { transform: scale(0.97); }
+.lm-open svg { width: 18px; height: 18px; }
+@media (min-width: 1024px) {
+  /* over the sheet, in the sheet's place (the shell: docs/redesign/shell.md) */
+  .lm-panel {
+    top: calc(var(--bar-h) + 8px); bottom: var(--gap); left: var(--gap); right: auto; width: var(--sheet-w); max-height: none;
+    border: 1px solid var(--line-strong); border-radius: var(--r-sheet); box-shadow: var(--sheet-shadow), 0 24px 48px -28px rgb(0 0 0 / 0.5);
+  }
+  .lm-panel[data-open='false'] { transform: translateX(calc(-100% - 2 * var(--gap))); }
+  @starting-style { .lm-panel[data-open='true'] { transform: translateX(calc(-100% - 2 * var(--gap))); opacity: 0; } }
+  .lm-panel-in { padding: 22px var(--gutter) 28px; gap: 12px; }
+  .lm-panel h2 { font-size: 32px; }
+}
+
+/* ---------------------------------------------------------------- home on the shell: the stage and the sheet
+   (docs/redesign/shell.md; the other pages: frame.css). The map is fixed behind (z-index -1, the root's back
+   layer); the home page's three text blocks are one sheet over it: floating at the left with its own scroll on wide
+   screens, rising over the map's band on narrower ones. The panel slides over the sheet in its place. */
+:root { --col-w: var(--sheet-w); }
+.lm-home { --ground: var(--sheet-solid); }
+.lm-home .lm-col { position: static; z-index: auto; }
+.lm-home .stage.lm-stage { position: fixed; z-index: -1; margin: 0; border: 0; min-height: 0; overflow: visible; }
+.lm-home .stage.lm-stage .map-tools { top: calc(var(--stage-t) + 10px); }
+@media (min-width: 1024px) {
+  .lm-home {
+    --stage-l: calc(var(--gap) + var(--sheet-w) + 10px);
+    --stage-t: var(--bar-h);
+    --sticky-top: 0px;
+    --gutter: 26px;
+    position: absolute; top: calc(var(--bar-h) + 8px); bottom: var(--gap); left: var(--gap); width: var(--sheet-w);
+    overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scroll-timeline: --sheet block; scroll-padding-top: 12px;
+    scrollbar-width: thin; scrollbar-gutter: stable;
+    background: var(--sheet-bg); border: 1px solid var(--sheet-edge); border-radius: var(--r-sheet); box-shadow: var(--sheet-shadow);
+  }
+  .lm-home .lm-col { width: auto; background: none; border: 0; }
+  .lm-home .map-zone { display: contents; }
+  .lm-home .stage.lm-stage { inset: var(--stage-t) 0 var(--credit-h) var(--stage-l); height: auto; }
+  .lm-home .stage.lm-stage .map-slot-host { left: calc(-1 * var(--stage-l)); top: calc(-1 * var(--stage-t)); right: 0; bottom: calc(-1 * var(--credit-h)); }
+  .lm-home .home-col.home-key, .lm-home .home-col.home-rest { grid-column: auto; grid-row: auto; }
+  .lm-home .tm { left: 16px; right: 76px; bottom: 6px; max-width: 820px; padding: 10px 16px 10px; }
+  .lm-home .map-note { position: static; max-width: 460px; }
+  .lm-home .hero { padding-top: 18px; }
+  .lm-home .hero h1.lm-find { font-size: clamp(34px, 2.9vw, 44px); }
+  .lm-home .site-foot { margin-top: 12px; }
+}
+@media (max-width: 1023px) {
+  .lm-home {
+    --band: 53svh;
+    position: relative; margin-top: calc(var(--band) - var(--lap)); padding-bottom: calc(var(--tab-h) + 6px); min-height: calc(100svh - var(--band));
+    background: var(--sheet-bg); border-top: 1px solid var(--sheet-edge); border-radius: calc(var(--r-sheet) + 6px) calc(var(--r-sheet) + 6px) 0 0;
+    box-shadow: 0 -14px 30px -18px rgb(0 0 0 / 0.45);
+  }
+  .lm-home::before { content: ''; display: block; width: 40px; height: 4px; margin: 8px auto 0; border-radius: 2px; background: var(--line-strong); }
+  .lm-home .stage.lm-stage { top: var(--bar-h); left: 0; right: 0; height: calc(var(--band) - var(--bar-h) - var(--lap) - var(--credit-h)); }
+  .lm-home .stage.lm-stage .map-slot-host { bottom: calc(-1 * (var(--lap) + var(--credit-h))); }
+  .lm-home .stage.lm-stage .maplibregl-ctrl-bottom-right { bottom: var(--lap); }
+  html[data-panel-open] .lm-home .stage.lm-stage { z-index: 25; box-shadow: 0 10px 30px -16px rgb(0 0 0 / 0.5); }
+  .lm-home .map-zone { position: static; }
+  .lm-home .hero { padding-top: 6px; }
+}
+html:has(.lm-home) { --band: 53svh; }
+
+/* ---------------------------------------------------------------- page transitions (cross-document) */
+@view-transition { navigation: auto; }
+.site-head { view-transition-name: site-head; }
+.f-title h1, .proj-title h1 { view-transition-name: page-title; }
+/* a clicked card title carries the name (lib/vt-script.ts): this page's own h1 lets go of it meanwhile */
+html.vt-title :is(.f-title h1, .proj-title h1):not([data-vt-on]) { view-transition-name: none; }
+::view-transition { pointer-events: none; }
+::view-transition-group(root) { animation-duration: var(--dur-3); animation-timing-function: var(--ease-out); }
+::view-transition-group(site-head) { animation-duration: var(--dur-3); animation-timing-function: var(--ease-out); z-index: 10; }
+::view-transition-group(page-title) { animation-duration: var(--dur-4); animation-timing-function: var(--ease-out); z-index: 9; }
+::view-transition-group(map) { animation-duration: var(--dur-4); animation-timing-function: var(--ease-in-out); }
+::view-transition-old(map), ::view-transition-new(map) { height: 100%; object-fit: cover; }
+::view-transition-old(page-title), ::view-transition-new(page-title) { height: 100%; object-fit: none; object-position: left top; }
+/* the shell (docs/redesign/shell.md): the bar and the tab bar stay put, the pill slides under the section names, the
+   map hands over its camera, and the sheet's content goes out 12 px up as the new one comes in. Layers, bottom up:
+   the page (with the sheet), the map (the sheet cut out of it), the map's overlays, the titles, the bar. */
+::view-transition-group(tab-bar) { animation-duration: var(--dur-3); animation-timing-function: var(--ease-out); z-index: 10; }
+::view-transition-group(sec-pill) { animation-duration: var(--dur-4); animation-timing-function: var(--ease-spring); z-index: 11; }
+::view-transition-group(seg-highways), ::view-transition-group(seg-metro), ::view-transition-group(seg-rail),
+::view-transition-group(seg-tenders), ::view-transition-group(seg-firms) { animation-duration: var(--dur-3); z-index: 12; }
+::view-transition-group(map) { z-index: 0; }
+::view-transition-group(*.map-ui) { z-index: 1; animation-duration: var(--dur-3); }
+/* the page (root: the sheet's content) goes out 12 px up as the new one comes in */
+::view-transition-old(root) { animation: vt-sheet-out var(--dur-2) var(--ease-in) both; }
+::view-transition-new(root) { animation: vt-sheet-in var(--dur-3) var(--ease-out) 60ms both; }
+@keyframes vt-sheet-out { to { opacity: 0; transform: translateY(-12px); } }
+@keyframes vt-sheet-in { from { opacity: 0; transform: translateY(12px); } }
+/* wide stage pages: the map runs full bleed under the sheet, and its picture sits above the page's: the sheet's
+   shape is cut out of it (an even-odd hole whose corners follow the sheet's radius, 15-degree steps), so the sheet
+   shows through while the map stays put around it */
+@media (min-width: 1024px) {
+  ::view-transition-old(map), ::view-transition-new(map) {
+    clip-path: polygon(evenodd,
+      0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+      var(--gap) calc(var(--bar-h) + 8px + var(--r-sheet) * 1),
+      calc(var(--gap) + var(--r-sheet) * 0.0341) calc(var(--bar-h) + 8px + var(--r-sheet) * 0.7412),
+      calc(var(--gap) + var(--r-sheet) * 0.134) calc(var(--bar-h) + 8px + var(--r-sheet) * 0.5),
+      calc(var(--gap) + var(--r-sheet) * 0.2929) calc(var(--bar-h) + 8px + var(--r-sheet) * 0.2929),
+      calc(var(--gap) + var(--r-sheet) * 0.5) calc(var(--bar-h) + 8px + var(--r-sheet) * 0.134),
+      calc(var(--gap) + var(--r-sheet) * 0.7412) calc(var(--bar-h) + 8px + var(--r-sheet) * 0.0341),
+      calc(var(--gap) + var(--r-sheet) * 1) calc(var(--bar-h) + 8px),
+      calc(var(--gap) + var(--sheet-w) - var(--r-sheet) * 1) calc(var(--bar-h) + 8px),
+      calc(var(--gap) + var(--sheet-w) - var(--r-sheet) * 0.7412) calc(var(--bar-h) + 8px + var(--r-sheet) * 0.0341),
+      calc(var(--gap) + var(--sheet-w) - var(--r-sheet) * 0.5) calc(var(--bar-h) + 8px + var(--r-sheet) * 0.134),
+      calc(var(--gap) + var(--sheet-w) - var(--r-sheet) * 0.2929) calc(var(--bar-h) + 8px + var(--r-sheet) * 0.2929),
+      calc(var(--gap) + var(--sheet-w) - var(--r-sheet) * 0.134) calc(var(--bar-h) + 8px + var(--r-sheet) * 0.5),
+      calc(var(--gap) + var(--sheet-w) - var(--r-sheet) * 0.0341) calc(var(--bar-h) + 8px + var(--r-sheet) * 0.7412),
+      calc(var(--gap) + var(--sheet-w)) calc(var(--bar-h) + 8px + var(--r-sheet) * 1),
+      calc(var(--gap) + var(--sheet-w)) calc(100% - var(--gap) - var(--r-sheet) * 1),
+      calc(var(--gap) + var(--sheet-w) - var(--r-sheet) * 0.0341) calc(100% - var(--gap) - var(--r-sheet) * 0.7412),
+      calc(var(--gap) + var(--sheet-w) - var(--r-sheet) * 0.134) calc(100% - var(--gap) - var(--r-sheet) * 0.5),
+      calc(var(--gap) + var(--sheet-w) - var(--r-sheet) * 0.2929) calc(100% - var(--gap) - var(--r-sheet) * 0.2929),
+      calc(var(--gap) + var(--sheet-w) - var(--r-sheet) * 0.5) calc(100% - var(--gap) - var(--r-sheet) * 0.134),
+      calc(var(--gap) + var(--sheet-w) - var(--r-sheet) * 0.7412) calc(100% - var(--gap) - var(--r-sheet) * 0.0341),
+      calc(var(--gap) + var(--sheet-w) - var(--r-sheet) * 1) calc(100% - var(--gap)),
+      calc(var(--gap) + var(--r-sheet) * 1) calc(100% - var(--gap)),
+      calc(var(--gap) + var(--r-sheet) * 0.7412) calc(100% - var(--gap) - var(--r-sheet) * 0.0341),
+      calc(var(--gap) + var(--r-sheet) * 0.5) calc(100% - var(--gap) - var(--r-sheet) * 0.134),
+      calc(var(--gap) + var(--r-sheet) * 0.2929) calc(100% - var(--gap) - var(--r-sheet) * 0.2929),
+      calc(var(--gap) + var(--r-sheet) * 0.134) calc(100% - var(--gap) - var(--r-sheet) * 0.5),
+      calc(var(--gap) + var(--r-sheet) * 0.0341) calc(100% - var(--gap) - var(--r-sheet) * 0.7412),
+      var(--gap) calc(100% - var(--gap) - var(--r-sheet) * 1),
+      var(--gap) calc(var(--bar-h) + 8px + var(--r-sheet) * 1));
+  }
+}
+/* narrower: the map runs on under the sheet's rounded lap; the lap is the sheet's */
+@media (max-width: 1023px) {
+  ::view-transition-old(map), ::view-transition-new(map) { clip-path: inset(0 0 var(--lap) 0); }
+}
+/* the theme switch (components/shell/bar.tsx): the whole page is one picture, the new one revealed in a circle from
+   the switch */
+html.theme-vt *, html.theme-vt *::before, html.theme-vt *::after { view-transition-name: none !important; }
+html.theme-vt::view-transition-old(root) { animation: none; }
+html.theme-vt::view-transition-new(root) { animation: theme-reveal var(--dur-4) var(--ease-in-out) both; }
+@keyframes theme-reveal {
+  from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0)); }
+  to { clip-path: circle(var(--vt-r, 150%) at var(--vt-x, 50%) var(--vt-y, 0)); }
+}
+.cap-wipe .site-head::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 3px; background: var(--cap);
+  transform-origin: left center; animation: cap-wipe 900ms var(--ease-out) both; pointer-events: none;
+}
+@keyframes cap-wipe { 0% { transform: scaleX(0); opacity: 1; } 55% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .lm-panel, .lm-panel[data-open='false'] { transition: none; }
+  .cap-wipe .site-head::after, .lm-panel::before { animation: none; display: none; }
+}
+@media print {
+  .lm-panel, .tm, .map-slot { display: none !important; }
+  .lm-home { position: static; overflow: visible; margin: 0; border: 0; box-shadow: none; background: none; width: auto; }
+}
+
+/* ---------------------------------------------------------------- phones: search first, the map peeks in the first screen */
+@media (max-width: 1023px) {
+  .lm-kicker { display: none; }
+  .hero h1.lm-find { font-size: clamp(27px, 7.4vw, 34px); max-width: 17ch; }
+  .lm-find-sub { font-size: 15px; margin-top: 6px; }
+  .lm-home .hero .search { margin-top: 12px; }
+  .lm-home .hero .search > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .lm-home .hero .near-me { margin-top: 6px; }
+  .lm-states { margin-top: 2px; }
+  .lm-hl { font-size: clamp(19px, 5.2vw, 23px); }
+  .lm-headline .hero-metro { font-size: 15px; margin-top: 8px; padding-top: 8px; }
+  .lm-headline .caveat-btn { margin-top: 2px; }
+}
+
+/* Field Atlas: survey contours in the opening block's top corner, fading out before the text (none at night) */
+.lm-home .hero { position: relative; isolation: isolate; }
+.lm-home .hero::before {
+  content: ''; position: absolute; z-index: -1; top: 0; right: 0; width: min(62%, 300px); height: 150px; pointer-events: none;
+  background: var(--contours) no-repeat right -30px top -18px / 420px auto;
+  -webkit-mask-image: linear-gradient(to left, #000 35%, transparent), linear-gradient(to bottom, #000 45%, transparent);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(to left, #000 35%, transparent), linear-gradient(to bottom, #000 45%, transparent);
+  mask-composite: intersect; opacity: 0.85;
+}
+@media (max-width: 1023px) { .lm-home .hero::before { width: 46%; height: 96px; background-size: 330px auto; } }

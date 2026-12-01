@@ -1,0 +1,55 @@
+{
+ "_resultflag": 1,
+ "total_count": 367,
+ "message": "success",
+ "list": [
+  {
+   "id": "59061",
+   "title": "Government of India Introduces Concessional Local Pass for National Highway Users Living Near Fee Plazas",
+   "body_value": "",
+   "a_date_val": "2026-10-27",
+   "start_date_val": "",
+   "end_dat_val": "",
+   "upload_file": [
+    {
+     "nid": "59061",
+     "description": "",
+     "uf_target_id": "https://nhai.gov.in/nhai/sites/default/files/2026-10/NHAI_Press_Release-Plazas-27-10-2026.pdf",
+     "filesize": "125 KB"
+    }
+   ]
+  },
+  {
+   "id": "59035",
+   "title": "NHAI Issues Guidelines for Upgradation, Maintenance and Smart Monitoring of Toilet Facilities & Parking at National Highway Toll Plazas",
+   "body_value": "",
+   "a_date_val": "2026-10-23",
+   "start_date_val": "",
+   "end_dat_val": "",
+   "upload_file": [
+    {
+     "nid": "59035",
+     "description": "",
+     "uf_target_id": "https://nhai.gov.in/nhai/sites/default/files/2026-10/NHAI_Press_en_Release-23-10-2026.pdf",
+     "filesize": "130 KB"
+    }
+   ]
+  },
+  {
+   "id": "59032",
+   "title": "NHAI Strengthens Air Pollution Control Measures Across Delhi-NCR through Intensified Dust-Control Measures and Faster Decongestion of National Highways",
+   "body_value": "",
+   "a_date_val": "2026-10-22",
+   "start_date_val": "",
+   "end_dat_val": "",
+   "upload_file": [
+    {
+     "nid": "59032",
+     "description": "",
+     "uf_target_id": "https://nhai.gov.in/nhai/sites/default/files/2026-10/NHAI_Press_Eng__Release-22-10-2026.pdf",
+     "filesize": "314 KB"
+    }
+   ]
+  }
+ ]
+}

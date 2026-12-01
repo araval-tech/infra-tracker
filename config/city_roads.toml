@@ -1,0 +1,321 @@
+# Major city road projects: flyovers, elevated corridors, ring / peripheral roads, coastal roads, sea links, big
+# bridges, grade separators, underpasses, ROBs in cities, signal-free corridors and big road-widening packages, built
+# by municipal corporations, development authorities, state PWDs' city works and Smart City SPVs.
+# Read by src/infra_tracker/sources/sh_*.py (`tracker cr ...`, layer city_road); the survey behind every choice is
+# docs/research/city-roads.md.
+#
+# Identity and matching only: agencies, their city and state, the pages to read. Nothing here is shown as a fact.
+# Out of scope: routine repairs, potholes, footpaths, resurfacing (any work that is not a structure / corridor counts
+# only from settings.major_min_cost_cr), rural roads, and anything already in the state-highway, state-expressway or
+# NHAI layers.
+#
+# Same hard rules as config/state_highways.toml (robots.txt, UA infra-tracker/0.1, >= 2 s per host, no captcha / login
+# / JS work-arounds, never a land-acquisition page or column, no personal data).
+
+[settings]
+page_refresh_days = 6
+osm_cache_days = 30
+# a city work that is not a structure / corridor (flyover, bridge, ROB, underpass, elevated, ring road, sea link,
+# grade separator, coastal road, signal-free corridor) counts as "major" from this cost (crore, any published basis)
+major_min_cost_cr = 25
+
+# ---------------------------------------------------------------------------------------------------------------
+# agencies (`usable` = we read its own site; city = the city the rows belong to, or "by district")
+# ---------------------------------------------------------------------------------------------------------------
+
+[[agency]]
+key = "RBDCK"
+name = "Roads and Bridges Development Corporation of Kerala"
+state = "Kerala"
+city = "by district"
+site = "https://web.rbdck.com/"
+usable = true
+note = "project listing (status, % done) + one detail page per project (administrative / technical / revised sanction with order dates and amounts, district, completion date, category, length, lanes); flyovers go to city roads, ROBs / bridges / roads to state highways; buildings and the land-acquisition stage listing are never read"
+
+[[agency]]
+key = "HMDA"
+name = "Hyderabad Metropolitan Development Authority"
+state = "Telangana"
+city = "Hyderabad"
+site = "https://www.hmda.gov.in/"
+usable = true
+note = "flyovers and bridges tables (length, width, project cost, expenditure, completion / inauguration date); all completed 1998-2013"
+
+[[agency]]
+key = "SMC"
+name = "Surat Municipal Corporation (Bridge Cell)"
+state = "Gujarat"
+city = "Surat"
+site = "https://www.suratmunicipal.gov.in/"
+usable = true
+note = "Bridge Cell work-in-progress page linking one PDF per bridge (location, lanes, start, cost, opening notes); technical drawing PDFs (<n>T.pdf) are skipped"
+
+[[agency]]
+key = "PMRDA"
+name = "Pune Metropolitan Region Development Authority"
+state = "Maharashtra"
+city = "Pune"
+site = "https://www.pmrda.gov.in/"
+usable = true
+note = "English project pages (administrative approval, length, current status prose); the land-acquisition component of a cost and the land-acquisition pages are never read"
+
+[[agency]]
+key = "MCGM"
+name = "Municipal Corporation of Greater Mumbai (BMC)"
+state = "Maharashtra"
+city = "Mumbai"
+site = "https://portal.mcgm.gov.in/"
+usable = false
+note = "the portal is a JavaScript-only SAP shell (not worked around); coastalroad.mcgm.gov.in does not resolve"
+
+[[agency]]
+key = "MMRDA"
+name = "Mumbai Metropolitan Region Development Authority"
+state = "Maharashtra"
+city = "Mumbai"
+site = "https://mmrda.maharashtra.gov.in/"
+usable = false
+note = "certificate chain not trusted (eMudhra); certificate checks are never disabled"
+
+[[agency]]
+key = "BSRDCL"
+name = "Bihar State Road Development Corporation"
+state = "Bihar"
+city = "Patna"
+site = "https://bsrdcl.bihar.gov.in/"
+usable = false
+note = "no page of city works we read; the J.P. Ganga Path entry below is curated from its all-projects PDF"
+
+[[agency]]
+key = "GBA"
+name = "Greater Bengaluru Authority (BBMP)"
+state = "Karnataka"
+city = "Bengaluru"
+site = "https://site.bbmp.gov.in/"
+usable = false
+note = "site.bbmp.gov.in and www.bbmp.gov.in time out; bbmp.gov.in and the GBA site fail TLS; BDA times out; KRDCL and B-SMILE do not resolve"
+
+[[agency]]
+key = "GHMC"
+name = "Greater Hyderabad Municipal Corporation"
+state = "Telangana"
+city = "Hyderabad"
+site = "https://www.ghmc.gov.in/"
+usable = false
+note = "no public SRDP (Strategic Road Development Plan) page (SRDP.aspx 404); works monitoring needs a login"
+
+[[agency]]
+key = "GCC"
+name = "Greater Chennai Corporation"
+state = "Tamil Nadu"
+city = "Chennai"
+site = "https://chennaicorporation.gov.in/"
+usable = false
+note = "budget PDFs (department expenditure) only; not parsed yet"
+
+[[agency]]
+key = "KMC"
+name = "Kolkata Municipal Corporation"
+state = "West Bengal"
+city = "Kolkata"
+site = "https://www.kmcgov.in/"
+usable = false
+note = "TLS handshake fails, plain http times out; KMDA does not resolve / fails TLS"
+
+[[agency]]
+key = "DDA"
+name = "Delhi Development Authority"
+state = "Delhi"
+city = "Delhi"
+site = "https://dda.gov.in/"
+usable = false
+note = "TLS fails"
+
+[[agency]]
+key = "DLPWD"
+name = "Public Works Department, Government of NCT of Delhi"
+state = "Delhi"
+city = "Delhi"
+site = "https://pwddelhi.gov.in/"
+usable = false
+note = "the Project Work Report table is filled by script from an undocumented endpoint; not used (needs a user decision)"
+
+[[agency]]
+key = "PMC"
+name = "Pune Municipal Corporation"
+state = "Maharashtra"
+city = "Pune"
+site = "https://www.pmc.gov.in/"
+usable = false
+note = "JavaScript-only"
+
+[[agency]]
+key = "AMC"
+name = "Amdavad Municipal Corporation"
+state = "Gujarat"
+city = "Ahmedabad"
+site = "https://ahmedabadcity.gov.in/"
+usable = false
+note = "TLS fails (unsafe legacy renegotiation); AUDA lists work names only"
+
+[[agency]]
+key = "JDA"
+name = "Jaipur Development Authority"
+state = "Rajasthan"
+city = "Jaipur"
+site = "https://jda.urban.rajasthan.gov.in/"
+usable = false
+note = "TLS fails; JDA's tenders are in our tenders table (Rajasthan eProc)"
+
+[[agency]]
+key = "LDA"
+name = "Lucknow Development Authority"
+state = "Uttar Pradesh"
+city = "Lucknow"
+site = "https://ldalucknow.in/"
+usable = false
+note = "project pages name works only; flyover news posts (event log material, not read yet)"
+
+# ---------------------------------------------------------------------------------------------------------------
+# agency pages (crawler = the reader in sh_agency_parsers.py)
+# ---------------------------------------------------------------------------------------------------------------
+
+[[page]]
+agency = "RBDCK"
+url = "https://web.rbdck.com/index.php/projects/"
+crawler = "rbdck"
+# category listings 1-4 (ongoing + completed) and one detail page per listed project; flyovers -> city_road,
+# ROBs / river bridges / roads -> state_highway (works)
+
+[[page]]
+agency = "HMDA"
+url = "https://www.hmda.gov.in/"
+crawler = "hmda"
+
+[[page]]
+agency = "SMC"
+url = "https://www.suratmunicipal.gov.in/Departments/BridgeCellWIP"
+crawler = "smc_bridges"
+
+[[page]]
+agency = "PMRDA"
+url = "https://www.pmrda.gov.in/en/"
+crawler = "pmrda"
+paths = ["bridges/", "double-decker-flyover-pune-university/"]
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# curated registry entries: a major city road no agency page of ours lists (the agency's own site cannot be read),
+# entered by hand from an OFFICIAL source page we hold. Identity only (id, agency, name, states, city, structure)
+# plus `fact` rows; every fact names its field, value, the page's URL and publisher, and the words it was read from.
+# Nothing else is filled in: a field without a fact stays unknown. (Round 4, 2026-11-26.)
+#   fact.field   length_km | approved | award_date | work_start | scheduled_completion | actual_completion | cost
+#                (cost: cost_cr, kind, basis_key, label)
+# Added 2026-11-29 from official pages fetched into data/raw/curated_city_roads/2026-11-29/ (robots.txt respected,
+# the project's own user agent): Mumbai Coastal Road (South) (PIB Mumbai release of 13-May-2023; BMC's 2025-26
+# budget speech, a plain PDF under mcgm.gov.in/irj/go/km/docs/, not the script portal) and Patna J.P. Ganga Path
+# (BSRDCL's all-projects PDF). Biju Expressway is a state-highway corridor: config/state_highways.toml.
+# Not entered: Bengaluru Peripheral Ring Road (BDA's engineering-section page, bda.karnataka.gov.in, fails TLS with an
+# expired certificate on 29-Nov-2026; certificate checks are never disabled). Hyderabad Regional Ring Road is already
+# an NHAI record (nhai-n-09093-02001-ts) and Pune Ring Road (MSRDC) a state-expressway record (msrdc-pune-ring-road).
+# ---------------------------------------------------------------------------------------------------------------
+
+[[project]]
+id = "atal-setu-mumbai-trans-harbour-link"
+agency = "MMRDA"
+name = "Atal Setu (Mumbai Trans Harbour Link, Sewri – Nhava Sheva)"
+states = ["Maharashtra"]
+city = "Mumbai"
+structure = "sea_link"
+
+[[project.fact]]
+field = "actual_completion"
+value = "2024-01-12"
+as_of = "2024-01-12"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1995650"
+publisher = "PIB (Prime Minister's Office), 12-Jan-2024"
+quote = "inaugurated Atal Bihari Vajpayee Sewri-Nhava Sheva Atal Setu in Navi Mumbai today."  # (the words before name a person: left out)
+
+[[project.fact]]
+field = "length_km"
+value = 21.8
+as_of = "2024-01-12"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1995650"
+publisher = "PIB (Prime Minister's Office), 12-Jan-2024"
+quote = "is about a 21.8 km long 6-lane bridge having about 16.5 km length over the sea and about 5.5 km on the land"
+
+[[project.fact]]
+field = "cost"
+cost_cr = 17840
+kind = "unspecified"
+basis_key = "construction_cost_as_stated"
+label = "construction cost as stated at the inauguration (\"more than\")"
+as_of = "2024-01-12"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1995650"
+publisher = "PIB (Prime Minister's Office), 12-Jan-2024"
+quote = "MTHL Atal Setu has been constructed at the cost of more than Rs 17,840 crores"
+
+[[project]]
+id = "mumbai-coastal-road-south"
+agency = "MCGM"
+name = "Mumbai Coastal Road (South): Princess Street Flyover – Bandra-Worli Sea Link"
+states = ["Maharashtra"]
+city = "Mumbai"
+structure = "coastal_road"
+
+[[project.fact]]
+field = "length_km"
+value = 10.58
+as_of = "2023-05-13"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1923919"
+publisher = "PIB Mumbai, 13-May-2023"
+quote = "The construction of the 10.58 km long Coastal Road Southern Section from the Princess Street Flyover on Shyamaldas Gandhi Marg to the Worli side of the Worli Bandra Sea Link is currently in full swing"
+
+[[project.fact]]
+field = "opened_part"
+value = "2025-01-27"
+as_of = "2025-02-04"
+url = "https://www.mcgm.gov.in/irj/go/km/docs/documents/MCGM%20Department%20List/Chief%20Accountant%20(Finance)/Budget/Budget%20Estimate%202025-2026/1-%20MC's%20Speech/BUDGET%20A,B,G/ENGLISH%20SPEECH.pdf"
+publisher = "Brihanmumbai Municipal Corporation, Budget Estimates 2025-26 (Commissioner's speech), 04-Feb-2025"
+quote = "south bound carriageway from Bandra Worli Sea-Link to Princess Street Flyover and north bound carriageway from Netaji Subhashchandra Bose Marg (Marine Drive) to Bandra Worli Sea-Link have been operational since 27.01.2025"
+
+[[project.fact]]
+field = "progress"
+pct = 94.5
+as_of = "2025-02-04"
+url = "https://www.mcgm.gov.in/irj/go/km/docs/documents/MCGM%20Department%20List/Chief%20Accountant%20(Finance)/Budget/Budget%20Estimate%202025-2026/1-%20MC's%20Speech/BUDGET%20A,B,G/ENGLISH%20SPEECH.pdf"
+publisher = "Brihanmumbai Municipal Corporation, Budget Estimates 2025-26 (Commissioner's speech), 04-Feb-2025"
+quote = "94.50% of the Mumbai Coastal Road (South) Project work has been completed till date"
+
+[[project.fact]]
+field = "scheduled_completion"
+value = "2025-05"
+as_of = "2025-02-04"
+url = "https://www.mcgm.gov.in/irj/go/km/docs/documents/MCGM%20Department%20List/Chief%20Accountant%20(Finance)/Budget/Budget%20Estimate%202025-2026/1-%20MC's%20Speech/BUDGET%20A,B,G/ENGLISH%20SPEECH.pdf"
+publisher = "Brihanmumbai Municipal Corporation, Budget Estimates 2025-26 (Commissioner's speech), 04-Feb-2025"
+quote = "balance work of the project is scheduled for completion by May 2025"
+
+[[project]]
+id = "patna-jp-ganga-path"
+agency = "BSRDCL"
+name = "J.P. Ganga Path, Patna (Digha – Didarganj)"
+states = ["Bihar"]
+city = "Patna"
+structure = "corridor"
+
+[[project.fact]]
+field = "length_km"
+value = 20.5
+url = "https://bsrdcl.bihar.gov.in/all%20projects/ALL%20PROJECTS.pdf"
+publisher = "Bihar State Road Development Corporation, list of projects (PDF, undated; read 29-Nov-2026)"
+quote = "J.P. Ganga Path (Digha-Didarganj), Length- 20.5 km with a total cost of Rs. 3831.00 Crores"
+
+[[project.fact]]
+field = "cost"
+cost_cr = 3831
+kind = "unspecified"
+basis_key = "total_cost_as_stated"
+label = "total cost as stated in BSRDCL's project list"
+url = "https://bsrdcl.bihar.gov.in/all%20projects/ALL%20PROJECTS.pdf"
+publisher = "Bihar State Road Development Corporation, list of projects (PDF, undated; read 29-Nov-2026)"
+quote = "J.P. Ganga Path (Digha-Didarganj), Length- 20.5 km with a total cost of Rs. 3831.00 Crores"

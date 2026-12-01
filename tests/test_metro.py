@@ -1,0 +1,726 @@
+"""Metro / RRTS: catalogue matching, deterministic parsing of PIB releases and Parliament annexures, quote
+verification, the daily snapshot diff (versions + events), OSM geometry, export shape, tender targets. Offline: real
+document fixtures (tests/fixtures/metro_*.json) and synthetic facts; no network, no LLM."""
+
+import json
+from datetime import date
+from pathlib import Path
+
+import pytest
+from sqlalchemy import select
+
+from infra_tracker import db
+from infra_tracker.sources import metro_catalogue as mc
+from infra_tracker.sources import metro_export as mx_export
+from infra_tracker.sources import metro_extract as mx
+from infra_tracker.sources import metro_osm as mo
+from infra_tracker.sources import metro_registry as mr
+from infra_tracker.sources import metro_store as ms
+from infra_tracker.sources import metro_tables as mt
+
+FIX = Path(__file__).parent / "fixtures"
+
+
+def doc(name: str) -> dict:
+    return json.loads((FIX / name).read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="module")
+def cat():
+    return mc.load()
+
+
+@pytest.fixture
+def meng(engine):
+    ms.ensure_tables(engine)
+    return engine
+
+
+def by(facts, subject=None, field=None):
+    return [f for f in facts if (subject is None or f["subject"] == subject) and (field is None or f["field"] == field)]
+
+
+# --- catalogue ---------------------------------------------------------------------------------------------------
+
+def test_catalogue_is_consistent(cat):
+    assert len(cat.lines) >= 100 and len(cat.projects) >= 50
+    for l in cat.lines.values():
+        assert l.registry_id(cat).split(":")[0] in ("metro", "rrts")
+        for p in l.projects:
+            assert l.id in cat.projects[p].lines
+    assert cat.lines["bmrcl-pink-line"].public_id(cat) == "metro-bmrcl-pink-line"
+    assert cat.lines["ncrtc-delhi-meerut"].public_id(cat) == "rrts-ncrtc-delhi-meerut"
+
+
+def test_norm_name():
+    assert mc.norm_name("Bangalore Metro Rail Project Phase-2A & 2B") == "bangalore metro rail project phase 2a 2b"
+    assert mc.norm_name("Delhi Metro Phase V (A)") == "delhi metro phase 5a"
+    assert mc.norm_name("Pune Metro Line III") == "pune metro line 3"
+
+
+@pytest.mark.parametrize("name,key", [
+    ("Bangalore Metro Rail Project Phase-2", "bmrcl-phase-2"),
+    ("Bangalore Metro Rail Project Phase-2A & 2B", "bmrcl-phase-2a-2b"),
+    ("Delhi Metro Phase IV (03 Priority Corridors)", "dmrc-p4-priority"),
+    ("Delhi Metro Phase IV (02 Remaining Corridors)", "dmrc-p4-balance"),
+    ("Cabinet approves Rithala-Kundli corridor of Delhi Metro Phase-IV project", "dmrc-p4-rithala-kundli"),
+    ("Delhi Metro Phase V (A)", "dmrc-p5a"),
+    ("Chennai Metro Rail Project Phase 2", "cmrl-phase-2"),
+    ("Pune Metro Rail Project Phase-1 Extension (Swargate to Katraj)", "pune-swargate-katraj"),
+    ("Extension of Noida Metro Aqua line from Depot Station to Boraki MMTH", "noida-depot-boraki"),
+    ("Navi Mumbai Metro Line 1", "navi-mumbai-line-1"),
+    ("Delhi Meerut RRTS", "rrts-delhi-meerut"),
+])
+def test_official_names_map_to_projects(cat, name, key):
+    assert mc.best_project(cat, name) == key
+
+
+# --- quote verification ------------------------------------------------------------------------------------------
+
+def test_quote_verification():
+    text = "The total completion cost of the project is Rs.15,611 crore.\nIt has 31\n stations."
+    f = {"field": "cost", "value": {"number": 15611.0}, "quote": "completion cost of the project is Rs.15,611 crore"}
+    assert mx.verify(f, text)
+    assert not mx.verify({**f, "value": {"number": 15711.0}}, text)  # the figure is not in the quote
+    assert not mx.verify({**f, "quote": "completion cost is Rs.15,611 crore"}, text)  # the quote is not in the text
+    # PDF line breaks inside a quote do not matter
+    assert mx.verify({"field": "stations", "value": {"number": 31}, "quote": "It has 31 stations"}, text)
+    assert mx.quote_has_number("Rs.Rs.9,857.85 crore", 9857.85)
+    assert mx.quote_has_date("likely to be completed by December, 2026", "2026-12")
+    assert not mx.quote_has_date("likely to be completed by December, 2026", "2027-12")
+
+
+def test_llm_output_is_validated(cat):
+    d = {"id": "x", "source": "metro_sansad", "title": "Q", "published_at": "2026-07-23",
+         "body": "1 Bangalore Metro Rail Project Phase-2 26,405.14 72.09 95.70"}
+    res = {"facts": [
+        {"target": "project:bmrcl-phase-2", "name_as_written": "Bangalore Metro Rail Project Phase-2",
+         "field": "progress_pct", "number": 95.7, "date": "", "text": "", "cost_kind": "none", "section_from": "",
+         "section_to": "", "as_of": "2026-06", "quote": "Bangalore Metro Rail Project Phase-2 26,405.14 72.09 95.70"},
+        # the target does not match the quoted row: dropped, then re-mapped from the name pattern
+        {"target": "line:cmrl-line-3", "name_as_written": "Bangalore Metro Rail Project Phase-2", "field": "length_km",
+         "number": 72.09, "date": "", "text": "", "cost_kind": "none", "section_from": "", "section_to": "",
+         "as_of": "", "quote": "Bangalore Metro Rail Project Phase-2 26,405.14 72.09"},
+        # an invented quote is kept but marked unverified (never shown)
+        {"target": "project:bmrcl-phase-2", "name_as_written": "Bangalore Metro Rail Project Phase-2",
+         "field": "target_date", "number": 0, "date": "2026-12", "text": "Dec 2026", "cost_kind": "none",
+         "section_from": "", "section_to": "", "as_of": "", "quote": "expected to be completed by December 2026"},
+    ]}
+    out = mx.validate_llm(res, d, cat, ["namma-metro"])
+    assert [f["subject"] for f in out] == ["project:bmrcl-phase-2"] * 3
+    assert out[0]["verified"] and out[1]["verified"] and out[1]["mapping"] == "pattern"
+    assert not out[2]["verified"]
+
+
+# --- PIB rules ---------------------------------------------------------------------------------------------------
+
+def test_pib_cabinet_release(cat):
+    d = doc("metro_pib_cabinet_bmrcl_p3.json")
+    facts = mx.finalize(mx.rule_pib(d, cat), d)
+    p = "project:bmrcl-phase-3"
+    sanc = by(facts, p, "sanctioned")
+    assert sanc and sanc[0]["value"] == {"date": "2024-08-16", "body": "Union Cabinet"}
+    cost = by(facts, p, "cost")[0]
+    assert cost["value"]["number"] == 15611.0 and cost["value"]["kind"] == "sanctioned" and cost["verified"]
+    assert by(facts, p, "length_km")[0]["value"]["number"] == 44.65
+    assert by(facts, p, "stations")[0]["value"]["number"] == 31
+    assert by(facts, "line:bmrcl-p3-jp-nagar-kempapura", "length_km")[0]["value"]["number"] == 32.15
+    assert by(facts, "line:bmrcl-p3-hosahalli-kadabagere", "stations")[0]["value"]["number"] == 9
+    assert all(f["verified"] for f in facts)
+
+
+def test_pib_opening_release(cat):
+    d = doc("metro_pib_opening_indore.json")
+    facts = mx.finalize(mx.rule_pib(d, cat), d)
+    op = by(facts, "line:mpmrcl-indore-yellow-line", "opened")
+    assert op and op[0]["value"]["date"] == "2026-09-05" and op[0]["verified"]
+    # a sentence recalling an earlier opening is not dated by the release
+    hist = {"title": "Namo Bharat completes a year", "published_at": "2026-10-18", "source": "metro_pib",
+            "body": "Namo Bharat operations commenced in October 2023 with the inauguration of the 17 km priority "
+                    "section between Sahibabad and Duhai."}
+    assert not by(mx.rule_pib(hist, cat), field="opened")
+
+
+# --- Parliament annexure tables ----------------------------------------------------------------------------------
+
+def test_annexure_progress_cost_table(cat):
+    d = doc("metro_sansad_ls845.json")
+    tables = mt.split_tables(d["body"])
+    assert [k for k, _ in tables[0]["columns"]] == ["cost", "length_km", "progress_pct"] and tables[0]["as_of"] == "2026-06"
+    facts = mt.doc_facts(d, cat)
+    assert facts and all(f["verified"] for f in facts)
+    p2 = {f["field"]: f["value"]["number"] for f in by(facts, "project:bmrcl-phase-2")}
+    assert p2 == {"cost": 26405.14, "length_km": 72.09, "progress_pct": 95.7}
+    # "Phase 2" stays in the name: Chennai's row is the project, not the city
+    assert by(facts, "project:cmrl-phase-2", "progress_pct")[0]["value"]["number"] == 54.62
+    assert by(facts, "project:cmrl-phase-2", "progress_pct")[0]["as_of"] == "2026-06"
+    # the funds-released table is never read as project costs
+    assert not [f for f in facts if f["field"] == "cost" and f["value"]["number"] == 2254.0]
+    # "Preliminary works under progress" = approved, construction not started
+    st = by(facts, "project:lucknow-1b", "status")
+    assert st and st[0]["value"]["text"] == "approved_not_started"
+
+
+def test_annexure_sanction_phrases(cat):
+    facts = mt.doc_facts(doc("metro_sansad_ls1943.json"), cat)
+    s = by(facts, "project:noida-depot-boraki", "sanctioned")
+    assert s and s[0]["value"]["date"] == "2025-07-24"
+    assert by(facts, "project:jaipur-phase-2", "sanctioned")[0]["value"]["date"] == "2026-04-28"
+
+
+def test_annexure_original_and_expected_completion(cat):
+    facts = mt.doc_facts(doc("metro_sansad_rs853.json"), cat)
+    t = by(facts, "line:mmrda-line-4", "target_date")
+    assert {(f["value"]["date"], f["value"].get("basis")) for f in t} == {("2021-07", "sanction"), ("2025-12", None)}
+    hist = mr._target_history([{**f, "id": str(i), "tier": "official", "source": "sansad"} for i, f in enumerate(t)])
+    assert [h["date"] for h in hist] == ["2021-07", "2025-12"] and hist[1]["moved_by_days"] > 1500
+
+
+def test_annexure_sections_opened(cat):
+    facts = mt.doc_facts(doc("metro_sansad_rs229.json"), cat)
+    green = by(facts, "line:dmrc-green-line", "opened")
+    assert green and green[0]["value"]["km"] == 11.18 and green[0]["value"]["fy"] == "2018-19"
+    assert all(f["verified"] for f in by(facts, field="opened"))
+    # a section row never becomes the line's own length
+    assert not by(facts, "line:dmrc-green-line", "length_km")
+    # the project's name leading the cell comes off: 'Metro Railway Kolkata Noapara to Dakshineswar 4.1' is the Blue
+    # Line's stretch (Noapara is also the Yellow Line's end, Dakshineswar is not)
+    blue = by(facts, "line:kolkata-blue-line", "opened")
+    assert blue and (blue[0]["value"]["from"], blue[0]["value"]["to"], blue[0]["value"]["km"]) == ("Noapara", "Dakshineswar", 4.1)
+    assert all(not f["value"]["from"].startswith(("Delhi Metro", "Kolkata Metro", "Bangalore Metro"))
+               for f in by(facts, field="opened"))
+
+
+# --- snapshot: baseline, then a change is a version + events ----------------------------------------------------
+
+def _put(conn, subject, field, value, *, doc_id="d1", url="https://sansad.in/x.pdf", published="2026-02-05",
+         quote="row", source="sansad", tier="official", verified=True):
+    d = {"id": doc_id, "source": f"metro_{source}", "url": url, "title": "Q", "published_at": published}
+    f = {"subject": subject, "field": field, "value": value, "quote": quote, "verified": verified,
+         "mapping": "pattern", "confidence": 0.8}
+    ms.replace_doc_facts(conn, d, f"rule-{field}-{subject}", [f], "t")
+
+
+def test_snapshot_baseline_then_changes(meng, cat):
+    with meng.begin() as conn:
+        _put(conn, "project:surat-metro", "sanctioned", {"date": "2019-03-07", "body": "Union Cabinet"}, doc_id="p1",
+             source="pib", published="2019-03-07")
+        _put(conn, "project:surat-metro", "cost", {"number": 12020.32, "kind": "sanctioned"}, doc_id="p1",
+             source="pib", published="2019-03-07")
+        _put(conn, "project:surat-metro", "progress_pct", {"number": 60.0}, doc_id="s1", published="2025-03-01")
+        _put(conn, "project:surat-metro", "target_date", {"date": "2025-06", "text": "June, 2025"}, doc_id="s1",
+             published="2025-03-01")
+        _put(conn, "line:gmrc-surat-line-1", "length_km", {"number": 21.61}, doc_id="p1", source="pib",
+             published="2019-03-07")
+        # Wikipedia-only figure: stored, never shown
+        _put(conn, "line:gmrc-surat-line-2", "stations", {"number": 18}, doc_id="w1", source="wikipedia",
+             tier="wikipedia", url="https://en.wikipedia.org/wiki/Surat_Metro")
+    s1 = mr.snapshot(meng, cat, today=date(2026, 3, 1), log=lambda *a: None)
+    assert s1["new"] > 90 and s1["events"] == 0  # the baseline has no events
+    with meng.connect() as conn:
+        row = conn.execute(select(db.registry_projects).where(db.registry_projects.c.id == "metro:gmrc-surat-line-1")).mappings().first()
+    assert row["status_key"] == "under_construction" and row["scheduled_completion_date"] == "2025-06"
+    assert row["late_by_days"] == 244 and row["public_id"] == "metro-gmrc-surat-line-1"
+    # a later Parliament answer: new progress and a later target; the line's first section opens
+    with meng.begin() as conn:
+        _put(conn, "project:surat-metro", "progress_pct", {"number": 81.1}, doc_id="s2", published="2026-07-23")
+        _put(conn, "project:surat-metro", "target_date", {"date": "2027-03", "text": "March, 2027"}, doc_id="s2",
+             published="2026-07-23")
+        _put(conn, "line:gmrc-surat-line-1", "opened", {"date": "2026-08-01", "km": 6.5, "from": "Sarthana",
+                                                        "to": "Kapodra"}, doc_id="n1", source="news",
+             tier="news", published="2026-08-01", url="https://example.com/surat")
+    s2 = mr.snapshot(meng, cat, today=date(2026, 8, 2), log=lambda *a: None)
+    assert s2["changed"] >= 2
+    with meng.connect() as conn:
+        evs = {e.event_type: e for e in conn.execute(select(db.events).where(
+            db.events.c.item_id == "metro:gmrc-surat-line-1")).fetchall()}
+        vers = conn.execute(select(db.registry_project_versions).where(
+            db.registry_project_versions.c.registry_id == "metro:gmrc-surat-line-1")).fetchall()
+    assert {"scheduled_completion_changed", "progress_reported", "registry_status_changed",
+            "metro_section_opened"} <= set(evs)
+    assert db.loads(evs["scheduled_completion_changed"].data)["delta_days"] == 638
+    assert evs["metro_section_opened"].source_url == "https://example.com/surat"
+    assert [v.kind for v in sorted(vers, key=lambda v: v.version)] == ["baseline", "change"]
+    # an unchanged day adds no version
+    s3 = mr.snapshot(meng, cat, today=date(2026, 8, 2), log=lambda *a: None)
+    assert s3["changed"] == 0 and s3["events"] == 0
+    # the Wikipedia-only station count is listed as unverified, not used
+    with meng.connect() as conn:
+        a = json.loads(conn.execute(select(db.registry_projects.c.attrs).where(
+            db.registry_projects.c.id == "metro:gmrc-surat-line-2")).scalar())
+    assert a["stations"] is None and a["unverified"][0]["field"] == "stations"
+    # cost lineage reaches the shared costs table (item_type metro_project)
+    with meng.connect() as conn:
+        c = conn.execute(select(db.costs).where(db.costs.c.item_type == "metro_project",
+                                                db.costs.c.item_id == "surat-metro")).fetchall()
+    assert [x.amount_inr for x in c] == [120203200000]
+
+
+# --- export ------------------------------------------------------------------------------------------------------
+
+def test_export_shape(meng, cat, tmp_path):
+    with meng.begin() as conn:
+        _put(conn, "project:dmrc-p4-rithala-kundli", "sanctioned", {"date": "2024-12-06", "body": "Union Cabinet"},
+             doc_id="p1", source="pib", published="2024-12-06")
+        _put(conn, "project:dmrc-p4-rithala-kundli", "cost", {"number": 6230.0, "kind": "sanctioned",
+                                                              "basis_text": "completion cost"}, doc_id="p1",
+             source="pib", published="2024-12-06")
+        _put(conn, "project:dmrc-p4-rithala-kundli", "cost", {"number": 6230.99, "kind": "unspecified"}, doc_id="s1")
+        _put(conn, "project:dmrc-p4-rithala-kundli", "progress_pct", {"number": 3.02}, doc_id="s1")
+        _put(conn, "project:dmrc-p4-rithala-kundli", "target_date", {"date": "2026-01", "text": "Jan 2026"}, doc_id="s1")
+    mr.snapshot(meng, cat, today=date(2026, 11, 9), log=lambda *a: None)
+    files = mx_export.build(meng, today=date(2026, 11, 9), cat=cat)
+    out = tmp_path / "data"
+    mx_export.write(files, out)
+    assert mx_export.check(out) == []
+    idx = json.loads((out / "metro/index.json").read_text())
+    assert sum(idx["totals"]["by_status"].values()) == idx["totals"]["lines"]
+    assert idx["geometry"]["licence"] == "ODbL-1.0"
+    card = json.loads((out / "metro/lines/metro-dmrc-red-ext-rithala-kundli.json").read_text())
+    for k in mx_export.CARD_KEYS:
+        assert k in card
+    assert card["agency"] == "metro" and card["status"]["key"] == "under_construction"
+    assert card["status"]["late"] is True and "Jan-2026" in card["status"]["late_text"]
+    assert card["plain"]["cost"]["cost_cr"] == 6230.0 and card["plain"]["cost"]["scope"] == "line"
+    assert card["plain"]["cost"]["source"]["source"] == "pib"
+    when = [l["text"] for l in card["plain"]["when"]["lines"]]
+    assert any("Union Cabinet on 06-Dec-2024" in t for t in when)
+    for line in card["plain"]["when"]["lines"]:
+        assert line["source"] and line["source"]["url"]  # every plain claim carries its source
+    geo = json.loads((out / "geo/metro.geojson").read_text())
+    assert geo["attribution"] == "© OpenStreetMap contributors" and geo["licence"] == "ODbL-1.0"
+    mn = json.loads((out / "metro/lines.min.json").read_text())
+    assert set(mx_export.MIN_KEYS) <= set(mn["rows"][0])
+    assert {r["cat"] for r in mn["rows"] if r["agency"] == "metro"} == {"metro"}  # 2.7 map filter
+    assert all(r["cat"] == "fast" for r in mn["rows"] if r["agency"] == "rrts")
+    assert all(f["properties"]["cat"] in ("metro", "fast") for f in geo["features"])
+    stn = json.loads((out / "geo/metro-stations.geojson").read_text())
+    assert all(f["properties"]["cat"] in ("metro", "fast") for f in stn["features"])
+    # stale cards are pruned
+    (out / "metro/lines/metro-gone.json").write_text("{}")
+    mx_export.write(files, out)
+    assert not (out / "metro/lines/metro-gone.json").exists()
+
+
+# --- OpenStreetMap ---------------------------------------------------------------------------------------------------
+
+def test_osm_build(cat):
+    way = lambda i, pts, role="": {"type": "way", "ref": i, "role": role,
+                                   "geometry": [{"lon": x, "lat": y} for x, y in pts]}
+    payload = {"elements": [
+        {"type": "relation", "id": 1, "tags": {"route": "subway", "network": "Delhi Metro", "ref": "1",
+                                               "name": "Red Line"},
+         "members": [way(10, [(77.10, 28.70), (77.15, 28.70), (77.20, 28.70)]), way(11, [(77.20, 28.70), (77.25, 28.70)])]},
+        {"type": "relation", "id": 2, "tags": {"route": "subway", "network": "Lahore Metro", "ref": "O"},
+         "members": [way(20, [(74.3, 31.5), (74.4, 31.5)])]},
+        {"type": "way", "id": 30, "tags": {"railway": "construction", "construction": "subway",
+                                           "name": "Namma Metro Pink Line"},
+         "geometry": [{"lon": 77.60, "lat": 12.90}, {"lon": 77.61, "lat": 12.95}]},
+        {"type": "node", "id": 40, "lat": 28.7001, "lon": 77.15, "tags": {"railway": "station", "station": "subway",
+                                                                         "name": "Pitampura"}},
+        {"type": "node", "id": 41, "lat": 28.80, "lon": 77.15, "tags": {"railway": "station", "station": "subway",
+                                                                       "name": "Far away"}},
+    ]}
+    b = mo.build(cat, payload)
+    assert b["geoms"]["dmrc-red-line"]["source"] == "osm_route" and b["geoms"]["dmrc-red-line"]["osm_ids"] == [1]
+    assert b["geoms"]["bmrcl-pink-line"]["source"] == "osm_construction"
+    assert not any(g["osm_ids"] == [2] for g in b["geoms"].values())  # a neighbour's line matches no catalogue line
+    assert [s["name"] for s in b["stations"]] == ["Pitampura"] and b["stations"][0]["lines"] == ["dmrc-red-line"]
+    assert 13 < b["geoms"]["dmrc-red-line"]["length_km"] < 16
+
+
+# --- tenders -----------------------------------------------------------------------------------------------------
+
+def test_tender_targets(meng, cat):
+    from infra_tracker.sources import metro_tenders
+    from infra_tracker.tender_link import TenderView, score_target
+    mr.snapshot(meng, cat, today=date(2026, 11, 9), log=lambda *a: None)
+    targets = {t.project_id: t for t in metro_tenders.tender_targets(meng)}
+    t = targets["metro-dmrc-p4-lajpat-nagar-saket"]
+    tv = TenderView("x", "cppp", "Delhi Metro Rail Corporation Limited", "Delhi Metro Rail Corporation Limited",
+                    "Signalling for Lajpat Nagar - Saket G Block corridor", "Signalling for Lajpat Nagar - Saket G Block corridor",
+                    "Delhi", None, "metro", "works")
+    s, _ = score_target(t, tv)
+    assert s >= 0.6
+    other = targets["metro-cmrl-line-3"]
+    assert score_target(other, tv)[0] == 0.0  # Chennai's line never matches a DMRC tender
+    assert mc.tender_target(cat, "cppp", "Chennai Metro Rail Limited", "Viaduct works corridor-3")["line"] == "cmrl-line-3"
+
+
+def test_rrts_is_a_fast_train_on_lines_and_stations():
+    rows = [{"id": "registry:rrts", "public_id": "rrts-ncrtc-delhi-meerut", "agency": "rrts", "name": "Namo Bharat",
+             "geometry": json.dumps({"type": "LineString", "coordinates": [[77.2, 28.6], [77.7, 29.0]]})},
+            {"id": "registry:m", "public_id": "metro-dmrc-red", "agency": "metro", "name": "Red Line",
+             "geometry": json.dumps({"type": "LineString", "coordinates": [[77.1, 28.7], [77.3, 28.7]]})}]
+    cards = {r["id"]: {"status": {"key": "partly_open", "late": False}, "raw": {"system": "s", "city": "Delhi", "route": "osm"}}
+             for r in rows}
+    fc = mx_export.lines_geojson(rows, cards)
+    assert {f["properties"]["id"]: f["properties"]["cat"] for f in fc["features"]} == {
+        "rrts-ncrtc-delhi-meerut": "fast", "metro-dmrc-red": "metro"}
+    st = [{"id": "s1", "lines": json.dumps(["L-rrts"]), "lon": 77.5, "lat": 28.8, "name": "Meerut South", "system": "rrts",
+           "status": "open"},
+          {"id": "s2", "lines": json.dumps(["L-rrts", "L-red"]), "lon": 77.2, "lat": 28.6, "name": "Anand Vihar",
+           "system": "dmrc", "status": "open"}]
+    pid_of = {"L-rrts": "rrts-ncrtc-delhi-meerut", "L-red": "metro-dmrc-red"}
+    cat_of = {"rrts-ncrtc-delhi-meerut": "fast", "metro-dmrc-red": "metro"}
+    got = {f["properties"]["name"]: f["properties"]["cat"] for f in mx_export.stations_geojson(st, pid_of, cat_of)["features"]}
+    assert got == {"Meerut South": "fast", "Anand Vihar": "metro"}  # a shared interchange stays with the metro
+
+
+# --- what official text says is open (metro_openings: rules only) -----------------------------------------------
+
+def _pib(title, body, published="2026-02-22"):
+    return {"id": "x", "source": "metro_pib", "title": title, "body": body, "published_at": published}
+
+
+def _ans(body, title="Lok Sabha 18 Unstarred Q.3000: Namo Bharat Regional Rapid Transit System", published="2026-08-06"):
+    return {"id": "y", "source": "metro_sansad", "title": title, "body": body, "published_at": published}
+
+
+RRTS_TITLE = "Prime Minister inaugurates India’s first Namo Bharat RRTS and dedicates Delhi–Meerut Namo Bharat Corridor to the Nation"
+RRTS = "line:ncrtc-delhi-meerut"
+MEERUT = "line:ncrtc-meerut-metro"
+
+
+def test_title_dedicating_the_whole_corridor_is_a_full_opening(cat):
+    from infra_tracker.sources import metro_openings as mop
+    d = _pib(RRTS_TITLE, "The Prime Minister inaugurated the Namo Bharat Rapid Rail and the Meerut Metro route today in "
+                         "Meerut, describing the project as a new surge of energy. The integrated system uses the Metro "
+                         "for travel within the city.")
+    facts = mx.finalize(mop.doc_facts(d, cat), d)
+    st = by(facts, RRTS, "status")
+    assert [f["value"]["text"] for f in st] == ["operational"] and st[0]["quote"] == RRTS_TITLE and st[0]["verified"]
+    # the release states no length: none is assumed, and the Meerut Metro gets an opening, not a status
+    assert not by(facts, field="operational_km") and not by(facts, MEERUT, "status")
+    assert [f["value"]["date"] for f in by(facts, RRTS, "opened")] == ["2026-02-22"]
+    assert [f["value"]["date"] for f in by(facts, MEERUT, "opened")] == ["2026-02-22"]
+    # a section dedicated in the title, or a body that opens only a section, never opens the whole corridor
+    sec_title = _pib("PM dedicates priority section of Delhi–Meerut Namo Bharat Corridor to the Nation", d["body"])
+    assert not by(mop.doc_facts(sec_title, cat), field="status")
+    sec_body = _pib(RRTS_TITLE, "The Prime Minister today inaugurated the 17 km priority section of the Delhi-Ghaziabad-"
+                                "Meerut RRTS Corridor between Sahibabad and Duhai Depot.", published="2023-10-20")
+    assert not by(mop.doc_facts(sec_body, cat), field="status")
+    # a visit announced ahead is not an opening
+    assert not mop.doc_facts(_pib("PM to dedicate Delhi–Meerut Namo Bharat Corridor to the Nation on 22nd February",
+                                  d["body"]), cat)
+
+
+def test_fully_operational_sentence_in_a_parliament_answer(cat):
+    from infra_tracker.sources import metro_openings as mop
+    d = _ans("Will the Minister be pleased to state:\n(a) the milestones achieved following the full \n"
+             "operationalisation of the 82- kilometre Delhi-Ghaziabad-Meerut corridor \nin February, 2026;\n \nANSWER\n"
+             "(a): The 82.15 Km long India’s first Namo Bharat Regional Rapid \nTransit System (RRTS) corridor namely, "
+             "Delhi -Ghaziabad-Meerut RRTS \ncorridor (which includes 23 km of Meerut metro network on same \n"
+             "infrastructure) has become fully operational since February, 2026.  \n  \n…2/- \n-2- \n"
+             "(c): The Delhi -Ghaziabad-Meerut Namo Bharat RRTS \ncorridor is fully operational since February, 2026. "
+             "Further, the corridors from Delhi to Karnal \nand Delhi to Bawal are likely to be fully operational "
+             "once sanctioned.\n")
+    facts = mx.finalize(mop.doc_facts(d, cat), d)
+    assert all(f["verified"] for f in facts)  # quotes join the PDF's wrapped lines; they still match the stored text
+    assert {(f["value"]["text"], f["value"].get("since")) for f in by(facts, RRTS, "status")} == {("operational", "2026-02")}
+    assert [f["value"]["number"] for f in by(facts, RRTS, "operational_km")] == [82.15]
+    # the Meerut Metro's share of the corridor: a length, never a status of its own
+    share = by(facts, MEERUT, "operational_km")
+    assert [(f["value"]["number"], f["value"]["part_of"]) for f in share] == [(23.0, "ncrtc-delhi-meerut")]
+    assert not by(facts, MEERUT, "status")
+    # nothing is read from the question, and a plan ('likely to be fully operational') is not a report
+    assert {f["subject"] for f in facts} == {RRTS, MEERUT}
+
+
+def test_a_section_fully_operational_never_opens_the_line(cat):
+    from infra_tracker.sources import metro_openings as mop
+    d = _pib("Cabinet approves Kochi Metro Rail Project Phase-II from JLN Stadium to Infopark via Kakkanad",
+             "Phase-I in Kochi from Aluva to Petta, covering a length of 25.6 Km with 22 stations at an estimated "
+             "completion cost of Rs.5181.79 crore is fully operational.", published="2022-09-07")
+    facts = mx.finalize(mop.doc_facts(d, cat), d)
+    km = by(facts, "line:kmrl-line-1", "operational_km")
+    assert [(f["value"]["number"], f["value"]["from"], f["value"]["to"], f["verified"]) for f in km] == \
+        [(25.6, "Aluva", "Petta", True)]
+    assert not by(facts, field="status")  # Aluva – Petta is not the line's two ends (Aluva – Thrippunithura)
+
+
+def test_dated_section_openings(cat):
+    from infra_tracker.sources import metro_openings as mop
+    kol = _pib("Metro Railway witnessed an unprecedented growth in development of infrastructure during 2021",
+               "The Prime Minister inaugurated the extended stretch of North-South Metro from Noapara to Dakshineswar "
+               "(4.1 Km length) on 22.02.2021 & flagged off the first Metro on this stretch. This extension helps the "
+               "people of Kolkata.", published="2022-01-03")
+    f = by(mx.finalize(mop.doc_facts(kol, cat), kol), "line:kolkata-blue-line", "opened")
+    assert len(f) == 1 and f[0]["verified"] and f[0]["as_of"] == "2022-01-03"
+    assert f[0]["value"] == {"date": "2021-02-22", "km": 4.1, "from": "Noapara", "to": "Dakshineswar",
+                             "text": "section opened", "whole": False}
+    assert f[0]["quote"].startswith("inaugurated the extended stretch")  # the words from the verb on: no person's name
+    pat = _ans("PATNA METRO RAIL PROJECT\n(a) whether metro services were commenced only for a short distance;\nANSWER\n"
+               "(a) to (e): Patna Metro Rail Project comprises two corridors of total length of 32.507 km \n"
+               "namely (i) Danapur- Mithapur- KhemniChak (17.932 km) and (ii) Patna Railway \nstation- Gandhi Maidan- "
+               "New ISBT (14.575 km). Further, a section of 3.0  km \nfrom Patliputra Bus Terminal to Bhootnath has been "
+               "operationalised on \n06.10.2025. The complete project \ncommissioning is in September, 2030.\n",
+               title="Lok Sabha 18 Unstarred Q.4561: Patna Metro Rail Project", published="2026-03-19")
+    facts = mx.finalize(mop.doc_facts(pat, cat), pat)
+    f = by(facts, "line:pmrcl-blue-line", "opened")
+    assert len(f) == 1 and f[0]["verified"] and (f[0]["value"]["date"], f[0]["value"]["km"]) == ("2025-10-06", 3.0)
+    assert (f[0]["value"]["from"], f[0]["value"]["to"]) == ("Patliputra Bus Terminal", "Bhootnath")
+    assert not by(facts, field="status") and not by(facts, "line:pmrcl-red-line")
+    # works begun, and openings still ahead, are not sections opened
+    for body in ("The construction work on 9 km long priority section of Corridor-1 of Kanpur Metro from IIT Kanpur to "
+                 "Motijheel was inaugurated on 15.11.2019 by the Chief Minister.",
+                 "The section of Kanpur Metro from IIT Kanpur to Motijheel will be inaugurated on 28.12.2021."):
+        assert not mop.doc_facts(_pib("Kanpur Metro Rail Project", body, published="2021-12-28"), cat)
+
+
+NAGPUR_TITLE = "PM lays foundation stone of ‘Nagpur Metro phase- II’ and dedicates ‘Nagpur Metro Phase I’ to the nation"
+
+
+def test_a_project_dedication_opens_a_line_only_between_its_two_ends(cat):
+    from infra_tracker.sources import metro_openings as mop
+    d = _pib(NAGPUR_TITLE, "The Prime Minister dedicated ‘Nagpur Metro Phase I’ to the nation, and laid the foundation "
+             "stone of ‘Nagpur Metro phase- II’ at Khapri Metro Station today.\nIn yet another step, the Prime Minister "
+             "dedicated ‘Nagpur Metro Phase I’ to the nation and flagged off two metro trains - from Khapri to Automotive "
+             "Square (Orange Line) and from Prajapati Nagar to Lokmanya Nagar (Aqua line) - at Khapri Metro Station.",
+             published="2022-12-11")
+    facts = mx.finalize(mop.doc_facts(d, cat), d)
+    op = {f["subject"]: f["value"] for f in by(facts, field="opened")}
+    assert (op["line:nagpur-orange-line"]["from"], op["line:nagpur-orange-line"]["to"]) == ("Khapri", "Automotive Square")
+    assert (op["line:nagpur-aqua-line"]["from"], op["line:nagpur-aqua-line"]["to"]) == ("Prajapati Nagar", "Lokmanya Nagar")
+    assert {f["subject"] for f in by(facts, field="status")} == {"line:nagpur-orange-line", "line:nagpur-aqua-line"}
+    assert not by(facts, "line:nagpur-phase-2") and all(f["verified"] for f in facts)
+    # trains over a part of the Orange Line: an opening, and no status for that line
+    part = _pib(NAGPUR_TITLE, d["body"].replace("from Khapri to Automotive Square", "from Khapri to Sitabuldi"),
+                published="2022-12-11")
+    pf = mop.doc_facts(part, cat)
+    assert {f["subject"] for f in by(pf, field="status")} == {"line:nagpur-aqua-line"}
+    assert by(pf, "line:nagpur-orange-line", "opened")[0]["value"]["whole"] is False
+
+
+def test_end_to_end_between_both_ends_in_an_opening_release(cat):
+    from infra_tracker.sources import metro_openings as mop
+    body = ("The connecting link between Mayur Vihar Pocket-1 and Trilokpuri - Sanjay Lake Metro stations of Pink Line "
+            "was inaugurated today. The missing link in Trilokpuri is now being bridged to allow seamless and end to end "
+            "travel through Delhi Metro’s longest corridor of 59 kilometers between Majlis Park and Shiv Vihar.")
+    d = _pib("Mayur Vihar Pocket – 1 to Trilokpuri - Sanjay Lake Metro stations of Pink Line inaugurated", body,
+             published="2021-08-06")
+    facts = mx.finalize(mop.doc_facts(d, cat), d)
+    assert [f["value"]["text"] for f in by(facts, "line:dmrc-pink-line", "status")] == ["operational"]
+    assert [f["value"]["number"] for f in by(facts, "line:dmrc-pink-line", "operational_km")] == [59.0]
+    # the same words outside an opening release (a later feature launch), or with one end only, say nothing
+    later = _pib("Driverless Train Operations on the Pink Line of the Delhi Metro", body.split(". ")[1], published="2021-11-25")
+    assert not mop.doc_facts(later, cat)
+    one_end = _pib(d["title"], body.replace("between Majlis Park and Shiv Vihar", "up to Shiv Vihar"), published="2021-08-06")
+    assert not by(mop.doc_facts(one_end, cat), field="status")
+
+
+def test_section_openings_never_make_a_line_fully_open(meng, cat):
+    def put(subject, field, value, doc_id, published, source="sansad"):
+        with meng.begin() as conn:
+            _put(conn, subject, field, value, doc_id=doc_id, published=published, source=source)
+
+    # Patna Blue: one 3 km section; Meerut Metro: its 23 km share of the corridor; Kolkata Blue: a 4.1 km extension
+    put("line:pmrcl-blue-line", "opened", {"date": "2025-10-06", "km": 3.0, "from": "Patliputra Bus Terminal",
+                                           "to": "Bhootnath", "whole": False}, "q4561", "2026-03-19")
+    put("line:ncrtc-meerut-metro", "opened", {"date": "2026-02-22", "km": None}, "p2231487", "2026-02-22", "pib")
+    put("line:ncrtc-meerut-metro", "operational_km", {"number": 23.0, "part_of": "ncrtc-delhi-meerut"}, "q3000", "2026-08-06")
+    # Delhi–Meerut: 55 of 82 km in Aug-2025, then the dedication title and 'fully operational' in Parliament
+    put("project:rrts-delhi-meerut", "length_km", {"number": 82.15}, "q1", "2025-07-24")
+    put("project:rrts-delhi-meerut", "target_date", {"date": "2025-06", "text": "June, 2025"}, "q0", "2023-12-11")
+    put("line:ncrtc-delhi-meerut", "operational_km", {"number": 55.0}, "q4805", "2025-08-21")
+    put("line:ncrtc-delhi-meerut", "status", {"text": "operational"}, "p2231487", "2026-02-22", "pib")
+    put("line:ncrtc-delhi-meerut", "status", {"text": "operational", "since": "2026-02"}, "q3000", "2026-08-06")
+    put("line:ncrtc-delhi-meerut", "operational_km", {"number": 82.15}, "q3000", "2026-08-06")
+    # Nagpur Orange: the same opening in a table row (FY) and in a dated release is counted once
+    put("line:nagpur-orange-line", "opened", {"fy": "2018-19", "km": 13.5, "from": "Nagpur Metro Rail Project Khapri",
+                                              "to": "Sitabuldi"}, "rs229", "2024-02-05")
+    put("line:nagpur-orange-line", "opened", {"date": "2019-03-07", "km": 13.5}, "p1568013", "2019-03-07", "pib")
+    put("line:nagpur-orange-line", "opened", {"fy": "2022-23", "km": 6.31, "from": "Nagpur Metro Automotive Square",
+                                              "to": "Sitabuldi"}, "rs229b", "2024-02-05")
+    mr.snapshot(meng, cat, today=date(2026, 11, 26), log=lambda *a: None)
+    with meng.connect() as conn:
+        rows = {r["native_id"]: (r, json.loads(r["attrs"])) for r in conn.execute(
+            select(db.registry_projects).where(db.registry_projects.c.layer == "metro_catalogue")).mappings()}
+    patna, a = rows["pmrcl-blue-line"]
+    assert patna["status_key"] == "partly_open" and a["open_km"] == 3.0 and a["status_source"]["date"] == "2026-03-19"
+    assert (a["opened"][0]["from"], a["opened"][0]["to"]) == ("Patliputra Bus Terminal", "Bhootnath")
+    meerut, a = rows["ncrtc-meerut-metro"]
+    assert meerut["status_key"] == "partly_open" and a["open_km"] == 23.0
+    rrts, a = rows["ncrtc-delhi-meerut"]
+    assert rrts["status_key"] == "fully_open" and a["open_km"] == 82.15 and rrts["late_by_days"] is None
+    assert a["status_source"]["date"] == "2026-08-06"
+    orange, a = rows["nagpur-orange-line"]
+    assert orange["status_key"] == "partly_open" and a["open_km"] == 19.81 and len(a["opened"]) == 2
+    assert a["opened"][0]["date"] == "2019-03-07" and a["opened"][0]["from"].endswith("Khapri")
+
+
+def test_one_opening_in_two_documents_is_counted_once_and_the_city_length_goes_to_the_only_open_line(meng, cat):
+    def put(subject, field, value, doc_id, published, source="sansad"):
+        with meng.begin() as conn:
+            _put(conn, subject, field, value, doc_id=doc_id, published=published, source=source)
+
+    def kanpur():
+        mr.snapshot(meng, cat, today=date(2026, 11, 26), log=lambda *a: None)
+        with meng.connect() as conn:
+            r = conn.execute(select(db.registry_projects).where(db.registry_projects.c.native_id == "upmrc-kanpur-line-1")).mappings().first()
+        return r, json.loads(r["attrs"])
+
+    # Kanpur Line 1: the 9 km IIT Kanpur - Motijheel section, in the release of the day and in a later table row
+    put("line:upmrc-kanpur-line-1", "length_km", {"number": 23.785}, "p0", "2019-02-28", "pib")
+    put("line:upmrc-kanpur-line-1", "opened", {"date": "2021-12-28", "km": 9.0, "from": "Kanpur", "to": "Motijheel"},
+        "p1785815", "2021-12-28", "pib")
+    put("line:upmrc-kanpur-line-1", "opened", {"fy": "2021-22", "km": 9.0, "from": "Kanpur Metro IIT Kanpur", "to": "Moti Jheel"},
+        "rs229", "2024-02-05")
+    r, a = kanpur()
+    assert a["open_km"] == 9.0 and len(a["opened"]) == 1 and r["status_key"] == "partly_open"
+    # a different section on a different date is a second opening, never a repeat
+    put("line:upmrc-kanpur-line-1", "opened", {"date": "2025-05-30", "km": 6.4, "from": "Chunniganj", "to": "Kanpur Central"},
+        "x1", "2025-05-30", "pib")
+    r, a = kanpur()
+    assert a["open_km"] == 15.4 and [o["date"] for o in a["opened"]] == ["2021-12-28", "2025-05-30"]
+    with meng.begin() as conn:
+        conn.execute(ms.metro_facts.delete().where(ms.metro_facts.c.doc_id == "x1"))
+    # the city's operational length in a later answer: Line 2 has nothing open, so it is Line 1's (part of it, not all)
+    put("project:kanpur-metro", "operational_km", {"number": 8.728}, "q4460", "2025-03-27")
+    assert kanpur()[1]["open_km"] == 9.0  # not larger than the opening already counted
+    put("project:kanpur-metro", "operational_km", {"number": 15.12}, "q1054", "2026-02-05")
+    r, a = kanpur()
+    assert a["open_km"] == 15.12 and a["open_source"]["date"] == "2026-02-05" and r["status_key"] == "partly_open"
+    assert len(a["opened"]) == 1
+    # once the other line of the project has opened anything, the city figure is no longer one line's
+    put("line:upmrc-kanpur-line-2", "opened", {"date": "2026-01-10", "km": 2.0, "from": "A", "to": "B"}, "x2", "2026-01-10", "pib")
+    assert kanpur()[1]["open_km"] == 9.0
+
+
+# --- Parliament answers: wrapped sentences, sections commissioned, status-table rows, a revised completion date -----
+
+def _wrap(text, width=62):
+    """The text as a PDF gives it: lines broken every few words."""
+    out, cur = [], ""
+    for w in text.split(" "):
+        if cur and len(cur) + len(w) + 1 > width:
+            out.append(cur + " ")
+            cur = w
+        else:
+            cur = f"{cur} {w}".strip()
+    return "\n".join(out + [cur])
+
+
+def test_completion_date_and_sections_in_a_wrapped_parliament_answer(cat):
+    patna = _ans("Will the Minister be pleased to state whether the project is likely to be completed by December, 2027?\nANSWER\n"
+                 "THE MINISTER OF STATE IN THE MINISTRY OF HOUSING AND URBAN AFFAIRS\n\n" + _wrap(
+                     "(a) to (e): Patna Metro Rail Project was sanctioned by Government of India on 27th February, 2019. "
+                     "Further, a section of 3.0 km from Patliputra Bus Terminal to Bhootnath has been operationalised on "
+                     "06.10.2025. Patna Metro Rail Corporation Limited which is the Project implementing agency informed this "
+                     "Ministry that the complete project commissioning is in September, 2030. The project timeline is affected "
+                     "due to revision in alignment."),
+                 title="Lok Sabha 18 Unstarred Q.4561: Patna Metro Rail Project", published="2026-03-19")
+    facts = mt.doc_facts(patna, cat)
+    t = by(facts, field="target_date")
+    # the answer's own sentence, read across its line breaks; the question's 'December, 2027' is never a fact
+    assert [(f["subject"], f["value"]["date"], f["verified"]) for f in t] == [("project:patna-metro", "2030-09", True)]
+    assert "complete project commissioning is in September, 2030" in t[0]["quote"]
+    kolkata = _ans("ANSWER\n\n" + _wrap(
+        "(a) to (c): Details are as below: (iii) New Garia - Belaghata - Dum Dum Airport (32 km): New Garia - Belaghata "
+        "(9.8 km) has been commissioned and balance work from Belaghata to Dum Dum Airport (22.2 km) has been taken up.") + "\n\n" + _wrap(
+        "(iv) Baranagar - Barrackpore - Dakshineshwar (14.5 km): Baranagar - Dakshineshwar (2 km) has been commissioned "
+        "and balance work from Baranagar to Barrackpore (12.5 km) is held up."),
+        title="Lok Sabha 18 Unstarred Q.3042: Progress of Kolkata Metro Yellow Line", published="2026-03-11")
+    facts = mt.doc_facts(kolkata, cat)
+    km = {(f["subject"], f["value"]["number"]) for f in by(facts, field="operational_km") if f["verified"]}
+    # each section's own length for the line its sentence names: not the corridor's 32 / 14.5 km, not the title's line
+    assert km == {("line:kolkata-orange-line", 9.8), ("line:kolkata-pink-line", 2.0)}
+    assert not by(facts, field="status")
+
+
+def test_whole_line_only_by_both_ends_or_a_status_table_row(cat):
+    from infra_tracker.sources import metro_openings as mop
+    s = ("North South Corridor of Lucknow Metro from CCS Airport to Munshi Pulia was completed in March, 2019 and the "
+         "project is currently operational.")
+    d = _ans("ANSWER\n" + _wrap("(a) to (d) " + s), title="Lok Sabha 18 Unstarred Q.1754: Expansion of Lucknow Metro Rail",
+             published="2024-08-01")
+    st = by(mx.finalize(mop.doc_facts(d, cat), d), field="status")
+    assert [(f["subject"], f["value"]["text"], f["verified"]) for f in st] == [("line:upmrc-lucknow-red-line", "operational", True)]
+    part = _ans("ANSWER\n" + _wrap("(a) to (d) " + s.replace("to Munshi Pulia", "to Charbagh")), title=d["title"], published="2024-08-01")
+    assert not by(mop.doc_facts(part, cat), field="status")  # a section completed and running is not the line
+    table = _ans("ANSWER\n(a): the physical progress of the metro rail projects in the Mumbai Metropolitan Region is as under:\n\n"
+                 "S. \nNo. \nName of the Metro \nProject \nLength \nin KM \nTotal Cost \n5 Mumbai Mono Rail \n( Chembur – \nWadala – Sant \n"
+                 "Gadge Maharaj \nChowk) \n19.54 2,460 Fully Operational since March, \n2019 \n6 Navi Mumbai \nMetro Line- 1 \n"
+                 "(Belapur-Pendhar) \n11.10 ₹3,064 Fully Operational since \nNovember, 2023 \n7 Mumbai Metr o \nLine 2B: D.N. \n"
+                 "Nagar – Mandale \n23.6 10,986 91.90 % 82.3% \n",
+                 title="Lok Sabha 18 Unstarred Q.192: Metro Rail Corridor for MMR", published="2026-01-29")
+    facts = mx.finalize(mop.doc_facts(table, cat), table)
+    assert {(f["subject"], f["value"].get("since"), f["verified"]) for f in by(facts, field="status")} == {
+        ("line:mmrda-monorail", "2019-03", True), ("line:cidco-navi-mumbai-line-1", "2023-11", True)}
+    assert {(f["subject"], f["value"]["number"]) for f in by(facts, field="operational_km")} == {
+        ("line:mmrda-monorail", 19.54), ("line:cidco-navi-mumbai-line-1", 11.1)}
+
+
+# --- tables of commissioned stretches (Lok Sabha Q.496 of 28.11.2024, Rajya Sabha Q.229 of 05.02.2024) -----------
+
+Q496 = ("Will the Minister be pleased to state the final opening of all the operational reaches of the Bengaluru Metro?\n"
+        "ANSWER\n(a) At present Bangalore Metro Rail Project Phase – I having length of 42.3 \nkm is fully operational and "
+        "Phase II having length of 72 km is partially operational in Bengaluru city.  Details are as \nunder: \n…2/- \n \n-2- \n"
+        "Phase Stretch Scheduled \nCompletion \nDate \nDate of \nCommission \nLength in \n(Km) \nBangalore \nMetro \nPhase I  – \n"
+        "42.3 km \nBaiyappanahalli to M.G. \nRoad \nJune, 2012 20.10.2011 6.7 \nPeenya Village to Sampige \nRoad \n01.03.2014 10.3 \n"
+        "Magadi Road to \nNayandanahalli \n16.11.2015 6.5 \nCubbon Park to City Rly. \nStation \n29.04.2016 4.8 \nTotal 42.3 \n"
+        "Bangalore \nMetro \nPhase II – \n72 km \nMysore Road Station to \nKengeri Station \n29.08.2021 7.53 \n"
+        "KR Pura to Whitefield 25.03.2023 13.71 \nKrishnarajapura to \nBaiyappanahalli, \n09.10.2023 2.1 \n"
+        "Kengeri to Challaghatta, 09.10.2023 2.05 \nNagasandra to Madavara 07.11.2024 3.14 \nTotal 34.65 \n \n"
+        "(b) to (e) The completion of project is dependent upon many extraneous factors. \n***** ")
+
+
+def test_dated_table_of_commissioned_stretches(cat):
+    from infra_tracker.sources import metro_openings as mop
+    d = _ans(Q496, title="Lok Sabha 18 Unstarred Q.496: Status of Bengaluru Metro Project", published="2024-11-28")
+    facts = mx.finalize(mop.doc_facts(d, cat), d)
+    got = {(f["subject"][5:], f["value"]["from"], f["value"]["to"], f["value"]["date"], f["value"]["km"])
+           for f in by(facts, field="opened") if f["verified"]}
+    assert got == {
+        ("bmrcl-purple-line", "Baiyappanahalli", "M.G. Road", "2011-10-20", 6.7),
+        ("bmrcl-green-line", "Peenya Village", "Sampige Road", "2014-03-01", 10.3),
+        ("bmrcl-purple-line", "Magadi Road", "Nayandanahalli", "2015-11-16", 6.5),
+        ("bmrcl-purple-line", "Cubbon Park", "City Rly. Station", "2016-04-29", 4.8),
+        ("bmrcl-purple-line", "Mysore Road Station", "Kengeri Station", "2021-08-29", 7.53),
+        ("bmrcl-purple-line", "KR Pura", "Whitefield", "2023-03-25", 13.71),
+        ("bmrcl-purple-line", "Krishnarajapura", "Baiyappanahalli", "2023-10-09", 2.1),
+        ("bmrcl-purple-line", "Kengeri", "Challaghatta", "2023-10-09", 2.05),
+        ("bmrcl-green-line", "Nagasandra", "Madavara", "2024-11-07", 3.14)}
+    # stretches, however many: never the whole line; 'Phase I is fully operational' names no line
+    assert not by(facts, field="status")
+    # a stretch whose ends are on no single line of the city is left out
+    odd = _ans(Q496.replace("Kengeri to Challaghatta,", "Kengeri to Madavara,"), title=d["title"], published="2024-11-28")
+    assert ("Kengeri", "Madavara") not in {(f["value"]["from"], f["value"]["to"]) for f in mop.doc_facts(odd, cat)}
+
+
+def test_annexure_row_with_a_comma_and_a_stretch_named_by_stations_only(cat):
+    body = ("ANNEXURE REFERRED TO IN REPLY TO PART (c)\nDETAILS OF METRO RAIL PROJECTS OPERATIONALISED IN LAST 5 YEARS \n"
+            "SL YEAR METRO RAIL \nPROJECT \nSTRETCH LENGTH \n(IN KM) \n1.  2021-22 Bangalore Metro Mysore Road Station to Kengeri Station 7.5 \n"
+            "2.  2023-24 Bangalore Metro Krishnarajapura to Baiyappanahalli, 2.1 \n3.  Kengeri to Challaghatta, 2.05 \n")
+    d = _ans(body, title="Rajya Sabha session 263 Unstarred Q.229: METRO RAIL/RRTS IN BENGALURU", published="2024-02-05")
+    got = [(f["subject"], f["value"]["fy"], f["value"]["to"], f["value"]["km"]) for f in by(mt.table_facts(d, cat), field="opened")]
+    assert got == [("line:bmrcl-purple-line", "2021-22", "Kengeri Station", 7.5),
+                   ("line:bmrcl-purple-line", "2023-24", "Baiyappanahalli", 2.1),
+                   ("line:bmrcl-purple-line", "2023-24", "Challaghatta", 2.05)]
+
+
+def test_two_stretches_commissioned_the_same_day_and_a_phase_target_date(meng, cat):
+    with meng.begin() as conn:
+        for i, (a, b, d, km) in enumerate([("KR Pura", "Whitefield", "2023-03-25", 13.71),
+                                           ("Krishnarajapura", "Baiyappanahalli", "2023-10-09", 2.1),
+                                           ("Kengeri", "Challaghatta", "2023-10-09", 2.05)]):
+            _put(conn, "line:bmrcl-purple-line", "opened", {"date": d, "km": km, "from": a, "to": b}, doc_id=f"q496-{i}",
+                 published="2024-11-28")
+        # the same day again in a release that names no stretch: still one opening
+        _put(conn, "line:bmrcl-purple-line", "opened", {"date": "2023-03-25", "text": "section opened"}, doc_id="pib",
+             published="2023-03-25", source="pib")
+        _put(conn, "project:bmrcl-phase-2", "target_date", {"date": "2025-03", "text": "March, 2025"}, doc_id="q270",
+             published="2023-12-21")
+    mr.snapshot(meng, cat, today=date(2026, 11, 26), log=lambda *a: None)
+    with meng.connect() as conn:
+        r = conn.execute(select(db.registry_projects).where(db.registry_projects.c.id == "metro:bmrcl-purple-line")).mappings().one()
+    a = json.loads(r["attrs"])
+    assert [(o["from"], o["km"]) for o in a["opened"]] == [("KR Pura", 13.71), ("Krishnarajapura", 2.1), ("Kengeri", 2.05)]
+    # both ends reached, no official length of the line, no statement naming the whole line: not called fully open
+    assert r["status_key"] == "partly_open" and a["open_km"] == 17.86 and a["status_source"]["date"] == "2024-11-28"
+    # Phase 2 is four lines: its date is shown as the phase's, never as this line's own
+    assert (a["target"], a["target_scope"], a["target_project"]) == ("2025-03", "project", "Bangalore Metro Rail Project Phase 2")
+    card = mx_export.status_block(a, date(2026, 11, 26))
+    assert "Mar-2025 for the whole Bangalore Metro Rail Project Phase 2" in card["late_text"]
+    when = [l["text"] for l in mx_export.when(a)["lines"]]
+    assert any(t.startswith("Whole Bangalore Metro Rail Project Phase 2 targeted for Mar-2025") for t in when)

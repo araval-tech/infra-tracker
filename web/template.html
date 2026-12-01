@@ -1,0 +1,1850 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Infra Project Tracker</title>
+<meta name="description" content="Lifecycle, tender slippage and cost lineage for tracked Indian infrastructure projects, built from CPPP tenders, PIB releases, Parliament answers and news.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --ground: #eef0ec;
+  --surface: #fbfbf9;
+  --surface-2: #e7e9e4;
+  --surface-3: #dde0da;
+  --ink: #16191c;
+  --ink-2: #454b52;
+  --muted: #5d636a;
+  --hair: #d9dcd6;
+  --axis: #b9bdb7;
+  --grid: #e4e6e1;
+  --link: #1b5aa4;
+  --focus: #1b5aa4;
+  --cap: #f2b705;
+  --cap-ink: #16191c;
+  --stone: #f6f6f3;
+  --stone-line: #8f958f;
+  --s1: #2a78d6;
+  --s1-wash: rgba(42, 120, 214, 0.18);
+  --s2: #eb6834;
+  --planned: #5d636a;
+  --crit: #d03b3b;
+  --crit-text: #b3261e;
+  --crit-wash: rgba(208, 59, 59, 0.09);
+  --good: #0ca30c;
+  --good-text: #006300;
+  --warn: #fab219;
+  --warn-text: #8a5a00;
+  --tip-bg: #16191c;
+  --tip-ink: #f2f3f0;
+  --tip-muted: #b9bec3;
+  --shade: 0 1px 2px rgba(22, 25, 28, 0.05), 0 6px 18px -6px rgba(22, 25, 28, 0.10);
+  --sel: rgba(242, 183, 5, 0.42);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ground: #111315;
+    --surface: #191c1f;
+    --surface-2: #212529;
+    --surface-3: #2a2f34;
+    --ink: #eceeec;
+    --ink-2: #c0c5ca;
+    --muted: #979ea5;
+    --hair: #2c3136;
+    --axis: #454b52;
+    --grid: #24282c;
+    --link: #8ab8f2;
+    --focus: #8ab8f2;
+    --cap: #e2ad0a;
+    --cap-ink: #111315;
+    --stone: #e4e6e1;
+    --stone-line: #6f756f;
+    --s1: #3987e5;
+    --s1-wash: rgba(57, 135, 229, 0.26);
+    --s2: #d95926;
+    --planned: #979ea5;
+    --crit: #e05a5a;
+    --crit-text: #f08a84;
+    --crit-wash: rgba(224, 90, 90, 0.13);
+    --good: #0ca30c;
+    --good-text: #45c045;
+    --warn: #fab219;
+    --warn-text: #f3c35b;
+    --tip-bg: #eceeec;
+    --tip-ink: #111315;
+    --tip-muted: #4a5057;
+    --shade: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 22px -8px rgba(0, 0, 0, 0.5);
+    --sel: rgba(226, 173, 10, 0.38);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #111315;
+  --surface: #191c1f;
+  --surface-2: #212529;
+  --surface-3: #2a2f34;
+  --ink: #eceeec;
+  --ink-2: #c0c5ca;
+  --muted: #979ea5;
+  --hair: #2c3136;
+  --axis: #454b52;
+  --grid: #24282c;
+  --link: #8ab8f2;
+  --focus: #8ab8f2;
+  --cap: #e2ad0a;
+  --cap-ink: #111315;
+  --stone: #e4e6e1;
+  --stone-line: #6f756f;
+  --s1: #3987e5;
+  --s1-wash: rgba(57, 135, 229, 0.26);
+  --s2: #d95926;
+  --planned: #979ea5;
+  --crit: #e05a5a;
+  --crit-text: #f08a84;
+  --crit-wash: rgba(224, 90, 90, 0.13);
+  --good: #0ca30c;
+  --good-text: #45c045;
+  --warn: #fab219;
+  --warn-text: #f3c35b;
+  --tip-bg: #eceeec;
+  --tip-ink: #111315;
+  --tip-muted: #4a5057;
+  --shade: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 22px -8px rgba(0, 0, 0, 0.5);
+  --sel: rgba(226, 173, 10, 0.38);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--axis) transparent; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 15px/1.5 "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-feature-settings: "lnum" 1;
+  caret-color: var(--link);
+}
+::selection { background: var(--sel); color: var(--ink); }
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+button, input, select { font: inherit; color: inherit; }
+h1, h2, h3 { margin: 0; line-height: 1.2; text-wrap: balance; }
+p { margin: 0; }
+.vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: 12px; top: -40px; background: var(--surface); padding: 6px 10px; z-index: 50; border: 1px solid var(--hair); }
+.skip:focus { top: 8px; }
+.num, table, .tnum { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.xs { font-size: 12px; }
+.ic { width: 16px; height: 16px; flex: none; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ic.fill { fill: currentColor; stroke: none; }
+
+.wrap { max-width: 1320px; margin: 0 auto; padding: 0 16px; }
+@media (min-width: 760px) { .wrap { padding: 0 28px; } }
+
+/* top bar */
+.top { background: var(--surface); border-bottom: 1px solid var(--hair); position: sticky; top: 0; z-index: 20; }
+.top .wrap { display: flex; align-items: center; gap: 18px; min-height: 54px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 700; letter-spacing: 0.01em; white-space: nowrap; }
+.brand svg { flex: none; }
+.brand span { font-family: "Barlow Condensed", "Barlow", sans-serif; font-size: 19px; }
+.nav { display: flex; gap: 2px; }
+.nav a { color: var(--ink-2); text-decoration: none; padding: 7px 10px; border-radius: 4px; font-weight: 500; }
+.nav a:hover { background: var(--surface-2); color: var(--ink); }
+.nav a[aria-current="page"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--cap); border-radius: 0; }
+.top .asof { margin-left: auto; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.iconbtn { display: inline-grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--hair); background: var(--surface); border-radius: 4px; cursor: pointer; color: var(--ink-2); }
+.iconbtn:hover { background: var(--surface-2); color: var(--ink); }
+@media (max-width: 640px) {
+  .top .wrap { gap: 8px; }
+  .brand span { display: none; }
+  .top .asof { font-size: 12px; white-space: normal; text-align: right; line-height: 1.25; }
+}
+
+main { padding: 22px 0 56px; outline: none; }
+main .wrap > * + * { margin-top: 20px; }
+
+/* panels */
+.panel { background: var(--surface); border: 1px solid var(--hair); border-radius: 6px; padding: 16px 18px 18px; min-width: 0; }
+@media (max-width: 640px) { .panel { padding: 14px 14px 16px; } }
+.panel > header { margin-bottom: 12px; }
+.panel > header .hrow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.panel > header h2 { font-size: 17px; font-weight: 600; }
+.panel > header .sub { color: var(--muted); font-size: 13px; max-width: 80ch; margin-top: 3px; }
+.panel > header .aside { margin-left: auto; color: var(--muted); font-size: 13px; }
+.grid2 { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 1040px) { .grid2 { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); } .grid2.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+/* headline */
+.lede { font-size: 22px; line-height: 1.3; font-weight: 500; max-width: 62ch; text-wrap: pretty; }
+.lede strong { font-weight: 700; }
+.lede .hot { color: var(--crit-text); }
+.lede + .lede2 { margin-top: 6px; }
+.lede2 { color: var(--ink-2); font-size: 15.5px; max-width: 80ch; }
+@media (max-width: 640px) { .lede { font-size: 19px; } }
+
+/* chips */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 8px; border: 1px solid var(--hair); border-radius: 3px; background: var(--surface); font-size: 13.5px; color: var(--ink-2); white-space: nowrap; }
+.chip b { color: var(--ink); font-weight: 600; }
+.chip.crit { border-color: color-mix(in srgb, var(--crit) 45%, var(--hair)); background: var(--crit-wash); color: var(--crit-text); }
+.chip.crit b { color: var(--crit-text); }
+.chip.good { color: var(--good-text); }
+.chip.now { border-color: color-mix(in srgb, var(--cap) 70%, var(--hair)); }
+.chip[tabindex] { cursor: help; }
+@media (max-width: 640px) { .chip { display: inline-block; white-space: normal; max-width: 100%; line-height: 1.45; } .chip .ic { margin-right: 4px; } .chip .st { display: inline; } }
+
+/* status vocabulary */
+.st { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; white-space: nowrap; }
+.st-done { color: var(--ink-2); }
+.st-prog { color: var(--link); font-weight: 600; }
+.st-none { color: var(--muted); }
+.st-unk { color: var(--muted); }
+
+/* source strip */
+.srcstrip { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-2); }
+.srcstrip li { display: inline-flex; align-items: center; gap: 6px; }
+.srcstrip .stw { color: var(--muted); }
+.s-works { color: var(--good-text); }
+.s-partial { color: var(--warn-text); }
+.s-gated, .s-blocked, .s-skipped, .s-not_checked { color: var(--muted); }
+.srcstrip .why { color: var(--muted); }
+.s-failed { color: var(--crit-text); }
+
+/* project rows */
+.plist { list-style: none; margin: 0; padding: 0; }
+.prow { display: grid; grid-template-columns: 52px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr); gap: 4px 22px; align-items: start; padding: 14px 4px; border-top: 1px solid var(--hair); position: relative; }
+.prow:first-child { border-top: 0; padding-top: 4px; }
+.prow:hover { background: linear-gradient(var(--surface-2), var(--surface-2)) no-repeat; background-size: 100% 100%; }
+.prow .pname { font-size: 17px; font-weight: 600; line-height: 1.25; }
+.prow .pname a { color: var(--ink); text-decoration: none; }
+.prow .pname a::after { content: ""; position: absolute; inset: 0; }
+.prow .pname a:hover { text-decoration: underline; }
+.prow .meta { color: var(--muted); font-size: 13px; margin-top: 3px; }
+.prow .lbl { display: block; color: var(--muted); font-size: 12px; margin-bottom: 3px; }
+.prow .val { font-size: 14px; }
+.prow .val + .val { margin-top: 2px; }
+.prow .chips { position: relative; z-index: 1; grid-column: 2 / -1; margin-top: 6px; }
+@media (max-width: 980px) {
+  .prow { grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1fr); }
+  .prow .c-head { grid-column: 2 / -1; }
+  .prow .c-stage, .prow .c-time, .prow .c-cost { grid-column: 2 / -1; }
+}
+@media (min-width: 640px) and (max-width: 980px) {
+  .prow .c-time { grid-column: 2; } .prow .c-cost { grid-column: 3; }
+}
+
+/* stage track */
+.track { list-style: none; margin: 0; padding: 0; display: flex; gap: 3px; align-items: end; }
+.track li { width: 15px; height: 19px; border-radius: 7.5px 7.5px 1px 1px; border: 1.5px solid var(--axis); background: transparent; position: relative; }
+.track li.done { background: var(--ink-2); border-color: var(--ink-2); }
+.track li.in_progress { background: var(--s1-wash); border-color: var(--s1); }
+.track li.in_progress.now { background: var(--s1); }
+.track li.now::before { content: ""; position: absolute; left: -1.5px; right: -1.5px; top: -1.5px; height: 8.5px; background: var(--cap); border-radius: 7.5px 7.5px 0 0; }
+.track li.unknown { border-style: dashed; }
+.track-label { margin-top: 5px; font-size: 13.5px; }
+
+/* tables */
+.tscroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--hair); border-radius: 4px; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+th { font-size: 12.5px; font-weight: 600; color: var(--muted); background: var(--surface-2); white-space: nowrap; position: sticky; top: 0; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
+td.r, th.r { text-align: right; }
+td.nw { white-space: nowrap; }
+th button.sort { all: unset; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; }
+th button.sort:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+th[aria-sort] { color: var(--ink); }
+.tid { font-weight: 600; white-space: nowrap; }
+.ttitle { min-width: 240px; max-width: 460px; }
+.ref { max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.est { color: var(--muted); text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: help; }
+.off { cursor: help; }
+.tag { display: inline-block; font-size: 12px; padding: 0 6px; border-radius: 2px; background: var(--surface-2); color: var(--ink-2); white-space: nowrap; line-height: 1.6; }
+.tag.crit { background: var(--crit-wash); color: var(--crit-text); }
+.none { color: var(--muted); }
+
+/* filters */
+.filters { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 12px; }
+.field { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--ink-2); }
+.field select, .field input[type="search"] { background: var(--surface); border: 1px solid var(--axis); border-radius: 4px; padding: 5px 8px; min-height: 34px; color: var(--ink); }
+.field input[type="search"] { width: min(320px, 100%); }
+.field.grow { flex: 1 1 220px; }
+.field.grow input { width: 100%; }
+.check { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--ink-2); cursor: pointer; user-select: none; }
+.check input { width: 16px; height: 16px; accent-color: var(--s1); margin: 0; }
+.seg { display: inline-flex; border: 1px solid var(--axis); border-radius: 4px; overflow: hidden; }
+.seg button { border: 0; background: var(--surface); padding: 5px 10px; min-height: 32px; cursor: pointer; color: var(--ink-2); font-size: 13.5px; display: inline-flex; gap: 5px; align-items: center; }
+.seg button + button { border-left: 1px solid var(--axis); }
+.seg button[aria-pressed="true"] { background: var(--surface-3); color: var(--ink); font-weight: 600; }
+.btn { border: 1px solid var(--axis); background: var(--surface); border-radius: 4px; padding: 5px 12px; min-height: 34px; cursor: pointer; color: var(--ink); font-size: 13.5px; }
+.btn:hover { background: var(--surface-2); }
+.count { color: var(--muted); font-size: 13px; }
+.phone-only { display: none; }
+@media (max-width: 640px) {
+  .phone-only { display: inline-flex; }
+  .tscroll.stackwrap { overflow: visible; border: 0; }
+  table.stack thead { display: none; }
+  table.stack, table.stack tbody { display: block; }
+  table.stack tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 14px; padding: 12px 2px; border-top: 1px solid var(--hair); }
+  table.stack tbody tr:hover td { background: none; }
+  table.stack td { display: block; border: 0; padding: 0; text-align: left; }
+  table.stack td.full { grid-column: 1 / -1; }
+  table.stack td.ttitle { min-width: 0; max-width: none; }
+  table.stack td[data-label]::before { content: attr(data-label); display: block; font-size: 11.5px; color: var(--muted); }
+  table.stack .ref { max-width: none; }
+}
+
+/* charts */
+.chart { position: relative; width: 100%; min-height: 40px; }
+.chart svg { display: block; overflow: visible; }
+svg text { fill: var(--ink-2); font-family: "Barlow", system-ui, sans-serif; font-size: 12px; }
+svg .t-muted { fill: var(--muted); }
+svg text.halo { paint-order: stroke; stroke: var(--surface); stroke-width: 3.5px; stroke-linejoin: round; }
+svg .t-ink { fill: var(--ink); }
+svg .t-crit { fill: var(--crit-text); }
+svg .t-strong { fill: var(--ink); font-weight: 600; }
+svg .grid { stroke: var(--grid); stroke-width: 1; }
+svg .grid-y { stroke: var(--axis); stroke-width: 1; }
+svg .axis { stroke: var(--axis); stroke-width: 1; }
+svg .zebra { fill: var(--surface-2); opacity: 0.45; }
+svg .today { stroke: var(--cap); stroke-width: 2; }
+svg .today-tag { fill: var(--cap); }
+svg .today-txt { fill: var(--cap-ink); font-weight: 600; font-size: 11.5px; }
+svg .plan { stroke: var(--planned); stroke-width: 2; stroke-dasharray: 6 4; fill: none; stroke-linecap: butt; }
+svg .plan.soft { opacity: 0.6; }
+svg .slip { stroke: var(--crit); stroke-width: 2; fill: none; }
+svg .bar-act { fill: var(--s1); }
+svg .bar-rep { fill: var(--s1-wash); }
+svg .m-act { fill: var(--s1); stroke: var(--surface); stroke-width: 2; }
+svg .m-rep { fill: var(--surface); stroke: var(--s1); stroke-width: 2; }
+svg .m-plan { fill: var(--surface); stroke: var(--planned); stroke-width: 1.7; }
+svg .m-plan-now { fill: var(--planned); stroke: var(--surface); stroke-width: 1.5; }
+svg .m-slip { fill: var(--crit); stroke: var(--surface); stroke-width: 1.5; }
+svg .m-floor { fill: none; stroke: var(--planned); stroke-width: 1.7; }
+svg .sup { opacity: 0.4; }
+svg .hit { fill: transparent; cursor: pointer; }
+svg .hit:focus { outline: none; }
+svg .hit:focus-visible { stroke: var(--focus); stroke-width: 2; }
+svg g.mk:hover .vis, svg g.mk:focus-within .vis { filter: brightness(1.15); }
+svg .lane-hit { fill: transparent; cursor: pointer; }
+svg .lane-hit:hover { fill: var(--surface-3); opacity: 0.35; }
+svg .xhair { stroke: var(--ink-2); stroke-width: 1; opacity: 0.55; pointer-events: none; }
+svg .xhair-txt { font-size: 11.5px; fill: var(--ink); font-weight: 600; }
+svg .xhair-bg { fill: var(--surface); }
+svg .band { fill: var(--surface-2); }
+svg .dot { stroke-width: 1.3; }
+svg .dot.f { fill: var(--ink-2); stroke: var(--surface); }
+svg .dot.h { fill: var(--surface); stroke: var(--ink-2); }
+svg .dot.lk.f { fill: var(--s1); stroke: var(--surface); }
+svg .dot.lk.h { fill: var(--surface); stroke: var(--s1); stroke-width: 2; }
+svg .dot.hl { stroke: var(--ink); stroke-width: 2; }
+svg .lead { stroke: var(--ink-2); stroke-width: 1; }
+svg .ser-1 { stroke: var(--s1); }
+svg .ser-2 { stroke: var(--s2); }
+svg .ser-1f { fill: var(--s1); }
+svg .ser-2f { fill: var(--s2); }
+svg .diag { stroke: var(--axis); stroke-width: 1; stroke-dasharray: 2 3; }
+svg .quad { fill: var(--surface-2); opacity: 0.6; }
+svg .cbar-off { fill: var(--s1); }
+svg .cbar-est { fill: var(--s1-wash); }
+svg .stone-cap { fill: var(--cap); }
+svg .stone-body { fill: var(--stone); stroke: var(--stone-line); stroke-width: 1.2; }
+svg .stone-t { fill: #16191c; font-family: "Barlow Condensed", "Barlow", sans-serif; font-weight: 700; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12.5px; color: var(--ink-2); margin-top: 10px; align-items: center; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend svg { overflow: visible; }
+details.twin { margin-top: 12px; }
+details.twin > summary, details.more > summary { cursor: pointer; color: var(--link); font-size: 13.5px; width: fit-content; }
+details.twin[open] > summary { margin-bottom: 8px; }
+.note { font-size: 13px; color: var(--muted); max-width: 80ch; }
+.note + .note { margin-top: 4px; }
+.banner { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border: 1px solid color-mix(in srgb, var(--cap) 60%, var(--hair)); background: color-mix(in srgb, var(--cap) 10%, var(--surface)); border-radius: 4px; font-size: 13.5px; color: var(--ink-2); }
+.banner .ic { color: var(--ink); margin-top: 2px; }
+
+/* project header */
+.crumbs { font-size: 13.5px; color: var(--muted); }
+.crumbs a { color: var(--ink-2); }
+.phead { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 18px; align-items: start; }
+.phead h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.005em; }
+.facts { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 8px 0 0; padding: 0; font-size: 14px; color: var(--ink-2); }
+.facts div { display: flex; gap: 6px; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; }
+@media (max-width: 640px) { .phead h1 { font-size: 22px; } .phead { gap: 4px 12px; } }
+
+/* cost lineage */
+.lineage { display: grid; gap: 0; }
+.lrow { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 2px 12px; padding: 9px 0; border-top: 1px solid var(--hair); align-items: start; }
+.lrow:first-child { border-top: 0; }
+.lrow .lk { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.25; }
+.lrow .lk small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+.lrow .lv { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.lrow .lv .amt { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.lrow .lv .amt.est { font-weight: 500; }
+.lrow svg.cbar { width: 100%; height: 12px; margin: 5px 0 3px; display: block; }
+.lrow .lv a .ic { width: 13px; height: 13px; margin-left: 2px; }
+.lind { grid-column: 2; font-size: 12.5px; color: var(--muted); display: flex; gap: 6px; align-items: baseline; margin-top: 2px; }
+.lind .ic { align-self: center; }
+.lind b { color: var(--ink-2); font-weight: 600; }
+.lrow.missing .lk { color: var(--muted); font-weight: 500; }
+.lrow.missing .lv { color: var(--muted); font-size: 13px; }
+.ldelta { grid-column: 2; font-size: 13px; display: flex; gap: 6px; align-items: baseline; color: var(--ink-2); }
+.ldelta .ic { align-self: center; }
+.ldelta.crit { color: var(--crit-text); }
+.ldelta.good { color: var(--good-text); }
+.ldelta.nlfl { color: var(--muted); }
+.lcomp { grid-column: 2; font-size: 12.5px; color: var(--muted); }
+@media (max-width: 420px) { .lrow { grid-template-columns: 84px minmax(0, 1fr); } }
+
+/* event log */
+.evlist { list-style: none; margin: 0; padding: 0; }
+.ev { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 2px 16px; padding: 11px 0; border-top: 1px solid var(--hair); }
+.ev:first-child { border-top: 0; }
+.ev .d { font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ev .d small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
+.ev .t { font-weight: 500; line-height: 1.35; }
+.ev .t a { color: var(--ink); text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent); }
+.ev .t a:hover { color: var(--link); }
+.ev .t .ic { width: 13px; height: 13px; color: var(--muted); margin-left: 3px; }
+.ev .m { display: flex; flex-wrap: wrap; gap: 3px 12px; align-items: center; font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+.ev blockquote { margin: 6px 0 0; padding: 6px 10px; background: var(--surface-2); border-radius: 3px; font-size: 13px; color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; max-width: 92ch; }
+.ev blockquote.clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ev .more { border: 0; background: none; color: var(--link); padding: 2px 0; cursor: pointer; font-size: 12.5px; }
+.ev .cp { font-size: 12.5px; color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }
+.ev > div { min-width: 0; }
+.ev.sup { opacity: 0.6; }
+@media (max-width: 640px) { .ev { grid-template-columns: minmax(0, 1fr); } }
+.kind { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: var(--ink-2); }
+.kind svg { width: 10px; height: 10px; overflow: visible; }
+.conf { display: inline-flex; align-items: center; gap: 5px; }
+.conf i { display: inline-block; width: 4px; height: 10px; background: var(--hair); border-radius: 1px; }
+.conf i.on { background: var(--s1); }
+
+/* lists */
+.slist { list-style: none; margin: 0; padding: 0; }
+.slist li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 2px 8px; padding: 8px 0; border-top: 1px solid var(--hair); font-size: 13.5px; }
+.slist li:first-child { border-top: 0; }
+.slist .ic { margin-top: 2px; }
+.slist li > div { min-width: 0; overflow-wrap: anywhere; }
+.slist .h { font-weight: 600; color: var(--ink); }
+.slist .d { color: var(--muted); font-size: 12.5px; }
+.rq li { grid-template-columns: 44px minmax(0, 1fr); }
+.score { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
+.reasons { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.reasons .tag { white-space: normal; }
+.empty { padding: 14px; border: 1px dashed var(--axis); border-radius: 4px; color: var(--muted); font-size: 13.5px; }
+.empty strong { color: var(--ink-2); font-weight: 600; }
+
+/* ranked slip list */
+.rank { list-style: none; margin: 14px 0 0; padding: 0; counter-reset: r; }
+.rank li { display: grid; grid-template-columns: 22px minmax(0, 1fr) 150px; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--hair); align-items: start; font-size: 13.5px; }
+.rank li .n { color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 1px; }
+.rank li .ti a { color: var(--ink); text-decoration: none; font-weight: 500; }
+.rank li .ti a:hover { text-decoration: underline; color: var(--link); }
+.rank li .sub2 { color: var(--muted); font-size: 12.5px; }
+.rank li .w { font-variant-numeric: tabular-nums; text-align: right; }
+.rank li .w b { font-size: 15px; }
+.rank li .w svg { width: 100%; height: 6px; display: block; margin-top: 4px; }
+@media (max-width: 640px) { .rank li { grid-template-columns: 22px minmax(0, 1fr) 92px; } }
+
+/* tooltip */
+#tip { position: fixed; z-index: 60; max-width: 320px; pointer-events: none; background: var(--tip-bg); color: var(--tip-ink); padding: 8px 10px; border-radius: 4px; font-size: 13px; line-height: 1.35; box-shadow: var(--shade); }
+#tip[hidden] { display: none; }
+#tip .tv { font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
+#tip .tl { color: var(--tip-muted); font-size: 12px; }
+#tip .tr + .tr { margin-top: 3px; }
+
+footer.foot { border-top: 1px solid var(--hair); background: var(--surface); padding: 16px 0 22px; font-size: 12.5px; color: var(--muted); }
+footer.foot p + p { margin-top: 4px; }
+.loading { padding: 40px 0; color: var(--muted); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav a, .iconbtn, .btn, .seg button, .lane-hit { transition: background-color 150ms ease-out, color 150ms ease-out; }
+  main .wrap { animation: enter 180ms cubic-bezier(0.16, 1, 0.3, 1); }
+  @keyframes enter { from { opacity: 0.4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+}
+@media print { .top, .filters, details.twin > summary { display: none; } body { background: #fff; } }
+@media (forced-colors: active) { svg .bar-act, svg .m-act, svg .cbar-off { fill: CanvasText; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#app" onclick="event.preventDefault();var m=document.getElementById('app');if(m){m.setAttribute('tabindex','-1');m.focus();}">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-done" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2"/><path d="M5.2 8.2l1.9 1.9 3.8-4"/></symbol>
+    <symbol id="i-prog" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-none" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2"/></symbol>
+    <symbol id="i-unk" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2" stroke-dasharray="2.2 2"/><path d="M6.4 6.3a1.7 1.7 0 1 1 2.3 1.6c-.5.2-.7.6-.7 1.1v.3"/><path d="M8 11.4v.1"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 2.2l6.3 11H1.7z"/><path d="M8 6.6v3"/><path d="M8 11.5v.1"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3.3" y="7" width="9.4" height="6.6" rx="1.2"/><path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7"/></symbol>
+    <symbol id="i-skip" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2"/><path d="M4.2 11.8l7.6-7.6"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 16 16"><path d="M9.5 2.5h4v4"/><path d="M13.5 2.5L7.5 8.5"/><path d="M11.5 9.5v3.5a.9.9 0 0 1-.9.9H3.4a.9.9 0 0 1-.9-.9V5.4a.9.9 0 0 1 .9-.9h3.5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4"/><path d="M8 4.8v.1"/></symbol>
+    <symbol id="i-neq" viewBox="0 0 16 16"><path d="M3.5 6h9"/><path d="M3.5 10h9"/><path d="M10.5 3l-5 10"/></symbol>
+    <symbol id="i-down" viewBox="0 0 16 16"><path d="M8 3v10"/><path d="M4 9l4 4 4-4"/></symbol>
+    <symbol id="i-up" viewBox="0 0 16 16"><path d="M8 13V3"/><path d="M4 7l4-4 4 4"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 16 16"><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8z"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 16 16"><path d="M5 6l3-3 3 3"/><path d="M5 10l3 3 3-3"/></symbol>
+  </defs>
+</svg>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#/" aria-label="Infra Project Tracker, overview">
+      <svg width="22" height="28" viewBox="0 0 44 56" aria-hidden="true"><path class="stone-body" d="M4 53V25A18 18 0 0 1 40 25V53Z"/><path class="stone-cap" d="M4 25A18 18 0 0 1 40 25Z"/></svg>
+      <span>Infra Project Tracker</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#/" data-nav="overview">Overview</a>
+      <a href="#/tenders" data-nav="tenders">Tenders</a>
+    </nav>
+    <span class="asof" id="asof"></span>
+    <button class="iconbtn" id="theme" type="button" aria-label="Switch to dark theme"><svg class="ic"><use href="#i-moon"/></svg></button>
+  </div>
+</header>
+<main id="app" tabindex="-1"><div class="wrap"><p class="loading">Loading tracker data…</p></div></main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+<div id="tip" role="tooltip" hidden></div>
+<script type="application/json" id="data">{{TRACKER_DATA}}</script>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- dom helpers (all scraped text goes through textContent) ---------- */
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function add(el, kids) {
+    for (var i = 0; i < kids.length; i++) {
+      var k = kids[i];
+      if (k == null || k === false || k === '') continue;
+      if (Array.isArray(k)) { add(el, k); continue; }
+      el.appendChild(k instanceof Node ? k : document.createTextNode(String(k)));
+    }
+    return el;
+  }
+  function setAttrs(el, a, isSvg) {
+    if (!a) return;
+    Object.keys(a).forEach(function (k) {
+      var v = a[k];
+      if (v == null || v === false) return;
+      if (k === 'class') { if (isSvg) el.setAttribute('class', v); else el.className = v; }
+      else if (k === 'text') el.textContent = v;
+      else if (isSvg && (k === 'font-size' || k === 'font-weight')) el.style.setProperty(k, k === 'font-size' ? v + 'px' : String(v));
+      else if (k.slice(0, 2) === 'on' && typeof v === 'function') el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? '' : v);
+    });
+  }
+  function h(tag, a) { var el = document.createElement(tag); setAttrs(el, a, false); return add(el, Array.prototype.slice.call(arguments, 2)); }
+  function s(tag, a) { var el = document.createElementNS(SVGNS, tag); setAttrs(el, a, true); return add(el, Array.prototype.slice.call(arguments, 2)); }
+  function icon(name, cls) { var sv = s('svg', { class: 'ic ' + (cls || ''), 'aria-hidden': 'true' }); sv.appendChild(s('use', { href: '#i-' + name })); return sv; }
+  function safeUrl(u) { return u && /^https?:\/\//i.test(u) ? u : null; }
+  function ext(text, url, cls) {
+    var u = safeUrl(url);
+    if (!u) return h('span', { class: cls }, text);
+    return h('a', { href: u, target: '_blank', rel: 'noopener noreferrer', class: cls }, text, icon('ext'));
+  }
+
+  /* ---------- formatting ---------- */
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var DAY = 864e5;
+  function parseISO(v) {
+    var m = /^(\d{4})-(\d{2})(?:-(\d{2}))?(?:T(\d{2}):(\d{2}))?/.exec(v || '');
+    if (!m) return null;
+    return { y: +m[1], mo: +m[2], d: m[3] ? +m[3] : null, hh: m[4] != null ? +m[4] : null, mm: m[5] != null ? +m[5] : null };
+  }
+  function tms(v) { var p = parseISO(v); return p ? Date.UTC(p.y, p.mo - 1, p.d || 1, p.hh || 0, p.mm || 0) : null; }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function fd(v) { var p = parseISO(v); if (!p) return '—'; return p.d ? pad(p.d) + '-' + MON[p.mo - 1] + '-' + p.y : MON[p.mo - 1] + '-' + p.y; }
+  function fdt(v) { var p = parseISO(v); if (!p) return '—'; return fd(v) + (p.hh != null ? ' ' + pad(p.hh) + ':' + pad(p.mm) : ''); }
+  function fdMs(ms) { var d = new Date(ms); return pad(d.getUTCDate()) + '-' + MON[d.getUTCMonth()] + '-' + d.getUTCFullYear(); }
+  function days(a, b) { var x = tms(a), y = tms(b); return x == null || y == null ? null : Math.round((x - y) / DAY); }
+  function sd(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toLocaleString('en-IN') + ' d'; }
+  function n0(n) { return Number(n).toLocaleString('en-IN'); }
+  function pl(n, one, many) { return n === 1 ? one : (many || one + 's'); }
+  function inrText(n) {
+    if (n == null || isNaN(n)) return null;
+    var a = Math.abs(n), sign = n < 0 ? '−' : '';
+    var o2 = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+    if (a >= 1e7) return sign + '₹' + (a / 1e7).toLocaleString('en-IN', o2) + ' cr';
+    if (a >= 1e5) return sign + '₹' + (a / 1e5).toLocaleString('en-IN', o2) + ' lakh';
+    return sign + '₹' + Math.round(a).toLocaleString('en-IN');
+  }
+  /* money with its status always stated: estimate = "≈", muted, dotted, tooltip; official = plain + tooltip */
+  function money(n, opt) {
+    opt = opt || {};
+    var t = inrText(n);
+    if (t == null) return h('span', { class: 'none' }, opt.empty || 'Not published');
+    var est = !!opt.estimate;
+    var el = h('span', { class: (est ? 'est ' : 'off ') + (opt.cls || ''), tabindex: opt.focus ? '0' : null }, (est ? '≈ ' : '') + t);
+    tipOn(el, function () {
+      return tipBody(t, est ? 'Estimate' : 'Official figure', [opt.note || (est ? 'Derived, not published' : 'As published')]);
+    });
+    return el;
+  }
+  var BASIS = { total_project_cost: 'Total project cost', civil_cost: 'Civil cost', epc_contract: 'EPC contract value', bid_project_cost: 'Bid project cost', land: 'Land & pre-construction', unknown: 'Basis not stated' };
+  var SHORT_KIND = { civil_works: 'civil works', consultancy: 'IE/AE', fee_plaza: 'fee plaza', maintenance: 'maintenance', other: 'tender' };
+  var TABLE_KIND = { civil_works: 'Civil works', consultancy: 'Consultancy', fee_plaza: 'Fee plaza', maintenance: 'Maintenance', other: 'Other' };
+  var KIND_LABEL = { civil_works: 'Civil works', consultancy: 'Consultancy (AE/IE/DPR)', fee_plaza: 'Fee plaza', maintenance: 'Maintenance', other: 'Other' };
+  var SRC = { cppp: 'CPPP', pib: 'PIB', sansad: 'Parliament', news: 'News', nhai: 'NHAI', egazette: 'eGazette', mospi: 'MoSPI', bse: 'BSE', cag: 'CAG', llm: 'LLM' };
+  var STATUS = {
+    done: { label: 'Done', icon: 'done', cls: 'st-done' },
+    in_progress: { label: 'Under way', icon: 'prog', cls: 'st-prog' },
+    not_started: { label: 'Not started', icon: 'none', cls: 'st-none' },
+    unknown: { label: 'No public record', icon: 'unk', cls: 'st-unk' }
+  };
+  var SSTATUS = {
+    works: { label: 'Works', icon: 'done' }, partial: { label: 'Partial', icon: 'prog' }, gated: { label: 'Captcha-gated', icon: 'lock' },
+    blocked: { label: 'Blocked', icon: 'lock' }, skipped: { label: 'Not used', icon: 'skip' }, failed: { label: 'Unreachable', icon: 'warn' },
+    not_checked: { label: 'Not checked yet', icon: 'unk' }
+  };
+  function srcMeta(x) { return SSTATUS[x.status] || SSTATUS.not_checked; }
+  /* what the tracker holds from a source, in words: "434 tenders (238 with corrigendum history)", "8 documents" */
+  function heldText(x) {
+    var hd = x.held || {};
+    if (hd.tenders != null) return n0(hd.tenders) + ' ' + pl(hd.tenders, 'tender') + (hd.tenders_with_corrigendum_history ? ' (' + n0(hd.tenders_with_corrigendum_history) + ' with corrigendum history)' : '');
+    if (hd.documents != null) return n0(hd.documents) + ' ' + pl(hd.documents, 'document') + ' held';
+    return null;
+  }
+  function utc(v) { return v ? fdt(v.replace(/\+00:00$/, '').slice(0, 16)) + ' UTC' : null; }
+  function srcLines(x) {
+    var lines = [];
+    var held = heldText(x);
+    if (held) lines.push(held);
+    if (x.last_success_at) lines.push('Last successful fetch ' + utc(x.last_success_at));
+    if (x.checked_at) lines.push('Last run ' + utc(x.checked_at) + (x.last_run_new != null ? (x.last_run_new ? ': ' + n0(x.last_run_new) + ' new' : ': nothing new') : ''));
+    return lines;
+  }
+  function stat(key) { var m = STATUS[key] || STATUS.unknown; return h('span', { class: 'st ' + m.cls }, icon(m.icon), m.label); }
+
+  /* ---------- tooltip ---------- */
+  var tip = $('#tip');
+  function tipBody(value, label, lines) {
+    var f = document.createDocumentFragment();
+    f.appendChild(h('div', { class: 'tr tv' }, value));
+    if (label) f.appendChild(h('div', { class: 'tr tl' }, label));
+    (lines || []).forEach(function (l) { if (l) f.appendChild(h('div', { class: 'tr' }, l)); });
+    return f;
+  }
+  function placeTip(x, y) {
+    var r = tip.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
+    var left = Math.min(Math.max(8, x + 14), vw - r.width - 8);
+    var top = y + 16 + r.height > vh - 8 ? y - r.height - 12 : y + 16;
+    tip.style.left = left + 'px'; tip.style.top = Math.max(8, top) + 'px';
+  }
+  function showTip(content, x, y) { tip.replaceChildren(content); tip.hidden = false; placeTip(x, y); }
+  function hideTip() { tip.hidden = true; }
+  function tipOn(el, fn) {
+    el.addEventListener('pointerenter', function (e) { showTip(fn(), e.clientX, e.clientY); });
+    el.addEventListener('pointermove', function (e) { if (!tip.hidden) placeTip(e.clientX, e.clientY); });
+    el.addEventListener('pointerleave', hideTip);
+    el.addEventListener('focus', function () { var r = el.getBoundingClientRect(); showTip(fn(), r.left + r.width / 2, r.bottom); });
+    el.addEventListener('blur', hideTip);
+  }
+  window.addEventListener('scroll', hideTip, { passive: true });
+
+  /* ---------- theme ---------- */
+  var THEME_KEY = 'infra-tracker-theme';
+  function stored() { try { return localStorage.getItem(THEME_KEY); } catch (e) { return null; } }
+  function store(v) { try { localStorage.setItem(THEME_KEY, v); } catch (e) { /* storage unavailable */ } }
+  function theme() { var a = document.documentElement.getAttribute('data-theme'); if (a) return a; return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+  function paintToggle() {
+    var b = $('#theme'), dark = theme() === 'dark';
+    b.replaceChildren(icon(dark ? 'sun' : 'moon'));
+    b.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+    b.title = b.getAttribute('aria-label');
+  }
+  (function () { var t = stored(); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); })();
+  $('#theme').addEventListener('click', function () { var next = theme() === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', next); store(next); paintToggle(); });
+  if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paintToggle);
+  paintToggle();
+
+  /* ---------- data ---------- */
+  var D = null;
+  function load() {
+    var raw = ($('#data').textContent || '').trim();
+    if (raw && raw.slice(0, 2) !== '{{') return Promise.resolve(JSON.parse(raw));
+    var base = 'public/data/';   /* template opened from a local server: read the exported JSON beside it */
+    var j = function (p) { return fetch(base + p).then(function (r) { if (!r.ok) throw new Error(p + ': HTTP ' + r.status); return r.json(); }); };
+    return j('index.json').then(function (index) {
+      return Promise.all([j('tenders.json')].concat(index.projects.map(function (p) { return j('projects/' + p.slug + '.json'); })))
+        .then(function (res) { var pj = {}; res.slice(1).forEach(function (p) { pj[p.slug] = p; }); return { index: index, tenders: res[0], projects: pj }; });
+    });
+  }
+  function today() { return D.index.today; }
+  function tenderById(id) { return D._tid[id]; }
+
+  /* ---------- chart registry (redrawn on resize) ---------- */
+  var charts = [];
+  function chart(cls, draw, label) {
+    var el = h('div', { class: 'chart ' + (cls || ''), role: 'figure', 'aria-label': label || null });
+    charts.push({ el: el, draw: draw, w: 0 });
+    return el;
+  }
+  function drawCharts() {
+    charts.forEach(function (c) {
+      if (!c.el.isConnected) return;
+      var w = Math.floor(c.el.clientWidth);
+      if (w && w !== c.w) { c.w = w; c.el.replaceChildren(); try { c.draw(c.el, w); } catch (err) { console.error(err); c.el.replaceChildren(h('p', { class: 'note' }, 'This chart could not be drawn from the exported data.')); } }
+    });
+  }
+  var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(drawCharts, 120); });
+
+  /* time scale helpers */
+  function monthTicks(t0, t1) {
+    var d = new Date(t0), out = [];
+    var y = d.getUTCFullYear(), m = d.getUTCMonth() + 1;
+    if (m > 11) { m = 0; y++; }
+    for (var t = Date.UTC(y, m, 1); t <= t1; ) { out.push(t); m++; if (m > 11) { m = 0; y++; } t = Date.UTC(y, m, 1); }
+    return out;
+  }
+  function timeGrid(g, x, t0, t1, yTop, yBot, opt) {
+    opt = opt || {};
+    var ticks = monthTicks(t0, t1), pxPerMonth = (x(t1) - x(t0)) / Math.max(1, (t1 - t0) / (30.4 * DAY));
+    ticks.forEach(function (t) {
+      var d = new Date(t), mo = d.getUTCMonth(), xx = x(t);
+      var q = mo % 3 === 0, yr = mo === 0;
+      if (!q && pxPerMonth < 26) return;
+      g.appendChild(s('line', { class: yr ? 'grid-y' : 'grid', x1: xx, x2: xx, y1: yTop, y2: yBot }));
+      var lbl = null;
+      if (yr) lbl = String(d.getUTCFullYear());
+      else if (q && pxPerMonth * 3 >= 40) lbl = MON[mo];
+      else if (!q && pxPerMonth >= 34) lbl = MON[mo];
+      if (lbl && opt.labels !== false) g.appendChild(s('text', { x: xx + 3, y: yBot + 15, class: yr ? 't-strong' : 't-muted', text: lbl }));
+    });
+  }
+  function todayLine(g, x, t, yTop, yBot, W, leftOf) {
+    var xx = x(t);
+    g.appendChild(s('line', { class: 'today', x1: xx, x2: xx, y1: yTop, y2: yBot }));
+    var label = 'As of ' + fd(today()), w = label.length * 6.1 + 12;
+    var lx = leftOf ? Math.max(0, xx - w + 1) : Math.min(Math.max(0, xx - w / 2), W - w);
+    g.appendChild(s('rect', { class: 'today-tag', x: lx, y: yTop - 18, width: w, height: 17, rx: 2 }));
+    g.appendChild(s('text', { class: 'today-txt', x: lx + 6, y: yTop - 5.5, text: label }));
+  }
+  function diamond(cx, cy, r) { return 'M' + cx + ' ' + (cy - r) + 'L' + (cx + r) + ' ' + cy + 'L' + cx + ' ' + (cy + r) + 'L' + (cx - r) + ' ' + cy + 'Z'; }
+  function marker(kind, cx, cy) {
+    if (kind === 'planned') return s('path', { class: 'vis m-plan', d: diamond(cx, cy, 5) });
+    if (kind === 'reported') return s('circle', { class: 'vis m-rep', cx: cx, cy: cy, r: 4 });
+    return s('circle', { class: 'vis m-act', cx: cx, cy: cy, r: 4.5 });
+  }
+  function kindGlyph(kind) {
+    var sv = s('svg', { width: 11, height: 11, viewBox: '-6 -6 12 12', 'aria-hidden': 'true' });
+    sv.appendChild(marker(kind, 0, 0));
+    return sv;
+  }
+  function stone(p, w) {
+    var nh = (p.nh_numbers || [])[0];
+    var km = p.length_km == null ? '—' : (p.length_km >= 100 ? Math.round(p.length_km) : (Math.round(p.length_km * 10) / 10).toFixed(1));
+    var sv = s('svg', { width: w, height: Math.round(w * 56 / 44), viewBox: '0 0 44 56', role: 'img', 'aria-label': (nh ? 'NH ' + nh : (p.agency || 'Project')) + ', ' + km + ' km' });
+    sv.appendChild(s('path', { class: 'stone-body', d: 'M3 54V25A19 19 0 0 1 41 25V54Z' }));
+    sv.appendChild(s('path', { class: 'stone-cap', d: 'M3.6 25A18.4 18.4 0 0 1 40.4 25Z' }));
+    sv.appendChild(s('text', { class: 'stone-t', x: 22, y: 15.5, 'text-anchor': 'middle', 'font-size': 7.5, text: nh ? 'NH' : (p.agency || '').slice(0, 5) }));
+    if (nh) sv.appendChild(s('text', { class: 'stone-t', x: 22, y: 23.5, 'text-anchor': 'middle', 'font-size': 10, text: nh }));
+    sv.appendChild(s('text', { class: 'stone-t', x: 22, y: 41, 'text-anchor': 'middle', 'font-size': 13, text: String(km) }));
+    sv.appendChild(s('text', { class: 'stone-t', x: 22, y: 50, 'text-anchor': 'middle', 'font-size': 7.5, text: 'km' }));
+    return sv;
+  }
+
+  /* ---------- router ---------- */
+  function viewNotFound(root, what) {
+    root.appendChild(h('div', { class: 'empty', role: 'status' }, h('strong', null, 'Not found. '), (what || 'There is no page at this address.') + ' ', h('a', { href: '#/' }, 'Back to the overview')));
+  }
+  /* any unknown or malformed address (e.g. a bad %-escape) shows "not found", never the data-load error */
+  function route() {
+    hideTip();
+    charts = [];
+    var wrap = h('div', { class: 'wrap' }), navKey = '';
+    try {
+      var hash = (location.hash || '#/').slice(1);
+      var qi = hash.indexOf('?');
+      var path = qi >= 0 ? hash.slice(0, qi) : hash;
+      var params = new URLSearchParams(qi >= 0 ? hash.slice(qi + 1) : '');
+      var parts = path.split('/').filter(Boolean);
+      if (!parts.length) { navKey = 'overview'; viewOverview(wrap); }
+      else if (parts[0] === 'p' && parts[1] && parts.length === 2) viewProject(wrap, decodeURIComponent(parts[1]), params);
+      else if (parts[0] === 'tenders' && parts.length === 1) { navKey = 'tenders'; viewTenders(wrap, params); }
+      else viewNotFound(wrap);
+    } catch (err) {
+      console.error(err);
+      charts = [];
+      navKey = '';
+      wrap = h('div', { class: 'wrap' });
+      viewNotFound(wrap, 'This address could not be read.');
+    }
+    document.querySelectorAll('[data-nav]').forEach(function (a) { if (a.dataset.nav === navKey) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    $('#app').replaceChildren(wrap);
+    requestAnimationFrame(drawCharts);
+  }
+  var lastPath = null;
+  window.addEventListener('hashchange', function () {
+    var p = (location.hash || '#/').split('?')[0];
+    route();
+    if (p !== lastPath) { window.scrollTo(0, 0); $('#app').focus({ preventScroll: true }); }
+    lastPath = p;
+  });
+
+  /* ---------- shared pieces ---------- */
+  function panel(title, sub, aside) {
+    var hd = h('header', null, h('div', { class: 'hrow' }, h('h2', null, title), aside ? h('span', { class: 'aside' }, aside) : null), sub ? h('p', { class: 'sub' }, sub) : null);
+    return h('section', { class: 'panel' }, hd);
+  }
+  function srcStrip(sources) {
+    return h('ul', { class: 'srcstrip', 'aria-label': 'Source health' }, sources.map(function (x) {
+      var m = srcMeta(x);
+      var li = h('li', { tabindex: '0' }, h('span', { class: 's-' + x.status }, icon(m.icon)), h('span', null, SRC[x.source] || x.label),
+        h('span', { class: 'stw' }, m.label + (x.reason ? ': ' + x.reason : '')));
+      tipOn(li, function () { return tipBody(x.label, m.label + (x.reason ? ' · ' + x.reason : ''), srcLines(x)); });
+      return li;
+    }));
+  }
+  function trackEl(stages, current) {
+    var ol = h('ol', { class: 'track', 'aria-label': 'Lifecycle stages' });
+    stages.forEach(function (st) {
+      var li = h('li', { class: st.status + (current && current.key === st.key ? ' now' : ''), tabindex: '0' }, h('span', { class: 'vh' }, st.label + ': ' + (STATUS[st.status] || STATUS.unknown).label));
+      tipOn(li, function () { return tipBody(st.label, (STATUS[st.status] || STATUS.unknown).label, []); });
+      ol.appendChild(li);
+    });
+    return ol;
+  }
+  function costChip(cs) {
+    var chip;
+    if (cs.overrun_pct != null) {
+      var over = cs.overrun_pct > 0;
+      chip = h('span', { class: 'chip ' + (over ? 'crit' : 'good'), tabindex: '0' }, icon(over ? 'up' : 'down'), 'Cost ', h('b', null, (over ? '+' : '−') + Math.abs(cs.overrun_pct).toFixed(1) + '%'), ' vs sanctioned');
+    } else if (cs.sanctioned && cs.latest_known && cs.bases_comparable === false) {
+      chip = h('span', { class: 'chip', tabindex: '0' }, icon('neq'), 'Cost overrun: ', h('b', null, 'not like-for-like'));
+    } else if (!cs.sanctioned) {
+      chip = h('span', { class: 'chip', tabindex: '0' }, icon('info'), 'Cost overrun: ', h('b', null, 'no sanctioned figure'));
+    } else {
+      chip = h('span', { class: 'chip', tabindex: '0' }, icon('info'), 'Cost overrun: ', h('b', null, 'none on record'));
+    }
+    tipOn(chip, function () {
+      var lines = [];
+      if (cs.sanctioned) lines.push('Sanctioned ' + inrText(cs.sanctioned.amount_inr) + ' (' + (BASIS[cs.sanctioned.basis] || cs.sanctioned.basis) + ', ' + fd(cs.sanctioned.as_of_date) + ')');
+      if (cs.latest_known) lines.push('Latest ' + (cs.latest_known.is_estimate ? '≈ ' : '') + inrText(cs.latest_known.amount_inr) + ' (' + (BASIS[cs.latest_known.basis] || cs.latest_known.basis) + ', ' + fd(cs.latest_known.as_of_date) + ')');
+      if (cs.bases_comparable === false) lines.push('The two figures are on different bases, so the gap is not an overrun.');
+      return tipBody(cs.overrun_pct != null ? (cs.overrun_pct > 0 ? '+' : '') + cs.overrun_pct.toFixed(1) + '%' : 'Not computable', 'Cost overrun vs sanctioned', lines);
+    });
+    return chip;
+  }
+  function delayChip(p) {
+    var chip;
+    if (p.delay_days != null) {
+      chip = h('span', { class: 'chip ' + (p.delay_days > 0 ? 'crit' : 'good'), tabindex: '0' }, icon(p.delay_days > 0 ? 'warn' : 'done'), 'Completion ', h('b', null, sd(p.delay_days)));
+    } else {
+      chip = h('span', { class: 'chip', tabindex: '0' }, icon('info'), 'Delay: ', h('b', null, 'not computable'));
+    }
+    tipOn(chip, function () { return tipBody(p.delay_days != null ? sd(p.delay_days) : 'Not computable', 'Latest-known vs planned completion', [p.delay_note]); });
+    return chip;
+  }
+  function slipChip(ss) {
+    if (!ss || !ss.days_slipped) return h('span', { class: 'chip' }, icon('done'), 'No bid deadline moved');
+    var t = tenderById(ss.worst_tender);
+    var wk = ss.worst_tender_kind || 'Bid', we = ss.worst_tender_extensions || ss.extensions;
+    var chip = h('span', { class: 'chip crit', tabindex: '0' }, icon('warn'), wk + ' deadline ', h('b', null, sd(ss.days_slipped)), ' · ' + we + ' ' + pl(we, 'extension'));
+    tipOn(chip, function () { return tipBody(sd(ss.days_slipped), 'Largest bid-deadline slip on a linked tender', [t ? t.title : ss.worst_tender, ss.extensions + ' date ' + pl(ss.extensions, 'extension') + ' across all linked tenders']); });
+    return chip;
+  }
+  function stageChip(cur) {
+    if (!cur) return h('span', { class: 'chip' }, icon('unk'), 'Stage not established');
+    return h('span', { class: 'chip now' }, h('b', null, cur.label), stat(cur.status));
+  }
+
+  /* ======================================================================
+     OVERVIEW
+     ====================================================================== */
+  function viewOverview(root) {
+    var idx = D.index, tt = idx.tender_totals;
+    var line = h('h1', { class: 'lede' },
+      h('strong', null, n0(idx.projects.length)), ' tracked ' + pl(idx.projects.length, 'project') + '. ',
+      h('strong', null, n0(tt.extended)), ' of ' + n0(tt.live) + ' live NHAI tenders on CPPP have had their bid deadline extended' +
+      (tt.days_slipped_median != null ? ', by a median of ' : ''), tt.days_slipped_median != null ? h('strong', null, n0(Math.round(tt.days_slipped_median)) + ' days') : null,
+      ', counted from each tender’s corrigendum history' + (tt.extended_unverified ? '; for ' + n0(tt.extended_unverified) + ' more the history could not be fetched, so their count is read from the corrigendum title' : '') + '.');
+    var lw = (idx.slip_watch[0] || null);
+    var l2 = lw ? h('p', { class: 'lede2' }, 'The longest bid window open today has run ', h('strong', null, n0(lw.window_days) + ' days'),
+      ' against a typical ' + tt.window_days.p25 + '–' + tt.window_days.p75 + ' days. Bid windows are counted from publication to the deadline now in force.') : null;
+    root.appendChild(h('div', null, line, l2));
+    root.appendChild(srcStrip(idx.sources));
+    if (idx.linking && idx.linking.mode !== 'backend') root.appendChild(h('div', { class: 'banner', role: 'note' }, icon('info'), idx.linking.detail));
+
+    var pp = panel('Tracked projects', 'Stage, completion and cost per project. Delay and overrun appear only where the records allow a like-for-like comparison.');
+    if (!idx.projects.length) pp.appendChild(h('div', { class: 'empty' }, h('strong', null, 'No projects are tracked yet.')));
+    else pp.appendChild(h('ul', { class: 'plist' }, idx.projects.map(projectRow)));
+    root.appendChild(pp);
+
+    var g = h('div', { class: 'grid2' });
+    g.appendChild(slipWatch());
+    g.appendChild(quadrantPanel());
+    root.appendChild(g);
+  }
+
+  function projectRow(p) {
+    var cs = p.cost_summary || {};
+    var comp = [];
+    comp.push(h('div', { class: 'val' }, h('span', { class: 'muted' }, 'Planned '), p.planned_completion ? h('b', null, fd(p.planned_completion.date)) : h('span', { class: 'none' }, 'not yet published')));
+    comp.push(h('div', { class: 'val' }, h('span', { class: 'muted' }, 'Latest known '), p.latest_known_completion ? h('b', null, fd(p.latest_known_completion.date)) : h('span', { class: 'none' }, 'no public record')));
+    if (p.completion_floor) {
+      var fl = h('div', { class: 'val small', tabindex: '0' }, h('span', { class: 'muted' }, 'Floor '), '≥ ' + fd(p.completion_floor.date));
+      tipOn(fl, function () { return tipBody('≥ ' + fd(p.completion_floor.date), 'Earliest possible completion', [p.completion_floor.basis]); });
+      comp.push(fl);
+    }
+    var cost = [];
+    cost.push(h('div', { class: 'val' }, h('span', { class: 'muted' }, 'Sanctioned '), cs.sanctioned ? money(cs.sanctioned.amount_inr, { estimate: cs.sanctioned.is_estimate, note: (BASIS[cs.sanctioned.basis] || '') + ', ' + (SRC[cs.sanctioned.source] || cs.sanctioned.source) + ' ' + fd(cs.sanctioned.as_of_date) }) : h('span', { class: 'none' }, 'no public record')));
+    cost.push(h('div', { class: 'val' }, h('span', { class: 'muted' }, 'Latest '), cs.latest_known ? money(cs.latest_known.amount_inr, { estimate: cs.latest_known.is_estimate, note: (BASIS[cs.latest_known.basis] || '') + ', ' + (SRC[cs.latest_known.source] || cs.latest_known.source) + ' ' + fd(cs.latest_known.as_of_date) }) : h('span', { class: 'none' }, 'no public record')));
+    if (cs.cost_per_km_inr) cost.push(h('div', { class: 'val small muted' }, inrText(cs.cost_per_km_inr) + ' per km (latest)'));
+    var li = h('li', { class: 'prow' },
+      h('div', { class: 'c-mark' }, stone(p, 44)),
+      h('div', { class: 'c-head' },
+        h('div', { class: 'pname' }, h('a', { href: '#/p/' + encodeURIComponent(p.slug) }, p.name)),
+        h('div', { class: 'meta' }, [p.state, [p.agency, p.division].filter(Boolean).join(' '), p.mode, p.length_km != null ? p.length_km + ' km' : null].filter(Boolean).join(' · '))),
+      h('div', { class: 'c-stage' }, h('span', { class: 'lbl' }, 'Stage'), trackEl(p.stage_track, p.current_stage),
+        h('div', { class: 'track-label' }, p.current_stage ? [h('b', null, p.current_stage.label), ' · ', stat(p.current_stage.status)] : h('span', { class: 'none' }, 'Not established'))),
+      h('div', { class: 'c-time' }, h('span', { class: 'lbl' }, 'Completion'), comp),
+      h('div', { class: 'c-cost' }, h('span', { class: 'lbl' }, 'Cost'), cost),
+      h('div', { class: 'chips' }, slipChip(p.slip_signals), delayChip(p), costChip(cs)));
+    return li;
+  }
+
+  function costRamp(v) { if (v == null) return 2.6; if (v < 50e7) return 2.6; if (v < 500e7) return 3.6; return 5; }
+  /* deadline extended: verified from the corrigendum history (or a crawl diff); "~n" only where that history could not be fetched */
+  function hasCorr(r) { return (r.extensions || 0) > 0 || (r.extensions_basis === 'detail_titles' && !!r.corrigenda_seen); }
+  function unverified(r) { return r.extensions_basis === 'detail_titles' && r.extensions == null; }
+  function extText(r) {
+    if (r.extensions != null) return String(r.extensions);
+    if (r.corrigenda_seen) return '~' + r.corrigenda_seen;
+    return '—';
+  }
+  function extEl(r) {
+    var t = extText(r);
+    if (t.charAt(0) !== '~') return h('span', { class: 'num' }, t);
+    var el = h('span', { class: 'est', tabindex: '0' }, t);
+    tipOn(el, function () { return tipBody(t.slice(1) + '?', 'Latest date corrigendum number on the portal', ['This tender’s corrigendum history could not be fetched, so the count is read from the corrigendum title on its CPPP page.']); });
+    return el;
+  }
+
+  function slipWatch() {
+    var idx = D.index, tt = idx.tender_totals, rows = D.tenders.rows;
+    var pnl = panel('Slip watch', 'Every live NHAI tender on CPPP, placed by its bid window: the days from publication to the bid deadline now in force. The shaded band is the middle half of all tenders (' + tt.window_days.p25 + '–' + tt.window_days.p75 + ' days).', n0(rows.length) + ' tenders');
+    var pts = rows.filter(function (r) { return r.window_days != null && r.window_days >= 0; });
+    var ch = chart('strip', function (el, W) { drawStrip(el, W, pts, tt); }, 'Strip plot of bid windows for ' + pts.length + ' live tenders');
+    pnl.appendChild(ch);
+    var legend = h('div', { class: 'legend' },
+      h('span', null, svgDot('f', false, 3.6), 'Deadline extended'),
+      h('span', null, svgDot('h', false, 3.6), 'Not extended'),
+      h('span', null, svgDot('f', true, 3.6), 'Linked to a tracked project'),
+      h('span', null, svgSizes(), 'Size: est. cost < ₹50 cr, ₹50–500 cr, > ₹500 cr'));
+    pnl.appendChild(legend);
+    var top = idx.slip_watch.slice(0, 10);
+    var maxW = top.length ? top[0].window_days : 1;
+    if (!top.length) pnl.appendChild(h('div', { class: 'empty' }, 'No live tender has had its bid deadline extended in this crawl.'));
+    else {
+      pnl.appendChild(h('h3', { class: 'small', style: 'margin-top:18px;font-weight:600' }, 'Longest bid windows among extended tenders'));
+      var ol = h('ol', { class: 'rank' });
+      top.forEach(function (sw) {
+        var r = tenderById(sw.id); if (!r) return;
+        var bar = s('svg', { viewBox: '0 0 100 6', preserveAspectRatio: 'none', 'aria-hidden': 'true' },
+          s('rect', { x: 0, y: 0, width: 100, height: 6, rx: 1, fill: 'var(--surface-2)' }),
+          s('rect', { x: 0, y: 0, width: Math.max(1.5, 100 * sw.window_days / maxW), height: 6, rx: 1, class: r.project ? 'ser-1f' : '', fill: r.project ? null : 'var(--ink-2)' }));
+        var moved = sw.days_slipped != null ? h('span', { class: 'tag crit' }, 'deadline ' + sd(sw.days_slipped)) : null;
+        ol.appendChild(h('li', null,
+          h('span', { class: 'n' }, String(sw.rank)),
+          h('div', { class: 'ti' },
+            h('a', { href: '#/tenders?q=' + encodeURIComponent(r.id), class: 'clamp2' }, r.title),
+            h('div', { class: 'sub2' }, r.id + ' · ' + r.division + ' · ', extEl(r), ' ' + pl(r.extensions != null ? r.extensions : (r.corrigenda_seen || 0), 'extension') + ' ', moved,
+              r.est_cost_inr ? [' · ', money(r.est_cost_inr, { estimate: r.est_cost_estimate, note: r.est_cost_note })] : null)),
+          h('div', { class: 'w' }, h('b', null, n0(sw.window_days)), ' days', bar)));
+      });
+      pnl.appendChild(ol);
+      pnl.appendChild(h('p', { class: 'note', style: 'margin-top:8px' }, 'Extension counts and days moved are counted from each tender’s date-corrigendum history on CPPP (' + n0(tt.with_full_history) + ' tenders have one; a single extension adds a median of ' + (tt.extension_step_median != null ? n0(Math.round(tt.extension_step_median)) + ' days' : '—') + ').' +
+        (tt.extended_unverified ? ' “~n” marks ' + n0(tt.extended_unverified) + ' ' + pl(tt.extended_unverified, 'tender') + ' whose history could not be fetched: the count is the latest corrigendum number on the tender’s page.' : '') + ' ', h('a', { href: '#/tenders?ext=1' }, 'Open all extended tenders')));
+    }
+    return pnl;
+  }
+  function svgDot(kind, linked, r) {
+    var sv = s('svg', { width: 12, height: 12, viewBox: '-6 -6 12 12', 'aria-hidden': 'true' });
+    sv.appendChild(s('circle', { class: 'dot ' + kind + (linked ? ' lk' : ''), cx: 0, cy: 0, r: r }));
+    return sv;
+  }
+  function svgSizes() {
+    var sv = s('svg', { width: 34, height: 12, viewBox: '0 -6 34 12', 'aria-hidden': 'true' });
+    [[4, 2.6], [14, 3.6], [27, 5]].forEach(function (a) { sv.appendChild(s('circle', { class: 'dot f', cx: a[0], cy: 0, r: a[1] })); });
+    return sv;
+  }
+
+  /* deterministic pseudo-random in [0, 1) from a string (FNV-1a), so a redraw puts every dot where it was */
+  function seeded(str) {
+    var hsh = 2166136261;
+    for (var i = 0; i < str.length; i++) { hsh ^= str.charCodeAt(i); hsh = Math.imul(hsh, 16777619); }
+    return ((hsh >>> 0) % 100000) / 100000;
+  }
+  function drawStrip(el, W, pts, tt) {
+    var narrow = W < 560, padL = 8, padR = 12, top = 52, bandH = narrow ? 150 : 132;
+    var maxW = Math.max(30, pts.reduce(function (m, r) { return Math.max(m, r.window_days); }, 0));
+    var lo = Math.log(4), hi = Math.log(maxW * 1.15);
+    var x = function (v) { return padL + (Math.log(Math.max(4, v)) - lo) / (hi - lo) * (W - padL - padR); };
+    // beeswarm: fixed order (window, then id) and seeded overflow jitter, so the layout is the same on every redraw
+    var sorted = pts.slice().sort(function (a, b) { return a.window_days - b.window_days || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); });
+    var placed = [], cy0 = top + bandH / 2, maxOff = bandH / 2 - 6;
+    sorted.forEach(function (r) {
+      var rad = costRamp(r.est_cost_inr) + (r.project ? 1.4 : 0), px = x(r.window_days), py = cy0;
+      var near = placed.filter(function (q) { return Math.abs(q.x - px) < q.r + rad + 1; });
+      for (var k = 0; k < 400; k++) {
+        var off = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 1.6;
+        if (Math.abs(off) > maxOff) { py = cy0 + (seeded(r.id) - 0.5) * 2 * maxOff; break; }
+        var cand = cy0 + off, ok = true;
+        for (var j = 0; j < near.length; j++) { var q = near[j], dx = q.x - px, dy = q.y - cand; if (dx * dx + dy * dy < (q.r + rad + 0.8) * (q.r + rad + 0.8)) { ok = false; break; } }
+        if (ok) { py = cand; break; }
+      }
+      placed.push({ x: px, y: py, r: rad, row: r });
+    });
+    var H = top + bandH + (narrow ? 44 : 30);
+    var sv = s('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H });
+    var wd = tt.window_days;
+    sv.appendChild(s('rect', { class: 'band', x: x(wd.p25), y: top - 6, width: Math.max(1, x(wd.p75) - x(wd.p25)), height: bandH + 12, rx: 2 }));
+    sv.appendChild(s('line', { class: 'axis', x1: x(wd.median), x2: x(wd.median), y1: top - 6, y2: top + bandH + 6 }));
+    if (narrow) sv.appendChild(s('text', { class: 't-muted', x: x(wd.median), y: top + bandH + 38, 'text-anchor': 'middle', text: 'median ' + wd.median + ' d' }));
+    else sv.appendChild(s('text', { class: 't-muted', x: x(wd.median) - 4, y: top - 10, 'text-anchor': 'end', text: 'median ' + wd.median + ' d' }));
+    var ticks = [[7, '1 wk'], [14, '2 wk'], [30, '1 mo'], [60, '2 mo'], [90, '3 mo'], [180, '6 mo'], [365, '1 yr'], [730, '2 yr']];
+    var lastTx = -1e9;
+    ticks.forEach(function (tk) {
+      if (tk[0] > maxW * 1.15) return;
+      var xx = x(tk[0]);
+      if (xx - lastTx < 36) return;
+      lastTx = xx;
+      sv.appendChild(s('line', { class: 'grid', x1: xx, x2: xx, y1: top - 6, y2: top + bandH + 6 }));
+      sv.appendChild(s('text', { class: 't-muted', x: xx, y: top + bandH + 22, 'text-anchor': 'middle', text: tk[1] }));
+    });
+    var g = s('g');
+    placed.forEach(function (p) {
+      var c = hasCorr(p.row) ? 'f' : 'h';
+      g.appendChild(s('circle', { class: 'dot ' + c + (p.row.project ? ' lk' : ''), cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: p.r }));
+    });
+    sv.appendChild(g);
+    // labels: linked tenders + the longest
+    var lab = placed.filter(function (p) { return p.row.project; });
+    var longest = placed[placed.length - 1];
+    if (longest && lab.indexOf(longest) < 0) lab.push(longest);
+    lab.sort(function (a, b) { return a.x - b.x; });
+    var lastRight = -1e9, row = 0;
+    lab.forEach(function (p) {
+      var pr = p.row.project ? D.index.projects.filter(function (x) { return x.slug === p.row.project; })[0] : null;
+      var nm = pr && (pr.nh_numbers || []).length ? 'NH-' + pr.nh_numbers[0] + ' ' : 'Tracked ';
+      var name = p.row.project ? nm + (SHORT_KIND[p.row.kind] || 'tender') + ' · ' + p.row.window_days + ' d' : 'Longest · ' + p.row.window_days + ' d';
+      var tw = name.length * 6.2, anchorEnd = p.x + tw > W - 4;
+      var lx = anchorEnd ? p.x - tw : p.x;
+      if (lx < lastRight + 6) row++; else row = 0;
+      var ly = top - 14 - Math.min(row, 2) * 14;
+      sv.appendChild(s('line', { class: 'lead', x1: p.x, x2: p.x, y1: p.y - p.r - 1, y2: ly + 3 }));
+      sv.appendChild(s('text', { class: p.row.project ? 't-strong' : 't-ink', x: anchorEnd ? p.x - 3 : p.x + 3, y: ly, 'text-anchor': anchorEnd ? 'end' : 'start', text: name }));
+      lastRight = lx + tw;
+    });
+    // nearest-point hover layer
+    var hl = s('circle', { class: 'dot hl', r: 0, fill: 'none', 'pointer-events': 'none' });
+    sv.appendChild(hl);
+    var hit = s('rect', { x: 0, y: top - 8, width: W, height: bandH + 16, fill: 'transparent', style: 'cursor:pointer' });
+    var cur = null;
+    function nearest(e) {
+      var b = sv.getBoundingClientRect(), mx = (e.clientX - b.left) * W / b.width, my = (e.clientY - b.top) * H / b.height, best = null, bd = 196;
+      placed.forEach(function (p) { var dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy; if (d2 < bd) { bd = d2; best = p; } });
+      return best;
+    }
+    hit.addEventListener('pointermove', function (e) {
+      var p = nearest(e);
+      if (!p) { cur = null; hl.setAttribute('r', 0); hideTip(); return; }
+      cur = p; hl.setAttribute('cx', p.x); hl.setAttribute('cy', p.y); hl.setAttribute('r', p.r + 2.5);
+      var r = p.row;
+      showTip(tipBody(r.window_days + ' days open', r.id + ' · ' + r.division, [r.title.length > 140 ? r.title.slice(0, 137) + '…' : r.title,
+        hasCorr(r) ? 'Extensions: ' + extText(r) + (r.days_slipped != null ? ' · deadline ' + sd(r.days_slipped) : '') : (r.extensions === 0 ? 'Deadline never extended' : 'No extension on record'),
+        r.est_cost_inr ? 'Est. cost ' + (r.est_cost_estimate ? '≈ ' : '') + inrText(r.est_cost_inr) + (r.est_cost_estimate ? ' (estimate)' : ' (official)') : 'Est. cost not published']), e.clientX, e.clientY);
+    });
+    hit.addEventListener('pointerleave', function () { cur = null; hl.setAttribute('r', 0); hideTip(); });
+    hit.addEventListener('click', function () { if (cur) location.hash = '#/tenders?q=' + encodeURIComponent(cur.row.id); });
+    sv.appendChild(hit);
+    el.appendChild(sv);
+  }
+
+  function quadrantPanel() {
+    var ps = D.index.projects;
+    var pts = ps.filter(function (p) { return p.delay_days != null && p.cost_summary && p.cost_summary.overrun_pct != null; });
+    var pnl = panel('Time vs cost', 'Completion delay against cost overrun on a like-for-like basis, one point per project.', pts.length + ' of ' + ps.length + ' plotted');
+    pnl.appendChild(chart('quad', function (el, W) { drawQuadrant(el, W, pts); }, 'Quadrant chart of delay against cost overrun'));
+    var missing = ps.filter(function (p) { return pts.indexOf(p) < 0; });
+    if (missing.length) {
+      var ul = h('ul', { class: 'slist', style: 'margin-top:10px' });
+      missing.forEach(function (p) {
+        var why = [];
+        if (p.delay_days == null) why.push('delay not computable: ' + (p.delay_note || 'no completion dates').replace(/\.$/, '').toLowerCase());
+        var cs = p.cost_summary || {};
+        if (cs.overrun_pct == null) why.push(cs.sanctioned && cs.bases_comparable === false ? 'overrun not like-for-like: sanctioned is ' + (BASIS[cs.sanctioned.basis] || '').toLowerCase() + ', latest is ' + (BASIS[cs.latest_known.basis] || '').toLowerCase() : 'no sanctioned figure to compare against');
+        ul.appendChild(h('li', null, icon('unk', 'muted'), h('div', null, h('div', { class: 'h' }, p.name + ' is not plotted yet'), h('div', { class: 'd' }, why.join('; ') + '.'))));
+      });
+      pnl.appendChild(ul);
+      pnl.appendChild(h('p', { class: 'note', style: 'margin-top:8px' }, 'With one tracked project this chart is a placeholder. It becomes useful when several projects have both a completion target and a sanctioned cost on the same basis.'));
+    }
+    return pnl;
+  }
+  function drawQuadrant(el, W, pts) {
+    var H = Math.min(210, Math.max(170, W * 0.5)), pl_ = 42, pr = 10, pt = 10, pb = 34;
+    var xs = pts.map(function (p) { return p.delay_days; }), ys = pts.map(function (p) { return p.cost_summary.overrun_pct; });
+    var x0 = Math.min(-90, Math.min.apply(null, xs.concat([0])) * 1.2), x1 = Math.max(365, Math.max.apply(null, xs.concat([0])) * 1.2);
+    var y0 = Math.min(-20, Math.min.apply(null, ys.concat([0])) * 1.2), y1 = Math.max(50, Math.max.apply(null, ys.concat([0])) * 1.2);
+    var x = function (v) { return pl_ + (v - x0) / (x1 - x0) * (W - pl_ - pr); };
+    var y = function (v) { return pt + (y1 - v) / (y1 - y0) * (H - pt - pb); };
+    var sv = s('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H });
+    sv.appendChild(s('rect', { class: 'quad', x: x(0), y: pt, width: x(x1) - x(0), height: y(0) - pt }));
+    sv.appendChild(s('line', { class: 'axis', x1: x(x0), x2: x(x1), y1: y(0), y2: y(0) }));
+    sv.appendChild(s('line', { class: 'axis', x1: x(0), x2: x(0), y1: pt, y2: H - pb }));
+    sv.appendChild(s('text', { class: 't-muted', x: x(x1) - 4, y: pt + 14, 'text-anchor': 'end', text: 'Late and over budget' }));
+    sv.appendChild(s('text', { class: 't-muted', x: x(x1) - 4, y: H - pb - 6, 'text-anchor': 'end', text: 'Late, within budget' }));
+    sv.appendChild(s('text', { class: 't-muted', x: x(x0) + 4, y: pt + 14, text: 'Over budget' }));
+    sv.appendChild(s('text', { class: 't-muted', x: pl_ - 6, y: y(0) + 4, 'text-anchor': 'end', text: '0%' }));
+    sv.appendChild(s('text', { class: 't-muted', x: x(0), y: H - pb + 16, 'text-anchor': 'middle', text: '0 d' }));
+    sv.appendChild(s('text', { class: 't-muted', x: W - pr, y: H - 4, 'text-anchor': 'end', text: 'Delay, days →' }));
+    sv.appendChild(s('text', { class: 't-muted', x: 2, y: pt + 4, text: '↑ %' }));
+    pts.forEach(function (p) {
+      var g = s('g', { class: 'mk', tabindex: '0' });
+      g.appendChild(s('circle', { class: 'vis m-act', cx: x(p.delay_days), cy: y(p.cost_summary.overrun_pct), r: 6 }));
+      g.appendChild(s('text', { class: 't-strong', x: x(p.delay_days) + 9, y: y(p.cost_summary.overrun_pct) + 4, text: p.name }));
+      tipOn(g, function () { return tipBody(sd(p.delay_days) + ' · ' + p.cost_summary.overrun_pct.toFixed(1) + '%', p.name, []); });
+      sv.appendChild(g);
+    });
+    el.appendChild(sv);
+  }
+
+  /* ======================================================================
+     PROJECT
+     ====================================================================== */
+  function viewProject(root, slug, params) {
+    var pj = Object.prototype.hasOwnProperty.call(D.projects, slug) ? D.projects[slug] : null;
+    if (!pj) { viewNotFound(root, 'No tracked project has the id “' + slug.slice(0, 80) + '”.'); return; }
+    var p = pj.project, summary = D.index.projects.filter(function (x) { return x.slug === slug; })[0] || {};
+    root.appendChild(h('nav', { class: 'crumbs', 'aria-label': 'Breadcrumb' }, h('a', { href: '#/' }, 'Overview'), ' / ', p.name));
+    var facts = h('dl', { class: 'facts' });
+    function fact(k, v) { if (v) facts.appendChild(h('div', null, h('dt', null, k), h('dd', null, v))); }
+    fact('NH', (p.nh_numbers || []).join(', ') + ((p.old_nh_numbers || []).length ? ' (old NH-' + p.old_nh_numbers.join(', ') + ')' : ''));
+    fact('Length', p.length_km != null ? p.length_km + ' km' : null);
+    fact('State', p.state);
+    fact('Agency', [p.agency, p.division].filter(Boolean).join(', '));
+    fact('Mode', p.mode);
+    if (p.chainage_design) fact('Chainage', 'design ' + p.chainage_design.join('–') + (p.chainage_existing ? '; existing ' + p.chainage_existing.join('–') : ''));
+    root.appendChild(h('header', { class: 'phead' }, stone(p, 58), h('div', null, h('h1', null, p.name), facts)));
+    root.appendChild(h('div', { class: 'chips' }, stageChip(pj.current_stage), slipChip(pj.slip_signals), delayChip(summary), costChip(pj.cost_summary)));
+    var ledes = projectLede(pj);
+    if (ledes) root.appendChild(ledes);
+    if (pj.linking && pj.linking.mode !== 'backend') root.appendChild(h('div', { class: 'banner', role: 'note' }, icon('info'), pj.linking.detail));
+
+    var state = { stage: params.get('stage') || '', source: '', kind: '', q: '', view: params.get('stage') ? 'all' : 'key' };
+    var log = h('div');
+    function refreshLog() { renderLog(log, pj, state); }
+    function focusStage(key) {
+      state.stage = key; state.view = 'all'; state.all = false; refreshLog();
+      var sec = $('#event-log'); if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    var g = h('div', { class: 'grid2' });
+    var lc = panel('Lifecycle', 'Planned windows (dashed) against recorded activity (solid), with every dated record as a marker. Select a stage to filter the event log.');
+    lc.appendChild(chart('lc', function (el, W) { drawLifecycle(el, W, pj, focusStage); }, 'Lifecycle timeline'));
+    lc.appendChild(h('div', { class: 'legend' },
+      h('span', null, legendLine('plan'), 'Planned window'),
+      h('span', null, legendBar(), 'Recorded activity'),
+      h('span', null, legendLine('slip'), 'Deadline slip'),
+      h('span', null, kindGlyph('actual'), 'Actual'),
+      h('span', null, kindGlyph('reported'), 'Reported'),
+      h('span', null, kindGlyph('planned'), 'Planned date')));
+    lc.appendChild(stageTable(pj));
+    g.appendChild(lc);
+    g.appendChild(costPanel(pj));
+    root.appendChild(g);
+
+    root.appendChild(slipPanel(pj));
+
+    var nKey = pj.events.filter(function (e) { return e.milestone; }).length + (pj.extension_summaries || []).length;
+    var logPanel = panel('Event log', 'Key milestones first: approvals, award, cost figures, Parliament, PIB and news items, and one line per tender’s run of deadline extensions. “All events” adds every routine bid-submission, bid-opening and bid-validity record. Each entry shows the evidence it was read from.', nKey + ' key · ' + pj.events.length + ' in all');
+    logPanel.id = 'event-log';
+    logPanel.appendChild(log);
+    root.appendChild(logPanel);
+    refreshLog();
+
+    root.appendChild(tendersPanel(pj));
+    var g2 = h('div', { class: 'grid2 even' });
+    g2.appendChild(sourcesPanel(pj));
+    g2.appendChild(reviewPanel(pj));
+    root.appendChild(g2);
+  }
+
+  function projectLede(pj) {
+    var ts = pj.tenders.slice().sort(function (a, b) { return (b.days_slipped || 0) - (a.days_slipped || 0); });
+    if (!ts.length) return h('p', { class: 'lede' }, 'No tenders are linked to this project yet.');
+    var w = ts[0], wk = (w.kind_label || KIND_LABEL[w.kind] || 'tender');
+    var first;
+    if (w.days_slipped > 0) {
+      first = h('p', { class: 'lede' }, 'Bids for the ', h('strong', null, wk), ' contract have been extended ', h('strong', { class: 'hot' }, w.extensions_count + ' ' + pl(w.extensions_count, 'time')),
+        '. The deadline now falls ', h('strong', { class: 'hot' }, n0(w.days_slipped) + ' days'), ' after the one first published (' + fd(w.original_closing) + ' → ' + fd(w.current_closing) + ').');
+    } else {
+      first = h('p', { class: 'lede' }, 'Bids for the ', h('strong', null, wk), ' contract close ', h('strong', null, fd(w.current_closing)), ', unchanged since publication.');
+    }
+    var rest = ts.slice(1).map(function (t) {
+      var bits = [(t.kind_label || KIND_LABEL[t.kind]) + ' bids', t.est_cost && t.est_cost.amount_inr ? ' (' + (t.est_cost.is_estimate ? '≈ ' : '') + inrText(t.est_cost.amount_inr) + (t.est_cost.is_estimate ? ' estimated' : ' tender value') + ')' : '', ' close ' + fd(t.current_closing)];
+      if (t.extensions_count) bits.push(' after ' + t.extensions_count + ' ' + pl(t.extensions_count, 'extension') + ' (' + sd(t.days_slipped) + ')');
+      var txt = bits.join('') + '.';
+      return txt.charAt(0).toUpperCase() + txt.slice(1);
+    });
+    var div = h('div', null, first);
+    if (rest.length) div.appendChild(h('p', { class: 'lede2' }, rest.join(' ')));
+    return div;
+  }
+  function legendLine(kind) {
+    var sv = s('svg', { width: 26, height: 10, viewBox: '0 0 26 10', 'aria-hidden': 'true' });
+    sv.appendChild(s('line', { class: kind, x1: 1, x2: 25, y1: 5, y2: 5 }));
+    return sv;
+  }
+  function legendBar() {
+    var sv = s('svg', { width: 22, height: 10, viewBox: '0 0 22 10', 'aria-hidden': 'true' });
+    sv.appendChild(s('rect', { class: 'bar-act', x: 0, y: 1, width: 22, height: 8, rx: 4 }));
+    return sv;
+  }
+
+  function drawLifecycle(el, W, pj, onStage) {
+    var narrow = W < 600, stages = pj.stages, evs = pj.events, byId = {};
+    evs.forEach(function (e) { byId[e.id] = e; });
+    var tday = tms(today()), ts = [tday];
+    stages.forEach(function (st) { ['planned_start', 'planned_end', 'baseline_end', 'actual_start', 'actual_end'].forEach(function (k) { if (st[k]) ts.push(tms(st[k])); }); });
+    evs.forEach(function (e) { if (e.date) ts.push(tms(e.date)); });
+    var comp = pj.completion || {};
+    if (comp.floor) ts.push(tms(comp.floor.date));
+    if (comp.planned) ts.push(tms(comp.planned.date));
+    if (comp.latest_known) ts.push(tms(comp.latest_known.date));
+    var t0 = Math.min.apply(null, ts), t1 = Math.max.apply(null, ts), span = Math.max(t1 - t0, 365 * DAY);
+    t0 -= span * 0.025; t1 += span * 0.07;
+    var labelW = narrow ? 0 : 178, padR = 8, top = 28, laneH = narrow ? 54 : 46, axisH = 24;
+    var H = top + laneH * stages.length + axisH;
+    var x = function (t) { return labelW + (t - t0) / (t1 - t0) * (W - labelW - padR); };
+    var sv = s('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Lifecycle timeline. Current stage: ' + (pj.current_stage ? pj.current_stage.label : 'not established') });
+    var bg = s('g'); sv.appendChild(bg);
+    stages.forEach(function (st, i) { if (i % 2 === 1) bg.appendChild(s('rect', { class: 'zebra', x: 0, y: top + i * laneH, width: W, height: laneH })); });
+    timeGrid(bg, x, t0, t1, top, top + laneH * stages.length);
+    var lanes = s('g'); sv.appendChild(lanes);
+    var slipDays = pj.slip_signals && pj.slip_signals.days_slipped;
+    stages.forEach(function (st, i) {
+      var y0 = top + i * laneH, cy = narrow ? y0 + 36 : y0 + laneH / 2 + 1;
+      var g = s('g');
+      var laneHit = s('rect', { class: 'lane-hit', x: 0, y: y0, width: W, height: laneH, tabindex: '0', role: 'button', 'aria-label': 'Filter the event log to ' + st.label });
+      laneHit.addEventListener('click', function () { onStage(st.key); });
+      laneHit.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onStage(st.key); } });
+      g.appendChild(laneHit);
+      var isNow = pj.current_stage && pj.current_stage.key === st.key;
+      var m = STATUS[st.status] || STATUS.unknown;
+      var lx = narrow ? 4 : 0, ly = narrow ? y0 + 15 : y0 + laneH / 2 - 3;
+      if (isNow) {
+        g.appendChild(s('path', { class: 'stone-body', d: 'M' + lx + ' ' + (ly + 1) + 'v-6a4.5 4.5 0 0 1 9 0v6z', transform: 'translate(0,-3)' }));
+        g.appendChild(s('path', { class: 'stone-cap', d: 'M' + (lx + 0.3) + ' ' + (ly - 8) + 'a4.2 4.2 0 0 1 8.4 0z', transform: 'translate(0,2)' }));
+      }
+      var tx = lx + (isNow ? 13 : 0);
+      g.appendChild(s('text', { class: 't-strong halo', x: tx, y: ly, text: st.label, 'font-size': narrow ? 12.5 : 13 }));
+      var stTxt = s('text', { class: (st.status === 'in_progress' ? 't-ink' : 't-muted') + ' halo', x: narrow ? W - 4 : tx, y: narrow ? ly : ly + 15, 'text-anchor': narrow ? 'end' : 'start', 'font-size': 11.5, text: m.label + (st.overdue ? ' · overdue' : '') });
+      g.appendChild(stTxt);
+
+      var marks = 0;
+      // planned window
+      if (st.planned_start && st.planned_end && st.planned_start !== st.planned_end) {
+        var pe = st.baseline_end || st.planned_end;
+        g.appendChild(s('line', { class: 'plan' + (st.planned_start_inferred ? ' soft' : ''), x1: x(tms(st.planned_start)), x2: x(tms(pe)), y1: cy - 10, y2: cy - 10 }));
+        marks++;
+      }
+      // baseline -> current slip
+      if (st.baseline_end && st.planned_end && st.baseline_end < st.planned_end) {
+        var xb = x(tms(st.baseline_end)), xe = x(tms(st.planned_end));
+        g.appendChild(s('line', { class: 'slip', x1: xb, x2: xe, y1: cy - 10, y2: cy - 10 }));
+        g.appendChild(s('path', { class: 'm-plan', d: diamond(xb, cy - 10, 4.5) }));
+        g.appendChild(s('path', { class: 'm-slip', d: diamond(xe, cy - 10, 5) }));
+        var lbl = sd(slipDays || days(st.planned_end, st.baseline_end)) + ' deadline slip';
+        var lblEnd = xe + 10 + lbl.length * 6.2 > W;
+        g.appendChild(s('text', { class: 't-crit', x: lblEnd ? xb - 8 : xe + 9, y: cy - 6, 'text-anchor': lblEnd ? 'end' : 'start', 'font-size': 11.5, 'font-weight': 600, text: lbl }));
+      } else if (st.planned_end && st.planned_start_inferred) {
+        var xe2 = x(tms(st.planned_end));
+        g.appendChild(s('path', { class: 'm-plan', d: diamond(xe2, cy - 10, 4.5) }));
+        var t2 = 'expected by ' + fd(st.planned_end);
+        var anchorEnd = xe2 + t2.length * 6 > W;
+        g.appendChild(s('text', { class: 't-muted', x: anchorEnd ? xe2 - 8 : xe2 + 8, y: cy - 6, 'text-anchor': anchorEnd ? 'end' : 'start', 'font-size': 11.5, text: t2 }));
+      }
+      // recorded activity
+      if (st.actual_start) {
+        var xa = x(tms(st.actual_start));
+        var xz = st.actual_end ? x(tms(st.actual_end)) : (st.status === 'in_progress' ? x(tday) : xa);
+        if (xz - xa >= 4) { g.appendChild(s('rect', { class: st.actual_start_kind === 'actual' ? 'bar-act' : 'bar-rep', x: xa, y: cy - 4, width: xz - xa, height: 8, rx: 4 })); marks++; }
+      }
+      // markers for every dated record of the stage
+      var stageEvs = st.evidence_event_ids.map(function (id) { return byId[id]; }).filter(function (e) { return e && e.date; });
+      var ORDER = { planned: 0, reported: 1, actual: 2 };
+      stageEvs.sort(function (a, b) { return ORDER[a.date_kind] - ORDER[b.date_kind]; });
+      var dense = stageEvs.length > 10;
+      if (dense) stageEvs = stageEvs.filter(function (e) { return e.date_kind !== 'planned'; });  /* summary lines carry the plan */
+      stageEvs.forEach(function (e) {
+        var cx = x(tms(e.date)), yy = e.date_kind === 'planned' ? cy - 10 : cy;
+        var mk = s('g', { class: 'mk' + (e.superseded ? ' sup' : '') });
+        if (dense) mk.appendChild(s('line', { class: 'vis', x1: cx, x2: cx, y1: cy - 7, y2: cy + 7, stroke: 'var(--ink)', 'stroke-width': 1.5, opacity: e.date_kind === 'actual' ? 0.85 : 0.45 }));
+        else mk.appendChild(marker(e.date_kind, cx, yy));
+        var hitc = s('circle', { class: 'hit', cx: cx, cy: yy, r: 11, tabindex: '0', role: 'img', 'aria-label': fd(e.date) + ', ' + e.date_kind + ': ' + e.title });
+        mk.appendChild(hitc);
+        tipOn(hitc, function () { return tipBody(fd(e.date), (SRC[e.source] || e.source) + ' · ' + e.date_kind + (e.derived ? ' · derived' : '') + ' · confidence ' + (e.confidence != null ? e.confidence.toFixed(2) : '—'), [e.title]); });
+        hitc.addEventListener('click', function (ev) { ev.stopPropagation(); onStage(st.key); });
+        g.appendChild(mk);
+        marks++;
+      });
+      // completion floor
+      if (st.key === 'completion' && comp.floor && !comp.planned) {
+        var xf = x(tms(comp.floor.date));
+        var fg = s('g', { class: 'mk' });
+        fg.appendChild(s('path', { class: 'm-floor', d: 'M' + (xf + 6) + ' ' + (cy - 7) + 'H' + xf + 'V' + (cy + 7) + 'H' + (xf + 6) }));
+        fg.appendChild(s('path', { class: 'm-floor', d: 'M' + xf + ' ' + cy + 'H' + Math.min(W - padR - 2, xf + 22) + 'm-5 -4l5 4l-5 4' }));
+        var ftxt = 'Not before ' + fd(comp.floor.date);
+        fg.appendChild(s('text', { class: 't-muted', x: xf - 6, y: cy + 4, 'text-anchor': 'end', 'font-size': 11.5, text: ftxt }));
+        var fh = s('rect', { class: 'hit', x: xf - 110, y: cy - 10, width: 150, height: 20, tabindex: '0', role: 'img', 'aria-label': ftxt });
+        tipOn(fh, function () { return tipBody('≥ ' + fd(comp.floor.date), 'Earliest possible completion', [comp.floor.basis]); });
+        fg.appendChild(fh);
+        g.appendChild(fg);
+        marks++;
+      }
+      // empty lane: say why, honestly
+      if (!marks) {
+        var msg = st.status_note || m.label;
+        if (st.key === 'construction' && st.planned_duration_days) msg = st.planned_duration_days + '-day construction period from the Appointed Date; start not fixed';
+        else if (st.status === 'not_started') msg = 'Not yet published';
+        else if (st.status === 'unknown') msg = 'No public record found';
+        var xm = narrow ? 4 : Math.max(labelW + 8, Math.min(x(tday) + 10, W - msg.length * 6.1));
+        g.appendChild(s('text', { class: 't-muted halo', x: xm, y: cy + 4, 'font-size': 12, text: msg }));
+      } else if (st.key === 'construction' && st.planned_duration_days && !st.actual_start) {
+        var msg2 = st.planned_duration_days + ' days from Appointed Date';
+        var xm2 = Math.min(x(tday) + 10, W - msg2.length * 6.1);
+        g.appendChild(s('text', { class: 't-muted halo', x: xm2, y: cy + 4, 'font-size': 11.5, text: msg2 }));
+      }
+      if (st.overdue) {
+        var xo = x(tms(st.planned_end));
+        g.appendChild(s('text', { class: 't-crit halo', x: narrow ? xo + 8 : xo, y: narrow ? cy - 6 : cy - 17, 'text-anchor': narrow ? 'start' : 'middle', 'font-size': 11.5, 'font-weight': 600, text: 'overdue' }));
+      }
+      lanes.appendChild(g);
+    });
+    var fg2 = s('g'); sv.appendChild(fg2);
+    todayLine(fg2, x, tday, top, top + laneH * stages.length, W);
+    // crosshair
+    var xg = s('g', { display: 'none', 'pointer-events': 'none' });
+    var xh = s('line', { class: 'xhair', y1: top, y2: top + laneH * stages.length, x1: 0, x2: 0 });
+    var xbg = s('rect', { class: 'xhair-bg', y: top + laneH * stages.length + 3, height: 16, width: 78, x: 0, rx: 2 });
+    var xt = s('text', { class: 'xhair-txt', y: top + laneH * stages.length + 15, x: 0 });
+    xg.appendChild(xh); xg.appendChild(xbg); xg.appendChild(xt); sv.appendChild(xg);
+    sv.addEventListener('pointermove', function (e) {
+      var b = sv.getBoundingClientRect(), mx = (e.clientX - b.left) * W / b.width;
+      if (mx < labelW) { xg.setAttribute('display', 'none'); return; }
+      var t = t0 + (mx - labelW) / (W - labelW - padR) * (t1 - t0);
+      xg.removeAttribute('display');
+      xh.setAttribute('x1', mx); xh.setAttribute('x2', mx);
+      var lx = Math.min(Math.max(labelW, mx - 39), W - 80);
+      xbg.setAttribute('x', lx); xt.setAttribute('x', lx + 6); xt.textContent = fdMs(t);
+    });
+    sv.addEventListener('pointerleave', function () { xg.setAttribute('display', 'none'); });
+    el.appendChild(sv);
+  }
+
+  function stageTable(pj) {
+    var d = h('details', { class: 'twin' }, h('summary', null, 'Table view'));
+    var tb = h('tbody');
+    pj.stages.forEach(function (st) {
+      var planned = st.planned_start || st.planned_end ? (st.planned_start && st.planned_start !== st.planned_end ? fd(st.planned_start) + ' → ' : '') + fd(st.planned_end) : (st.planned_duration_days ? st.planned_duration_days + ' days (undated)' : '—');
+      var actual = st.actual_start ? fd(st.actual_start) + (st.actual_end ? ' → ' + fd(st.actual_end) : (st.status === 'in_progress' ? ' → now' : '')) : '—';
+      tb.appendChild(h('tr', null, h('td', null, st.label), h('td', null, stat(st.status), st.status_note ? h('div', { class: 'xs muted' }, st.status_note) : null),
+        h('td', { class: 'nw' }, planned, st.baseline_end ? h('div', { class: 'xs muted' }, 'first published ' + fd(st.baseline_end)) : null),
+        h('td', { class: 'nw' }, actual), h('td', { class: 'r' }, String(st.event_count))));
+    });
+    d.appendChild(h('div', { class: 'tscroll' }, h('table', null, h('thead', null, h('tr', null, h('th', null, 'Stage'), h('th', null, 'Status'), h('th', null, 'Planned'), h('th', null, 'Recorded'), h('th', { class: 'r' }, 'Records'))), tb)));
+    return d;
+  }
+
+  function costPanel(pj) {
+    var cs = pj.cost_summary || {}, lin = pj.cost_lineage || { steps: [] }, costs = pj.costs || [], byId = {};
+    costs.forEach(function (c) { byId[c.id] = c; });
+    var pnl = panel('Cost lineage', 'Each published figure from DPR estimate to final cost. A change between figures on different bases is shown as not like-for-like, never as an overrun.');
+    var steps = lin.steps || [];
+    var max = steps.reduce(function (m, st) { return Math.max(m, st.amount_inr || 0); }, 0) || 1;
+    var box = h('div', { class: 'lineage', role: 'list' });
+    var prevStep = null;
+    steps.forEach(function (st) {
+      if (!st.amount_inr) {
+        box.appendChild(h('div', { class: 'lrow missing', role: 'listitem' }, h('div', { class: 'lk' }, st.label), h('div', { class: 'lv' }, st.kind === 'awarded_bid' ? 'Not yet visible (CPPP award results are captcha-gated)' : 'No public record')));
+        return;
+      }
+      var c = byId[st.cost_id] || {};
+      var bar = s('svg', { class: 'cbar', viewBox: '0 0 100 12', preserveAspectRatio: 'none', 'aria-hidden': 'true' },
+        s('rect', { class: st.is_estimate ? 'cbar-est' : 'cbar-off', x: 0, y: 1, width: Math.max(0.8, 100 * st.amount_inr / max), height: 10, rx: 0 }));
+      var srcLink = ext((SRC[st.source] || st.source) + (c.deep_link === false ? ' (portal)' : ''), st.source_url, 'xs');
+      var row = h('div', { class: 'lrow', role: 'listitem' },
+        h('div', { class: 'lk' }, st.label, h('small', null, fd(st.as_of_date))),
+        h('div', null,
+          h('div', { class: 'lv' }, money(st.amount_inr, { estimate: st.is_estimate, cls: 'amt', focus: true, note: (BASIS[st.basis] || st.basis) + ' · ' + (SRC[st.source] || st.source) + ' ' + fd(st.as_of_date) + (c.evidence ? ' · ' + c.evidence.slice(0, 160) : '') }),
+            h('span', { class: 'tag' }, BASIS[st.basis] || st.basis), h('span', { class: 'xs muted' }, st.is_estimate ? 'estimate' : 'official'), srcLink),
+          bar));
+      if (st.delta_inr != null && prevStep) {
+        var pct = (st.delta_pct > 0 ? '+' : st.delta_pct < 0 ? '−' : '') + Math.abs(st.delta_pct).toFixed(1) + '%';
+        var dtext = (st.delta_inr > 0 ? '+' : '') + inrText(st.delta_inr) + ' (' + pct + ') vs ' + prevStep.label.toLowerCase();
+        var cls = st.comparable ? (st.delta_inr > 0 ? 'crit' : 'good') : 'nlfl';
+        row.appendChild(h('div', { class: 'ldelta ' + cls }, icon(st.comparable ? (st.delta_inr > 0 ? 'up' : 'down') : 'neq'), h('span', null, dtext, st.comparable ? '' : ' · not like-for-like (' + (BASIS[prevStep.basis] || prevStep.basis).toLowerCase() + ' vs ' + (BASIS[st.basis] || st.basis).toLowerCase() + ')')));
+      }
+      if (st.components && st.components.length) {
+        row.appendChild(h('div', { class: 'lcomp' }, 'of which ' + st.components.map(function (x) { return (BASIS[x.basis] || x.basis).toLowerCase() + ' ' + inrText(x.amount_inr); }).join(' · ')));
+      }
+      (cs.indicative || []).filter(function (x) { return x.a_cost_id === st.cost_id; }).forEach(function (x) {
+        var pct = (x.pct > 0 ? '+' : x.pct < 0 ? '−' : '') + Math.abs(x.pct).toFixed(1) + '%';
+        var ind = h('div', { class: 'lind', tabindex: '0' }, icon('info'), h('span', null, h('b', null, 'Indicative only: ' + pct), ' vs sanctioned total project cost less land & pre-construction (' + inrText(x.b_amount_inr) + '). Not a verdict: the tender value’s basis is not stated.'));
+        tipOn(ind, function () { return tipBody(pct + ' (' + (x.delta_inr > 0 ? '+' : '') + inrText(x.delta_inr) + ')', 'Indicative comparison, not like-for-like', [x.note]); });
+        row.appendChild(ind);
+      });
+      if (st.alternatives) row.appendChild(h('div', { class: 'lcomp' }, st.alternatives + ' other ' + pl(st.alternatives, 'figure') + ' of this kind on record, listed under All cost figures'));
+      box.appendChild(row);
+      prevStep = st;
+    });
+    pnl.appendChild(box);
+    var side = lin.side || {};
+    var sideBits = [];
+    if ((side.balance_work || []).length) sideBits.push(side.balance_work.length + ' balance-work ' + pl(side.balance_work.length, 'figure'));
+    if ((side.land_compensation || []).length) sideBits.push(side.land_compensation.length + ' land-compensation ' + pl(side.land_compensation.length, 'figure'));
+    if ((side.related_contracts || []).length) sideBits.push(side.related_contracts.length + ' related-contract ' + pl(side.related_contracts.length, 'figure') + ' (consultancy, not project cost)');
+    if (sideBits.length) pnl.appendChild(h('p', { class: 'note', style: 'margin-top:8px' }, 'Outside the lineage: ' + sideBits.join(', ') + '.'));
+    if (cs.cost_per_km_inr) pnl.appendChild(h('p', { class: 'note', style: 'margin-top:6px' }, 'Latest figure per km: ' + inrText(cs.cost_per_km_inr) + ' (' + cs.cost_per_km_basis + ').'));
+    // all figures
+    var uniq = costs.filter(function (c) { return !c.duplicate_of; }), dups = costs.length - uniq.length;
+    var d = h('details', { class: 'twin' }, h('summary', null, 'All cost figures (' + uniq.length + ')'));
+    var tb = h('tbody');
+    uniq.slice().sort(function (a, b) { return (a.as_of_date || '').localeCompare(b.as_of_date || ''); }).forEach(function (c) {
+      tb.appendChild(h('tr', null, h('td', { class: 'nw' }, fd(c.as_of_date)), h('td', null, c.cost_kind.replace(/_/g, ' ')),
+        h('td', { class: 'r nw' }, money(c.amount_inr, { estimate: c.is_estimate, note: c.evidence })),
+        h('td', null, BASIS[c.basis] || c.basis, c.scope_note ? h('div', { class: 'xs muted' }, c.scope_note) : null),
+        h('td', { class: 'nw' }, ext(SRC[c.source] || c.source, c.source_url), (c.copies || []).length ? h('div', { class: 'xs muted' }, '+' + c.copies.length + ' ' + pl(c.copies.length, 'copy', 'copies') + ': ' + Array.from(new Set(c.copies.map(function (x) { return SRC[x.source] || x.source; }))).join(', ')) : null),
+        h('td', { class: 'r' }, c.confidence != null ? c.confidence.toFixed(2) : '—')));
+    });
+    d.appendChild(h('div', { class: 'tscroll' }, h('table', null, h('thead', null, h('tr', null, h('th', null, 'As of'), h('th', null, 'Kind'), h('th', { class: 'r' }, 'Amount'), h('th', null, 'Basis / scope'), h('th', null, 'Source'), h('th', { class: 'r' }, 'Conf.'))), tb)));
+    var copies = uniq.reduce(function (n, c) { return n + (c.copies || []).length; }, 0);
+    if (dups || copies) d.appendChild(h('p', { class: 'note', style: 'margin-top:6px' }, 'Each figure is listed once; ' + n0(dups + copies) + ' more ' + pl(dups + copies, 'copy', 'copies') + ' of the same figure in other copies of a release are noted beside the source.'));
+    pnl.appendChild(d);
+    if ((cs.notes || []).length) {
+      var dn = h('details', { class: 'twin' }, h('summary', null, 'How these figures are compared'));
+      cs.notes.forEach(function (n) { dn.appendChild(h('p', { class: 'note' }, n)); });
+      pnl.appendChild(dn);
+    }
+    return pnl;
+  }
+
+  function slipPanel(pj) {
+    var ts = pj.tenders.filter(function (t) { return t.current_closing; });
+    var pnl = panel('Tender slippage', 'Each line is the bid deadline in force, stepping up at every date corrigendum. The dotted diagonal is where the deadline would equal the date it was set on; a line that keeps hugging it is being extended just before each deadline arrives.', ts.length + ' linked ' + pl(ts.length, 'tender'));
+    if (!ts.length) { pnl.appendChild(h('div', { class: 'empty' }, h('strong', null, 'No tenders linked yet. '), 'Tenders appear here once the link step accepts them for this project.')); return pnl; }
+    var leg = h('div', { class: 'legend', style: 'margin:0 0 8px' });
+    ts.forEach(function (t, i) { leg.appendChild(h('span', null, lineKey(i), (t.kind_label || KIND_LABEL[t.kind]) + ' · ' + t.tender_id)); });
+    pnl.appendChild(leg);
+    pnl.appendChild(chart('slip', function (el, W) { drawSlip(el, W, ts); }, 'Bid deadline history of linked tenders'));
+    ts.forEach(function (t) {
+      var d = h('details', { class: 'twin' }, h('summary', null, (t.kind_label || KIND_LABEL[t.kind]) + ': corrigendum history (' + t.corrigenda.length + ')'));
+      if (!t.corrigenda.length) d.appendChild(h('p', { class: 'note' }, 'No date corrigendum on record. Bid deadline ' + fdt(t.current_closing) + '.'));
+      else {
+        var tb = h('tbody');
+        tb.appendChild(h('tr', null, h('td', null, '0'), h('td', null, 'As first published'), h('td', { class: 'nw' }, fd(t.published_at)), h('td', { class: 'nw' }, '—'), h('td', { class: 'nw' }, fdt(t.original_closing)), h('td', { class: 'r' }, '')));
+        t.corrigenda.forEach(function (c) {
+          tb.appendChild(h('tr', null, h('td', null, String(c.corr_no)), h('td', null, c.title || '', c.doc_name ? h('div', { class: 'xs muted' }, c.doc_name) : null),
+            h('td', { class: 'nw' }, fdt(c.published_at)), h('td', { class: 'nw' }, fdt(c.old_due)), h('td', { class: 'nw' }, fdt(c.new_due)),
+            h('td', { class: 'r nw' }, c.delta_days != null ? sd(c.delta_days) : '—')));
+        });
+        d.appendChild(h('div', { class: 'tscroll' }, h('table', null, h('thead', null, h('tr', null, h('th', null, '#'), h('th', null, 'Corrigendum'), h('th', null, 'Published'), h('th', null, 'Deadline before'), h('th', null, 'Deadline after'), h('th', { class: 'r' }, 'Change'))), tb)));
+      }
+      if ((t.other_corrigenda || []).length) d.appendChild(h('p', { class: 'note', style: 'margin-top:6px' }, 'Other corrigenda: ' + t.other_corrigenda.map(function (c) { return (c.title || '') + ' (' + fd(c.published_at) + ')'; }).join('; ')));
+      pnl.appendChild(d);
+    });
+    return pnl;
+  }
+  function lineKey(i) {
+    var sv = s('svg', { width: 18, height: 10, viewBox: '0 0 18 10', 'aria-hidden': 'true' });
+    sv.appendChild(s('line', { class: 'ser-' + (i % 2 + 1), x1: 1, x2: 17, y1: 5, y2: 5, 'stroke-width': 2 }));
+    return sv;
+  }
+  function drawSlip(el, W, ts) {
+    var narrow = W < 600, tday = tms(today());
+    var series = ts.map(function (t, i) {
+      var pts = [{ t: tms(t.published_at), due: tms(t.original_closing || t.current_closing), c: null, first: true }];
+      t.corrigenda.forEach(function (c) { if (c.new_due && c.published_at) pts.push({ t: tms(c.published_at), due: tms(c.new_due), c: c }); });
+      return { t: t, i: i, pts: pts, end: Math.max(tday, pts[pts.length - 1].t), cur: tms(t.current_closing) };
+    });
+    var xs = [], ys = [];
+    series.forEach(function (sr) { sr.pts.forEach(function (p) { xs.push(p.t); ys.push(p.due); }); xs.push(sr.end); ys.push(sr.cur); });
+    var lo = Math.min(Math.min.apply(null, xs), Math.min.apply(null, ys)), hi = Math.max(Math.max.apply(null, xs), Math.max.apply(null, ys));
+    var pad = (hi - lo) * 0.04; lo -= pad; hi += pad;
+    var padL = 56, padR = narrow ? 10 : 150, padT = 22, padB = 26, H = narrow ? 300 : 340;
+    var x = function (t) { return padL + (t - lo) / (hi - lo) * (W - padL - padR); };
+    var y = function (t) { return padT + (hi - t) / (hi - lo) * (H - padT - padB); };
+    var sv = s('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H });
+    var gg = s('g'); sv.appendChild(gg);
+    timeGrid(gg, x, lo, hi, padT, H - padB);
+    // y grid (quarters)
+    monthTicks(lo, hi).forEach(function (t) {
+      var d = new Date(t), mo = d.getUTCMonth(); if (mo % 3) return;
+      var yy = y(t);
+      gg.appendChild(s('line', { class: mo === 0 ? 'grid-y' : 'grid', x1: padL, x2: W - padR, y1: yy, y2: yy }));
+      gg.appendChild(s('text', { class: mo === 0 ? 't-strong' : 't-muted', x: padL - 6, y: yy + 4, 'text-anchor': 'end', text: mo === 0 ? String(d.getUTCFullYear()) : MON[mo] }));
+    });
+    gg.appendChild(s('text', { class: 't-muted', x: 0, y: 12, text: 'Bid deadline in force' }));
+    // diagonal: deadline == date set
+    var d0 = Math.max(lo, lo), d1 = hi;
+    sv.appendChild(s('line', { class: 'diag', x1: x(d0), y1: y(d0), x2: x(d1), y2: y(d1) }));
+    var dl = lo + (hi - lo) * 0.1;
+    sv.appendChild(s('text', { class: 't-muted', x: x(dl) + 8, y: y(dl) + 14, 'font-size': 11, text: 'deadline = date it was set' }));
+    todayLine(sv, x, tday, padT, H - padB, W - padR, true);
+    // end labels, pushed apart so they never collide
+    var ends = series.map(function (sr) { return { sr: sr, y0: y(sr.cur), y: y(sr.cur) }; }).sort(function (a, b) { return a.y0 - b.y0; });
+    var gap = narrow ? 16 : 32;
+    for (var k = 1; k < ends.length; k++) if (ends[k].y - ends[k - 1].y < gap) ends[k].y = ends[k - 1].y + gap;
+    series.forEach(function (sr) {
+      var cls = 'ser-' + (sr.i % 2 + 1), dpath = '';
+      sr.pts.forEach(function (p, k) { dpath += (k ? 'H' + x(p.t).toFixed(1) + 'V' : 'M' + x(p.t).toFixed(1) + ' ') + y(p.due).toFixed(1); });
+      dpath += 'H' + x(sr.end).toFixed(1);
+      sv.appendChild(s('path', { class: cls, d: dpath, fill: 'none', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+      sr.pts.forEach(function (p) {
+        var g = s('g', { class: 'mk' });
+        g.appendChild(s('circle', { class: 'vis ' + (p.first ? '' : cls + 'f'), cx: x(p.t), cy: y(p.due), r: p.first ? 4 : 4.5, fill: p.first ? 'var(--surface)' : null, stroke: p.first ? null : 'var(--surface)', 'stroke-width': 2 }));
+        if (p.first) g.lastChild.setAttribute('class', 'vis ' + cls), g.lastChild.setAttribute('stroke-width', 2);
+        var hitc = s('circle', { class: 'hit', cx: x(p.t), cy: y(p.due), r: 11, tabindex: '0', role: 'img', 'aria-label': p.first ? 'Published ' + fd(sr.t.published_at) + ', deadline ' + fd(sr.t.original_closing) : (p.c.title || 'Corrigendum') + ', deadline ' + fd(p.c.new_due) });
+        tipOn(hitc, function () {
+          if (p.first) return tipBody(fd(sr.t.original_closing), 'Deadline as first published', ['NIT published ' + fdt(sr.t.published_at), sr.t.kind_label || '']);
+          return tipBody(fd(p.c.new_due), (p.c.title || 'Corrigendum') + ' · published ' + fdt(p.c.published_at), ['Deadline ' + fdt(p.c.old_due) + ' → ' + fdt(p.c.new_due) + (p.c.delta_days != null ? ' (' + sd(p.c.delta_days) + ')' : '')]);
+        });
+        g.appendChild(hitc);
+        sv.appendChild(g);
+      });
+    });
+    ends.forEach(function (e) {
+      var sr = e.sr, xe = x(sr.end);
+      if (narrow) {
+        sv.appendChild(s('text', { class: sr.t.days_slipped > 0 ? 't-crit' : 't-muted', x: xe - 8, y: e.y + 16, 'text-anchor': 'end', 'font-weight': 600, text: sd(sr.t.days_slipped || 0) }));
+        return;
+      }
+      if (Math.abs(e.y - e.y0) > 2) sv.appendChild(s('path', { class: 'lead', d: 'M' + (xe + 2) + ' ' + e.y0 + 'L' + (xe + 6) + ' ' + (e.y - 4), fill: 'none' }));
+      sv.appendChild(s('line', { class: 'ser-' + (sr.i % 2 + 1), x1: xe + 8, x2: xe + 20, y1: e.y - 6, y2: e.y - 6, 'stroke-width': 2 }));
+      sv.appendChild(s('text', { class: 't-strong', x: xe + 24, y: e.y - 2, text: (sr.t.kind_label || KIND_LABEL[sr.t.kind]) }));
+      sv.appendChild(s('text', { class: sr.t.days_slipped > 0 ? 't-crit' : 't-muted', x: xe + 24, y: e.y + 13, 'font-weight': 600, text: sd(sr.t.days_slipped || 0) + ' · ' + sr.t.extensions_count + ' ext.' }));
+    });
+    el.appendChild(sv);
+  }
+
+  /* event log */
+  var STAGE_LABELS = null;
+  function logRows(pj, view) {
+    if (view === 'all') return pj.events;
+    return pj.events.filter(function (e) { return e.milestone; }).concat(pj.extension_summaries || []);
+  }
+  function renderLog(box, pj, st) {
+    STAGE_LABELS = STAGE_LABELS || {};
+    pj.stages.forEach(function (x) { STAGE_LABELS[x.key] = x.label; });
+    box.replaceChildren();
+    var base = logRows(pj, st.view);
+    var viewSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Which events' });
+    [['key', 'Key milestones'], ['all', 'All events']].forEach(function (k) {
+      var b = h('button', { type: 'button', 'aria-pressed': st.view === k[0] ? 'true' : 'false' }, k[1]);
+      b.addEventListener('click', function () { if (st.view !== k[0]) { st.view = k[0]; st.all = false; renderLog(box, pj, st); } });
+      viewSeg.appendChild(b);
+    });
+    var sources = Array.from(new Set(base.map(function (e) { return e.source; })));
+    if (st.source && sources.indexOf(st.source) < 0) st.source = '';
+    var selStage = h('select', { 'aria-label': 'Stage' }, h('option', { value: '' }, 'All stages'), pj.stages.map(function (x) { var n = base.filter(function (e) { return e.stage === x.key; }).length; return h('option', { value: x.key, disabled: n || st.stage === x.key ? null : true }, x.label + ' (' + n + ')'); }));
+    selStage.value = st.stage;
+    var selSrc = h('select', { 'aria-label': 'Source' }, h('option', { value: '' }, 'All sources'), sources.map(function (k) { return h('option', { value: k }, SRC[k] || k); }));
+    selSrc.value = st.source;
+    var seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Date kind' });
+    [['', 'All'], ['actual', 'Actual'], ['reported', 'Reported'], ['planned', 'Planned']].forEach(function (k) {
+      var b = h('button', { type: 'button', 'aria-pressed': st.kind === k[0] ? 'true' : 'false' }, k[0] ? kindGlyph(k[0]) : null, k[1]);
+      b.addEventListener('click', function () { st.kind = k[0]; renderLog(box, pj, st); });
+      seg.appendChild(b);
+    });
+    var q = h('input', { type: 'search', placeholder: 'Search titles and evidence', value: st.q, 'aria-label': 'Search events' });
+    var list = h('ol', { class: 'evlist' });
+    var count = h('span', { class: 'count', 'aria-live': 'polite' });
+    var noun = st.view === 'all' ? ['event', 'events'] : ['key milestone', 'key milestones'];
+    function fill() {
+      var qq = st.q.trim().toLowerCase();
+      var rows = base.filter(function (e) {
+        if (st.stage && e.stage !== st.stage) return false;
+        if (st.source && e.source !== st.source) return false;
+        if (st.kind && e.date_kind !== st.kind) return false;
+        if (qq && ((e.title || '') + ' ' + (e.evidence || '') + ' ' + (e.item_id || '')).toLowerCase().indexOf(qq) < 0) return false;
+        return true;
+      });
+      rows.sort(function (a, b) { return (tms(b.date) || -Infinity) - (tms(a.date) || -Infinity) || String(a.id).localeCompare(String(b.id)); });
+      count.textContent = rows.length + ' of ' + base.length + ' ' + (base.length === 1 ? noun[0] : noun[1]);
+      list.replaceChildren();
+      moreBox.replaceChildren();
+      if (!rows.length) {
+        var acts = [h('button', { type: 'button', class: 'btn', onclick: function () { st.stage = ''; st.source = ''; st.kind = ''; st.q = ''; renderLog(box, pj, st); } }, 'Clear filters')];
+        if (st.view === 'key') acts.push(' ', h('button', { type: 'button', class: 'btn', onclick: function () { st.view = 'all'; renderLog(box, pj, st); } }, 'Show all events'));
+        list.appendChild(h('li', { class: 'empty' }, 'No ' + noun[1] + ' match these filters. ', acts));
+        return;
+      }
+      var lim = st.all ? rows.length : Math.min(rows.length, 15);
+      rows.slice(0, lim).forEach(function (e) { list.appendChild(eventItem(e)); });
+      if (lim < rows.length) {
+        var b = h('button', { type: 'button', class: 'btn' }, 'Show all ' + rows.length + ' ' + noun[1]);
+        b.addEventListener('click', function () { st.all = true; fill(); });
+        moreBox.appendChild(b);
+      }
+    }
+    var moreBox = h('div', { style: 'margin-top:10px' });
+    selStage.addEventListener('change', function () { st.stage = selStage.value; fill(); });
+    selSrc.addEventListener('change', function () { st.source = selSrc.value; fill(); });
+    q.addEventListener('input', function () { st.q = q.value; fill(); });
+    box.appendChild(h('div', { class: 'filters' }, viewSeg, h('label', { class: 'field' }, selStage), h('label', { class: 'field' }, selSrc), seg, h('label', { class: 'field grow' }, q), count));
+    if (base.some(function (e) { return e.deep_link === false; })) box.appendChild(h('p', { class: 'note', style: 'margin:-4px 0 6px' }, 'CPPP pages are session-bound and cannot be linked directly: CPPP events open the portal’s NHAI tender list; search the tender ID there.'));
+    box.appendChild(list);
+    box.appendChild(moreBox);
+    fill();
+  }
+  /* CPPP pages are session-bound: name the tender ID to search for on the portal */
+  function portalHint(e) {
+    if (e.deep_link !== false || e.item_type !== 'tender') return null;
+    return h('div', { class: 'cp' }, 'Tender ' + e.item_id + ' on the CPPP NHAI tender list');
+  }
+  function confEl(c) {
+    var n = c == null ? 0 : Math.max(1, Math.round(c * 5));
+    var el = h('span', { class: 'conf', title: 'Confidence ' + (c != null ? c.toFixed(2) : 'unknown') }, h('span', { 'aria-hidden': 'true' }, [0, 1, 2, 3, 4].map(function (i) { return h('i', { class: i < n ? 'on' : '' }); })), 'conf. ' + (c != null ? c.toFixed(2) : '—'));
+    return el;
+  }
+  function eventItem(e) {
+    var dateBits = e.date ? [fd(e.date), e.date_precision === 'datetime' ? h('small', null, fdt(e.date).slice(12) + ' IST') : e.date_precision === 'month' ? h('small', null, 'month only') : null] : ['Undated', h('small', null, 'no date stated')];
+    var title = safeUrl(e.source_url) ? h('a', { href: e.source_url, target: '_blank', rel: 'noopener noreferrer' }, e.title, icon('ext')) : h('span', null, e.title);
+    var meta = h('div', { class: 'm' },
+      h('span', { class: 'kind' }, kindGlyph(e.date_kind), e.date_kind.charAt(0).toUpperCase() + e.date_kind.slice(1)),
+      h('span', null, STAGE_LABELS[e.stage] || e.stage),
+      h('span', null, SRC[e.source] || e.source),
+      h('span', null, e.extractor === 'llm' ? 'LLM-extracted' : e.extractor === 'corrigendum' ? 'from corrigendum' : e.extractor === 'diff' ? 'from crawl diff' : 'rule-extracted'),
+      e.linked_by && e.linked_by !== 'rule' ? h('span', null, 'linked by ' + e.linked_by) : null,
+      confEl(e.confidence),
+      e.derived ? h('span', { class: 'tag' }, 'derived') : null,
+      e.event_type === 'extension_summary' ? h('span', { class: 'tag' }, 'summary of ' + e.extra.extensions + ' date ' + pl(e.extra.extensions, 'corrigendum', 'corrigenda')) : null,
+      e.superseded ? h('span', { class: 'tag' }, 'superseded') : null,
+      e.extra && e.extra.quote_verified === false ? h('span', { class: 'tag crit' }, 'quote not found in source') : null,
+      e.duplicates ? h('span', null, '+' + e.duplicates + ' duplicate ' + pl(e.duplicates, 'record')) : null);
+    var body = h('div', null, h('div', { class: 't' }, title), meta);
+    if (e.evidence) {
+      var q = h('blockquote', { class: e.evidence.length > 260 ? 'clamp' : '' }, e.evidence);
+      body.appendChild(q);
+      if (e.evidence.length > 260) {
+        var b = h('button', { type: 'button', class: 'more', 'aria-expanded': 'false' }, 'Show full evidence');
+        b.addEventListener('click', function () { var open = q.classList.toggle('clamp'); b.textContent = open ? 'Show full evidence' : 'Show less'; b.setAttribute('aria-expanded', open ? 'false' : 'true'); });
+        body.appendChild(b);
+      }
+    }
+    var sc = portalHint(e);
+    if (sc) body.appendChild(sc);
+    return h('li', { class: 'ev' + (e.superseded ? ' sup' : '') }, h('div', { class: 'd' }, dateBits), body);
+  }
+
+  function tendersPanel(pj) {
+    var pnl = panel('Linked tenders', '≈ marks an estimate; plain amounts are official CPPP figures. Hover any amount for its basis.', pj.tenders.length + ' ' + pl(pj.tenders.length, 'tender'));
+    if (!pj.tenders.length) { pnl.appendChild(h('div', { class: 'empty' }, 'No tenders linked to this project yet.')); return pnl; }
+    var tb = h('tbody');
+    pj.tenders.forEach(function (t) {
+      var c = t.est_cost || {};
+      tb.appendChild(h('tr', null,
+        h('td', null, h('div', { class: 'tid' }, t.tender_id), h('div', { class: 'xs muted' }, t.kind_label || KIND_LABEL[t.kind]), h('div', { class: 'xs muted' }, t.ref_no || '')),
+        h('td', { class: 'ttitle' }, h('div', { class: 'clamp2', title: t.title }, t.title), h('div', { class: 'xs muted' }, [t.mode_label || (t.mode !== 'other' ? t.mode : null), t.form_of_contract].filter(Boolean).join(' · '))),
+        h('td', { class: 'nw' }, fd(t.published_at)),
+        h('td', { class: 'nw' }, fd(t.original_closing)),
+        h('td', { class: 'nw' }, h('b', null, fd(t.current_closing))),
+        h('td', { class: 'r' }, String(t.extensions_count)),
+        h('td', { class: 'r nw' }, t.days_slipped ? h('span', { class: 'tag crit' }, sd(t.days_slipped)) : '—'),
+        h('td', { class: 'r nw' }, t.emd_inr ? money(t.emd_inr, { note: 'EMD as published on CPPP' }) : h('span', { class: 'none' }, 'Nil')),
+        h('td', { class: 'r nw' }, money(c.amount_inr, { estimate: c.is_estimate, note: c.note, empty: 'Not published' })),
+        h('td', { class: 'r nw' }, t.period_days ? n0(t.period_days) + ' d' : '—'),
+        h('td', null, t.status === 'live' ? 'Live' : (t.status || '—'))));
+    });
+    pnl.appendChild(h('div', { class: 'tscroll' }, h('table', null, h('thead', null, h('tr', null,
+      h('th', null, 'Tender'), h('th', null, 'Title'), h('th', null, 'Published'), h('th', null, 'First deadline'), h('th', null, 'Current deadline'),
+      h('th', { class: 'r' }, 'Ext.'), h('th', { class: 'r' }, 'Moved'), h('th', { class: 'r' }, 'EMD'), h('th', { class: 'r' }, 'Est. cost'), h('th', { class: 'r' }, 'Period'), h('th', null, 'Status'))), tb)));
+    return pnl;
+  }
+  function sourcesPanel(pj) {
+    var pnl = panel('Sources consulted', 'What the tracker holds from each source, and how its last run went.');
+    var ul = h('ul', { class: 'slist' });
+    (D.index.sources || []).forEach(function (x) {
+      var m = srcMeta(x);
+      ul.appendChild(h('li', null, h('span', { class: 's-' + x.status }, icon(m.icon)), h('div', null,
+        h('div', null, h('span', { class: 'h' }, x.label), ' · ', h('span', { class: 's-' + x.status }, m.label + (x.reason ? ': ' + x.reason : ''))),
+        h('div', { class: 'd' }, srcLines(x).join(' · ') || 'Nothing fetched yet'))));
+    });
+    pnl.appendChild(ul);
+    if (pj.events.some(function (e) { return e.extractor === 'llm'; })) pnl.appendChild(h('p', { class: 'note', style: 'margin-top:10px' }, 'Some events and cost figures were extracted with a language model from the linked documents. They are marked “LLM-extracted”, carry the quoted evidence, and are down-weighted when the quote is not found in the source.'));
+    return pnl;
+  }
+  function reviewPanel(pj) {
+    var rq = pj.review_queue || [];
+    var pnl = panel('Review queue', 'Candidates scoring between the review (0.30) and accept (0.60) thresholds, not yet confirmed as being about this project. Read-only.', rq.length + ' ' + pl(rq.length, 'item'));
+    if (!rq.length) { pnl.appendChild(h('div', { class: 'empty' }, h('strong', null, 'Nothing awaiting review. '), (pj.counts && pj.counts.rejected ? pj.counts.rejected + ' low-scoring candidates were rejected and are kept with their reasons.' : 'Review-band candidates appear here after the link step.'))); return pnl; }
+    var ul = h('ul', { class: 'slist rq' });
+    rq.forEach(function (r) {
+      ul.appendChild(h('li', null, h('span', { class: 'score' }, r.score.toFixed(2)), h('div', null,
+        h('div', null, ext(r.title || r.item_id, r.source_url, 'h')),
+        h('div', { class: 'd' }, (SRC[r.source] || r.source) + ' · ' + fd(r.date) + (r.linked_by && r.linked_by !== 'rule' ? ' · ' + r.linked_by : '')),
+        r.note ? h('div', { class: 'd' }, r.note) : null,
+        h('div', { class: 'reasons' }, (r.reasons || []).map(function (x) { return h('span', { class: 'tag' }, x); })))));
+    });
+    pnl.appendChild(ul);
+    return pnl;
+  }
+
+  /* ======================================================================
+     TENDERS EXPLORER
+     ====================================================================== */
+  var COLS = [
+    { key: 'id', label: 'Tender', sort: function (r) { return r.id; } },
+    { key: 'title', label: 'Title', sort: function (r) { return r.title || ''; } },
+    { key: 'mode', label: 'Mode', sort: function (r) { return r.mode; } },
+    { key: 'kind', label: 'Kind', sort: function (r) { return r.kind; } },
+    { key: 'published', label: 'Published', sort: function (r) { return r.published || ''; } },
+    { key: 'original_close', label: 'First deadline', sort: function (r) { return r.original_close || ''; } },
+    { key: 'current_close', label: 'Current deadline', sort: function (r) { return r.current_close || ''; } },
+    { key: 'extensions', label: 'Ext.', r: true, sort: function (r) { return r.extensions != null ? r.extensions : (r.corrigenda_seen || 0) - 0.5; } },
+    { key: 'days_slipped', label: 'Moved', r: true, sort: function (r) { return r.days_slipped != null ? r.days_slipped : -1; } },
+    { key: 'window_days', label: 'Window', r: true, sort: function (r) { return r.window_days != null ? r.window_days : -1; } },
+    { key: 'est_cost_inr', label: 'Est. cost', r: true, sort: function (r) { return r.est_cost_inr || 0; } },
+    { key: 'cr_per_km', label: '₹ cr/km', r: true, sort: function (r) { return r.cr_per_km || 0; } }
+  ];
+  function viewTenders(root, params) {
+    var rows = D.tenders.rows, tt = D.index.tender_totals;
+    var st = { q: params.get('q') || '', mode: params.get('mode') || '', kind: params.get('kind') || '', ext: params.get('ext') === '1', bal: params.get('bal') === '1', linked: params.get('linked') === '1', sort: params.get('sort') || 'window_days', dir: params.get('dir') || 'desc', all: false };
+    root.appendChild(h('div', null,
+      h('h1', { class: 'lede' }, n0(tt.count) + ' NHAI tenders live on CPPP'),
+      h('p', { class: 'lede2' }, n0(tt.extended) + ' have had their bid deadline extended (counted from each tender’s corrigendum history' + (tt.extended_unverified ? '; ' + n0(tt.extended_unverified) + ' more are counted from the corrigendum title because their history could not be fetched' : '') + '), ' + n0(tt.balance_work) + ' are balance-work or risk-and-cost contracts, and ' + n0(tt.retender) + ' are re-tenders or second calls. ' + n0(tt.with_est_cost) + ' have a cost figure; ' + n0(tt.est_cost_estimated) + ' of those are estimated from the EMD.')));
+    var pnl = h('section', { class: 'panel' });
+    var q = h('input', { type: 'search', placeholder: 'Search title, tender ID, reference or division', value: st.q, 'aria-label': 'Search tenders' });
+    var mode = h('select', { 'aria-label': 'Mode' }, h('option', { value: '' }, 'All modes'), ['EPC', 'HAM', 'BOT', 'DBFOT', 'TOT', 'consultancy', 'other'].map(function (m) { return h('option', { value: m }, (m === 'other' ? 'Other / not stated' : m === 'consultancy' ? 'Consultancy' : m) + ' (' + (tt.by_mode[m] || 0) + ')'); }));
+    mode.value = st.mode;
+    var kind = h('select', { 'aria-label': 'Kind' }, h('option', { value: '' }, 'All kinds'), Object.keys(KIND_LABEL).map(function (k) { return h('option', { value: k }, KIND_LABEL[k] + ' (' + (tt.by_kind[k] || 0) + ')'); }));
+    kind.value = st.kind;
+    function cb(label, key, hint) {
+      var i = h('input', { type: 'checkbox' }); i.checked = st[key];
+      i.addEventListener('change', function () { st[key] = i.checked; update(); });
+      var l = h('label', { class: 'check' }, i, label);
+      if (hint) l.title = hint;
+      return l;
+    }
+    var count = h('span', { class: 'count', 'aria-live': 'polite' });
+    var sortSel = h('select', { 'aria-label': 'Sort by' }, COLS.filter(function (c) { return c.key !== 'title'; }).map(function (c) { return h('option', { value: c.key }, 'Sort: ' + c.label); }));
+    sortSel.value = st.sort;
+    sortSel.addEventListener('change', function () { st.sort = sortSel.value; st.dir = /id|mode|kind/.test(st.sort) ? 'asc' : 'desc'; update(); });
+    var reset = h('button', { type: 'button', class: 'btn' }, 'Reset');
+    reset.addEventListener('click', function () { location.hash = '#/tenders'; });
+    pnl.appendChild(h('div', { class: 'filters' }, h('label', { class: 'field grow' }, q), h('label', { class: 'field' }, mode), h('label', { class: 'field' }, kind),
+      cb('Extended only', 'ext', 'The bid deadline was moved later at least once'), cb('Balance work / risk & cost', 'bal', 'Balance-work, risk-and-cost and re-tendered contracts: these follow a failed or terminated contract and signal overruns'), cb('Linked to a project', 'linked'), h('label', { class: 'field phone-only' }, sortSel), reset));
+    pnl.appendChild(h('p', { class: 'note', style: 'margin:-4px 0 10px' }, '≈ marks an estimate: EMD divided by the median EMD-to-value ratio of tenders that publish both (about 1% for NHAI EPC and HAM works). Plain amounts are the CPPP tender value. Extensions are counted from each tender’s corrigendum history' + (tt.extended_unverified ? '; “~n” means the history could not be fetched and the count is read from the latest corrigendum title' : '') + '. ₹ cr/km is left blank where the title’s length is unclear. ', count));
+    var thead = h('thead'), tbody = h('tbody');
+    var wrapT = h('div', { class: 'tscroll stackwrap' }, h('table', { class: 'stack' }, thead, tbody));
+    pnl.appendChild(wrapT);
+    var more = h('div', { style: 'margin-top:10px' });
+    pnl.appendChild(more);
+    root.appendChild(pnl);
+
+    function syncHash() {
+      var p = new URLSearchParams();
+      if (st.q) p.set('q', st.q); if (st.mode) p.set('mode', st.mode); if (st.kind) p.set('kind', st.kind);
+      if (st.ext) p.set('ext', '1'); if (st.bal) p.set('bal', '1'); if (st.linked) p.set('linked', '1');
+      if (st.sort !== 'window_days') p.set('sort', st.sort); if (st.dir !== 'desc') p.set('dir', st.dir);
+      var hs = '#/tenders' + (p.toString() ? '?' + p.toString() : '');
+      if (location.hash !== hs) history.replaceState(null, '', hs);
+    }
+    function head() {
+      thead.replaceChildren(h('tr', null, COLS.map(function (c) {
+        var active = st.sort === c.key;
+        var b = h('button', { type: 'button', class: 'sort' }, c.label, icon(active ? (st.dir === 'asc' ? 'up' : 'down') : 'sort'));
+        b.addEventListener('click', function () { if (st.sort === c.key) st.dir = st.dir === 'asc' ? 'desc' : 'asc'; else { st.sort = c.key; st.dir = /title|id|mode|kind/.test(c.key) ? 'asc' : 'desc'; } update(); });
+        return h('th', { class: c.r ? 'r' : null, 'aria-sort': active ? (st.dir === 'asc' ? 'ascending' : 'descending') : null, scope: 'col' }, b);
+      })));
+    }
+    function update() {
+      syncHash(); head(); sortSel.value = st.sort;
+      var qq = st.q.trim().toLowerCase();
+      var out = rows.filter(function (r) {
+        if (st.mode && r.mode !== st.mode) return false;
+        if (st.kind && r.kind !== st.kind) return false;
+        if (st.ext && !hasCorr(r)) return false;
+        if (st.bal && !(r.balance_work || r.retender)) return false;
+        if (st.linked && !r.project) return false;
+        if (qq && ((r.title || '') + ' ' + r.id + ' ' + (r.ref || '') + ' ' + (r.division || '')).toLowerCase().indexOf(qq) < 0) return false;
+        return true;
+      });
+      var col = COLS.filter(function (c) { return c.key === st.sort; })[0] || COLS[9];
+      out.sort(function (a, b) { var x = col.sort(a), y = col.sort(b); var r = x < y ? -1 : x > y ? 1 : 0; return st.dir === 'asc' ? r : -r; });
+      count.textContent = 'Showing ' + n0(out.length) + ' of ' + n0(rows.length) + ' tenders.';
+      tbody.replaceChildren();
+      var lim = st.all ? out.length : Math.min(out.length, 150);
+      if (!out.length) tbody.appendChild(h('tr', null, h('td', { colspan: String(COLS.length) }, h('div', { class: 'empty' }, 'No tenders match these filters. ', h('a', { href: '#/tenders' }, 'Reset filters')))));
+      for (var i = 0; i < lim; i++) tbody.appendChild(tenderRow(out[i]));
+      more.replaceChildren();
+      if (lim < out.length) {
+        var b = h('button', { type: 'button', class: 'btn' }, 'Show all ' + n0(out.length) + ' rows');
+        b.addEventListener('click', function () { st.all = true; update(); });
+        more.appendChild(b);
+      }
+    }
+    q.addEventListener('input', function () { st.q = q.value; update(); });
+    mode.addEventListener('change', function () { st.mode = mode.value; update(); });
+    kind.addEventListener('change', function () { st.kind = kind.value; update(); });
+    update();
+  }
+  function tenderRow(r) {
+    var flags = [];
+    if (r.balance_work) flags.push(h('span', { class: 'tag crit' }, 'balance work / risk & cost'));
+    if (r.retender) flags.push(h('span', { class: 'tag crit' }, 're-tender'));
+    if (r.project) flags.push(h('a', { class: 'tag', href: '#/p/' + encodeURIComponent(r.project) }, 'tracked project'));
+    var cpk = null;
+    if (r.cr_per_km) {
+      cpk = h('span', { class: r.est_cost_estimate ? 'est' : 'off', tabindex: '0' }, (r.est_cost_estimate ? '≈ ' : '') + r.cr_per_km.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+      tipOn(cpk, function () { return tipBody((r.est_cost_estimate ? '≈ ' : '') + '₹' + r.cr_per_km.toFixed(2) + ' cr per km', r.est_cost_estimate ? 'Estimate' : 'From the official tender value', ['Cost ÷ ' + r.length_km + ' km (' + r.length_basis + ' in the title)']); });
+    } else if (r.cr_per_km_note && r.est_cost_inr) {
+      cpk = h('span', { class: 'none off', tabindex: '0', 'aria-label': 'Not shown: ' + r.cr_per_km_note }, '—');
+      tipOn(cpk, function () { return tipBody('—', 'Per-km cost not shown', [r.cr_per_km_note.charAt(0).toUpperCase() + r.cr_per_km_note.slice(1) + '.']); });
+    }
+    return h('tr', null,
+      h('td', { class: 'full' }, h('div', { class: 'tid' }, r.id), h('div', { class: 'xs muted ref', title: r.ref || '' }, r.ref || '')),
+      h('td', { class: 'ttitle full' }, h('div', { class: 'clamp2', title: r.title }, r.title), h('div', { class: 'xs muted' }, r.division), flags.length ? h('div', { class: 'reasons' }, flags) : null),
+      h('td', { 'data-label': 'Mode', class: 'nw' }, r.mode === 'consultancy' ? ['Consultancy', r.project_mode ? h('div', { class: 'xs muted' }, 'project ' + r.project_mode) : null] : (r.mode_label || h('span', { class: 'none' }, '—'))),
+      h('td', { class: 'small nw', 'data-label': 'Kind' }, TABLE_KIND[r.kind] || r.kind),
+      h('td', { class: 'nw', 'data-label': 'Published' }, fd(r.published)),
+      h('td', { class: 'nw', 'data-label': 'First deadline' }, r.original_close ? fd(r.original_close) : unverified(r) ? h('span', { class: 'none', title: 'This tender’s corrigendum history could not be fetched' }, 'not fetched') : h('span', { class: 'none' }, '—')),
+      h('td', { class: 'nw', 'data-label': 'Current deadline' }, h('b', null, fd(r.current_close))),
+      h('td', { class: 'r', 'data-label': 'Extensions' }, extEl(r)),
+      h('td', { class: 'r nw', 'data-label': 'Deadline moved' }, r.days_slipped ? h('span', { class: 'tag crit' }, sd(r.days_slipped)) : h('span', { class: 'none' }, '—')),
+      h('td', { class: 'r nw', 'data-label': 'Bid window' }, r.window_days != null ? n0(r.window_days) + ' d' : '—'),
+      h('td', { class: 'r nw', 'data-label': 'Est. cost' }, money(r.est_cost_inr, { estimate: r.est_cost_estimate, note: r.est_cost_note, empty: 'Not published' })),
+      h('td', { class: 'r nw', 'data-label': '₹ cr/km' }, cpk || h('span', { class: 'none' }, '—')));
+  }
+
+  /* ---------- boot ---------- */
+  load().then(function (data) {
+    D = data; D._tid = {};
+    D.tenders.rows.forEach(function (r) { D._tid[r.id] = r; });
+    var gen = D.index.generated_at || '';
+    var crawl = D.index.crawl || {};
+    $('#asof').textContent = 'Data as of ' + fdt((crawl.last_finished_at || gen).replace(/\+00:00$/, '').slice(0, 16)) + ' UTC';
+    $('#foot').replaceChildren(
+      h('p', null, 'This is an independent tracker built from public records and is not affiliated with NHAI, MoRTH or the Government of India.'),
+      h('p', null, 'Infra Project Tracker. Built from CPPP eTenders (NHAI), PIB releases, Lok Sabha and Rajya Sabha answers, news and nhai.gov.in. Every record names the source it came from.'),
+      h('p', null, 'CPPP award results, archive and search are captcha-gated and not scraped, so awards are not visible from CPPP. Exported ' + fdt(gen.replace(/\+00:00$/, '').slice(0, 16)) + ' UTC · data contract ' + (D.index.contract_version || '') + (crawl.in_progress_since ? ' · a crawl was running at export time' : '') + '.'));
+    lastPath = (location.hash || '#/').split('?')[0];
+    route();
+  }).catch(function (err) {
+    console.error(err);
+    $('#app').replaceChildren(h('div', { class: 'wrap' }, h('div', { class: 'empty', role: 'alert' }, h('strong', null, 'The tracker data could not be loaded. '), 'Reload the page to try again.')));
+  });
+})();
+</script>
+</body>
+</html>

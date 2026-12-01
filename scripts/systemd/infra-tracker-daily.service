@@ -1,0 +1,14 @@
+# Paths assume the checkout is at ~/infra-tracker. Elsewhere, install with the path replaced (README, "Daily schedule"):
+#   sed "s#%h/infra-tracker#$PWD#g" scripts/systemd/infra-tracker-daily.service > ~/.config/systemd/user/infra-tracker-daily.service
+[Unit]
+Description=infra-tracker: daily crawl, link and exports (no LLM step)
+Documentation=file://%h/infra-tracker/README.md
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/infra-tracker
+ExecStart=%h/infra-tracker/scripts/daily.sh
+Environment=PATH=%h/.local/bin:/snap/bin:/usr/local/bin:/usr/bin:/bin
+Environment=COLUMNS=160
+Nice=10
+TimeoutStartSec=3h

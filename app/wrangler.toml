@@ -1,0 +1,29 @@
+# Cloudflare Pages project "kaam-chalu-hai" (Araval account f9fcd80ec9fe59254877a684452eb5ee), private preview.
+# Run every wrangler command from app/ with the Araval login, never the default one:
+#   XDG_CONFIG_HOME=$HOME/.config/araval-cf CLOUDFLARE_ACCOUNT_ID=f9fcd80ec9fe59254877a684452eb5ee npx --yes wrangler@4.168.0 ...
+# Deploy: ../scripts/deploy-site.sh  (= wrangler pages deploy out --project-name kaam-chalu-hai --branch main, after
+# checking the Pages limits). wrangler picks up Functions from app/functions/ because it runs in app/:
+#   functions/_middleware.js   HTTP Basic Auth on every path while PREVIEW_GATE is not "off"; adds X-Robots-Tag;
+#                              answers the per-project files from R2 (BLOBS, docs/r2.md)
+#   functions/api/tellus.js    POST /api/tellus -> D1 (REPORTS), rate-limited with a D1 counter
+# Secrets (wrangler pages secret put NAME --project-name kaam-chalu-hai): PREVIEW_PASSWORD (gate; the operator
+# keeps a copy), RATE_SALT_KEY (HMAC key for the daily rate-limit salt; no copy kept).
+# This file is the source of truth for vars and bindings: the dashboard cannot change them while it exists.
+name = "kaam-chalu-hai"
+pages_build_output_dir = "out"
+compatibility_date = "2026-11-01"
+
+[vars]
+# "on" = private preview. To open the site: set "off" here, redeploy, and drop the X-Robots-Tag rule in public/_headers.
+PREVIEW_GATE = "off"
+
+[[d1_databases]]
+binding = "REPORTS"
+database_name = "kaam-chalu-hai-reports"
+database_id = "4522cdb3-1c87-4bb3-9a29-ed77437ae33e"
+migrations_dir = "migrations"
+
+# per-project data and share images, kept out of the Pages export (20,000-file limit); scripts/r2-sync.mjs fills it
+[[r2_buckets]]
+binding = "BLOBS"
+bucket_name = "kaam-chalu-hai-blobs"

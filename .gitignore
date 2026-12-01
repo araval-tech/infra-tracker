@@ -1,0 +1,29 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.pytest_cache/
+
+# Virtual environments
+.venv
+
+# Local data (raw snapshots + SQLite DB); regenerate with `tracker crawl`
+data/
+
+# Secrets: never commit API keys (the .env.example files list variable names only)
+.env
+.env.*
+*.env
+anthropic.env
+.dev.vars
+!.env.example
+
+# screenshots of the old analyst page
+web/screenshots/
+
+# Local backups and scratch output
+*.bak-*
+/pib_*.json

@@ -1,0 +1,25 @@
+/* The agency and builder pages (components/firms/firms.tsx). Built on the list rows of the browse pages (.b-list). */
+.b-row.fb-plain { cursor: default; }
+.b-row.fb-plain:hover .b-name { text-decoration: none; }
+.fb-item .b-row { gap: 3px; }
+.fb-item .fb-link { color: var(--ink); text-decoration: none; justify-self: start; min-height: 24px; }
+.fb-item .fb-link:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.fb-item .fb-text { font-weight: 500; }
+.fb-item .fb-src .src { font-size: inherit; }
+.fb-chip-plain { cursor: default; color: var(--ink-2); }
+.fb-line { margin: 0; max-width: 72ch; }
+.fb-line + .fb-line { margin-top: 8px; }
+.fb-line .is-late { color: var(--late-text); font-weight: 600; }
+.fb-sub { margin: 10px 0 0; max-width: 72ch; font-size: var(--f-small); color: var(--ink-2); }
+.fb-group-title .count { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 500; }
+.fb-older { margin-top: 20px; max-width: 72ch; }
+.fb-h3 { margin: 18px 0 6px; font-size: 16px; font-weight: 600; }
+/* a list's own long work description: three lines, the whole in the title */
+.fb-item .fb-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.fb-fold { margin-top: 6px; }
+.fb-fold > summary { cursor: pointer; list-style: none; display: flex; align-items: center; min-height: 44px; }
+.fb-fold > summary::-webkit-details-marker { display: none; }
+.fb-fold > summary .fb-h3 { margin: 0; text-decoration: underline dotted; text-underline-offset: 0.25em; }
+.fb-fold > summary .fb-h3::after { content: ' +'; color: var(--ink-2); font-weight: 500; }
+.fb-fold[open] > summary .fb-h3 { text-decoration: none; }
+.fb-fold[open] > summary .fb-h3::after { content: ' −'; }

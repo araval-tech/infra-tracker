@@ -1,0 +1,1366 @@
+{
+ "hi": {
+  "pages": 245,
+  "segments": 49222,
+  "leftover": 3427,
+  "rate": 0.06962,
+  "by_kind": {
+   "pages": {
+    "segments": 42547,
+    "leftover": 3133,
+    "rate": 0.07364
+   },
+   "longtail": {
+    "segments": 6675,
+    "leftover": 294,
+    "rate": 0.04404
+   }
+  },
+  "pages_with_leftover": 245,
+  "raw_keys": 0,
+  "other_english_segments": 1696,
+  "distinct_leftover": 357,
+  "top_leftover": [],
+  "leftover_keys": [
+   [
+    "app:i18n.not_here",
+    1210
+   ],
+   [
+    "app:consent.label",
+    245
+   ],
+   [
+    "app:consent.text",
+    245
+   ],
+   [
+    "app:consent.reject",
+    245
+   ],
+   [
+    "app:consent.accept",
+    245
+   ],
+   [
+    "app:consent.settings",
+    245
+   ],
+   [
+    "app:i18n.switch_label",
+    234
+   ],
+   [
+    "app:i18n.machine_english",
+    234
+   ],
+   [
+    "py:tender.portal.cppp",
+    149
+   ],
+   [
+    "app:corridor.rollup.under_construction.one",
+    108
+   ],
+   [
+    "py:tender.list.under_implementation",
+    59
+   ],
+   [
+    "app:privacy.link",
+    28
+   ],
+   [
+    "py:enrich.ev.status_under_construction",
+    20
+   ],
+   [
+    "py:src.nhidcl_report",
+    18
+   ],
+   [
+    "app:i18n.search_latin",
+    15
+   ],
+   [
+    "app:place.line.not_started.one",
+    15
+   ],
+   [
+    "app:src.long.pib",
+    14
+   ],
+   [
+    "py:src.exchange_filing",
+    13
+   ],
+   [
+    "py:tender.portal.eprocure",
+    13
+   ],
+   [
+    "py:costnote.balance_work",
+    10
+   ],
+   [
+    "app:note.status.opened",
+    7
+   ],
+   [
+    "app:metro.late_caveat_full",
+    7
+   ],
+   [
+    "py:enrich.ev_planned.opened",
+    6
+   ],
+   [
+    "py:src.nhai_mis_list_as_on",
+    5
+   ],
+   [
+    "app:hub.hw_all.other",
+    4
+   ],
+   [
+    "py:tender.list.none",
+    4
+   ],
+   [
+    "app:metro.count.fully_open.one",
+    3
+   ],
+   [
+    "py:cost.registry.undated",
+    3
+   ],
+   [
+    "app:metro.count.partly_open.one",
+    2
+   ],
+   [
+    "app:faq.open_all.other",
+    2
+   ],
+   [
+    "app:hub.hw_all.one",
+    2
+   ],
+   [
+    "py:src.datagov_table",
+    2
+   ],
+   [
+    "app:note.status.reawarded",
+    2
+   ],
+   [
+    "py:src.ihmcl",
+    2
+   ],
+   [
+    "py:attr.rail_lines",
+    1
+   ],
+   [
+    "py:attr.rail_places",
+    1
+   ],
+   [
+    "py:enrich.ev_planned.foundation_stone",
+    1
+   ],
+   [
+    "app:changes.feed_line",
+    1
+   ],
+   [
+    "py:tender.kind.om",
+    1
+   ],
+   [
+    "app:verdict.l1_named_noamount",
+    1
+   ],
+   [
+    "app:summary.p.latest_l1_named",
+    1
+   ],
+   [
+    "py:costlabel.contract_amount",
+    1
+   ],
+   [
+    "py:geo.note.osm_sh_cut",
+    1
+   ],
+   [
+    "py:costlabel.cumulative_expenditure_as_on",
+    1
+   ],
+   [
+    "py:geo.note.osm_structure",
+    1
+   ]
+  ],
+  "top_raw": [],
+  "top_other_english": [
+   [
+    "National Highways Authority of India · Jaipur, Rajasthan",
+    16
+   ],
+   [
+    "National Highways Authority of India · Patna, Bihar",
+    9
+   ],
+   [
+    "National Highways Authority of India · Gandhinagar, Gujarat",
+    9
+   ],
+   [
+    "National Highways Authority of India · Ranchi, Jharkhand",
+    8
+   ],
+   [
+    "Avenue Plantation, Cactus Plantation works at Risk and Cost of EPC contractor, along Amritsar to Jamnagar Section of RD ",
+    5
+   ],
+   [
+    "National Highways Authority of India",
+    5
+   ],
+   [
+    "National Highways Authority of India · Varanasi, Uttar Pradesh",
+    4
+   ],
+   [
+    "National Highways Authority of India · Delhi, Delhi",
+    4
+   ],
+   [
+    "“The total estimated cost of the project is Rs 35,000 crore, with around Rs 5,994 crore allocated for Bihar alone, and R",
+    4
+   ],
+   [
+    "Avenue Plantation, Cactus Plantation works at Risk and Cost of EPC contractor, along Amritsar to Jamnagar Section of DRG",
+    3
+   ]
+  ]
+ },
+ "bn": {
+  "pages": 245,
+  "segments": 46834,
+  "leftover": 1386,
+  "rate": 0.02959,
+  "by_kind": {
+   "pages": {
+    "segments": 40171,
+    "leftover": 1260,
+    "rate": 0.03137
+   },
+   "longtail": {
+    "segments": 6663,
+    "leftover": 126,
+    "rate": 0.01891
+   }
+  },
+  "pages_with_leftover": 212,
+  "raw_keys": 0,
+  "other_english_segments": 2308,
+  "distinct_leftover": 352,
+  "top_leftover": [],
+  "leftover_keys": [
+   [
+    "app:i18n.not_here",
+    482
+   ],
+   [
+    "app:i18n.switch_label",
+    212
+   ],
+   [
+    "app:i18n.machine_english",
+    212
+   ],
+   [
+    "app:corridor.rollup.under_construction.one",
+    130
+   ],
+   [
+    "py:tender.portal.cppp",
+    122
+   ],
+   [
+    "app:i18n.search_latin",
+    40
+   ],
+   [
+    "py:tender.list.under_implementation",
+    30
+   ],
+   [
+    "py:costnote.balance_work",
+    18
+   ],
+   [
+    "py:src.nhidcl_report",
+    18
+   ],
+   [
+    "py:enrich.ev.status_under_construction",
+    17
+   ],
+   [
+    "py:src.exchange_filing",
+    14
+   ],
+   [
+    "app:src.long.pib",
+    14
+   ],
+   [
+    "app:place.line.not_started.one",
+    12
+   ],
+   [
+    "py:src.nhai_mis_list_as_on",
+    8
+   ],
+   [
+    "py:enrich.ev_planned.opened",
+    6
+   ],
+   [
+    "py:tender.portal.eprocure",
+    6
+   ],
+   [
+    "app:metro.count.fully_open.one",
+    5
+   ],
+   [
+    "app:note.status.opened",
+    5
+   ],
+   [
+    "app:metro.count.partly_open.one",
+    4
+   ],
+   [
+    "app:faq.open_all.other",
+    4
+   ],
+   [
+    "py:tender.list.none",
+    4
+   ],
+   [
+    "app:tenders.sector.non_transport",
+    2
+   ],
+   [
+    "py:cost.registry.undated",
+    2
+   ],
+   [
+    "app:hub.hw_all.one",
+    2
+   ],
+   [
+    "py:src.datagov_table",
+    2
+   ],
+   [
+    "app:note.status.reawarded",
+    2
+   ],
+   [
+    "py:src.ihmcl",
+    2
+   ],
+   [
+    "py:tender.kind.om",
+    1
+   ],
+   [
+    "py:attr.rail_lines",
+    1
+   ],
+   [
+    "py:attr.rail_places",
+    1
+   ],
+   [
+    "py:enrich.ev_planned.foundation_stone",
+    1
+   ],
+   [
+    "app:changes.feed_line",
+    1
+   ],
+   [
+    "app:verdict.l1_named_noamount",
+    1
+   ],
+   [
+    "app:summary.p.latest_l1_named",
+    1
+   ],
+   [
+    "py:costlabel.contract_amount",
+    1
+   ],
+   [
+    "py:geo.note.osm_sh_cut",
+    1
+   ],
+   [
+    "py:costlabel.cumulative_expenditure_as_on",
+    1
+   ],
+   [
+    "py:geo.note.osm_structure",
+    1
+   ]
+  ],
+  "top_raw": [],
+  "top_other_english": [
+   [
+    "May we count visits with Google Analytics? It sets cookies. Nothing is loaded unless you accept, and the site works the ",
+    28
+   ],
+   [
+    "awarded value (INCLUDING PROVISIONAL SUM AND GST)",
+    14
+   ],
+   [
+    "National Highways Authority of India · Gandhinagar, Gujarat",
+    9
+   ],
+   [
+    "National Highways Authority of India · Jaipur, Rajasthan",
+    8
+   ],
+   [
+    "National Highways Authority of India",
+    6
+   ],
+   [
+    "Andaman and Nicobar Islands",
+    4
+   ],
+   [
+    "CONSTRUCTION OF ELEVATED VIADUCT (APPROXIMATE LENGTH -10KM) INCLUDING ELEVATED RAMP AND TEN (10) ELEVATED METRO STATIONS",
+    4
+   ],
+   [
+    "National Highways Authority of India · Thiruvananthapuram, Kerala",
+    4
+   ],
+   [
+    "National Highways Authority of India · Delhi, Delhi",
+    4
+   ],
+   [
+    "“The total estimated cost of the project is Rs 35,000 crore, with around Rs 5,994 crore allocated for Bihar alone, and R",
+    4
+   ]
+  ]
+ },
+ "mr": {
+  "pages": 245,
+  "segments": 43976,
+  "leftover": 2741,
+  "rate": 0.06233,
+  "by_kind": {
+   "pages": {
+    "segments": 37317,
+    "leftover": 2447,
+    "rate": 0.06557
+   },
+   "longtail": {
+    "segments": 6659,
+    "leftover": 294,
+    "rate": 0.04415
+   }
+  },
+  "pages_with_leftover": 245,
+  "raw_keys": 0,
+  "other_english_segments": 1131,
+  "distinct_leftover": 272,
+  "top_leftover": [],
+  "leftover_keys": [
+   [
+    "app:i18n.not_here",
+    694
+   ],
+   [
+    "app:consent.label",
+    245
+   ],
+   [
+    "app:consent.text",
+    245
+   ],
+   [
+    "app:consent.reject",
+    245
+   ],
+   [
+    "app:consent.accept",
+    245
+   ],
+   [
+    "app:consent.settings",
+    245
+   ],
+   [
+    "app:i18n.switch_label",
+    212
+   ],
+   [
+    "app:i18n.machine_english",
+    212
+   ],
+   [
+    "app:corridor.rollup.under_construction.one",
+    115
+   ],
+   [
+    "py:tender.portal.cppp",
+    70
+   ],
+   [
+    "app:i18n.search_latin",
+    39
+   ],
+   [
+    "app:privacy.link",
+    28
+   ],
+   [
+    "py:tender.list.under_implementation",
+    22
+   ],
+   [
+    "py:src.nhidcl_report",
+    18
+   ],
+   [
+    "py:src.exchange_filing",
+    14
+   ],
+   [
+    "app:src.long.pib",
+    14
+   ],
+   [
+    "app:place.line.not_started.one",
+    11
+   ],
+   [
+    "py:costnote.balance_work",
+    9
+   ],
+   [
+    "py:src.nhai_mis_list_as_on",
+    8
+   ],
+   [
+    "py:enrich.ev.status_under_construction",
+    7
+   ],
+   [
+    "py:tender.portal.eprocure",
+    6
+   ],
+   [
+    "app:metro.late_caveat_full",
+    6
+   ],
+   [
+    "py:enrich.ev_planned.opened",
+    4
+   ],
+   [
+    "py:tender.list.none",
+    4
+   ],
+   [
+    "app:faq.open_all.other",
+    2
+   ],
+   [
+    "app:note.status.opened",
+    2
+   ],
+   [
+    "py:src.datagov_table",
+    2
+   ],
+   [
+    "app:note.status.reawarded",
+    2
+   ],
+   [
+    "py:src.ihmcl",
+    2
+   ],
+   [
+    "py:tender.kind.om",
+    1
+   ],
+   [
+    "app:metro.count.fully_open.one",
+    1
+   ],
+   [
+    "py:attr.rail_lines",
+    1
+   ],
+   [
+    "py:attr.rail_places",
+    1
+   ],
+   [
+    "py:tender.list.awarded_in_fy",
+    1
+   ],
+   [
+    "py:cost.registry.undated",
+    1
+   ],
+   [
+    "app:changes.feed_line",
+    1
+   ],
+   [
+    "app:verdict.l1_named_noamount",
+    1
+   ],
+   [
+    "app:summary.p.latest_l1_named",
+    1
+   ],
+   [
+    "py:costlabel.contract_amount",
+    1
+   ],
+   [
+    "py:geo.note.osm_sh_cut",
+    1
+   ],
+   [
+    "py:costlabel.cumulative_expenditure_as_on",
+    1
+   ],
+   [
+    "py:geo.note.osm_structure",
+    1
+   ]
+  ],
+  "top_raw": [],
+  "top_other_english": [
+   [
+    "National Highways Authority of India · Gandhinagar, Gujarat",
+    6
+   ],
+   [
+    "National Highways Authority of India · Satara, Maharashtra",
+    6
+   ],
+   [
+    "Andaman and Nicobar Islands",
+    4
+   ],
+   [
+    "National Highways Authority of India · Nagpur, Maharashtra",
+    4
+   ],
+   [
+    "National Highways Authority of India · Thiruvananthapuram, Kerala",
+    4
+   ],
+   [
+    "Dadra and Nagar Haveli and Daman and Diu",
+    3
+   ],
+   [
+    "Licensing of Retail Business Spaces having area less than 100 Sq Mtr at select Metro Stations of Corridor -1 and Corrido",
+    3
+   ],
+   [
+    "Supply of 6000 MT 60e1 (UIC 60) , 1080 grade head hardened (hh) rails as per irs t-12-2009 for Pune Metro Rail Project",
+    3
+   ],
+   [
+    "“Ashoka Buildcon emerges as the lowest bidder for a 1,465 crore NHAI project to construct an eight-lane expressway secti",
+    3
+   ],
+   [
+    "National Highways Authority of India · Ahmednagar, Maharashtra",
+    3
+   ]
+  ]
+ },
+ "te": {
+  "pages": 245,
+  "segments": 44225,
+  "leftover": 1371,
+  "rate": 0.031,
+  "by_kind": {
+   "pages": {
+    "segments": 37556,
+    "leftover": 1245,
+    "rate": 0.03315
+   },
+   "longtail": {
+    "segments": 6669,
+    "leftover": 126,
+    "rate": 0.01889
+   }
+  },
+  "pages_with_leftover": 212,
+  "raw_keys": 0,
+  "other_english_segments": 1797,
+  "distinct_leftover": 292,
+  "top_leftover": [],
+  "leftover_keys": [
+   [
+    "app:i18n.not_here",
+    548
+   ],
+   [
+    "app:i18n.switch_label",
+    212
+   ],
+   [
+    "app:i18n.machine_english",
+    212
+   ],
+   [
+    "app:corridor.rollup.under_construction.one",
+    128
+   ],
+   [
+    "py:tender.portal.cppp",
+    73
+   ],
+   [
+    "app:i18n.search_latin",
+    40
+   ],
+   [
+    "py:tender.list.under_implementation",
+    23
+   ],
+   [
+    "py:src.nhidcl_report",
+    18
+   ],
+   [
+    "app:place.line.not_started.one",
+    14
+   ],
+   [
+    "app:src.long.pib",
+    14
+   ],
+   [
+    "py:enrich.ev.status_under_construction",
+    13
+   ],
+   [
+    "py:src.exchange_filing",
+    13
+   ],
+   [
+    "py:src.nhai_mis_list_as_on",
+    11
+   ],
+   [
+    "py:costnote.balance_work",
+    8
+   ],
+   [
+    "py:tender.portal.eprocure",
+    6
+   ],
+   [
+    "app:metro.count.fully_open.one",
+    5
+   ],
+   [
+    "app:metro.count.partly_open.one",
+    4
+   ],
+   [
+    "py:enrich.ev_planned.opened",
+    4
+   ],
+   [
+    "py:tender.list.none",
+    4
+   ],
+   [
+    "py:cost.registry.undated",
+    2
+   ],
+   [
+    "app:note.status.opened",
+    2
+   ],
+   [
+    "py:src.datagov_table",
+    2
+   ],
+   [
+    "app:note.status.reawarded",
+    2
+   ],
+   [
+    "py:src.ihmcl",
+    2
+   ],
+   [
+    "py:tender.kind.om",
+    1
+   ],
+   [
+    "py:attr.rail_lines",
+    1
+   ],
+   [
+    "py:attr.rail_places",
+    1
+   ],
+   [
+    "app:tenders.sector.non_transport",
+    1
+   ],
+   [
+    "app:changes.feed_line",
+    1
+   ],
+   [
+    "app:verdict.l1_named_noamount",
+    1
+   ],
+   [
+    "app:summary.p.latest_l1_named",
+    1
+   ],
+   [
+    "py:costlabel.contract_amount",
+    1
+   ],
+   [
+    "py:geo.note.osm_sh_cut",
+    1
+   ],
+   [
+    "py:costlabel.cumulative_expenditure_as_on",
+    1
+   ],
+   [
+    "py:geo.note.osm_structure",
+    1
+   ]
+  ],
+  "top_raw": [],
+  "top_other_english": [
+   [
+    "May we count visits with Google Analytics? It sets cookies. Nothing is loaded unless you accept, and the site works the ",
+    28
+   ],
+   [
+    "awarded value (INCLUDING PROVISIONAL SUM AND GST)",
+    12
+   ],
+   [
+    "Andaman and Nicobar Islands",
+    4
+   ],
+   [
+    "National Highways Authority of India · Nellore, Andhra Pradesh",
+    4
+   ],
+   [
+    "National Highways Authority of India · Khordha, Odisha",
+    4
+   ],
+   [
+    "National Highways Authority of India · Hyderabad, Telangana",
+    4
+   ],
+   [
+    "National Highways Authority of India · Gandhinagar, Gujarat",
+    4
+   ],
+   [
+    "Dadra and Nagar Haveli and Daman and Diu",
+    3
+   ],
+   [
+    "Licensing of Retail Business Spaces having area less than 100 Sq Mtr at select Metro Stations of Corridor -1 and Corrido",
+    3
+   ],
+   [
+    "Supply of 6000 MT 60e1 (UIC 60) , 1080 grade head hardened (hh) rails as per irs t-12-2009 for Pune Metro Rail Project",
+    3
+   ]
+  ]
+ },
+ "ta": {
+  "pages": 245,
+  "segments": 44770,
+  "leftover": 1360,
+  "rate": 0.03038,
+  "by_kind": {
+   "pages": {
+    "segments": 38090,
+    "leftover": 1234,
+    "rate": 0.0324
+   },
+   "longtail": {
+    "segments": 6680,
+    "leftover": 126,
+    "rate": 0.01886
+   }
+  },
+  "pages_with_leftover": 212,
+  "raw_keys": 0,
+  "other_english_segments": 1895,
+  "distinct_leftover": 301,
+  "top_leftover": [],
+  "leftover_keys": [
+   [
+    "app:i18n.not_here",
+    534
+   ],
+   [
+    "app:i18n.switch_label",
+    212
+   ],
+   [
+    "app:i18n.machine_english",
+    212
+   ],
+   [
+    "app:corridor.rollup.under_construction.one",
+    127
+   ],
+   [
+    "py:tender.portal.cppp",
+    88
+   ],
+   [
+    "app:i18n.search_latin",
+    40
+   ],
+   [
+    "py:tender.list.under_implementation",
+    27
+   ],
+   [
+    "py:src.nhidcl_report",
+    18
+   ],
+   [
+    "app:src.long.pib",
+    14
+   ],
+   [
+    "py:src.exchange_filing",
+    13
+   ],
+   [
+    "py:enrich.ev.status_under_construction",
+    9
+   ],
+   [
+    "py:tender.portal.eprocure",
+    9
+   ],
+   [
+    "app:place.line.not_started.one",
+    8
+   ],
+   [
+    "py:costnote.balance_work",
+    7
+   ],
+   [
+    "app:metro.count.fully_open.one",
+    5
+   ],
+   [
+    "app:metro.count.partly_open.one",
+    4
+   ],
+   [
+    "py:tender.list.none",
+    4
+   ],
+   [
+    "py:src.nhai_mis_list_as_on",
+    3
+   ],
+   [
+    "app:note.status.opened",
+    3
+   ],
+   [
+    "py:enrich.ev_planned.opened",
+    3
+   ],
+   [
+    "app:faq.open_all.other",
+    2
+   ],
+   [
+    "py:src.datagov_table",
+    2
+   ],
+   [
+    "app:note.status.reawarded",
+    2
+   ],
+   [
+    "py:src.ihmcl",
+    2
+   ],
+   [
+    "py:tender.kind.om",
+    1
+   ],
+   [
+    "py:attr.rail_lines",
+    1
+   ],
+   [
+    "py:attr.rail_places",
+    1
+   ],
+   [
+    "app:tenders.sector.non_transport",
+    1
+   ],
+   [
+    "py:cost.registry.undated",
+    1
+   ],
+   [
+    "app:changes.feed_line",
+    1
+   ],
+   [
+    "app:verdict.l1_named_noamount",
+    1
+   ],
+   [
+    "app:summary.p.latest_l1_named",
+    1
+   ],
+   [
+    "py:costlabel.contract_amount",
+    1
+   ],
+   [
+    "py:geo.note.osm_sh_cut",
+    1
+   ],
+   [
+    "py:costlabel.cumulative_expenditure_as_on",
+    1
+   ],
+   [
+    "py:geo.note.osm_structure",
+    1
+   ]
+  ],
+  "top_raw": [],
+  "top_other_english": [
+   [
+    "May we count visits with Google Analytics? It sets cookies. Nothing is loaded unless you accept, and the site works the ",
+    28
+   ],
+   [
+    "awarded value (INCLUDING PROVISIONAL SUM AND GST)",
+    14
+   ],
+   [
+    "National Highways Authority of India · Gandhinagar, Gujarat",
+    8
+   ],
+   [
+    "National Highways Authority of India · Chennai, Tamil Nadu",
+    5
+   ],
+   [
+    "Andaman and Nicobar Islands",
+    4
+   ],
+   [
+    "SUPPLY, INSTALLATION, TESTING AND COMMISSIONING OF TRACK WORKS OF STANDARD GAUGE INCLUDING ALL ASSOCIATED WORKS IN UNDER",
+    4
+   ],
+   [
+    "CONSTRUCTION OF ELEVATED VIADUCT (APPROXIMATE LENGTH -10KM) INCLUDING ELEVATED RAMP AND TEN (10) ELEVATED METRO STATIONS",
+    4
+   ],
+   [
+    "National Highways Authority of India · Krishnagiri, Tamil Nadu",
+    4
+   ],
+   [
+    "National Highways Authority of India · Thiruvananthapuram, Kerala",
+    4
+   ],
+   [
+    "Dadra and Nagar Haveli and Daman and Diu",
+    3
+   ]
+  ]
+ },
+ "gu": {
+  "pages": 245,
+  "segments": 46019,
+  "leftover": 2609,
+  "rate": 0.05669,
+  "by_kind": {
+   "pages": {
+    "segments": 39343,
+    "leftover": 2315,
+    "rate": 0.05884
+   },
+   "longtail": {
+    "segments": 6676,
+    "leftover": 294,
+    "rate": 0.04404
+   }
+  },
+  "pages_with_leftover": 245,
+  "raw_keys": 0,
+  "other_english_segments": 2143,
+  "distinct_leftover": 312,
+  "top_leftover": [],
+  "leftover_keys": [
+   [
+    "app:i18n.not_here",
+    524
+   ],
+   [
+    "app:consent.label",
+    245
+   ],
+   [
+    "app:consent.text",
+    245
+   ],
+   [
+    "app:consent.reject",
+    245
+   ],
+   [
+    "app:consent.accept",
+    245
+   ],
+   [
+    "app:consent.settings",
+    245
+   ],
+   [
+    "app:i18n.switch_label",
+    212
+   ],
+   [
+    "app:i18n.machine_english",
+    212
+   ],
+   [
+    "app:corridor.rollup.under_construction.one",
+    127
+   ],
+   [
+    "py:tender.portal.cppp",
+    90
+   ],
+   [
+    "app:i18n.search_latin",
+    40
+   ],
+   [
+    "app:privacy.link",
+    28
+   ],
+   [
+    "py:tender.list.under_implementation",
+    19
+   ],
+   [
+    "py:src.nhidcl_report",
+    18
+   ],
+   [
+    "py:enrich.ev.status_under_construction",
+    14
+   ],
+   [
+    "py:src.exchange_filing",
+    14
+   ],
+   [
+    "app:src.long.pib",
+    14
+   ],
+   [
+    "py:costnote.balance_work",
+    8
+   ],
+   [
+    "app:place.line.not_started.one",
+    8
+   ],
+   [
+    "py:tender.portal.eprocure",
+    6
+   ],
+   [
+    "app:metro.count.fully_open.one",
+    5
+   ],
+   [
+    "py:enrich.ev_planned.opened",
+    5
+   ],
+   [
+    "app:metro.count.partly_open.one",
+    4
+   ],
+   [
+    "app:faq.open_all.other",
+    4
+   ],
+   [
+    "app:hub.hw_all.one",
+    4
+   ],
+   [
+    "py:tender.list.none",
+    4
+   ],
+   [
+    "app:note.status.opened",
+    3
+   ],
+   [
+    "py:cost.registry.undated",
+    2
+   ],
+   [
+    "app:metro.late_caveat_full",
+    2
+   ],
+   [
+    "py:src.datagov_table",
+    2
+   ],
+   [
+    "app:note.status.reawarded",
+    2
+   ],
+   [
+    "py:src.ihmcl",
+    2
+   ],
+   [
+    "py:tender.kind.om",
+    1
+   ],
+   [
+    "py:attr.rail_lines",
+    1
+   ],
+   [
+    "py:attr.rail_places",
+    1
+   ],
+   [
+    "app:tenders.sector.non_transport",
+    1
+   ],
+   [
+    "app:changes.feed_line",
+    1
+   ],
+   [
+    "app:verdict.l1_named_noamount",
+    1
+   ],
+   [
+    "app:summary.p.latest_l1_named",
+    1
+   ],
+   [
+    "py:costlabel.contract_amount",
+    1
+   ],
+   [
+    "py:geo.note.osm_sh_cut",
+    1
+   ],
+   [
+    "py:costlabel.cumulative_expenditure_as_on",
+    1
+   ],
+   [
+    "py:geo.note.osm_structure",
+    1
+   ]
+  ],
+  "top_raw": [],
+  "top_other_english": [
+   [
+    "National Highways Authority of India · Gandhinagar, Gujarat",
+    15
+   ],
+   [
+    "awarded value (INCLUDING PROVISIONAL SUM AND GST)",
+    12
+   ],
+   [
+    "National Highways Authority of India · Jaipur, Rajasthan",
+    9
+   ],
+   [
+    "Ahmedabad Metro · Ahmedabad and Gandhinagar",
+    9
+   ],
+   [
+    "Ahmedabad and Gandhinagar, Gujarat",
+    9
+   ],
+   [
+    "Andaman and Nicobar Islands",
+    4
+   ],
+   [
+    "M/s. Goma Engineering and Consultancy · Engagement of Agency for Geotechnical Investigation Work for Proposed Ring Corri",
+    4
+   ],
+   [
+    "GENERAL MAINTENANCE CIVIL WORK FOR 4.776 KM OF NS CORRIDOR INCLUDING GYASPUR DEPOT, 4 STATIONS & VIADUCT OF AHMEDABAD ME",
+    4
+   ],
+   [
+    "M/s. Satin Neo Dimesions Pvt Ltd · DESIGN, MANUFACTURE, SUPPLY, INSTALLATION, TESTING AND COMMISSIONING OF SIGNAGE AND G",
+    4
+   ],
+   [
+    "National Highways Authority of India · Thiruvananthapuram, Kerala",
+    4
+   ]
+  ]
+ }
+}

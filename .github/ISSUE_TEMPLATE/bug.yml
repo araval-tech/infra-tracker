@@ -1,0 +1,68 @@
+name: Bug report
+description: Something on the site or in the code does not work as it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. If a fact on the site (a status, date, cost, route or name) is
+        wrong, please use **Data correction** instead. Security problems: do not open an issue, see SECURITY.md.
+  - type: input
+    id: page
+    attributes:
+      label: Page address
+      description: Where you saw it, if it is on the site.
+      placeholder: https://kaamchaluhai.in/...
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Tap ...
+        3. See ...
+  - type: dropdown
+    id: language
+    attributes:
+      label: Site language
+      options:
+        - English
+        - Hindi (hi)
+        - Bengali (bn)
+        - Marathi (mr)
+        - Telugu (te)
+        - Tamil (ta)
+        - Gujarati (gu)
+        - Not on the site (code, crawler, scripts)
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Theme
+      options:
+        - Light (Field Atlas)
+        - Dark (Night)
+        - Not sure / not relevant
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: e.g. Android 14, Chrome 140; or Windows 11, Firefox
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error messages or logs
+      description: Browser console output or a command's error, if any. Remove anything private first.
+      render: text

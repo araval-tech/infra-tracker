@@ -1,0 +1,4 @@
+{
+  "_about": "Keys a language shows in English even though its file has them (review recommendations: docs/i18n/review-2026-11.md, docs/i18n/review-2026-11b.md). An entry ending in '.' is a prefix (every key under it); any other entry is one key (with its .one / .other forms). '*' applies to every language. Applies to the site's strings (src/i18n/<lang>.json) and the backend's (src/infra_tracker/strings/<lang>.json) alike. Take an entry out once its translation has been checked. 2026-11b: empty. The three planned-event sentences (story.next.planned, story.when.planned, enrich.ev.planned) left every language once the backend filled {event} from the noun labels enrich.ev_planned.*; privacy. and consent. left hi, mr and gu after a full blind review.",
+  "*": []
+}

@@ -1,0 +1,364 @@
+// Every UI string lives in a locale file (src/i18n/<locale>.json; English is en.json, the six translations are kept
+// by the translation review, docs/i18n/). Pages and components take a `t` and look strings up by key with named
+// params; nothing reader-facing is glued together from English words in code. This module is client-safe: it holds
+// only English. Server components get the other languages from '@/i18n/server'; client components from the
+// LocaleProvider (src/components/i18n-client.tsx), which loads a language's files once, on that language's pages only.
+//
+//   t(key, {name, n})     a string; {n} picks the plural form (Intl.PluralRules; 0 counts as "other" in every
+//                         language, so Hindi reads "0 महीने", not "0 महीना"); a key missing in the language falls back
+//                         to English for that string only, never to the raw key
+//   t.msg(field)          a backend sentence ({key, params, args, count, text}, data contract 2.19) in this language,
+//                         rebuilt from its key with the backend's strings; English prints `text` as exported
+//   date(), duration(), daySpan(), list(), money(), num()   the formatting helpers below
+import en from './en.json';
+import fallbackList from './fallback.json';
+import {moneyParts, moneyShortParts, formatDate, yearsMonths, yearsMonthsRounded, groupIndian, type Precision} from '@/lib/format';
+import {DEFAULT_LOCALE, LOCALE_INFO, type Locale} from './locales';
+
+export * from './locales';
+
+export type Messages = typeof en;
+type Dict = Record<string, unknown>;
+/** The backend's strings file: flat keys ("unit.year.one"). */
+type BeDict = Record<string, string>;
+type Params = Record<string, string | number | null | undefined>;
+
+/** One typed argument of a backend sentence (contract 2.19, `args`): what the English `params` value was made from. */
+export type BeSpec =
+  | {t: 'date'; v: string; p?: 'day' | 'month' | 'year' | null}
+  | {t: 'days'; n: number}
+  | {t: 'delta'; n: number}
+  | {t: 'list'; items: (string | BeSpec)[]}
+  | {t: 'msg'; key: string; params?: Record<string, unknown> | null; args?: Record<string, BeSpec> | null; count?: number | null};
+/** A backend sentence as exported: `text` is the English; key + params (+ args, count) rebuild it in any language.
+ *  `tkey` is the key where `key` names something else (change-feed entries); `text_i18n` is the sentence to render
+ *  when `text` is not the key's own (a story line keyed "late"); a `<name>_i18n` sibling of a bare date / duration /
+ *  list is the spec itself plus `text` (contract 2.19, "Plain text and translation"). */
+export type BeMsg = {key?: string | null; tkey?: string | null; params?: Record<string, unknown> | null; args?: Record<string, BeSpec> | null; count?: number | null; text: string; text_i18n?: BeMsg | null; t?: string};
+
+export type T = ((key: string, params?: Params) => string) & {
+  locale: Locale;
+  /** BCP 47 tag of the language ("hi-IN") */
+  tag: string;
+  /** whether the key exists (in this language or in English) */
+  has: (key: string) => boolean;
+  /** whether this language's own file has the key (no English fallback) */
+  own: (key: string) => boolean;
+  /** the raw value (a list, a plural object), English when the language lacks it */
+  raw: (key: string) => unknown;
+  /** the first of `keys` this language's own file has, else the first that English has */
+  first: (keys: string[], params?: Params) => string;
+  /** a backend sentence in this language (English: its exported text) */
+  msg: (m: BeMsg | string | null | undefined) => string;
+  /** an English site path in this language: its translated page when the build has one ("/hi/c/x/"); a long-tail
+   *  page keeps its English address and opens in this language (`?lang=hi`); anything else is left alone */
+  href: (path: string) => string;
+  /** whether this language has its own page for an English site path */
+  hasPage: (path: string) => boolean;
+  /** a state's or union territory's name in this language's script ("Gujarat" -> "ગુજરાત", `state_name`); any other
+   *  text is returned as it is. Params of t() and of backend sentences get the same, so "{state}" needs no call. */
+  place: (name: string | null | undefined) => string;
+};
+
+/** Pages that are not copied per language: their in-page language choice re-renders them in the browser. */
+export const IN_PAGE = /^\/(p|r|s)\/[^/]+\/$/;
+
+function lookup(dict: unknown, key: string): unknown {
+  if (!dict) return undefined;
+  let cur: unknown = dict;
+  for (const part of key.split('.')) {
+    if (cur && typeof cur === 'object' && part in (cur as Record<string, unknown>)) cur = (cur as Record<string, unknown>)[part];
+    else return undefined;
+  }
+  return cur;
+}
+
+const pluralCache = new Map<string, Intl.PluralRules>();
+/** The plural form of n in a language: CLDR's rules, except that 0 is "other" everywhere (CLDR puts 0 with 1 in
+ *  Hindi, Bengali and Gujarati; the site's strings want the plural there, as the backend does: one only for 1). */
+export function pluralForm(locale: Locale, n: number): Intl.LDMLPluralRule {
+  if (n === 0) return 'other';
+  const tag = LOCALE_INFO[locale]?.tag ?? 'en-IN';
+  let r = pluralCache.get(tag);
+  if (!r) pluralCache.set(tag, (r = new Intl.PluralRules(tag)));
+  return r.select(n);
+}
+
+export function interpolate(s: string, params?: Params) {
+  if (!params) return s;
+  return s.replace(/\{(\w+)\}/g, (m, k) => (params[k] === undefined || params[k] === null ? m : String(params[k])));
+}
+
+// ---- the languages a running page knows ---------------------------------------------------------------------------
+// keys a language shows in English though its file has them (src/i18n/fallback.json: review recommendations)
+const FALLBACK = fallbackList as Record<string, string | string[]>;
+const fbCache = new Map<Locale, (key: string) => boolean>();
+/** Whether a language shows this key in English (src/i18n/fallback.json). */
+export function inEnglish(locale: Locale, key: string): boolean {
+  if (locale === 'en') return false;
+  let f = fbCache.get(locale);
+  if (!f) {
+    const list = [...((FALLBACK['*'] as string[]) ?? []), ...((FALLBACK[locale] as string[]) ?? [])];
+    const exact = new Set(list.filter((x) => !x.endsWith('.')));
+    const prefixes = list.filter((x) => x.endsWith('.'));
+    f = (key: string) => exact.has(key) || exact.has(key.replace(/\.(one|other|zero)$/, '')) || prefixes.some((p) => key.startsWith(p));
+    fbCache.set(locale, f);
+  }
+  return f(key);
+}
+
+const tCache = new Map<Locale, T>();
+type Loaded = {ui: Dict; be: BeDict | null; beEn: BeDict | null; pages: Set<string>};
+const REG = new Map<Locale, Loaded>([['en', {ui: en as Dict, be: null, beEn: null, pages: new Set()}]]);
+/** Make a language's files known (server: '@/i18n/server'; browser: the LocaleProvider once they have loaded).
+ *  `pages`: the English paths this language has its own page for (.data/i18n.json, scripts/prepare-i18n.mjs). */
+export function registerLocale(locale: Locale, ui: Dict, be: BeDict | null, beEn: BeDict | null, pages: string[] = []) {
+  REG.set(locale, {ui, be, beEn, pages: new Set(pages)});
+  tCache.delete(locale);
+}
+export const isRegistered = (locale: Locale) => REG.has(locale);
+
+/** The string function for a language; a language whose files are not known (yet) gets English. */
+export function getT(locale: Locale = DEFAULT_LOCALE): T {
+  const hit = tCache.get(locale);
+  if (hit && (locale === 'en' || REG.has(locale))) return hit;
+  const L = REG.get(locale);
+  const t = L ? makeT(locale, L) : makeT('en', REG.get('en')!);
+  if (L) tCache.set(locale, t);
+  return t;
+}
+
+// English state / UT name -> its key in `state_name` (the English file's own values)
+const STATE_KEY = new Map(Object.entries((en as Dict).state_name as Record<string, string>).map(([k, v]) => [v, k]));
+
+/** A param value with every state / UT name in it in the language's script: an exact name, or a list of names
+ *  ("Gujarat, Maharashtra"). Anything else is left alone. */
+function placeIn(names: Record<string, string> | undefined, v: string): string {
+  if (!names) return v;
+  const one = (x: string) => {
+    const k = STATE_KEY.get(x.trim());
+    return k && names[k] ? x.replace(x.trim(), names[k]) : null;
+  };
+  const whole = one(v);
+  if (whole !== null) return whole;
+  if (!v.includes(', ')) return v;
+  const parts = v.split(', ').map(one);
+  return parts.every((x) => x !== null) ? (parts as string[]).join(', ') : v;
+}
+function placeParams<P extends Record<string, unknown>>(names: Record<string, string> | undefined, params: P | null | undefined): P | null | undefined {
+  if (!names || !params) return params;
+  let out: P | null = null;
+  for (const [k, v] of Object.entries(params)) {
+    if (typeof v !== 'string') continue;
+    const w = placeIn(names, v);
+    if (w !== v) (out ??= {...params} as P)[k as keyof P] = w as P[keyof P];
+  }
+  return out ?? params;
+}
+
+function makeT(locale: Locale, L: Loaded): T {
+  const dict = L.ui;
+  const base = en as Dict;
+  const names = locale === 'en' || inEnglish(locale, 'state_name.') ? undefined : (dict.state_name as Record<string, string> | undefined);
+  const resolve = (key: string) => {
+    let v = inEnglish(locale, key) ? undefined : lookup(dict, key);
+    if (v === undefined && locale !== 'en') v = lookup(base, key);
+    return v;
+  };
+  const fill = (v: unknown, key: string, params?: Params) => {
+    if (v && typeof v === 'object' && 'other' in (v as object)) {
+      // callers may pass a number or one already grouped for display ("4,158"): the plural form needs the number
+      const raw = params?.n ?? 0;
+      const n = typeof raw === 'string' ? Number(raw.replace(/[,\s−]/g, '')) : Number(raw);
+      const forms = v as Record<string, string>;
+      v = (n === 0 ? forms.zero : undefined) ?? forms[pluralForm(locale, n)] ?? forms.other;
+      params = {...params, n: typeof raw === 'string' ? raw : groupIndian(n)};
+    }
+    if (typeof v !== 'string') {
+      if (process.env.NODE_ENV !== 'production') console.warn(`i18n: missing key ${key}`);
+      return key;
+    }
+    return interpolate(v, placeParams(names, params) ?? undefined);
+  };
+  const fn = ((key: string, params?: Params) => fill(resolve(key), key, params)) as T;
+  fn.locale = locale;
+  fn.tag = LOCALE_INFO[locale].tag;
+  fn.has = (key) => resolve(key) !== undefined;
+  fn.own = (key) => !inEnglish(locale, key) && lookup(dict, key) !== undefined;
+  fn.raw = (key) => resolve(key);
+  fn.first = (keys, params) => {
+    const k = keys.find((x) => fn.own(x)) ?? keys.find((x) => lookup(base, x) !== undefined) ?? keys[0];
+    return fill(resolve(k), k, params);
+  };
+  fn.msg = (m) => renderMsg(fn, L, m);
+  fn.hasPage = (path) => locale === 'en' || L.pages.has(path);
+  fn.place = (name) => (name ? placeIn(names, name) : '');
+  fn.href = (path) => localizeHref(locale, L.pages, path);
+  return fn;
+}
+
+function localizeHref(locale: Locale, pages: Set<string>, href: string): string {
+  if (locale === 'en' || !href.startsWith('/') || href.startsWith('//') || href.startsWith(`/${locale}/`)) return href;
+  const m = /^([^?#]*)(\?[^#]*)?(#.*)?$/.exec(href);
+  const path = m?.[1] ?? href;
+  const query = m?.[2] ?? '';
+  const hash = m?.[3] ?? '';
+  if (pages.has(path)) return `/${locale}${path}${query}${hash}`;
+  if (IN_PAGE.test(path) && !/[?&]lang=/.test(query)) return `${path}${query ? query + '&' : '?'}lang=${locale}${hash}`;
+  return href;
+}
+
+export function messages(locale: Locale = DEFAULT_LOCALE): Messages {
+  return (REG.get(locale)?.ui ?? en) as Messages;
+}
+
+// ---- backend sentences --------------------------------------------------------------------------------------------
+function beLookup(L: Loaded, locale: Locale, key: string, count: number | null | undefined, english = false): string | undefined {
+  const dicts = english || inEnglish(locale, key) ? [L.beEn] : [L.be, L.beEn];
+  const keys: string[] = [];
+  const m = /^(.*)\.(one|other|zero)$/.exec(key);
+  if (count !== null && count !== undefined && m) keys.push(`${m[1]}.${pluralForm(english ? 'en' : locale, count)}`, `${m[1]}.other`);
+  else if (count !== null && count !== undefined) keys.push(`${key}.${pluralForm(english ? 'en' : locale, count)}`, `${key}.other`);
+  keys.push(key);
+  for (const d of dicts) {
+    if (!d) continue;
+    for (const k of keys) if (typeof d[k] === 'string') return d[k];
+  }
+  return undefined;
+}
+
+/** "1 year and 3 months" in the backend's own words for a language (plain.human_days). */
+function humanDays(t: T, L: Loaded, days: number): string {
+  const y = Math.floor(days / 365);
+  const mo = Math.floor((days % 365) / 30);
+  const unit = (u: string, n: number) => interpolate(beLookup(L, t.locale, `unit.${u}`, n) ?? `{n} ${u}`, {n});
+  const parts = [y ? unit('year', y) : '', mo ? unit('month', mo) : ''].filter(Boolean);
+  if (!parts.length) return unit('day', days);
+  return parts.length === 2 ? interpolate(beLookup(L, t.locale, 'human.join', null) ?? '{a} {b}', {a: parts[0], b: parts[1]}) : parts[0];
+}
+
+function renderSpec(t: T, L: Loaded, s: BeSpec | string | number | null | undefined): string {
+  if (s === null || s === undefined) return '';
+  if (typeof s !== 'object') return String(s);
+  switch (s.t) {
+    case 'date':
+      return date(t, s.v, s.p ?? undefined);
+    case 'days':
+      return humanDays(t, L, Math.abs(s.n));
+    case 'delta':
+      if (!s.n) return beLookup(L, t.locale, 'delta.same', null) ?? '';
+      return interpolate(beLookup(L, t.locale, s.n > 0 ? 'delta.later' : 'delta.earlier', null) ?? '{human}', {human: humanDays(t, L, Math.abs(s.n))});
+    case 'list':
+      return list(t, s.items.map((x) => renderSpec(t, L, x)).filter(Boolean));
+    case 'msg': {
+      const tpl = beLookup(L, t.locale, s.key, s.count);
+      return tpl === undefined ? '' : fillBe(t, L, tpl, s.params, s.args);
+    }
+  }
+  return '';
+}
+
+function fillBe(t: T, L: Loaded, tpl: string, params?: Record<string, unknown> | null, args?: Record<string, BeSpec> | null): string {
+  return tpl.replace(/\{(\w+)\}/g, (whole, k) => {
+    if (args && args[k]) return renderSpec(t, L, args[k]);
+    const v = params?.[k];
+    return v === undefined || v === null ? whole : typeof v === 'string' ? t.place(v) : String(v);
+  });
+}
+
+function renderMsg(t: T, L: Loaded, m: BeMsg | string | null | undefined): string {
+  if (m === null || m === undefined) return '';
+  if (typeof m === 'string') return m;
+  if (t.locale === 'en' || !L.be) return m.text ?? '';
+  if (m.text_i18n) return renderMsg(t, L, {...m.text_i18n, text: m.text_i18n.text ?? m.text});
+  // a sibling that is a bare spec (a date, a duration, a list) plus its English text
+  if (m.t && !m.key && !m.tkey) return renderSpec(t, L, m as unknown as BeSpec) || m.text || '';
+  const key = m.tkey ?? m.key;
+  if (!key || inEnglish(t.locale, key)) return m.text ?? '';
+  const tpl = beLookup(L, t.locale, key, m.count);
+  if (tpl === undefined) return m.text ?? '';
+  const out = fillBe(t, L, tpl, m.params, m.args);
+  // a placeholder the export did not fill: the English sentence, whole, rather than a broken one
+  return /\{\w+\}/.test(out) ? m.text ?? '' : out;
+}
+
+// ---- formatting helpers that need words ----------------------------------------------------------------------------
+
+export function money(t: T, inr: number | null | undefined, short = false): string {
+  if (inr === null || inr === undefined) return t('money.unknown');
+  const p = short ? moneyShortParts(inr) : moneyParts(inr);
+  return t('money.' + p.unit, {value: p.value});
+}
+
+/** The site's day-month-year date ("30-Jan-2026", "Jan-2026", "2026") with the language's month names. */
+export function date(t: T, iso: string | null | undefined, precision?: Precision): string {
+  const months = t.raw('locale.months');
+  return formatDate(iso, Array.isArray(months) && months.length === 12 ? (months as string[]) : undefined, precision);
+}
+
+/** One unit of a duration in a language: `form` "long" ("3 years"), "short" ("3 yr") or "obl", the form a language uses
+ *  before a postposition ("3 నెలల తర్వాత"; English and most languages: the same as long). */
+function unit(t: T, u: 'y' | 'm' | 'd', n: number, form: 'long' | 'short' | 'obl'): string {
+  const p = {n, y: n, m: n};
+  if (form === 'obl') return t.first([`duration.obl.${u}`, `duration.long.${u}`], p);
+  return t(`duration.${form}.${u}`, p);
+}
+function joinUnits(t: T, a: string, b: string, form: 'long' | 'short' | 'obl'): string {
+  if (form === 'short') return t('duration.short.join', {a, b});
+  return t.first(form === 'obl' ? ['duration.obl.ym', 'duration.long.ym'] : ['duration.long.ym'], {y: a, m: b});
+}
+
+/** A count of days in words a reader can weigh: "45 days", "11 months 15 days", "1 year 2 months" (a year is 365
+ *  days and a month 30 here: the count is of days moved, not a pair of calendar dates). */
+export function daySpan(t: T, days: number, form: 'long' | 'obl' = 'long'): string {
+  const d = Math.max(0, Math.round(days));
+  if (d < 60) return unit(t, 'd', d, form);
+  const y = Math.floor(d / 365);
+  const m = Math.floor((d - y * 365) / 30);
+  const rest = d - y * 365 - m * 30;
+  const parts = [y ? unit(t, 'y', y, form) : '', m ? unit(t, 'm', m, form) : '', !y && rest ? unit(t, 'd', rest, form) : ''].filter(Boolean);
+  if (!parts.length) return unit(t, 'd', d, form);
+  return parts.reduce((a, b) => t('duration.span_join', {a, b}));
+}
+
+/** "1 year and 9 months" from a count of days (the backend's plain.human_days): a year 365 days, a month 30. */
+export function movedBy(t: T, days: number, form: 'long' | 'obl' = 'long'): string {
+  const d = Math.abs(Math.round(days));
+  const y = Math.floor(d / 365);
+  const m = Math.floor((d % 365) / 30);
+  if (y && m) return joinUnits(t, unit(t, 'y', y, form), unit(t, 'm', m, form), form);
+  if (y) return unit(t, 'y', y, form);
+  if (m) return unit(t, 'm', m, form);
+  return unit(t, 'd', d, form);
+}
+
+/** "1 yr 7 mo" (short) or "1 year and 7 months" (long) between two ISO dates; `obl` is the long form before a
+ *  postposition ("late by …", "… later"). */
+export function duration(t: T, from: string, to: string, style: 'short' | 'long' | 'obl' = 'short', round = false): string {
+  const {years: y, months: m, days} = (round ? yearsMonthsRounded : yearsMonths)(from, to);
+  if (y && m) return joinUnits(t, unit(t, 'y', y, style), unit(t, 'm', m, style), style);
+  if (y) return unit(t, 'y', y, style);
+  if (m) return unit(t, 'm', m, style);
+  return unit(t, 'd', days, style);
+}
+
+/** Western digits with Indian grouping, the same in every language ("12,34,567"). */
+export function num(n: number, decimals = 0) {
+  return groupIndian(n, decimals);
+}
+
+/** "a, b and c" in the language's own way (Intl.ListFormat; never glued from English words in code). A language may
+ *  set `locale.list` to "unit" for a list with commas only, where its "and" word reads as translationese. */
+const listCache = new Map<string, Intl.ListFormat>();
+export function list(t: T, items: string[]): string {
+  const type = t.raw('locale.list') === 'unit' && t.own('locale.list') ? 'unit' : 'conjunction';
+  const key = t.tag + type;
+  let f = listCache.get(key);
+  if (!f) listCache.set(key, (f = new Intl.ListFormat(t.tag, {style: 'long', type})));
+  return f.format(items);
+}
+
+/** A list of short parts in one line ("a · b · c"); the separator is the language's own (`list.dot`). */
+export function dots(t: T, items: (string | null | undefined | false)[]): string {
+  return items.filter((x): x is string => !!x).join(t('list.dot'));
+}

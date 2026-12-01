@@ -1,0 +1,7 @@
+# Tell-us reports from readers: DRAFTS ONLY. Written by `tracker reports import` (src/infra_tracker/reports_inbox.py).
+# Nothing in this file changes the site. A person checks each report against a public source (a news report, a
+# government notice, the agency's own page) and only then writes a [[correction]] in config/corrections.toml with
+# that source. Set `status` as you go: draft -> checked -> promoted (put the correction's id in `correction`) or
+# rejected (say why in `review_note`). The importer only appends new ids; it never rewrites an entry.
+# No names, phone numbers or e-mail addresses: the form asks for none, the importer cuts any out of the free text and
+# drops a link that carries one, and an e-mailed report keeps no sender address.

@@ -1,0 +1,48 @@
+import type {Metadata, Viewport} from 'next';
+import './globals.css';
+import './living.css';
+import './shell.css';
+import {getT, DEFAULT_LOCALE} from '@/i18n/server';
+import {themeScript} from '@/lib/theme-script';
+import {vtScript} from '@/lib/vt-script';
+import {SITE_URL} from '@/lib/paths';
+import {GA_ON, CONSENT_SCRIPT} from '@/lib/analytics';
+
+const t = getT(DEFAULT_LOCALE);
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL || 'http://localhost:4173'),
+  title: {default: t('site.name'), template: `%s · ${t('site.name')}`},
+  description: t('site.description'),
+  openGraph: {siteName: t('site.name'), type: 'website', locale: 'en_IN'},
+  icons: {icon: [{url: (process.env.NEXT_PUBLIC_BASE_PATH ?? '') + '/icon.svg', type: 'image/svg+xml'}]},
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  // the bar and the phone tab bar keep to the safe areas themselves (env(safe-area-inset-*), shell.css)
+  viewportFit: 'cover',
+  themeColor: [
+    {media: '(prefers-color-scheme: light)', color: '#f5f2e4'},
+    {media: '(prefers-color-scheme: dark)', color: '#0e0f0d'},
+  ],
+};
+
+// The one document shell. Its lang is English; a page in another language (app/[lang]/) gets its own on <html> in the
+// exported file (scripts/postbuild.mjs writes lang="hi-IN" into every file under out/hi/; the [lang] layout also sets
+// it while the page loads, for `next dev`). The skip link, the language's strings and the consent banner come from
+// the language's layout: app/(en)/layout.tsx for English, app/[lang]/layout.l10n.tsx for the others.
+export default function RootLayout({children}: {children: React.ReactNode}) {
+  return (
+    <html lang="en-IN" dir="ltr" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{__html: themeScript}} />
+        <script dangerouslySetInnerHTML={{__html: vtScript}} />
+        {/* the visitor's stored Accept / Reject, known before the first paint (see components/consent) */}
+        {GA_ON ? <script dangerouslySetInnerHTML={{__html: CONSENT_SCRIPT}} /> : null}
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}

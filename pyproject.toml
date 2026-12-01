@@ -1,0 +1,32 @@
+[project]
+name = "infra-tracker"
+version = "0.1.0"
+description = "Tracks Indian infrastructure projects across tenders, press releases, Parliament answers and news."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "anthropic>=2.6.0",
+    "httpx>=0.28.1",
+    "pdfplumber>=0.11.11",
+    "pypdf>=7.0.0",
+    "python-dateutil>=2.9.0.post0",
+    "rich>=15.0.0",
+    "selectolax>=1.0.2",
+    "sqlalchemy>=2.1.8",
+    "typer>=0.28.0",
+]
+
+[project.scripts]
+tracker = "infra_tracker.cli:app"
+
+[build-system]
+requires = ["uv_build>=0.12.21,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

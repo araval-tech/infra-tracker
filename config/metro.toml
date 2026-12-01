@@ -1,0 +1,2278 @@
+# Metro and RRTS catalogue (owned by the metro work: sources/metro_*.py).
+#
+# This file holds IDENTITY and MATCHING only: which lines / corridors exist, which city, system and corporation they
+# belong to, which sanctioned project (the unit official documents report on) each one is part of, and the
+# patterns used to recognise them in official documents, news and OpenStreetMap. It holds no facts: lengths, station
+# counts, costs, dates, status and progress come from sources (PIB, Parliament answers, the corporations' own pages,
+# news), each with its URL and an exact quote that is checked against the stored copy of the source. The line list
+# was discovered from Wikipedia and OpenStreetMap; that discovery is not shown as fact.
+#
+# Ids: a line's `id` is its native id; registry id "<kind>:<id>" (kind metro | rrts), public id "<kind>-<id>",
+# e.g. metro:bmrcl-pink-line -> metro-bmrcl-pink-line.
+#
+# Patterns are Python regexes matched against a NORMALISED name (lower case, punctuation -> spaces, roman numerals
+# after "phase" -> digits, "phase 2 a" -> "phase 2a"). Literal strings ('...') so backslashes need no escaping.
+#
+# only_if_sanctioned = true: kept in the catalogue but left out of the export until a source records a sanction.
+#
+# OpenStreetMap matching: `osm` = "network|ref" keys of route relations; `osm_ids` = explicit relation ids;
+# `osm_names` = exact names of ways under construction (used only for ways inside the system's `osm_bbox`
+# [min lon, min lat, max lon, max lat], so "Red Line" in Surat is never read as Ahmedabad's Red Line).
+
+[meta]
+updated = "2026-11-25"
+
+# ---------------------------------------------------------------------------------------------------------------
+# systems (one per city network and operator family)
+# ---------------------------------------------------------------------------------------------------------------
+
+[[system]]
+key = "delhi-metro"
+name = "Delhi Metro"
+city = "Delhi"
+state = "Delhi"
+corp = "DMRC"
+corp_long = "Delhi Metro Rail Corporation"
+names = ['delhi metro', 'dmrc', 'delhi mrts']
+osm_networks = ["Delhi Metro"]
+wikipedia = "Delhi_Metro"
+news = ["Delhi Metro Phase 4 corridor opened", "Delhi Metro Phase IV deadline"]
+
+[[system]]
+key = "noida-metro"
+name = "Noida Metro"
+city = "Noida"
+state = "Uttar Pradesh"
+corp = "NMRC"
+corp_long = "Noida Metro Rail Corporation"
+names = ['noida', 'nmrc', 'greater noida']
+osm_networks = ["Noida Metro"]
+wikipedia = "Noida_Metro"
+news = ["Noida Metro Aqua Line extension"]
+
+[[system]]
+key = "rapid-metro-gurugram"
+name = "Rapid Metro Gurugram"
+city = "Gurugram"
+state = "Haryana"
+corp = "HMRTC"
+corp_long = "Haryana Mass Rapid Transport Corporation"
+names = ['rapid metro', 'rapid metrorail']
+osm_networks = ["Rapid Metro Gurgaon"]
+wikipedia = "Rapid_Metro_Gurgaon"
+
+[[system]]
+key = "gurugram-metro"
+name = "Gurugram Metro"
+city = "Gurugram"
+state = "Haryana"
+corp = "GMRL"
+corp_long = "Gurugram Metro Rail Limited"
+names = ['gurugram', 'gurgaon', 'gmrl']
+wikipedia = "Gurgaon_Metro"
+news = ["Gurugram Metro Millennium City Centre Cyber City"]
+
+[[system]]
+key = "mumbai-metro"
+name = "Mumbai Metro"
+city = "Mumbai"
+state = "Maharashtra"
+corp = "MMRDA"
+corp_long = "Mumbai Metropolitan Region Development Authority"
+names = ['mumbai', 'mmrda', 'mmrcl', 'mmopl', 'mmr ']
+osm_networks = ["Mumbai Metro"]
+wikipedia = "Mumbai_Metro"
+news = ["Mumbai Metro line opened", "Mumbai Metro Line 4 deadline", "Mumbai Metro Line 2B"]
+
+[[system]]
+key = "mumbai-monorail"
+name = "Mumbai Monorail"
+city = "Mumbai"
+state = "Maharashtra"
+corp = "MMRDA"
+corp_long = "Mumbai Metropolitan Region Development Authority"
+names = ['monorail']
+wikipedia = "Mumbai_Monorail"
+
+[[system]]
+key = "thane-metro"
+name = "Thane Metro"
+city = "Thane"
+state = "Maharashtra"
+corp = "Maha-Metro"
+corp_long = "Maharashtra Metro Rail Corporation"
+names = ['thane']
+news = ["Thane integral ring metro"]
+
+[[system]]
+key = "navi-mumbai-metro"
+name = "Navi Mumbai Metro"
+city = "Navi Mumbai"
+state = "Maharashtra"
+corp = "CIDCO"
+corp_long = "City and Industrial Development Corporation of Maharashtra"
+names = ['navi mumbai', 'cidco', 'belapur']
+osm_networks = ["Navi Mumbai Metro"]
+wikipedia = "Navi_Mumbai_Metro"
+
+[[system]]
+key = "pune-metro"
+name = "Pune Metro"
+city = "Pune"
+state = "Maharashtra"
+corp = "Maha-Metro"
+corp_long = "Maharashtra Metro Rail Corporation"
+names = ['pune', 'pimpri', 'pcmc', 'pmrda', 'hinjewadi', 'hinjawadi']
+osm_networks = ["Pune Metro"]
+wikipedia = "Pune_Metro"
+news = ["Pune Metro line opened", "Pune Metro Line 3 Hinjewadi"]
+
+[[system]]
+key = "nagpur-metro"
+name = "Nagpur Metro"
+city = "Nagpur"
+state = "Maharashtra"
+corp = "Maha-Metro"
+corp_long = "Maharashtra Metro Rail Corporation"
+names = ['nagpur']
+osm_networks = ["Nagpur Metro"]
+wikipedia = "Nagpur_Metro"
+news = ["Nagpur Metro Phase 2"]
+
+[[system]]
+key = "nashik-metro"
+name = "Nashik Metro Neo"
+city = "Nashik"
+state = "Maharashtra"
+corp = "Maha-Metro"
+corp_long = "Maharashtra Metro Rail Corporation"
+names = ['nashik', 'metro neo']
+
+[[system]]
+key = "ahmedabad-metro"
+name = "Ahmedabad Metro"
+city = "Ahmedabad and Gandhinagar"
+state = "Gujarat"
+corp = "GMRC"
+corp_long = "Gujarat Metro Rail Corporation"
+names = ['ahmedabad', 'gandhinagar', 'gift city', 'gmrc']
+osm_networks = ["Ahmedabad Metro"]
+osm_bbox = [72.30, 22.85, 72.90, 23.35]
+wikipedia = "Ahmedabad_Metro"
+news = ["Ahmedabad Metro Phase 2 Gandhinagar opened", "Ahmedabad Metro Phase 3"]
+
+[[system]]
+key = "surat-metro"
+name = "Surat Metro"
+city = "Surat"
+state = "Gujarat"
+corp = "GMRC"
+corp_long = "Gujarat Metro Rail Corporation"
+names = ['surat']
+osm_bbox = [72.60, 21.00, 73.10, 21.40]
+wikipedia = "Surat_Metro"
+news = ["Surat Metro"]
+
+[[system]]
+key = "namma-metro"
+name = "Namma Metro"
+city = "Bengaluru"
+state = "Karnataka"
+corp = "BMRCL"
+corp_long = "Bangalore Metro Rail Corporation"
+names = ['bangalore', 'bengaluru', 'namma metro', 'bmrcl', 'bmrc']
+osm_networks = ["Namma Metro"]
+wikipedia = "Namma_Metro"
+news = ["Namma Metro Pink Line", "Namma Metro Blue Line airport", "Bengaluru metro deadline"]
+
+[[system]]
+key = "chennai-metro"
+name = "Chennai Metro"
+city = "Chennai"
+state = "Tamil Nadu"
+corp = "CMRL"
+corp_long = "Chennai Metro Rail Limited"
+names = ['chennai', 'cmrl']
+osm_networks = ["Chennai Metro"]
+wikipedia = "Chennai_Metro"
+news = ["Chennai Metro Phase 2 Poonamallee Porur", "Chennai Metro Phase 2 deadline"]
+
+[[system]]
+key = "hyderabad-metro"
+name = "Hyderabad Metro"
+city = "Hyderabad"
+state = "Telangana"
+corp = "HMRL"
+corp_long = "Hyderabad Metro Rail Limited"
+names = ['hyderabad', 'hmrl', 'haml', 'l&t metro']
+osm_networks = ["Hyderabad Metro"]
+wikipedia = "Hyderabad_Metro"
+news = ["Hyderabad Metro Phase 2 approval"]
+
+[[system]]
+key = "kochi-metro"
+name = "Kochi Metro"
+city = "Kochi"
+state = "Kerala"
+corp = "KMRL"
+corp_long = "Kochi Metro Rail Limited"
+names = ['kochi', 'kmrl', 'kakkanad', 'infopark']
+osm_networks = ["Kochi Metro"]
+wikipedia = "Kochi_Metro"
+news = ["Kochi Metro Phase 2 Kakkanad"]
+
+[[system]]
+key = "kolkata-metro"
+name = "Kolkata Metro"
+city = "Kolkata"
+state = "West Bengal"
+corp = "Metro Railway Kolkata"
+corp_long = "Metro Railway, Kolkata (a zone of Indian Railways); KMRC built the East–West line; RVNL builds the newer lines"
+names = ['kolkata', 'east west metro', 'east-west metro', 'kmrc', 'metro railway']
+osm_networks = ["Kolkata Metro"]
+wikipedia = "Kolkata_Metro"
+news = ["Kolkata Metro Orange Line opened", "Kolkata Metro Purple Line Esplanade", "Kolkata Metro Yellow Line"]
+
+[[system]]
+key = "lucknow-metro"
+name = "Lucknow Metro"
+city = "Lucknow"
+state = "Uttar Pradesh"
+corp = "UPMRC"
+corp_long = "Uttar Pradesh Metro Rail Corporation"
+names = ['lucknow']
+osm_networks = ["Lucknow Metro"]
+wikipedia = "Lucknow_Metro"
+news = ["Lucknow Metro Phase 1B"]
+
+[[system]]
+key = "kanpur-metro"
+name = "Kanpur Metro"
+city = "Kanpur"
+state = "Uttar Pradesh"
+corp = "UPMRC"
+corp_long = "Uttar Pradesh Metro Rail Corporation"
+names = ['kanpur']
+osm_networks = ["Kanpur Metro"]
+wikipedia = "Kanpur_Metro"
+news = ["Kanpur Metro underground section"]
+
+[[system]]
+key = "agra-metro"
+name = "Agra Metro"
+city = "Agra"
+state = "Uttar Pradesh"
+corp = "UPMRC"
+corp_long = "Uttar Pradesh Metro Rail Corporation"
+names = ['agra']
+osm_networks = ["Agra Metro"]
+wikipedia = "Agra_Metro"
+news = ["Agra Metro"]
+
+[[system]]
+key = "meerut-metro"
+name = "Meerut Metro"
+city = "Meerut"
+state = "Uttar Pradesh"
+corp = "NCRTC"
+corp_long = "National Capital Region Transport Corporation (runs on the Delhi–Meerut RRTS tracks)"
+names = ['meerut metro']
+osm_networks = ["Meerut Metro"]
+wikipedia = "Meerut_Metro"
+
+[[system]]
+key = "gorakhpur-metro"
+name = "Gorakhpur Metrolite"
+city = "Gorakhpur"
+state = "Uttar Pradesh"
+corp = "UPMRC"
+corp_long = "Uttar Pradesh Metro Rail Corporation"
+names = ['gorakhpur']
+
+[[system]]
+key = "bhopal-metro"
+name = "Bhopal Metro"
+city = "Bhopal"
+state = "Madhya Pradesh"
+corp = "MPMRCL"
+corp_long = "Madhya Pradesh Metro Rail Corporation"
+names = ['bhopal', 'bhoj metro']
+osm_networks = ["Bhoj Metro", "Bhopal Metro"]
+wikipedia = "Bhopal_Metro"
+news = ["Bhopal Metro"]
+
+[[system]]
+key = "indore-metro"
+name = "Indore Metro"
+city = "Indore"
+state = "Madhya Pradesh"
+corp = "MPMRCL"
+corp_long = "Madhya Pradesh Metro Rail Corporation"
+names = ['indore']
+osm_networks = ["Indore Metro"]
+wikipedia = "Indore_Metro"
+news = ["Indore Metro"]
+
+[[system]]
+key = "jaipur-metro"
+name = "Jaipur Metro"
+city = "Jaipur"
+state = "Rajasthan"
+corp = "JMRC"
+corp_long = "Jaipur Metro Rail Corporation"
+names = ['jaipur', 'jmrc']
+osm_networks = ["Jaipur Metro"]
+wikipedia = "Jaipur_Metro"
+news = ["Jaipur Metro Phase 2"]
+
+[[system]]
+key = "patna-metro"
+name = "Patna Metro"
+city = "Patna"
+state = "Bihar"
+corp = "PMRCL"
+corp_long = "Patna Metro Rail Corporation"
+names = ['patna']
+osm_networks = ["Patna Metro"]
+wikipedia = "Patna_Metro"
+news = ["Patna Metro"]
+
+[[system]]
+key = "bhubaneswar-metro"
+name = "Bhubaneswar Metro"
+city = "Bhubaneswar"
+state = "Odisha"
+corp = "BMRC (Odisha)"
+corp_long = "Bhubaneswar Metro Rail Corporation"
+names = ['bhubaneswar', 'cuttack']
+wikipedia = "Bhubaneswar_Metro"
+news = ["Bhubaneswar Metro"]
+
+[[system]]
+key = "jammu-metro"
+name = "Jammu Metrolite"
+city = "Jammu"
+state = "Jammu and Kashmir"
+corp = "JKMRC"
+corp_long = "Jammu and Kashmir Metro Rail Corporation"
+names = ['jammu']
+
+[[system]]
+key = "srinagar-metro"
+name = "Srinagar Metrolite"
+city = "Srinagar"
+state = "Jammu and Kashmir"
+corp = "JKMRC"
+corp_long = "Jammu and Kashmir Metro Rail Corporation"
+names = ['srinagar']
+
+[[system]]
+key = "ncrtc-rrts"
+name = "Namo Bharat (RRTS)"
+city = "Delhi–NCR"
+state = "Delhi"
+kind = "rrts"
+corp = "NCRTC"
+corp_long = "National Capital Region Transport Corporation"
+names = ['rrts', 'namo bharat', 'ncrtc', 'rapidx', 'regional rapid']
+osm_networks = ["RapidX"]
+wikipedia = "Regional_Rapid_Transit_System"
+news = ["Namo Bharat RRTS corridor", "Delhi Gurugram SNB RRTS approval", "Delhi Panipat Karnal RRTS approval"]
+
+# ---------------------------------------------------------------------------------------------------------------
+# projects: the sanctioned packages that PIB releases and Parliament answers report on (cost, sanction, progress)
+# ---------------------------------------------------------------------------------------------------------------
+
+[[project]]
+key = "dmrc-phase-3"
+system = "delhi-metro"
+name = "Delhi Metro Phase III"
+match = ['delhi .*phase 3\b']
+lines = ["dmrc-pink-line", "dmrc-magenta-line", "dmrc-grey-line"]
+
+[[project]]
+key = "dmrc-red-dilshad-ghaziabad"
+system = "delhi-metro"
+name = "Delhi Metro: Dilshad Garden – New Bus Adda (Ghaziabad)"
+match = ['dilshad garden .*(new bus adda|ghaziabad)']
+lines = ["dmrc-red-line"]
+
+[[project]]
+key = "dmrc-p4-priority"
+system = "delhi-metro"
+name = "Delhi Metro Phase IV (3 priority corridors)"
+match = ['^(?!.*(balance|remaining|rithala|kundli|\b02\b|two corridors|2 corridors|lajpat|inderlok|phase 5a)).*delhi .*phase 4\b']
+lines = ["dmrc-magenta-ext-p4", "dmrc-pink-ext-majlis-maujpur", "dmrc-golden-line"]
+
+[[project]]
+key = "dmrc-p4-balance"
+system = "delhi-metro"
+name = "Delhi Metro Phase IV (2 remaining corridors)"
+match = ['delhi .*phase 4\b.*(balance|remaining|\b02\b|two corridors|2 corridors)', 'lajpat nagar .*saket .*inderlok', 'inderlok .*indraprastha .*lajpat']
+lines = ["dmrc-p4-lajpat-nagar-saket", "dmrc-p4-inderlok-indraprastha"]
+
+[[project]]
+key = "dmrc-p4-rithala-kundli"
+system = "delhi-metro"
+name = "Delhi Metro Phase IV: Rithala – Narela – Kundli corridor"
+match = ['rithala .*(kundli|narela|nathupur)']
+lines = ["dmrc-red-ext-rithala-kundli"]
+
+[[project]]
+key = "dmrc-p5a"
+system = "delhi-metro"
+name = "Delhi Metro Phase V (A)"
+match = ['delhi .*phase 5a\b', 'phase 5a .*delhi']
+lines = ["dmrc-magenta-ext-p5a", "dmrc-golden-ext-t1", "dmrc-golden-ext-kalindi-kunj"]
+
+[[project]]
+key = "noida-aqua"
+system = "noida-metro"
+name = "Noida – Greater Noida Metro (Aqua Line)"
+match = ['^(?!.*(?:sector 51 to greater noida sector 0?4|extension)).*noida .*greater noida', 'greater noida .*noida metro(?!.*extension)', 'noida metro rail project(?!.*extension)']
+lines = ["nmrc-aqua-line"]
+
+# Union Cabinet, 2026-11-11 (PIB PRID 2334969): 8.449 km, 5 elevated stations
+[[project]]
+key = "noida-51-gn-sector-4"
+system = "noida-metro"
+name = "Noida Metro Aqua Line extension: Noida Sector 51 – Greater Noida Sector 4"
+match = ['sector 51 to greater noida sector 0?4', 'noida sector 51 .*greater noida sector 0?4', 'greater noida west']
+lines = ["nmrc-aqua-ext-51-gn-sector-4"]
+
+[[project]]
+key = "noida-depot-boraki"
+system = "noida-metro"
+name = "Noida Metro Aqua Line extension: Depot – Boraki"
+match = ['boraki']
+lines = ["nmrc-aqua-ext-boraki"]
+
+[[project]]
+key = "noida-142-botanical"
+system = "noida-metro"
+name = "Noida Metro extension: Sector 142 – Botanical Garden"
+match = ['142 .*botanical']
+lines = ["nmrc-aqua-ext-142-botanical"]
+
+[[project]]
+key = "gurugram-mcc-cybercity"
+system = "gurugram-metro"
+name = "Gurugram Metro: Millennium City Centre – Cyber City, with spur to Dwarka Expressway"
+match = ['(millenn?ium city|huda city) .*cyber city', 'gurugram metro rail project', 'gurgaon metro']
+lines = ["gmrl-mcc-cyber-city"]
+
+[[project]]
+key = "mumbai-line-1"
+system = "mumbai-metro"
+name = "Mumbai Metro Line 1 (Versova – Andheri – Ghatkopar)"
+match = ['^(?!.*navi).*mumbai .*line 1\b(?!\d)', 'versova .*ghatkopar']
+lines = ["mmopl-line-1"]
+
+[[project]]
+key = "mmrcl-line-3"
+system = "mumbai-metro"
+name = "Mumbai Metro Line 3 (Colaba – Bandra – SEEPZ)"
+match = ['mumbai .*line 3\b', 'colaba .*(bandra|seepz)', 'mmrcl']
+lines = ["mmrcl-line-3"]
+
+[[project]]
+key = "thane-ring"
+system = "thane-metro"
+name = "Thane Integral Ring Metro Rail Project"
+match = ['thane .*(ring|integral)', 'thane metro rail project']
+lines = ["thane-ring-metro"]
+
+[[project]]
+key = "navi-mumbai-line-1"
+system = "navi-mumbai-metro"
+name = "Navi Mumbai Metro Line 1"
+match = ['navi mumbai']
+lines = ["cidco-navi-mumbai-line-1"]
+
+[[project]]
+key = "pune-phase-1"
+system = "pune-metro"
+name = "Pune Metro Rail Project Phase 1"
+match = ['pune metro rail project(?!.*(extension|phase 2|line 3|line 4|nigdi|katraj|swargate|vanaz|wagholi|kharadi|hinj))', 'pune metro phase 1\b(?!.*(extension|nigdi|katraj))']
+lines = ["pune-purple-line", "pune-aqua-line"]
+
+[[project]]
+key = "pune-pcmc-nigdi"
+system = "pune-metro"
+name = "Pune Metro Phase 1 extension: PCMC – Nigdi"
+match = ['pcmc .*nigdi', 'pimpri .*nigdi']
+lines = ["pune-purple-ext-nigdi"]
+
+[[project]]
+key = "pune-swargate-katraj"
+system = "pune-metro"
+name = "Pune Metro Phase 1 extension: Swargate – Katraj"
+match = ['swargate .*katraj']
+lines = ["pune-purple-ext-katraj"]
+
+[[project]]
+key = "pune-phase-2-2a2b"
+system = "pune-metro"
+name = "Pune Metro Phase 2: Vanaz – Chandani Chowk (2A) and Ramwadi – Wagholi (2B)"
+match = ['vanaz .*chand(a|n)?n?i chowk', 'ramwadi .*wagholi', 'pune metro phase 2\b(?!.*(line 4|kharadi|khadakwasla))']
+lines = ["pune-aqua-ext-chandani-chowk", "pune-aqua-ext-wagholi"]
+
+[[project]]
+key = "pune-line-4"
+system = "pune-metro"
+name = "Pune Metro Phase 2: Kharadi – Khadakwasla (Line 4) and Nal Stop – Warje – Manik Baug (Line 4A)"
+match = ['kharadi .*khadakwasla', 'pune .*line 4\b']
+lines = ["pune-line-4", "pune-line-4a"]
+
+[[project]]
+key = "pune-line-3"
+system = "pune-metro"
+name = "Pune Metro Line 3: Hinjewadi (Maan) – Shivajinagar (PPP)"
+match = ['pune .*line 3\b', 'hinj(e|a)wadi .*shivaji ?nagar', 'maan .*hinj']
+lines = ["pmrda-pune-line-3"]
+
+[[project]]
+key = "nagpur-phase-1"
+system = "nagpur-metro"
+name = "Nagpur Metro Rail Project Phase 1"
+match = ['nagpur metro(?! rail project phase 2)(?!.*phase 2)', 'nagpur .*phase 1\b']
+lines = ["nagpur-orange-line", "nagpur-aqua-line"]
+
+[[project]]
+key = "nagpur-phase-2"
+system = "nagpur-metro"
+name = "Nagpur Metro Rail Project Phase 2"
+match = ['nagpur .*phase 2\b']
+lines = ["nagpur-phase-2"]
+
+[[project]]
+key = "nashik-neo"
+system = "nashik-metro"
+name = "Nashik Metro Neo"
+match = ['nashik']
+lines = ["nashik-metro-neo"]
+
+[[project]]
+key = "ahmedabad-phase-1"
+system = "ahmedabad-metro"
+name = "Ahmedabad Metro Rail Project Phase 1"
+match = ['ahmedabad .*phase 1\b', 'ahmedabad metro rail project(?!.*phase)']
+lines = ["gmrc-ahd-blue-line", "gmrc-ahd-red-line"]
+
+[[project]]
+key = "ahmedabad-phase-2"
+system = "ahmedabad-metro"
+name = "Ahmedabad Metro Rail Project Phase 2 (Motera – Mahatma Mandir and GNLU – GIFT City)"
+match = ['ahmedabad .*phase 2\b(?!a|b)', 'motera .*mahatma mandir']
+lines = ["gmrc-ahd-phase-2-mahatma-mandir", "gmrc-ahd-phase-2-gift-city"]
+
+[[project]]
+key = "ahmedabad-2a"
+system = "ahmedabad-metro"
+name = "Ahmedabad Metro Phase 2A: Koteshwar Road – Airport"
+match = ['ahmedabad .*phase 2a\b', 'koteshwar .*airport']
+lines = ["gmrc-ahd-2a-airport"]
+
+[[project]]
+key = "ahmedabad-2b"
+system = "ahmedabad-metro"
+name = "Ahmedabad Metro Phase 2B: GIFT City – Shahpur"
+match = ['ahmedabad .*phase 2b\b', 'gift city .*shahpur']
+lines = ["gmrc-ahd-2b-shahpur"]
+
+# Phase 3 (not sanctioned by the Union Cabinet as of 2026-11-25): corridors as GMRC's own tender pages name them
+# (gujaratmetrorail.com/tenders/: "Phase – 3(A)", "Phase – 3B", "Phase -III (C)", civil packages STNS+VDCT 1-7 of
+# October 2026). Kept as lines so its tenders and packages have a home; status comes from sources only.
+[[project]]
+key = "ahmedabad-phase-3"
+system = "ahmedabad-metro"
+name = "Ahmedabad Metro Rail Project Phase 3 (Thaltej Gam – Godhavi, Shilaj – Badrabad and the ring corridor)"
+match = ['ahmedabad .*phase 3[abc]?\b', 'thaltej gam .*godhavi', 'shilaj .*badrabad']
+lines = ["gmrc-ahd-3a-godhavi", "gmrc-ahd-3b-badrabad", "gmrc-ahd-3c-ring"]
+
+[[project]]
+key = "surat-metro"
+system = "surat-metro"
+name = "Surat Metro Rail Project"
+match = ['surat(?!.*(?:hsr|high speed rail|extension))']
+lines = ["gmrc-surat-line-1", "gmrc-surat-line-2"]
+
+# Not sanctioned by the Union Cabinet as of 2026-11-25; GMRC tendered its civil package in September 2026
+# ("PH-1 EXT.": 4.4 km, 3 stations, Saroli to Surat HSR station).
+[[project]]
+key = "surat-c2-hsr-extension"
+system = "surat-metro"
+name = "Surat Metro Corridor 2 extension: Saroli – Surat HSR station"
+match = ['surat .*(?:hsr|high speed rail)', 'saroli .*hsr']
+lines = ["gmrc-surat-line-2-ext-hsr"]
+
+[[project]]
+key = "bmrcl-phase-1"
+system = "namma-metro"
+name = "Bangalore Metro Rail Project Phase 1"
+match = ['(bangalore|bengaluru|namma) .*phase 1\b']
+lines = ["bmrcl-purple-line", "bmrcl-green-line"]
+
+[[project]]
+key = "bmrcl-phase-2"
+system = "namma-metro"
+name = "Bangalore Metro Rail Project Phase 2"
+match = ['(bangalore|bengaluru|namma) .*phase 2\b(?!a|b| ?& ?2b| a\b| and 2b)']
+lines = ["bmrcl-purple-line", "bmrcl-green-line", "bmrcl-yellow-line", "bmrcl-pink-line"]
+
+[[project]]
+key = "bmrcl-phase-2a-2b"
+system = "namma-metro"
+name = "Bangalore Metro Rail Project Phase 2A and 2B"
+match = ['(bangalore|bengaluru|namma) .*phase 2a\b', '(bangalore|bengaluru|namma) .*phase 2b\b', 'silk board .*(k ?r puram|airport)']
+lines = ["bmrcl-blue-line"]
+
+[[project]]
+key = "bmrcl-phase-3"
+system = "namma-metro"
+name = "Bangalore Metro Rail Project Phase 3"
+match = ['(bangalore|bengaluru|namma) .*phase 3\b(?!a)']
+lines = ["bmrcl-p3-jp-nagar-kempapura", "bmrcl-p3-hosahalli-kadabagere"]
+
+[[project]]
+key = "bmrcl-phase-3a"
+system = "namma-metro"
+name = "Bangalore Metro Rail Project Phase 3A (Sarjapur – Hebbal)"
+match = ['(bangalore|bengaluru|namma) .*phase 3a\b', 'sarjapur .*hebbal']
+lines = ["bmrcl-phase-3a"]
+
+[[project]]
+key = "cmrl-phase-1"
+system = "chennai-metro"
+name = "Chennai Metro Rail Project Phase 1"
+match = ['^(?!.*extension).*chennai .*phase 1\b']
+lines = ["cmrl-blue-line", "cmrl-green-line"]
+
+[[project]]
+key = "cmrl-phase-1-ext"
+system = "chennai-metro"
+name = "Chennai Metro Phase 1 extension: Washermanpet – Wimco Nagar"
+match = ['chennai .*phase 1 extension', 'washermanpet .*wimco']
+lines = ["cmrl-blue-line"]
+
+[[project]]
+key = "cmrl-phase-2"
+system = "chennai-metro"
+name = "Chennai Metro Rail Project Phase II"
+match = ['chennai .*phase 2\b']
+lines = ["cmrl-line-3", "cmrl-line-4", "cmrl-line-5"]
+
+[[project]]
+key = "hmrl-phase-1"
+system = "hyderabad-metro"
+name = "Hyderabad Metro Rail Project Phase 1 (PPP)"
+match = ['hyderabad metro rail(?!.*phase 2)', 'hyderabad .*phase 1\b']
+lines = ["hmrl-red-line", "hmrl-blue-line", "hmrl-green-line"]
+
+[[project]]
+key = "hmrl-phase-2a"
+system = "hyderabad-metro"
+name = "Hyderabad Metro Phase II (Part A)"
+match = ['hyderabad .*phase 2\b(?!.*part b)', 'hyderabad .*phase 2 .*part a']
+lines = ["hmrl-phase-2-part-a"]
+
+[[project]]
+key = "hmrl-phase-2b"
+system = "hyderabad-metro"
+name = "Hyderabad Metro Phase II (Part B)"
+match = ['hyderabad .*phase 2 .*part b']
+lines = ["hmrl-phase-2-part-b"]
+
+[[project]]
+key = "kochi-phase-1"
+system = "kochi-metro"
+name = "Kochi Metro Rail Project Phase 1 (Aluva – Petta, with extensions to Thrippunithura)"
+match = ['kochi .*phase 1\b', 'kochi metro rail project(?!.*phase)']
+lines = ["kmrl-line-1"]
+
+[[project]]
+key = "kochi-phase-1ab"
+system = "kochi-metro"
+name = "Kochi Metro Phase 1A (Petta – SN Junction) and 1B (SN Junction – Thrippunithura)"
+match = ['kochi .*phase 1a\b', 'kochi .*phase 1b\b', 'petta .*sn junction', 'sn junction .*thrippunithura']
+lines = ["kmrl-line-1"]
+
+[[project]]
+key = "kochi-phase-2"
+system = "kochi-metro"
+name = "Kochi Metro Rail Project Phase II (JLN Stadium – Infopark via Kakkanad)"
+match = ['kochi .*phase 2\b', 'jln stadium .*infopark', 'kakkanad']
+lines = ["kmrl-phase-2"]
+
+[[project]]
+key = "kolkata-east-west"
+system = "kolkata-metro"
+name = "Kolkata East–West Metro Corridor"
+match = ['east ?west metro', 'kolkata east west']
+lines = ["kolkata-green-line"]
+
+[[project]]
+key = "lucknow-1a"
+system = "lucknow-metro"
+name = "Lucknow Metro Rail Project Phase 1A (North–South corridor)"
+match = ['lucknow .*phase 1a\b', 'lucknow metro (rail )?project(?!.*1b)']
+lines = ["upmrc-lucknow-red-line"]
+
+[[project]]
+key = "lucknow-1b"
+system = "lucknow-metro"
+name = "Lucknow Metro Rail Project Phase 1B (East–West corridor)"
+match = ['lucknow .*phase 1b\b', 'charbagh .*vasant kunj']
+lines = ["upmrc-lucknow-phase-1b"]
+
+[[project]]
+key = "kanpur-metro"
+system = "kanpur-metro"
+name = "Kanpur Metro Rail Project"
+match = ['kanpur']
+lines = ["upmrc-kanpur-line-1", "upmrc-kanpur-line-2"]
+
+[[project]]
+key = "agra-metro"
+system = "agra-metro"
+name = "Agra Metro Rail Project"
+match = ['agra metro', 'agra(?! cantt)']
+lines = ["upmrc-agra-line-1", "upmrc-agra-line-2"]
+
+[[project]]
+key = "gorakhpur-lite"
+system = "gorakhpur-metro"
+name = "Gorakhpur Metrolite"
+match = ['gorakhpur']
+lines = ["upmrc-gorakhpur-metrolite"]
+
+[[project]]
+key = "bhopal-metro"
+system = "bhopal-metro"
+name = "Bhopal Metro Rail Project"
+match = ['bhopal']
+lines = ["mpmrcl-bhopal-orange-line", "mpmrcl-bhopal-blue-line"]
+
+[[project]]
+key = "indore-metro"
+system = "indore-metro"
+name = "Indore Metro Rail Project"
+match = ['indore']
+lines = ["mpmrcl-indore-yellow-line"]
+
+[[project]]
+key = "jaipur-phase-1"
+system = "jaipur-metro"
+name = "Jaipur Metro Phase 1 (1A and 1B)"
+match = ['jaipur .*phase 1 ?(a|b)?\b(?!c|d)', 'jaipur .*phase 1a', 'jaipur .*phase 1b']
+lines = ["jmrc-pink-line"]
+
+[[project]]
+key = "jaipur-1c"
+system = "jaipur-metro"
+name = "Jaipur Metro Phase 1C: Badi Chaupar – Transport Nagar"
+match = ['jaipur .*phase 1c\b', 'transport nagar']
+lines = ["jmrc-pink-ext-1c"]
+
+[[project]]
+key = "jaipur-1d"
+system = "jaipur-metro"
+name = "Jaipur Metro Phase 1D: Mansarovar – Ajmer Road"
+match = ['jaipur .*phase 1d\b', 'jaipur .*phase id\b']
+lines = ["jmrc-pink-ext-1d"]
+
+[[project]]
+key = "jaipur-phase-2"
+system = "jaipur-metro"
+name = "Jaipur Metro Phase 2 (Prahladpura – Todi Mod)"
+match = ['jaipur .*phase 2\b', 'prahladpura .*todi']
+lines = ["jmrc-phase-2"]
+
+[[project]]
+key = "patna-metro"
+system = "patna-metro"
+name = "Patna Metro Rail Project"
+match = ['patna']
+lines = ["pmrcl-red-line", "pmrcl-blue-line"]
+
+[[project]]
+key = "bhubaneswar-phase-1"
+system = "bhubaneswar-metro"
+name = "Bhubaneswar Metro Phase 1"
+match = ['bhubaneswar']
+lines = ["bhubaneswar-metro-phase-1"]
+
+[[project]]
+key = "jammu-lite"
+system = "jammu-metro"
+name = "Jammu Metrolite"
+match = ['jammu']
+lines = ["jkmrc-jammu-metrolite"]
+
+[[project]]
+key = "srinagar-lite"
+system = "srinagar-metro"
+name = "Srinagar Metrolite"
+match = ['srinagar']
+lines = ["jkmrc-srinagar-metrolite"]
+
+[[project]]
+key = "rrts-delhi-meerut"
+system = "ncrtc-rrts"
+name = "Delhi – Ghaziabad – Meerut RRTS"
+match = ['delhi .*meerut .*(rrts|rapid|namo)', 'delhi ghaziabad meerut', '(rrts|rapid rail|namo bharat) .*meerut']
+lines = ["ncrtc-delhi-meerut"]
+
+[[project]]
+key = "rrts-delhi-gurugram-snb"
+system = "ncrtc-rrts"
+name = "Delhi – Gurugram – SNB RRTS"
+match = ['delhi .*gurugram .*(snb|alwar|behror|neemrana)', 'gurugram .*(snb|alwar) .*(rrts|rapid|namo)']
+lines = ["ncrtc-delhi-gurugram-snb"]
+
+[[project]]
+key = "rrts-delhi-panipat"
+system = "ncrtc-rrts"
+name = "Delhi – Panipat – Karnal RRTS"
+match = ['delhi .*(panipat|karnal|sonipat) .*(rrts|rapid|namo)', '(rrts|rapid|namo) .*(panipat|karnal)']
+lines = ["ncrtc-delhi-panipat-karnal"]
+
+# ---------------------------------------------------------------------------------------------------------------
+# lines and corridors (the citizen cards). osm = "<network>|<ref>" keys or osm_ids = [relation ids].
+# aliases: regexes (normalised text) that name this line in a document (checked when an extraction maps a figure).
+# ---------------------------------------------------------------------------------------------------------------
+
+# --- Delhi
+[[line]]
+id = "dmrc-red-line"
+system = "delhi-metro"
+name = "Red Line"
+termini = ["Rithala", "Shaheed Sthal (New Bus Adda)"]
+projects = ["dmrc-red-dilshad-ghaziabad"]
+osm = ["Delhi Metro|1"]
+aliases = ['red line', 'line 1\b', 'rithala', 'shaheed sthal', 'dilshad garden']
+
+[[line]]
+id = "dmrc-red-ext-rithala-kundli"
+system = "delhi-metro"
+name = "Red Line extension: Rithala – Narela – Kundli (Phase IV)"
+termini = ["Rithala", "Nathupur (Kundli)"]
+parent = "dmrc-red-line"
+projects = ["dmrc-p4-rithala-kundli"]
+aliases = ['rithala .*(narela|kundli|nathupur)', 'narela']
+
+[[line]]
+id = "dmrc-yellow-line"
+system = "delhi-metro"
+name = "Yellow Line"
+termini = ["Samaypur Badli", "Millennium City Centre Gurugram"]
+osm = ["Delhi Metro|2"]
+aliases = ['yellow line', 'samaypur badli', 'huda city centre', 'millennium city centre']
+
+[[line]]
+id = "dmrc-blue-line"
+system = "delhi-metro"
+name = "Blue Line"
+termini = ["Dwarka Sector 21", "Noida Electronic City / Vaishali"]
+osm = ["Delhi Metro|3", "Delhi Metro|4"]
+aliases = ['blue line', 'dwarka sector 21', 'noida electronic city', 'vaishali']
+
+[[line]]
+id = "dmrc-green-line"
+system = "delhi-metro"
+name = "Green Line"
+termini = ["Inderlok / Kirti Nagar", "Brigadier Hoshiyar Singh (Bahadurgarh)"]
+osm = ["Delhi Metro|5"]
+aliases = ['green line', 'mundka', 'bahadurgarh', 'brigadier hoshiyar singh']
+
+[[line]]
+id = "dmrc-violet-line"
+system = "delhi-metro"
+name = "Violet Line"
+termini = ["Kashmere Gate", "Raja Nahar Singh (Ballabhgarh)"]
+osm = ["Delhi Metro|6"]
+aliases = ['violet line', 'ballabhgarh', 'raja nahar singh', 'escorts mujesar']
+
+[[line]]
+id = "dmrc-pink-line"
+system = "delhi-metro"
+name = "Pink Line"
+termini = ["Majlis Park", "Shiv Vihar"]
+projects = ["dmrc-phase-3"]
+osm = ["Delhi Metro|7"]
+aliases = ['pink line', 'shiv vihar']
+
+[[line]]
+id = "dmrc-pink-ext-majlis-maujpur"
+system = "delhi-metro"
+name = "Pink Line extension: Majlis Park – Maujpur (Phase IV)"
+termini = ["Majlis Park", "Maujpur"]
+parent = "dmrc-pink-line"
+projects = ["dmrc-p4-priority"]
+aliases = ['majlis park .*maujpur', 'maujpur .*majlis park']
+
+[[line]]
+id = "dmrc-magenta-line"
+system = "delhi-metro"
+name = "Magenta Line"
+termini = ["Janakpuri West", "Botanical Garden"]
+projects = ["dmrc-phase-3"]
+osm_ids = [8385429, 8385430]
+aliases = ['magenta line', 'botanical garden', 'janakpuri west']
+
+[[line]]
+id = "dmrc-magenta-ext-p4"
+system = "delhi-metro"
+name = "Magenta Line extension: Janakpuri West – R.K. Ashram Marg (Phase IV)"
+termini = ["Janakpuri West", "R.K. Ashram Marg"]
+parent = "dmrc-magenta-line"
+projects = ["dmrc-p4-priority"]
+osm_ids = [20300114, 20300115]
+aliases = ['janakpuri west .*(r ?k ashram|ramakrishna ashram)', 'krishna park', 'deepali chowk', 'majlis park .*deepali']
+
+[[line]]
+id = "dmrc-magenta-ext-p5a"
+system = "delhi-metro"
+name = "Magenta Line extension: R.K. Ashram Marg – Indraprastha (Phase V-A)"
+termini = ["R.K. Ashram Marg", "Indraprastha"]
+parent = "dmrc-magenta-line"
+projects = ["dmrc-p5a"]
+aliases = ['(r ?k ashram|ramakrishna ashram) .*indraprastha', 'central vista']
+
+[[line]]
+id = "dmrc-grey-line"
+system = "delhi-metro"
+name = "Grey Line"
+termini = ["Dwarka", "Dhansa Bus Stand"]
+projects = ["dmrc-phase-3"]
+osm = ["Delhi Metro|9"]
+aliases = ['grey line', 'dhansa', 'najafgarh']
+
+[[line]]
+id = "dmrc-airport-express"
+system = "delhi-metro"
+name = "Airport Express Line"
+termini = ["New Delhi", "Yashobhoomi Dwarka Sector 25"]
+osm = ["Delhi Metro|AEx"]
+aliases = ['airport express', 'orange line', 'yashobhoomi']
+
+[[line]]
+id = "dmrc-golden-line"
+system = "delhi-metro"
+name = "Golden Line: Aerocity – Tughlakabad (Phase IV)"
+termini = ["Aerocity", "Tughlakabad"]
+projects = ["dmrc-p4-priority"]
+aliases = ['golden line', 'silver line', 'aerocity .*tughlakabad', 'tughlakabad .*aerocity']
+
+[[line]]
+id = "dmrc-golden-ext-t1"
+system = "delhi-metro"
+name = "Golden Line extension: Aerocity – IGD Airport Terminal 1 (Phase V-A)"
+termini = ["Aerocity", "IGD Airport Terminal 1"]
+parent = "dmrc-golden-line"
+projects = ["dmrc-p5a"]
+aliases = ['aerocity .*terminal ?(1|one)', 'terminal 1']
+
+[[line]]
+id = "dmrc-golden-ext-kalindi-kunj"
+system = "delhi-metro"
+name = "Golden Line extension: Tughlakabad – Kalindi Kunj (Phase V-A)"
+termini = ["Tughlakabad", "Kalindi Kunj"]
+parent = "dmrc-golden-line"
+projects = ["dmrc-p5a"]
+aliases = ['tughlakabad .*kalindi kunj', 'kalindi kunj']
+
+[[line]]
+id = "dmrc-p4-lajpat-nagar-saket"
+system = "delhi-metro"
+name = "Lajpat Nagar – Saket G-Block corridor (Phase IV)"
+termini = ["Lajpat Nagar", "Saket G-Block"]
+projects = ["dmrc-p4-balance"]
+aliases = ['lajpat nagar .*saket', 'saket g ?block']
+
+[[line]]
+id = "dmrc-p4-inderlok-indraprastha"
+system = "delhi-metro"
+name = "Inderlok – Indraprastha corridor (Phase IV)"
+termini = ["Inderlok", "Indraprastha"]
+projects = ["dmrc-p4-balance"]
+aliases = ['inderlok .*indraprastha']
+
+# --- Noida, Gurugram
+[[line]]
+id = "nmrc-aqua-line"
+system = "noida-metro"
+name = "Aqua Line"
+termini = ["Noida Sector 51", "Depot (Greater Noida)"]
+projects = ["noida-aqua"]
+osm = ["Noida Metro|Aqua Line"]
+aliases = ['aqua line(?!.*extension)', '^(?!.*greater noida sector 0?4).*noida .*greater noida', 'sector 51(?! to greater noida sector)']
+
+[[line]]
+id = "nmrc-aqua-ext-boraki"
+system = "noida-metro"
+name = "Aqua Line extension: Depot – Boraki"
+termini = ["Depot", "Boraki"]
+parent = "nmrc-aqua-line"
+projects = ["noida-depot-boraki"]
+aliases = ['boraki']
+
+[[line]]
+id = "nmrc-aqua-ext-142-botanical"
+system = "noida-metro"
+name = "Aqua Line extension: Sector 142 – Botanical Garden"
+termini = ["Noida Sector 142", "Botanical Garden"]
+parent = "nmrc-aqua-line"
+projects = ["noida-142-botanical"]
+aliases = ['142 .*botanical']
+
+[[line]]
+id = "nmrc-aqua-ext-51-gn-sector-4"
+system = "noida-metro"
+name = "Aqua Line extension: Noida Sector 51 – Greater Noida Sector 4"
+termini = ["Noida Sector 51", "Greater Noida Sector 4"]
+parent = "nmrc-aqua-line"
+projects = ["noida-51-gn-sector-4"]
+aliases = ['sector 51 to greater noida sector 0?4', 'greater noida sector 0?4', 'greater noida west']
+
+[[line]]
+id = "rapid-metro-gurugram"
+system = "rapid-metro-gurugram"
+name = "Rapid Metro Gurugram"
+termini = ["Sikandarpur", "Sector 55–56"]
+osm = ["Rapid Metro Gurgaon|RMGL"]
+aliases = ['rapid metro']
+
+[[line]]
+id = "gmrl-mcc-cyber-city"
+system = "gurugram-metro"
+name = "Millennium City Centre – Cyber City, with spur to Dwarka Expressway"
+termini = ["Millennium City Centre", "Cyber City"]
+projects = ["gurugram-mcc-cybercity"]
+aliases = ['(millenn?ium city|huda city) .*cyber city', 'old gurugram', 'gurugram metro']
+
+# --- Mumbai
+[[line]]
+id = "mmopl-line-1"
+corp = "MMOPL"
+corp_long = "Mumbai Metro One (a PPP company with MMRDA)"
+system = "mumbai-metro"
+name = "Line 1 (Blue): Versova – Ghatkopar"
+termini = ["Versova", "Ghatkopar"]
+projects = ["mumbai-line-1"]
+osm = ["Mumbai Metro|1"]
+aliases = ['line 1\b', 'versova', 'ghatkopar']
+
+[[line]]
+id = "mmrda-line-2a"
+system = "mumbai-metro"
+name = "Line 2A (Yellow): Dahisar East – Andheri West (D.N. Nagar)"
+termini = ["Dahisar East", "Andheri West (D.N. Nagar)"]
+osm = ["Mumbai Metro|2"]
+aliases = ['line 2a\b', 'line 2 a\b']
+
+[[line]]
+id = "mmrda-line-2b"
+system = "mumbai-metro"
+name = "Line 2B (Yellow): D.N. Nagar – Mandale"
+termini = ["D.N. Nagar", "Mandale"]
+osm = ["Mumbai Metro|2B"]
+aliases = ['line 2b\b', 'line 2 b\b', 'mandale']
+
+[[line]]
+id = "mmrcl-line-3"
+corp = "MMRCL"
+corp_long = "Mumbai Metro Rail Corporation"
+system = "mumbai-metro"
+name = "Line 3 (Aqua): Cuffe Parade – Aarey JVLR"
+termini = ["Cuffe Parade", "Aarey JVLR"]
+projects = ["mmrcl-line-3"]
+osm = ["Mumbai Metro|3"]
+aliases = ['line 3\b', 'aqua line', 'colaba', 'cuffe parade', 'aarey jvlr', 'seepz']
+
+[[line]]
+id = "mmrda-line-4"
+system = "mumbai-metro"
+name = "Line 4 (Green): Wadala – Kasarvadavali"
+termini = ["Wadala", "Kasarvadavali"]
+osm_ids = [7898732]
+aliases = ['line 4\b(?!a)', 'wadala .*(kasarvadavali|thane)']
+
+[[line]]
+id = "mmrda-line-4a"
+system = "mumbai-metro"
+name = "Line 4A (Green): Kasarvadavali – Gaimukh"
+termini = ["Kasarvadavali", "Gaimukh"]
+parent = "mmrda-line-4"
+aliases = ['line 4a\b', 'gaimukh']
+
+[[line]]
+id = "mmrda-line-5"
+system = "mumbai-metro"
+name = "Line 5 (Orange): Thane – Bhiwandi – Kalyan"
+termini = ["Thane", "Kalyan"]
+aliases = ['line 5\b', 'bhiwandi']
+
+[[line]]
+id = "mmrda-line-6"
+system = "mumbai-metro"
+name = "Line 6 (Pink): Swami Samarth Nagar – Vikhroli"
+termini = ["Swami Samarth Nagar (Lokhandwala)", "Vikhroli"]
+aliases = ['line 6\b', 'swami samarth nagar', 'vikhroli']
+
+[[line]]
+id = "mmrda-line-7"
+system = "mumbai-metro"
+name = "Line 7 (Red): Gundavali (Andheri East) – Dahisar East"
+termini = ["Gundavali (Andheri East)", "Dahisar East"]
+osm = ["Mumbai Metro|7"]
+aliases = ['line 7\b(?!a)', 'gundavali']
+
+[[line]]
+id = "mmrda-line-7a"
+system = "mumbai-metro"
+name = "Line 7A (Red): Andheri East – CSMIA Terminal 2"
+termini = ["Andheri East (Gundavali)", "CSMIA Terminal 2"]
+parent = "mmrda-line-7"
+aliases = ['line 7a\b', 'csmia']
+
+[[line]]
+id = "mmrda-line-9"
+system = "mumbai-metro"
+name = "Line 9 (Red): Dahisar East – Mira Bhayandar (Kashigaon)"
+termini = ["Dahisar East", "Kashigaon (Mira Bhayandar)"]
+osm = ["Mumbai Metro|9"]
+aliases = ['line 9\b', 'mira bhayand(a|e)r', 'kashigaon']
+
+[[line]]
+id = "mmrda-line-10"
+system = "mumbai-metro"
+name = "Line 10: Gaimukh – Shivaji Chowk (Mira Road)"
+termini = ["Gaimukh", "Shivaji Chowk (Mira Road)"]
+aliases = ['line 10\b']
+
+[[line]]
+id = "mmrcl-line-11"
+corp = "MMRCL"
+corp_long = "Mumbai Metro Rail Corporation"
+system = "mumbai-metro"
+name = "Line 11: Wadala – Gateway of India"
+termini = ["Wadala", "Gateway of India"]
+only_if_sanctioned = true
+osm_ids = [19233909]
+aliases = ['line 11\b', 'gateway of india']
+
+[[line]]
+id = "mmrda-line-12"
+system = "mumbai-metro"
+name = "Line 12: Kalyan – Taloja"
+termini = ["Kalyan", "Taloja"]
+aliases = ['line 12\b', 'taloja']
+
+[[line]]
+id = "mmrda-line-14"
+system = "mumbai-metro"
+name = "Line 14: Kanjurmarg – Badlapur"
+termini = ["Kanjurmarg", "Badlapur"]
+only_if_sanctioned = true
+aliases = ['line 14\b', 'badlapur']
+
+[[line]]
+id = "mmrda-monorail"
+system = "mumbai-monorail"
+name = "Mumbai Monorail: Chembur – Sant Gadge Maharaj Chowk"
+termini = ["Chembur", "Sant Gadge Maharaj Chowk"]
+osm_ids = [10975705]
+aliases = ['monorail']
+
+[[line]]
+id = "thane-ring-metro"
+system = "thane-metro"
+name = "Thane Integral Ring Metro"
+termini = ["Thane", "Thane (ring)"]
+projects = ["thane-ring"]
+aliases = ['thane .*(ring|integral)']
+
+[[line]]
+id = "cidco-navi-mumbai-line-1"
+system = "navi-mumbai-metro"
+name = "Navi Mumbai Metro Line 1: Belapur – Pendhar"
+termini = ["CBD Belapur", "Pendhar"]
+projects = ["navi-mumbai-line-1"]
+osm = ["Navi Mumbai Metro|N1"]
+aliases = ['navi mumbai', 'belapur', 'pendhar']
+
+# --- Pune
+[[line]]
+id = "pune-purple-line"
+system = "pune-metro"
+name = "Purple Line (Line 1): PCMC – Swargate"
+termini = ["PCMC", "Swargate"]
+projects = ["pune-phase-1"]
+osm = ["Pune Metro|1"]
+aliases = ['purple line', 'line 1\b', 'pcmc .*swargate', 'swargate .*(pcmc|pimpri)']
+
+[[line]]
+id = "pune-aqua-line"
+system = "pune-metro"
+name = "Aqua Line (Line 2): Vanaz – Ramwadi"
+termini = ["Vanaz", "Ramwadi"]
+projects = ["pune-phase-1"]
+osm = ["Pune Metro|2"]
+aliases = ['aqua line', 'line 2\b', 'vanaz .*ramwadi', 'ramwadi .*vanaz']
+
+[[line]]
+id = "pune-purple-ext-nigdi"
+system = "pune-metro"
+name = "Purple Line extension: PCMC – Nigdi"
+termini = ["PCMC", "Nigdi"]
+parent = "pune-purple-line"
+projects = ["pune-pcmc-nigdi"]
+aliases = ['nigdi']
+
+[[line]]
+id = "pune-purple-ext-katraj"
+system = "pune-metro"
+name = "Purple Line extension: Swargate – Katraj"
+termini = ["Swargate", "Katraj"]
+parent = "pune-purple-line"
+projects = ["pune-swargate-katraj"]
+aliases = ['katraj']
+
+[[line]]
+id = "pune-aqua-ext-chandani-chowk"
+system = "pune-metro"
+name = "Aqua Line extension: Vanaz – Chandani Chowk (Phase 2A)"
+termini = ["Vanaz", "Chandani Chowk"]
+parent = "pune-aqua-line"
+projects = ["pune-phase-2-2a2b"]
+aliases = ['chand(a|n)?n?i chowk']
+
+[[line]]
+id = "pune-aqua-ext-wagholi"
+system = "pune-metro"
+name = "Aqua Line extension: Ramwadi – Wagholi / Vitthalwadi (Phase 2B)"
+termini = ["Ramwadi", "Wagholi (Vitthalwadi)"]
+parent = "pune-aqua-line"
+projects = ["pune-phase-2-2a2b"]
+aliases = ['wagholi', 'vitthalwadi']
+
+[[line]]
+id = "pune-line-4"
+system = "pune-metro"
+name = "Line 4: Kharadi – Khadakwasla"
+termini = ["Kharadi", "Khadakwasla"]
+projects = ["pune-line-4"]
+aliases = ['kharadi', 'khadakwasla', 'line 4\b(?!a)']
+
+[[line]]
+id = "pune-line-4a"
+system = "pune-metro"
+name = "Line 4A: Nal Stop – Warje – Manik Baug"
+termini = ["Nal Stop", "Manik Baug"]
+projects = ["pune-line-4"]
+aliases = ['line 4a\b', 'warje', 'manik baug']
+
+[[line]]
+id = "pmrda-pune-line-3"
+corp = "PMRDA"
+corp_long = "Pune Metropolitan Region Development Authority (built under PPP)"
+system = "pune-metro"
+name = "Line 3: Hinjewadi (Maan) – Shivajinagar"
+termini = ["Maan (Hinjewadi Phase III)", "Shivajinagar (District Court)"]
+projects = ["pune-line-3"]
+osm = ["Pune Metro|3"]
+aliases = ['line 3\b', 'hinj(e|a)wadi', 'maan']
+
+# --- Nagpur, Nashik
+[[line]]
+id = "nagpur-orange-line"
+system = "nagpur-metro"
+name = "Orange Line: Automotive Square – Khapri"
+termini = ["Automotive Square", "Khapri"]
+projects = ["nagpur-phase-1"]
+osm = ["Nagpur Metro|Orange Line"]
+aliases = ['orange line', 'north south', 'automotive square', 'khapri']
+
+[[line]]
+id = "nagpur-aqua-line"
+system = "nagpur-metro"
+name = "Aqua Line: Prajapati Nagar – Lokmanya Nagar"
+termini = ["Prajapati Nagar", "Lokmanya Nagar"]
+projects = ["nagpur-phase-1"]
+osm = ["Nagpur Metro|Aqua Line"]
+aliases = ['aqua line', 'east west', 'prajapati nagar', 'lokmanya nagar']
+
+[[line]]
+id = "nagpur-phase-2"
+system = "nagpur-metro"
+name = "Nagpur Metro Phase 2 (four extensions)"
+termini = ["MIDC ESR / Kanhan River / Hingna / Transport Nagar", "Phase 1 termini"]
+projects = ["nagpur-phase-2"]
+aliases = ['phase 2', 'kanhan', 'hingna', 'butibori', 'transport nagar']
+
+[[line]]
+id = "nashik-metro-neo"
+system = "nashik-metro"
+name = "Nashik Metro Neo"
+termini = ["Gangapur", "Nashik Road / Mumbai Naka"]
+projects = ["nashik-neo"]
+only_if_sanctioned = true
+aliases = ['nashik']
+
+# --- Ahmedabad, Surat
+[[line]]
+id = "gmrc-ahd-blue-line"
+system = "ahmedabad-metro"
+name = "Blue Line (East–West): Thaltej Gam – Vastral Gam"
+termini = ["Thaltej Gam", "Vastral Gam"]
+projects = ["ahmedabad-phase-1"]
+osm = ["Ahmedabad Metro|1"]
+aliases = ['blue line', 'east west', '^(?!.*(?:godhavi|phase\W*(?:3|iii)\b)).*thaltej', 'vastral']  # Thaltej Gam - Godhavi is Phase 3
+
+[[line]]
+id = "gmrc-ahd-red-line"
+system = "ahmedabad-metro"
+name = "Red Line (North–South): APMC – Motera Stadium"
+termini = ["APMC", "Motera Stadium"]
+projects = ["ahmedabad-phase-1"]
+osm = ["Ahmedabad Metro|2"]
+aliases = ['red line', 'north south', 'apmc .*motera', 'motera .*apmc']
+
+[[line]]
+id = "gmrc-ahd-phase-2-mahatma-mandir"
+system = "ahmedabad-metro"
+name = "Phase 2: Motera Stadium – Mahatma Mandir (Gandhinagar)"
+termini = ["Motera Stadium", "Mahatma Mandir"]
+parent = "gmrc-ahd-red-line"
+projects = ["ahmedabad-phase-2"]
+osm = ["Ahmedabad Metro|3"]
+aliases = ['motera .*mahatma mandir', 'mahatma mandir', 'gandhinagar sector 1']
+
+[[line]]
+id = "gmrc-ahd-phase-2-gift-city"
+system = "ahmedabad-metro"
+name = "Phase 2: GNLU – GIFT City"
+termini = ["GNLU", "GIFT City"]
+projects = ["ahmedabad-phase-2"]
+osm = ["Ahmedabad Metro|4"]
+aliases = ['gnlu .*gift city', 'gift city(?! .*shahpur)']
+
+[[line]]
+id = "gmrc-ahd-2a-airport"
+system = "ahmedabad-metro"
+name = "Phase 2A: Koteshwar Road – Airport"
+termini = ["Koteshwar Road", "Sardar Vallabhbhai Patel International Airport"]
+projects = ["ahmedabad-2a"]
+aliases = ['koteshwar .*airport', 'airport .*koteshwar', 'airport corridor']  # Koteshwar Road station itself is on Phase 2
+
+[[line]]
+id = "gmrc-ahd-2b-shahpur"
+system = "ahmedabad-metro"
+name = "Phase 2B: GIFT City – Shahpur"
+termini = ["GIFT City", "Shahpur"]
+projects = ["ahmedabad-2b"]
+aliases = ['gift city .*shahpur', 'shahpur circle']  # bare "Shahpur" is also an underground Blue Line station
+
+[[line]]
+id = "gmrc-ahd-3a-godhavi"
+system = "ahmedabad-metro"
+name = "Phase 3: Thaltej Gam – Godhavi"
+termini = ["Thaltej Gam", "Godhavi"]
+parent = "gmrc-ahd-blue-line"
+projects = ["ahmedabad-phase-3"]
+aliases = ['godhavi']
+
+[[line]]
+id = "gmrc-ahd-3b-badrabad"
+system = "ahmedabad-metro"
+name = "Phase 3: Shilaj Circle – Badrabad"
+termini = ["Shilaj Circle", "Badrabad"]
+projects = ["ahmedabad-phase-3"]
+aliases = ['badrabad', 'shilaj']
+
+[[line]]
+id = "gmrc-ahd-3c-ring"
+system = "ahmedabad-metro"
+name = "Phase 3: Ring corridor (APMC – Vadaj – APMC)"
+termini = ["several"]
+projects = ["ahmedabad-phase-3"]
+aliases = ['ring corridor', 'new faisal nagar', 'vishal nagar', 'bapunagar', 'naranpura', 'nehrunagar', 'veer sa[vw]arkar sports complex', 'arihant nagar', 'dudheshwar', 'prakash nagar']
+
+[[line]]
+id = "gmrc-surat-line-1"
+system = "surat-metro"
+name = "Surat Metro Line 1: Sarthana – Dream City"
+termini = ["Sarthana", "Dream City"]
+projects = ["surat-metro"]
+osm_names = ["Red Line", "Red Line Depot Spur"]  # OpenStreetMap's colour for the Sarthana – Dream City ways (news reports use the colours the other way round, so no colour alias)
+aliases = ['sarthana', 'dream city', 'corridor 1\b', 'line 1\b']
+
+[[line]]
+id = "gmrc-surat-line-2"
+system = "surat-metro"
+name = "Surat Metro Line 2: Bhesan – Saroli"
+termini = ["Bhesan", "Saroli"]
+projects = ["surat-metro"]
+osm_names = ["Surat Metro Green Line", "Green Line: Bhesan – Saroli (18.74 km)"]
+aliases = ['bhesan', 'saroli(?!.*(?:hsr|high speed rail))', 'corridor 2\b(?!.*(?:hsr|high speed rail))', 'line 2\b']
+
+[[line]]
+id = "gmrc-surat-line-2-ext-hsr"
+system = "surat-metro"
+name = "Surat Metro Line 2 extension: Saroli – Surat HSR station"
+termini = ["Saroli", "Surat HSR"]
+parent = "gmrc-surat-line-2"
+projects = ["surat-c2-hsr-extension"]
+aliases = ['saroli .*hsr', 'surat hsr', 'ph 1 ext']
+
+# --- Bengaluru
+[[line]]
+id = "bmrcl-purple-line"
+system = "namma-metro"
+name = "Purple Line: Challaghatta – Whitefield (Kadugodi)"
+termini = ["Challaghatta", "Whitefield (Kadugodi)"]
+projects = ["bmrcl-phase-1", "bmrcl-phase-2"]
+osm = ["Namma Metro|Purple"]
+aliases = ['purple line', 'whitefield', 'challaghatta', 'kadugodi', 'east west']
+# station names as the Ministry's tables of commissioned stretches write them (Lok Sabha Q.496 of 28.11.2024,
+# Rajya Sabha Q.229 of 05.02.2024); each is a Purple Line station on the stored OpenStreetMap station list
+stations = ['baiyapp?anahalli', 'm ?g road', 'cubbon park', 'city (?:rly|railway) station', 'magadi road', 'mysore road', 'nayanda(?:na)?halli', 'kengeri', 'krishnarajapura', 'k ?r pura\b']
+
+[[line]]
+id = "bmrcl-green-line"
+system = "namma-metro"
+name = "Green Line: Madavara – Silk Institute"
+termini = ["Madavara", "Silk Institute"]
+projects = ["bmrcl-phase-1", "bmrcl-phase-2"]
+osm = ["Namma Metro|Green"]
+aliases = ['green line', 'madavara', 'silk institute', 'nagasandra', 'north south']
+stations = ['peenya', 'sampige road', 'yela?chenahalli']  # as written in Lok Sabha Q.496 of 28.11.2024
+
+[[line]]
+id = "bmrcl-yellow-line"
+system = "namma-metro"
+name = "Yellow Line: R.V. Road – Bommasandra"
+termini = ["R.V. Road", "Bommasandra"]
+projects = ["bmrcl-phase-2"]
+osm = ["Namma Metro|Yellow"]
+aliases = ['yellow line', 'bommasandra', 'electronic city', 'r ?v road']
+
+[[line]]
+id = "bmrcl-pink-line"
+system = "namma-metro"
+name = "Pink Line: Kalena Agrahara – Nagawara"
+termini = ["Kalena Agrahara", "Nagawara"]
+projects = ["bmrcl-phase-2"]
+aliases = ['pink line', 'kalena agrahara', 'nagawara', 'gottigere', 'reach 6']
+
+[[line]]
+id = "bmrcl-blue-line"
+system = "namma-metro"
+name = "Blue Line: Central Silk Board – K.R. Puram – Airport (Phase 2A and 2B)"
+termini = ["Central Silk Board", "Kempegowda International Airport"]
+projects = ["bmrcl-phase-2a-2b"]
+aliases = ['blue line', 'silk board', 'k ?r puram', 'airport line', 'outer ring road']
+
+[[line]]
+id = "bmrcl-p3-jp-nagar-kempapura"
+system = "namma-metro"
+name = "Phase 3: J.P. Nagar 4th Phase – Kempapura"
+termini = ["J.P. Nagar 4th Phase", "Kempapura"]
+projects = ["bmrcl-phase-3"]
+aliases = ['j ?p nagar .*kempapura', 'kempapura', 'orange line']
+
+[[line]]
+id = "bmrcl-p3-hosahalli-kadabagere"
+system = "namma-metro"
+name = "Phase 3: Hosahalli – Kadabagere"
+termini = ["Hosahalli", "Kadabagere"]
+projects = ["bmrcl-phase-3"]
+aliases = ['hosahalli .*kadabagere', 'kadabagere', 'magadi road']
+
+[[line]]
+id = "bmrcl-phase-3a"
+system = "namma-metro"
+name = "Phase 3A: Sarjapur – Hebbal"
+termini = ["Sarjapur", "Hebbal"]
+projects = ["bmrcl-phase-3a"]
+only_if_sanctioned = true
+aliases = ['sarjapur', 'phase 3a']
+
+# --- Chennai
+[[line]]
+id = "cmrl-blue-line"
+system = "chennai-metro"
+name = "Blue Line: Wimco Nagar Depot – Chennai Airport"
+termini = ["Wimco Nagar Depot", "Chennai International Airport"]
+projects = ["cmrl-phase-1"]
+osm = ["Chennai Metro|1"]
+aliases = ['blue line', 'corridor 1\b', 'wimco nagar', 'washermanpet', 'airport']
+
+[[line]]
+id = "cmrl-green-line"
+system = "chennai-metro"
+name = "Green Line: Chennai Central – St. Thomas Mount"
+termini = ["Puratchi Thalaivar Dr. M.G. Ramachandran Central", "St. Thomas Mount"]
+projects = ["cmrl-phase-1"]
+osm = ["Chennai Metro|2"]
+aliases = ['green line', 'corridor 2\b', 'st ?thomas mount']
+
+[[line]]
+id = "cmrl-line-3"
+system = "chennai-metro"
+name = "Phase II Corridor 3 (Purple): Madhavaram – SIPCOT"
+termini = ["Madhavaram Milk Colony", "SIPCOT"]
+projects = ["cmrl-phase-2"]
+osm = ["Chennai Metro|3"]
+aliases = ['corridor 3\b', 'corridor iii\b', 'madhavaram .*sipcot', 'sipcot', 'purple line']
+
+[[line]]
+id = "cmrl-line-4"
+system = "chennai-metro"
+name = "Phase II Corridor 4 (Orange): Light House – Poonamallee Bypass"
+termini = ["Light House", "Poonamallee Bypass"]
+projects = ["cmrl-phase-2"]
+osm = ["Chennai Metro|4"]
+aliases = ['corridor 4\b', 'corridor iv\b', 'light ?house .*poonamallee', 'poonamallee', 'porur', 'vadapalani']
+
+[[line]]
+id = "cmrl-line-5"
+system = "chennai-metro"
+name = "Phase II Corridor 5 (Red): Madhavaram – Sholinganallur"
+termini = ["Madhavaram Milk Colony", "Sholinganallur"]
+projects = ["cmrl-phase-2"]
+osm = ["Chennai Metro|5"]
+aliases = ['corridor 5\b', 'corridor v\b', 'sholinganallur', 'madhavaram .*sholinganallur']
+
+# --- Hyderabad
+[[line]]
+id = "hmrl-red-line"
+corp = "L&T MRHL"
+corp_long = "L&T Metro Rail (Hyderabad), under PPP with Hyderabad Metro Rail Limited"
+system = "hyderabad-metro"
+name = "Red Line (Corridor I): Miyapur – L.B. Nagar"
+termini = ["Miyapur", "L.B. Nagar"]
+projects = ["hmrl-phase-1"]
+osm = ["Hyderabad Metro|1"]
+aliases = ['red line', 'corridor (1|i)\b', 'miyapur', 'l ?b nagar']
+
+[[line]]
+id = "hmrl-blue-line"
+corp = "L&T MRHL"
+corp_long = "L&T Metro Rail (Hyderabad), under PPP with Hyderabad Metro Rail Limited"
+system = "hyderabad-metro"
+name = "Blue Line (Corridor III): Nagole – Raidurg"
+termini = ["Nagole", "Raidurg"]
+projects = ["hmrl-phase-1"]
+osm = ["Hyderabad Metro|3"]
+aliases = ['blue line', 'corridor (3|iii)\b', 'nagole', 'raidurg']
+
+[[line]]
+id = "hmrl-green-line"
+corp = "L&T MRHL"
+corp_long = "L&T Metro Rail (Hyderabad), under PPP with Hyderabad Metro Rail Limited"
+system = "hyderabad-metro"
+name = "Green Line (Corridor II): JBS Parade Ground – MGBS"
+termini = ["JBS Parade Ground", "MGBS"]
+projects = ["hmrl-phase-1"]
+osm = ["Hyderabad Metro|2"]
+aliases = ['green line', 'corridor (2|ii)\b', 'jbs', 'mgbs']
+
+[[line]]
+id = "hmrl-phase-2-part-a"
+system = "hyderabad-metro"
+name = "Phase II (Part A): five corridors incl. Nagole – Airport and the Old City line"
+termini = ["several", "several"]
+projects = ["hmrl-phase-2a"]
+aliases = ['phase 2', 'part a', 'old city', 'chandrayangutta', 'shamshabad', 'kokapet', 'patancheru', 'hayathnagar']
+
+[[line]]
+id = "hmrl-phase-2-part-b"
+system = "hyderabad-metro"
+name = "Phase II (Part B): three corridors incl. Airport – Future City"
+termini = ["several", "several"]
+projects = ["hmrl-phase-2b"]
+aliases = ['part b', 'future city', 'medchal', 'shamirpet']
+
+# --- Kochi
+[[line]]
+id = "kmrl-line-1"
+system = "kochi-metro"
+name = "Line 1 (Blue): Aluva – Thrippunithura"
+termini = ["Aluva", "Thrippunithura"]
+projects = ["kochi-phase-1"]
+osm = ["Kochi Metro|I"]
+aliases = ['aluva', 'thrippunithura', 'tripunithura', 'petta', 'sn junction', 'phase 1\b']
+
+[[line]]
+id = "kmrl-phase-2"
+system = "kochi-metro"
+name = "Phase II (Pink): JLN Stadium – Infopark via Kakkanad"
+termini = ["JLN Stadium", "Infopark"]
+projects = ["kochi-phase-2"]
+aliases = ['kakkanad', 'infopark', 'jln stadium .*infopark', 'phase 2\b', 'pink line']
+
+# --- Kolkata (Metro Railway, Kolkata: lines 1–6)
+[[line]]
+id = "kolkata-blue-line"
+system = "kolkata-metro"
+name = "Blue Line (Line 1): Dakshineswar – Shahid Khudiram"
+termini = ["Dakshineswar", "Shahid Khudiram (New Garia)"]
+osm = ["Kolkata Metro|Blue"]
+osm_ids = [8033916]
+aliases = ['blue line', 'line 1\b', 'north south', 'dakshineswar', 'kavi subhash .*dakshineswar']
+# station names as the Ministry's table of projects operationalised writes them (Rajya Sabha Q.229 of 05.02.2024,
+# row 30 "Metro Railway Kolkata Noapara to Dakshineswar 4.1"); Noapara is also the Yellow Line's end
+stations = ['noapara']
+
+[[line]]
+id = "kolkata-green-line"
+corp = "KMRC"
+corp_long = "Kolkata Metro Rail Corporation (built); Metro Railway, Kolkata (runs)"
+system = "kolkata-metro"
+name = "Green Line (Line 2, East–West): Howrah Maidan – Salt Lake Sector V"
+termini = ["Howrah Maidan", "Salt Lake Sector V"]
+projects = ["kolkata-east-west"]
+osm = ["Kolkata Metro|Green"]
+aliases = ['green line', 'line 2\b', 'east ?west', 'howrah maidan', 'sector v', 'esplanade .*sealdah', 'under ?water']
+
+[[line]]
+id = "kolkata-purple-line"
+system = "kolkata-metro"
+name = "Purple Line (Line 3): Joka – Esplanade"
+termini = ["Joka", "Esplanade"]
+osm = ["Kolkata Metro|Purple"]
+aliases = ['purple line', 'line 3\b', 'joka', 'majerhat', 'mominpur']
+
+[[line]]
+id = "kolkata-yellow-line"
+system = "kolkata-metro"
+name = "Yellow Line (Line 4): Noapara – Barasat"
+termini = ["Noapara", "Barasat"]
+osm = ["Kolkata Metro|Yellow"]
+aliases = ['yellow line', 'line 4\b', 'noapara', 'barasat', 'jai hind', 'airport']
+
+[[line]]
+id = "kolkata-pink-line"
+system = "kolkata-metro"
+name = "Pink Line (Line 5): Baranagar – Barrackpore"
+termini = ["Baranagar", "Barrackpore"]
+aliases = ['pink line', 'line 5\b', 'barrackpore', 'baranagar']
+
+[[line]]
+id = "kolkata-orange-line"
+system = "kolkata-metro"
+name = "Orange Line (Line 6): New Garia – Airport"
+termini = ["New Garia (Kavi Subhash)", "Netaji Subhash Chandra Bose International Airport"]
+osm = ["Kolkata Metro|Orange"]
+aliases = ['orange line', 'line 6\b', 'new garia', 'bel[ae]ghata', 'ruby', 'it centre', 'chingrighata']
+
+# --- Uttar Pradesh
+[[line]]
+id = "upmrc-lucknow-red-line"
+system = "lucknow-metro"
+name = "Red Line (North–South): CCS Airport – Munshipulia"
+termini = ["CCS International Airport", "Munshipulia"]
+projects = ["lucknow-1a"]
+osm = ["Lucknow Metro|1"]
+aliases = ['red line', 'north south', 'munshipulia', 'phase 1a']
+
+[[line]]
+id = "upmrc-lucknow-phase-1b"
+system = "lucknow-metro"
+name = "Phase 1B (East–West): Charbagh – Vasant Kunj"
+termini = ["Charbagh", "Vasant Kunj"]
+projects = ["lucknow-1b"]
+aliases = ['phase 1b', 'east west', 'charbagh .*vasant kunj', 'vasant kunj', 'aminabad', 'chowk']
+
+[[line]]
+id = "upmrc-kanpur-line-1"
+system = "kanpur-metro"
+name = "Line 1 (Orange): IIT Kanpur – Naubasta"
+termini = ["IIT Kanpur", "Naubasta"]
+projects = ["kanpur-metro"]
+osm = ["Kanpur Metro|1"]
+aliases = ['corridor 1\b', 'line 1\b', 'orange line', 'iit', 'naubasta', 'motijheel', 'kanpur central']
+
+[[line]]
+id = "upmrc-kanpur-line-2"
+system = "kanpur-metro"
+name = "Line 2 (Blue): Agriculture University (CSA) – Barra-8"
+termini = ["Agriculture University (CSA)", "Barra-8"]
+projects = ["kanpur-metro"]
+aliases = ['corridor 2\b', 'line 2\b', 'blue line', 'barra', 'agriculture university', 'csa']
+
+[[line]]
+id = "upmrc-agra-line-1"
+system = "agra-metro"
+name = "Line 1 (Yellow): Taj East Gate – Sikandra"
+termini = ["Taj East Gate", "Sikandra"]
+projects = ["agra-metro"]
+osm = ["Agra Metro|1"]
+aliases = ['corridor 1\b', 'line 1\b', 'taj east gate', 'sikandra', 'mankameshwar', 'priority corridor']
+
+[[line]]
+id = "upmrc-agra-line-2"
+system = "agra-metro"
+name = "Line 2: Agra Cantt – Kalindi Vihar"
+termini = ["Agra Cantt", "Kalindi Vihar"]
+projects = ["agra-metro"]
+aliases = ['corridor 2\b', 'line 2\b', 'agra cantt', 'kalindi vihar']
+
+[[line]]
+id = "ncrtc-meerut-metro"
+corp = "NCRTC"
+corp_long = "National Capital Region Transport Corporation"
+system = "meerut-metro"
+name = "Meerut Metro: Meerut South – Modipuram"
+termini = ["Meerut South", "Modipuram"]
+projects = []
+osm = ["Meerut Metro|1"]
+aliases = ['meerut metro']
+
+[[line]]
+id = "upmrc-gorakhpur-metrolite"
+system = "gorakhpur-metro"
+name = "Gorakhpur Metrolite"
+termini = ["Shyam Nagar / Gorakhnath", "MMMUT / Medical College"]
+projects = ["gorakhpur-lite"]
+only_if_sanctioned = true
+aliases = ['gorakhpur']
+
+# --- Madhya Pradesh
+[[line]]
+id = "mpmrcl-bhopal-orange-line"
+system = "bhopal-metro"
+name = "Orange Line: AIIMS – Karond"
+termini = ["AIIMS", "Karond"]
+projects = ["bhopal-metro"]
+osm = ["Bhoj Metro|1"]
+aliases = ['orange line', 'aiims', 'karond', 'subhash nagar', 'priority corridor']
+
+[[line]]
+id = "mpmrcl-bhopal-blue-line"
+system = "bhopal-metro"
+name = "Blue Line: Bhadbhada Square – Ratnagiri Tiraha"
+termini = ["Bhadbhada Square", "Ratnagiri Tiraha"]
+projects = ["bhopal-metro"]
+aliases = ['blue line', 'bhadbhada', 'ratnagiri']
+
+[[line]]
+id = "mpmrcl-indore-yellow-line"
+system = "indore-metro"
+name = "Yellow Line (ring): Bengali Square – Vijay Nagar – Airport – Palasia"
+termini = ["Bengali Square", "Palasia (ring)"]
+projects = ["indore-metro"]
+osm = ["Indore Metro|Yellow"]
+aliases = ['yellow line', 'super priority', 'priority corridor', 'radisson', 'gandhi nagar', 'malipura']
+
+# --- Jaipur
+[[line]]
+id = "jmrc-pink-line"
+system = "jaipur-metro"
+name = "Pink Line (Phase 1): Mansarovar – Badi Chaupar"
+termini = ["Mansarovar", "Badi Chaupar"]
+projects = ["jaipur-phase-1"]
+osm = ["Jaipur Metro|Pink Line"]
+aliases = ['pink line', 'mansarovar .*(badi|chandpole)', 'badi chaupar', 'phase 1a', 'phase 1b']
+
+[[line]]
+id = "jmrc-pink-ext-1c"
+system = "jaipur-metro"
+name = "Phase 1C: Badi Chaupar – Transport Nagar"
+termini = ["Badi Chaupar", "Transport Nagar"]
+parent = "jmrc-pink-line"
+projects = ["jaipur-1c"]
+only_if_sanctioned = true
+aliases = ['phase 1c', 'transport nagar']
+
+[[line]]
+id = "jmrc-pink-ext-1d"
+system = "jaipur-metro"
+name = "Phase 1D: Mansarovar – Ajmer Road (Bhankrota)"
+termini = ["Mansarovar", "Ajmer Road"]
+parent = "jmrc-pink-line"
+projects = ["jaipur-1d"]
+aliases = ['phase 1d', 'phase id\b', 'ajmer road', 'bhankrota']
+
+[[line]]
+id = "jmrc-phase-2"
+system = "jaipur-metro"
+name = "Phase 2: Prahladpura – Todi Mod"
+termini = ["Prahladpura", "Todi Mod"]
+projects = ["jaipur-phase-2"]
+aliases = ['phase 2\b', 'prahladpura', 'todi mod', 'sitapura', 'north south']
+
+# --- Patna, Bhubaneswar, J&K
+[[line]]
+id = "pmrcl-red-line"
+system = "patna-metro"
+name = "Corridor 1 (Red, East–West): Danapur – Khemnichak"
+termini = ["Danapur", "Khemnichak"]
+projects = ["patna-metro"]
+aliases = ['corridor 1\b', 'red line', 'east west', 'danapur', 'khemnichak', 'mithapur']
+
+[[line]]
+id = "pmrcl-blue-line"
+system = "patna-metro"
+name = "Corridor 2 (Blue, North–South): Patna Junction – New ISBT"
+termini = ["Patna Junction", "New ISBT (Patliputra Bus Terminal)"]
+projects = ["patna-metro"]
+osm = ["Patna Metro|2"]
+aliases = ['corridor 2\b', 'blue line', 'north south', 'isbt', 'bus terminal', 'malahi pakri', 'bhoothnath', 'priority corridor']
+
+[[line]]
+id = "bhubaneswar-metro-phase-1"
+system = "bhubaneswar-metro"
+name = "Phase 1: Biju Patnaik Airport – Trisulia"
+termini = ["Biju Patnaik International Airport", "Trisulia"]
+projects = ["bhubaneswar-phase-1"]
+aliases = ['bhubaneswar', 'trisulia']
+
+[[line]]
+id = "jkmrc-jammu-metrolite"
+system = "jammu-metro"
+name = "Jammu Metrolite"
+termini = ["Bantalab", "Bari Brahmana"]
+projects = ["jammu-lite"]
+only_if_sanctioned = true
+aliases = ['jammu']
+
+[[line]]
+id = "jkmrc-srinagar-metrolite"
+system = "srinagar-metro"
+name = "Srinagar Metrolite"
+termini = ["Indra Nagar", "HMT"]
+projects = ["srinagar-lite"]
+only_if_sanctioned = true
+aliases = ['srinagar']
+
+# --- RRTS
+[[line]]
+id = "ncrtc-delhi-meerut"
+system = "ncrtc-rrts"
+kind = "rrts"
+name = "Delhi – Ghaziabad – Meerut Namo Bharat (RRTS)"
+termini = ["Sarai Kale Khan", "Modipuram"]
+projects = ["rrts-delhi-meerut"]
+osm = ["RapidX|Delhi–Meerut RapidX"]
+aliases = ['delhi .*meerut', 'namo bharat', 'rrts', 'sahibabad', 'duhai', 'sarai kale khan']
+
+[[line]]
+id = "ncrtc-delhi-gurugram-snb"
+system = "ncrtc-rrts"
+kind = "rrts"
+name = "Delhi – Gurugram – SNB Namo Bharat (RRTS)"
+termini = ["Sarai Kale Khan", "SNB Urban Complex"]
+projects = ["rrts-delhi-gurugram-snb"]
+only_if_sanctioned = true
+aliases = ['gurugram .*(snb|alwar|neemrana|behror)', 'snb']
+
+[[line]]
+id = "ncrtc-delhi-panipat-karnal"
+system = "ncrtc-rrts"
+kind = "rrts"
+name = "Delhi – Panipat – Karnal Namo Bharat (RRTS)"
+termini = ["Sarai Kale Khan", "Karnal"]
+projects = ["rrts-delhi-panipat"]
+only_if_sanctioned = true
+aliases = ['panipat', 'karnal']
+
+# ---------------------------------------------------------------------------------------------------------------
+# corporation pages read for status, progress and the operating network (robots.txt checked at fetch time)
+# ---------------------------------------------------------------------------------------------------------------
+
+[[corp_page]]
+system = "chennai-metro"
+url = "https://chennaimetrorail.org/project-status-2/"
+about = "Phase II progress"
+
+[[corp_page]]
+system = "chennai-metro"
+url = "https://chennaimetrorail.org/phase-2/"
+about = "Phase II corridors"
+
+[[corp_page]]
+system = "namma-metro"
+url = "https://english.bmrc.co.in/dpr-project-progress/"
+about = "project progress"
+
+[[corp_page]]
+system = "hyderabad-metro"
+url = "https://hmrl.co.in/phase-ii/"
+about = "Phase II"
+
+[[corp_page]]
+system = "ahmedabad-metro"
+url = "https://www.gujaratmetrorail.com/project-overview2/"
+about = "Ahmedabad and Surat project overview"
+
+[[corp_page]]
+system = "kolkata-metro"
+url = "https://mtp.indianrailways.gov.in/"
+about = "Metro Railway Kolkata network"
+
+[[corp_page]]
+system = "kolkata-metro"
+url = "https://kmrc.in/"
+about = "East–West Metro"
+
+[[corp_page]]
+system = "pune-metro"
+url = "https://www.punemetrorail.org/"
+about = "Pune Metro network and projects"
+
+[[corp_page]]
+system = "nagpur-metro"
+url = "https://www.mahametro.org/"
+about = "Maha-Metro projects (Nagpur, Pune, Thane, Nashik)"
+
+[[corp_page]]
+system = "mumbai-metro"
+url = "https://mmrcl.com/"
+about = "Mumbai Metro Line 3 and Line 11"
+
+[[corp_page]]
+system = "mumbai-metro"
+url = "https://www.mmmocl.co.in/"
+about = "Mumbai Metro lines 2A and 7 (operator)"
+
+[[corp_page]]
+system = "noida-metro"
+url = "https://www.nmrcnoida.com/"
+about = "Noida Metro Aqua Line"
+
+[[corp_page]]
+system = "patna-metro"
+url = "https://www.patnametrorail.com/"
+about = "Patna Metro"
+
+# ---------------------------------------------------------------------------------------------------------------
+# tenders: portal organisation -> metro system (and line hints from the tender title).
+# Used through the TENDERS work's generic linking hook once it exists (see README); kept ready until then.
+# portal: "cppp" (etenders.gov.in) or "gepnic:<host>" (state NIC GePNIC portals). org: regex on the org name / chain.
+# ---------------------------------------------------------------------------------------------------------------
+
+[[tender_org]]
+portal = "cppp"
+org = '(?i)delhi metro rail'
+system = "delhi-metro"
+
+[[tender_org]]
+portal = "cppp"
+org = '(?i)national capital region transport'
+system = "ncrtc-rrts"
+
+[[tender_org]]
+portal = "cppp"
+org = '(?i)(kolkata metro rail|metro railway.*kolkata|kmrc)'
+system = "kolkata-metro"
+
+[[tender_org]]
+portal = "cppp"
+org = '(?i)rail vikas nigam'
+system = "kolkata-metro"
+title = '(?i)metro'
+
+[[tender_org]]
+portal = "cppp"
+org = '(?i)(bangalore|bengaluru) metro rail'
+system = "namma-metro"
+
+[[tender_org]]
+portal = "cppp"
+org = '(?i)chennai metro rail'
+system = "chennai-metro"
+
+[[tender_org]]
+portal = "cppp"
+org = '(?i)(uttar pradesh metro rail|upmrc|lucknow metro rail)'
+system = "lucknow-metro"
+title_systems = { kanpur = "kanpur-metro", agra = "agra-metro", gorakhpur = "gorakhpur-metro" }
+
+[[tender_org]]
+portal = "cppp"
+org = '(?i)(madhya pradesh metro rail|mpmrcl)'
+system = "bhopal-metro"
+title_systems = { indore = "indore-metro" }
+
+[[tender_org]]
+portal = "cppp"
+org = '(?i)(patna metro rail|pmrcl)'
+system = "patna-metro"
+
+[[tender_org]]
+portal = "cppp"
+org = '(?i)(gujarat metro rail|gmrc)'
+system = "ahmedabad-metro"
+title_systems = { surat = "surat-metro" }
+
+[[tender_org]]
+portal = "cppp"
+org = '(?i)(noida metro rail|nmrc)'
+system = "noida-metro"
+
+[[tender_org]]
+portal = "gepnic:mahatenders.gov.in"
+org = '(?i)maharashtra metro rail'
+system = "pune-metro"
+title_systems = { nagpur = "nagpur-metro", thane = "thane-metro", nashik = "nashik-metro", navi = "navi-mumbai-metro" }
+
+[[tender_org]]
+portal = "gepnic:mahatenders.gov.in"
+org = '(?i)(mumbai metropolitan region development|mmrda)'
+system = "mumbai-metro"
+title = '(?i)metro|mono'
+
+[[tender_org]]
+portal = "gepnic:mahatenders.gov.in"
+org = '(?i)(mumbai metro rail corporation|mmrcl)'
+system = "mumbai-metro"
+
+[[tender_org]]
+portal = "gepnic:mahatenders.gov.in"
+org = '(?i)(pune metropolitan region development|pmrda)'
+system = "pune-metro"
+title = '(?i)metro'
+
+[[tender_org]]
+portal = "gepnic:mahatenders.gov.in"
+org = '(?i)(city and industrial development|cidco)'
+system = "navi-mumbai-metro"
+title = '(?i)metro'
+
+[[tender_org]]
+portal = "gepnic:tntenders.gov.in"
+org = '(?i)chennai metro rail'
+system = "chennai-metro"
+
+[[tender_org]]
+portal = "gepnic:etenders.kerala.gov.in"
+org = '(?i)kochi metro rail'
+system = "kochi-metro"
+
+[[tender_org]]
+portal = "gepnic:mptenders.gov.in"
+org = '(?i)(madhya pradesh metro rail|mpmrcl)'
+system = "bhopal-metro"
+title_systems = { indore = "indore-metro" }
+
+[[tender_org]]
+portal = "gepnic:etenders.hry.nic.in"
+org = '(?i)(gurugram metro rail|haryana mass rapid|hmrtc|gmrl)'
+system = "gurugram-metro"
+
+[[tender_org]]
+portal = "gepnic:eproc.rajasthan.gov.in"
+org = '(?i)jaipur metro rail'
+system = "jaipur-metro"
+
+[[tender_org]]
+portal = "gepnic:etenders.up.nic.in"
+org = '(?i)(uttar pradesh metro rail|upmrc)'
+system = "lucknow-metro"
+title_systems = { kanpur = "kanpur-metro", agra = "agra-metro", gorakhpur = "gorakhpur-metro" }
+
+[[tender_org]]
+portal = "gepnic:eproc.bihar.gov.in"
+org = '(?i)patna metro rail'
+system = "patna-metro"
+
+[[tender_org]]
+portal = "gepnic:tendersodisha.gov.in"
+org = '(?i)bhubaneswar metro rail'
+system = "bhubaneswar-metro"
+
+# line hints inside a system: a tender title matching `pattern` is about `line`
+[[tender_hint]]
+system = "delhi-metro"
+pattern = '(?i)phase[- ]?(iv|4).{0,80}(golden|aerocity|tughlakabad)'
+line = "dmrc-golden-line"
+
+[[tender_hint]]
+system = "delhi-metro"
+pattern = '(?i)(janakpuri|r\.?\s?k\.?\s?ashram|majlis park).{0,40}(magenta|corridor)'
+line = "dmrc-magenta-ext-p4"
+
+[[tender_hint]]
+system = "delhi-metro"
+pattern = '(?i)rithala.{0,30}(narela|kundli)'
+line = "dmrc-red-ext-rithala-kundli"
+
+[[tender_hint]]
+system = "chennai-metro"
+pattern = '(?i)corridor[- ]?(3|iii)\b(?!\s*(?:and|&|,|/)\s*(?:[4-5]|iv|v)\b)'
+line = "cmrl-line-3"
+
+[[tender_hint]]
+system = "chennai-metro"
+pattern = '(?i)corridor[- ]?(4|iv)\b(?!\s*(?:and|&|,|/)\s*(?:[3-5]|iii|v)\b)'
+line = "cmrl-line-4"
+
+[[tender_hint]]
+system = "chennai-metro"
+pattern = '(?i)corridor[- ]?(5|v)\b(?!\s*(?:and|&|,|/)\s*(?:[3-4]|iii|iv)\b)'
+line = "cmrl-line-5"
+
+[[tender_hint]]
+system = "namma-metro"
+pattern = '(?i)phase[- ]?(2a|2b|ii-?a|ii-?b)|silk board|k\.?\s?r\.?\s?puram|airport line'
+line = "bmrcl-blue-line"
+
+[[tender_hint]]
+system = "namma-metro"
+pattern = '(?i)reach[- ]?6|pink line|kalena|nagawara'
+line = "bmrcl-pink-line"
+
+[[tender_hint]]
+system = "namma-metro"
+# Phase 3 has two corridors: "Phase 3" alone (or "Corridor-1 and 2 of Phase-3") names no single line
+pattern = '(?i)phase[- ]?(3|iii)\b(?!a).{0,60}corridor[- ]?(1|i)\b(?!\s*(?:and|&|,)\s*(?:2|ii))|corridor[- ]?(1|i)\b(?!\s*(?:and|&|,)\s*(?:2|ii)).{0,60}phase[- ]?(3|iii)\b(?!a)'
+line = "bmrcl-p3-jp-nagar-kempapura"
+
+[[tender_hint]]
+system = "namma-metro"
+pattern = '(?i)phase[- ]?(3|iii)\b(?!a).{0,60}corridor[- ]?(2|ii)\b|corridor[- ]?(2|ii)\b.{0,60}phase[- ]?(3|iii)\b(?!a)'
+line = "bmrcl-p3-hosahalli-kadabagere"
+
+[[tender_hint]]
+system = "mumbai-metro"
+pattern = '(?i)line[- ]?2b\b'
+line = "mmrda-line-2b"
+
+[[tender_hint]]
+system = "mumbai-metro"
+pattern = '(?i)line[- ]?4a\b'
+line = "mmrda-line-4a"
+
+[[tender_hint]]
+system = "mumbai-metro"
+pattern = '(?i)line[- ]?4\b(?!a)'
+line = "mmrda-line-4"
+
+[[tender_hint]]
+system = "mumbai-metro"
+pattern = '(?i)line[- ]?5\b'
+line = "mmrda-line-5"
+
+[[tender_hint]]
+system = "mumbai-metro"
+pattern = '(?i)line[- ]?6\b'
+line = "mmrda-line-6"
+
+[[tender_hint]]
+system = "mumbai-metro"
+pattern = '(?i)line[- ]?9\b'
+line = "mmrda-line-9"
+
+[[tender_hint]]
+system = "mumbai-metro"
+pattern = '(?i)line[- ]?12\b'
+line = "mmrda-line-12"
+
+[[tender_hint]]
+system = "pune-metro"
+pattern = '(?i)swargate.{0,20}katraj'
+line = "pune-purple-ext-katraj"
+
+[[tender_hint]]
+system = "pune-metro"
+pattern = '(?i)kharadi|khadakwasla|line[- ]?4\b'
+line = "pune-line-4"
+
+[[tender_hint]]
+system = "kolkata-metro"
+pattern = '(?i)new garia|airport.{0,20}metro|orange line|line[- ]?6\b'
+line = "kolkata-orange-line"
+
+[[tender_hint]]
+system = "kolkata-metro"
+pattern = '(?i)joka|esplanade.{0,20}(joka|line)|purple line'
+line = "kolkata-purple-line"
+
+[[tender_hint]]
+system = "kolkata-metro"
+pattern = '(?i)noapara|barasat|yellow line'
+line = "kolkata-yellow-line"
+
+[[tender_hint]]
+system = "kolkata-metro"
+pattern = '(?i)barrackpore|baranagar|pink line'
+line = "kolkata-pink-line"
+
+# --- GMRC (Ahmedabad, Gandhinagar, Surat): read with the GMRC website's "Metro Rail Project" column and tender number,
+# which the GMRC crawl (sources/metro_corp_tenders.py) puts in each tender's work description. Phase 3 corridors
+# (Thaltej Gam - Godhavi, Shilaj - Badrabad, the ring corridor) are not catalogued lines: system level only.
+[[tender_hint]]
+system = "ahmedabad-metro"
+pattern = '(?i)phase\W{0,3}(?:2|ii)\W{0,2}a\b|\bph\W{0,2}2a\b|svp airport|airport (?:corridor|connectivity|section|line)'
+line = "gmrc-ahd-2a-airport"
+
+[[tender_hint]]
+system = "ahmedabad-metro"
+pattern = '(?i)phase\W{0,3}(?:2|ii)\W{0,2}b\b|\bph\W{0,2}2b\b|gift city.{0,40}shahpur|shahpur circle'
+line = "gmrc-ahd-2b-shahpur"
+
+# Phase 3 corridors as the tender numbers and project column write them: PH-3A / Phase – 3(A), PH-3B, PH-3C / Phase -III (C)
+[[tender_hint]]
+system = "ahmedabad-metro"
+pattern = '(?i)godhavi'
+line = "gmrc-ahd-3a-godhavi"
+
+[[tender_hint]]
+system = "ahmedabad-metro"
+pattern = '(?i)\bph(?:ase)?\W{0,3}(?:3|iii)\W{0,3}b\b|badrabad|shilaj'
+line = "gmrc-ahd-3b-badrabad"
+
+[[tender_hint]]
+system = "ahmedabad-metro"
+pattern = '(?i)\bph(?:ase)?\W{0,3}(?:3|iii)\W{0,3}c\d?\b|ring corridor'
+line = "gmrc-ahd-3c-ring"
+
+# GMRC / MEGA reference numbers carry the Phase 1 corridor: .../N-S/..., .../EW/...
+[[tender_hint]]
+system = "ahmedabad-metro"
+pattern = '(?:MEGA|GMRC)/(?:[^/\s]+/){0,3}E-?W(?:/|\b)'
+line = "gmrc-ahd-blue-line"
+
+[[tender_hint]]
+system = "ahmedabad-metro"
+pattern = '(?:MEGA|GMRC)/(?:[^/\s]+/){0,3}N-?S(?:/|\b)'
+line = "gmrc-ahd-red-line"
+
+[[tender_hint]]
+system = "ahmedabad-metro"
+pattern = '(?i)^(?!.*surat).*\b(?:east\W{0,3}west|e\W?w)(?:\s*(?:&|and)\s*(?:north\W{0,3}south|n\W?s))?\s+(?:corridor|line)\b'
+line = "gmrc-ahd-blue-line"
+
+[[tender_hint]]
+system = "ahmedabad-metro"
+pattern = '(?i)^(?!.*surat).*\b(?:(?:east\W{0,3}west|e\W?w)\s*(?:&|and)\s*)?(?:north\W{0,3}south|n\W?s)\s+(?:corridor|line)\b'
+line = "gmrc-ahd-red-line"
+
+[[tender_hint]]
+system = "surat-metro"
+pattern = '(?i)surat.{0,200}corridor\W{0,3}(?:0?1|i)\b(?!\s*(?:and|&|,)\s*(?:0?2|ii)\b)|corridor\W{0,3}(?:0?1|i)\b(?!\s*(?:and|&|,)\s*(?:0?2|ii)\b).{0,200}surat|^(?=.*surat)(?!.*east\W{0,3}west).*north\W{0,3}south\s+corridor'
+line = "gmrc-surat-line-1"
+
+[[tender_hint]]
+system = "surat-metro"
+pattern = '(?i)surat.{0,200}corridor\W{0,3}(?:0?2|ii)\b|corridor\W{0,3}(?:0?2|ii)\b.{0,200}surat|^(?=.*surat)(?!.*north\W{0,3}south).*east\W{0,3}west\s+corridor'
+line = "gmrc-surat-line-2"
+
+[[tender_hint]]
+system = "surat-metro"
+pattern = '(?i)surat hsr|ph\W{0,2}1 ext|high speed rail corridor'
+line = "gmrc-surat-line-2-ext-hsr"
+
+# --- Pune Metro (Maha-Metro website): Phase 1 Corridor-1 is the Purple Line, Corridor-2 the Aqua Line
+[[tender_hint]]
+system = "pune-metro"
+pattern = '(?i)pune.{0,300}corridor\W{0,3}0?1\b(?!\s*(?:and|&|,)\s*0?2\b)|corridor\W{0,3}0?1\b(?!\s*(?:and|&|,)\s*0?2\b).{0,300}pune'
+line = "pune-purple-line"
+
+[[tender_hint]]
+system = "pune-metro"
+pattern = '(?i)pune.{0,300}corridor\W{0,3}0?2\b|corridor\W{0,3}0?2\b.{0,300}pune'
+line = "pune-aqua-line"

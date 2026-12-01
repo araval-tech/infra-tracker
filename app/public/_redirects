@@ -1,0 +1,2 @@
+# Old corridor ids (/p/corridor-<slug>/) live at /c/<slug>/ (Cloudflare Pages redirects)
+/p/corridor-* /c/:splat 301

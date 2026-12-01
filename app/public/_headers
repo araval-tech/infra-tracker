@@ -1,0 +1,32 @@
+# Cloudflare Pages response headers (next build copies this file to out/).
+# Public and open to search engines since 2026-11-28. Hosts other than kaamchaluhai.in (www, *.pages.dev) are
+# handled in functions/_middleware.js: www redirects to the apex, pages.dev copies are marked noindex.
+# No rule here may tell search engines to stay away (npm run seo:audit checks it).
+#
+# Caching (docs/seo.md, "Speed"). Pages' default is "max-age=0, must-revalidate": every file is asked for again on
+# every visit. Only what cannot go stale gets a long life:
+#   /_next/static/*   file names carry a hash of their content: a year, immutable
+#   data and map files are rewritten by the daily build under the same names: a few minutes fresh, then served from
+#   the browser's copy while it checks for a new one in the background
+#   HTML pages: no rule, so always revalidated (a reader never sees yesterday's status)
+
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/d/*
+  Cache-Control: public, max-age=600, stale-while-revalidate=86400
+
+/data/*
+  Cache-Control: public, max-age=600, stale-while-revalidate=86400
+
+/geo/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+
+/vendor/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/og/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/icon.svg
+  Cache-Control: public, max-age=86400

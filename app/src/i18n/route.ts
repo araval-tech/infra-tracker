@@ -4,7 +4,7 @@
 // placeholder ("_none", `output: export` needs a path) that is a 404, which scripts/postbuild.mjs removes.
 import {notFound} from 'next/navigation';
 import type {Metadata} from 'next';
-import {translatedPages, isLocale} from './server';
+import {translatedPages, hasTranslation, isLocale} from './server';
 
 type Params = Record<string, string>;
 type Props = {params: Promise<Params>};
@@ -14,15 +14,17 @@ type AnyPage = (p: any) => unknown;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyMeta = (p: any) => Promise<Metadata> | Metadata;
 
-export function l10n({page, meta, path, prefix, key}: {page: AnyPage; meta?: AnyMeta; path: (p: Params) => string; prefix?: string; key?: string}) {
-  const has = (p: Params) => isLocale(p.lang) && translatedPages(p.lang).includes(path(p));
+/** `exclude`: values of `key` that a static route next to this one serves (/highways/state-roads/ beside
+ *  /highways/[slug]/). */
+export function l10n({page, meta, path, prefix, key, exclude = []}: {page: AnyPage; meta?: AnyMeta; path: (p: Params) => string; prefix?: string; key?: string; exclude?: string[]}) {
+  const has = (p: Params) => isLocale(p.lang) && hasTranslation(p.lang, path(p));
   return {
     params: ({params}: {params: {lang: string}}) => {
       if (!prefix || !key) return [{}];
       const re = new RegExp('^' + prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^/]+)/$');
       const out = translatedPages(params.lang as never)
         .map((x) => re.exec(x)?.[1])
-        .filter((x): x is string => !!x)
+        .filter((x): x is string => !!x && !exclude.includes(x))
         .map((v) => ({[key]: v}));
       return out.length ? out : [{[key]: '_none'}];
     },

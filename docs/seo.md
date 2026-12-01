@@ -80,8 +80,8 @@ Everything comes from `src/lib/seo.ts` (`pageMeta`, `pageLd`), with the words in
 - **Agency and builder pages** (since 30-Nov-2026, contract 2.21): hub pages answer line + one "Source · as of" line,
   no tiles. An agency page with one record and nothing else (no live tender, no builder, no cancelled contract: 7
   small metro operators on 30-Nov-2026) is `noindex, follow`. Builder pages exist only for registered companies with
-  3 or more works contracts in official lists whose name does not read as a person's; English only (like NH pages),
-  `CollectionPage`, no `Organization` or other new JSON-LD type. Project, state road, metro line and rail pages link
+  3 or more works contracts in official lists whose name does not read as a person's; one English URL each (the
+  language switcher re-renders them in place, like the long-tail pages; no hreflang), `CollectionPage`, no `Organization` or other new JSON-LD type. Project, state road, metro line and rail pages link
   their agency's page under "Where to go next", and a project page's builder name links its builder page.
 - **Related pages** (highway project pages): its corridor(s), its NH number's page, its state's hub and highway
   list, live tenders in its district, the neighbouring packages of its corridor, other projects in the district
@@ -93,7 +93,9 @@ Everything comes from `src/lib/seo.ts` (`pageMeta`, `pageLd`), with the words in
 - `lang="en-IN"` on English pages. A build with other languages (`NEXT_PUBLIC_LOCALES`, [i18n/site.md](i18n/site.md))
   adds `/hi/…`, `/ta/…` pages with their own `lang` (`hi-IN`, …), a self-referencing canonical and hreflang
   alternates (every language the page exists in, `x-default` = English) on both the English and the translated
-  copies; long-tail pages (projects, rail projects, state and city roads) stay single-language URLs with no hreflang.
+  copies; long-tail pages (projects, rail projects, state and city roads) and the builder pages stay single-language
+  URLs with no hreflang. The NH pages and the state & city roads hub and lists have translated copies since
+  01-Dec-2026.
 
 ## Sitemaps
 
@@ -130,8 +132,8 @@ File budget: a page is 1 file (its `index.html`). The export ships no navigation
 plain anchor (`app/src/components/link.tsx`) and `scripts/postbuild.mjs` removes Next's `index.txt` and
 `__next.*.txt` files, so the browser loads each page whole (its own back / forward cache and scroll restoration do
 the rest). Cloudflare Pages allows 20,000 files per deployment; the build prints the count and fails above the
-limit, and `npm run seo:audit` fails above `FILE_BUDGET` (16,500) or if a payload file is back. Do not bring
-`next/link` back for in-site links: it would ask for the files that are no longer there. 28-Nov-2026: 14,975 files (6,490 pages, 2,359 share images). 30-Nov-2026, with the per-project files in R2 ([r2.md](r2.md)) and the 307 NH pages of NHs no project record names: 11,369 files on Pages, all 597 translation candidates in each of the six languages still built. 30-Nov-2026, with the agency and builder pages (2 hubs, 38 agency pages translated into all six languages, 221 builder pages in English): 11,869 files on Pages, 636 translated pages per language. If the data grows, the
+limit, and `npm run seo:audit` fails above `FILE_BUDGET` (17,500; 16,500 until 01-Dec-2026) or if a payload file is back. Do not bring
+`next/link` back for in-site links: it would ask for the files that are no longer there. 28-Nov-2026: 14,975 files (6,490 pages, 2,359 share images). 30-Nov-2026, with the per-project files in R2 ([r2.md](r2.md)) and the 307 NH pages of NHs no project record names: 11,369 files on Pages, all 597 translation candidates in each of the six languages still built. 30-Nov-2026, with the agency and builder pages (2 hubs, 38 agency pages translated into all six languages, 221 builder pages in English): 11,869 files on Pages, 636 translated pages per language. 01-Dec-2026, with the 711 NH pages and the state & city roads hub and its 24 lists in all six languages (no new share images: a translated page uses its English page's card): 16,359 files on Pages (11,915 the day before), 1,372 translated pages per language. If the data grows, the
 next places to save are the per-project share images (`out/og/`, one per highway project) and `NH_MIN` in
 `scripts/prepare-seo.mjs`.
 

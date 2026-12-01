@@ -11,17 +11,18 @@
 //                                  priority order, and the file budget behind the choice
 //   .data/site-facts.json          facts the shared page frame needs (it also renders in the browser)
 //   src/generated/i18n-loaders.ts  the browser's loaders: one chunk per language (its strings and page list), and the
-//                                  long-tail page bodies the in-page language choice renders
+//                                  long-tail and builder page bodies the in-page language choice renders
 //
 // The file budget. Cloudflare Pages takes 20,000 files a deployment on the Free plan (100,000 on paid plans;
-// developers.cloudflare.com/pages/platform/limits/); scripts/seo-audit.mjs fails a build over 16,500 to leave room
-// for growth. The English export is counted (public/ files, one HTML file per page, Next's own files), and whatever is
-// left under 16,500 (less a margin) is shared by the languages in proportion to their readers (SPEAKERS). Each language takes pages in this order until
-// its share is used: the national hubs; its own states' hub, highway, rail and tender lists; every state hub; the
-// agencies (national and rail first); its own
-// states' metro cities and lines and corridors; the other states' lists and metro cities; then corridors and metro
-// lines elsewhere. Project, rail-project and state/city-road pages are never copied: their in-page language choice
-// renders them in the browser from the same data.
+// developers.cloudflare.com/pages/platform/limits/); scripts/seo-audit.mjs fails a build over FILE_GUARD (17,500) to
+// leave room for growth. The English export is counted (public/ files, one HTML file per page, Next's own files), and
+// whatever is left under the guard (less a margin) is shared by the languages in proportion to their readers
+// (SPEAKERS). Each language takes pages in this order until its share is used: the national hubs and the state & city
+// roads hub; its own states' hub, highway, state-road, rail and tender lists; every state hub; the agencies (national
+// and rail first); its own states' metro cities and lines and corridors; the other states' lists and metro cities;
+// corridors and metro lines elsewhere; then the NH pages (its own states' first, the ones with projects before the
+// ones from MoRTH's lists alone). Project, rail-project and state/city-road pages and the builder pages are never
+// copied: their in-page language choice renders them in the browser from the same data.
 import {readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync} from 'node:fs';
 import {join, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -34,7 +35,10 @@ const PUB = join(ROOT, 'public');
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
 const readOpt = (p, d) => (existsSync(p) ? readJson(p) : d);
 
-export const FILE_GUARD = 16500; // scripts/seo-audit.mjs
+// scripts/seo-audit.mjs (FILE_BUDGET). 16,500 until 01-Dec-2026, when the NH pages and the state & city roads lists got
+// their translated copies (about 4,400 files): 2,500 files under Pages' 20,000 stay for the English export to grow
+// into, and the translated pages give way first when it does (the order below)
+export const FILE_GUARD = 17500;
 const MARGIN = 100; // estimate error (Next's own chunks vary by a few between builds)
 const NEXT_FILES = 60; // out/_next: 52 in the English-only build of 2026-11-29
 const SHARED_EXTRA = 70; // files a multilingual build adds once: chunks for the language routes, the in-page bodies, the switcher (measured 2026-11-29: 56)
@@ -95,6 +99,8 @@ export function plan(locales) {
     return hw + rail + lines + rd + td > 0;
   });
   const hwStates = new Set(browse.states.map((s) => s.slug));
+  // the state & city roads lists (/highways/state-roads/<state>/; contract 2.15)
+  const roadStates = new Set((roads.states ?? []).map((s) => s.slug));
   const railStates = new Set(browse.rail.states.map((s) => s.slug));
   const mcPages = new Set(pages.mc);
   const mPages = new Set(pages.m);
@@ -103,6 +109,10 @@ export function plan(locales) {
   const lines = (metro?.lines ?? []).filter((l) => mPages.has(l.id));
   const corr = corridors.filter((c) => cPages.has(c.slug)).sort((a, b) => b.packages - a.packages || b.works - a.works || a.name.localeCompare(b.name));
   const lineOrder = (a, b) => (b.length_km ?? 0) - (a.length_km ?? 0) || a.id.localeCompare(b.id);
+  // an NH's states: its projects' (browse rows), else the ones MoRTH's lists give (`st`)
+  const nhStates = new Map((browse.nhs ?? []).map((x) => [x.slug, [...new Set(browse.rows.filter((r) => r.nh.includes(x.nh)).flatMap((r) => r.st))]]));
+  for (const x of browse.nhs ?? []) if (!nhStates.get(x.slug).length) nhStates.set(x.slug, x.st ?? []);
+  const nhOrder = (a, b) => (a.nh.startsWith('NE') ? 1 : 0) - (b.nh.startsWith('NE') ? 1 : 0) || parseInt(a.nh.replace(/\D/g, ''), 10) - parseInt(b.nh.replace(/\D/g, ''), 10) || a.nh.localeCompare(b.nh);
 
   // the English export, counted the way postbuild/deploy count it
   const english =
@@ -131,7 +141,8 @@ export function plan(locales) {
       if (!order.includes(p)) order.push(p);
     };
     HUBS.forEach(add);
-    const lists = (s) => [hubs.some((h) => h.slug === s) ? `/state/${s}/` : null, hwStates.has(s) ? `/highways/${s}/` : null, railStates.has(s) ? `/rail/${s}/` : null, tPages.has(s) ? `/tenders/${s}/` : null].filter(Boolean);
+    if (roadStates.size) add('/highways/state-roads/');
+    const lists = (s) => [hubs.some((h) => h.slug === s) ? `/state/${s}/` : null, hwStates.has(s) ? `/highways/${s}/` : null, roadStates.has(s) ? `/highways/state-roads/${s}/` : null, railStates.has(s) ? `/rail/${s}/` : null, tPages.has(s) ? `/tenders/${s}/` : null].filter(Boolean);
     for (const s of home) lists(s).forEach(add);
     for (const h of hubs) add(`/state/${h.slug}/`);
     // the agencies: the national bodies and rail first, then the language's own states' bodies, then the rest
@@ -149,7 +160,7 @@ export function plan(locales) {
       if (j < homeLines.length) add(`/m/${homeLines[j++].id}/`);
     }
     for (const h of hubs) if (!home.has(h.slug)) lists(h.slug).forEach(add);
-    for (const s of [...hwStates, ...railStates, ...tPages]) if (!home.has(s)) lists(s).forEach(add);
+    for (const s of [...hwStates, ...roadStates, ...railStates, ...tPages]) if (!home.has(s)) lists(s).forEach(add);
     for (const city of mcPages) add(`/metro/${city}/`);
     const restCorr = corr.filter((c) => !homeCorr.includes(c));
     const restLines = lines.filter((x) => !homeLines.includes(x)).sort(lineOrder);
@@ -157,6 +168,10 @@ export function plan(locales) {
       for (let k = 0; k < 3 && i < restCorr.length; k++) add(`/c/${restCorr[i++].slug}/`);
       if (j < restLines.length) add(`/m/${restLines[j++].id}/`);
     }
+    // the NH pages: the language's own states' NHs first, then the rest; in each, the ones with projects (most first)
+    // before the ones from MoRTH's lists alone
+    const nhRank = (x) => (nhStates.get(x.slug).some((s) => home.has(slugify(s))) ? 0 : 1);
+    for (const x of [...browse.nhs].sort((a, b) => nhRank(a) - nhRank(b) || (b.n > 0) - (a.n > 0) || b.n - a.n || nhOrder(a, b))) add(`/highways/${x.slug}/`);
     const kept = order.filter((p) => !skip.has(p));
     out[l] = {candidates: kept.length, kept, english: [...skip]};
   }
@@ -206,8 +221,9 @@ function main() {
   const loaders = others
     .map((l) => `  ${l}: () => Promise.all([import('../i18n/${l}.json'), import('../../.data/strings/${l}.json'), import('../../.data/strings/en.json'), import('../../.data/strings/pages.${l}.json')]).then(([ui, be, beEn, pages]) => ({ui: ui.default as Dict, be: be.default as Record<string, string>, beEn: beEn.default as Record<string, string>, pages: pages.default as string[]})),`)
     .join('\n');
-  // the long-tail bodies the in-page language choice renders (src/views/), for the kinds that have one
-  const VIEWS = {p: 'project-body', r: 'rail-body', s: 'road-body'};
+  // the page bodies the in-page language choice renders (src/views/), for the kinds that have one: the long-tail pages
+  // and the builder pages (lib/lang-links.ts, IN_PAGE in src/i18n/index.ts)
+  const VIEWS = {p: 'project-body', r: 'rail-body', s: 'road-body', builder: 'builder-body', builders: 'builders-body'};
   const bodies = others.length
     ? Object.entries(VIEWS)
         .filter(([, f]) => existsSync(join(ROOT, 'src', 'views', f + '.tsx')))
@@ -217,18 +233,20 @@ function main() {
   const ts = `// Generated by scripts/prepare-i18n.mjs for NEXT_PUBLIC_LOCALES=${locales.join(',')}; the checked-in copy is the English-only build's.
 // Each language's UI strings and backend strings load as their own chunk, on that language's pages only.
 import type {Locale} from '@/i18n/locales';
+import type {InPageKind} from '@/components/lang/in-page';
 
 type Dict = Record<string, unknown>;
 export type LocaleFiles = {ui: Dict; be: Record<string, string>; beEn: Record<string, string>; pages: string[]};
 export const LOADERS: Partial<Record<Locale, () => Promise<LocaleFiles>>> = {${loaders ? '\n' + loaders + '\n' : ''}};
-/** Page bodies the in-page language choice re-renders in the browser (long-tail pages); none in an English-only build. */
-export const BODIES: Partial<Record<'p' | 'r' | 's', () => Promise<unknown>>> = {${bodies ? '\n' + bodies : ''}};
+/** Page bodies the in-page language choice re-renders in the browser (long-tail and builder pages); none in an
+ *  English-only build. */
+export const BODIES: Partial<Record<InPageKind, () => Promise<unknown>>> = {${bodies ? '\n' + bodies : ''}};
 `;
   const gen = join(ROOT, 'src', 'generated', 'i18n-loaders.ts');
   if (!existsSync(gen) || readFileSync(gen, 'utf8') !== ts) writeFileSync(gen, ts);
   const lt = others.length
-    ? `// Generated by scripts/prepare-i18n.mjs for NEXT_PUBLIC_LOCALES=${locales.join(',')}: the in-page language choice of long-tail pages.\nexport {LongTail} from '@/components/lang/long-tail';\n`
-    : `// Generated by scripts/prepare-i18n.mjs; this checked-in copy is the English-only build's: no in-page language\n// choice, the page body as it is.\nexport const LongTail = ({children}: {kind: 'p' | 'r' | 's'; model: unknown; children: React.ReactNode}) => children;\n`;
+    ? `// Generated by scripts/prepare-i18n.mjs for NEXT_PUBLIC_LOCALES=${locales.join(',')}: the in-page language choice of long-tail and builder pages.\nexport {LongTail} from '@/components/lang/long-tail';\n`
+    : `// Generated by scripts/prepare-i18n.mjs for an English-only build: no in-page language choice, the page body as it is.\nimport type {InPageKind} from '@/components/lang/in-page';\n\nexport const LongTail = ({children}: {kind: InPageKind; model: unknown; titles?: unknown; children: React.ReactNode}) => children;\n`;
   const ltFile = join(ROOT, 'src', 'generated', 'long-tail.ts');
   if (!existsSync(ltFile) || readFileSync(ltFile, 'utf8') !== lt) writeFileSync(ltFile, lt);
   const line = Object.entries(p.locales).map(([l, x]) => `${l} ${x.pages.length}/${x.candidates}`).join(', ');

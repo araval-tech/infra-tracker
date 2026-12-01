@@ -11,7 +11,7 @@ import './viz.css';
 import Link from '@/components/link';
 import type {T} from '@/i18n';
 import {num} from '@/i18n';
-import type {Bucket} from '@/lib/firms';
+import type {Bucket} from '@/lib/firms-data';
 
 /** The status segments, in the order that keeps neighbours apart for colour-blind readers (validated). */
 export const SEGMENTS = ['late', 'building', 'open', 'not_started', 'done', 'cancelled', 'planned', 'unknown', 'awarded', 'other_work'] as const;

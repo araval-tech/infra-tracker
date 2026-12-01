@@ -44,11 +44,15 @@ let files = 0;
 })(OUT, true);
 paths.sort();
 const pageSet = new Set(paths);
+const pageOf = new Map(paths.map((p) => [p, p])); // a link's page as the walk found it (not a cut from the page's HTML)
 
 const decode = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;|&#39;|&apos;/g, "'").replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)));
+// a copy of a short string cut from a page: the cut itself (a V8 sliced string) would keep the page's whole HTML alive,
+// and the audit keeps a few per page for every page of the export (the 15,000 pages of 01-Dec-2026 ran out of heap)
+const copy = (s) => (s == null ? s : JSON.parse(JSON.stringify(s)));
 const attr = (html, re) => {
   const m = re.exec(html);
-  return m ? decode(m[1]) : null;
+  return m ? copy(decode(m[1])) : null;
 };
 const typeOf = (p) => (p === '/' ? 'home' : /^\/(p|c|r|m|s)\//.test(p) ? p.split('/')[1] : /^\/highways\/(nh|ne)-/.test(p) ? 'highways/nh' : p.split('/').filter(Boolean).length > 1 ? p.split('/')[1] + '/*' : p.split('/')[1]);
 
@@ -88,7 +92,7 @@ for (const path of paths) {
   const wantTag = lang === 'en' ? 'en-IN' : LANG_TAG[lang];
   if (!new RegExp(`<html[^>]* lang="${wantTag}"`).test(html)) fail(`html lang is not ${wantTag}`, path, /<html[^>]* lang="([^"]*)"/.exec(html)?.[1]);
   const alt = {};
-  for (const m of html.matchAll(/<link rel="alternate" hrefLang="([^"]+)" href="([^"]+)"/gi)) alt[m[1]] = decode(m[2]);
+  for (const m of html.matchAll(/<link rel="alternate" hrefLang="([^"]+)" href="([^"]+)"/gi)) alt[copy(m[1])] = copy(decode(m[2]));
   if (Object.keys(alt).length) alternates.set(path, alt);
 
   // headings
@@ -187,7 +191,7 @@ for (const path of paths) {
   const hrefs = new Set();
   for (const m of body.matchAll(/<a\s[^>]*?href="(\/[^"#?]*)(?:[?#][^"]*)?"/g)) {
     const h = m[1].endsWith('/') ? m[1] : m[1] + '/';
-    if (pageSet.has(h)) hrefs.add(h);
+    if (pageSet.has(h)) hrefs.add(pageOf.get(h));
     else if (!/\.\w+\/$/.test(h)) fail('link to a page that does not exist', path, m[1]);
   }
   hrefs.delete(path);
@@ -285,8 +289,10 @@ else {
 }
 // ---- the file budget and the state & city road pages (round 4)
 // Cloudflare Pages refuses more than 20,000 files. The export ships no navigation payloads (one HTML file per page);
-// FILE_BUDGET leaves room for the data to grow before anyone has to think about it again.
-const FILE_BUDGET = Number(process.env.FILE_BUDGET ?? 16500);
+// FILE_BUDGET leaves room for the data to grow before anyone has to think about it again: the same number as
+// FILE_GUARD in scripts/prepare-i18n.mjs, which fits the translated pages under it (17,500 since 01-Dec-2026, when the
+// NH pages and the state & city roads lists got their translated copies; 16,500 before).
+const FILE_BUDGET = Number(process.env.FILE_BUDGET ?? 17500);
 // the per-project files in scripts/offload.mjs go to R2, not Pages (docs/r2.md)
 const inR2 = offloadedIn(OUT);
 files -= inR2;

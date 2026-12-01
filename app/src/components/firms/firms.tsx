@@ -4,7 +4,7 @@ import Link from '@/components/link';
 import type {T} from '@/i18n';
 import {dots} from '@/i18n';
 import {titleOf} from '@/lib/titles';
-import type {PageLink} from '@/lib/firms';
+import type {PageLink} from '@/lib/firms-data';
 
 /** A linked record's name as the lists show it; the record's own text when it has no page here. */
 export const linkTitle = (t: T, l: PageLink, fallback: string | null) => (l?.t ? titleOf(t, l.t, l.tk ?? null) : fallback ?? '');

@@ -26,9 +26,13 @@ step site    env PATH="$NODE_BIN:$PATH" SITE_URL="https://kaamchaluhai.in" SITE_
 - Which pages a language gets is decided at build time by `app/scripts/prepare-i18n.mjs` (below), written to
   `app/.data/i18n.json`, and read by the routes in `app/src/app/[lang]/`.
 - Long-tail pages (highway projects `/p/`, rail projects `/r/`, state and city roads `/s/`: about 5,500) are never
-  copied. Their header switcher re-renders the page in place, in the browser, from the same data; the address stays
-  English with `?lang=hi` added so a shared link opens in the same language; the canonical stays the English page.
-- Links on a translated page go to that language's copy when it exists, to a long-tail page with `?lang=…`, and to
+  copied, and neither are the builder pages (`/builders/`, `/builder/<slug>/`: firm names are their content). Their
+  header switcher re-renders the page in place, in the browser, from the same data (`IN_PAGE` in
+  `app/src/i18n/index.ts`); the address stays English with `?lang=hi` added so a shared link opens in the same
+  language; the canonical stays the English page. The document follows the language too: `<html lang>` and `dir`,
+  and the title the language's own copy of the page would have (made at build time, `inPageTitles` in
+  `app/src/lib/seo.ts`); back to English restores both (since 01-Dec-2026).
+- Links on a translated page go to that language's copy when it exists, to an in-place page with `?lang=…`, and to
   the English page otherwise (`t.href()` in `app/src/i18n/index.ts`; `components/link.tsx` applies it).
 
 ## The file budget
@@ -39,38 +43,45 @@ Enterprise; it needs `PAGES_WRANGLER_MAJOR_VERSION=4` set on the project), and *
 checked 29-Nov-2026). Workers Static Assets has the same numbers: 20,000 files per version on Workers Free, 100,000
 on Workers Paid (Wrangler 4.34.0 or later), 25 MiB per file
 ([developers.cloudflare.com/workers/platform/limits/#static-assets](https://developers.cloudflare.com/workers/platform/limits/#static-assets)).
-The project deploys to Pages on the Free plan; `scripts/seo-audit.mjs` fails a build over **16,500** files to leave
-room for growth, and `scripts/deploy-site.sh` refuses one over 20,000.
+The project deploys to Pages on the Free plan; `scripts/seo-audit.mjs` fails a build over **17,500** files to leave
+room for growth, and `scripts/deploy-site.sh` refuses one over 20,000. (16,500 until 01-Dec-2026, when the NH pages and
+the state & city roads lists got their translated copies, about 4,400 files: 2,500 files under the hard limit are
+left for the English export to grow into, and the translated pages give way first when it does.)
 
 `prepare-i18n.mjs` counts the English export (files in `public/`, one HTML file per page, Next's own files), keeps a
-margin of 100, and shares what is left under 16,500 between the languages of the build in proportion to their
+margin of 100, and shares what is left under 17,500 (`FILE_GUARD`) between the languages of the build in proportion to their
 first-language speakers (`SPEAKERS`, Census 2011: hi 528 M, bn 97, mr 83, te 81, ta 69, gu 55). A language that needs
 less than its share takes what it needs and the rest goes back to the others. Each language takes
 pages in this order until its share is used:
 
 1. the national pages: home, `/highways/`, `/state/`, `/metro/`, `/rail/`, `/tenders/`, `/changes/`, `/glossary/`,
-   `/about/`, `/privacy/`;
-2. its own states' hub, highway list, rail list and tender list (Hindi: Uttar Pradesh, Madhya Pradesh, Rajasthan,
+   `/about/`, `/privacy/`, and the state & city roads hub `/highways/state-roads/`;
+2. its own states' hub, highway list, state & city roads list, rail list and tender list (Hindi: Uttar Pradesh, Madhya Pradesh, Rajasthan,
    Bihar, Haryana, Delhi, Uttarakhand, Himachal Pradesh, Jharkhand, Chhattisgarh, Chandigarh; Bengali: West Bengal,
    Tripura; Marathi: Maharashtra, Goa; Telugu: Andhra Pradesh, Telangana; Tamil: Tamil Nadu, Puducherry; Gujarati:
    Gujarat, Dadra and Nagar Haveli and Daman and Diu);
 3. every state hub (`/state/<state>/`);
 4. its own states' metro cities, then their corridors (most packages first) and metro lines (longest first), three
    corridors to one line;
-5. the other states' highway, rail and tender lists, then the other metro cities;
-6. corridors and metro lines elsewhere, in the same order.
+5. the other states' highway, state & city roads, rail and tender lists, then the other metro cities;
+6. corridors and metro lines elsewhere, in the same order;
+7. the NH pages (`/highways/nh-…/`, `/highways/ne-…/`): the NHs through its own states first, then the rest; in each,
+   the NHs with projects (most first) before the ones from MoRTH's lists alone.
 
 A page whose strings that language shows in English anyway (`src/i18n/fallback.json`, e.g. `privacy.`) is left out
 for that language: it would only repeat the English page.
 
 Agency pages (`/agencies/`, `/agency/<slug>/`, since 30-Nov-2026) come right after every state hub: the national and
 rail bodies first, then the language's own states' bodies, then the rest. Builder pages (`/builders/`,
-`/builder/<slug>/`) are English only, like the NH pages; their strings (`firms.*` in `src/i18n/<lang>.json`) are
-translated all the same, so `scripts/i18n/check_all.py` sees one key set. The `firms.*` strings were written in one
-pass on 30-Nov-2026 and have not had the blind review the other strings had.
+`/builder/<slug>/`) have no copy per language; since 01-Dec-2026 their switcher re-renders them in place like the
+long-tail pages (before, it sent a reader to the language's home page), from their `firms.*` strings in
+`src/i18n/<lang>.json`. Firm, project and agency names stay as the lists write them. The `firms.*` strings were
+written in one pass on 30-Nov-2026 and have not had the blind review the other strings had.
 
-Not translated at all: NH number pages (`/highways/nh-…/`, 711 since 30-Nov-2026: every NH with a project and every other NH in MoRTH's lists) and the state & city roads hub and its state
-lists. Their switcher sends a reader to the language's nearest hub.
+NH number pages (`/highways/nh-…/`, `/highways/ne-…/`: 711 since 30-Nov-2026, every NH with a project and every other
+NH in MoRTH's lists) and the state & city roads hub and its state lists have translated copies since 01-Dec-2026
+(before, their switcher sent a reader to the language's highways hub). A thin NH page (`noindex` in English) is
+`noindex` in every language and in no sitemap.
 
 Measured counts are in the table at the end ("Measured, 29-Nov-2026").
 
@@ -111,10 +122,11 @@ Measured counts are in the table at the end ("Measured, 29-Nov-2026").
 - Client components get their language's strings from the `LocaleProvider`, which loads them as one chunk on that
   language's pages only (`src/generated/i18n-loaders.ts`, written by `prepare-i18n.mjs`); English pages load nothing
   new.
-- Long-tail pages: `src/views/{project,rail,road}-body.tsx` are the page bodies, shared by the server render and
-  the in-place re-render (`components/lang/long-tail.tsx`). They read no build files: the page puts everything they
-  need into a model, which is also in the page's HTML for the browser (about a quarter more HTML on those pages;
-  nothing on English-only builds).
+- In-place pages: `src/views/{project,rail,road,builder,builders}-body.tsx` are the page bodies, shared by the server
+  render and the in-place re-render (`components/lang/long-tail.tsx`). They read no build files: the page puts
+  everything they need into a model, which is also in the page's HTML for the browser (about a quarter more HTML on
+  the long-tail pages; nothing on English-only builds), with the page's title in each other language (`titles`).
+  The builder pages' data helpers that need no files are in `src/lib/firms-data.ts` for that reason.
 
 ## Every page in another language shows
 
@@ -159,8 +171,9 @@ long-tail page shown in another language in place counts as its English address.
   language or the English page's name, one sitemap per language, the file budget.
 - `scripts/ui-audit.mjs` group `i18n` (runs when the export has a language): the switcher keeps the page both ways;
   Hindi home, corridor, metro line and state hub: `lang`, Devanagari font loaded, the notice, no raw keys, no
-  sideways scroll at 390 px, no hydration or console errors; a project page switched to Hindi in place (and its
-  Tell-us report says `?lang=hi`), and back; `page_view` from `/hi/` keeps the path; Tamil corridor tiles do not
+  sideways scroll at 390 px, no hydration or console errors; a Hindi NH page and the Tamil state & city roads hub; a
+  project page and a builder page switched to Hindi in place, with `<html lang>` and the title in Hindi (and the
+  project's Tell-us report says `?lang=hi`), and back, both restored; `page_view` from `/hi/` keeps the path; Tamil corridor tiles do not
   overflow at 390 px. `I18N_SHOTS=<dir>` saves the review screenshots.
 
 ## Measured, 29-Nov-2026
@@ -175,6 +188,7 @@ Export file counts (everything Cloudflare receives; `npm run seo:audit` prints t
 | `en,hi,bn,mr,te,ta,gu`, shares by readers | 16,378 | hi 597, bn 179, mr 153, te 149, ta 126, gu 101 | 1,305 |
 | `en,hi,bn,mr,te,ta,gu`, per-project files in R2 (live from 30-Nov-2026, [../r2.md](../r2.md)) | 11,064 on Pages + 7,595 in R2 | 597 each (every candidate) | 3,582 |
 | the same, with the agency pages (30-Nov-2026) | 11,869 on Pages + 7,595 in R2 | 636 each (every candidate) | 3,816 |
+| the same, with the NH pages and the state & city roads hub and lists (01-Dec-2026; 11,915 on Pages before, same data) | 16,359 on Pages + 29,434 in R2 (R2 unchanged) | 1,372 each (every candidate) | 8,232 |
 
 With all six, a language's 217 pages are: the national pages (10, with `/privacy/`; Hindi, Marathi and Gujarati had
 9 until review 2026-11b); every state hub (35); then

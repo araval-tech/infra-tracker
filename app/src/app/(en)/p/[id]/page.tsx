@@ -1,7 +1,7 @@
 import type {Metadata} from 'next';
 import {notFound} from 'next/navigation';
 import {num, date, MULTI} from '@/i18n';
-import {pageMeta, pageLd, describe, sentence, facets, distinctName} from '@/lib/seo';
+import {pageMeta, pageLd, describe, sentence, facets, distinctName, inPageTitles} from '@/lib/seo';
 import {getPageIds, getProject, getMeta} from '@/lib/data';
 import {projectAnswer} from '@/components/project/frame-data';
 import {isThin} from '@/components/project/related';
@@ -108,7 +108,7 @@ export default async function ProjectPage({params}: {params: Promise<{id: string
   const body = <ProjectBody m={m} t={t} />;
   // with other languages in the build, the reader can have this page in theirs, rendered in place from `m`
   return MULTI ? (
-    <LongTail kind="p" model={{...m, ld: null}}>
+    <LongTail kind="p" model={{...m, ld: null}} titles={inPageTitles(() => seo(id).titles)}>
       {body}
     </LongTail>
   ) : (

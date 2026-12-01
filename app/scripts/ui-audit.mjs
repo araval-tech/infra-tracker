@@ -3381,7 +3381,8 @@ async function auditRound4(vp) {
 // ------------------------------------------------------------------------------------------------ languages (i18n)
 // Only on an export built with other languages (NEXT_PUBLIC_LOCALES, docs/i18n/site.md): the switcher keeps the
 // reader on the same page; Hindi pages render in Devanagari with the machine-translation notice and no sideways
-// scroll; a long-tail page re-renders in Hindi in place (and its Tell-us report says so); Tamil, the longest
+// scroll; a long-tail page and a builder page re-render in Hindi in place, with <html lang> and the title (and the
+// project's Tell-us report says so); Tamil, the longest
 // language, does not overflow its tiles. I18N_SHOTS=<dir> also saves the review screenshots there.
 const LANG_DIRS = ['hi', 'bn', 'mr', 'te', 'ta', 'gu'].filter((l) => existsSync(join(EXPORT, l, 'index.html')));
 const I18N_SHOTS = env.I18N_SHOTS ? resolve(env.I18N_SHOTS) : null;
@@ -3469,6 +3470,10 @@ async function auditI18n(vp) {
   if (corridor) await langPage(vp, 'hi', `/c/${corridor}/`, 'corridor', 'hi-corridor-390');
   if (line) await langPage(vp, 'hi', `/m/${line}/`, 'metro line', 'hi-metro-line-390');
   if (existsSync(join(EXPORT, 'hi/state/uttar-pradesh'))) await langPage(vp, 'hi', '/state/uttar-pradesh/', 'state hub', 'hi-state-hub-390');
+  // an NH page and the state & city roads hub (translated since 01-Dec-2026)
+  const nh = firstIn('hi/highways', ['nh-44', 'nh-48']);
+  if (nh?.startsWith('nh-')) await langPage(vp, 'hi', `/highways/${nh}/`, 'NH page', 'hi-nh-390');
+  if (existsSync(join(EXPORT, 'ta/highways/state-roads'))) await langPage(vp, 'ta', '/highways/state-roads/', 'state & city roads', 'ta-state-roads-390');
   // a state's name in the language's script (state_name), in the heading, the breadcrumb and the page title
   for (const [lang, slug, name, en] of [['hi', 'uttar-pradesh', 'उत्तर प्रदेश', 'Uttar Pradesh'], ['gu', 'gujarat', 'ગુજરાત', 'Gujarat']]) {
     if (!existsSync(join(EXPORT, `${lang}/state/${slug}`))) continue;
@@ -3516,15 +3521,19 @@ async function auditI18n(vp) {
     T.pg = await open(ctx, T.path);
     const sent = [];
     await T.pg.route(/\/api\/tellus/, (r) => (sent.push(r.request().postData() ?? ''), r.fulfill({status: 201, contentType: 'application/json', body: '{"ok":true,"id":"audit"}'})));
-    await step(T, 'switcher re-renders the page in Hindi, same address with ?lang=hi', async () => {
+    let enDoc = null;
+    await step(T, 'switcher re-renders the page in Hindi, same address with ?lang=hi; <html lang> and the title follow', async () => {
       const pg = T.pg;
       const en = await ev(pg, () => document.querySelector('.f-facts')?.textContent ?? '');
+      enDoc = await ev(pg, () => ({lang: document.documentElement.lang, title: document.title}));
       await openLangMenu(T);
       await press(T, pg.locator('.lang-list button.lang-item', {hasText: 'हिन्दी'}));
       must(await waitFor(pg, () => document.querySelector('[data-lt="hi"] .f-facts'), null, 15000), 'page did not re-render');
-      const got = await ev(pg, () => ({url: location.pathname + location.search, ans: document.querySelector('.f-facts')?.textContent ?? '', lang: document.querySelector('[data-lt]')?.getAttribute('lang'), notice: !!document.querySelector('[data-lt] [data-slot="machine-notice"]')}));
+      const got = await ev(pg, () => ({url: location.pathname + location.search, ans: document.querySelector('.f-facts')?.textContent ?? '', lang: document.querySelector('[data-lt]')?.getAttribute('lang'), notice: !!document.querySelector('[data-lt] [data-slot="machine-notice"]'), doc: document.documentElement.lang, title: document.title}));
       must(got.url === `/p/${id}/?lang=hi`, `address ${got.url}`);
       must(got.lang === 'hi-IN', `container lang ${got.lang}`);
+      must(got.doc === 'hi-IN', `<html lang="${got.doc}">`);
+      must(SCRIPT_RE.hi.test(got.title), `title still "${got.title}"`);
       must(SCRIPT_RE.hi.test(got.ans) && got.ans !== en, `answer still "${got.ans.slice(0, 50)}"`);
       must(got.notice, 'no machine-translation notice');
       must(await fontLoaded(pg, FONT.hi), 'Devanagari font not loaded');
@@ -3550,7 +3559,41 @@ async function auditI18n(vp) {
       await press(T, pg.locator('.lang-list button.lang-item', {hasText: 'English'}));
       must(await waitFor(pg, () => !document.querySelector('[data-lt]'), null, 8000), 'still translated');
       must(!new URL(pg.url()).search.includes('lang='), 'address still has ?lang=');
+      const doc = await ev(pg, () => ({lang: document.documentElement.lang, title: document.title}));
+      must(doc.lang === enDoc.lang && doc.title === enDoc.title, `<html lang="${doc.lang}">, title "${doc.title}"`);
     });
+    await hydrationCheck(T);
+    await consoleCheck(T);
+    await ctx.close();
+  }
+  // 3b. a builder page in Hindi, in place (English-only pages: no copy per language)
+  const firstBuilder = existsSync(join(APP, '.data/builders.json')) ? JSON.parse(readFileSync(join(APP, '.data/builders.json'), 'utf8')).rows?.[0]?.slug : null;
+  if (firstBuilder && existsSync(join(EXPORT, 'builder', firstBuilder))) {
+    const ctx = await newCtx(vp);
+    const T = {page: 'builder in Hindi (in place)', vp, path: `/builder/${firstBuilder}/`};
+    T.pg = await open(ctx, T.path);
+    let enDoc = null;
+    await step(T, 'switcher re-renders the builder page in Hindi with ?lang=hi; <html lang> and the title follow, and back', async () => {
+      const pg = T.pg;
+      enDoc = await ev(pg, () => ({lang: document.documentElement.lang, title: document.title}));
+      await openLangMenu(T);
+      must(!(await pg.locator('.lang-list a.lang-item').count()), 'the switcher still links away from the page');
+      await press(T, pg.locator('.lang-list button.lang-item', {hasText: 'हिन्दी'}));
+      must(await waitFor(pg, () => document.querySelector('[data-lt="hi"] [data-slot="builder-contracts"] h2'), null, 15000), 'page did not re-render');
+      const got = await ev(pg, () => ({url: location.pathname + location.search, h2: document.querySelector('[data-lt] [data-slot="builder-contracts"] h2')?.textContent ?? '', doc: document.documentElement.lang, title: document.title}));
+      must(got.url === `/builder/${firstBuilder}/?lang=hi`, `address ${got.url}`);
+      must(SCRIPT_RE.hi.test(got.h2), `heading still "${got.h2}"`);
+      must(got.doc === 'hi-IN', `<html lang="${got.doc}">`);
+      must(SCRIPT_RE.hi.test(got.title), `title still "${got.title}"`);
+      if (vp === 'phone') await i18nShot(pg, 'hi-builder-in-place-390');
+      await openLangMenu(T);
+      await press(T, pg.locator('.lang-list button.lang-item', {hasText: 'English'}));
+      must(await waitFor(pg, () => !document.querySelector('[data-lt]'), null, 8000), 'still translated');
+      const doc = await ev(pg, () => ({lang: document.documentElement.lang, title: document.title}));
+      must(doc.lang === enDoc.lang && doc.title === enDoc.title, `<html lang="${doc.lang}">, title "${doc.title}"`);
+      return got.title.slice(0, 60);
+    });
+    if (vp === 'phone') await hscrollCheck(T);
     await hydrationCheck(T);
     await consoleCheck(T);
     await ctx.close();

@@ -1,23 +1,59 @@
 'use client';
-// The in-page language choice of a long-tail page (a highway project, a rail project, a state or city road: about
-// 5,500 pages, too many to copy per language within the file budget). The page arrives in English as always; when the
-// reader picks a language in the header (or arrives with ?lang=hi, as links from a translated page carry), this loads
-// the language's strings and the page body's code once, and renders the body again in that language from the same
-// data (`model`, the page's build-time data). The address and the canonical stay English; ?lang= is kept in the
-// address bar so a shared link opens in the same language.
-import {useCallback, useEffect, useState, useTransition} from 'react';
+// The in-page language choice of a page that has no copy per language: a highway project, a rail project, a state or
+// city road (about 5,500 pages, too many to copy per language within the file budget), a builder and the builders'
+// hub (English-only pages, docs/i18n/site.md). The page arrives in English as always; when the reader picks a language
+// in the header (or arrives with ?lang=hi, as links from a translated page carry), this loads the language's strings
+// and the page body's code once, and renders the body again in that language from the same data (`model`, the page's
+// build-time data). The document follows: <html lang> and dir, and the title the language's own copy of the page
+// would have (`titles`, made at build time by lib/seo.ts inPageTitles); back to English restores them. The address
+// and the canonical stay English; ?lang= is kept in the address bar so a shared link opens in the same language.
+import {useCallback, useEffect, useRef, useState, useTransition} from 'react';
 import {LOCALES, LOCALE_INFO, isLocale, type Locale, type T} from '@/i18n';
 import {BODIES} from '@/generated/i18n-loaders';
 import {LocaleProvider, loadLocale} from '../i18n-client';
-import {LANG_EVENT, setShown} from './in-page';
+import {LANG_EVENT, setShown, type InPageKind} from './in-page';
 import '@/app/indic.css';
 
 type Body = React.ComponentType<{m: never; t: T}>;
 type View = {locale: Locale; Body: Body; t: T};
+type Doc = {title: string; lang: string; dir: string};
 
-export function LongTail({kind, model, children}: {kind: 'p' | 'r' | 's'; model: unknown; children: React.ReactNode}) {
+export function LongTail({kind, model, titles, children}: {kind: InPageKind; model: unknown; /** the page's <title> in each other language of the build */ titles?: Partial<Record<Locale, string>>; children: React.ReactNode}) {
   const [view, setView] = useState<View | null>(null);
   const [, start] = useTransition();
+  // the English document's title, lang and dir while another language is shown
+  const english = useRef<Doc | null>(null);
+  // Next renders the page's <title> itself and can write it again after this has set the language's (its metadata
+  // hydrating after a page opened with ?lang=): while a language is shown, its title is put back
+  const keep = useRef<MutationObserver | null>(null);
+
+  const setDoc = useCallback(
+    (l: Locale) => {
+      const html = document.documentElement;
+      keep.current?.disconnect();
+      keep.current = null;
+      if (l === 'en') {
+        const d = english.current;
+        if (!d) return;
+        document.title = d.title;
+        html.lang = d.lang;
+        html.dir = d.dir;
+        english.current = null;
+        return;
+      }
+      english.current ??= {title: document.title, lang: html.lang, dir: html.dir};
+      html.lang = LOCALE_INFO[l].tag;
+      html.dir = LOCALE_INFO[l].dir;
+      const title = titles?.[l] ?? english.current.title;
+      document.title = title;
+      keep.current = new MutationObserver(() => {
+        if (document.title !== title) document.title = title;
+      });
+      keep.current.observe(document.head, {subtree: true, childList: true, characterData: true});
+    },
+    [titles],
+  );
+  useEffect(() => () => keep.current?.disconnect(), []);
 
   const choose = useCallback(
     async (l: Locale) => {
@@ -26,6 +62,7 @@ export function LongTail({kind, model, children}: {kind: 'p' | 'r' | 's'; model:
         start(() => setView(null));
         url.searchParams.delete('lang');
         window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+        setDoc('en');
         setShown('en');
         return;
       }
@@ -34,12 +71,13 @@ export function LongTail({kind, model, children}: {kind: 'p' | 'r' | 's'; model:
         start(() => setView({locale: l, Body: mod.default, t}));
         url.searchParams.set('lang', l);
         window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+        setDoc(l);
         setShown(l);
       } catch {
         // the chunk did not load (offline): the page stays in English
       }
     },
-    [kind],
+    [kind, setDoc],
   );
 
   useEffect(() => {

@@ -15,16 +15,18 @@ export type LocaleInfo = {
   og: string;
   /** ISO 15924 script, for the fonts (src/app/indic.css) */
   script: 'Latn' | 'Deva' | 'Beng' | 'Telu' | 'Taml' | 'Gujr';
+  /** writing direction, for <html dir> (every language of the site so far runs left to right) */
+  dir: 'ltr' | 'rtl';
 };
 
 export const LOCALE_INFO: Record<Locale, LocaleInfo> = {
-  en: {name: 'English', tag: 'en-IN', og: 'en_IN', script: 'Latn'},
-  hi: {name: 'हिन्दी', tag: 'hi-IN', og: 'hi_IN', script: 'Deva'},
-  bn: {name: 'বাংলা', tag: 'bn-IN', og: 'bn_IN', script: 'Beng'},
-  mr: {name: 'मराठी', tag: 'mr-IN', og: 'mr_IN', script: 'Deva'},
-  te: {name: 'తెలుగు', tag: 'te-IN', og: 'te_IN', script: 'Telu'},
-  ta: {name: 'தமிழ்', tag: 'ta-IN', og: 'ta_IN', script: 'Taml'},
-  gu: {name: 'ગુજરાતી', tag: 'gu-IN', og: 'gu_IN', script: 'Gujr'},
+  en: {name: 'English', tag: 'en-IN', og: 'en_IN', script: 'Latn', dir: 'ltr'},
+  hi: {name: 'हिन्दी', tag: 'hi-IN', og: 'hi_IN', script: 'Deva', dir: 'ltr'},
+  bn: {name: 'বাংলা', tag: 'bn-IN', og: 'bn_IN', script: 'Beng', dir: 'ltr'},
+  mr: {name: 'मराठी', tag: 'mr-IN', og: 'mr_IN', script: 'Deva', dir: 'ltr'},
+  te: {name: 'తెలుగు', tag: 'te-IN', og: 'te_IN', script: 'Telu', dir: 'ltr'},
+  ta: {name: 'தமிழ்', tag: 'ta-IN', og: 'ta_IN', script: 'Taml', dir: 'ltr'},
+  gu: {name: 'ગુજરાતી', tag: 'gu-IN', og: 'gu_IN', script: 'Gujr', dir: 'ltr'},
 };
 
 export const isLocale = (x: unknown): x is Locale => typeof x === 'string' && (ALL_LOCALES as readonly string[]).includes(x);

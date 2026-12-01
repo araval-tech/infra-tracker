@@ -615,7 +615,8 @@ from the official felt/tippecanoe repo at tag 2.79.0 with
 
 `agencies/index.json` and `builders/index.json` (`src/infra_tracker/agencies_export.py`, `builders_export.py`; written
 by `tracker citizen-export`, alone by `tracker builders-export`) give the site its agency pages (`/agencies/`,
-`/agency/<slug>/`, translated) and builder pages (`/builders/`, `/builder/<slug>/`, English only). Agency figures
+`/agency/<slug>/`, translated) and builder pages (`/builders/`, `/builder/<slug>/`, no copy per language: the language
+switcher re-renders them in place, docs/i18n/site.md). Agency figures
 are counted from the rows the export writes (so an agency page says what the record pages say) plus NHAI's latest MIS
 lists and NHIDCL's register from the DB; which agencies get a page, their record keys and tender organisations are in
 `config/agencies.toml`. MoRTH's 1,584 GeoServer records (last updated 2016-18, no status) have no page: `/agencies/`

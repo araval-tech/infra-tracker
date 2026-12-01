@@ -5,8 +5,8 @@ static export that must stay on the Cloudflare Pages **free plan**.
 
 ## The constraint
 
-- Pages free plan: at most **20,000 files** per deploy (the build's own guard, `seo-audit.mjs`, fails at 16,500 and
-  `prepare-i18n.mjs` shares the room under it between the languages). After the R2 offload the deploy is ~11,900
+- Pages free plan: at most **20,000 files** per deploy (the build's own guard, `seo-audit.mjs`, fails at 17,500, 16,500 until
+  01-Dec-2026, and `prepare-i18n.mjs` shares the room under it between the languages). After the R2 offload the deploy is ~11,900
   files (30-Nov-2026).
 - Next's client-side navigation needs each page's flight payload (`index.txt`, `__next.*.txt`): one more file per
   page, ~10,900 more. `scripts/postbuild.mjs` deletes them and every in-site link is a plain anchor

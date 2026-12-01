@@ -7,9 +7,10 @@
 import type {Metadata} from 'next';
 import {pageT as t} from '@/i18n/page';
 import {pageLocales} from '@/i18n/server';
-import {LOCALE_INFO, LOCALES, MULTI, localePath} from '@/i18n';
+import {LOCALE_INFO, LOCALES, OTHER_LOCALES, MULTI, localePath, type Locale} from '@/i18n';
 import {SITE_URL} from './paths';
 import {getSeo} from './data';
+import {requestLocale, setRequestLocale} from './request-locale';
 
 const BRAND = t('site.name');
 const SEP = ' · ';
@@ -44,6 +45,32 @@ export function fitTitle(candidates: Maybe[]): {title: Metadata['title']; text: 
     if (own.length) text = own.find((x) => x.length <= TITLE_HARD) ?? clip(own[0], TITLE_HARD + 20);
   }
   return text.length + SEP.length + BRAND.length <= TITLE_HARD ? {title: text, text} : {title: {absolute: text}, text};
+}
+
+/** The document title `fitTitle` makes, as the browser shows it: with the site's name after it (the layouts' title
+ *  template, in the page's language: app/[lang]/layout.l10n.tsx) unless it is a whole title already. */
+export function docTitle(candidates: Maybe[]): string {
+  const {title} = fitTitle(candidates);
+  return typeof title === 'string' ? `${title}${SEP}${t('site.name')}` : (title as {absolute: string}).absolute;
+}
+
+/** A page without copies per language (IN_PAGE: the long-tail and builder pages): its title in every other language
+ *  of the build, made the way a translated page makes its own, for the in-page language choice to show
+ *  (components/lang/long-tail.tsx). `titles` is the page's own candidate list, called once per language with the
+ *  page's helpers in that language. */
+export function inPageTitles(titles: () => Maybe[]): Partial<Record<Locale, string>> {
+  if (!MULTI) return {};
+  const was = requestLocale();
+  const out: Partial<Record<Locale, string>> = {};
+  try {
+    for (const l of OTHER_LOCALES) {
+      setRequestLocale(l);
+      out[l] = docTitle(titles());
+    }
+  } finally {
+    setRequestLocale(was);
+  }
+  return out;
 }
 
 /** The lead sentence, then as many of the others (in order) as fit in a description. */

@@ -60,8 +60,10 @@ export type T = ((key: string, params?: Params) => string) & {
   place: (name: string | null | undefined) => string;
 };
 
-/** Pages that are not copied per language: their in-page language choice re-renders them in the browser. */
-export const IN_PAGE = /^\/(p|r|s)\/[^/]+\/$/;
+/** Pages that are not copied per language: their in-page language choice re-renders them in the browser. The
+ *  long-tail pages (projects, rail projects, state and city roads: too many to copy within the file budget) and the
+ *  builder pages and their hub (English-only pages: firm names are the content; docs/i18n/site.md). */
+export const IN_PAGE = /^\/(?:(?:p|r|s|builder)\/[^/]+|builders)\/$/;
 
 function lookup(dict: unknown, key: string): unknown {
   if (!dict) return undefined;

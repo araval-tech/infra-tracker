@@ -1,7 +1,8 @@
 // The language switcher's entries for a page (server components): every language of the build, in its own script,
 // pointing at this page in that language when the language has it, else at that language's nearest hub (a corridor
 // -> its highways hub, a metro line -> the metro hub, anything else -> the home page). Long-tail pages (projects, rail
-// projects, state and city roads) are not copied per language: their entries re-render the page in place.
+// projects, state and city roads) and the builder pages are not copied per language (IN_PAGE): their entries
+// re-render the page in place.
 import {LOCALES, LOCALE_INFO, MULTI, IN_PAGE, localePath, type Locale} from '@/i18n';
 import {pageLocales} from '@/i18n/server';
 import {pageT} from '@/i18n/page';

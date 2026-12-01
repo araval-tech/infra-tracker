@@ -173,7 +173,7 @@ script. Details: `docs/analytics.md`.
   **mid** 2D with light script motion, **high** the globe and terrain. New motion needs a low-tier and a
   reduced-motion path, and script animation runs only through `frameLoop()` in `app/src/lib/motion.ts`, which stops
   when nothing moves.
-- The export must stay within Cloudflare Pages' file limit: `npm run seo:audit` fails a build over 16,500 files, so
+- The export must stay within Cloudflare Pages' file limit: `npm run seo:audit` fails a build over 17,500 files, so
   don't add files per page (`docs/i18n/site.md`, "The file budget").
 
 ### Polite crawling; captcha-gated content is never fetched

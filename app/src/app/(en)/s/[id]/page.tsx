@@ -2,7 +2,7 @@ import type {Metadata} from 'next';
 import {notFound} from 'next/navigation';
 import {MULTI, type BeMsg} from '@/i18n';
 import {getRoad, getRoads, getMeta, hasPage} from '@/lib/data';
-import {pageMeta, pageLd, describe, sentence, facets, distinctName} from '@/lib/seo';
+import {pageMeta, pageLd, describe, sentence, facets, distinctName, inPageTitles} from '@/lib/seo';
 import {STATUS_KEYS} from '@/lib/status';
 import {roadStatusKey, tenderDerived, type RoadCard} from '@/lib/roads';
 import {roadHref, stateRoadsHref, tendersHref} from '@/lib/paths';
@@ -88,7 +88,7 @@ export default async function RoadPage({params}: {params: Promise<{id: string; l
   };
   const body = <RoadBody m={m} t={t} />;
   return MULTI ? (
-    <LongTail kind="s" model={{...m, ld: null}}>
+    <LongTail kind="s" model={{...m, ld: null}} titles={inPageTitles(() => seo(id).titles)}>
       {body}
     </LongTail>
   ) : (

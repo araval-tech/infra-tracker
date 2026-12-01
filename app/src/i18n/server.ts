@@ -26,10 +26,14 @@ const BE: Record<Exclude<Locale, 'en'>, Be> = {hi: beHi as Be, bn: beBn as Be, m
 const PAGES = (plan as {locales?: Record<string, {pages: string[]}>}).locales ?? {};
 for (const l of Object.keys(UI) as Exclude<Locale, 'en'>[]) registerLocale(l, UI[l], BE[l], beEn as Be, OTHER_LOCALES.includes(l) ? PAGES[l]?.pages ?? [] : []);
 
+const HAS = new Map(OTHER_LOCALES.map((l) => [l, new Set(PAGES[l]?.pages ?? [])]));
+
 /** The English paths a language has its own page for, in the order prepare-i18n chose them. */
 export const translatedPages = (l: Locale): string[] => (l === 'en' ? [] : PAGES[l]?.pages ?? []);
+/** Whether a language has its own page for an English path. */
+export const hasTranslation = (l: Locale, path: string): boolean => !!HAS.get(l)?.has(path);
 /** The languages (English first) that have a page for an English path. */
-export const pageLocales = (path: string): Locale[] => ['en', ...OTHER_LOCALES.filter((l) => (PAGES[l]?.pages ?? []).includes(path))];
+export const pageLocales = (path: string): Locale[] => ['en', ...OTHER_LOCALES.filter((l) => HAS.get(l)!.has(path))];
 
 export * from './index';
 export {getT};

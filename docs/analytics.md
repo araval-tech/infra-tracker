@@ -6,8 +6,10 @@ Property "kaamchaluhai.in", measurement id `G-J3M058BLHY`. Code: `app/src/lib/an
 
 ## The switch
 
-`app/.env.production`, one line: `NEXT_PUBLIC_GA_ID=G-J3M058BLHY`. `scripts/daily.sh` reads the same file and logs
-which it was. Empty (or not a `G-…` id): no banner, no "Cookie settings", no Google code path, and `/privacy/` says
+The GitHub variable `GA_MEASUREMENT_ID` of the `production` environment, which the deploy workflow passes to the
+build as `NEXT_PUBLIC_GA_ID` (`docs/deploy.md`; `off` = statistics off, unset = the deploy refuses). For local builds
+and the local fallback deploy: `app/.env.production`, one line: `NEXT_PUBLIC_GA_ID=G-J3M058BLHY` (`next build` reads it
+by itself; `scripts/daily.sh` logs which it was). Empty (or not a `G-…` id): no banner, no "Cookie settings", no Google code path, and `/privacy/` says
 statistics are off.
 
 ## What happens in the browser

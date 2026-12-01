@@ -30,9 +30,9 @@ By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md). Security 
   corrigendum count on phones", not "updates".
 - Every pull request needs **passing CI and a review from a maintainer**. Pull requests are **squash-merged**, so the
   title becomes the commit message on `master`; you don't need to tidy your branch's history.
-- **`master` is always deployable.** A daily job on the maintainer's machine builds the live site from `master` and
-  deploys it, so whatever is merged is on kaamchaluhai.in the next morning. Don't merge half-done work behind the
-  hope of a follow-up; put it behind a build switch or keep it on the branch.
+- **`master` is always deployable.** Every merge to `master` is built and deployed by GitHub Actions within minutes,
+  and again each morning with the day's data ([docs/deploy.md](docs/deploy.md)). Don't merge half-done work behind
+  the hope of a follow-up; put it behind a build switch or keep it on the branch.
 - Don't commit data, secrets or generated output: `data/`, `app/public/data/`, `app/out*/`, `app/.data/` and `.env*`
   files are git-ignored for that reason (`.env.example` files list variable names only).
 
@@ -60,21 +60,30 @@ NEXT_PUBLIC_LOCALES=en,hi,bn,mr,te,ta,gu npm run dev    # http://127.0.0.1:3000
 - Without the backend's export (`app/public/data/`), the site builds from the sample data in `app/fixtures/`: the
   NHAI Data Lake project list of 07-Nov-2026 (highways only; no metro, rail or tenders). That is enough for most UI
   work.
+- **The real data**: `npm run data:fetch` (in `app/`) downloads the live site's data, refreshed daily, from the
+  release [`data-latest`](https://github.com/araval-tech/infra-tracker/releases/tag/data-latest) into
+  `app/public/data/` (about 14 MB to download, 240 MB unpacked; Node 24 and `tar`). Then `npm run dev` or
+  `npm run build` gives the whole site: every project, metro line, rail project and tender. Run it again for newer
+  data. To go back to the sample data, delete `app/public/data/`. The "Site build" check builds every pull request
+  this way.
 - Always set `NEXT_PUBLIC_LOCALES=en,hi,bn,mr,te,ta,gu` for `npm run dev` and `npm run build`, as the live build
   does. Without it the build is English-only and rewrites `app/src/generated/*.ts` (tracked files); if that happens,
   don't commit those two files.
 - A full local dataset means running the crawlers (`uv run tracker crawl`, then `uv run tracker citizen-export`;
   [docs/architecture.md](docs/architecture.md#commands) lists every command). They read public government sites for an
   hour or more. Run them only when you work on a crawler, and never in a loop: the sources are public services.
-- Don't run `scripts/daily.sh` or `scripts/deploy-site.sh`: they deploy the live site with the operator's
-  Cloudflare login. Nothing you need for development depends on Cloudflare.
+- Don't run `scripts/daily.sh`, `scripts/publish-data.sh` or `scripts/deploy-site.sh`: they publish data and deploy
+  the live site with the operator's logins. Nothing you need for development depends on Cloudflare. How the live
+  site is built and deployed: [docs/deploy.md](docs/deploy.md).
 - Optional settings are environment variables, listed by name in `.env.example` (backend) and `app/.env.example`
   (site). None is needed to develop or to run the tests.
 
 ## Checks (what CI runs)
 
 CI (`.github/workflows/ci.yml`) runs on every pull request, on a fresh clone with no `data/` and no `.env` files.
-Run the same commands before you push:
+Its **Site build** job downloads the data bundle and runs the full production build (no deploy), so a change that
+breaks the real build shows up on the pull request; to run it yourself: `npm run data:fetch`, then the build command
+in [docs/deploy.md](docs/deploy.md). Run the same commands as the other jobs before you push:
 
 ```bash
 # from the repo root

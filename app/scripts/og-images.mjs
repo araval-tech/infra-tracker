@@ -314,9 +314,11 @@ const lines = JSON.parse(readFileSync(join(ROOT, 'public/d/lines.json'), 'utf8')
 const geoHash = createHash('sha256').update(LAND + STATES).digest('hex').slice(0, 8);
 const started = Date.now();
 let made = 0;
+const used = new Set(); // cache files this build reads
 const one = async (name, payload, fn) => {
   const key = createHash('sha256').update(VERSION + geoHash + JSON.stringify(payload)).digest('hex').slice(0, 16);
   const cached = join(CACHE, `${name}-${key}.png`);
+  used.add(`${name}-${key}.png`);
   if (!existsSync(cached)) {
     await fn(cached);
     made++;
@@ -390,8 +392,9 @@ for (const id of pages.m ?? []) {
   }
   seen.add(id);
 }
-// keep the cache from growing without bound
-const live = new Set(readdirSync(OUT));
-void live;
-console.log(`og: ${seen.size + 1} cards (${made} rendered, ${seen.size + 1 - made} cached) in ${((Date.now() - started) / 1000).toFixed(1)} s`);
+// keep the cache from growing without bound: OG_CACHE_PRUNE=1 (the GitHub deploy, whose cache is saved after every run)
+// drops the cards this build did not use; a local build keeps them all
+let pruned = 0;
+if (process.env.OG_CACHE_PRUNE === '1') for (const f of readdirSync(CACHE)) if (!used.has(f)) (rmSync(join(CACHE, f), {force: true}), pruned++);
+console.log(`og: ${seen.size + 1} cards (${made} rendered, ${seen.size + 1 - made} cached) in ${((Date.now() - started) / 1000).toFixed(1)} s${pruned ? `; ${pruned} unused cache files removed` : ''}`);
 void addDays;

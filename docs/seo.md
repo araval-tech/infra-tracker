@@ -142,7 +142,8 @@ name, status and line on the map, and `og:image` is an absolute address.
 ## IndexNow
 
 `app/public/<key>.txt` is the key file (served at the site root). `scripts/indexnow.mjs` runs in `scripts/daily.sh`
-after a successful deploy: it reads the built sitemap, compares each record page's `lastmod` with
+after a successful deploy: it reads the built sitemap (since the deploy moved to GitHub Actions, the live one, which
+`daily.sh` downloads into `data/indexnow/live/` once the workflow has deployed; `docs/deploy.md`), compares each record page's `lastmod` with
 `data/indexnow/last.json`, and posts the changed addresses (plus `/` and `/changes/`) to `api.indexnow.org`; the
 first run sends every page once. It checks that the key file is live first, never fails the daily job, and has
 `--dry-run` and `--all`. Bing, Yandex, Seznam and Naver read IndexNow; Google does not.

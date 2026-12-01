@@ -1,17 +1,26 @@
-# Checks every pull request and every push to master. Read-only: no secrets, no deploy (the live site is built and
-# deployed from master by the maintainer's daily job, not by GitHub). Runs on a fresh clone: no data/, no .env files.
+# Checks every pull request and every push to master. Read-only: no secrets, no deploy. Runs on a fresh clone: no data/,
+# no .env files. "Site build" builds the whole site with the public data bundle (release data-latest), as the deploy
+# does, without deploying. The deploy workflow (deploy.yml, docs/deploy.md) calls this file first and deploys only
+# when these jobs pass; it builds the site itself, so it skips "Site build".
 name: CI
 
 on:
   pull_request:
   push:
     branches: [master]
+  workflow_call:
+    inputs:
+      skip-site-build:
+        description: Leave out the "Site build" job (the caller builds the site itself)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
+# github.workflow is the caller's name when deploy.yml calls this file, so its CI never cancels this one's
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -69,3 +78,43 @@ jobs:
           persist-credentials: false
       - name: Every key in en.json is in hi, bn, mr, te, ta and gu (site and backend strings)
         run: python3 scripts/i18n/check_all.py --live-en
+
+  site-build:
+    name: Site build
+    if: ${{ !inputs.skip-site-build }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install (package-lock.json)
+        run: npm ci --no-audit --no-fund
+      # the live site's data, published daily by the maintainer's job (public, no login: works for forks too)
+      - name: Download the data bundle (release data-latest)
+        run: npm run data:fetch
+      # share cards the deploy rendered before; this job only reads the cache (the deploy saves it)
+      - name: Restore the share-card cache
+        uses: actions/cache/restore@v6
+        with:
+          path: app/.cache/og
+          key: og-v1-${{ github.sha }}
+          restore-keys: og-v1-
+      - name: Production build (the live site's settings, without analytics)
+        run: npm run build
+        env:
+          SITE_URL: https://kaamchaluhai.in
+          SITE_INDEXABLE: "1"
+          NEXT_PUBLIC_LOCALES: en,hi,bn,mr,te,ta,gu
+      # the deploy's checks, as a report: Pages limits and the sitemap fail the job; the data's age and the comparison
+      # with the live site only warn here
+      - name: Check the export against the live site
+        run: node scripts/deploy-check.mjs out --warn-only

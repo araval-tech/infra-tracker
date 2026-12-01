@@ -1,0 +1,137 @@
+# Builds master with the newest data bundle and deploys it to https://kaamchaluhai.in (Cloudflare Pages + the R2 files).
+# docs/deploy.md has the whole picture, the one-time setup and rollback. Runs on:
+#   - every push to master (a merged pull request);
+#   - the maintainer's daily job, after it publishes a new data bundle (scripts/daily.sh: gh workflow run deploy.yml);
+#   - by hand: Actions -> Deploy -> Run workflow, with the overrides below when one is needed.
+# Gated on the pull-request checks: ci.yml runs first, as a called workflow, and nothing deploys unless it passes.
+# One deploy at a time: a run that arrives while one is deploying waits, and a newer one replaces it while it waits.
+name: Deploy
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: Why (shown in the run's name)
+        type: string
+        default: by hand
+      max_data_age_days:
+        description: Refuse a data bundle exported more than this many days ago
+        type: number
+        default: 3
+      allow_older_data:
+        description: Deploy even if the bundle's data is older than the live site's (a data rollback)
+        type: boolean
+        default: false
+      allow_shrink:
+        description: Deploy even if the sitemap lists under 90% of the live sitemap's URLs
+        type: boolean
+        default: false
+      full_r2_upload:
+        description: No R2 manifest anywhere - upload every R2 file (about 29,000; hours of API calls)
+        type: boolean
+        default: false
+
+run-name: ${{ inputs.reason && format('Deploy ({0})', inputs.reason) || '' }}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+    with:
+      skip-site-build: true
+
+  deploy:
+    name: Build and deploy
+    needs: ci
+    runs-on: ubuntu-latest
+    # a normal day is about 20 minutes; uploads are paced to the Cloudflare API limit (docs/r2.md), and a run that
+    # stops part-way loses nothing: the R2 manifest is saved after every batch
+    timeout-minutes: 180
+    environment:
+      name: production
+      url: https://kaamchaluhai.in
+    defaults:
+      run:
+        working-directory: app
+    env:
+      SITE_URL: https://kaamchaluhai.in
+      MAX_DATA_AGE_DAYS: ${{ inputs.max_data_age_days || 3 }}
+      ALLOW_OLDER_DATA: ${{ inputs.allow_older_data && '1' || '' }}
+      ALLOW_SHRINK: ${{ inputs.allow_shrink && '1' || '' }}
+      R2_FULL_UPLOAD: ${{ inputs.full_r2_upload && '1' || '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # fail in seconds, not after the build, when the one-time setup is missing
+      - name: Check the Cloudflare secrets are set
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || {
+            echo "::error::Set the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in the production environment (docs/deploy.md)"
+            exit 1
+          }
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install (package-lock.json)
+        run: npm ci --no-audit --no-fund
+      - name: Download the data bundle (release data-latest; refuses one over MAX_DATA_AGE_DAYS)
+        run: node scripts/fetch-data.mjs --max-age-days="$MAX_DATA_AGE_DAYS"
+      # share cards (app/.cache/og, keyed by content): about 2,400 PNGs; a cold cache renders them all (docs/deploy.md)
+      - name: Restore the share-card cache
+        uses: actions/cache/restore@v6
+        with:
+          path: app/.cache/og
+          key: og-v1-${{ github.run_id }}
+          restore-keys: og-v1-
+      - name: Production build (the settings scripts/daily.sh used)
+        id: build
+        run: |
+          case "$GA_MEASUREMENT_ID" in
+            G-*) export NEXT_PUBLIC_GA_ID="$GA_MEASUREMENT_ID" ;;
+            off) export NEXT_PUBLIC_GA_ID="" ;;
+            *) echo "::error::Set the variable GA_MEASUREMENT_ID (G-...; or 'off' for no analytics) in the production environment (docs/deploy.md)"; exit 1 ;;
+          esac
+          npm run build
+        env:
+          GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
+          SITE_INDEXABLE: "1"
+          NEXT_PUBLIC_LOCALES: en,hi,bn,mr,te,ta,gu
+          OG_CACHE_PRUNE: "1" # the saved cache keeps only the cards this build used
+      - name: Save the share-card cache
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        uses: actions/cache/save@v6
+        with:
+          path: app/.cache/og
+          key: og-v1-${{ hashFiles('app/.cache/og/*.png') }}
+      # checks (data age, live comparisons, Pages limits) -> R2 upload of the changed files (manifest shared in the
+      # bucket) -> wrangler pages deploy -> a few R2 files fetched from the live site -> prune
+      - name: Deploy (scripts/deploy-site.sh)
+        working-directory: .
+        run: scripts/deploy-site.sh app/out
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Summary
+        if: ${{ always() }}
+        run: |
+          # shellcheck disable=SC2016 # a JavaScript template literal, not a shell expansion
+          {
+            echo "### Deploy of ${GITHUB_SHA:0:7} (${{ job.status }})"
+            [ -f .cache/site-data.json ] && node -e 'const b = require("./.cache/site-data.json"); console.log(`Data: ${b.asset}, export of ${b.exported_at}, contract ${b.contract_version}, ${b.files} files`)'
+            echo "Site: https://kaamchaluhai.in"
+          } >> "$GITHUB_STEP_SUMMARY"

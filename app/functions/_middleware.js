@@ -113,11 +113,15 @@ async function ranged(request, res) {
 // falls through to the Pages files (a local or preview build that still has them, else the 404 page).
 // _headers does not apply to Function responses: Content-Type and Cache-Control come from the object (r2-sync.mjs).
 const BLOB = /^\/(?:data\/projects|data\/rail\/projects|data\/tenders\/d|og)\/[^/]+$/;
+// The bucket also holds the deploy's own state under _deploy/ (the R2 manifest, docs/r2.md). BLOB never matches it;
+// this keeps it private even if BLOB is widened one day (checked on the decoded key).
+const PRIVATE = /^_deploy\//;
 
 async function blob(request, env, url, waitUntil) {
   if (!env.BLOBS || !BLOB.test(url.pathname)) return null;
   if (request.method !== 'GET' && request.method !== 'HEAD') return null;
   const key = decodeURIComponent(url.pathname.slice(1));
+  if (PRIVATE.test(key)) return null;
   const headers = new Headers();
   if (request.method === 'HEAD') {
     const head = await env.BLOBS.head(key);

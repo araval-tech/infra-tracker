@@ -125,11 +125,12 @@ flowchart LR
     cf["Cloudflare Pages + R2<br/>kaamchaluhai.in"]
     site --> cf
   end
-  backend --> web
+  backend -->|"data bundle · GitHub Actions"| web
 ```
 
-A daily job crawls the sources, links tenders and documents to projects, exports the citizen data, builds the site from
-`master` and deploys it. A few choices shape everything else:
+A daily job crawls the sources, links tenders and documents to projects and publishes the citizen data; GitHub Actions
+builds the site from `master` with it and deploys it, after every merge and each morning. A few choices shape
+everything else:
 
 - **Static and free-tier.** No server at request time and no third-party tile service: a static export on Cloudflare
   Pages, per-project files in R2, self-hosted PMTiles.

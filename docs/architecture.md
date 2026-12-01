@@ -56,8 +56,9 @@ app/  (Next.js 16 static export) ── npm run build ──► app/out/ ──�
 - **Site** (`app/`): Next.js 16 (`output: 'export'`), React 19, TypeScript, MapLibre GL 6 with self-hosted PMTiles.
   No server runtime and no third-party tile service; Cloudflare Pages Functions handle the "Tell us" form, map range
   requests and the per-project files kept in R2. Analytics are consent-first (nothing loads before a reader accepts).
-- **Daily run**: `scripts/daily.sh`, run by a systemd timer on the maintainer's machine, crawls, links, exports,
-  builds the site from `master` and deploys it. There is no deploy from GitHub.
+- **Daily run**: `scripts/daily.sh`, run by a systemd timer on the maintainer's machine, crawls, links, exports and
+  publishes the data as a bundle on the release `data-latest`. **Deploy**: GitHub Actions builds `master` with the
+  newest bundle and deploys it, on every merge and after each daily bundle (`docs/deploy.md`).
 
 ## Where the data comes from
 
@@ -638,12 +639,13 @@ works contracts credit a builder with a page; 177 firms (334 contracts) held bac
 ## Hosting (Cloudflare Pages) and "Tell us" reports
 
 The site is the Cloudflare Pages project `kaam-chalu-hai` (production branch `main`), served at
-https://kaamchaluhai.in, with the per-project files in R2 (`docs/r2.md`). Only the operator deploys:
-`scripts/deploy-site.sh [dir]` (the daily job's deploy step) uses the operator's own Cloudflare login, checks the export
-(index.html, ≤ 20,000 files, ≤ 25 MiB a file) and runs `wrangler pages deploy … --project-name kaam-chalu-hai
---branch main` from `app/`, which is where wrangler finds `app/wrangler.toml` (vars, D1 and R2 bindings) and
-`app/functions/`. Contributors never need Cloudflare access: CI does not deploy, and `npm run dev` / `npm run build`
-run without it.
+https://kaamchaluhai.in, with the per-project files in R2 (`docs/r2.md`). The GitHub workflow `deploy.yml` deploys
+it (`docs/deploy.md`): `scripts/deploy-site.sh [dir]` checks the export (index.html, ≤ 20,000 files, ≤ 25 MiB a file,
+data age, page count against the live sitemap), uploads the changed R2 files and runs `wrangler pages deploy …
+--project-name kaam-chalu-hai --branch main` from `app/`, which is where wrangler finds `app/wrangler.toml` (vars,
+D1 and R2 bindings) and `app/functions/`. In Actions it uses the API token of the `production` environment; on the
+operator's machine (the fallback, `LOCAL_DEPLOY=1`) the operator's own Cloudflare login. Contributors never need
+Cloudflare access: pull requests are built but not deployed, and `npm run dev` / `npm run build` run without it.
 
 - `functions/_middleware.js`: an optional private-preview gate, HTTP Basic Auth on every path (user `preview`;
   password = Pages secret `PREVIEW_PASSWORD`) while `PREVIEW_GATE` in `wrangler.toml` is not `off` (it is `off`: the
@@ -842,8 +844,11 @@ new contractor filings; before `tracker enrich daily`), `tracker export` and
 `tracker citizen-export`, under a lock (`data/daily.lock`), logging to
 `data/logs/daily-YYYY-MM-DD.log` (kept 60 days). A failed step does not stop the later ones. Installed as a systemd
 user timer (no sudo). The unit assumes the checkout is at `~/infra-tracker`; the `sed` writes your own path into it.
-Its deploy and `reports pull` steps need the operator's Cloudflare login (and IndexNow runs only after a deploy), so
-elsewhere they fail; contributors do not need to run this job.
+Then it publishes the export (`scripts/publish-data.sh`, release `data-latest`), starts the GitHub deploy and waits
+for it (when GitHub cannot deploy, it builds and deploys locally instead), and runs IndexNow after a deploy
+(`docs/deploy.md`); at the start it fast-forwards `master` to `origin/master`.
+Its publish, deploy and `reports pull` steps need the operator's GitHub and Cloudflare logins, so elsewhere they fail;
+contributors do not need to run this job.
 
 ```bash
 sed "s#%h/infra-tracker#$PWD#g" scripts/systemd/infra-tracker-daily.service > ~/.config/systemd/user/infra-tracker-daily.service

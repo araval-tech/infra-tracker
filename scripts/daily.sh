@@ -21,6 +21,12 @@
 #   2c. tracker enrich daily   corridors, sourced events / costs for every project, reconciliation inputs (LLM <= $1)
 #   3. tracker export         analyst JSON (web/public/data) + web/dist/tracker.html
 #   4. tracker citizen-export  citizen site data (app/public/data, contract v2)
+#   5. publish + deploy        the citizen data as a bundle on the GitHub release data-latest (scripts/publish-data.sh),
+#                              then the deploy workflow (.github/workflows/deploy.yml) builds master with it and deploys;
+#                              this job waits for it, then IndexNow. If GitHub cannot (publish or the run fails), this
+#                              machine builds and deploys instead; LOCAL_DEPLOY=1 forces that (docs/deploy.md)
+# Before step 1 the checkout fast-forwards to origin/master (merged pull requests) when nothing tracked is changed, and
+# the updated script runs; otherwise the run goes on with the code as it is and the log says why.
 # One run at a time (flock on data/daily.lock). Full output in data/logs/daily-YYYY-MM-DD.log; step results also
 # go to stdout (the journal). A failed step does not stop the later ones; the exit status is non-zero if any failed.
 set -uo pipefail
@@ -37,10 +43,13 @@ LOG_DIR="$ROOT/data/logs"
 mkdir -p "$LOG_DIR"
 LOG="$LOG_DIR/daily-$(date +%F).log"
 
-exec 9>"$ROOT/data/daily.lock"
-if ! flock -n 9; then
-  echo "$(date -Is) another daily run holds data/daily.lock; exiting" | tee -a "$LOG"
-  exit 0
+# (a run that has just updated itself and started its new copy still holds the lock on fd 9)
+if [ -z "${DAILY_UPDATED:-}" ]; then
+  exec 9>"$ROOT/data/daily.lock"
+  if ! flock -n 9; then
+    echo "$(date -Is) another daily run holds data/daily.lock; exiting" | tee -a "$LOG"
+    exit 0
+  fi
 fi
 
 failed=0
@@ -57,7 +66,34 @@ step() {
   fi
 }
 
-echo "$(date -Is) daily run start; log $LOG" | tee -a "$LOG"
+echo "$(date -Is) daily run start${DAILY_UPDATED:+ (updated code)}; log $LOG" | tee -a "$LOG"
+
+# 0. Merged pull requests reach this machine: fast-forward master to origin/master, then run the new copy of this script
+#    (exec keeps the lock). Skipped, with the reason in the log, on another branch, with changes to tracked files (ignored
+#    and untracked files never block it: a fast-forward cannot lose them, and git refuses one that would overwrite an
+#    untracked file), when the fetch fails, or when master has commits origin/master does not (not a fast-forward).
+update() {
+  local branch before after
+  branch="$(git -C "$ROOT" symbolic-ref --short -q HEAD || true)"
+  if [ "$branch" != "master" ]; then echo "on ${branch:-a detached HEAD}, not master"; return 1; fi
+  if [ -n "$(git -C "$ROOT" status --porcelain --untracked-files=no)" ]; then echo "tracked files have local changes"; return 1; fi
+  git -C "$ROOT" fetch --quiet origin master || { echo "git fetch failed"; return 1; }
+  before="$(git -C "$ROOT" rev-parse HEAD)"
+  git -C "$ROOT" merge --ff-only --quiet origin/master || { echo "master is not an ancestor of origin/master (not a fast-forward)"; return 1; }
+  after="$(git -C "$ROOT" rev-parse HEAD)"
+  if [ "$before" = "$after" ]; then echo "already at origin/master ${after:0:7}"; else echo "updated ${before:0:7} -> ${after:0:7}"; fi
+}
+if [ -z "${DAILY_UPDATED:-}" ]; then
+  head_before="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null)"
+  if why="$(update 2>&1)"; then
+    echo "$(date -Is) code: $why" | tee -a "$LOG"
+    if [ "$(git -C "$ROOT" rev-parse HEAD)" != "$head_before" ]; then
+      exec env DAILY_UPDATED=1 "$ROOT/scripts/daily.sh" "$@"
+    fi
+  else
+    echo "$(date -Is) code update skipped: $why" | tee -a "$LOG"
+  fi
+fi
 # GePNIC state / central tender portals: in the background, beside the main crawl (different hosts)
 TLOG="$LOG_DIR/tenders-$(date +%F).log"
 (
@@ -123,19 +159,143 @@ step export  "$UV" run --frozen tracker export --out web/public/data
 step citizen "$UV" run --frozen tracker citizen-export --out app/public/data
 # 4b. data-gap audit, report only (read-only on the DB, no fetching): data/audit/<date>.json + .md
 step audit "$UV" run --frozen tracker audit run
-# 5. site build -> private preview on Cloudflare Pages (Araval account, password gate) -> pull Tell-us reports for review
+# 5. The site. Normally built and deployed by GitHub Actions (.github/workflows/deploy.yml, docs/deploy.md) from master
+#    and the data bundle published here; this job waits for that run so the log says how it went and IndexNow follows
+#    a deploy. When GitHub cannot do it, this machine builds and deploys instead (scripts/deploy-site.sh, the same
+#    script, with this machine's Cloudflare login), so a GitHub problem never costs a day's deploy:
+#      - publish failed (gh login unavailable, e.g. the keyring locked after a reboot; GitHub down; an upload error);
+#      - the workflow could not be started, its run did not appear, or the run ended in anything but success, except
+#        when its CI jobs failed: then master fails its own checks and is not deployed from here either.
+#    Never both at once: when the run is still queued or running at the end of the wait (DEPLOY_WAIT_MIN), or any other
+#    Deploy run is, nothing is deployed from here and the run finishes the job; and deploy-site.sh holds the deploy
+#    lease in R2 for the whole deploy wherever it runs (docs/deploy.md, "One deploy at a time").
+#    LOCAL_DEPLOY=1 forces the local build and deploy (the lease still applies).
 NODE_BIN="$(ls -d "$HOME"/.nvm/versions/node/*/bin 2>/dev/null | sort -V | tail -1)"  # systemd PATH has no node
-# Google Analytics (consent-first, docs/analytics.md): the measurement id is set in ONE place, app/.env.production
-# (NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX). Empty = no banner, no Google script, no cookie. Read here and passed on so the log
-# says which it was; `next build` also reads the same file by itself.
-GA_MEASUREMENT_ID="$(sed -n 's/^NEXT_PUBLIC_GA_ID=//p' "$ROOT/app/.env.production" 2>/dev/null | tail -1 | tr -d "\"' \r")"
-echo "$(date -Is) site: Google Analytics ${GA_MEASUREMENT_ID:-off (no id in app/.env.production)}" | tee -a "$LOG"
-step site    env PATH="$NODE_BIN:$PATH" SITE_URL="https://kaamchaluhai.in" SITE_INDEXABLE=1 NEXT_PUBLIC_GA_ID="$GA_MEASUREMENT_ID" NEXT_PUBLIC_LOCALES="en,hi,bn,mr,te,ta,gu" bash -c 'cd app && npm run build'
-step deploy  scripts/deploy-site.sh
+REPO="${DEPLOY_REPO:-araval-tech/infra-tracker}"
+SITE="https://kaamchaluhai.in"
+# GitHub login for gh (release upload, workflow start): a token file if there is one, else gh's own login
+if [ -z "${GH_TOKEN:-}" ] && [ -r "${GH_TOKEN_FILE:-$HOME/.config/araval-gh/infra-tracker.token}" ]; then
+  GH_TOKEN="$(tr -d ' \r\n' < "${GH_TOKEN_FILE:-$HOME/.config/araval-gh/infra-tracker.token}")"
+  export GH_TOKEN
+fi
+# Start the deploy workflow on master and wait for its run (at most DEPLOY_WAIT_MIN minutes). Sets CI_RESULT:
+#   success  the run deployed
+#   failed   it could not be started, never appeared, or ended otherwise (CI_WHY says how): deploy from here
+#   gate     its CI jobs failed: master fails its checks; deploy nothing
+#   running  still queued or running when the wait ended: it goes on and deploys; deploy nothing from here
+deploy_ci() {
+  local since run="" status="" conclusion="" deadline out gate
+  CI_RESULT=failed CI_WHY=""
+  since="$(date -u -d '-2 min' +%Y-%m-%dT%H:%M:%SZ)"  # GitHub's clock, give or take
+  if ! out="$(gh workflow run deploy.yml -R "$REPO" --ref master -f reason="daily data $(date +%F)" 2>&1)"; then
+    CI_WHY="could not start the workflow ($(tail -1 <<< "$out"))"
+    echo "deploy-ci: $CI_WHY"
+    return 1
+  fi
+  for _ in $(seq 1 30); do  # gh does not print the run it started: the newest dispatched run since then
+    sleep "${DEPLOY_POLL_S:-10}"
+    run="$(gh run list -R "$REPO" --workflow deploy.yml --event workflow_dispatch --limit 5 --json databaseId,createdAt \
+      --jq "[.[] | select(.createdAt >= \"$since\")][0].databaseId // empty" 2>/dev/null)"
+    [ -n "$run" ] && break
+  done
+  if [ -z "$run" ]; then
+    CI_WHY="the dispatched run did not appear within 5 minutes"
+    echo "deploy-ci: $CI_WHY"
+    return 1
+  fi
+  echo "deploy-ci: https://github.com/$REPO/actions/runs/$run"
+  deadline=$((SECONDS + ${DEPLOY_WAIT_MIN:-100} * 60))
+  while :; do
+    read -r status conclusion < <(gh run view "$run" -R "$REPO" --json status,conclusion --jq '"\(.status) \(.conclusion)"' 2>/dev/null || echo "unknown -")
+    if [ "$status" = "completed" ]; then
+      if [ "$conclusion" = "success" ]; then
+        CI_RESULT=success
+        echo "deploy-ci: run $run deployed"
+        return 0
+      fi
+      gate="$(gh run view "$run" -R "$REPO" --json jobs --jq '[.jobs[] | select((.name | startswith("CI / ")) and .conclusion == "failure")] | length' 2>/dev/null || echo 0)"
+      if [ "${gate:-0}" -gt 0 ]; then
+        CI_RESULT=gate CI_WHY="run $run: master fails its CI checks"
+      else
+        CI_WHY="run $run ended $conclusion"
+      fi
+      echo "deploy-ci: $CI_WHY"
+      return 1
+    fi
+    [ "$SECONDS" -ge "$deadline" ] && break
+    sleep "${DEPLOY_POLL_S:-30}"
+  done
+  if [ "$status" = "unknown" ]; then
+    CI_WHY="lost sight of run $run (gh run view kept failing)"  # deploy_local still checks GitHub for a running deploy
+  else
+    CI_RESULT=running CI_WHY="run $run still $status after ${DEPLOY_WAIT_MIN:-100} min"
+  fi
+  echo "deploy-ci: $CI_WHY"
+  return 1
+}
+# Deploy runs queued or running on GitHub now, one URL a line, from the public API (no login needed, so it works when
+# gh cannot log in); exit 2 when GitHub cannot be asked
+active_ci_runs() {
+  local auth=() json
+  [ -n "${GH_TOKEN:-}" ] && auth=(-H "Authorization: Bearer $GH_TOKEN")
+  json="$(curl -fsS --max-time 30 "${auth[@]}" "https://api.github.com/repos/$REPO/actions/workflows/deploy.yml/runs?per_page=30")" || return 2
+  jq -r '.workflow_runs[] | select(.status != "completed") | .html_url' <<< "$json" || return 2
+}
+# build and deploy here; $1 = why, $2 = "force" (LOCAL_DEPLOY=1: no check for a deploy on GitHub)
+deploy_local() {
+  local runs rc=0
+  if [ "${2:-}" != "force" ]; then
+    runs="$(active_ci_runs)" || rc=$?
+    if [ "$rc" -eq 0 ] && [ -n "$runs" ]; then
+      echo "$(date -Is) $1; NOT deploying locally: a Deploy run is queued or running on GitHub and deploys instead: $(tr '\n' ' ' <<< "$runs")" | tee -a "$LOG"
+      return
+    fi
+    [ "$rc" -eq 0 ] || echo "$(date -Is) could not ask GitHub for running Deploy runs; the deploy lease in R2 still keeps two deploys apart" | tee -a "$LOG"
+  fi
+  # Google Analytics (consent-first, docs/analytics.md): the measurement id is in app/.env.production here and in the
+  # GitHub variable GA_MEASUREMENT_ID for the workflow. Empty = no banner, no Google script, no cookie. `next build`
+  # also reads the file by itself.
+  GA_MEASUREMENT_ID="$(sed -n 's/^NEXT_PUBLIC_GA_ID=//p' "$ROOT/app/.env.production" 2>/dev/null | tail -1 | tr -d "\"' \r")"
+  echo "$(date -Is) $1; deploying locally (Google Analytics ${GA_MEASUREMENT_ID:-off: no id in app/.env.production})" | tee -a "$LOG"
+  step site    env PATH="$NODE_BIN:$PATH" SITE_URL="$SITE" SITE_INDEXABLE=1 NEXT_PUBLIC_GA_ID="$GA_MEASUREMENT_ID" NEXT_PUBLIC_LOCALES="en,hi,bn,mr,te,ta,gu" bash -c 'cd app && npm run build'
+  if tail -3 "$LOG" | grep -q ' site ok '; then
+    step deploy  scripts/deploy-site.sh
+    tail -3 "$LOG" | grep -q ' deploy ok ' && deployed=app/out
+  fi
+}
+# what indexnow.mjs reads from a build (sitemaps, robots.txt, the key file), taken from the live site after the deploy
+live_sitemap() {
+  local dir="$ROOT/data/indexnow/live" key path
+  key="$(find "$ROOT/app/public" -maxdepth 1 -regextype egrep -regex '.*/[0-9a-f]{32}\.txt' -printf '%f\n' | head -1)"
+  rm -rf "$dir" && mkdir -p "$dir"
+  curl -fsS "$SITE/sitemap.xml" -o "$dir/sitemap.xml" && curl -fsS "$SITE/robots.txt" -o "$dir/robots.txt" && curl -fsS "$SITE/$key" -o "$dir/$key" || return 1
+  while read -r path; do
+    mkdir -p "$(dirname "$dir/$path")" && curl -fsS "$SITE/$path" -o "$dir/$path" || return 1
+  done < <(grep -o '<loc>[^<]*</loc>' "$dir/sitemap.xml" | sed -e 's#<loc>https://[^/]*/##' -e 's#</loc>##')
+}
+
+step publish env PATH="$NODE_BIN:$PATH" scripts/publish-data.sh
+deployed=""
+if [ "${LOCAL_DEPLOY:-}" = "1" ]; then
+  deploy_local "LOCAL_DEPLOY=1" force
+elif ! tail -3 "$LOG" | grep -q ' publish ok '; then
+  deploy_local "publish failed, so GitHub has no new bundle"
+else
+  CI_RESULT="" CI_WHY=""
+  step deploy-ci deploy_ci
+  case "$CI_RESULT" in
+    success)
+      step live-sitemap live_sitemap
+      tail -3 "$LOG" | grep -q ' live-sitemap ok ' && deployed=data/indexnow/live ;;
+    running) echo "$(date -Is) deploy-ci: $CI_WHY; NOT deploying locally, the run goes on and deploys (IndexNow catches up tomorrow)" | tee -a "$LOG" ;;
+    gate) echo "$(date -Is) deploy-ci: $CI_WHY; NOT deploying locally either (fix master)" | tee -a "$LOG" ;;
+    *) deploy_local "deploy-ci failed: ${CI_WHY:-unknown}" ;;
+  esac
+fi
 # 5b. IndexNow (Bing and the other IndexNow engines; docs/seo.md): the pages whose own last-change date moved since the
 #     last run, only when the deploy went through. Fails soft: it prints why and always exits 0.
-if tail -3 "$LOG" | grep -q ' deploy ok '; then
-  step indexnow env PATH="$NODE_BIN:$PATH" node scripts/indexnow.mjs
+if [ -n "$deployed" ]; then
+  step indexnow env PATH="$NODE_BIN:$PATH" node scripts/indexnow.mjs "$deployed"
 else
   echo "$(date -Is) indexnow skipped (deploy did not succeed)" | tee -a "$LOG"
 fi

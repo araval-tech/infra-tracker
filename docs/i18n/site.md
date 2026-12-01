@@ -8,7 +8,9 @@ publish recommendations are in [notes.md](notes.md), [glossary.md](glossary.md) 
 
 A language is in the export only when the build is told so. `NEXT_PUBLIC_LOCALES` is a comma list, default `en`
 (English only: the export is then the same as before languages existed, apart from the data contract's new files).
-The daily job builds all seven (since 29-Nov-2026; Hindi alone from 28-Nov). The `site` step of `scripts/daily.sh`:
+The live build has all seven (since 29-Nov-2026; Hindi alone from 28-Nov): the deploy workflow
+(`.github/workflows/deploy.yml`, `docs/deploy.md`) sets the same variables as the `site` step of `scripts/daily.sh`,
+which now runs only for the local fallback (`LOCAL_DEPLOY=1`):
 
 ```
 step site    env PATH="$NODE_BIN:$PATH" SITE_URL="https://kaamchaluhai.in" SITE_INDEXABLE=1 NEXT_PUBLIC_LOCALES="en,hi,bn,mr,te,ta,gu" NEXT_PUBLIC_GA_ID="$GA_MEASUREMENT_ID" bash -c 'cd app && npm run build'

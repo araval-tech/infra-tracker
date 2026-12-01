@@ -6,6 +6,7 @@
   "scripts": {
     "data": "node scripts/vendor.mjs && node scripts/prepare-data.mjs && node scripts/prepare-shell.mjs && node scripts/prepare-state-roads.mjs && node scripts/prepare-firms.mjs && node scripts/prepare-seo.mjs && node scripts/prepare-w2p.mjs && node scripts/prepare-i18n.mjs",
     "og": "node scripts/og-images.mjs",
+    "data:fetch": "node scripts/fetch-data.mjs",
     "dev": "node scripts/vendor.mjs && node scripts/prepare-data.mjs && node scripts/prepare-shell.mjs && node scripts/prepare-state-roads.mjs && node scripts/prepare-firms.mjs && node scripts/prepare-seo.mjs && node scripts/prepare-w2p.mjs && node scripts/prepare-i18n.mjs && next dev --hostname 127.0.0.1",
     "build": "node scripts/vendor.mjs && node scripts/prepare-data.mjs && node scripts/prepare-shell.mjs && node scripts/prepare-state-roads.mjs && node scripts/prepare-firms.mjs && node scripts/prepare-seo.mjs && node scripts/prepare-w2p.mjs && node scripts/og-images.mjs && node scripts/prepare-i18n.mjs && next build && node scripts/postbuild.mjs && node scripts/sitemap.mjs",
     "build:preview": "node scripts/vendor.mjs && node scripts/prepare-data.mjs --preview && node scripts/prepare-shell.mjs && node scripts/prepare-state-roads.mjs && node scripts/prepare-firms.mjs && node scripts/prepare-seo.mjs && node scripts/prepare-w2p.mjs && node scripts/og-images.mjs && node scripts/prepare-i18n.mjs && EXPORT_DIR=out-preview next build && node scripts/preview-report.mjs",

@@ -17,7 +17,7 @@
 - [ ] Screenshots for UI changes (before and after, phone and desktop)
 - [ ] New facts or data link to their official source; no captcha-gated or login-only page is fetched; no personal data
 - [ ] No new tracker or analytics event outside the consent gate (`docs/analytics.md`); the Survey of India boundary is untouched
-- [ ] Docs updated where behaviour changed (README, `app/DESIGN.md`, `docs/`)
+- [ ] Docs updated where behaviour changed (README, `docs/architecture.md`, `app/DESIGN.md`, `docs/`)
 
 ## Screenshots
 

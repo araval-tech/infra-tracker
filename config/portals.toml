@@ -415,7 +415,8 @@ note = "the org-list URL redirects to UnauthorisedAccessPage (2026-11-07 and the
 
 # ---------------------------------------------------------------------------------------------------------------
 # tender -> project linking providers run by `tracker tenders link` besides the built-in NHAI / MoRTH / NHIDCL
-# registry linkers: "module:function" returning a list of tender_link.Target (see README "Tender linking hook").
+# registry linkers: "module:function" returning a list of tender_link.Target
+# (see docs/architecture.md, "Tender linking hook").
 # ---------------------------------------------------------------------------------------------------------------
 [linking]
 providers = ["infra_tracker.sources.metro_tenders:tender_targets",  # metro / RRTS lines (linker metro_tenders)

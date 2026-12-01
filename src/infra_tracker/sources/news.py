@@ -2,7 +2,7 @@
 
 Google News' robots.txt disallows /rss for all user agents, so that backend stops at the
 robots check and is recorded as blocked. Bing News RSS is allowed by bing.com/robots.txt
-(its feed carries a "personal, non-commercial use" notice; see README). GDELT asks for
+(its feed carries a "personal, non-commercial use" notice; see docs/architecture.md). GDELT asks for
 <= 1 request / 5 s and only covers roughly the last 3 months.
 
 For candidate items (alias hit, score >= review) the publisher article is fetched (robots

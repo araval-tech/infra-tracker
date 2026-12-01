@@ -12,9 +12,9 @@ whose title passes the ministry's title filter. Backgrounders / factsheets are r
 endpoint, so records are kept only when their MinistryId is the one searched (or the title is about roads).
 Parliament: the Lok Sabha JSON API (subject keyword search, LS 17 + 18), MoRTH answers only, newest first; the
 answer's Word file (real tables) else its PDF.
-News: Bing News RSS (allowed by robots.txt; personal / non-commercial notice, see README) and GDELT DOC (corridors
-only), queries from the plan in enrich_plan.py; publisher articles fetched only for items that name the entity and
-an event word.
+News: Bing News RSS (allowed by robots.txt; personal / non-commercial notice, see docs/architecture.md) and GDELT
+DOC (corridors only), queries from the plan in enrich_plan.py; publisher articles fetched only for items that name the
+entity and an event word.
 """
 
 from __future__ import annotations

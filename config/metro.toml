@@ -1950,7 +1950,7 @@ about = "Patna Metro"
 
 # ---------------------------------------------------------------------------------------------------------------
 # tenders: portal organisation -> metro system (and line hints from the tender title).
-# Used through the TENDERS work's generic linking hook once it exists (see README); kept ready until then.
+# Used through the TENDERS work's generic linking hook once it exists (see docs/architecture.md); kept ready until then.
 # portal: "cppp" (etenders.gov.in) or "gepnic:<host>" (state NIC GePNIC portals). org: regex on the org name / chain.
 # ---------------------------------------------------------------------------------------------------------------
 

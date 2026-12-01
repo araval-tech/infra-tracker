@@ -3,7 +3,7 @@
 Corporation pages: the URLs in config/metro.toml [[corp_page]] (robots.txt checked per host). Visible text is
 kept (headings, paragraphs, list items, table cells) for the LLM pass.
 
-News: Bing News RSS (allowed by bing.com/robots.txt; Google News RSS is disallowed, see README) with each
+News: Bing News RSS (allowed by bing.com/robots.txt; Google News RSS is disallowed, see docs/architecture.md) with each
 system's queries from the catalogue; items that name a metro system and an event word (opened, inaugurated,
 deadline, delay, cost, ...) are kept, and the publisher article is fetched when its robots.txt allows.
 

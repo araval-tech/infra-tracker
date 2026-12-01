@@ -145,7 +145,7 @@ nhidcl_rows = Table(
 
 def ensure_tables(eng) -> None:
     """Create the nhidcl_ tables (and the enrichment tables they publish to). New empty tables only; back up the
-    database by hand before the first run (README)."""
+    database by hand before the first run (docs/architecture.md)."""
     from .. import enrich_store as es
 
     es.ensure_tables(eng)

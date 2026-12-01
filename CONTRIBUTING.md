@@ -63,9 +63,9 @@ NEXT_PUBLIC_LOCALES=en,hi,bn,mr,te,ta,gu npm run dev    # http://127.0.0.1:3000
 - Always set `NEXT_PUBLIC_LOCALES=en,hi,bn,mr,te,ta,gu` for `npm run dev` and `npm run build`, as the live build
   does. Without it the build is English-only and rewrites `app/src/generated/*.ts` (tracked files); if that happens,
   don't commit those two files.
-- A full local dataset means running the crawlers (`uv run tracker crawl`, then `uv run tracker citizen-export`; the
-  README lists every command). They read public government sites for an hour or more. Run them only when you work on
-  a crawler, and never in a loop: the sources are public services.
+- A full local dataset means running the crawlers (`uv run tracker crawl`, then `uv run tracker citizen-export`;
+  [docs/architecture.md](docs/architecture.md#commands) lists every command). They read public government sites for an
+  hour or more. Run them only when you work on a crawler, and never in a loop: the sources are public services.
 - Don't run `scripts/daily.sh` or `scripts/deploy-site.sh`: they deploy the live site with the operator's
   Cloudflare login. Nothing you need for development depends on Cloudflare.
 - Optional settings are environment variables, listed by name in `.env.example` (backend) and `app/.env.example`
@@ -110,10 +110,12 @@ breaks one of them will not be merged, however good the rest is.
   not verified stays in the event log, marked "not yet verified", and nothing unverified is shown above it.
 - Gaps are shown as gaps ("not published", "no public record found yet"). Never fill a missing value with a guess,
   never draw a route that no source gives (approximate lines are drawn dashed and say so: `app/MAP_NOTES.md`), and
-  never call a cost difference an overrun unless the two figures are on the same basis (README, "Costs").
+  never call a cost difference an overrun unless the two figures are on the same basis
+  ([docs/architecture.md, "Costs"](docs/architecture.md#costs)).
 - No names of private individuals: a contractor value that may be a person's own name is replaced by a marker
-  (`src/infra_tracker/names.py`), and a builder gets a page only as a registered firm (README, "Agencies and
-  builders"). Phone numbers and e-mail addresses are removed from what is published.
+  (`src/infra_tracker/names.py`), and a builder gets a page only as a registered firm
+  ([docs/architecture.md, "Agencies and builders"](docs/architecture.md#agencies-and-builders-contract-221)). Phone
+  numbers and e-mail addresses are removed from what is published.
 
 ### Maps follow the Survey of India boundary
 

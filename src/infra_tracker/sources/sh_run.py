@@ -30,6 +30,10 @@ def crawl(engine, layer: str = hc.SH, steps: list[str] | None = None, *, force: 
                 res = cw.crawl_wb(engine, cfg, run_id=run_id, force=force, log=log)
             elif name == "adb":
                 res = cw.crawl_adb(engine, cfg, run_id=run_id, force=force, log=log)
+                # the host gated the pages: do not ask it for the PDFs today
+                docs = {} if res.get("blocked") else cw.crawl_lender_documents(engine, cfg, run_id=run_id, log=log)
+                res = {**res, "documents": docs, "errors": res.get("errors", 0) + docs.get("errors", 0),
+                       "blocked": res.get("blocked", 0) + docs.get("blocked", 0)}
             else:
                 res = cw.crawl_agency(engine, cfg, run_id=run_id, force=force, log=log, layer=layer)
             res = {"status": "blocked" if res.get("blocked") and not (res.get("pages") or res.get("new_docs") or res.get("records"))

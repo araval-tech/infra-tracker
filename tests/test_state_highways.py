@@ -255,6 +255,63 @@ def test_tender_title_length(title, km, n):
     assert (basis is None) == (km is None)
 
 
+def test_lender_document_facts_need_their_words():
+    """Facts of config/sh_lender_documents.toml: only with the quote (and what it rests on) in the stored document."""
+    cfg = hc.load_config(hc.SH)
+    docs = hc.lender_documents(cfg)
+    assert {d["programme"] for d in docs} <= {p["id"] for p in hc.programmes(cfg)}
+    c = next(d for d in docs if d["programme"] == "adb-41629-013")
+    rid = "bsrdcl:adb-41629-013"
+    body = "\n".join(hc.lender_quotes(c))
+    doc = {"id": "d", "url": c["url"], "title": c["title"], "content_date": "2026-12-02", "body": body, "meta": {"document": c["url"]}}
+    facts = sr._lender_document_facts(hc.SH, rid, docs, doc)
+    got = {(f["project_key"].rsplit("/", 1)[1], f["field"]): f["value"] for f in facts}
+    assert got["sh-83", "length_km"] == 36.6 and got["sh-91", "actual_completion"] == "2021-04-30"
+    assert got["sh-88", "cost"] == {"cost_cr": 727.99, "kind": "awarded_bid", "basis_key": "epc_contract", "label": "Contract amount"}
+    # the closed loan does not complete a road its own completion report says is not finished
+    parent = {"status_key": "completed", "stage": "closed", "status_fact": None}
+    of = lambda sh: [f for f in facts if f["project_key"].endswith(sh)]  # noqa: E731
+    assert sr.resolve_status("package", of("/sh-87"), parent)[0] == "under_construction"
+    assert sr.resolve_status("package", of("/sh-91"), parent)[0] == "completed"
+    # a quote that is not in the document gives no fact, and neither does one whose second quote is missing
+    gone = {**doc, "body": body.replace("(SH-91)", "")}
+    assert not any(f["project_key"].endswith("/sh-91") and f["field"] == "actual_completion"
+                   for f in sr._lender_document_facts(hc.SH, rid, docs, gone))
+    assert sr._lender_document_facts(hc.SH, rid, docs, {**doc, "meta": {"document": "other"}}) == []
+    one = next(d for d in docs if d["programme"] == "adb-41127-013")
+    f = next(f for f in one["fact"] if f.get("also"))
+    part = {**doc, "url": one["url"], "body": f["quote"], "meta": {"document": one["url"]}}
+    assert sr._lender_document_facts(hc.SH, "bsrdcl:adb-41127-013", [{**one, "fact": [f]}], part) == []
+
+
+def test_lender_document_crawl_stores_only_the_quotes_found(tmp_path, monkeypatch):
+    from infra_tracker.sources import sh_crawl as cw
+    doc = {"programme": "p", "url": "https://www.adb.org/x.pdf", "title": "T", "published": "2022-11", "pages": [1],
+           "fact": [{"sh": "1", "field": "length_km", "value": 1.0, "quote": "SH-1 1.00 km"},
+                    {"sh": "2", "field": "length_km", "value": 2.0, "quote": "SH-2 2.00 km"}]}
+    stored, held = [], set()
+
+    class Client:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def get(self, url, **kw):
+            return type("F", (), {"content": b"%PDF-1.4", "url": url})()
+    monkeypatch.setattr(hc, "lender_documents", lambda cfg: [doc])
+    monkeypatch.setattr(hc, "polite_client", lambda *a, **kw: Client())
+    monkeypatch.setattr(cw, "pdf_page_text", lambda content, pages: "Page text\nSH-1 1.00\nkm and a name nobody needs")
+    monkeypatch.setattr(cw, "_held", lambda eng, source, key: key in held)
+    monkeypatch.setattr(cw, "_ctx", lambda *a: None)
+    monkeypatch.setattr(cw, "_store", lambda *a, **kw: (stored.append(kw), held.add(kw["key"]), "new")[2])
+    res = cw.crawl_lender_documents(None, {}, run_id="r", log=lambda *a: None)
+    assert (res["quotes"], res["quotes_missing"], len(stored)) == (1, 1, 1)
+    assert stored[0]["body"] == "SH-1 1.00 km" and stored[0]["kind"] == "adb_document"
+    assert cw.crawl_lender_documents(None, {}, run_id="r", log=lambda *a: None)["fetched"] == 0
+
+
 # ---------------------------------------------------------------------------
 # status, costs, tenders, geometry
 # ---------------------------------------------------------------------------

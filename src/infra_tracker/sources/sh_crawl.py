@@ -18,6 +18,7 @@ Everything is re-read at most once per settings.page_refresh_days (daily runs sk
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import re
@@ -258,6 +259,61 @@ def crawl_adb(eng, cfg: dict, *, run_id: str, force: bool = False, log=print) ->
             counts["new_docs"] += state == "new"
     log(f"[sh/adb] {counts}")
     return counts
+
+
+def crawl_lender_documents(eng, cfg: dict, *, run_id: str, log=print) -> dict:
+    """Fetch each PDF of config/sh_lender_documents.toml once (again only when its quotes change), look for every quote
+    on the configured pages and store the ones found, nothing else of the document."""
+    docs = hc.lender_documents(cfg)
+    counts = {"documents": len(docs), "fetched": 0, "held": 0, "quotes": 0, "quotes_missing": 0, "new_docs": 0,
+              "errors": 0, "blocked": 0}
+    todo = [(d, hc.lender_quotes(d)) for d in docs]
+    todo = [(d, q, f"{d['url']}#{_quotes_sha(q)}") for d, q in todo]
+    counts["held"] = sum(_held(eng, hc.SRC_ADB, key) for _, _, key in todo)
+    todo = [t for t in todo if not _held(eng, hc.SRC_ADB, t[2])]
+    if not todo:
+        return counts
+    ctx = _ctx(eng, run_id, log)
+    with hc.polite_client(hc.SRC_ADB, run_id, eng, hosts=("www.adb.org",), store=False, max_retries=1, timeout=180) as client:
+        for d, quotes, key in todo:
+            try:
+                f = client.get(d["url"], ext="pdf", ok_statuses=(200,))
+                if len(f.content) > PDF_MAX_BYTES or not f.content.startswith(b"%PDF"):
+                    raise FetchError(f"not a PDF, or {len(f.content)} bytes")
+                text = pdf_page_text(f.content, d["pages"])
+            except (Blocked, RobotsDisallowed) as exc:
+                counts["blocked"] += 1
+                log(f"[sh/adb] {d['url']}: {exc}")
+                break  # the host is gating us today: stop, never retry around it
+            except Exception as exc:  # noqa: BLE001 - one unreadable PDF must not stop the others
+                counts["errors"] += 1
+                log(f"[sh/adb] {d['url']}: {str(exc)[:120]}")
+                continue
+            counts["fetched"] += 1
+            found = [q for q in quotes if hc.quote_in(q, text)]
+            for q in quotes:
+                if q not in found:
+                    log(f"[sh/adb] {d['programme']}: quote not found: {q[:90]}")
+            counts["quotes"] += len(found)
+            counts["quotes_missing"] += len(quotes) - len(found)
+            if not found:
+                continue
+            state = _store(client, eng, ctx, source=hc.SRC_ADB, kind="adb_document", key=key, url=d["url"], title=d["title"],
+                           published_at=None, body="\n".join(found),
+                           meta={"programme": d["programme"], "document": d["url"], "published": d["published"]})
+            counts["new_docs"] += state == "new"
+    log(f"[sh/adb documents] {counts}")
+    return counts
+
+
+def _quotes_sha(quotes: list[str]) -> str:
+    return hashlib.sha256("\n".join(quotes).encode()).hexdigest()[:12]
+
+
+def pdf_page_text(content: bytes, pages: list[int]) -> str:
+    import pdfplumber
+    with pdfplumber.open(io.BytesIO(content)) as pdf:
+        return "\n".join(pdf.pages[n - 1].extract_text() or "" for n in pages if 0 < n <= len(pdf.pages))
 
 
 def _adb_candidates(acts: dict, have: set[str]) -> list[dict]:

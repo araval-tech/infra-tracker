@@ -119,6 +119,24 @@ progress it had put 35 state works and 4 city flyovers at "under construction" a
 for projects listed as Under Construction or Completed. Lengths are printed as "704 m", "370.18m", "1.037 km" or a bare
 number (metres on the bridge lists); "NOT FINALISED", two lengths on one line and a road's bare "2.8" stay empty.
 
+## ADB completion reports (2026-12-02)
+
+Read as `config/sh_lender_documents.toml` (every quote checked word for word by the crawler; only the quotes are stored):
+Bihar State Highways (41127, Aug 2018), Bihar State Highways II (41629 / 44425, Nov 2022) and MP State Roads III (43063,
+Jun 2019). They give lengths, and where one contract is one road the rupee contract amount, the company and the
+completion date. Bihar II's report says SH-78, SH-87 and SH-88 were not finished in November 2022; the closed loan had
+them at "completed". No later official word on them was found, and its expected dates (June / December 2023) are not
+used as a schedule, so the rows are not counted as late.
+
+With a published length the map rule can decide: 11 of these roads' OSM lines fit it and are now exact, and 4 (SH-74,
+SH-83, SH-86, MP SH-52) lose their approximate line because OSM has tagged only part of the road.
+
+Not taken from them: roads where one figure covers two highways or the report numbers a road differently from page to
+page (MP III SH-13, 15, 35, 38, 44, 48), contract amounts of roads built under several contracts, US$ costs, and the
+Chhattisgarh report (44427), which names roads and not highway numbers. Fetched but not entered yet: the completion reports
+of MP II, MP District Roads and Connectivity, Jharkhand, UP, Rajasthan T1 and Uttarakhand, and the procurement plans of
+Bihar III and Tamil Nadu, whose awarded-contract tables parse cleanly (contractor, signing date, US$ amount).
+
 ## Where the remaining gaps were looked for (2026-12-02)
 
 - Schedules and % progress of the tender-derived rows (330): the portals' award and result pages are behind a captcha;

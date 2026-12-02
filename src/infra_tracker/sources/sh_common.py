@@ -206,6 +206,28 @@ def programmes(cfg: dict) -> list[dict]:
     return list(cfg.get("programme", []))
 
 
+LENDER_FIELDS = ("length_km", "cost", "actual_completion", "status_hint", "contractor")
+
+
+def lender_documents(cfg: dict, path: str | None = None) -> list[dict]:
+    """config/sh_lender_documents.toml (see its header) for the programmes of this config."""
+    p = Path(path) if path else config.REPO_ROOT / "config" / "sh_lender_documents.toml"
+    if not p.exists():
+        return []
+    ids = {x["id"] for x in programmes(cfg)}
+    with open(p, "rb") as fh:
+        docs = [d for d in tomllib.load(fh).get("document", []) if d["programme"] in ids]
+    for d in docs:
+        for f in d["fact"]:
+            if f["field"] not in LENDER_FIELDS or not f["quote"] or len(f["quote"]) > 400:
+                raise ValueError(f"sh_lender_documents.toml: bad fact {f['field']!r} for SH-{f['sh']} of {d['programme']}")
+    return docs
+
+
+def lender_quotes(doc: dict) -> list[str]:
+    return list(dict.fromkeys(q for f in doc["fact"] for q in (f["quote"], f.get("also")) if q))
+
+
 def projects(cfg: dict) -> list[dict]:
     return list(cfg.get("project", []))
 

@@ -136,6 +136,7 @@ def collect(conn, cfg: dict, layer: str = hc.SH) -> dict[str, list[dict]]:
                                    as_of=f.get("as_of") or d.get("published_at"),
                                    data={"lender": "World Bank", "doc_kind": d["kind"], "loan": f.get("loan")}))
     # ---- ADB
+    lender_docs = hc.lender_documents(cfg)
     for d in _docs(conn, hc.SRC_ADB):
         p = progs.get(d["meta"].get("programme"))
         if not p:
@@ -147,6 +148,9 @@ def collect(conn, cfg: dict, layer: str = hc.SH) -> dict[str, list[dict]]:
                                    data={"lender": "ADB", "doc_kind": "iati", "iati": f.get("iati")}))
         elif d["kind"] == "adb_page":
             for f in _adb_page_facts(layer, rid, p, d):
+                out[f["project_key"]].append(f)
+        elif d["kind"] == "adb_document":
+            for f in _lender_document_facts(layer, rid, lender_docs, d):
                 out[f["project_key"]].append(f)
     # ---- agency pages
     for d in _docs(conn, hc.SRC_AGENCY):
@@ -225,6 +229,26 @@ def _adb_page_facts(layer, rid, p, d) -> list[dict]:
         out.append(_f(layer, prid, "sh_numbers", [s["sh"]], title, d, "lender", hc.SRC_ADB, data=base))
         out.append(_f(layer, prid, "listed", {"first": s.get("first"), "last": s.get("last"), "titles": s.get("titles")},
                       title, d, "lender", hc.SRC_ADB, as_of=s.get("first"), data=base))
+    return out
+
+
+def _lender_document_facts(layer, rid, lender_docs, d) -> list[dict]:
+    """The configured facts of one stored lender document (sh_lender_documents.toml) whose words are in it."""
+    out = []
+    for c in lender_docs:
+        if c["url"] != d["meta"].get("document"):
+            continue
+        for f in c["fact"]:
+            if not hc.quote_in(f["quote"], d["body"] or "") or (f.get("also") and not hc.quote_in(f["also"], d["body"] or "")):
+                continue
+            value = f["value"]
+            if f["field"] == "cost":
+                value = {"cost_cr": float(value), "kind": f["kind"], "basis_key": f["basis_key"], "label": f["label"]}
+            data = {"lender": "ADB", "doc_kind": "document", **({"scope": "package"} if f["field"] == "cost" else {}),
+                    **({"role": "contractor"} if f["field"] == "contractor" else {}), **({"also": f["also"]} if f.get("also") else {})}
+            as_of = f["value"] if f["field"] == "actual_completion" else c["published"]
+            out.append(_f(layer, f"{rid}/sh-{f['sh'].lower()}", f["field"], value, f["quote"], d, "lender", hc.SRC_ADB,
+                          as_of=as_of, data=data))
     return out
 
 

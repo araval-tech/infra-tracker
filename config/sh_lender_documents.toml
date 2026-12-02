@@ -1,0 +1,460 @@
+# Facts about single state highways that a lender's own document prints and no crawled page does (read by
+# sources/sh_crawl.crawl_lender_documents, used by sources/sh_registry). One [[document]] per PDF:
+#   programme   the [[programme]] id in config/state_highways.toml whose SH rows ("<programme>/sh-<n>") the facts belong to
+#   url, title, published (as printed on the cover), pages (PDF pages the quotes are on)
+#   [[document.fact]] sh, field, value, quote, and where needed:
+#     also      a second quote the fact rests on (which road a contract package is)
+#     kind, basis_key, label   for field = "cost" (value in crore)
+# Rules: a quote is the words of the PDF's text layer, line breaks as spaces, and is checked word for word when the
+# document is fetched; a fact whose quote (or `also`) is not found is dropped and logged. Only the quotes are stored.
+# Rupees and ₹ million are written as crore. No other figure is worked out, with one exception: the length of a highway the document lists only in sections is the sum of
+# those sections, all of them inside the quote. US$ amounts are not converted and not entered here. A contractor is
+# entered only when the document names a company.
+# Not entered: MP III SH-13, SH-15, SH-35, SH-38, SH-44, SH-48 (one figure for two roads, or a road the document numbers
+# differently from page to page); Bihar II contract amounts of SH-78, SH-81, SH-83, SH-90 (several contracts per road).
+
+[[document]]
+programme = "adb-41127-013"
+url = "https://www.adb.org/sites/default/files/project-documents/41127/41127-013-pcr-en.pdf"
+title = "ADB completion report, Bihar State Highways Project (August 2018)"
+published = "2018-08"
+pages = [22, 27, 28]
+
+[[document.fact]]
+sh = "68"
+field = "length_km"
+value = 83.05
+quote = "83.05 1 4 179 49 SH-68 Sheogunj–Baidrabad"
+
+[[document.fact]]
+sh = "69"
+field = "length_km"
+value = 154.16
+quote = "154.16 3 5 364 93 SH-69 Dumaria–Ranitalab"
+
+[[document.fact]]
+sh = "70"
+field = "length_km"
+value = 58.3
+quote = "58.30 - - 156 18 SH-70 Gaya–Rjauli"
+
+[[document.fact]]
+sh = "71"
+field = "length_km"
+value = 85.2
+quote = "85.20 1 4 241 82 SH-71 Jehanabad–Parwatipur"
+
+[[document.fact]]
+sh = "73"
+field = "length_km"
+value = 88.0
+quote = "88.00 - 3 39 44 SH-73 Siwan–Shitalpur"
+
+[[document.fact]]
+sh = "74"
+field = "length_km"
+value = 85.16
+quote = "85.16 - 3 99 33 SH-74 Hajipur–Aseraj"
+
+[[document.fact]]
+sh = "75"
+field = "length_km"
+value = 46.72
+quote = "46.72 - 5 4 45 SH-75 Arbhanga–Madhwapur"
+
+[[document.fact]]
+sh = "76"
+field = "length_km"
+value = 121.67
+quote = "121.67 4 9 111 34 SH-76 Araia–Bhaptiyahi"
+
+[[document.fact]]
+sh = "77"
+field = "length_km"
+value = 102.88
+quote = "102.88 - 9 46 51 SH-77 Krsela–Forbesgunj"
+
+[[document.fact]]
+sh = "71"
+field = "actual_completion"
+value = "2011-06-30"
+quote = "2011 16–20 May ADB project review mission 30 June Completion of civil works contract package 4 and 6"
+also = "24 November Contract signing for the civil works contract package 4 (SH-71)"
+
+[[document.fact]]
+sh = "74"
+field = "actual_completion"
+value = "2011-06-30"
+quote = "2011 16–20 May ADB project review mission 30 June Completion of civil works contract package 4 and 6"
+also = "22 November Contract signing for the civil works contract package 6 (SH-74)"
+
+[[document.fact]]
+sh = "70"
+field = "actual_completion"
+value = "2011-11-30"
+quote = "2011 16–20 May ADB project review mission 30 June Completion of civil works contract package 4 and 6 18–20 August ADB Special loan administration mission 30 November Completion of civil works contract package 3"
+also = "19 December Contract signing for the civil works contract package 3 (SH-70)"
+
+[[document.fact]]
+sh = "73"
+field = "actual_completion"
+value = "2012-01-31"
+quote = "2012 30–31 January ADB project consultation mission 31 January Completion of civil works contract package 5"
+also = "3 July Contract signing for the civil works contract package 5 (SH-73)"
+
+[[document.fact]]
+sh = "75"
+field = "actual_completion"
+value = "2012-03-31"
+quote = "2012 30–31 January ADB project consultation mission 31 January Completion of civil works contract package 5 31 March Completion of civil works contract package 7"
+also = "9 July Contract signing for the civil works contract package 7 (SH-75)"
+
+[[document.fact]]
+sh = "68"
+field = "actual_completion"
+value = "2016-03-13"
+quote = "2016 Substantial completion of civil works contract package 1 and 2 13 March (SH68 and SH 69)"
+
+[[document.fact]]
+sh = "69"
+field = "actual_completion"
+value = "2016-03-13"
+quote = "2016 Substantial completion of civil works contract package 1 and 2 13 March (SH68 and SH 69)"
+
+[[document]]
+programme = "adb-41629-013"
+url = "https://www.adb.org/sites/default/files/project-documents/41629/41629-013-44425-013-pcr-en.pdf"
+title = "ADB completion report, Bihar State Highways II Project (November 2022)"
+published = "2022-11"
+pages = [32, 41, 44, 45, 46]
+
+[[document.fact]]
+sh = "78"
+field = "length_km"
+value = 94.2
+quote = "1 / SH-78 Bihta–Sarmera Road 46.70 7/2 114 2 / SH-78 Bihta–Sarmera Road 47.50 13/1 104"
+
+[[document.fact]]
+sh = "81"
+field = "length_km"
+value = 83.3
+quote = "8 / SH-81 Sakkadi–Saharj Road. 44.00 6 144 9 / SH-81 Sahari to Nasrigunj Road 39.30 10 64"
+
+[[document.fact]]
+sh = "83"
+field = "length_km"
+value = 36.6
+quote = "1 / SH-83 Bagi–Barbigha Road 36.60 4 124"
+
+[[document.fact]]
+sh = "86"
+field = "length_km"
+value = 28.2
+quote = "2 / SH-86 Saraiya–Motipur Road 28.20 8/1 80"
+
+[[document.fact]]
+sh = "87"
+field = "length_km"
+value = 67.48
+quote = "3 / SH-87 Runnisaidpur–Bhiswa Road 67.48 3 /1 156"
+
+[[document.fact]]
+sh = "88"
+field = "length_km"
+value = 120.35
+quote = "4 / SH-88 Varuna Bridge–Rasiyari Road 120.35 22 273"
+
+[[document.fact]]
+sh = "89"
+field = "length_km"
+value = 31.3
+quote = "5 / SH-89 Siwan–Siswan Road 31.30 6 91"
+
+[[document.fact]]
+sh = "90"
+field = "length_km"
+value = 64.71
+quote = "3 / SH-90 Mohammadpur–Karan Kudariya Road 20.00 8 60 4 / SH-90 Karan Kudariya–Chhapra Road 44.71 14 94"
+
+[[document.fact]]
+sh = "91"
+field = "length_km"
+value = 100.84
+quote = "4 / SH-91 Birpur–Udakishangunj Road 100.84 30 168"
+
+[[document.fact]]
+sh = "86"
+field = "cost"
+value = 177.318
+quote = "2 ICB 28.20 24-Sep-13 1,773.18 1,791.50 23.39 Road (SH-86)"
+kind = "awarded_bid"
+basis_key = "epc_contract"
+label = "Contract amount"
+
+[[document.fact]]
+sh = "87"
+field = "cost"
+value = 364.899
+quote = "Bhiswa Road ICB 67.49 31-Oct-13 3,648.99 3,476.04 36.86 (SH-87)"
+kind = "awarded_bid"
+basis_key = "epc_contract"
+label = "Contract amount"
+
+[[document.fact]]
+sh = "88"
+field = "cost"
+value = 727.99
+quote = "Rasiyari ICB 120.35 22-Oct-13 7,279.90 4,898.99 60.80 Road (SH-88)"
+kind = "awarded_bid"
+basis_key = "epc_contract"
+label = "Contract amount"
+
+[[document.fact]]
+sh = "89"
+field = "cost"
+value = 149.899
+quote = "ICB 31.30 15-Jul-13 1,498.99 1,414.53 19.84 Infrastructure Ltd. Road (SH-89)"
+kind = "awarded_bid"
+basis_key = "epc_contract"
+label = "Contract amount"
+
+[[document.fact]]
+sh = "91"
+field = "cost"
+value = 328.893
+quote = "4 Udakishungunj ICB 101.70 28-Sep-11 3,288.93 3,425.37 47.63 Engineers and Road (SH-91)"
+kind = "awarded_bid"
+basis_key = "epc_contract"
+label = "Contract amount"
+
+[[document.fact]]
+sh = "89"
+field = "actual_completion"
+value = "2018-06-24"
+quote = "2018 31 March Schedule loan completion date (L2894) 31 May Completion of civil works contracts (SH-81-2) 31 May Completion of civil works contracts (SH-90-2) 24 June Completion of civil works contracts (SH-89) 30 June Completion of civil works contracts (SH-90-1)"
+
+[[document.fact]]
+sh = "90"
+field = "actual_completion"
+value = "2018-06-30"
+quote = "2018 31 March Schedule loan completion date (L2894) 31 May Completion of civil works contracts (SH-81-2) 31 May Completion of civil works contracts (SH-90-2) 24 June Completion of civil works contracts (SH-89) 30 June Completion of civil works contracts (SH-90-1)"
+
+[[document.fact]]
+sh = "83"
+field = "actual_completion"
+value = "2020-05-15"
+quote = "2020 12 February Financial closing date (L2894) 15 May Completion of civil works contracts (ROB, SH-83) 31 May Completion of civil works contracts (SH-86) 31 May Completion of consultancy contracts for CSC (L2894, SH-83 and SH-88) 30 June Completion of civil works contracts (SH-78-2) 30 September Completion of civil works contracts (SH-81-1)"
+
+[[document.fact]]
+sh = "86"
+field = "actual_completion"
+value = "2020-05-31"
+quote = "2020 12 February Financial closing date (L2894) 15 May Completion of civil works contracts (ROB, SH-83) 31 May Completion of civil works contracts (SH-86) 31 May Completion of consultancy contracts for CSC (L2894, SH-83 and SH-88) 30 June Completion of civil works contracts (SH-78-2) 30 September Completion of civil works contracts (SH-81-1)"
+
+[[document.fact]]
+sh = "81"
+field = "actual_completion"
+value = "2020-09-30"
+quote = "2020 12 February Financial closing date (L2894) 15 May Completion of civil works contracts (ROB, SH-83) 31 May Completion of civil works contracts (SH-86) 31 May Completion of consultancy contracts for CSC (L2894, SH-83 and SH-88) 30 June Completion of civil works contracts (SH-78-2) 30 September Completion of civil works contracts (SH-81-1)"
+
+[[document.fact]]
+sh = "91"
+field = "actual_completion"
+value = "2021-04-30"
+quote = "2021 30 April Completion of civil works contracts (SH-91)"
+
+[[document.fact]]
+sh = "78"
+field = "status_hint"
+value = "under_construction"
+quote = "1. SH-78 is expected to be completed by June 2023, SH-87 and SH-88 are expected to be completed progressively by December 2023."
+
+[[document.fact]]
+sh = "87"
+field = "status_hint"
+value = "under_construction"
+quote = "1. SH-78 is expected to be completed by June 2023, SH-87 and SH-88 are expected to be completed progressively by December 2023."
+
+[[document.fact]]
+sh = "88"
+field = "status_hint"
+value = "under_construction"
+quote = "1. SH-78 is expected to be completed by June 2023, SH-87 and SH-88 are expected to be completed progressively by December 2023."
+
+[[document]]
+programme = "adb-43063-013"
+url = "https://www.adb.org/sites/default/files/project-documents/43063/43063-013-pcr-en.pdf"
+title = "ADB completion report, Madhya Pradesh State Roads Project III (June 2019)"
+published = "2019-06"
+pages = [27, 37]
+
+[[document.fact]]
+sh = "2"
+field = "length_km"
+value = 60.85
+quote = "1. Bhind-Ater-Porsa (SH2) 60.85 6 38"
+
+[[document.fact]]
+sh = "45"
+field = "length_km"
+value = 86.15
+quote = "2. Mihona-Lahar-Daboh-Bhander-Chirgaon Road (SH45) 86.15 4 77"
+
+[[document.fact]]
+sh = "19"
+field = "length_km"
+value = 147.37
+quote = "3. Pichhore-Chanderi-Mungawali-Onder-Kurwai Road (SH19) 147.37 26 142"
+
+[[document.fact]]
+sh = "41"
+field = "length_km"
+value = 108.71
+quote = "6. Agar-Barod-Alot-Jawra Road (SH41) 108.71 19 146"
+
+[[document.fact]]
+sh = "51"
+field = "length_km"
+value = 87.04
+quote = "7. Pachor-Chapikheda-Jirapur-Machalpur-Soyat (SH-51) 87.04 15 124"
+
+[[document.fact]]
+sh = "42"
+field = "length_km"
+value = 47.48
+quote = "10. Rahatgarh-Khurai-Khimlasa Road (SH42) 47.48 2 46"
+
+[[document.fact]]
+sh = "47"
+field = "length_km"
+value = 62.41
+quote = "11. Damoh-Hata-Gaisabad-Semariya Road (SH47) 62.41 14 72"
+
+[[document.fact]]
+sh = "52"
+field = "length_km"
+value = 86.13
+quote = "14. Sundara-Singpur-Kothi-Jaitwara-Birsinghpur-Semaria Road (SH52) 86.13 21 124"
+
+[[document.fact]]
+sh = "55"
+field = "length_km"
+value = 71.29
+quote = "15. Sidhi-Beohari Road (SH55) 71.29 1 121"
+
+[[document.fact]]
+sh = "2"
+field = "cost"
+value = 62.8762
+quote = "1 Gangotri Enterprises Ltd, India Bhind-Ater-Porsa (SH2) ICB 29/06/2011 ₹ 628,762,351 829,456,829 11,225,889"
+kind = "awarded_bid"
+basis_key = "epc_contract"
+label = "Original contract amount"
+
+[[document.fact]]
+sh = "2"
+field = "contractor"
+value = "Gangotri Enterprises Ltd"
+quote = "1 Gangotri Enterprises Ltd, India Bhind-Ater-Porsa (SH2) ICB 29/06/2011 ₹ 628,762,351 829,456,829 11,225,889"
+
+[[document.fact]]
+sh = "45"
+field = "cost"
+value = 87.0845
+quote = "ICB 29/06/2011 870,844,742 1,118,933,574 14,336,105 Enterprises Ltd., India (JV) Road (SH45)"
+kind = "awarded_bid"
+basis_key = "epc_contract"
+label = "Original contract amount"
+
+[[document.fact]]
+sh = "19"
+field = "cost"
+value = 145.8996
+quote = "3 KNR Constructions Ltd., India ICB 30/06/2011 1,458,996,069 2,235,450,913 31,906,188 Kurwai Road (SH19)"
+kind = "awarded_bid"
+basis_key = "epc_contract"
+label = "Original contract amount"
+
+[[document.fact]]
+sh = "19"
+field = "contractor"
+value = "KNR Constructions Ltd."
+quote = "3 KNR Constructions Ltd., India ICB 30/06/2011 1,458,996,069 2,235,450,913 31,906,188 Kurwai Road (SH19)"
+
+[[document.fact]]
+sh = "41"
+field = "cost"
+value = 133.0893
+quote = "5 M/s Montecario Construction Ltd. Agar-Barod-Alot-Jawra Road (SH41) ICB 04/07/2011 ₹ 1,330,893,112 1,571,256,423 24,334,043"
+kind = "awarded_bid"
+basis_key = "epc_contract"
+label = "Original contract amount"
+
+[[document.fact]]
+sh = "51"
+field = "cost"
+value = 101.3111
+quote = "6 ICB 30/06/2011 1,013,111,114 1,165,252,833 17,912,245 Contractors, India (JV) Soyat (SH-51)"
+kind = "awarded_bid"
+basis_key = "epc_contract"
+label = "Original contract amount"
+
+[[document.fact]]
+sh = "42"
+field = "cost"
+value = 39.5004
+quote = "8 Gangotri Enterprises Ltd, India Rahatgarh-Khurai-Khimlasa Road (SH42) ICB 29/06/2011 ₹ 395,003,821 486,250,809 6,349,701"
+kind = "awarded_bid"
+basis_key = "epc_contract"
+label = "Original contract amount"
+
+[[document.fact]]
+sh = "42"
+field = "contractor"
+value = "Gangotri Enterprises Ltd"
+quote = "8 Gangotri Enterprises Ltd, India Rahatgarh-Khurai-Khimlasa Road (SH42) ICB 29/06/2011 ₹ 395,003,821 486,250,809 6,349,701"
+
+[[document.fact]]
+sh = "47"
+field = "cost"
+value = 80.1767
+quote = "9 Montecarlo Construction Ltd., India ICB 04/07/2011 801,766,621 1,102,521,624 15,728,693 (SH47)"
+kind = "awarded_bid"
+basis_key = "epc_contract"
+label = "Original contract amount"
+
+[[document.fact]]
+sh = "47"
+field = "contractor"
+value = "Montecarlo Construction Ltd."
+quote = "9 Montecarlo Construction Ltd., India ICB 04/07/2011 801,766,621 1,102,521,624 15,728,693 (SH47)"
+
+[[document.fact]]
+sh = "52"
+field = "cost"
+value = 93.8
+quote = "12 GVR Infra Projects Ltd., India ICB 04/07/2011 937,999,540 1,150,968,507 15,566,848 Birsinghpur-Semaria Road (SH52)"
+kind = "awarded_bid"
+basis_key = "epc_contract"
+label = "Original contract amount"
+
+[[document.fact]]
+sh = "52"
+field = "contractor"
+value = "GVR Infra Projects Ltd."
+quote = "12 GVR Infra Projects Ltd., India ICB 04/07/2011 937,999,540 1,150,968,507 15,566,848 Birsinghpur-Semaria Road (SH52)"
+
+[[document.fact]]
+sh = "55"
+field = "cost"
+value = 61.1023
+quote = "13 GVR Infra Projects Ltd., India Sidhi-Beohari Road (SH55) ICB 04/07/2011 ₹ 611,023,470 796,621,786 10,081,854"
+kind = "awarded_bid"
+basis_key = "epc_contract"
+label = "Original contract amount"
+
+[[document.fact]]
+sh = "55"
+field = "contractor"
+value = "GVR Infra Projects Ltd."
+quote = "13 GVR Infra Projects Ltd., India Sidhi-Beohari Road (SH55) ICB 04/07/2011 ₹ 611,023,470 796,621,786 10,081,854"

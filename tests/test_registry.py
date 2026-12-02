@@ -21,6 +21,8 @@ PHONE_RE = re.compile(r"(?<![\d.])[6-9]\d{9}(?![\d.])")
 
 ATTRS = next(l for l in dl.LAYERS if l.role == "nhai_attrs")
 GEOM = next(l for l in dl.LAYERS if l.role == "nhai_geom")
+FILL = next(l for l in dl.LAYERS if l.role == "nhai_geom_fill")
+STATES = next(l for l in dl.LAYERS if l.role == "states")
 
 
 def nhai_props(upc, **kw):
@@ -243,6 +245,56 @@ def test_geometry_layer_and_change_is_history_only(engine):
     v = _versions(engine, "nhai:N/1/A/TS")
     assert [x.kind for x in v] == ["baseline", "change"] and json.loads(v[1].changes)[0]["field"] == "geometry"
     assert _events(engine) == []  # a route redraw is history, not an event
+
+
+def _routes(engine):
+    with engine.connect() as conn:
+        return {r.native_id: json.loads(r.geometry) if r.geometry else None
+                for r in conn.execute(select(db.registry_projects.c.native_id, db.registry_projects.c.geometry))}
+
+
+def test_fill_layer_draws_only_missing_routes_that_fit_the_record(engine):
+    def line(*pts):
+        return {"type": "MultiLineString", "coordinates": [[list(p) for p in pts]]}
+
+    def layer(**by_upc):
+        return {"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": g, "properties": {"upc": f"N/1/{k}/TS"}}
+                                                          for k, g in by_upc.items()]}
+
+    assert FILL.property_names == ("upc", "geom") and "propertyName=upc,geom" in dl.layer_url(FILL)  # no contact numbers
+    ctx = ctx_for(engine)
+    states = {"type": "FeatureCollection", "features": [
+        {"type": "Feature", "properties": {"st_nm": "Telangana"},
+         "geometry": {"type": "Polygon", "coordinates": [[[78, 17], [81, 17], [81, 20], [78, 20], [78, 17]]]}}]}
+    km10 = line((79.0, 18.0), (79.0, 18.0 + 10 / 111.195))
+    far = line((90.0, 25.0), (90.0, 25.0 + 10 / 111.195))
+    f = fetched_from(STATES, states, "2026-12-02", "st1")
+    f.update(fetched_from(ATTRS, payload([nhai_props(f"N/1/{k}/TS", length="10", adv_length="10") for k in "ABCDE"]),
+                          "2026-12-02", "s1"))
+    f.update(fetched_from(GEOM, layer(A=line((79.5, 18.5), (79.5, 18.59))), "2026-12-02", "g1"))
+    f.update(fetched_from(FILL, layer(A=km10, B=km10, C=line((79.0, 18.0), (79.0, 18.5)), D=far), "2026-12-02", "x1"))
+    layers = (STATES, ATTRS, GEOM, FILL)
+    with engine.begin() as conn:
+        for name, res in f.items():
+            conn.execute(db.registry_snapshots.insert().values(
+                id=res["snapshot_id"], run_id="t", source="nhai_dl", layer=name, snapshot_date="2026-12-02",
+                fetched_at="2026-12-02T00:00:00", url="https://x", sha256=res["sha256"], status="ok"))
+    out = dl.ingest(ctx, f, layers=layers)
+    r = _routes(engine)
+    assert r["N/1/A/TS"]["coordinates"][0] == [79.5, 18.5]  # the first layer's route is never replaced
+    assert r["N/1/B/TS"]["coordinates"][0] == [79.0, 18.0]  # no route there: filled
+    assert r["N/1/C/TS"] is None and r["N/1/D/TS"] is None and r["N/1/E/TS"] is None
+    # C: 55 km drawn for a 10 km record; D: in no state of the record; E: in neither layer
+    assert out["nhai_geometry_filled"] == 1 and out["nhai_geometry_held"] == 2
+    # the first layer publishes B later: its route replaces the filled one, and the fill never takes it back
+    f2 = fetched_from(GEOM, layer(A=line((79.5, 18.5), (79.5, 18.59)), B=line((79.7, 18.7), (79.7, 18.79))), "2026-12-03", "g2")
+    f2.update(fetched_from(FILL, layer(A=km10, B=km10), "2026-12-03", "x2"))
+    with engine.begin() as conn:
+        conn.execute(db.registry_snapshots.insert().values(
+            id="g2", run_id="t", source="nhai_dl", layer=GEOM.name, snapshot_date="2026-12-03",
+            fetched_at="2026-12-03T00:00:00", url="https://x", sha256="g2", status="ok"))
+    dl.ingest(ctx, f2, layers=layers)
+    assert _routes(engine)["N/1/B/TS"]["coordinates"][0] == [79.7, 18.7]
 
 
 # --- linking + the seed's like-for-like cost comparison ---------------------------------------------------------

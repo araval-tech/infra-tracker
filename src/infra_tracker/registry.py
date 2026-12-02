@@ -2,7 +2,7 @@
 
 One row per (agency, project id) in `registry_projects`:
   NHAI    UPC-keyed projects (layer adv_upc_wise_alignments_wfs_layers; route geometry from
-          upc_based_allignment_of_nhai_projects)
+          upc_based_allignment_of_nhai_projects, else from adv_upc_wise_alignments_layers: fill_geometry)
   MoRTH   works by state PWDs / MoRTH ROs (morth_link_projects), keyed by PMIS project id
   NHIDCL  NHIDCL works (nhidcl_link_projects), keyed by PMIS project id
 
@@ -537,6 +537,50 @@ def apply_geometry(conn, agency: str, geoms: dict[str, dict], *, snapshot_date: 
         conn.execute(db.registry_projects.update().where(db.registry_projects.c.id == rid).values(
             **{k: (db.dumps(v) if k == "bbox" and v is not None else v) for k, v in values.items()}))
     return stats
+
+
+# a filled route is drawn when its own length is within these shares of the record's length (the layer gives some codes
+# the whole road the work is on: a flyover, a tunnel, the rest of a terminated contract)
+FILL_LENGTH = (2 / 3, 3 / 2)
+
+
+def route_misfit(row, geometry: dict | None, index: geo.AreaIndex | None) -> str | None:
+    """Why an alignment is not shown as this record's route: "length" (it and the record's length differ, or the record
+    gives none to compare) or "state" (its middle and its ends are all outside the record's states); None when it fits."""
+    km = geo.length_km(geometry)
+    if not row["length_km"] or not FILL_LENGTH[0] <= km / row["length_km"] <= FILL_LENGTH[1]:
+        return "length"
+    states = db.loads(row["states"], []) if isinstance(row["states"], str) else (row["states"] or [])
+    if index is not None and states:
+        pts = [geo.line_midpoint(geometry), *(p for part in geo.line_parts(geometry) for p in (part[0], part[-1]))]
+        if not any(index.lookup(p) in states for p in pts):
+            return "state"
+    return None
+
+
+def fill_geometry(conn, agency: str, geoms: dict[str, dict], *, layer: str, index: geo.AreaIndex | None,
+                  snapshot_date: str, snapshot_id: str | None) -> dict:
+    """Routes for records the agency's first alignment layer has none for, from `layer` (another layer of the same
+    source, keyed by the same project code). A route the first layer gave is never replaced, and an alignment that
+    does not fit its record (route_misfit) is not drawn."""
+    from_layer = {r.id: r.layer for r in conn.execute(select(db.registry_snapshots.c.id, db.registry_snapshots.c.layer))}
+    P = db.registry_projects
+    rows = conn.execute(select(P.c.native_id, P.c.geom_sha, P.c.geom_snapshot_id, P.c.length_km, P.c.states)
+                        .where(P.c.agency == agency)).mappings()
+    stats = {"held_length": 0, "held_state": 0, "held": {}}
+    fits = {}
+    for r in rows:
+        g = geoms.get(r["native_id"])
+        if not g or not g.get("geometry") or r["geom_sha"] and from_layer.get(r["geom_snapshot_id"]) != layer:
+            continue
+        why = route_misfit(r, json.loads(g["geometry"]), index)
+        if why:
+            stats[f"held_{why}"] += 1
+            stats["held"][r["native_id"]] = why
+        else:
+            fits[r["native_id"]] = g
+    st = apply_geometry(conn, agency, fits, snapshot_date=snapshot_date, snapshot_id=snapshot_id)
+    return {**stats, "drawn": st["matched"], "changed": st["changed"]}
 
 
 # ---------------------------------------------------------------------------

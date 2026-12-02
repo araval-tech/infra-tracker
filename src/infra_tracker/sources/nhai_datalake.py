@@ -42,9 +42,9 @@ TIMEOUT = 300.0
 @dataclass(frozen=True)
 class Layer:
     name: str
-    role: str  # nhai_attrs | nhai_geom | link | states | constituencies
+    role: str  # nhai_attrs | nhai_geom | nhai_geom_fill | link | states | constituencies
     agency: str | None = None
-    property_names: tuple[str, ...] = field(default_factory=tuple)  # request only these (no geometry) when set
+    property_names: tuple[str, ...] = field(default_factory=tuple)  # request only these (geometry too only if named)
     refresh_days: int = 0  # 0 = every run; otherwise re-fetch only when the stored snapshot is older than this
 
 
@@ -57,6 +57,10 @@ LAYERS = (
           property_names=("pc_id", "st_code", "st_name", "pc_no", "pc_name", "pc_categor", "status")),  # names only
     Layer("adv_upc_wise_alignments_wfs_layers", "nhai_attrs", "NHAI"),
     Layer("upc_based_allignment_of_nhai_projects", "nhai_geom", "NHAI"),
+    # The alignment of every project code (the layer the dashboard's "Advance GIS" view draws): the route of a project
+    # the layer above has none for (registry.fill_geometry). It also carries contact numbers, so only these two fields
+    # are requested. ~200 MB, so monthly.
+    Layer("adv_upc_wise_alignments_layers", "nhai_geom_fill", "NHAI", refresh_days=30, property_names=("upc", "geom")),
     Layer("morth_link_projects", "link", "MoRTH"),
     Layer("nhidcl_link_projects", "link", "NHIDCL"),
 )
@@ -483,6 +487,19 @@ def ingest(ctx: CrawlContext, fetched: dict[str, dict], layers: tuple[Layer, ...
                 _record_stats(conn, res["snapshot_id"], st)
                 out["versions"] += st.get("changed", 0)
                 out["nhai_geometry_upcs"] = st["matched"]
+        fill_layer = by_role.get("nhai_geom_fill")
+        if fill_layer is not None:
+            res = fetched.get(fill_layer.name) or {}
+            if res.get("payload"):
+                groups = registry.group_features(res["payload"]["features"], lambda p: registry._str(p.get("upc")))
+                geoms = {upc: registry.geometry_fields(geo.merge_lines(f.get("geometry") for f in feats))
+                         for upc, feats in groups.items()}
+                st = registry.fill_geometry(conn, "NHAI", geoms, layer=fill_layer.name, index=index,
+                                            snapshot_date=res["snapshot_date"], snapshot_id=res["snapshot_id"])
+                _record_stats(conn, res["snapshot_id"], st)
+                out["versions"] += st["changed"]
+                out["nhai_geometry_filled"] = st["drawn"]
+                out["nhai_geometry_held"] = st["held_length"] + st["held_state"]
 
         # MoRTH / NHIDCL link projects (attributes + geometry in one layer)
         for layer in (l for l in layers if l.role == "link"):

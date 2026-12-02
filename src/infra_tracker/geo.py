@@ -197,6 +197,11 @@ def _seg_len(a, b) -> float:
     return math.hypot((b[0] - a[0]) * k, b[1] - a[1])
 
 
+def length_km(geom: dict | None) -> float:
+    """Length of a LineString / MultiLineString in km (equirectangular, 1 degree of latitude = 111.195 km)."""
+    return sum(_seg_len(a, b) for part in line_parts(geom) for a, b in zip(part, part[1:])) * 111.195
+
+
 def line_midpoint(geom: dict | None, decimals: int = 5) -> list[float] | None:
     """The point halfway along the route (lies on the line, unlike a centroid of a curved road)."""
     parts = line_parts(geom)

@@ -10,7 +10,7 @@ the project data:
 | India land and outline (international boundary and coastline) | Survey of India, *Outline of India* (`Outline_of_India.zip`, sha256 `bf48477f…`) | The **only** layer that depicts India's international boundary or coast. |
 | State and UT lines | NHAI Data Lake `tbl_india_state_boundary` (backend export `public/data/geo/states.geojson`) | Only edges shared by two states are kept, then clipped 2 km inside the SoI polygon, so no non-SoI line touches or duplicates the international boundary. Each edge carries the two states it separates (`a`, `b`). |
 | City and town names | GeoNames (CC BY 4.0), via the backend's `public/data/geo/places.geojson` → `public/d/places.json` | 2,968 places: capitals, district headquarters and towns of 20,000+. Labels only; never a boundary. |
-| NHAI project routes | NHAI Data Lake `upc_based_allignment_of_nhai_projects` (backend export) | Simplified for the national view into `public/d/lines.json`; each project page carries its own detailed route. |
+| NHAI project routes | NHAI Data Lake `upc_based_allignment_of_nhai_projects`, else `adv_upc_wise_alignments_layers` where that alignment fits the record (backend export) | Simplified for the national view into `public/d/lines.json`; each project page carries its own detailed route. |
 | MoRTH and NHIDCL routes | Backend `public/data/geo/routes.pmtiles` (layers `morth`, `nhidcl`) | A separate layer labelled "Older records", **off by default**: these records were last updated 2016–18. |
 | Metro and RRTS lines (2.4) | Backend `public/data/geo/metro.geojson` and `geo/metro-stations.geojson`: OpenStreetMap route relations (`route=subway / light_rail / monorail`, the Namo Bharat train routes) and metro ways under construction (**© OpenStreetMap contributors**; this derived layer is licensed **ODbL**) | Property `route`: `osm` = mapped route; `approximate` = only construction ways, or a length far from the official one (draw it so it looks approximate, e.g. dashed). Lines with no OSM geometry (`route: "none"`, 43 of 101 on 09-Nov-2026) are **not drawn**; their pages say so. Credit "© OpenStreetMap contributors" in the attribution control whenever metro lines or stations are shown. Never a boundary. |
 | Fast trains (2.7) | `d/fast.json`, written by `scripts/prepare-data.mjs` from the rail export's `cat: "fast"` lines (`geo/rail.geojson`) and the metro export's (`geo/metro.geojson`, `geo/metro-stations.geojson`) (**© OpenStreetMap contributors, ODbL**) | The Mumbai–Ahmedabad HSR and the Delhi–Meerut Namo Bharat, drawn as the railway symbol; a station shared with a metro line stays in the metro layer. Never a boundary. |
@@ -18,8 +18,8 @@ the project data:
 
 | Approximate highway routes (2.6) | Backend `public/data/geo/approx.geojson` / each card's `route_approx`: straight segments placed by kilometre chainage between neighbouring packages, or between two named end places (GeoNames) | Drawn **only on corridor and project pages**, dashed and faded, with a legend pill and a tooltip ("Approximate line: not the real alignment"). Never on the national map. |
 
-Projects without a published route (897 of 1,809 NHAI projects on 08-Nov-2026) are **not drawn** on the national map. They appear
-in search and lists, and their pages say the route isn't published. No line is ever invented between places.
+Projects without a published route that fits their record (90 of 1,809 NHAI projects on 02-Dec-2026) are **not drawn**
+on the national map. They appear in search and lists, and their pages say the route isn't published. No line is ever invented between places.
 A search for an MP seat frames the camera on the seat's centre point (NHAI's `Parliament_Centroid_Points`),
 but that point is never drawn as a project.
 

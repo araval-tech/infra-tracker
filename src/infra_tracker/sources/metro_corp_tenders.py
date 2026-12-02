@@ -8,7 +8,9 @@ Per corporation, one polite session (the shared client: UA infra-tracker/0.1, ro
 
   1. each configured page is fetched (not stored as served); every <table> whose header names a tender number and
      a work column is read. Columns are recognised by their header text (HEADER_FIELDS; a page can override one
-     field's pattern). A table with a contractor column is an awards table, any other a live-tenders table.
+     field's pattern). A table with a contractor column is an awards table, any other a live-tenders table. A list
+     of posts without a table (NCRTC's awards: `posts` = css class -> column header, its further pages `next_url`)
+     is first turned into one table of its posts.
   2. only the tables, with phone numbers / e-mail addresses (and a personal name next to them) cut out, are written
      to the raw store (data/raw/<key>/<date>/<sha>.html.gz); the full page never touches disk.
   3. live rows -> `tenders` (source = key, id "<key>:<reference-number slug>", status live), `tender_versions`
@@ -39,6 +41,7 @@ import re
 import time
 import tomllib
 from dataclasses import dataclass, field
+from html import escape
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
@@ -68,6 +71,9 @@ class Page:
     url: str
     nit_pdf: bool = False
     columns: dict[str, str] = field(default_factory=dict)
+    posts: dict[str, str] = field(default_factory=dict)  # {css class: column header}: a list of posts, no <table>
+    next_url: str = ""  # "{n}" = the list's next pages (2, 3 ...), read while the page before links to them
+    max_pages: int = 1
 
 
 @dataclass
@@ -118,7 +124,8 @@ def parse_config(raw: dict) -> PagesConfig:
             if p.get("kind") not in KINDS:
                 raise ValueError(f"{key}: page kind must be one of {KINDS}")
             pages.append(Page(kind=p["kind"], url=p["url"], nit_pdf=bool(p.get("nit_pdf")),
-                              columns=dict(p.get("columns") or {})))
+                              columns=dict(p.get("columns") or {}), posts=dict(p.get("posts") or {}),
+                              next_url=p.get("next_url", ""), max_pages=int(p.get("max_pages", 1))))
         enabled = c.get("enabled", True)
         if enabled and not c.get("org"):
             raise ValueError(f"{key}: an enabled corporation needs `org`")
@@ -522,6 +529,28 @@ def parse_tables(html: str, base_url: str, overrides: dict[str, str] | None = No
     return out
 
 
+def posts_table(pages: list[str], classes: dict[str, str]) -> str:
+    """One <table> from a list of posts that has no table (NCRTC: each award is a block whose fields sit in elements
+    with their own css class, printed once for desktops and once for phones). `classes` maps the class to the column
+    header; the first one starts a new post. Repeated posts and empty template blocks are left out."""
+    first = next(iter(classes))
+    posts: list[dict[str, str]] = []
+    for html in pages:
+        cur: dict[str, str] | None = None
+        for node in LexborHTMLParser(html).css(", ".join(f".{c}" for c in classes)):
+            names = (node.attributes.get("class") or "").split()
+            key = next((c for c in classes if c in names), None)
+            if key == first:
+                cur = {}
+                posts.append(cur)
+            if cur is not None and key and key not in cur:
+                cur[key] = cell_text(node)
+    rows = list(dict.fromkeys(tuple(p.get(c, "") for c in classes) for p in posts if p.get(first)))
+    head = "".join(f"<th>{escape(h)}</th>" for h in classes.values())
+    body = "\n".join("<tr>" + "".join(f"<td>{escape(v)}</td>" for v in r) + "</tr>" for r in rows)
+    return f"<table><tr>{head}</tr>\n{body}</table>"
+
+
 def dedupe_awards(rows: list[dict]) -> list[dict]:
     """One row per (reference, contractor, award date, value): Pune lists many awards in two tables, one of them
     without the amount; the row with the amount is kept."""
@@ -550,14 +579,15 @@ _HONORIFIC = re.compile(r"^\s*(?:shri|smt|sri|kum|mr|mrs|ms|dr|adv(?:ocate)?|er)
 
 
 def clean_contractor(s: str | None) -> str | None:
-    """A contractor as published, minus phone numbers / e-mails; an individual (honorific, no firm word) is not
-    stored by name."""
+    """A contractor as published, minus phone numbers / e-mails; an individual (an honorific and no firm word, or a
+    name the one rule of names.py takes for a possible person) is not stored by name."""
+    from .. import names
     from .state_expressway_common import redact
     t, _ = redact(_norm(s))
     t = _norm(t)
     if not t or re.fullmatch(r"(?i)-+|n\.?a\.?|nil", t):
         return None
-    if _HONORIFIC.search(t) and not _FIRM.search(t):
+    if (_HONORIFIC.search(t) and not _FIRM.search(t)) or names.possible_individual(t):
         return "individual (name not stored)"
     return t[:300]
 
@@ -810,7 +840,16 @@ class CorpCrawler:
                     ctx.log(f"[{c.key}] {page.url}: {str(exc)[:160]}")
                     continue
                 counts["pages"] += 1
-                parsed = parse_tables(f.text, str(f.url), page.columns)
+                html = f.text
+                if page.posts:
+                    try:
+                        html = posts_table([html, *self._next_pages(client, page, html)], page.posts)
+                    except (RobotsDisallowed, Blocked, FetchError) as exc:
+                        # a list cut short would drop the awards of the pages not read: keep what is stored
+                        counts["errors"] += 1
+                        ctx.log(f"[{c.key}] {page.next_url}: {str(exc)[:160]}")
+                        continue
+                parsed = parse_tables(html, str(f.url), page.columns)
                 counts["tables"] += len(parsed["tables"])
                 blob, n = _clean_tables_html(parsed["tables"], f"{c.name}: {page.kind} tenders")
                 counts["redacted_values"] += n
@@ -860,6 +899,17 @@ class CorpCrawler:
             upd.append("last_ok_at")
         with eng.begin() as conn:
             db.upsert(conn, db.portal_status, row, ["portal"], upd)
+
+    @staticmethod
+    def _next_pages(client, page: Page, html: str) -> list[str]:
+        out: list[str] = []
+        for n in range(2, page.max_pages + 1):
+            url = page.next_url.format(n=n)
+            if not page.next_url or f'"{url}"' not in html:
+                break
+            html = client.get(url).text
+            out.append(html)
+        return out
 
     # -- live tenders ---------------------------------------------------------
     def _other_refs(self, conn) -> dict[str, str]:

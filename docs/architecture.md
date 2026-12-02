@@ -625,6 +625,18 @@ by name. Survey of the other 15 corporations (JavaScript-only, TLS errors, stale
 `docs/research/metro-corp-tenders.md`. First run 2026-11-25: GMRC 86 live tenders (14 linked to a line) + 352 awards,
 Pune Metro 54 + 141 awards, CMRL 219 awards.
 
+**Packages from other sources** (`sources/metro_package_sources.py`, `config/metro_packages.toml`, contract 2.28). The
+corporations' award pages and tenders give packages for few lines, so `metro_packages.load` adds (a) the "Contract |
+Contractor" tables on The Metro Rail Guy's information pages (`tmrg_posts`, tier specialist: at most 15 quoted words, the
+page's date, history only; a lowest bidder, a cancelled tender or a terminated contract is not an award), (b) awards that a
+stock-exchange filing (tier filing) or a post of that site states (each kept only while its words are in the stored
+document), and (c) tenders named by a `[[tender]]` rule (DMRC tenders for Patna). A package several sources state is one
+row: the best tier first, the others in `also`. No money figure is read from the tables: they print none, and the site's
+"X wins" headlines often report a lowest bid. `builders/index.json` counts official packages only.
+A contractor name withheld in one metro row is withheld in every other one (`sources/metro_names.py`): the withheld names,
+read in memory from the rows of the award facts and the specialist cells, are matched to every contractor value, `also`
+statement and quote of the metro files, spelled another way or inside a joint venture too, and removed from their texts.
+
 **First run (2026-11-08/09).** Crawl: PIB 140 releases (120 s), Parliament 328 answers (~10 min over two runs),
 corporation pages 12 (95 s), news 253 items (258 s), Wikipedia 26 pages (65 s), OSM 2,139 elements / 4.2 MB (106 s;
 data as of 2026-08-22). 971 facts (930 verified: PIB 162, Parliament 755 of 795, news 2, corporation 1; Wikipedia 11

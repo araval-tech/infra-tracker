@@ -29,6 +29,7 @@ from ..map_category import metro_category
 from .. import milestones as MS
 from . import metro_catalogue as mc
 from . import metro_milestones as mm
+from . import metro_names as mn
 from . import metro_packages as mp
 from . import metro_registry as mr
 from . import metro_store as ms
@@ -480,6 +481,7 @@ def packages_file(packages: list[dict], line_ids: set[str], today: date) -> dict
     return {"contract_version": contract_version(), "generated_at": _iso_now(), "today": today.isoformat(),
             "count": len(packages), "kinds": list(mp.KINDS), "statuses": list(mp.STATUSES),
             "by_status": dict(Counter(p["status"] for p in packages)),
+            "by_tier": dict(Counter((p.get("source") or {}).get("tier") or "official" for p in packages)),  # 2.28
             "unattached": sum(1 for p in packages if not p["lines"]),
             "by_line": dict(sorted(by_line.items())), "rows": packages}
 
@@ -524,7 +526,12 @@ def build(eng, today: date | None = None, cat: mc.Catalogue | None = None) -> di
         hist = {r["id"]: _hist(conn, r["id"]) for r in rows}
         stations = [dict(s) for s in conn.execute(select(ms.metro_stations)).mappings().all()]
         awards = award_rows(conn, cat)
-        packages = [package_row(p, cat) for p in mp.load(conn, cat)]
+        raw_held: set[str] = set()  # names withheld in a row: withheld in every other row and string too (metro_names)
+        packages = [package_row(p, cat) for p in mp.load(conn, cat, raw_held)]
+        held = mn.Held(mn.raw_names(conn) | raw_held, " ".join([*(l.name for l in cat.lines.values()),
+                                                                *(p.name for p in cat.projects.values()),
+                                                                *(s["name"] or "" for s in stations)]))
+        mn.withhold(packages, awards, held)
         tenders_by_line = mm.linked_tenders(conn)
         snaps = conn.execute(select(ms.metro_snapshots.c.snapshot_date).order_by(ms.metro_snapshots.c.snapshot_date)).fetchall()
         osm = conn.execute(select(ms.metro_osm).where(ms.metro_osm.c.status == "ok")
@@ -572,6 +579,8 @@ def build(eng, today: date | None = None, cat: mc.Catalogue | None = None) -> di
     files[INDEX]["totals"]["awards"] = len(awards)
     files[INDEX]["files"]["packages"] = PACKAGES
     files[INDEX]["totals"]["packages"] = len(packages)
+    for rel in [k for k, v in files.items() if not isinstance(v, (bytes, bytearray))]:
+        files[rel] = mn.scrub_tree(files[rel], held)
     return files
 
 

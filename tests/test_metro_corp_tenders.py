@@ -315,6 +315,46 @@ def test_tender_export_sees_corp_pages(meng, cat, tmp_path):
     assert next(r for r in g if r["id"] == "gmrc-gmrc-ddc-ug-ses-amd-ph-2a-2026")["state"] == "Gujarat"
 
 
+NCRTC = "https://ncrtc.in/tender-awarded-2/"
+NCRTC_TOML = f'''
+[[corp_tender_page]]
+key = "ncrtc"
+name = "National Capital Region Transport Corporation"
+short = "NCRTC website"
+org = "National Capital Region Transport Corporation Limited"
+site = "{NCRTC}"
+state = "Delhi"
+system = "ncrtc-rrts"
+pages = [
+  {{ kind = "awarded", url = "{NCRTC}", posts = {{ "tender-no" = "Tender No.", "tender-work" = "Name of work", "tender-pub" = "Date of Publication of NIT", "tender-loa" = "Date of Letter of Award (LOA)", "tender-awarded" = "Work awarded to" }}, columns = {{ award_date = 'letter of award', published = 'publication of nit' }}, next_url = "{NCRTC}{{n}}/", max_pages = 3 }},
+]
+'''
+
+
+def test_awards_listed_as_posts_over_several_pages(meng, cat, tmp_path):
+    page2 = fx("corp_ncrtc_awarded.html").replace("COR-OF/90", "COR-OF/80").replace("/2/", "/1/")
+    pages = {NCRTC: fx("corp_ncrtc_awarded.html"), f"{NCRTC}2/": page2}
+    html = m.posts_table(list(pages.values()), m.parse_config(m.tomllib.loads(NCRTC_TOML)).corps["ncrtc"].pages[0].posts)
+    assert html.count("<tr>") == 1 + 4 and html.count("COR-OF/901") == 1  # the phone copy and the template are dropped
+
+    def run(pages):
+        cfg = tmp_path / "ncrtc.toml"
+        cfg.write_text(NCRTC_TOML, encoding="utf-8")
+        return m.crawl(meng, {"no_pdfs": True}, log=lambda *a: None, config_path=cfg, transport=_transport(pages),
+                       sleep=lambda s: None, rules=load_portals().rules, cat=cat)
+
+    assert run(pages)["corps"]["ncrtc"]["counts"]["awards"] == 4
+    with meng.connect() as conn:
+        aw = {f["value"]["ref_no"]: f for f in ms.load_facts(conn) if f["field"] == "award"}
+    one = aw["DM/CN/COR-OF/901"]
+    assert (one["value"]["contractor"], one["as_of"]) == ("M/s Example Infra Private Limited", "2026-06-10")
+    assert aw["DM/MS/COR-OF/902"]["value"]["contractor"] == "individual (name not stored)"
+    # a page of the list that cannot be read leaves the stored awards as they were
+    assert run({NCRTC: pages[NCRTC]})["corps"]["ncrtc"]["counts"]["errors"] == 1
+    with meng.connect() as conn:
+        assert len([f for f in ms.load_facts(conn) if f["field"] == "award"]) == 4
+
+
 def test_config_survey_entries():
     cfg = m.load_config()
     enabled = [k for k, c in cfg.corps.items() if c.enabled]

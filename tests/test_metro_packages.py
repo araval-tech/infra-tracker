@@ -61,6 +61,8 @@ def meng(engine):
     ("Licensing of Bare Space for commercial utilization at mezzanine Level of Thaltej Metro Station", None),
     ("Supply of Computer Display (43 Inch)", None),
     ("", None),
+    ("Package M15: Design, Manufacturing, Supply, Installation, Testing & Commissioning of Travellators / Moving Walk "
+     "for FOB connecting Ghaziabad Namo Bharat Station", "systems"),
 ])
 def test_classify(title, kind):
     assert mp.classify(title) == kind

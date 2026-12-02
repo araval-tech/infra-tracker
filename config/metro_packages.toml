@@ -1,0 +1,488 @@
+# Contract packages of metro lines from sources other than the corporations' own award pages and tenders
+# (src/infra_tracker/sources/metro_package_sources.py; docs/architecture.md, "Metro"). Read at export; no fetching.
+#
+#   [[page]]     an information page of The Metro Rail Guy already in the store (evidence tier "specialist", config/tmrg.toml)
+#                whose "Contract | Contractor" table is read. system; lines = the only lines its rows may belong to;
+#                rules = [{match (regex on the row's label), lines}] where the label does not name the line in words the
+#                catalogue knows (lines = [] keeps the row off every line); shared = the lines of rows about the whole
+#                project (trains, systems, track) when not all of `lines`. Pages of lines whose corporation publishes its
+#                own awards (Ahmedabad, Surat, Pune, Chennai) are not read.
+#   [[tender]]   org + match (regexes on a tender's organisation and title; first hit wins): system, and lines when the
+#                title states them in words the catalogue does not know. A title that names no corridor stays on no line.
+#   [[package]]  one award a stock-exchange filing or a news post states: url (held in award_documents or tmrg_posts),
+#                tier "filing" or "specialist", source, date (of
+#                the filing), system, lines, kind, code (code_from = "specialist": the filing prints none, so the row only
+#                uses The Metro Rail Guy's code for the same work to be matched with it), title, contractor, award_date,
+#                value_inr (only a value in one currency), incl_gst, value_note, quotes (exact words; the value, the award
+#                date and the code typed here stand in one of them).
+
+# --- tenders the linker ties to no line (DMRC tenders for Patna too) ----------------------------------------------------------
+
+[[tender]]
+org = '(?i)delhi metro rail'
+match = '(?i)(?:line|corridor)[ -]*0?1\b(?!\s*(?:and|&)).*\bpatna'
+system = "patna-metro"
+lines = ["pmrcl-red-line"]
+
+[[tender]]
+org = '(?i)delhi metro rail'
+match = '(?i)(?:line|corridor)[ -]*0?2\b.*\bpatna'
+system = "patna-metro"
+lines = ["pmrcl-blue-line"]
+
+[[tender]]
+org = '(?i)delhi metro rail'
+match = '(?i)coo?r+idor[ -]*1 (?:and|&) 2\b.*\bpatna'
+system = "patna-metro"
+lines = ["pmrcl-blue-line", "pmrcl-red-line"]
+
+[[tender]]
+org = '(?i)delhi metro rail'
+match = '(?i)\bpatna\b'
+system = "patna-metro"
+
+[[tender]]
+org = '(?i)delhi metro rail'
+match = '(?i)rithala ?- ?kundli corridor'
+system = "delhi-metro"
+lines = ["dmrc-red-ext-rithala-kundli"]
+
+[[tender]]
+org = '(?i)jaipur metro rail'
+match = '(?i)\bphase-1C and 1D\b'
+system = "jaipur-metro"
+lines = ["jmrc-pink-ext-1c", "jmrc-pink-ext-1d"]
+
+[[tender]]
+org = '(?i)delhi metro rail'
+match = '(?i)\bIGD-?1\b.*line-?10 extension'
+system = "delhi-metro"
+lines = ["dmrc-golden-ext-t1"]
+
+[[tender]]
+org = '(?i)delhi metro rail'
+match = '(?i)kartavya bhawan'
+system = "delhi-metro"
+lines = ["dmrc-magenta-ext-p5a"]
+
+[[tender]]
+org = '(?i)delhi metro rail'
+match = '(?i)line ?8 ext of PH IV'
+system = "delhi-metro"
+lines = ["dmrc-magenta-ext-p4"]
+
+# --- Delhi -------------------------------------------------------------------------------------------------------
+
+[[page]]
+url = "https://themetrorailguy.com/delhi-metro-phase-4-information-map/"
+system = "delhi-metro"
+lines = ["dmrc-magenta-ext-p4", "dmrc-pink-ext-majlis-maujpur", "dmrc-golden-line", "dmrc-p4-lajpat-nagar-saket",
+         "dmrc-p4-inderlok-indraprastha", "dmrc-red-ext-rithala-kundli"]
+rules = [
+  { match = '^DC-02 ', lines = ["dmrc-pink-ext-majlis-maujpur"] },
+  { match = 'Vikaspuri|Derawal Nagar|Magenta Line|Mageng?ta Line', lines = ["dmrc-magenta-ext-p4"] },
+  { match = 'Golden, Pink and Magenta|3 [Pp]riority', lines = ["dmrc-golden-line", "dmrc-pink-ext-majlis-maujpur", "dmrc-magenta-ext-p4"] },
+  { match = '^DC-0[4-9]|^DC-26 ', lines = ["dmrc-golden-line"] },
+  { match = 'Saket to Lajpat Nagar', lines = ["dmrc-p4-lajpat-nagar-saket"] },
+  { match = 'Line ?– ?7 Ext', lines = ["dmrc-pink-ext-majlis-maujpur", "dmrc-magenta-ext-p4"] },
+  { match = '[Ll]ine-8 ext', lines = ["dmrc-magenta-ext-p4"] },
+  { match = 'Line-7 .Pink', lines = ["dmrc-pink-ext-majlis-maujpur"] },
+  { match = 'Ajronda|Mukundpur [Dd]epot', lines = [] },
+]
+shared = ["dmrc-magenta-ext-p4", "dmrc-pink-ext-majlis-maujpur", "dmrc-golden-line"]
+
+[[page]]
+url = "https://themetrorailguy.com/gurgaon-metro-information-map-updates/"
+system = "rapid-metro-gurugram"
+lines = ["rapid-metro-gurugram"]
+
+[[page]]
+url = "https://themetrorailguy.com/noida-metro-information-map-updates/"
+system = "noida-metro"
+lines = ["nmrc-aqua-line"]
+
+# --- RRTS and Meerut ---------------------------------------------------------------------------------------------
+
+[[page]]
+url = "https://themetrorailguy.com/delhi-meerut-rrts-information-route-maps-fares-tenders-updates/"
+system = "ncrtc-rrts"
+lines = ["ncrtc-delhi-meerut"]
+
+[[page]]
+url = "https://themetrorailguy.com/meerut-metro-information-map-updates/"
+system = "meerut-metro"
+lines = ["ncrtc-meerut-metro"]
+
+# --- Uttar Pradesh -----------------------------------------------------------------------------------------------
+
+[[page]]
+url = "https://themetrorailguy.com/lucknow-metro-information-map-updates/"
+system = "lucknow-metro"
+lines = ["upmrc-lucknow-red-line"]
+
+[[page]]
+url = "https://themetrorailguy.com/kanpur-metro-information-map-updates/"
+system = "kanpur-metro"
+lines = ["upmrc-kanpur-line-1", "upmrc-kanpur-line-2"]
+
+[[page]]
+url = "https://themetrorailguy.com/agra-metro-information-map-updates/"
+system = "agra-metro"
+lines = ["upmrc-agra-line-1", "upmrc-agra-line-2"]
+
+# --- Madhya Pradesh ----------------------------------------------------------------------------------------------
+
+[[page]]
+url = "https://themetrorailguy.com/bhopal-metro-information-route-maps-fares-tenders-updates/"
+system = "bhopal-metro"
+lines = ["mpmrcl-bhopal-orange-line", "mpmrcl-bhopal-blue-line"]
+
+[[page]]
+url = "https://themetrorailguy.com/indore-metro-information-route-maps-fares-tenders-updates/"
+system = "indore-metro"
+lines = ["mpmrcl-indore-yellow-line"]
+
+# --- Mumbai, Thane, Navi Mumbai ----------------------------------------------------------------------------------
+
+[[page]]
+url = "https://themetrorailguy.com/mumbai-metro-aqua-line-information-route-map-fares-timings-tenders-status-updates/"
+system = "mumbai-metro"
+lines = ["mmrcl-line-3"]
+
+[[page]]
+url = "https://themetrorailguy.com/mumbai-metro-green-line-information-route-map-fares-timings-tenders-status-updates/"
+system = "mumbai-metro"
+lines = ["mmrda-line-4", "mmrda-line-4a"]
+rules = [
+  { match = '^CA-(?:08|09|10|11|12) ', lines = ["mmrda-line-4"] },
+  { match = 'Mulund Fire Station .* to Gaimukh', lines = ["mmrda-line-4", "mmrda-line-4a"] },
+  { match = 'Line-1[01]\b', lines = [] },
+]
+
+[[page]]
+url = "https://themetrorailguy.com/mumbai-metro-orange-line-information-route-map-fares-timings-tenders-status-updates/"
+system = "mumbai-metro"
+lines = ["mmrda-line-5", "mmrda-line-12"]
+rules = [
+  { match = 'Line-5A|^CA-28 |Kasheli', lines = ["mmrda-line-5"] },
+  { match = 'Nilje', lines = ["mmrda-line-12"] },
+]
+
+[[page]]
+url = "https://themetrorailguy.com/mumbai-metro-pink-line-information-route-map-fares-timings-tenders-status-updates/"
+system = "mumbai-metro"
+lines = ["mmrda-line-6"]
+
+[[page]]
+url = "https://themetrorailguy.com/mumbai-metro-red-line-info-route-maps-fares-tenders-updates/"
+system = "mumbai-metro"
+lines = ["mmrda-line-7", "mmrda-line-7a", "mmrda-line-9"]
+rules = [
+  { match = '^CA-(?:02|03|91|92) |Line-7.s [Ss]tations|Line-7 [Ss]tations|of Line-7$', lines = ["mmrda-line-7"] },
+  { match = 'Line-7A and Line-9|Line-9 and Line-7A', lines = ["mmrda-line-7a", "mmrda-line-9"] },
+]
+
+[[page]]
+url = "https://themetrorailguy.com/mumbai-metro-yellow-line-info-route-maps-fares-tenders-updates/"
+system = "mumbai-metro"
+lines = ["mmrda-line-2a", "mmrda-line-2b"]
+rules = [
+  { match = 'Line-2A|Kamraj Nagar|Don Bosco|Charkop|Dahisar East', lines = ["mmrda-line-2a"] },
+  { match = 'Line-2B', lines = ["mmrda-line-2b"] },
+]
+
+[[page]]
+url = "https://themetrorailguy.com/thane-metrolite-information-route-map-fares-tenders-updates/"
+system = "thane-metro"
+lines = ["thane-ring-metro"]
+
+[[page]]
+url = "https://themetrorailguy.com/navi-mumbai-metro-information-map-updates/"
+system = "navi-mumbai-metro"
+lines = ["cidco-navi-mumbai-line-1"]
+
+[[page]]
+url = "https://themetrorailguy.com/nagpur-metro-phase-2-information-route-map-updates/"
+system = "nagpur-metro"
+lines = ["nagpur-phase-2"]
+
+# --- Nagpur, Bengaluru, Hyderabad, Kochi, Patna, Jaipur, Bhubaneswar ---------------------------------------------
+
+[[page]]
+url = "https://themetrorailguy.com/nagpur-metro-information-map-updates/"
+system = "nagpur-metro"
+lines = ["nagpur-orange-line", "nagpur-aqua-line"]
+rules = [{ match = "Khapri & Hingna", lines = ["nagpur-aqua-line", "nagpur-orange-line"] }]
+
+[[page]]
+url = "https://themetrorailguy.com/bangalore-metro-phase-2-information-map/"
+system = "namma-metro"
+lines = ["bmrcl-purple-line", "bmrcl-green-line", "bmrcl-yellow-line", "bmrcl-pink-line"]
+rules = [
+  { match = 'purple & green lines .126., and Yellow', lines = ["bmrcl-purple-line", "bmrcl-green-line", "bmrcl-yellow-line"] },
+  { match = 'purple & green lines', lines = ["bmrcl-purple-line", "bmrcl-green-line"] },
+]
+
+[[page]]
+url = "https://themetrorailguy.com/bangalore-metro-phase-2a-information-map/"
+system = "namma-metro"
+lines = ["bmrcl-blue-line"]
+
+[[page]]
+url = "https://themetrorailguy.com/bangalore-metro-phase-2b-information-map-updates/"
+system = "namma-metro"
+lines = ["bmrcl-blue-line"]
+
+[[page]]
+url = "https://themetrorailguy.com/hyderabad-metro-phase-1-information-map/"
+system = "hyderabad-metro"
+lines = ["hmrl-red-line", "hmrl-blue-line", "hmrl-green-line"]
+
+[[page]]
+url = "https://themetrorailguy.com/kochi-metro-information-map-updates/"
+system = "kochi-metro"
+lines = ["kmrl-line-1"]
+
+[[page]]
+url = "https://themetrorailguy.com/kochi-metro-phase-2-information-stations-route-maps-tenders-updates/"
+system = "kochi-metro"
+lines = ["kmrl-phase-2"]
+
+[[page]]
+url = "https://themetrorailguy.com/patna-metro-information-map-updates/"
+system = "patna-metro"
+lines = ["pmrcl-red-line", "pmrcl-blue-line"]
+
+[[page]]
+url = "https://themetrorailguy.com/jaipur-metro-information-map-updates/"
+system = "jaipur-metro"
+lines = ["jmrc-pink-line"]
+
+[[page]]
+url = "https://themetrorailguy.com/jaipur-metro-phase-2-information-stations-route-maps-tenders-updates/"
+system = "jaipur-metro"
+lines = ["jmrc-phase-2"]
+
+[[page]]
+url = "https://themetrorailguy.com/bhubaneswar-metro-information-map-updates/"
+system = "bhubaneswar-metro"
+lines = ["bhubaneswar-metro-phase-1"]
+# Ceigall's filing of 26 July 2025 (https://ceigall.com/wp-content/uploads/2025/07/Termination-Project_26-07-2025.pdf)
+# says this package's contract was terminated; the page (September 2025) still lists it as awarded
+rules = [{ match = "BBC-05", lines = [] }]
+
+# --- awards a stock-exchange filing states ------------------------------------------------------------------------
+
+[[package]]
+url = "https://ncclimited.com/announcements-disclosures/2025/Reg_30_LoA.pdf"
+tier = "filing"
+source = "exchange_filing"
+date = "2025-07-11"
+system = "mumbai-metro"
+lines = ["mmrda-line-6"]
+kind = "rolling_stock"
+code = "CA-232"
+title = "Rolling stock, signalling and train control, telecom, platform screen doors and depot machinery for Line 6"
+contractor = "NCC Limited"
+award_date = "2025-07-11"
+award_date_kind = "loa"
+value_inr = 22690000000
+incl_gst = false
+value_note = "approximate, excluding GST"
+quotes = ["the Company has received Letter of Acceptance dated 11 th July 2025 from Mumbai Metropolitan Region Development Authority (MMRDA) for Mumbai Metro Line 6 – Package 1-CA-232", "Contract value Rs. 2269 Crore approx. (excluding GST)"]
+
+[[package]]
+url = "https://rvnl.org/RVNL_cms/uploads/boardmeeting/RVNL_14072025185157_coveringletter14072025.pdf"
+tier = "filing"
+source = "exchange_filing"
+date = "2025-07-14"
+system = "delhi-metro"
+lines = ["dmrc-p4-lajpat-nagar-saket"]
+kind = "civil"
+code = "D2C-02"
+title = "Part design and construction of viaduct of length 7.298 km including seven stations (only platforms), Lajpat Nagar to Saket G Block corridor"
+contractor = "Rail Vikas Nigam Limited"
+value_inr = 4474248757
+incl_gst = true
+value_note = "project cost stated by the contractor"
+quotes = ["Rail Vikas Nigam Limited has received LOA from Delhi Metro Rail Corporation Limited for “Contract D2C-02", "The project cost is Rs. 447,42,48,757.33 (inclusive of 18 % GST)"]
+
+[[package]]
+url = "https://rvnl.org/RVNL_cms/uploads/boardmeeting/Stx1612024.pdf"
+tier = "filing"
+source = "exchange_filing"
+date = "2024-12-16"
+system = "nagpur-metro"
+lines = ["nagpur-phase-2"]
+kind = "civil"
+code = "C-06"
+code_from = "specialist"
+title = "Construction of seven elevated metro stations in Reach 3A and three in Reach 4A"
+contractor = "Rail Vikas Nigam Limited"
+value_inr = 2700078283
+incl_gst = true
+value_note = "project cost stated by the contractor"
+quotes = ["Rail Vikas Nigam Limited has received Letter of Acceptance from Maharashtra Metro Rail Corporation Limited for", "The project cost is INR 270,00,78,283.48/-", "(Incl. GST)"]
+
+[[package]]
+url = "https://www.ircon.org/sites/default/files/2025-12/02_STEXLOA05180720205.pdf"
+tier = "filing"
+source = "exchange_filing"
+date = "2025-07-18"
+system = "mumbai-metro"
+lines = ["mmrda-line-5"]
+kind = "systems"
+code = "CA-239"
+title = "Receiving substation, overhead catenary, power distribution, SCADA, electrical and mechanical works, lifts and escalators for Line 5"
+contractor = "Ircon International Limited"
+incl_gst = false
+value_note = "INR 471,29,72,820 and EURO 2,837,178, except GST and customs duty (the rupee and euro parts are not added)"
+quotes = ["has awarded the work to Ircon International Limited for CA-239, Line-5, Package-2", "INR 471,29,72,820 And EURO 2,837,178"]
+
+[[package]]
+url = "https://www.ircon.org/sites/default/files/2025-12/001_STEX0618072025.pdf"
+tier = "filing"
+source = "exchange_filing"
+date = "2025-07-18"
+system = "mumbai-metro"
+lines = ["mmrda-line-6"]
+kind = "systems"
+code = "CA-233"
+title = "Power supply and traction, electrical and mechanical works, lifts and escalators for Line 6"
+contractor = "Ircon International Limited"
+value_note = "INR 642,44,02,451.34 and EURO 2,788,168.31 (the rupee and euro parts are not added)"
+quotes = ["has awarded the work to Ircon International Limited for CA-233, Line-6, Package-2", "INR 642,44,02,451.34 And EURO 2,788,168.31"]
+
+[[package]]
+url = "https://www.hginfra.com/_assets/org/f4b20ddc-cd49-4dc5-a5cb-a0e6a0d75694/document/7dbd3a6511e02c4b3627a7ad23958c476854062f811a5899cf27fb2a82a33be1.pdf"
+tier = "filing"
+source = "exchange_filing"
+date = "2025-12-11"
+system = "thane-metro"
+lines = ["thane-ring-metro"]
+kind = "civil"
+code = "C-01"
+code_from = "specialist"
+title = "Design and construction of elevated metro viaduct of length 20.527 km between UG Ramp and Balkum Naka"
+contractor = "H.G. Infra Engineering Limited (40%) - Kalpataru Projects International Limited (60%, lead) JV"
+award_date = "2025-12-10"
+award_date_kind = "loa"
+quotes = ["Joint Venture of H.G. Infra Engineering Limited (40% Share) and Kalpataru Projects International Limited ( Lead Member with 60% Share) has received Letter of Acceptance (LOA) on December 10, 2025, for Design and Construction of Elevated Metro Viaduct of length 20.527 kms between UG Ramp and Balkum Naka"]
+
+# --- awards a news post of The Metro Rail Guy states for lines without a contract table (at most 15 quoted words; posts
+#     that name only a lowest bidder are not awards) --------------------------------------------------------------
+
+[[package]]
+url = "https://themetrorailguy.com/2020/08/26/isgec-awarded-rs-350-cr-kolkata-metro-joka-depots-contract/"
+tier = "specialist"
+source = "tmrg"
+date = "2020-08-26"
+system = "kolkata-metro"
+lines = ["kolkata-purple-line"]
+kind = "depot"
+title = "Construction of Joka Depot"
+contractor = "ISGEC Heavy Engineering Ltd."
+value_inr = 3508900000
+value_note = "as reported"
+quotes = ["awarded ISGEC Heavy Engineering Ltd. with a Rs. 350.89 crore contract to construct Joka Depot"]
+
+[[package]]
+url = "https://themetrorailguy.com/2020/08/18/gpt-infra-awarded-rs-196-30cr-kolkata-metro-line-3-contract/"
+tier = "specialist"
+source = "tmrg"
+date = "2020-08-18"
+system = "kolkata-metro"
+lines = ["kolkata-purple-line"]
+kind = "civil"
+title = "Civil construction between Piers 276 and P314, with Majerhat and Mominpur stations"
+contractor = "GPT Infraprojects"
+value_inr = 1963000000
+value_note = "as reported"
+quotes = ["it had won a Rs. 196.30 crore contract from Rail Vikas Nigam Ltd."]
+
+[[package]]
+url = "https://themetrorailguy.com/2017/11/22/pics-tbms-s615-s616-get-refurbished-for-kolkata-metros-line-2/"
+tier = "specialist"
+source = "tmrg"
+date = "2017-11-22"
+system = "kolkata-metro"
+lines = ["kolkata-green-line"]
+kind = "civil"
+code = "UG-2"
+title = "Package UG-2 (Central – Sealdah – Phool Bagan – Subhash Sarovar Ramp) tunnels"
+contractor = "ITD-ITD Cem JV"
+value_inr = 9086300000
+value_note = "as reported"
+quotes = ["package UG-2", "they were awarded a Rs 908.63 crore contract in February 2010"]
+
+[[package]]
+url = "https://themetrorailguy.com/2018/02/13/final-u-girder-launched-for-delhi-metro-red-lines-ghaziabad-extn/"
+tier = "specialist"
+source = "tmrg"
+date = "2018-02-13"
+system = "delhi-metro"
+lines = ["dmrc-red-line"]
+kind = "civil"
+code = "CC-87"
+title = "Ghaziabad extension viaduct (Package CC-87)"
+contractor = "Guangdong Yuantian Engineering Co – Tata Projects (GYT-TPL) JV"
+award_date = "2014-12-09"
+value_inr = 6394900000
+value_note = "as reported"
+quotes = ["(Package CC-87)", "Rs. 639.49 crore contract was awarded to GYT-TPL on December 9 2014"]
+
+[[package]]
+url = "https://themetrorailguy.com/2021/07/07/alstom-awarded-delhi-metros-signaling-contract-for-red-line-upgrade/"
+tier = "specialist"
+source = "tmrg"
+date = "2021-07-07"
+system = "delhi-metro"
+lines = ["dmrc-red-line"]
+kind = "systems"
+title = "Upgrade of the train control and signalling, virtual signals"
+contractor = "Alstom Transport India"
+value_inr = 902700000
+value_note = "as reported"
+quotes = ["was awarded a Rs. 90.27 crore contract to upgrade and introduce virtual signals"]
+
+[[package]]
+url = "https://themetrorailguy.com/2020/10/29/paras-railtech-awarded-delhi-metro-grey-lines-tunnel-work/"
+tier = "specialist"
+source = "tmrg"
+date = "2020-10-29"
+system = "delhi-metro"
+lines = ["dmrc-grey-line"]
+kind = "civil"
+code = "CC-126A"
+title = "Construction of a 289.65 m cut and cover tunnel (Najafgarh – Dhansa Bus Stand extension)"
+contractor = "Paras Railtech"
+value_inr = 439200000
+value_note = "as reported"
+quotes = ["(Package CC-126A)", "awarded Paras Railtech with a Rs. 43.92 crore contract for constructing"]
+
+[[package]]
+url = "https://themetrorailguy.com/2021/03/27/alstom-bids-double-dmrcs-estimate-for-delhi-metros-signaling/"
+tier = "specialist"
+source = "tmrg"
+date = "2021-03-27"
+system = "delhi-metro"
+lines = ["dmrc-yellow-line"]
+kind = "systems"
+title = "Upgrade of the signalling, virtual signals"
+contractor = "Alstom Transport India"
+value_inr = 893000000
+value_note = "as reported"
+quotes = ["DMRC has issued a LOA to Alstom Transport with a value of Rs. 89.30 crore"]
+
+[[package]]
+url = "https://themetrorailguy.com/2021/06/22/8-bidders-for-delhi-metro-pink-line-extns-ohe-electrification/"
+tier = "specialist"
+source = "tmrg"
+date = "2021-06-22"
+system = "delhi-metro"
+lines = ["dmrc-pink-line"]
+kind = "systems"
+code = "CE-07 Lot-01"
+title = "Electrification of Line-7 (Mukundpur – Majlis Park), Package CE-07 Lot-01"
+contractor = "Siemens"
+quotes = ["Siemens was awarded the 58.59 km Line-7’s", "electrification contract through", "Package CE-07 Lot-01"]

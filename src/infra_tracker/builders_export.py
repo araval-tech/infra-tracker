@@ -528,6 +528,8 @@ def _metro(files: dict[str, dict], out: list[dict], left: Counter) -> list[dict]
     for r in pk:
         if not r.get("contractor") and not r.get("contractor_withheld"):
             continue
+        if (r.get("source") or {}).get("tier") not in (None, "official"):
+            continue  # 2.28: a filing's or a specialist site's package is not on the corporations' award pages
         award_ids.add(r.get("award_id"))
         if r.get("contractor_withheld") or not r.get("contractor"):
             left["withheld_at_source"] += 1

@@ -76,6 +76,9 @@ ardanuy|deloitte|bureau veritas|rina|certifer|linxon|hfcl|isgec|jakson|sterling 
 nyati|evrascon|gulermak|gülermak|kpil|sam|mitsui|mmrc|mpmrcl|msrdc|mahametro|umtc|dmrc|rsiil|necpl|vmcpl|hcpl|gdcl
 pcpl|ssrpl|dilipbuildcon|reliance|adani|irb|vijay nirman|rithwik|cengrs|segmental|structcon|translink|colossus|geomardy|growever
 phooltas|salasar|shivalaya|varaha|yashnand|dra|kcc|kmv|ktk|kpc|lkt|sew|rcc|bsr|panasonic|schindler|otis|dp jain|mcl
+thales|ansaldo sts|fibcom|mcnally bharat|voltas|johnson lifts|canon fasteners|paytm payments bank|state bank of india
+samsung sds|kalindee rail nirman|ahluwalia contracts|crrc zhuzou|crrc zhuzhou|zhuzhou crrc times electric|ardanuy ingenieria s.a
+asis elektronik ve bilişim sistemleri a.ş|crrc zhuzhou on a subcontract from siemens|l&t smart world communication
 """.replace("\n", "|").split("|")) - {""}
 _TAIL = r"(?!(?:co|company|copany|sons?|bros|brothers|ass\w+|partners?|toubro|tourbo|wilson)\b)"
 _PARTY_SPLIT = re.compile(rf"\s*(?:/|,|;|\+|\s[-–—]\s|–|—|\.-\s?|\)\s?-\s?|\bwith\b|\s(?:&|and)\s+{_TAIL})\s*", re.I)

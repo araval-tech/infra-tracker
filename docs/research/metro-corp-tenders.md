@@ -28,7 +28,7 @@ contact details was saved. The verdicts are also kept as `enabled = false` entri
 | KMRL (Kochi) | kochimetro.org/tenders/ | timed out | unreachable | robots.txt and page timed out twice. Kerala eTenders holds 12. |
 | MPMRCL (Bhopal, Indore) | mpmetrorail.com/tenders | – | unreachable | TLS handshake needs unsafe legacy renegotiation. CPPP / MP Tenders hold MPMRCL tenders. |
 | Patna Metro (PMRCL) | patnametro.in, pmrcl.in | disallows our agent | blocked by robots.txt | Parked-domain rules. Tenders are on Bihar eProc. |
-| NCRTC (RRTS) | ncrtc.in/tender-awarded-2/ | allows (wp-admin only) | covered | Live tenders link to CPPP (held: 9). "Tender Awarded" is 10 pages of WordPress posts without a table; not built. |
+| NCRTC (RRTS) | ncrtc.in/tender-awarded-2/ | allows (wp-admin only) | usable, crawled | Live tenders link to CPPP. "Tender Awarded": 10 pages of WordPress posts without a table, read since 2 December 2026 (newest 100, no values). |
 | JMRC (Jaipur) | transport.rajasthan.gov.in/…/current-tenders.html | allows | covered | "Current Tenders" links to Rajasthan eProc (held: 12); the Phase 2 tender-status table has only 4 packages. |
 | NMRC (Noida) | nmrcnoida.com/Tenders | – | unreachable | The server sends a malformed HTTP header (space before the colon). UP eTenders holds 6. |
 
@@ -67,8 +67,8 @@ reference number. A later CPPP / GePNIC copy makes the corporation copy step asi
 ## Not done / follow-ups
 
 - GMRC award values are not published. Pune NITs give no cost, only the EMD.
-- HMRL (Elementor list) and NCRTC awards (WordPress posts) are readable but not built (time-box).
-- MMRCL and DMRC need their sites' JSON APIs (JavaScript-only pages). Not attempted.
+- HMRL (Elementor list) is readable but not built (time-box). NCRTC awards: built on 2 December 2026 (see the last section).
+- MMRCL and DMRC need their sites' JSON APIs (JavaScript-only pages). Tried on 2 December 2026 (see the last section).
 - The app labels unknown portal keys "<KEY> eProcurement". The tender list will show "GMRC eProcurement" and
   "PUNEMETRO eProcurement" until `app/src/components/tenders/tender-list.tsx` `PORTAL_LABEL` gets the two names
   (an app change).
@@ -91,3 +91,39 @@ reference number. A later CPPP / GePNIC copy makes the corporation copy step asi
   written down with URL and quote, and shown only while the quote is in the stored copy of the source.
 - `tracker metro staleness`: per city, targets in the past, lines without a route, awards and packages on no line,
   recent Cabinet approvals that matched nothing or an already-sanctioned project.
+
+## Update 2026-12-02: packages of the other lines (issue #14)
+
+76 of 106 lines listed no package. With `config/metro_packages.toml` 23 still do (same database, export before / after).
+
+| Source | Rank | What it gave |
+|---|---|---|
+| Contract tables on 30 information pages of The Metro Rail Guy (already stored) | specialist | 342 packages that plainly name a contractor, on 44 lines |
+| Stock-exchange filings already held (NCC, RVNL x2, IRCON x2, HG Infra) | filing | 6 packages, 3 with a rupee value |
+| Posts of The Metro Rail Guy on lines with no table | specialist | 8 packages (Kolkata Purple and Green, Delhi Red, Yellow, Grey, Pink) |
+| Tenders a `[[tender]]` rule ties to a line (DMRC for Patna and named corridors; one JMRC), already held | official | 14 packages: 11 open tenders, 3 closed; none awarded |
+| NCRTC "Tender Awarded" | official | 7 packages in 94 awards after removing individuals' names; values not printed |
+
+**No package found** for 23 lines. Looked in: the stored award and tender rows, `award_documents` (filings), The Metro Rail
+Guy's pages and posts, and the corporation pages already stored. A gap here is not evidence that no contract was let. By the
+status the tracker holds:
+
+- Under construction (5): `bmrcl-p3-hosahalli-kadabagere` and `bmrcl-p3-jp-nagar-kempapura` (The Metro Rail Guy's table lists only
+  consultants), `dmrc-p4-inderlok-indraprastha` (D2C-01: one bid, no award seen), `dmrc-golden-ext-kalindi-kunj`, `pune-line-4a`.
+- Partly open (9): `dmrc-airport-express`, `dmrc-blue-line`, `dmrc-green-line`, `dmrc-magenta-line`, `dmrc-violet-line`,
+  `kolkata-blue-line`, `kolkata-orange-line`, `kolkata-pink-line`, `kolkata-yellow-line`. Posts of The Metro Rail Guy name a
+  contractor for the Kolkata Orange Line only as "originally awarded" or as a lowest bidder, so nothing was taken.
+- Fully open (2): `mmopl-line-1`, `mmrda-monorail`.
+- Approved, not started (4): `upmrc-lucknow-phase-1b`, `nmrc-aqua-ext-boraki`, `nmrc-aqua-ext-142-botanical`,
+  `nmrc-aqua-ext-51-gn-sector-4`.
+- Not confirmed (3): `hmrl-phase-2-part-a`, `hmrl-phase-2-part-b`, `mmrda-line-10`.
+
+**Sites tried.** DMRC `backend.delhimetrorail.com` refused the tender API (403): stopped. UPMRC: the API paths return the page
+shell or 404. MMRCL `portal.mmrcl.com` answers `/en/api/v2/search-tenders-list/` without credentials, ten rows per page:
+60 of 883 rows were sampled (NITs, addenda and GeM bids from 2024 on; one line package, the Aarey depot balance civil works
+NIT); its terms page needs JavaScript and was not read, so no reader was built. NCRTC's WordPress REST refused a request
+(403): only the HTML list pages are read. The Bhubaneswar package BBC-05 contract was terminated
+(Ceigall filing, 26 July 2025) and is left out.
+
+Individuals: a contractor that `names.py` takes for a possible person is not stored by name in award rows and is withheld in
+specialist rows. The app does not display `metro.packages` yet: it is data for the export and the API only.

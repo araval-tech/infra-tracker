@@ -12,6 +12,8 @@
 #                another city's system (GMRC: Surat)
 #   pages        {kind = "live" | "awarded", url, nit_pdf?, columns?}: every <table> on a page whose header names a
 #                tender number and a work column is read; "awarded" tables (a contractor column) become award facts
+#   posts        (a page's) {css class = column header} of a list of posts without a table, the first class opening a
+#                post; next_url ("{n}" = 2, 3 ...) and max_pages: its further pages
 #   nit_pdf      read the first pages of each new live tender's NIT PDF for its approximate cost and completion
 #                period (once per document; at most `max_pdfs` per corporation per run)
 #   enabled      false = never fetched; `status` / `note` record the survey verdict
@@ -84,7 +86,7 @@ site = "https://www.delhimetrorail.com/tenders"
 system = "delhi-metro"
 enabled = false
 status = "covered"
-note = "JavaScript-only page (5.7 KB shell, no table in the HTML); DMRC tenders are held from CPPP etenders + eprocure (64)"
+note = "JavaScript-only page (5.7 KB shell, no table in the HTML); DMRC tenders are held from CPPP etenders + eprocure (64). 2 December 2026: the page's tender API refused the request (403); stopped"
 
 [[corp_tender_page]]
 key = "mmrcl"
@@ -93,7 +95,7 @@ site = "https://mmrcl.com/tenders"
 system = "mumbai-metro"
 enabled = false
 status = "js-only"
-note = "JavaScript-only page (4.4 KB shell); Mahatenders is robots-blocked, so MMRCL tenders are not held"
+note = "JavaScript-only page (4.4 KB shell); Mahatenders is robots-blocked, so MMRCL tenders are not held. 2 December 2026: the page's API answers without credentials (60 of 883 rows sampled) but its terms page needs JavaScript and was not read; not built, a decision"
 
 [[corp_tender_page]]
 key = "mmrda"
@@ -156,7 +158,7 @@ site = "https://www.upmetrorail.com/en/tenders"
 system = "lucknow-metro"
 enabled = false
 status = "covered"
-note = "JavaScript-only page (3.2 KB shell); UPMRC tenders are held from CPPP (13)"
+note = "JavaScript-only page (3.2 KB shell); UPMRC tenders are held from CPPP (13). 2 December 2026: the API paths return the page shell or 404"
 
 [[corp_tender_page]]
 key = "kmrl"
@@ -188,11 +190,17 @@ note = "robots.txt disallows the site for our user agent (parked-domain rules); 
 [[corp_tender_page]]
 key = "ncrtc"
 name = "National Capital Region Transport Corporation"
+short = "NCRTC website"
+org = "National Capital Region Transport Corporation Limited"
+org_match = '(?i)national capital region transport|\bncrtc\b'
 site = "https://ncrtc.in/tender-awarded-2/"
+state = "Delhi"
 system = "ncrtc-rrts"
-enabled = false
-status = "covered"
-note = "live tenders link to CPPP (held, 9); 'Tender Awarded' is 10 pages of WordPress posts without a table; not built"
+status = "usable"
+note = "live tenders link to CPPP (held); 'Tender Awarded' is a list of WordPress posts (10 pages, 100 awards from June 2022 on, no values; later page numbers repeat page 1), read as a table since 2 December 2026. The list keeps the newest 100: the civil packages of 2018-21 are no longer in it, and an award that leaves it leaves the tracker"
+pages = [
+  { kind = "awarded", url = "https://ncrtc.in/tender-awarded-2/", posts = { "tender-no" = "Tender No.", "tender-work" = "Name of work", "tender-pub" = "Date of Publication of NIT", "tender-loa" = "Date of Letter of Award (LOA)", "tender-awarded" = "Work awarded to" }, columns = { award_date = 'letter of award', published = 'publication of nit' }, next_url = "https://ncrtc.in/tender-awarded-2/{n}/", max_pages = 10 },
+]
 
 [[corp_tender_page]]
 key = "jmrc"

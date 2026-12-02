@@ -1,8 +1,9 @@
 """Contract packages of metro / RRTS lines, derived from what the tracker already holds (no table of its own):
 
   * award facts from the corporations' awarded-tenders pages (`metro_facts` field `award`, verified, official), and
-  * tenders of metro corporations: their own tender pages (`tenders.detail.metro_system`) and the CPPP / GePNIC
-    tenders the metro linker accepted for a line (`tender_project_links`, linker `metro_tenders`).
+  * tenders of metro corporations: their own tender pages (`tenders.detail.metro_system`), the CPPP / GePNIC tenders
+    the metro linker accepted for a line (`tender_project_links`, linker `metro_tenders`), and those a
+    config/metro_packages.toml [[tender]] rule names (DMRC tenders for Patna's metro too).
 
 A PACKAGE is a contract that builds or equips a line: civil works (viaduct, stations, tunnels), a depot, track,
 systems (signalling, telecom, fare collection, traction and power, E&M, lifts and escalators, platform doors) or
@@ -17,7 +18,9 @@ names no line but a catalogued project (GMRC's "Ahmedabad Metro Rail Project Pha
 that project (`scope` = "project": typical for systems and rolling stock). One that names neither stays at system
 level and is shown on no line.
 
-Nothing here is a new fact: every package row carries the award row or tender it was read from.
+Nothing here is a new fact: every package row carries the award row or tender it was read from. Packages that only a
+stock-exchange filing or The Metro Rail Guy's contract tables state are added by metro_package_sources (`load`), each
+with its source's tier; a source that states a package already there is kept in that package's `also`.
 """
 
 from __future__ import annotations
@@ -51,17 +54,21 @@ _ROUTINE = re.compile(
     r"power factor|\brefilling\b|storage (?:rack|compactor)|\bsubscription\b|feasibility|"
     r"detailed project report|\bdpr\b|\bstaff quarters?\b|signage(?:s)? (?:and|&) graphics|\bbatter(?:y|ies)\b|"
     r"\blathe\b|washing plant|installation of signages?|signages?,? stickers|name boards?|proof[\s-]*check|"
-    r"transmission line|bare shell|height raising",
+    r"transmission line|bare shell|height raising|\bproperty development\b|modern farming|asset capitali[sz]ation|"
+    # what the work begins with, after its own reference number: small jobs around a finished line (NCRTC)
+    r"^\W*(?:(?:bid no\.?\s*)?[a-z]{2}(?:/[\w-]+){2,}\W*)?(?:execution of\s+)?(?:miscellaneous|road (?:restoration|and other)|"
+    r"shifting|entry-exit|ground development|construction of storm water)",
     re.I)
 
 # What a package builds, by the first of these the title names (the subject of the work comes first).
 _KIND_PATTERNS = (
-    ("rolling_stock", r"rolling\s+stock|metro\s+(?:cars|coaches)|\bcoaches\b|train\s*sets?|\bemus?\b"),
+    ("rolling_stock", r"rolling\s+stock|metro\s+(?:cars|coaches)|standard\s+gauge\s+cars|\bcoaches\b|train\s*sets?|\bemus?\b"),
     ("depot", r"\bdepot\b|stabling\s+yard|\bworkshop\b"),
-    ("track", r"\btrack\s*works?\b|ballast(?:less|ed)\s+track|\bp[\s-]?way\b|head\s+hardened\s+rails?"),
+    ("track", r"\btrack\s*works?\b|ballast(?:less|ed)\s+track|track\s+fastening|\bp[\s-]?way\b|head\s+hardened\s+rails?"),
     ("systems", r"signall?ing|train\s+control|\bcbtc\b|telecom|fare\s+collection|\bafc\b|\btraction\b|"
                 r"power\s+supply|receiving\s+sub\s*-?stations?|\brss\b|third\s+rail|overhead\s+(?:equipment|catenary)|"
                 r"\bohe\b|e\s*&\s*m\s+works|electrical\s+(?:and|&)\s+mechanical|\blifts?\b|\bescalators?\b|"
+                r"\btravell?ators?\b|moving\s+walk(?:way)?s?\b|"
                 r"platform\s+screen|\bpsds?\b|tunnel\s+ventilation|environmental?\s+control|\bscada\b|"
                 r"auxiliary\s+sub\s*-?stations?"),
     ("civil", r"\bviaducts?\b|\btunnels?\b|\bstations?\b|\bramp\b|\bbridges?\b|\bunderground\b|\belevated\b|"
@@ -69,7 +76,7 @@ _KIND_PATTERNS = (
 )
 _KIND_RX = tuple((k, re.compile(p, re.I)) for k, p in _KIND_PATTERNS)
 _WORKS = re.compile(r"construct|\bdesign\b|\bsupply\b|manufactur|install|execution|development|commissioning|"
-                    r"finishing|\bworks?\b|procurement", re.I)
+                    r"finishing|\bworks?\b|procurement|^\W*dc of\b", re.I)
 
 _CODE_PATTERNS = (
     r"\bpkg[\s.\-–]*([a-z]{0,3}[\s\-]?\d{1,2}[a-z]?(?:\s*&\s*\d{1,2}[a-z]?)?)\b",
@@ -254,9 +261,16 @@ def from_awards(cat: mc.Catalogue, facts: list[dict], stations: dict) -> list[di
     return out
 
 
-def from_tenders(cat: mc.Catalogue, tenders: list[dict], links: dict[str, list[str]], stations: dict) -> list[dict]:
+def _tender_rule(t: dict, rules: list[dict]) -> dict | None:
+    return next((r for r in rules if re.search(r["org"], t.get("org") or "")
+                 and re.search(r["match"], t.get("title") or "")), None)
+
+
+def from_tenders(cat: mc.Catalogue, tenders: list[dict], links: dict[str, list[str]], stations: dict,
+                 rules: list[dict] = ()) -> list[dict]:
     """Package rows from tenders (dicts of the `tenders` table; detail parsed). `links`: tender_id -> line ids the
-    metro tender linker accepted."""
+    metro tender linker accepted; `rules`: config/metro_packages.toml [[tender]] (a body that tenders for another
+    city's metro, and corridors its titles name in words the catalogue does not know), with or without a link."""
     out = []
     for t in tenders:
         d = t.get("detail") or {}
@@ -265,13 +279,19 @@ def from_tenders(cat: mc.Catalogue, tenders: list[dict], links: dict[str, list[s
             continue
         system = d.get("metro_system")
         linked = [l for l in links.get(t["tender_id"], []) if l in cat.lines]
+        rule = _tender_rule(t, rules)
+        if rule:
+            system = rule["system"]
         if system not in cat.systems:
             system = cat.lines[linked[0]].system if linked else None
-        if system is None:
+        if system not in cat.systems:
             continue
         full = " ".join(filter(None, [t.get("title"), t.get("ref_no"), d.get("location")]))
         att = attach(cat, system, full, stations, d.get("metro_project"))
-        if not att["lines"] and linked:
+        if rule and rule.get("lines"):
+            att = {"lines": sorted(rule["lines"]), "scope": "line" if len(rule["lines"]) == 1 else "project",
+                   "by": "corridor"}
+        elif not att["lines"] and linked:
             att = {"lines": sorted(linked), "scope": "line", "by": "corridor"}
         est = d.get("approx_cost_inr") or (d.get("nit") or {}).get("approx_cost_inr") or d.get("value_inr")
         docs = d.get("documents") or []
@@ -320,8 +340,11 @@ def merge(awards: list[dict], tenders: list[dict]) -> list[dict]:
     return out
 
 
-def load(conn, cat: mc.Catalogue) -> list[dict]:
-    """Every package the stored awards and tenders describe (see the module text)."""
+def load(conn, cat: mc.Catalogue, held: set | None = None) -> list[dict]:
+    """Every package the stored awards, tenders, filings and specialist pages describe (see the module text)."""
+    from . import metro_package_sources as more  # 2.28: filings and The Metro Rail Guy's contract tables
+
+    cfg = more.load_config(cat=cat)
     have = set(inspect(conn).get_table_names())
     stations = station_index(cat, [dict(s) for s in conn.execute(select(ms.metro_stations)).mappings().all()])
     facts = []
@@ -343,9 +366,11 @@ def load(conn, cat: mc.Catalogue) -> list[dict]:
                     links[l.tender_id].append(lid)
         for t in conn.execute(select(db.tenders)).mappings().all():
             det = db.loads(t["detail"], {}) or {}
-            if det.get("metro_system") or t["tender_id"] in links:
+            if det.get("metro_system") or t["tender_id"] in links or _tender_rule(dict(t), cfg["tender"]):
                 tenders.append({**dict(t), "detail": det})
-    return merge(from_awards(cat, facts, stations), from_tenders(cat, tenders, links, stations))
+    return more.combine(merge(from_awards(cat, facts, stations),
+                              from_tenders(cat, tenders, links, stations, cfg["tender"])),
+                        more.load(conn, cat, stations, cfg, held=held))
 
 
 def public(p: dict, cat: mc.Catalogue) -> dict:

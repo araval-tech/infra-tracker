@@ -106,6 +106,43 @@ def clean_km(title: str) -> tuple[float, float] | None:
     return km
 
 
+# "from Km. 37.50 to Km. 48.50", "Ch-0.00 to 5.00", "KM 166.130 se 184.417": only chainages written with a decimal point
+_SPAN = re.compile(r"(?i)\b(?:from|km|ch(?:ainage)?)[\s.:-]*(?:(?:km|ch(?:ainage)?)[\s.:-]*)?(\d{1,3}\.\d{1,3})(?![\d.+/])\s*"
+                   r"(?:km\s*)?(?:\([^)]{1,30}\)\s*)?(?:to|se)\s*(?:(?:km|ch(?:ainage)?)[\s.:-]*){0,2}(\d{1,3}\.\d{1,3})(?![\d+/]|\.\d)")
+_PRINTED_KM = re.compile(r"(?i)\blength\s*[-:=]?\s*(\d{1,3}(?:\.\d{1,3})?)\s*km\b")
+_SELECTED = re.compile(r"(?i)\bselected\s+(?:reach|stretch)")
+
+
+# every place a title could be printing a stretch, however it is written: when there are more of these than stretches
+# read, part of the work would be left out of the length
+_ANY_PAIR = re.compile(r"(?i)\d\s*(?:km\.?\s*)?(?:\([^)]{1,30}\)\s*)?(?:to|se)\s*(?:(?:km|ch(?:ainage)?)[\s.:-]*){0,2}\d"
+                       r"|\d\.\d+\s*[-–]\s*\d+\.\d")
+
+
+def title_length(title: str) -> tuple[float | None, list[tuple[float, float]], str | None]:
+    """(km, stretches, basis) for a tender title: the length it prints, else the sum of every chainage pair in it.
+    The stretches of a title that prints several are added up (the first alone is not the work's length); no length
+    when one of them cannot be read or two overlap ("km 32 to 42 ... working chainage km 32 to 38"). A pair only the
+    wider pattern reads counts when it is not "in selected reaches"."""
+    title = title or ""
+    km = clean_km(title)
+    spans = [(float(m.group(1)), float(m.group(2))) for m in _SPAN.finditer(title)]
+    if km and len(spans) < 2:
+        spans = [km]
+    elif not km and _SELECTED.search(title):
+        spans = []
+    pairs = len(_ANY_PAIR.findall(title))
+    # a pair without a decimal point or with a hyphen ("km 12-18") is read by clean_km alone
+    readable = all(0 < b - a <= MAX_STRETCH_KM for a, b in spans) and pairs <= max(len(spans), 1) and \
+        not any(x[0] < y[1] and y[0] < x[1] for i, x in enumerate(spans) for y in spans[i + 1:])
+    printed = _PRINTED_KM.findall(title)
+    if len(printed) == 1 and float(printed[0]) > 0:
+        return float(printed[0]), spans if readable else [], "length in the tender title"
+    if not spans or not readable:
+        return None, [], None
+    return round(sum(b - a for a, b in spans), 3), spans, "chainage in the tender title"
+
+
 def tender_value_cr(detail: dict | None) -> float | None:
     v = (detail or {}).get("tender_value")
     try:
@@ -197,11 +234,13 @@ def candidates(tenders: list[dict], layer: str, settings: dict, today: date) -> 
         values = [t["value_cr"] for t in ts if t["value_cr"]]
         districts = [d for d in dict.fromkeys((t.get("meta") or {}).get("district") for t in ts) if d]
         status = tender_status(head, today)
+        length, spans, basis = title_length(head["title"]) if layer == hc.SH else (None, [], None)
         out.append({
             "rid": hc.registry_id("tw", native[:110]), "layer": layer, "name": head["title"][:240], "state": state,
             "districts": [d.title() if d.isupper() else d for d in districts][:3], "org": org, "city": head.get("city"),
-            "sh_numbers": head.get("sh_numbers") or [], "km": head.get("km"),
-            "length_km": round(head["km"][1] - head["km"][0], 3) if head.get("km") else None,
+            "sh_numbers": head.get("sh_numbers") or [], "km": spans[0] if len(spans) == 1 else None,
+            "spans": spans or ([head["km"]] if head.get("km") else []),
+            "length_km": length, "length_basis": basis,
             "value_cr": values[0] if values else None, "tender_status": status,
             "published": min((t.get("published_at") or "9999")[:10] for t in ts) if any(t.get("published_at") for t in ts) else None,
             "closing": (head.get("closing_at") or "")[:10] or None,
@@ -235,7 +274,7 @@ def duplicate_of(w: dict, rows: dict[str, dict]) -> str | None:
             if not set(w["sh_numbers"]) & set(r.get("sh_numbers") or []):
                 continue
             rk = st.km_range(f"{r.get('name') or ''} {r.get('package_name') or ''}")
-            if (w.get("km") and rk and w["km"][0] < rk[1] and rk[0] < w["km"][1]) or shared >= 2:
+            if (rk and any(a < rk[1] and rk[0] < b for a, b in w["spans"])) or shared >= 2:
                 return rid
         elif (r.get("city") or "").lower() == (w.get("city") or "").lower() and shared >= 2:
             return rid
@@ -258,7 +297,7 @@ def build(conn, layer: str, cfg: dict, rows: dict[str, dict], today: date) -> tu
         row.update({
             "status_key": "not_published", "stage": "tender", "from_tender": True, "tender_status": w["tender_status"],
             "tenders_own": w["tenders"], "districts": w["districts"], "sh_numbers": w["sh_numbers"],
-            "length_km": w["length_km"], "length_basis": "chainage in the tender title" if w["length_km"] else None,
+            "length_km": w["length_km"], "length_basis": w["length_basis"],
             "km_from": w["km"][0] if w.get("km") else None, "km_to": w["km"][1] if w.get("km") else None,
             "cost_inr": R._inr(w["value_cr"]) if w["value_cr"] else None,
             "cost_basis_key": "tender_value" if w["value_cr"] else None, "city": w.get("city"),

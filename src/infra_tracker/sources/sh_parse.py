@@ -700,6 +700,24 @@ _RB_FIELD = re.compile(r"(?P<k>District|LAC|Completion Date|Funding|Category|Len
                        r"No of Lanes|Width of ROB|Width)\s*\|\s*(?P<v>[^|]{1,80}?)\s*(?:\||$)", re.I)
 
 
+_RB_LENGTH = re.compile(r"(?P<n>\d[\d,]*(?:\.\d+)?)\s*(?P<u>km|m)?\.?", re.I)
+RB_BARE_METRES = 100  # a bridge or flyover length printed without a unit is in metres, as the list's other lengths are
+
+
+def rbdck_length(value: str | None, category: str | None = None) -> float | None:
+    """Metres printed on a "Length ..." line: "704 m", "370.18m", "2700 M", "1.037 km". A number without a unit counts
+    only for a bridge or flyover and only from 100 up (a road's "2.8" could be kilometres). Two lengths
+    ("495m +185 m", "2550 & 760") or words ("NOT FINALISED") are no length."""
+    m = _RB_LENGTH.fullmatch((value or "").strip())
+    n = hc.num(m.group("n")) if m else None
+    if not n:
+        return None
+    unit = (m.group("u") or "").lower()
+    if not unit and (category == "road" or n < RB_BARE_METRES):
+        return None
+    return round(n * 1000, 3) if unit == "km" else n
+
+
 def rbdck_detail(html: str) -> dict:
     """The detail page's General / Project Details as {sanctions[{kind, order, date, cr}], district, lac,
     completion, funding, category, length_m, lanes, text}; `text` is the stored form (those fields only)."""
@@ -727,7 +745,8 @@ def rbdck_detail(html: str) -> dict:
                "no of lanes": "lanes", "width of rob": "width_m", "width": "width_m"}[k]
         if key in out:
             continue
-        out[key] = parse_day(v) if key == "completion" else hc.num(v) if key in ("length_m", "width_m", "lanes") else v
+        out[key] = parse_day(v) if key == "completion" else rbdck_length(v) if key == "length_m" else \
+            hc.num(v) if key in ("width_m", "lanes") else v
         lines.append(f"{m.group('k')}: {v}")
     clean, _ = hc.redact("\n".join(lines))
     out["text"] = clean

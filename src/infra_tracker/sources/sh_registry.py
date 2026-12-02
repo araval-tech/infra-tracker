@@ -401,12 +401,17 @@ def _rbdck_facts(layer, out, rows, d, st) -> None:
                 A("city", det["district"], quote=f"District: {det['district']}", data={"city_from": "district"})
         if det.get("lac"):
             A("constituency", det["lac"], quote=f"LAC: {det['lac']}")
-        if det.get("length_m"):
-            A("length_km", round(det["length_m"] / 1000, 3), quote=next((ln for ln in dq.split("\n") if ln.startswith("Length")), dq[:80]))
+        # read from the stored line, so documents held since before the units were read give their length too
+        ln = next((x for x in dq.split("\n") if x.lower().startswith("length")), None)
+        metres = sp.rbdck_length(ln.partition(":")[2], cat) if ln else None
+        if metres:
+            A("length_km", round(metres / 1000, 3), quote=ln)
         hint = RBDCK_STATUS.get((r.get("status") or "").strip().lower())
         if hint:
             A("status_hint", hint, data={"raw": r.get("status")})
-        if r.get("pct") is not None and hint != "completed" and r["pct"] > 0:
+        # the list's "Physical Progress" of a project at DPR, land acquisition or tendering is not work on the ground:
+        # only a project listed as under construction or completed has a construction progress
+        if r.get("pct") is not None and (hint == "under_construction" or (hint == "completed" and r["pct"] >= 99.5)):
             A("progress", {"pct": r["pct"]}, as_of=read_on, data={"date_from": "page_read"})
         for kind, x in sanc.items():
             line = next((ln for ln in dq.split("\n") if ln.lower().startswith(kind.replace("_", " "))), None)

@@ -102,8 +102,38 @@ jshaj.in, wbhdcl.in, pwd.maharashtra.gov.in, roadsbuildings.telangana.gov.in, ma
 jkpwdrb.nic.in, apwd.andaman.gov.in. Timeout: sikkimrmdd.gov.in. 403: kstp.kerala.gov.in. robots: TNRDC, Mahatenders.
 Script-only (not worked around): TN Highways, Rajasthan PWD, PWD Delhi's report table. Empty: KIIFB project status.
 
+Retried 2026-12-02 with the project client: still refused or down:
+aprdc, uppwd, pwd.py, MPRDC, wbpwd (robots), gsidc.goa, msrdc.in, pwdpunjab, jkpwdrb, apwd.andaman, sikkimrmdd,
+kstp.kerala (403), and every DNS failure above except pwd.maharashtra. `state.bihar.gov.in/rcd` (the department's other
+address) fails the certificate check too. Answering now, no project table found: pwd.maharashtra.gov.in (its "reports"
+list holds one habitat study; the rest is circulars and government resolutions), pwdrb.jk.gov.in (service notices),
+kpwd.karnataka.gov.in (newest MIS, roads and bridges reports are 2021, newest annual report 2019-20: nothing on the
+2026-27 CRIF works), bsrdcl.bihar.gov.in (now a script-only shell, and its "ALL PROJECTS.pdf" is a 404),
+tnhighways.tn.gov.in (script-loaded), kiifb.org/prjStatus.jsp (a form; the table is empty as before).
+
+## What the RBDCK percentage means (2026-12-02)
+
+The listing's "Physical Progress" column also carries a number for projects whose "Current Status" is DPR, Land
+Acquisition or Tendering (DPR 74%, Land Acquisition 100%). That is not work on the ground: read as construction
+progress it had put 35 state works and 4 city flyovers at "under construction" and one at "completed". It is kept only
+for projects listed as Under Construction or Completed. Lengths are printed as "704 m", "370.18m", "1.037 km" or a bare
+number (metres on the bridge lists); "NOT FINALISED", two lengths on one line and a road's bare "2.8" stay empty.
+
+## Where the remaining gaps were looked for (2026-12-02)
+
+- Schedules and % progress of the tender-derived rows (330): the portals' award and result pages are behind a captcha;
+  a tender notice prints neither a target date nor progress. Not available without another source.
+- JHRCD schedules: major_road.php and major_bridges.php print length, approval, % and contractor, no dates; the annual
+  report list ends at 2020-21. HSRDC: the newest list is still the 21-05-2025 PDF. KSHIP-III: corridors, no schedule.
+- RBDCK target dates: the project pages print a date only for completed works.
+- Chainages whose decimal points the portal dropped ("Km 0 00 to 10 40", "Km 6872 to Km7570") are not decoded: no length.
+
 ## Needs a decision
 
+- uppwd.gov.in, pwd.py.gov.in, state.bihar.gov.in (and dda.gov.in, city roads) send a certificate without its issuer.
+  With the CA's own intermediate added, as NHIDCL's reader does, their home pages answer (checked once on 2026-12-02;
+  nothing from them is stored or used); uppwd.gov.in also sends a malformed header the project client rejects. They are
+  on the blocked list and stay unread until someone decides to add the intermediates.
 - MoRTH CRIF works on state highways (119 Karnataka tenders on eprocure): link only (done), or also create a
   "CRIF works" row per tender cluster (rows from tenders, not from an agency list).
 - Mizoram's monthly XLSX and Tripura's ongoing roads: most works are small; build with the ₹25 cr / SH rule?

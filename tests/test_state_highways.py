@@ -198,6 +198,63 @@ def test_city_parsers():
     assert sp.structure_kind("Kukatpally ROB") == "rob" and sp.structure_kind("Repair of footpath") is None
 
 
+@pytest.mark.parametrize("value,category,metres", [
+    ("704 m", "rob", 704.0), ("370.18m", "rob", 370.18), ("1013.247 m", "rob", 1013.247), ("2700 M", "road", 2700.0),
+    ("1.037 km", "road", 1037.0), ("6,600 m", "road", 6600.0), ("394.00", "rob", 394.0),
+    ("2.8", "road", None), ("2.8", "rob", None), ("495m +185 m", "flyover", None), ("2550 & 760", "river_bridge", None),
+    ("NOT FINALISED", "rob", None), ("", "rob", None),
+])
+def test_rbdck_length_needs_one_readable_length(value, category, metres):
+    assert sp.rbdck_length(value, category) == metres
+
+
+def test_rbdck_stage_percentage_is_not_construction_progress():
+    """A DPR or a land acquisition that is 74 % or 100 % done does not make the bridge under construction or complete."""
+    def row(i, status, pct, length="Length Including Approaches: 356 m"):
+        return {"id": i, "name": f"Place {i} ROB", "status": status, "pct": pct, "category": "rob", "quote": f"{i} | {status} | {pct}%",
+                "detail": {"sanctions": [{"kind": "administrative_sanction", "order": "GO", "date": "2017-07-10", "cr": 30.0}]},
+                "detail_text": f"Administrative Sanction: order GO dated 10.07.2017 amount 30 crore\n{length}"}
+    rows = [row(1, "DPR", 74.0), row(2, "Land Acquisition", 100.0), row(3, "Under Construction", 0.0), row(4, "Completed", 100.0),
+            row(5, "Under Construction", 85.0, "Length Including Approaches: NOT FINALISED"), row(6, "Tendering", 0.0)]
+    doc = {"id": "d", "url": "u", "title": "RBDCK projects", "content_date": "2026-12-01", "fetched_at": "2026-12-01",
+           "meta": {"read_on": "2026-12-01"}}
+    from collections import defaultdict
+    out = defaultdict(list)
+    sr._rbdck_facts(hc.SH, out, rows, doc, {"major_min_cost_cr": 25})
+    got = {}
+    for rid, facts in out.items():
+        st = sr.resolve_status("project", facts)[0]
+        got[int(rid.rsplit("-", 1)[1])] = (st, next((f["value"]["pct"] for f in facts if f["field"] == "progress"), None),
+                                           next((f["value"] for f in facts if f["field"] == "length_km"), None))
+    assert got == {1: ("approved_not_awarded", None, 0.356), 2: ("approved_not_awarded", None, 0.356),
+                   3: ("under_construction", 0.0, 0.356), 4: ("completed", 100.0, 0.356),
+                   5: ("under_construction", 85.0, None), 6: ("approved_not_awarded", None, 0.356)}
+
+
+@pytest.mark.parametrize("title,km,n", [
+    # several stretches are added up: the first one alone is not the work's length
+    ("two lanes with paved shoulders on Ajgain-Malihabad Road (SH-115) at chainage 38.395 to 38.520 and chainage 39.525 to 61.000", 21.6, 2),
+    ("SH-101 from Km.12.16 to Km.19.06 (Bajpe to Kaikamba) and from Km.20.96 to Km.24.56", 10.5, 2),
+    ("Moorje Kudkoli road of SH-269 from Km.4.80 (Pangalpadi) to 14.87 (Kudkoli)", 10.07, 1),
+    ("Varansi Shaktinagar magr SH-5A ke KM 166.130 se 184.417 tak marg", 18.287, 1),
+    ("Laharpur Bhadfar Road (SH-140) (Ch.-34.400 to 48.080) (Length-13.680 km.)", 13.68, 1),
+    ("Improvements to road from km 3.0 to 9.5 of SH-9", 6.5, 1),
+    # a stretch that cannot be read, or stretches that overlap: no length
+    ("SH-25 from Ch 111.80 to 113.71 and 115.50 to 116.10", None, 0),
+    ("SH300 Km.109.00 to 111.66, SH300 Km.91.39-91.92, 92.47-93.54", None, 0),
+    ("SH-106 from Km 32.00 to 42.00 Working Chainage From km 32.00 Km to 38.00 Km", None, 0),
+    # the portal dropped the decimal points, or the work is at selected places: no length
+    ("SH 117 Ilavala K R Nagara road from Km 0 00 to 10 40", None, 0),
+    ("from Km. 37.50 to Km. 48.50 selected reaches on SH-32", None, 0),
+    ("Road Safety work of Barabanki-Haidergarh road(SH-13) in km-129 and 130", None, 0),
+])
+def test_tender_title_length(title, km, n):
+    from infra_tracker.sources import sh_tender_works as tw
+    got, spans, basis = tw.title_length(title)
+    assert (got, len(spans)) == (km, n)
+    assert (basis is None) == (km is None)
+
+
 # ---------------------------------------------------------------------------
 # status, costs, tenders, geometry
 # ---------------------------------------------------------------------------

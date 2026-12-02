@@ -53,6 +53,11 @@ robots.txt is `Disallow: /` for everything and api.data.gov.in needs a registere
 City SPV sites (Surat thin, Pune 1.8 KB JS shell, Lucknow timed out). World Bank / ADB urban projects with road
 components: none found among the Indian projects in the lenders' records (urban transport projects are metro / bus).
 
+Retried 2026-12-02 with the project client: DDA, MMRDA, AMC, KMDA, KMC, BDA, bbmp.gov.in and
+jda.urban.rajasthan.gov.in fail TLS; site.bbmp and smartcities.gov.in time out; B-SMILE does not resolve. jda.rajasthan.gov.in answers now, but its "Physical &
+Financial Progress" page has no table. The Surat PDFs print location, lanes, start and cost, no length and no target
+date; PMRDA prints no status; HMDA's bridges and flyovers are a list of completed works with no target dates.
+
 ## Tenders in our table
 
 `config/portals.toml`'s `local_body` rule excludes municipal organisations, so municipal tenders are not kept. Of

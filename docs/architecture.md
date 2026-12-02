@@ -731,8 +731,8 @@ claim, event type, date and ≥ 1 source URL (+ optional quote, costs). Applied 
 crawled ones; an entry with an unknown entity or a missing source is rejected and reported.
 
 **Contract package rosters** (contract 2.24; `config/package_rosters.toml`, `src/infra_tracker/package_roster.py`,
-`tracker enrich rosters`; tests `tests/test_package_roster.py`): for six roads (Delhi–Mumbai, Delhi–Amritsar–Katra,
-Surat–Solapur + Solapur–Chennai, Samruddhi, Ganga, Purvanchal) the contract packages published sources list, each with
+`tracker enrich rosters`; tests `tests/test_package_roster.py`): for each road in the file (Delhi–Mumbai, Delhi–Amritsar–Katra,
+Surat–Solapur + Solapur–Chennai, and nine state expressways) the contract packages published sources list, each with
 its source and exact words. The check fails on a package without a source or quote, or with a fact (label, km, length,
 builder, award date, value) that is in no quote of its own. `citizen-export` matches each package to the tracker's
 records (inside one road, or the section the roster names, one to one): same package number and an agreeing stretch

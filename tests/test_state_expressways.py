@@ -463,6 +463,8 @@ def test_curated_package_records_validate_without_a_date():
     assert any("length_km" in e for e in X.validate_correction(bad))
     plain_entry = {k: v for k, v in entries[1].items() if k != "package"}  # not a package record: a date is required
     assert {"missing event_type", "missing date"} <= set(X.validate_correction(plain_entry))
+    cost_only = {**plain_entry, "costs": [{"amount": 10, "quote": "Rs 10 crore"}]}  # a cost alone needs no dated event
+    assert X.validate_correction(cost_only) == []
     # entities of curated packages under a configured state expressway are known before their first snapshot
     known = X.curated_packages([{**entries[1], "entity": "msrdc-samruddhi-mahamarg-package-3"},
                                 {**entries[1], "entity": "msrdc-not-configured-package-3"}])

@@ -530,9 +530,9 @@ REQUIRED = ("id", "entity", "claim", "event_type", "date", "sources")
 
 def validate_correction(c: dict) -> list[str]:
     # a package record (`package = {...}`, a state expressway's package the agency's pages do not publish) may carry
-    # no dated event: its number / stretch / length / contractor / contract value are the facts
+    # no dated event: its number / stretch / length / contractor / contract value are the facts. So may a cost alone.
     pkg = c.get("package")
-    record = pkg is not None or c.get("n_packages") is not None  # facts without a dated event (state expressways)
+    record = pkg is not None or c.get("n_packages") is not None or bool(c.get("costs"))  # facts without a dated event
     need = [k for k in REQUIRED if not (record and k in ("event_type", "date") and not c.get("event_type"))]
     errs = [f"missing {k}" for k in need if not c.get(k)]
     if "n_packages" in c and (isinstance(c["n_packages"], bool) or not isinstance(c["n_packages"], int)

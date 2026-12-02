@@ -24,7 +24,8 @@
 # as for the packages read from agency pages; never compared with the whole road's cost). event_type = "award" + date
 # give the award date (date_kind "reported" when only the day a filing reported the LoA is known: shown as an event,
 # never as the LoA date); a package record with no published award date leaves both out. `n_packages` on the
-# expressway's own entry: how many packages it was built as, when a source says so (no dated event needed).
+# expressway's own entry: how many packages it was built as, when a source says so (no dated event needed). `costs` alone
+# (as_of in the cost) needs no dated event either.
 
 [[correction]]
 id = "ahmedabad-dholera-inauguration-2026-03-31"
@@ -864,4 +865,125 @@ note = "Stated for the whole Kadapa-Renigunta project (two packages), as on 12-M
 milestone = { step = "clearances", state = "partial", figure_text = "Stage-1 forest clearance obtained; wildlife / eco-sensitive-zone clearance awaited (12-Mar-2025)", tier = "official" }
 sources = [
   { url = "https://bucketapi.rajyasabha.digital/public-bucket/rsdebate/assetstore/86/25/30/86253040323170944982701271224085344159?response-content-type=application%2Fpdf&response-content-disposition=inline%3B+filename%3D%2286253040323170944982701271224085344159.pdf%22", publisher = "Rajya Sabha Unstarred Q.1541 (12-Mar-2025)", quote = "Stage-1 Forest Clearance has been obtained and Wildlife/ESZ Clearance is awaited." },
+]
+
+# State expressways whose agency publishes no cost or status (MSRDC's site cannot be read; UPEIDA lists the proposed
+# ones by name only). Costs without an event: news reports of the state's own statements, each as printed. No status is
+# set for the four link expressways of the Cabinet decision of 27-Oct-2026: it also selected their developers, and no
+# letter of award was found that could be read.
+
+[[correction]]
+id = "mumbai-pune-opened-2002-03-01"
+entity = "msrdc-mumbai-pune-expressway"
+event_type = "opened"
+date = "2002-03-01"
+claim = "MSRDC's page says the Mumbai–Pune Expressway was opened to traffic for its full length of 95 km from 1-Mar-2002."
+quote = "the Expressway is now opened for full length of 95 km from 1st March 2002"
+note = "The same page also says it was made fully operational from April 2002. Archived copy of MSRDC's page (its own site cannot be read)."
+sources = [
+  { url = "https://web.archive.org/web/20220525150301/https://www.msrdc.in/Site/Common/ProjectListDetails.aspx?ID=74&MainId=18", publisher = "MSRDC (archived copy of its page)", quote = "the Expressway is now opened for full length of 95 km from 1st March 2002" },
+]
+
+[[correction]]
+id = "mumbai-pune-cost"
+entity = "msrdc-mumbai-pune-expressway"
+claim = "MSRDC's page gives the Mumbai–Pune Expressway's total project cost, with escalation, as Rs 1,630 crore."
+sources = [
+  { url = "https://web.archive.org/web/20220525150301/https://www.msrdc.in/Site/Common/ProjectListDetails.aspx?ID=74&MainId=18", publisher = "MSRDC (archived copy of its page)", quote = "Total Project Cost including escalation is Rs. 1630 crores." },
+]
+costs = [
+  { amount = 1630, unit = "crore", cost_kind = "unspecified", basis = "total_project_cost", quote = "Total Project Cost including escalation is Rs. 1630 crores.", source_url = "https://web.archive.org/web/20220525150301/https://www.msrdc.in/Site/Common/ProjectListDetails.aspx?ID=74&MainId=18", publisher = "MSRDC (archived copy of its page)", note = "total project cost including escalation, without the Missing Link" },
+]
+
+[[correction]]
+id = "chitrakoot-link-sanction-2026-09-15"
+entity = "upeida-chitrakoot-link-expressway"
+event_type = "sanction"
+date = "2026-09-15"
+claim = "The Uttar Pradesh Cabinet approved the revised proposal for the Chitrakoot Link Expressway (15.172 km, Rs 1,008.67 crore) on 15-Sep-2026."
+quote = "The Cabinet meeting held on Tuesday under the chairmanship of Chief Minister Yogi Adityanath approved the revised proposal for the Chitrakoot Link Expressway."
+sources = [
+  { url = "https://www.freepressjournal.in/uttar-pradesh/uttar-pradesh-yogi-cabinet-approves-100867-crore-chitrakoot-link-expressway-to-boost-bundelkhand-chitrakoot-connectivity", publisher = "Free Press Journal, 15-Sep-2026", quote = "The Cabinet meeting held on Tuesday under the chairmanship of Chief Minister Yogi Adityanath approved the revised proposal for the Chitrakoot Link Expressway." },
+]
+costs = [
+  { amount = 1008.67, unit = "crore", cost_kind = "sanctioned", basis = "unknown", as_of = "2026-09-15", quote = "A total of Rs 1,008.67 crore will be spent on the construction of this access-controlled six-lane greenfield expressway.", source_url = "https://www.freepressjournal.in/uttar-pradesh/uttar-pradesh-yogi-cabinet-approves-100867-crore-chitrakoot-link-expressway-to-boost-bundelkhand-chitrakoot-connectivity", publisher = "Free Press Journal, 15-Sep-2026" },
+]
+
+[[correction]]
+id = "agra-lucknow-purvanchal-link-cost-2026-07-21"
+entity = "upeida-agra-lucknow-purvanchal-link-expressway"
+claim = "The Agra-Lucknow to Purvanchal link expressway (50.98 km) was estimated at Rs 4,775.84 crore when the Cabinet approved its request for proposal on 21-Jul-2026."
+sources = [
+  { url = "https://theprint.in/india/up-cabinet-approves-four-expressway-projects-to-strengthen-states-road-network/2992416/", publisher = "ThePrint (PTI), 21-Jul-2026", quote = "under the Engineering, Procurement and Construction (EPC) model at an estimated cost of Rs 4,775.84 crore" },
+]
+costs = [
+  { amount = 4775.84, unit = "crore", cost_kind = "unspecified", basis = "unknown", as_of = "2026-07-21", quote = "under the Engineering, Procurement and Construction (EPC) model at an estimated cost of Rs 4,775.84 crore", source_url = "https://theprint.in/india/up-cabinet-approves-four-expressway-projects-to-strengthen-states-road-network/2992416/", publisher = "ThePrint (PTI), 21-Jul-2026", note = "estimated cost, 50.98 km" },
+]
+
+[[correction]]
+id = "farrukhabad-link-cost-2026-07-21"
+entity = "upeida-farrukhabad-link-expressway"
+claim = "The Farrukhabad Link Expressway (90.84 km) was estimated at Rs 7,488.74 crore when the Cabinet approved its request for proposal on 21-Jul-2026."
+sources = [
+  { url = "https://theprint.in/india/up-cabinet-approves-four-expressway-projects-to-strengthen-states-road-network/2992416/", publisher = "ThePrint (PTI), 21-Jul-2026", quote = "greenfield link connecting the Agra-Lucknow Expressway with the Ganga Expressway via Farrukhabad at an estimated cost of Rs 7,488.74 crore." },
+]
+costs = [
+  { amount = 7488.74, unit = "crore", cost_kind = "unspecified", basis = "unknown", as_of = "2026-07-21", quote = "greenfield link connecting the Agra-Lucknow Expressway with the Ganga Expressway via Farrukhabad at an estimated cost of Rs 7,488.74 crore.", source_url = "https://theprint.in/india/up-cabinet-approves-four-expressway-projects-to-strengthen-states-road-network/2992416/", publisher = "ThePrint (PTI), 21-Jul-2026", note = "estimated cost, 90.84 km" },
+]
+
+[[correction]]
+id = "jewar-link-cost-2026-08-07"
+entity = "upeida-jewar-ganga-link-expressway"
+claim = "The Uttar Pradesh Cabinet approved the 74.5 km Jewar Link Expressway at Rs 8,585.51 crore (reported 7-Aug-2026)."
+sources = [
+  { url = "https://www.indiatoday.in/information/story/jewar-airport-rs-8585-crore-expressway-link-route-cost-benefits-2965651-2026-08-07", publisher = "India Today, 07-Aug-2026", quote = "The Rs 8,585.51 crore project will pass through parts of Gautam Buddh Nagar and Bulandshahr" },
+]
+costs = [
+  { amount = 8585.51, unit = "crore", cost_kind = "sanctioned", basis = "unknown", as_of = "2026-08-07", quote = "The Rs 8,585.51 crore project will pass through parts of Gautam Buddh Nagar and Bulandshahr", source_url = "https://www.indiatoday.in/information/story/jewar-airport-rs-8585-crore-expressway-link-route-cost-benefits-2965651-2026-08-07", publisher = "India Today, 07-Aug-2026" },
+]
+
+[[correction]]
+id = "vindhya-cost-2026-07-21"
+entity = "upeida-vindhya-expressway"
+claim = "The Vindhya Expressway was estimated at around Rs 26,315 crore when the Cabinet approved its alignment on 21-Jul-2026."
+sources = [
+  { url = "https://theprint.in/india/up-cabinet-approves-four-expressway-projects-to-strengthen-states-road-network/2992416/", publisher = "ThePrint (PTI), 21-Jul-2026", quote = "with an estimated project cost of around Rs 26,315 crore" },
+]
+costs = [
+  { amount = 26315, unit = "crore", cost_kind = "unspecified", basis = "unknown", as_of = "2026-07-21", quote = "with an estimated project cost of around Rs 26,315 crore", source_url = "https://theprint.in/india/up-cabinet-approves-four-expressway-projects-to-strengthen-states-road-network/2992416/", publisher = "ThePrint (PTI), 21-Jul-2026", note = "estimate ('around'), only the alignment is approved" },
+]
+
+[[correction]]
+id = "vindhya-purvanchal-spur-cost-2026-07-21"
+entity = "upeida-vindhya-purvanchal-spur"
+claim = "The Vindhya-Purvanchal spur link was estimated at Rs 9,039 crore when the Cabinet approved its alignment (option 1) on 21-Jul-2026."
+sources = [
+  { url = "https://theprint.in/india/up-cabinet-approves-four-expressway-projects-to-strengthen-states-road-network/2992416/", publisher = "ThePrint (PTI), 21-Jul-2026", quote = "The Cabinet cleared the Vindhya-Purvanchal Spur Link (Option-1), an estimated Rs 9,039-crore project" },
+]
+costs = [
+  { amount = 9039, unit = "crore", cost_kind = "unspecified", basis = "unknown", as_of = "2026-07-21", quote = "The Cabinet cleared the Vindhya-Purvanchal Spur Link (Option-1), an estimated Rs 9,039-crore project", source_url = "https://theprint.in/india/up-cabinet-approves-four-expressway-projects-to-strengthen-states-road-network/2992416/", publisher = "ThePrint (PTI), 21-Jul-2026", note = "estimate, only the alignment is approved" },
+]
+
+[[correction]]
+id = "shaktipeeth-cost-2025-07-01"
+entity = "msrdc-shaktipeeth-mahamarg"
+claim = "The Shaktipeeth Mahamarg was reported as an Rs 86,300 crore project in July 2025; a later report says its estimate has risen by more than Rs 12,000 crore with a change of alignment."
+note = "Hindustan Times, 4-Feb-2026, gives the rise but the part that could be read gives no new total."
+sources = [
+  { url = "https://www.thehindu.com/news/national/maharashtra/shaktipeeth-expressway-maharashtra-farmers-protest-july-1-2025/article69759247.ece", publisher = "The Hindu, 01-Jul-2025", quote = "The proposed ₹86,300-crore Shaktipeeth Expressway" },
+  { url = "https://www.hindustantimes.com/cities/mumbai-news/shaktipeeth-expressway-cost-rises-by-12-000-crore-due-to-change-in-route-101770233103076.html", publisher = "Hindustan Times, 04-Feb-2026", quote = "Shaktipeeth Expressway has increased by more than ₹12,000 crore due to a change in alignment" },
+]
+costs = [
+  { amount = 86300, unit = "crore", cost_kind = "unspecified", basis = "unknown", as_of = "2025-07-01", quote = "The proposed ₹86,300-crore Shaktipeeth Expressway", source_url = "https://www.thehindu.com/news/national/maharashtra/shaktipeeth-expressway-maharashtra-farmers-protest-july-1-2025/article69759247.ece", publisher = "The Hindu, 01-Jul-2025", note = "reported before the alignment changed" },
+]
+
+[[correction]]
+id = "pune-ring-road-cost-2024-10-18"
+entity = "msrdc-pune-ring-road"
+claim = "The Pune Ring Road was estimated at around Rs 42,000 crore after an approved escalation of around Rs 20,000 crore (reported 18-Oct-2024)."
+sources = [
+  { url = "https://business-standard.com/companies/news/roadway-solutions-secures-loa-for-major-msrdc-projects-worth-rs-4-700-cr-124101801359_1.html", publisher = "Business Standard, 18-Oct-2024", quote = "the overall cost of the Pune Ring Road project is estimated to be around Rs 42,000 crore following a recent approval of a cost escalation of around Rs 20,000 crore by the state government" },
+]
+costs = [
+  { amount = 42000, unit = "crore", cost_kind = "revised", basis = "unknown", as_of = "2024-10-18", quote = "the overall cost of the Pune Ring Road project is estimated to be around Rs 42,000 crore following a recent approval of a cost escalation of around Rs 20,000 crore by the state government", source_url = "https://business-standard.com/companies/news/roadway-solutions-secures-loa-for-major-msrdc-projects-worth-rs-4-700-cr-124101801359_1.html", publisher = "Business Standard, 18-Oct-2024", note = "estimate ('around')" },
 ]

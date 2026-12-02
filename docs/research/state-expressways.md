@@ -64,3 +64,33 @@ Works, BSRDCL, Gujarat R&B, KIIFB).
   (PIB / news searches) and get a row only once an official source names them.
 - Retry from another egress / later: msrdc.in (if the certificate is fixed), mprdc.gov.in, krdcl.karnataka.gov.in,
   tnrdc (robots), RSRDC.
+
+## Package lists (2026-12-02)
+
+`config/package_rosters.toml` lists the contract packages of 9 of the 19 state expressways; Bundelkhand and Gorakhpur
+Link have package records of their own. Sources for the six added on this date:
+
+| expressway | packages | source (rank) |
+|---|---|---|
+| Agra–Lucknow | 5 | UPEIDA's own progress report, 31-May-2017 (agency) |
+| Mumbai–Pune | 11 (9 works of the first build, 2 of the Missing Link) | archived copies of MSRDC's pages (agency); no source gives one total |
+| Pune Ring Road | 12 | The Metro Rail Guy (specialist); G R Infraprojects' exchange filings for W5 and E6; Acuité's two notes give 5 and 4 for the two MSRDC companies |
+| Virar–Alibaug | 11 | The Metro Rail Guy (specialist); the tender was cancelled (Lokmat Times), shown beside the total |
+| Kundli–Manesar–Palwal | 2 sections | PIB; no source gives a number of packages |
+| Farrukhabad Link | 2 | UPEIDA's e-tender notices (agency); the total from a news report of the Cabinet decision |
+
+No list found for eight:
+
+- Agra–Lucknow–Purvanchal link: UPEIDA tendered it as one work (tender notice 2026_UPEID_1117415_1), no packages.
+- Jhansi and Jewar links: a news report gives two packages each, but no readable official document, filing or agency
+  page names them (a coaching institute's blog does: not used; another site refused the fetch with 403).
+- Chitrakoot Link, Meerut–Haridwar, Vindhya, Vindhya–Purvanchal spur, Shaktipeeth: nothing.
+
+Looked at: UPEIDA's expressway pages, tender, e-tender, what's-new and "Proposed Plans" pages and the archived e-tender
+page; archived msrdc.in project and tender pages; Acuité's MSRDC notes; DGIPR Mahasamvad; The Metro Rail Guy; news in
+English, Hindi and Marathi; the tenders and award documents in the store. Not readable: msrdc.in (certificate), BSE, NSE
+and Afcons' filings (blocked), India Ratings (script-only), mahatenders (robots), PNC Infratech (terms forbid crawling),
+environmentclearance.nic.in (certificate). Never link mahasamruddhimahamarg.com (now a gambling site): archive copies only.
+
+Not filled from these sources: scheduled completion (none printed for a whole expressway; Mahasamvad gives June 2029
+for the Pune Ring Road's eastern extension only), progress (news only, quoted in no field), routes.

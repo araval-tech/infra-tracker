@@ -52,7 +52,9 @@ def test_the_published_rosters_are_valid():
         "corridor-delhi-mumbai-expressway", "corridor-delhi-amritsar-katra-expressway",
         "corridor-surat-nashik-ahmednagar-solapur-economic-corridor",
         "corridor-solapur-kurnool-chennai-economic-corridor", "msrdc-samruddhi-mahamarg", "upeida-ganga-expressway",
-        "upeida-purvanchal-expressway"}
+        "upeida-purvanchal-expressway", "upeida-agra-lucknow-expressway", "upeida-farrukhabad-link-expressway",
+        "msrdc-mumbai-pune-expressway", "msrdc-pune-ring-road", "msrdc-virar-alibaug-multimodal-corridor",
+        "hsiidc-kmp-expressway"}
 
 
 @pytest.mark.parametrize("key", ["source", "quote"])

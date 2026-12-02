@@ -1,4 +1,4 @@
-# Package rosters: the contract packages of six roads as published sources list them (src/infra_tracker/package_roster.py;
+# Package rosters: contract packages of the roads below, as published sources list them (src/infra_tracker/package_roster.py;
 # docs/architecture.md, "Contract package rosters"). `tracker enrich rosters` checks this file.
 #
 # NHAI's Data Lake feed and the agencies' pages decide which packages the tracker knows; a package they leave out would
@@ -776,4 +776,289 @@ packages = [
   { label = "Package-VI", from = "Gobindpur", to = "Mojrapur", km = [218.3, 246.5], contractor = "PNC Ltd.", source = "upeida-pe-6", quote = "The stretch of green-field alignment from Gobindpur (Km 218+300) (Dist. Azamgarh) to Mojrapur (Km 246+500) (Dist. Azamgarh) has been classified as Package-VI of the Purvanchal Expressway", also = [{ source = "upeida-pmg-2021", quote = "6 PNC Ltd. | 85,22,860 | 85,22,860 | 84,32,488 | 98.94% | 98.94%" }], completed = { on = "2021-11-30", source = "pnc-pe6-2022", quote = "“Development of Purvanchal Expressway (Package VI) from km 218+300 to 246+500, in the state of Uttar Pradesh” from Uttar Pradesh Expressways Industrial Development Authority (UPEIDA), Authority for the Project on 20.4.2022. The project has been completed on 30.11.2021" } },
   { label = "Package-VII", from = "Mojrapur", to = "Bijaura", km = [246.5, 292.53], contractor = "GR Infra", source = "upeida-pe-7", quote = "The stretch of green-field alignment from Mojrapur (Km 246+500) (Dist. Azamgarh) to Bijaura (Km 292+530) (Dist. Ghazipur) has been classified as Package-VII of the Purvanchal Expressway", also = [{ source = "upeida-pmg-2021", quote = "7 GR Infra | 1,20,55,176 | 1,20,55,176 | 1,19,62,662 | 99.23% | 99.23%" }], completed = { on = "2022-03-07", source = "gril-pe7-2022", quote = "“Development of Purvanchal Expressway (Package‐VII) from Mojrapur (Dist. Azamgarh) to Bijaura (Dist. Ghazipur) (Km 246+500 to Km 292+530) in the state of Uttar Pradesh on EPC Basis” has been completed. The Completion certificate has been issued by the Independent Engineer on 28th June 2022 and has declared the project fit for entry into commercial operation with effect from 7th March 2022." } },
   { label = "Package-VIII", from = "Bijaura", to = "Haidariya", km = [292.53, 340.5], contractor = "Oriental Structural Engineers", source = "upeida-pe-8", quote = "The stretch of green-field alignment from Bijaura (Km 292+530) (Dist. Ghazipur) to Haidariya (Km 340+500) (Dist. Ghazipur) has been classified as Package-VIII of the Purvanchal Expressway", also = [{ source = "upeida-pmg-2021", quote = "8 Oriental | 1,40,77,010 | 1,40,77,010 | 1,40,77,010 | 100.00% | 100.00%" }, { source = "ose-structure", quote = "Oriental Structural Engineers" }], completed = { on = "2021-11-06", source = "ose-completed", quote = "Development of Purvanchal Expressway Project from Km.292.530.240 to Km.340.500 from Bijaura to Haidariya in the state of Uttar Pradesh- Package VIII for Uttar Pradesh Expressway Industrial Development Authority for a value of Rs. 16.22 billion on EPC basis. Name of Package: | Purvanchal Expressway | Start Date Of Work: | 10– 10– 2018 | Completion Date Of Work: | 06-11-2021" } },
+]
+
+[[source]]
+id = "upeida-alx-2017-05"
+kind = "agency"
+publisher = "UPEIDA"
+title = "Agra - Lucknow Expressway, daily progress report, status as on 31-05-2017"
+url = "https://upeida.up.gov.in/downloadmedia/siteContent/201706020949217149daily%20progress%20report%202017%2031-5-2017%20-%20Copy.pdf"
+date = "2017-05-31"
+list = "progress_report"
+
+[[source]]
+id = "bs-alx-2014"
+kind = "news"
+publisher = "Business Standard"
+title = "UP selects developers for Agra-Lucknow Expressway project"
+url = "https://www.business-standard.com/article/economy-policy/up-selects-developers-for-agra-lucknow-expressway-project-114081300597_1.html"
+date = "2014-08-13"
+
+[[source]]
+id = "msrdc-mpew"
+kind = "agency"
+publisher = "MSRDC (archived copy of its page)"
+title = "Mumbai Pune Expressway, Section Details"
+url = "https://web.archive.org/web/20220525150301/https://www.msrdc.in/Site/Common/ProjectListDetails.aspx?ID=74&MainId=18"
+
+[[source]]
+id = "msrdc-missing-link"
+kind = "agency"
+publisher = "MSRDC (archived copy of its page)"
+title = "Mumbai Pune Corridor (Missing Link of MPEW)"
+url = "https://web.archive.org/web/20260716034734/https://msrdc.in/Site/Common/ProjectListDetails.aspx?ID=75"
+
+[[source]]
+id = "afcons-missing-link"
+kind = "contractor_filing"
+publisher = "Afcons Infrastructure (PR Newswire)"
+title = "Afcons delivers India's tallest road cable-stayed bridge on Mumbai–Pune Expressway Missing Link Project"
+url = "https://www.prnewswire.com/in/news-releases/afcons-delivers-indias-tallest-road-cable-stayed-bridge-on-mumbaipune-expressway-missing-link-project-302760139.html"
+
+[[source]]
+id = "acuite-prr-west"
+kind = "rating"
+publisher = "Acuité Ratings"
+title = "MSRDC Pune Ring Road Limited, rating rationale"
+url = "https://connect.acuite.in/fcompany-details/MSRDC_PUNE_RING_ROAD_LIMITED/10th_Jun_26"
+date = "2026-06-10"
+
+[[source]]
+id = "acuite-prr-east"
+kind = "rating"
+publisher = "Acuité Ratings"
+title = "MSRDC Pune Ring Road Eastern Limited, rating rationale"
+url = "https://connect.acuite.in/fcompany-details/MSRDC_PUNE_RING_ROAD_EASTERN_LIMITED/5th_Jun_26"
+date = "2026-06-05"
+
+[[source]]
+id = "gril-prr-w5"
+kind = "exchange_filing"
+publisher = "G R Infraprojects"
+title = "Intimation of declaration of Appointed Date"
+url = "https://www.grinfra.com/wp-content/uploads/2025/04/Intimation-of-Appointed-Date-17.04.2025.pdf"
+date = "2025-04-17"
+
+[[source]]
+id = "gril-prr-e6"
+kind = "exchange_filing"
+publisher = "G R Infraprojects"
+title = "Intimation of L-1 bidder, Package PRR E6"
+url = "https://www.grinfra.com/wp-content/uploads/2025/01/L1-Intimation-13.01.2025.pdf"
+date = "2025-01-13"
+
+[[source]]
+id = "tmrg-prr"
+kind = "specialist"
+publisher = "The Metro Rail Guy"
+title = "Pune Ring Road: Route Map, Status Update & Tenders"
+url = "https://themetrorailguy.com/msrdc-pune-ring-road-route-map-status-update/"
+date = "2025-02-12"
+
+[[source]]
+id = "tmrg-prr-2024-05"
+kind = "specialist"
+publisher = "The Metro Rail Guy"
+title = "Pune Ring Road: financial bids for nine packages"
+url = "https://themetrorailguy.com/2024/05/22/pune-ring-road-meil-necl-gril-pnc-rsiil-win-contracts"
+date = "2024-05-22"
+
+[[source]]
+id = "deshgujarat-prr"
+kind = "news"
+publisher = "DeshGujarat"
+title = "Pune Outer Ring Road: Latest Package-wise Progress Update"
+url = "https://deshgujarat.com/2026/01/19/pune-outer-ring-road-latest-package-wise-progress-update/"
+date = "2026-01-19"
+
+[[source]]
+id = "punepulse-pnc"
+kind = "news"
+publisher = "Pune Pulse"
+title = "PNC Infratech Wins Two Major Road Projects Worth Over ₹4,630 Crore from MSRDC"
+url = "https://www.mypunepulse.com/?p=112902"
+date = "2024-10-15"
+
+[[source]]
+id = "fpj-prr"
+kind = "news"
+publisher = "Free Press Journal"
+title = "Pune Ring Road: 13% work completed"
+url = "https://www.freepressjournal.in/pune/pune-ring-road-13-work-completed-587-km-sinhagad-tunnel-to-cut-travel-time-to-minutes"
+date = "2025-10-14"
+
+[[source]]
+id = "tmrg-vamc"
+kind = "specialist"
+publisher = "The Metro Rail Guy"
+title = "Virar - Alibaug Multimodal Corridor: Route Map & Status"
+url = "https://themetrorailguy.com/msrdc-virar-alibaug-multimodal-corridor-route-map-status-update/"
+date = "2024-08-04"
+
+[[source]]
+id = "tmrg-vamc-2024-05"
+kind = "specialist"
+publisher = "The Metro Rail Guy"
+title = "Mumbai Multi-Modal Corridor: financial bids for 11 packages"
+url = "https://themetrorailguy.com/2024/05/22/mumbai-multi-modal-corridor-lt-necl-ose-ircon-jkil-meil-wel-win-contracts/"
+date = "2024-05-22"
+
+[[source]]
+id = "lokmat-vamc"
+kind = "news"
+publisher = "Lokmat Times"
+title = "Maharashtra Cabinet clears Virar-Alibaug Multimodal Corridor"
+url = "https://www.lokmattimes.com/maharashtra/maharashtra-cabinet-clears-virar-alibaug-multimodal-corridor-work-to-begin-by-2026-a525/amp"
+date = "2025-09-03"
+
+[[source]]
+id = "pib-138596"
+kind = "pib"
+publisher = "PIB"
+title = "Inauguration of the Manesar-Palwal section of Western Peripheral Expressway"
+url = "https://www.pib.gov.in/newsite/PrintRelease.aspx?relid=138596"
+date = "2016-04-05"
+
+[[source]]
+id = "pib-1525959"
+kind = "pib"
+publisher = "PIB"
+title = "KMP Highway"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1525959"
+date = "2018-03-22"
+
+[[source]]
+id = "bs-kmp-2015"
+kind = "news"
+publisher = "Business Standard (PTI)"
+title = "Haryana govt gives nod to 6-laning Kundli-Manesar stretch"
+url = "https://www.business-standard.com/article/pti-stories/haryana-govt-gives-nod-to-6-laning-kundli-manesar-stretch-115072801053_1.html"
+date = "2015-07-28"
+
+[[source]]
+id = "upeida-etender"
+kind = "agency"
+publisher = "UPEIDA"
+title = "E-Tender notices"
+url = "https://upeida.up.gov.in/article/en/etender"
+
+[[source]]
+id = "im-up-links"
+kind = "news"
+publisher = "Indian Masterminds"
+title = "UP Cabinet Approves Four New Link Expressways Worth ₹17,542 Crore"
+url = "https://indianmasterminds.com/news/up-cabinet-approves-four-link-expressways-17542-crore-247296/"
+date = "2026-11-01"
+
+
+
+# ---- Agra–Lucknow Expressway. Contractor names as UPEIDA writes them ("Afcons Infratech Ltd", "NCC LTD").
+[[road]]
+id = "agra-lucknow-expressway"
+page = "upeida-agra-lucknow-expressway"
+totals = [
+  { count = 5, scope = "whole", source = "upeida-alx-2017-05", quote = "This length is divided into five construction packages" },
+  { count = 5, scope = "whole", source = "bs-alx-2014", quote = "The expressway would be built in five packages by different developers." },
+]
+packages = [
+  { label = "Package- I", from = "Agra", to = "Firozabad", km = [-2.634, 53.5], length_km = 56.134, contractor = "PNC Infratech Ltd", source = "upeida-alx-2017-05", quote = "Package- I (M/S PNC Infratech Ltd)(CH (-)2.634 +0.000 to 53.500 Km) Total length- 56.134 Km.", also = [{ source = "bs-alx-2014", quote = "PNC Infratech has been selected for package one (Agra-Firozabad)" }] },
+  { label = "Package-II", from = "Firozabad", to = "Etawah", km = [53.5, 115.5], length_km = 62, contractor = "Afcons Infratech Ltd", source = "upeida-alx-2017-05", quote = "Package-II (M/S Afcons Infratech Ltd)(CH 53+500 to 115+500) Total Length - 62 Km.", also = [{ source = "bs-alx-2014", quote = "Afcons Infrastructure for package two (Firozabad-Etawah)" }] },
+  { label = "Package-III", from = "Etawah", to = "Kannauj", km = [115.5, 172.5], length_km = 57, contractor = "NCC LTD", source = "upeida-alx-2017-05", quote = "Package-III (M/S NCC LTD) (CH 115+500 TO 172+500) Total length-57 Km.", also = [{ source = "bs-alx-2014", quote = "Nagarjuna Construction Company for package three (Etawah-Kannauj)" }] },
+  { label = "Package-IV", from = "Kannauj", to = "Unnao", km = [172.5, 236.5], length_km = 64, contractor = "Afcons Infratech Ltd", source = "upeida-alx-2017-05", quote = "Package-IV (M/S Afcons Infratech Ltd) (CH 172+500 to 236+500) Total Length -64 km.", also = [{ source = "bs-alx-2014", quote = "Afcons Infrastructure for package four (Kannauj-Unnao)" }] },
+  { label = "Package-V", from = "Unnao", to = "Lucknow", km = [236.5, 299.5], length_km = 63, contractor = "Larsen & Toubro Ltd", source = "upeida-alx-2017-05", quote = "Package-V (M/S Larsen & Toubro Ltd) (CH 236+500 TO 299+500) Total Length - 63 km.", also = [{ source = "bs-alx-2014", quote = "L&T for package five (Unnao-Lucknow)" }] },
+]
+
+# ---- Mumbai–Pune Expressway. MSRDC's site cannot be read (certificate): two archived copies of its own pages. Package-I and -II are the
+# Missing Link's; the Letter of Acceptance is for both. MSRDC and Afcons give the viaducts different lengths (both quoted).
+[[road]]
+id = "mumbai-pune-expressway"
+page = "msrdc-mumbai-pune-expressway"
+totals = [
+  { count = 8, scope = "part", source = "msrdc-mpew", quote = "the work was divided into 8 sections." },
+  { count = 2, scope = "part", source = "msrdc-missing-link", quote = "For execution purpose the project is divided in two packages" },
+]
+no_total = "no source found gives one total for the expressway with the Missing Link"
+packages = [
+  { label = "Package-I", contractor = "Navayuga Engineering Co. Ltd.", awarded = "2018-08-30", source = "msrdc-missing-link", quote = "Package-I consist of eight lane two tunnels of length 1.75 km and 8.92 km respectively", also = [{ source = "msrdc-missing-link", quote = "Letter of Acceptance was issued to EPC contractor M/s. Navayuga Engineering Co. Ltd. for Package-I and M/s. Afcons Infrastructure Ltd. for Package-II on 30.08.2018." }] },
+  { label = "Package-II", contractor = "Afcons Infrastructure Ltd.", awarded = "2018-08-30", source = "msrdc-missing-link", quote = "Package-II consist of eight lane two viaducts of length 790 m. and 650 m. respectively and Capacity Augmentation (6 lane to 8 lane) of existing Mumbai Pune Expressway from Khalapur Toll Plaza to Khopoli Exit (6.5 km).", also = [{ source = "msrdc-missing-link", quote = "Letter of Acceptance was issued to EPC contractor M/s. Navayuga Engineering Co. Ltd. for Package-I and M/s. Afcons Infrastructure Ltd. for Package-II on 30.08.2018." }, { source = "afcons-missing-link", quote = "The Package II of the Missing Link Project, executed by Afcons, comprises two eight-lane viaducts, 850 metres and 650 metres long, along with the widening of the expressway from six to eight lanes over 5.86 km" }] },
+  { label = "Section 'A'", from = "Kon", to = "Chowk", length_km = 13.232, contractor = "IJM / SCL Joint Venture", source = "msrdc-mpew", quote = "Section 'A' (Kon to Chowk) 13.232 km. | Stup Consultants with Hyder Consulting Ltd. U.K. | 127.33 | 136.82 | IJM / SCL Joint Venture" },
+  { label = "Section 'B'", from = "Chowk", to = "Aadoshi", length_km = 16.629, contractor = "Hindustan Construction Co.", source = "msrdc-mpew", quote = "Section 'B' (Chowk to Aadoshi) 16.629 km. | Intercontinental Consultants & Technocrats Pvt. Ltd. India | 183.73 | 194.00 | Hindustan Construction Co. Mumbai" },
+  { label = "Section 'C'", from = "Kusgaon", to = "Ozarde", length_km = 22.995, source = "msrdc-mpew", quote = "Section 'C' (Kusgaon to Ozarde) 22.995 km." },
+  { label = "Section 'D'", from = "Ozarde", to = "Dehu Road", length_km = 6.15, contractor = "V.M. Jog Engineering Ltd.", source = "msrdc-mpew", quote = "Section 'D' (Ozarde to Dehu Road) 6.150 km. | Sir Owen Williams Innovestment | 132.70 | 133.47 | V.M. Jog Engineering Ltd. Pune" },
+  { label = "Ghat Section Package - I", from = "Aadoshi", to = "long tunnel", length_km = 7.13, contractor = "Shapoorji Pallonj & Co.", source = "msrdc-mpew", quote = "Ghat Section Package - I Aadoshi to long tunnel 7.13 km. | Consulting Engg. Service (India) Ltd. | 86.46 | 93.15 | Shapoorji Pallonj & Co. Mumbai." },
+  { label = "Ghat Section Package - II", from = "Long tunnel", to = "Lonavala bypass", length_km = 8.28, contractor = "Larson & Toubro Ltd.", source = "msrdc-mpew", quote = "Ghat Section Package - II Long tunnel to Lonavala bypass 8.28 km. | Consulting Engg. Service (India) Ltd. | 108.96 | 104.35 | Larson & Toubro Ltd. Chennai" },
+  { label = "Panvel Bypass Package - I", length_km = 8.2, contractor = "PBA - PCEC (JV)", source = "msrdc-mpew", quote = "Panvel Bypass Package - I 0/0 to 8/200, 8.20 km. | Technogem Consultants Thane | 108.00 | 88.89 | PBA - PCEC (JV)" },
+  { label = "Panvel Bypass Package - II", length_km = 1.55, contractor = "PBA - PCEC (JV)", source = "msrdc-mpew", quote = "Panvel Bypass Package - II 8/200 to 9/750, 1.550 km. | Technogem Consultants Thane | 64.50 | 49.99 | PBA - PCEC (JV)" },
+  { label = "Tunnel Work 5 Twin Tunnel", contractor = "Konkan Railway Corp. Ltd.", source = "msrdc-mpew", quote = "Tunnel Work 5 Twin Tunnel 5724 m. Tunnel Length | | 200.00 | 200.00 | Konkan Railway Corp. Ltd." },
+]
+
+# ---- Pune Ring Road. No official list of its packages was found. A builder is named only where a filing or a news report says the contract
+# was awarded; the lowest bidders of E1, E3, E4 and E5 to E7 are not shown as builders.
+[[road]]
+id = "pune-ring-road"
+page = "msrdc-pune-ring-road"
+totals = [
+  { count = 12, scope = "whole", source = "tmrg-prr-2024-05", quote = "Its construction will be carried out under 12 packages (E1, E2, E3A & E3B, E4, E5, E6, E7, W1, W2, W3, W4 & W5)" },
+  { count = 12, scope = "whole", source = "fpj-prr", quote = "Out of the total 12 project packages, work is actively underway on nine" },
+  { count = 5, scope = "part", source = "acuite-prr-west", quote = "The project has been divided into five packages, awarded to multiple contractors. As of now, work orders have been issued to all contractors and approximately 19.47% of the total project cost has been incurred as on March 31, 2026" },
+  { count = 4, scope = "part", source = "acuite-prr-east", quote = "The project has been divided into four packages, awarded to multiple contractors. As of now, work orders have been issued to all contractors and approximately 4.51% of the total project cost has been incurred as on March 31, 2026" },
+]
+packages = [
+  { label = "PRR W1", from = "Urse", to = "Kemsewadi", length_km = 14.65, contractor = "Megha Engineering", source = "tmrg-prr", quote = "PRR W1 (14.65 km): -0.650 to 14.000 – Urse to Village Kemsewadi in Tq Maval Mulshi", also = [{ source = "deshgujarat-prr", quote = "PRR-W1 (14.65 km) – Awarded to Megha Engineering" }] },
+  { label = "PRR W2", from = "Kemsewadi", to = "Morewadi", km = [14, 34], length_km = 20, contractor = "Navayuga Engineering", source = "tmrg-prr", quote = "PRR W2 (20.00 km): 14.000 to 34.000 – Village Kemsewadi to Village Morewadi in Tq Mulshi", also = [{ source = "deshgujarat-prr", quote = "PRR-W2 (20 km) – Navayuga Engineering" }] },
+  { label = "PRR W3", from = "Morewadi", to = "Vardade Khamgaon Maval", km = [34, 48], length_km = 14, contractor = "Navayuga Engineering", source = "tmrg-prr", quote = "PRR W3 (14.00 km): 34.000 to 48.000 – Morewadi to Village Vardade Khamgaon Maval in Tq Mulshi and Havel", also = [{ source = "deshgujarat-prr", quote = "PRR-W3 (14 km) – Navayuga Engineering" }] },
+  { label = "PRR W4", from = "Vardade Khamgaon Maval", to = "Kalyan Rahatwade", km = [48, 55.5], length_km = 7.5, contractor = "Navayuga Engineering", source = "tmrg-prr", quote = "PRR W4 (7.50 km): 48.000 to 55.500 – Vardade Khamgaon Maval to Village Kalyan Rahatwade in Tq Haveli", also = [{ source = "deshgujarat-prr", quote = "PRR-W4 (7.5 km) – Navayuga Engineering" }] },
+  { label = "PRR W5", from = "Kalyan/Rathwade", to = "Shivare/Kusgaon", km = [55.5, 64.841], length_km = 9.341, contractor = "G R Infraprojects Limited", value_cr = 1885.63, source = "gril-prr-w5", quote = "Construction of Access Controlled Pune Ring Road in Pune District Package PRR W5 from village Kalyan/Rathwade Km. 55+500 to village Shivare/Kusgaon Phase Km. 64+841 (Length – 9.341 Km.) Tq. Haveli/ Bhor in the State of Maharashtra on EPC Mode. 1885.63", also = [{ source = "gril-prr-w5", quote = "G R Infraprojects Limited" }, { source = "gril-prr-w5", quote = "declaring appointed date as 7 th April 2025" }, { source = "tmrg-prr", quote = "PRR W5 (9.30 km): 55.500 to 64.800 – Kalyan Rathwade to Shivare Kusgaon Phase Tq Haveli Bhor" }] },
+  { label = "PRR E1", from = "Urse", to = "Indori", km = [0.65, 12.5], length_km = 11.85, source = "tmrg-prr", quote = "PRR E1 (11.85 km): 0.650 to 12.500 – Village Urse to Village Indori in Mawal Tahsil" },
+  { label = "PRR E2", from = "Indori", to = "Chimbali", km = [12.5, 26.3], length_km = 13.8, contractor = "PNC Infratech Ltd", value_cr = 2268, source = "tmrg-prr", quote = "PRR E2 (13.80 km): 12.500 to 26.300 – Indori to Chimbali Tq Mawal and Khed", also = [{ source = "punepulse-pnc", quote = "PNC Infratech Ltd announced it has secured Letters of Acceptance from the Maharashtra State Road Development Corporation (MSRDC)" }, { source = "punepulse-pnc", quote = "Pune Ring Road (Package PRR E2), stretching from Indori to Chimbali in Pune District. This contract, valued at ₹2,268 crore (excluding GST)" }] },
+  { label = "PRR E3A & E3B", from = "Chimbali", to = "Lonikand", km = [26.3, 47.5], length_km = 21.2, source = "tmrg-prr", quote = "PRR E3A & E3B (21.20 km): 26.300 to 47.500 – PRR E3A: Chimbali to Solu Tq Khed; PRR E3B: Solu to Lonikand Km Tq Khed and Haveli" },
+  { label = "PRR E4", from = "Lonikand", to = "Walti", km = [47.5, 72], length_km = 24.5, source = "tmrg-prr", quote = "PRR E4 (24.50 km): 47.500 to 72.000: Village Lonikand Near Village Walti Tq Haveli" },
+  { label = "PRR E5", from = "Valati", to = "Sonori", km = [72.335, 81.9], length_km = 9.565, source = "tmrg-prr", quote = "PRR E5 (9.565 km): Km. 72.335 Valati, Taluka Haveli to Km. 81.900 Sonori, Taluka Purandar, District Pune" },
+  { label = "PRR E6", from = "Sonori", to = "Garade", km = [81.9, 97.9], length_km = 16, source = "gril-prr-e6", quote = "Construction of Access Controlled Pune Ring Road (East) in the State of Maharashtra on EPC Mode Package PRR E6 from Km. 81+900 Sonori to Km. 97+900 Garade, Taluka Purandar, District Pune (Length-16.000 Km.)" },
+  { label = "PRR E7", from = "Garade", to = "Shiware", km = [97.9, 104.14], length_km = 6.24, source = "tmrg-prr", quote = "PRR E7 (6.240 km): Km. 97.900 Garade, Taluka Purandar to Km.104.140 Shiware, Taluka Bhor, District Pune" },
+]
+
+# ---- Virar–Alibaug Multimodal Corridor. The eleven packages of the EPC tender of January 2024, which the Cabinet cancelled (quoted on
+# the page); no builder is shown. MMC-5 starts at km 29.620 in both of the specialist's pages, where MMC-4 ends at 29.260.
+[[road]]
+id = "virar-alibaug"
+page = "msrdc-virar-alibaug-multimodal-corridor"
+totals = [
+  { count = 11, scope = "whole", source = "tmrg-vamc-2024-05", quote = "Its construction will be carried out under 11 packages (MMC-1, MMC-2, MMC-3, MMC-4, MMC-5, MMC-6, MMC-7, MMC-8, MMC-9, MMC-10, MMC-11).", also = [{ source = "lokmat-vamc", quote = "In a meeting held on June 17, the Cabinet decided to cancel the earlier Engineering Procurement Construction (EPC)-based tender process. They decided that this project would be built under the Build, Operate, and Transfer (BOT) Model.", show = true }] },
+]
+packages = [
+  { label = "MMC-1", km = [0.065, 8.335], length_km = 8.27, source = "tmrg-vamc", quote = "MMC-1 (8.27 km): 0.065 to 8.335" },
+  { label = "MMC-2", km = [8.335, 20.72], length_km = 12.39, source = "tmrg-vamc", quote = "MMC-2 (12.39 km): 8.335 to 20.720" },
+  { label = "MMC-3", km = [20.72, 26], length_km = 5.28, source = "tmrg-vamc", quote = "MMC-3 (5.28 km): 20.720 to 26.000" },
+  { label = "MMC-4", km = [26, 29.26], length_km = 3.26, source = "tmrg-vamc", quote = "MMC-4 (3.26 km): 26.000 to 29.260" },
+  { label = "MMC-5", km = [29.62, 40.76], length_km = 11.5, source = "tmrg-vamc", quote = "MMC-5 (11.5 km): 29.620 to 40.760" },
+  { label = "MMC-6", km = [40.76, 53.592], length_km = 12.83, source = "tmrg-vamc", quote = "MMC-6 (12.83 km): 40.760 to 53.592" },
+  { label = "MMC-7", km = [53.592, 62.2], length_km = 8.61, source = "tmrg-vamc", quote = "MMC-7 (8.61 km): 53.592 to 62.200" },
+  { label = "MMC-8", km = [62.2, 70.167], length_km = 7.97, source = "tmrg-vamc", quote = "MMC-8 (7.97 km): 62.200 to 70.167" },
+  { label = "MMC-9", km = [70.167, 77.4], length_km = 7.23, source = "tmrg-vamc", quote = "MMC-9 (7.23 km): 70.167 to 77.400" },
+  { label = "MMC-10", km = [77.4, 88.62], length_km = 11.22, source = "tmrg-vamc", quote = "MMC-10 (11.22 km): 77.400 to 88.620" },
+  { label = "MMC-11", km = [88.62, 96.47], length_km = 7.85, source = "tmrg-vamc", quote = "MMC-11 (7.85 km): 88.620 to 96.470" },
+]
+
+# ---- Kundli–Manesar–Palwal Expressway: built as two sections under separate contracts. No source gives a number of packages.
+[[road]]
+id = "kmp-expressway"
+page = "hsiidc-kmp-expressway"
+no_total = "no source found states how many contract packages it was built as"
+packages = [
+  { label = "Manesar-Palwal section", length_km = 52.33, source = "pib-138596", quote = "the 52.33 Km long section of the expressway has been completed in a record time of eleven months", also = [{ source = "pib-138596", quote = "Manesar-Palwal section of the Kundli- Manesar-Palwal Expressway" }, { source = "pib-1525959", quote = "The workof Manesar- Palwal stretch has already been completed" }] },
+  { label = "Kundli-Manesar section", length_km = 83.32, source = "pib-1525959", quote = "the work of Kundli-Manesar section of KMP Expressway has been awarded with scheduled completion date as Feb, 2019", also = [{ source = "bs-kmp-2015", quote = "construct 83.320 km six-laned Kundli-Manesar Section of 136-km long Kundli-Manesar-Palwal Expressway Project" }] },
+]
+
+# ---- Farrukhabad Link Expressway: UPEIDA's tender notices, one per package.
+[[road]]
+id = "farrukhabad-link-expressway"
+page = "upeida-farrukhabad-link-expressway"
+totals = [
+  { count = 2, scope = "whole", source = "im-up-links", quote = "Farrukhabad Link Expressway: Approximately 90.90 km, to be developed in two packages." },
+]
+packages = [
+  { label = "Package-I", source = "upeida-etender", quote = "Agra Lucknow Expressway to Ganga Expressway Via Farrukhabad Link Expressway Package-I. Tender Id no. 2026_ UPEID_ 1117320_1 dated 17.02.2026" },
+  { label = "Package-II", source = "upeida-etender", quote = "Agra Lucknow Expressway to Gange Expressway Via Farrukhabad Link Expressway-Package-II (Tender Id no: 2026 UPEID_1117391_1 dated 18.02.2026)" },
 ]

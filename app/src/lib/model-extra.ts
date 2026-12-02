@@ -167,7 +167,7 @@ export type RosterMissing = RosterPackage & {
   /** listed: a source says what it waits for (`listed`, as of `listed_on`); none: no status data found */
   state: 'listed' | 'none';
   why: string | null;
-  /** completed: the builder says so (`listed_by`: the kind of its source), not counted */
+  /** completed: the builder says so (`listed_by`: the kind of its source), not counted; completed_list: NHAI's list does */
   listed: string | null;
   listed_on: string | null;
   listed_by: string | null;

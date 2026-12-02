@@ -730,7 +730,7 @@ quote. The run stops at the first credit / auth error (or two failed calls in a 
 claim, event type, date and ≥ 1 source URL (+ optional quote, costs). Applied as `curated` events / figures beside the
 crawled ones; an entry with an unknown entity or a missing source is rejected and reported.
 
-**Contract package rosters** (contract 2.24; `config/package_rosters.toml`, `src/infra_tracker/package_roster.py`,
+**Contract package rosters** (contract 2.24, 2.25; `config/package_rosters.toml`, `src/infra_tracker/package_roster.py`,
 `tracker enrich rosters`; tests `tests/test_package_roster.py`): for each road in the file (Delhi–Mumbai, Delhi–Amritsar–Katra,
 Surat–Solapur + Solapur–Chennai, and nine state expressways) the contract packages published sources list, each with
 its source and exact words. The check fails on a package without a source or quote, or with a fact (label, km, length,
@@ -752,6 +752,19 @@ corrections entry only fills gaps and must reach the same record. `parts` of a p
 on the same km, shown and not counted. The block is attached after every count,
 rollup, map layer and list row is made and nothing reads it but the two card pages, so a package without a record is
 counted nowhere. The export's output lists `not_in_roster`: works records on the card that the roster does not name.
+
+Every other corridor takes its block from the status lists the store holds whole (contract 2.25;
+`src/infra_tracker/list_rosters.py`, `tests/test_list_rosters.py`): NHAI's four monthly lists (under implementation,
+awarded but not started, balance for award, completed) and NHIDCL's project list. A row a list reader had linked for
+certain to one of the corridor's works records is that package when its stretch or length and number agree with the
+record (newest list first, one row per record; the quote is the row's name of the work); a row that contradicts its
+record is set aside. A row of the newest lists with no such link joins when it carries a package number, is construction, lies in the
+corridor's states and names the corridor, or a stretch ("A-B") one of its works records names; it is matched by the
+same rule and, with no record, shown as `listed` (`under_implementation`, `awarded_not_started`, `completed_list`,
+`balance_for_award`) with the whole row as its quote. `why` gains `overlaps` (a record covers part of its km);
+`ambiguous` also when the list's own linker left two records that fit equally well. The lists give no totals: those of
+government documents, and reviewed rows the rule cannot place, are `[[corridor]]` entries of the same config file. The
+export's output gives `without_record`, `set_aside` and `no_list`; where it was looked: docs/research/award-sources.md.
 
 **Reconciliation** (export, never an override): a sourced opening / inauguration / completion while NHAI's list says
 not done, an award while it says "builder not chosen", a termination it does not show → conflict notes ("Opened

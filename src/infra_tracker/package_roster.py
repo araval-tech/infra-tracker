@@ -7,7 +7,8 @@ there would never be seen. A roster starts from the other side. `attach` (citize
 tracker holds for it:
     record   one record of the tracker is this package (`record` = its card id)
     listed   no record, but the source is a list that says what it is waiting for (`listed`: balance_for_award,
-             awarded_not_started, tender; `listed_on` its date), or the builder says it is done (`listed` completed,
+             awarded_not_started, tender; list_rosters.py also under_implementation, completed_list; `listed_on` its
+             date), or the builder says it is done (`listed` completed,
              `listed_on` the day it gives or null, `listed_by` the kind of source that says so)
     none     no record and no status data found (`listed` progress_report: the last progress report found, `listed_on`)
 The block is the only thing added: no rollup, total, status count, length, map layer or min row reads it, so a package
@@ -15,7 +16,7 @@ without a record is never counted as complete, late or under construction.
 
 Matching is by rule, inside one road (one section, where the roster names it), one to one; anything not certain stays
 unmatched with the reason in `why`: none_found | differs (same number, another stretch) | ambiguous (two records, or
-two packages for one record) | record_missing.
+two packages for one record) | overlaps (list_rosters.py: a record covers part of its km) | record_missing.
 """
 
 from __future__ import annotations
@@ -37,11 +38,12 @@ KINDS = ("cabinet", "pib", "parliament", "audit", "appraisal", "nhai_list", "nha
          "contractor_filing", "rating", "specialist", "news")
 NOT_PRIMARY = ("specialist", "news")
 LISTS = ("balance_for_award", "awarded_not_started", "tender", "progress_report")
-WHY = ("none_found", "differs", "ambiguous", "record_missing")
+WHY = ("none_found", "differs", "ambiguous", "overlaps", "record_missing")
 SOURCE_KEYS = {"id", "kind", "publisher", "title", "url", "date", "list", "tender"}
 ROAD_KEYS = {"id", "page", "sections", "totals", "no_total", "packages"}
 PACKAGE_KEYS = {"label", "section", "from", "to", "km", "length_km", "contractor", "awarded", "value_cr", "source",
                 "quote", "also", "correction", "record", "record_why", "agreement", "started", "completed", "parts"}
+CORRIDOR_KEYS = {"page", "rows", "totals"}
 TOTAL_KEYS = {"count", "scope", "source", "quote", "also", "parts", "table", "unexplained"}
 PART_KEYS = {"label", "from", "to", "km", "source", "quote"}
 _WORDS = {w: n for n, w in enumerate("one two three four five six seven eight nine ten eleven twelve".split(), 1)}
@@ -250,6 +252,15 @@ def validate(cfg: dict, corrections: list[dict] | None = None) -> list[str]:
                 errs.append(f"road {rid}, {p.get('label')}: listed twice")
             seen.add(key)
             errs += [f"road {rid}, {p.get('label')}: {e}" for e in _package_errors(p, road, sources, by_corr)]
+    pages = [r.get("page") for r in [*cfg.get("road", []), *cfg.get("corridor", [])]]
+    errs += [f"page {i} is there twice" for i in sorted({i for i in pages if pages.count(i) > 1}, key=str)]
+    for x in cfg.get("corridor", []):  # what list_rosters.py adds to the lists it reads
+        where = f"corridor {x.get('page')}"
+        errs += [f"{where}: unknown key {k}" for k in sorted(set(x) - CORRIDOR_KEYS)]
+        if not x.get("page") or not (x.get("rows") or x.get("totals")):
+            errs.append(f"{where}: give page, and rows or totals")
+        errs += [f"{where}: row {t!r} is too short" for t in x.get("rows") or [] if len(t) < 20]
+        errs += [f"{where}, total {t.get('count')}: {e}" for t in x.get("totals") or [] for e in _total_errors(t, x, sources)]
     return errs
 
 
@@ -471,20 +482,20 @@ def check(out_dir: Path) -> list[str]:
     """Contract check of the written cards: counts add up, every package has a source and a quote, and a package
     without a record names none."""
     import json
-    errs = []
-    for road in load()["road"]:
-        path = Path(out_dir) / "projects" / f"{road['page']}.json"
-        if not path.exists():
+    errs, pages = [], {r["page"] for r in load()["road"]}
+    for path in sorted((Path(out_dir) / "projects").glob("*.json")):
+        page = path.stem
+        if page not in pages and not page.startswith("corridor-"):
             continue
         b = json.loads(path.read_text(encoding="utf-8")).get("package_roster")
         if not b:
-            errs.append(f"package_roster: {road['page']} has none")
+            errs += [f"package_roster: {page} has none"] if page in pages else []
             continue
         if b["listed"] != len(b["packages"]) or b["listed"] != b["with_record"] + b["without_record"]:
-            errs.append(f"package_roster: {road['page']} counts do not add up")
+            errs.append(f"package_roster: {page} counts do not add up")
         for e in b["packages"]:
             if not e["sources"] or any(not s["url"] or not s["quote"] for s in e["sources"]):
-                errs.append(f"package_roster: {road['page']} {e['label']}: no source or quote")
+                errs.append(f"package_roster: {page} {e['label']}: no source or quote")
             if (e["state"] == "record") != bool(e["record"]) or (e["state"] != "record" and e["why"] not in WHY):
-                errs.append(f"package_roster: {road['page']} {e['label']}: state and record disagree")
+                errs.append(f"package_roster: {page} {e['label']}: state and record disagree")
     return errs

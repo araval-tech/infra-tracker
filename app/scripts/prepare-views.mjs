@@ -371,7 +371,7 @@ const mSrc = (s) => (s ? {kind: s.source ?? null, tier: s.tier ?? null, url: s.u
 const MS_STATES = new Set(['done', 'partial', 'not_yet', 'unknown']);
 const msItem = (x) => ({tender_id: x.tender_id ?? null, title: String(x.title ?? x.what ?? ''), published_at: x.published_at ?? null, closing_at: x.closing_at ?? null, status: x.status ?? null, value_cr: x.value_cr ?? null, org: x.org ?? null, contractor: x.contractor ?? null, date: x.date ?? null, url: x.url ?? null});
 /**
- * The contract package roster (contract 2.24, package_roster.py; absent on older exports and on every other road): the
+ * The contract package roster (contract 2.24, package_roster.py; 2.25: the other corridors, list_rosters.py; absent on older exports and other roads): the
  * packages published sources list, split into those with no record here (`missing`, with their sourced facts) and those
  * with one (`found`, a link). Nothing else reads it: no count, roll-up, status or map layer. 2.24: totals with the
  * source's own breakdown, lists that name the packages one by one, what a builder says is done, agreement and start dates.

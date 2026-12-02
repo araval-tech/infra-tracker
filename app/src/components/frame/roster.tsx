@@ -1,4 +1,4 @@
-// The contract packages published sources list for a road (contract 2.24, config/package_rosters.toml): the ones with
+// The contract packages published sources list for a road (contract 2.24, config/package_rosters.toml; 2.25: NHAI's and NHIDCL's lists): the ones with
 // no record here first, with their sourced facts and no status; the rest fold to links and the same facts. Only shown, never counted.
 // No hooks: the corridor page and the expressway's project page (rendered in the browser too) both use it.
 import Link from '@/components/link';

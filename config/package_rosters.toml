@@ -5,6 +5,11 @@
 # never be seen. This file starts from the other side: every package a source names, with its exact words. A package
 # the tracker has no record for is shown with these facts and no status; it is never counted anywhere.
 #
+# The other corridors take their packages from NHAI's and NHIDCL's status lists by rule (src/infra_tracker/list_rosters.py);
+# for those this file holds only what the lists do not say, at its end:
+#   [[corridor]] page, totals (as above), rows = the opening words of list rows that are this corridor's and do not name it,
+#               or that a list reader linked to a record they contradict; each one reviewed, with the reason beside it
+#
 # Add a package only from words you can quote. Never infer one (numbering starts anywhere and repeats per state or
 # phase: a gap is not a missing package). Primary sources first; a news report only where nothing else says it.
 #
@@ -1061,4 +1066,303 @@ totals = [
 packages = [
   { label = "Package-I", source = "upeida-etender", quote = "Agra Lucknow Expressway to Ganga Expressway Via Farrukhabad Link Expressway Package-I. Tender Id no. 2026_ UPEID_ 1117320_1 dated 17.02.2026" },
   { label = "Package-II", source = "upeida-etender", quote = "Agra Lucknow Expressway to Gange Expressway Via Farrukhabad Link Expressway-Package-II (Tender Id no: 2026 UPEID_1117391_1 dated 18.02.2026)" },
+]
+
+# ---- Corridors whose packages are read from NHAI's and NHIDCL's lists (list_rosters.py): totals government documents state, and
+# reviewed list rows. A count of packages a release opens or lays the foundation stone of is no total and is not here.
+
+[[source]]
+id = "rs-1853"
+kind = "parliament"
+publisher = "Rajya Sabha"
+title = "Rajya Sabha Unstarred Q.1853: Ring Road in Jabalpur"
+url = "https://bucketapi.rajyasabha.digital/public-bucket/rsdebate/assetstore/15/60/56/156056329909531189163744198088570002711"
+date = "2024-12-11"
+
+[[source]]
+id = "rs-877"
+kind = "parliament"
+publisher = "Rajya Sabha"
+title = "Rajya Sabha Unstarred Q.877: Bengaluru Mysuru Ten Lane Expressway"
+url = "https://bucketapi.rajyasabha.digital/public-bucket/rsdebate/assetstore/11/27/13/112713365699582466452778664641567027861"
+date = "2022-02-09"
+
+[[source]]
+id = "ls-1872"
+kind = "parliament"
+publisher = "Lok Sabha"
+title = "Lok Sabha Unstarred Q.1872: Four Laning of Tumkur–Shivamogga Section of NH-69"
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU1872_GKFUev.pdf?source=lsapps"
+date = "2026-07-30"
+
+[[source]]
+id = "ls-67"
+kind = "parliament"
+publisher = "Lok Sabha"
+title = "Lok Sabha Starred Q.67: Four-laning of National Highway-75"
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AS67_Uic3Ri.pdf?source=lsapps"
+date = "2026-07-23"
+
+[[source]]
+id = "ls-138"
+kind = "parliament"
+publisher = "Lok Sabha"
+title = "Lok Sabha Starred Q.138: Widening of NH-734"
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/184/AS138_TfQIdv.pdf?source=lsapps"
+date = "2025-02-13"
+
+[[source]]
+id = "ls-3212"
+kind = "parliament"
+publisher = "Lok Sabha"
+title = "Lok Sabha Unstarred Q.3212: Belgaum-Hungund-Raichur Section of NH-748A"
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/186/AU3212_zLGISP.pdf?source=lsapps"
+date = "2025-12-18"
+
+[[source]]
+id = "ls-3432"
+kind = "parliament"
+publisher = "Lok Sabha"
+title = "Lok Sabha Unstarred Q.3432: Four-laning of NH-55"
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/184/AU3432_SpbmB0.pdf?source=lsapps"
+date = "2025-03-20"
+
+[[source]]
+id = "ls-899"
+kind = "parliament"
+publisher = "Lok Sabha"
+title = "Lok Sabha Unstarred Q.899: Development of Rayya-Dera Baba Nanak Corridor as NH"
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/186/AU899_ZPcWGl.pdf?source=lsapps"
+date = "2025-12-04"
+
+[[source]]
+id = "ls-3053"
+kind = "parliament"
+publisher = "Lok Sabha"
+title = "Lok Sabha Unstarred Q.3053: Four Lane Highway in Nagaland"
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/185/AU3053_NTEjaO.pdf?source=lsapps"
+date = "2025-08-07"
+
+[[source]]
+id = "pib-2265814"
+kind = "pib"
+publisher = "PIB"
+title = "From Traffic Gridlocks to Growth Corridors: How the Jabalpur Outer Ring Road will Transform Central India"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2265814"
+date = "2026-05-27"
+
+[[source]]
+id = "pib-1902073"
+kind = "pib"
+publisher = "PIB"
+title = "Approval of 32 km of 6-lane Access Controlled Greenfield Highway on NH-544G, Bengaluru–Vijayawada Economic Corridor"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1902073"
+date = "2023-02-24"
+
+[[source]]
+id = "pib-2013391"
+kind = "pib"
+publisher = "PIB"
+title = "PM Inaugurates and Lays Foundation Stone of 112 National Highway Projects for Different States worth about Rs. One Lakh Crore"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2013391"
+date = "2024-03-11"
+
+[[source]]
+id = "pib-1907802"
+kind = "pib"
+publisher = "PIB"
+title = "Urban Extension Road Project (UER-II) being developed as a component of Delhi Decongestion Plan"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1907802"
+date = "2023-03-16"
+
+[[source]]
+id = "pib-2268355"
+kind = "pib"
+publisher = "PIB"
+title = "Cabinet approves the construction of new coastal Highway from Rameshwar to Paradeep"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2268355"
+date = "2026-06-03"
+
+[[source]]
+id = "pib-2225790"
+kind = "pib"
+publisher = "PIB"
+title = "NHAI Receives Overwhelming Response from Bidders for Construction of Bhubaneswar Capital Region Ring Road Project"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2225790"
+date = "2026-02-10"
+
+[[source]]
+id = "pib-2227998"
+kind = "pib"
+publisher = "PIB"
+title = "Cabinet approves upgradation of Dhamasiya–Bitada/ Movi and Nasarpore–Malotha Sections of National Highway-56"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2227998"
+date = "2026-02-14"
+
+[[source]]
+id = "pib-2220130"
+kind = "pib"
+publisher = "PIB"
+title = "Completion of Chennai-Bengaluru Expressway"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2220130"
+date = "2026-01-29"
+
+[[corridor]]
+page = "corridor-ahmedabad-dholera"
+totals = [
+  { count = 4, scope = "whole", source = "rs-741", quote = "Ahmedabad-Dholera Expressway has been taken up in four packages" },
+]
+
+[[corridor]]
+page = "corridor-tumkur-shimoga"
+totals = [
+  { count = 4, scope = "whole", source = "ls-1872", quote = "Tumakuru - Shivamogga section of National Highway (NH) - 69 has been taken up for 4-laning in 04 packages." },
+]
+
+[[corridor]]
+page = "corridor-lakhnadon-jabalpur-varanasi-economic-corridor--outer-ring-jabalpur-town"
+totals = [
+  { count = 5, scope = "whole", source = "rs-1853", quote = "Total lengths 113.925 Km. of Jabalpur Ring Road Projects have been divided into five Packages.", also = [{ source = "pib-2265814", quote = "It has been strategically divided into 5 Packages to ensure phased and efficient execution: Barela to Manegaon (16 km), Manegaon to NH-45 (20 km), NH-45 to Kushner (36 km), Kushner to Amjhar (24 km) and Amjhar to Barela (17 km)." }] },
+]
+
+[[corridor]]
+page = "corridor-lakhnadon-jabalpur-varanasi-economic-corridor"
+totals = [
+  { count = 5, scope = "part", source = "rs-1853", quote = "Total lengths 113.925 Km. of Jabalpur Ring Road Projects have been divided into five Packages.", also = [{ source = "pib-2265814", quote = "It has been strategically divided into 5 Packages to ensure phased and efficient execution: Barela to Manegaon (16 km), Manegaon to NH-45 (20 km), NH-45 to Kushner (36 km), Kushner to Amjhar (24 km) and Amjhar to Barela (17 km)." }] },
+]
+
+[[corridor]]
+page = "corridor-bengaluru-mangalore-economic-corridor--addahole-to-bantwal-cross"
+totals = [
+  { count = 2, scope = "whole", source = "ls-67", quote = "The project four Laning from Addahole (Km 255.140) to Bantwal (Km 318.755) has been divided into 2 Packages." },
+]
+
+[[corridor]]
+page = "corridor-moradabad-kashipur"
+totals = [
+  { count = 3, scope = "whole", source = "ls-138", quote = "The work of widening of NH-734 has been awarded in 3 packages" },
+]
+
+# the release gives the 14 packages right after the length of the whole corridor, and names one district
+[[corridor]]
+page = "corridor-bengaluru-kadapa-vijayawada-expressway"
+totals = [
+  { count = 14, scope = "whole", source = "pib-1902073", quote = "The entire corridor from Kodikonda checkpost to Muppavaram with a length of 342.5 Km is completely a Greenfield highway. This stretch in the Prakasam district of Andhra Pradesh is proposed to be developed in 14 Packages", also = [{ source = "pib-2013391", quote = "14 packages of Bengaluru - Kadappa - Vijayawada Expressway worth Rs. 14,000 crores in Andhra Pradesh" }] },
+]
+
+[[corridor]]
+page = "corridor-delhi-mumbai-national-corridor--uer-ii"
+totals = [
+  { count = 5, scope = "whole", source = "pib-1907802", quote = "The project involves the construction of UER-II in five different packages with cost of Rs 7716 Crore." },
+]
+
+[[corridor]]
+page = "corridor-hyderabad-panaji-economic-corridor"
+totals = [
+  { count = 6, scope = "part", source = "ls-3212", quote = "Belgaum-Hungund-Raichur section of NH 748A is being constructed from Km 0.0 to Km 273.40 (273.4 Km) in six packages." },
+]
+
+[[corridor]]
+page = "corridor-sambalpur-angul-cuttack-paradip-economic-corridor"
+totals = [
+  { count = 3, scope = "part", source = "ls-3432", quote = "The Cuttack - Angul – Sambalpur section of NH-55 is being implemented in three packages." },
+]
+
+[[corridor]]
+page = "corridor-bengaluru-mysore-mallapuram-economic-corridor"
+totals = [
+  { count = 2, scope = "part", source = "rs-877", quote = "The stretch from Bengaluru to Mysuru of National Highway (NH) - 275 has been split into 2 construction packages." },
+]
+
+# the answer is about the highway from NH-3 near Beas to NH-354 near Dera Baba Nanak
+[[corridor]]
+page = "corridor-peripheral-connectivity-road-90-intc"
+totals = [
+  { count = 2, scope = "part", source = "ls-899", quote = "The construction work is being taken up in 2 Packages" },
+]
+
+[[corridor]]
+page = "corridor-kolkata-chennai-national-corridor"
+totals = [
+  { count = 3, scope = "part", source = "pib-2225790", quote = "111 km long six-lane Access Controlled Greenfield Capital Region Ring Road (Bhubaneswar Bypass) project in Odisha. Bids were invited by NHAI for construction of the project in three packages" },
+]
+
+[[corridor]]
+page = "corridor-nhidcl-dimapur-kohima-39-nagaland"
+totals = [
+  { count = 5, scope = "whole", source = "ls-3053", quote = "The Dimapur–Kohima Road is divided into five packages: Two packages of the Dimapur Bypass Road (Assam & Nagaland portion) have been completed and are under the maintenance period." },
+]
+
+[[corridor]]
+page = "corridor-bengaluru-chennai-expressway"
+totals = [
+  { count = 3, scope = "part", source = "ls-1897", quote = "Bangalore-Chennai Expressway Phase-I NE-07 (03 Pkgs)" },
+  { count = 4, scope = "part", source = "pib-2220130", quote = "Phase-III of Bangalore – Chennai Expressway, involving 106 Km (94 Km in Tamil Nadu and 12 Km in Andhra Pradesh) was taken up on Hybrid Annuity Mode (HAM) under 4 Packages." },
+]
+
+# packages IV and VI of the NH-56 series whose packages III and V are its records (linked to a record of part of IV)
+[[corridor]]
+page = "corridor-dahod-bodeli-vapi"
+rows = [
+  "4L PS from Ch. 132.320 in Dhamasiya Village to Ch. 179.780 in Bitada/Movi Village of NH-56 (Pkg - IV )",
+  "Upgradation of Existing Two Lane Carriageway to Four Lane from Ch 208.90 (Km 535.93) in Nasarpore Village",
+]
+totals = [
+  { count = 4, scope = "part", source = "pib-2227998", quote = "upgradation of congested Jambugam (Bodeli)-Malotha section of NH-56 (175 km) to four-lane configuration under four packages" },
+]
+
+# the two packages the Cabinet approved; its records are the four of the older plan, on the same coast
+[[corridor]]
+page = "corridor-peripheral-connectivity-road-29-cr"
+rows = [
+  "Construction of 4-lane Access Controlled Coastal Highway from Rameshwar to Konark (km.0.000 to km. 79.400)",
+  "Construction of new 2-lane with paved shoulder coastal Highway from Konark to Paradeep (Km.79.400 to Km. 160.180)",
+]
+totals = [
+  { count = 2, scope = "part", source = "pib-2268355", quote = "construction of new coastal Highway from Rameshwar to Paradeep on Hybrid Annuity Model (HAM) in Odisha under two packages" },
+]
+
+# the third of the series whose packages I and II are its records (linked to II, which ends at Marakkanam)
+[[corridor]]
+page = "corridor-chennai-mahabalipuram-pondicherry-feeder-route"
+rows = [
+  "Mahabalipuram-Puducherry(Pkg-III)(Marakkanam to Puducherry)",
+]
+
+# says it is a package of Pathankot-Mandi (linked to package VB, Bijni to Mandi)
+[[corridor]]
+page = "corridor-pathankot-kangra-mandi"
+rows = [
+  "Chauntra to Padhar (Package 4 of Pathankot-MAndi section of NH 154)",
+]
+
+# NH-143D between Kereya and Sithiyo, where its two records lie (linked to them, with other km)
+[[corridor]]
+page = "corridor-sambalpur-ranchi-economic-corridor"
+rows = [
+  "Keyondpani to Latra (Km 59.300 to Km 103.000) (Pkg-III )",
+  "(Pkg-V) Four Laning of Shardulla to Sithiyo from Km. 127+500 to 150+300",
+]
+
+# package 2 of the corridor whose package 1 is its record (linked to package 1)
+[[corridor]]
+page = "corridor-sanchore-deesa-mehsana-ahmedabad-inter-corridor-route"
+rows = [
+  "Construction of 6 lane access-controlled greenfield Tharad-Deesa- Mahesana-Ahmedabad corridor from Ch105+800 to Ch.213.803 (Bhandu to Ahmedabad)",
+]
+
+# the Haryana part of its record of km 4.200 to 35.370 (linked to the whole)
+[[corridor]]
+page = "corridor-ambala-zirakpur-baddi-nalagarh-feeder-route"
+rows = [
+  "4L of End of Pinjore Bypass - Baddi - Nalagarh section (Pkg-01) (from Pinjore bypass to HR/HP Border)",
+]
+
+# the NH-2 series whose packages V-A and V-B are its records; the first two name no record, the third was linked to V-A
+[[corridor]]
+page = "corridor-delhi-kolkata-national-corridor"
+rows = [
+  "Varanasi - Mohania (GTRIP/5; Package - IV A)",
+  "Mohania - Sasaram (TNHP/5; Package - IV B)",
+  "Dehri-on-Sone to Aurangabad (TNHP/6; Package - IV D)",
 ]

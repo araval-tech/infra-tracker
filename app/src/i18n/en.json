@@ -1108,12 +1108,15 @@
     "listed": {
       "balance_for_award": "On NHAI's list of works still to be awarded, {date}",
       "awarded_not_started": "On NHAI's list of works awarded but not started, {date}",
+      "under_implementation": "On NHAI's list of works under implementation, {date}",
+      "completed_list": "On NHAI's list of works completed or provisionally completed, {date}",
       "tender": "Tender published: {date}",
       "progress_report": "Last progress report found: {date}"
     },
     "why": {
       "differs": "A record here has the same package number but another stretch",
-      "ambiguous": "More than one record here could be this package"
+      "ambiguous": "More than one record here could be this package",
+      "overlaps": "A record here covers part of the same km"
     },
     "builder": "Builder: {name}",
     "awarded": "Awarded: {date}",

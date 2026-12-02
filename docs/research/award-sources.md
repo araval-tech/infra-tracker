@@ -80,3 +80,35 @@ material was never requested. Where a site refused or its terms forbid automated
   → 286 items: 187 awards, 70 L1s, 26 appointed dates, 3 terminations; 29 linked (15 accepted, 14 weak; 28 events, 20 cost figures published); most of the
   rest are not road / metro / rail work tracked here (power transmission, water, buildings, abroad) or name projects
   not in the registry. LLM: 92 calls, $0.77 (cached in llm_cache).
+
+## Package lists of the NHAI corridors (2026-12-02)
+
+319 corridors; 4 road pages and their 7 sections had a package list (read by hand). Sources that list many corridors'
+packages at once, looked for in the store first:
+
+| source | what it gives | used |
+|---|---|---|
+| NHAI's monthly lists, as on 01-Nov-2026 (and earlier editions, for records the newest no longer carries) | one row per work, 3,923 rows | **yes**: 283 corridors (`list_rosters.py`) |
+| NHIDCL's project list, 30-Sep-2026 | one row per work, with the PMIS id | **yes**: 5 corridors with no NHAI row |
+| Parliament annexures (4,498 rows, 966 name a package) | tables of one state or one road; no table of corridors with their packages | no new package found by name and number that is certain; stated totals used (below) |
+| Rajya Sabha Q.2453 (2023-03-22), 150 NHAI project codes | 144 are records already; 6 codes unknown, without a package list | no |
+| CAG Report 19 of 2023, annexes | 66 sampled projects, not by corridor | no |
+| data.gov.in tables | 173 rows with a project code, all known | no |
+
+Totals, from Parliament answers and PIB releases: 13 corridors have one for the whole, 11 more one for a part (hand-read
+ones included). A count of packages a release opens or lays the foundation stone of is no total.
+
+Found by the lists and in no record: Jabalpur Outer Ring Road V, Kanpur–Lucknow Expressway II, Varanasi–Ranchi–Kolkata
+16 and 17, Dahod–Bodeli–Vapi VI, Mahabalipuram–Puducherry III, Pathankot–Mandi 4, Tharad–Ahmedabad 2, Shimla–Mataur III;
+not certain (a record of the same road, number or km): Shimla–Mataur I and II, Badvel–Nellore I, Pathankot–Mandi IIB,
+Lucknow–Ayodhya–Gorakhpur 4 and 5, Rameshwar–Paradeep I and II, Sambalpur–Ranchi III and V, Pinjore–Nalagarh 1,
+Dahod–Bodeli–Vapi IV, three NH-2 packages of 2001.
+
+No list found for 20 corridors: 11 have only maintenance or toll contracts as records; 9 have works records (3 NHAI, 5
+MoRTH, 1 NHIDCL) that no list row is linked to for certain. Searched besides: PIB, both Houses' answers and the tenders
+in the store, by the corridor's name and "package" (toll-bundle rows and one 2021 annexure row found, no list).
+NHAI rows with a package number that are on none of the 319 corridors are left out (Jevargi–Shorapur,
+Aryankavu–Edamon–Kadambattukonam, Marutharoad–Karimba, Hyderabad Regional Expressway, Ghazipur–Manikpur, Patna Ring Road
+IV and others).
+
+Works given out by MoRTH through state PWDs are on none of these lists; no public list of their packages was found.

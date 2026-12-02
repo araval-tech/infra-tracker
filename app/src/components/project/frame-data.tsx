@@ -75,9 +75,11 @@ export function projectKeyFacts(p: ProjectView, t: T): KeyFact[] {
             ? t('card.retendered')
             : p.status === 'uc_late' || p.status === 'uc_on_time'
               ? t('frame.being_built')
-              : t('status_short.' + p.status),
+              : p.record_updated
+                ? t('frame.note.no_update', {year: p.record_updated.slice(0, 4)})
+                : t('status_short.' + p.status),
     // a status read from another source than the record's own registry names that source and its date
-    note: L?.kind === 'reawarded' ? [L.contractor ? t('frame.note.to', {name: L.contractor}) : null, date(t, L.date)].filter(Boolean).join(t('list.comma')) : from && !lead ? [t('frame.note.status_from', {source: from.label}), from.as_on ? t('frame.note.as_of', {date: date(t, from.as_on)}) : null].filter(Boolean).join(t('list.comma')) : t('frame.note.as_of', {date: date(t, p.as_of)}),
+    note: L?.kind === 'reawarded' ? [L.contractor ? t('frame.note.to', {name: L.contractor}) : null, date(t, L.date)].filter(Boolean).join(t('list.comma')) : from && !lead ? [t('frame.note.status_from', {source: from.label}), from.as_on ? t('frame.note.as_of', {date: date(t, from.as_on)}) : null].filter(Boolean).join(t('list.comma')) : p.record_updated ? t('frame.note.last_updated', {date: date(t, p.record_updated)}) : t('frame.note.as_of', {date: date(t, p.as_of)}),
     sources: lead ? leadSrc : from?.url ? [{label: from.label, url: from.url, date: from.as_on, quote: from.quote}] : reg,
   });
 

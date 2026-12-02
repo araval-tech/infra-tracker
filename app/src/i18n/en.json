@@ -2105,6 +2105,8 @@
     "note": {
       "nhai_as_of": "NHAI data, {date}",
       "as_of": "as of {date}",
+      "no_update": "No update since {year}",
+      "last_updated": "last updated {date}",
       "late_by": "Late by {duration}",
       "to_go": "{duration} to go",
       "on_time": "On time",
@@ -2763,7 +2765,9 @@
   "summary": {
     "label": "Summary",
     "p": {
-      "older": "Older {agency} record; may be out of date."
+      "older": "Older {agency} record; may be out of date.",
+      "no_status": "{agency}'s record gives no status and was last updated on {date}.",
+      "no_status_undated": "{agency}'s record gives no status and no date of update."
     },
     "c": {
       "through": "Runs through {where}."

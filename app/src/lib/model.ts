@@ -128,6 +128,8 @@ export type ProjectView = {
   alias?: string | null;
   canonical?: string;
   older?: boolean;
+  /** a record without a status: the day its own registry last updated it, when it says */
+  record_updated?: string | null;
   dq?: boolean;
   // contract 2.6
   story?: StorySection[];

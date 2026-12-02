@@ -737,6 +737,8 @@ function buildBackend() {
     view.list_only = c.source?.layer === 'nhidcl_status_register';
     // where the status comes from when it is not the record's own registry: shown beside the status on the page
     view.status_from = c.status_source?.label ? {label: c.status_source.label, url: c.status_source.url ?? null, as_on: c.status_source.as_on ?? null, quote: c.status_source.quote ?? null} : null;
+    // a record with no status is dated by its own last update (2016-18), not by the day its registry was read
+    view.record_updated = view.older && status === 'unknown' && w.updated ? w.updated.slice(0, 10) : null;
     view.agency_label = c.agency_label ?? c.agency;
     if (stateAgency) {
       view.state_agency = true;

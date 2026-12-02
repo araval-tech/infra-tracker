@@ -2105,6 +2105,8 @@
     "note": {
       "nhai_as_of": "NHAI-এর তথ্য, {date}",
       "as_of": "{date} পর্যন্ত তথ্য",
+      "no_update": "{year}-এর পর হালনাগাদ নেই",
+      "last_updated": "শেষ হালনাগাদ {date}",
       "late_by": "{duration} দেরি",
       "to_go": "{duration} বাকি",
       "on_time": "সময়মতো",
@@ -2763,7 +2765,9 @@
   "summary": {
     "label": "সারাংশ",
     "p": {
-      "older": "{agency}-এর পুরনো নথি; তথ্য পুরনো হতে পারে।"
+      "older": "{agency}-এর পুরনো নথি; তথ্য পুরনো হতে পারে।",
+      "no_status": "{agency}-এর নথিতে অবস্থা জানানো নেই; শেষ হালনাগাদ {date}।",
+      "no_status_undated": "{agency}-এর নথিতে অবস্থা বা হালনাগাদের তারিখ কিছুই নেই।"
     },
     "c": {
       "through": "{where} দিয়ে গেছে।"

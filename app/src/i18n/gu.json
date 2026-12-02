@@ -2105,6 +2105,8 @@
     "note": {
       "nhai_as_of": "NHAI નો ડેટા, {date}",
       "as_of": "{date} સુધીની માહિતી",
+      "no_update": "{year} પછી કોઈ અપડેટ નથી",
+      "last_updated": "છેલ્લું અપડેટ {date}",
       "late_by": "{duration} મોડું",
       "to_go": "{duration} બાકી",
       "on_time": "સમયસર",
@@ -2763,7 +2765,9 @@
   "summary": {
     "label": "સારાંશ",
     "p": {
-      "older": "{agency} નો જૂનો રેકોર્ડ; માહિતી જૂની હોઈ શકે."
+      "older": "{agency} નો જૂનો રેકોર્ડ; માહિતી જૂની હોઈ શકે.",
+      "no_status": "{agency} ના રેકોર્ડમાં સ્થિતિ આપી નથી; તે છેલ્લે {date} ના રોજ અપડેટ થયો હતો.",
+      "no_status_undated": "{agency} ના રેકોર્ડમાં સ્થિતિ નથી અને અપડેટની તારીખ પણ નથી."
     },
     "c": {
       "through": "{where} માંથી પસાર થાય છે."

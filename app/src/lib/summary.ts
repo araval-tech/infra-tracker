@@ -3,7 +3,7 @@
 // key-fact tiles and the details block do not (rail and state-road pages have none: their details block says it all).
 // Rules only, build-time only. Words: src/i18n/en.json, `summary.*` and `faq.*`.
 import type {T} from '@/i18n';
-import {num, list} from '@/i18n';
+import {date, num, list} from '@/i18n';
 import type {ProjectView} from './model';
 import type {CorridorView, CorridorPackage, MetroLine, Src} from './model-extra';
 
@@ -15,10 +15,12 @@ export const theName = (t: T, name: string) => (t.locale !== 'en' || /^(the|nh|n
 // ---- highway project -------------------------------------------------------------------------------------------
 // The key-fact tiles, "Where it stands", the breadcrumb and the details beside the history already give the status,
 // dates, cost, builder, length, place and corridor. The summary adds only what none of them says: that an older
-// register entry may be stale. Nothing else is repeated.
+// register entry gives no status, or may be stale. Nothing else is repeated.
 export function projectSummary(p: ProjectView, t: T): string[] {
   const out: string[] = [];
-  if (p.older) out.push(t('summary.p.older', {agency: p.agency_label ?? p.agency}));
+  const agency = p.agency_label ?? p.agency;
+  if (p.older && p.status === 'unknown') out.push(p.record_updated ? t('summary.p.no_status', {agency, date: date(t, p.record_updated)}) : t('summary.p.no_status_undated', {agency}));
+  else if (p.older) out.push(t('summary.p.older', {agency}));
   return out;
 }
 

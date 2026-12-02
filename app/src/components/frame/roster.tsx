@@ -1,5 +1,5 @@
-// The contract packages published sources list for a road (contract 2.23, config/package_rosters.toml): the ones with
-// no record here first, with their sourced facts and no status; the rest fold to links. Only shown, never counted.
+// The contract packages published sources list for a road (contract 2.24, config/package_rosters.toml): the ones with
+// no record here first, with their sourced facts and no status; the rest fold to links and the same facts. Only shown, never counted.
 // No hooks: the corridor page and the expressway's project page (rendered in the browser too) both use it.
 import Link from '@/components/link';
 import type {T} from '@/i18n';
@@ -17,21 +17,33 @@ const where = (t: T, e: RosterPackage) =>
 
 /** what is known of its status, and the reason when a record here could not be matched for certain */
 const state = (t: T, e: RosterMissing): [string, string] => {
+  if (e.listed === 'completed') {
+    const by = e.listed_by === 'exchange_filing' ? 'exchange' : 'own';
+    return [e.listed_on ? t('roster.done.' + by, {date: date(t, e.listed_on)}) : t('roster.done.undated'), ''];
+  }
   const on = e.listed && e.listed_on ? t('roster.listed.' + e.listed, {date: date(t, e.listed_on)}) : null;
   const why = e.why && t.has('roster.why.' + e.why) ? t('roster.why.' + e.why) : null;
   return e.state === 'listed' && on ? [on, why ?? ''] : [t('roster.none'), dots(t, [on, why])];
 };
 
-const given = (t: T, e: RosterMissing) =>
+const given = (t: T, e: RosterPackage) =>
   dots(t, [
     e.builder ? t('roster.builder', {name: e.builder}) : null,
     e.awarded ? t('roster.awarded', {date: date(t, e.awarded)}) : null,
+    e.agreement ? t('roster.agreement', {date: date(t, e.agreement)}) : null,
+    e.started ? t('roster.started', {date: date(t, e.started)}) : null,
     e.cost_cr ? t('roster.cost', {amount: money(t, e.cost_cr * 1e7, true)}) : null,
   ]);
 
+const parts = (t: T, e: RosterPackage) =>
+  e.parts.length
+    ? t('roster.parts', {names: e.parts.map((x) => `${x.label} (${x.place}, ${t('corridor.km', {from: dec(x.km[0]), to: dec(x.km[1])})})`).join('; ')})
+    : null;
+
 export function RosterSection({r, t}: {r: Roster | null | undefined; t: T}) {
   if (!r) return null;
-  const note = (e: RosterPackage) => (e.news ? t('roster.news') : null);
+  const note = (e: RosterPackage) =>
+    dots(t, [e.news ? t('roster.news') : null, e.kinds.length ? t('roster.kinds', {names: e.kinds.map((k) => t('roster.kind.' + k)).join(', ')}) : null]);
   return (
     <Section id="s-roster" title={t('roster.title')} className="f-roster">
       <p className="w2-lede" data-slot="roster-count">
@@ -43,8 +55,21 @@ export function RosterSection({r, t}: {r: Roster | null | undefined; t: T}) {
           <ul className="f-notes">
             {r.totals.map((x, i) => (
               <li key={i}>
-                <b>{x.whole ? t('roster.total', {n: x.n}) : t('roster.total_part', {n: x.n})}</b> <q lang="en">{x.quote}</q> <SrcLinks sources={[x.src]} t={t} max={1} label />
-                {x.src.date ? <span className="b-meta"> {date(t, x.src.date)}</span> : null}
+                <b>{x.whole ? t('roster.total', {n: x.n}) : t('roster.total_part', {n: x.n})}</b> <q lang="en">{x.quote}</q> {x.more.map((q, j) => <q key={j} lang="en">{q}</q>)} <SrcLinks sources={x.src} t={t} max={2} label />
+                {x.src[0].date ? <span className="b-meta"> {date(t, x.src[0].date)}</span> : null}
+                {x.parts.length ? (
+                  <span className="b-meta" lang="en">
+                    {' '}
+                    ({x.parts.map((p) => `${p.name}: ${num(p.count)}`).join('; ')})
+                  </span>
+                ) : null}
+                {x.table || x.unexplained ? (
+                  <span className="b-meta">
+                    {' '}
+                    {x.table ? t('roster.table') : t('roster.unexplained')}
+                    {x.not_in.length ? ' ' + t('roster.not_in', {names: x.not_in.join(', ')}) : ''}
+                  </span>
+                ) : null}
               </li>
             ))}
             {r.differ ? <li>{t('roster.differ')}</li> : null}
@@ -75,6 +100,7 @@ export function RosterSection({r, t}: {r: Roster | null | undefined; t: T}) {
                     </>
                   ) : null}
                 </span>
+                {parts(t, e) ? <span className="b-meta">{parts(t, e)}</span> : null}
                 {note(e) ? <span className="b-meta">{note(e)}</span> : null}
               </li>
             ))}
@@ -98,7 +124,7 @@ export function RosterSection({r, t}: {r: Roster | null | undefined; t: T}) {
                   )}{' '}
                   <SrcLinks sources={e.src} t={t} max={2} />
                 </span>
-                {dots(t, [where(t, e), note(e)]) ? <span className="b-meta">{dots(t, [where(t, e), note(e)])}</span> : null}
+                {[where(t, e), given(t, e), parts(t, e), note(e)].map((x, j) => (x ? <span key={j} className="b-meta">{x}</span> : null))}
               </li>
             ))}
           </ul>

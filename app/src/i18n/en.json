@@ -1124,6 +1124,23 @@
     "with_fold": {
       "one": "{n} package with a record here",
       "other": "{n} packages with a record here"
+    },
+    "table": "The source lists them one by one.",
+    "not_in": "Not in that list: {names}.",
+    "unexplained": "The source does not say which packages it counts.",
+    "done": {
+      "exchange": "Completed on {date}, the builder told the stock exchange",
+      "own": "Completed on {date}, says the builder's own website",
+      "undated": "The builder lists it as completed, without a date"
+    },
+    "agreement": "Concession agreement: {date}",
+    "started": "Construction started: {date}",
+    "parts": "Packages of the project report on the same km, not contracts: {names}",
+    "kinds": "Sources include {names}",
+    "kind": {
+      "exchange_filing": "a filing to a stock exchange or SEBI",
+      "contractor_filing": "the builder's own document",
+      "rating": "a credit rating note"
     }
   },
   "tenders": {

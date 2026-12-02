@@ -143,7 +143,7 @@ export type CorridorPackage = {
   sub: string | null;
 };
 
-/** A contract package as published sources list it (contract 2.23; scripts/prepare-views.mjs rosterView). */
+/** A contract package as published sources list it (contract 2.24; scripts/prepare-views.mjs rosterView). */
 export type RosterPackage = {
   label: string;
   place: string | null;
@@ -152,22 +152,32 @@ export type RosterPackage = {
   src: Src[];
   /** no official or company source names it */
   news: boolean;
-};
-export type RosterMissing = RosterPackage & {
+  /** the kinds of its sources that are not the government's: exchange_filing, contractor_filing, rating */
+  kinds: string[];
   builder: string | null;
   awarded: string | null;
   cost_cr: number | null;
+  /** concession agreement; construction began */
+  agreement: string | null;
+  started: string | null;
+  /** another document's packages on the same km */
+  parts: {label: string; place: string; km: [number, number]}[];
+};
+export type RosterMissing = RosterPackage & {
   /** listed: a source says what it waits for (`listed`, as of `listed_on`); none: no status data found */
   state: 'listed' | 'none';
   why: string | null;
+  /** completed: the builder says so (`listed_by`: the kind of its source), not counted */
   listed: string | null;
   listed_on: string | null;
+  listed_by: string | null;
   tender: string | null;
 };
 export type Roster = {
   listed: number;
-  /** every total a source states; whole: of this road (not of a part of it) */
-  totals: {n: number; whole: boolean; quote: string; src: Src}[];
+  /** every total a source states; whole: of this road (not of a part of it); table: it lists them one by one (`not_in`:
+   *  the packages here it leaves out); unexplained: it does not say which packages it counts */
+  totals: {n: number; whole: boolean; quote: string; more: string[]; src: Src[]; parts: {name: string; count: number}[]; table: boolean; not_in: string[]; unexplained: boolean}[];
   differ: boolean;
   no_total: boolean;
   missing: RosterMissing[];

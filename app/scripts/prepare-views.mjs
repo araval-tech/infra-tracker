@@ -371,10 +371,12 @@ const mSrc = (s) => (s ? {kind: s.source ?? null, tier: s.tier ?? null, url: s.u
 const MS_STATES = new Set(['done', 'partial', 'not_yet', 'unknown']);
 const msItem = (x) => ({tender_id: x.tender_id ?? null, title: String(x.title ?? x.what ?? ''), published_at: x.published_at ?? null, closing_at: x.closing_at ?? null, status: x.status ?? null, value_cr: x.value_cr ?? null, org: x.org ?? null, contractor: x.contractor ?? null, date: x.date ?? null, url: x.url ?? null});
 /**
- * The contract package roster (contract 2.23, package_roster.py; absent on older exports and on every other road): the
+ * The contract package roster (contract 2.24, package_roster.py; absent on older exports and on every other road): the
  * packages published sources list, split into those with no record here (`missing`, with their sourced facts) and those
- * with one (`found`, a link). Nothing else reads it: no count, roll-up, status or map layer.
+ * with one (`found`, a link). Nothing else reads it: no count, roll-up, status or map layer. 2.24: totals with the
+ * source's own breakdown, lists that name the packages one by one, what a builder says is done, agreement and start dates.
  */
+const ROSTER_NOTE = new Set(['exchange_filing', 'contractor_filing', 'rating']); // not government: named on the page
 export function rosterView(r) {
   if (!r || !Array.isArray(r.packages) || !r.packages.length) return null;
   const src = (s) => ({label: s.publisher, url: s.url ?? null, title: s.title ?? null, date: s.date ?? null});
@@ -382,23 +384,29 @@ export function rosterView(r) {
     const seen = new Set();
     return (e.sources ?? []).filter((s) => s.url && !seen.has(s.url) && seen.add(s.url)).map(src);
   };
-  const base = (e) => ({label: e.label, place: e.place ?? null, km: e.km ?? [], len: e.length_km ?? null, src: sources(e), news: (e.sources ?? []).length > 0 && e.sources.every((s) => s.news)});
+  const base = (e) => ({
+    label: e.label, place: e.place ?? null, km: e.km ?? [], len: e.length_km ?? null, src: sources(e), news: (e.sources ?? []).length > 0 && e.sources.every((s) => s.news), kinds: [...new Set((e.sources ?? []).map((s) => s.kind))].filter((k) => ROSTER_NOTE.has(k)),
+    builder: e.contractor && !nameWithheld(e.contractor) ? companyName(e.contractor) : null,
+    awarded: e.awarded ?? null,
+    cost_cr: e.value_cr ?? null,
+    agreement: e.agreement ?? null,
+    started: e.started ?? null,
+    parts: (e.parts ?? []).map((x) => ({label: x.label, place: x.place, km: x.km})),
+  });
   return {
     listed: r.packages.length,
-    totals: (r.totals ?? []).map((t) => ({n: t.count, whole: t.scope !== 'part', quote: t.quote, src: src(t)})),
+    totals: (r.totals ?? []).map((t) => ({n: t.count, whole: t.scope !== 'part', quote: t.quote, more: (t.also ?? []).filter((a) => a.show).map((a) => a.quote), src: sources({sources: [t, ...(t.also ?? [])]}), parts: t.parts ?? [], table: !!t.table, not_in: t.not_in ?? [], unexplained: !!t.unexplained})),
     differ: !!r.totals_differ,
     no_total: !!r.no_total,
     missing: r.packages
       .filter((e) => e.state !== 'record')
       .map((e) => ({
         ...base(e),
-        builder: e.contractor && !nameWithheld(e.contractor) ? companyName(e.contractor) : null,
-        awarded: e.awarded ?? null,
-        cost_cr: e.value_cr ?? null,
         state: e.state,
         why: e.why ?? null,
         listed: e.listed ?? null,
         listed_on: e.listed_on ?? null,
+        listed_by: e.listed_by ?? null,
         tender: e.tender ?? null,
       })),
     found: r.packages.filter((e) => e.state === 'record').map((e) => ({...base(e), id: e.record, page: true})),

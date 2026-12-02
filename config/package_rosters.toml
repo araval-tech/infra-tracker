@@ -8,27 +8,39 @@
 # Add a package only from words you can quote. Never infer one (numbering starts anywhere and repeats per state or
 # phase: a gap is not a missing package). Primary sources first; a news report only where nothing else says it.
 #
-#   [[source]]  id, kind (cabinet | pib | parliament | nhai_list | nhai_tender | agency | contractor_filing | specialist |
-#               news), publisher, title (what the document is), url, date (YYYY-MM-DD, as the document or its listing
-#               states it: published, or the day a status list is as of; left out when it states none). list = what being on it says of a package without a record: balance_for_award |
-#               awarded_not_started | tender | progress_report (progress up to that date, nothing later found).
-#               tender = the portal's tender id, linked to the tracker's tender page
+#   [[source]]  id, kind (best first: cabinet | pib | parliament | audit (CAG) | appraisal (PPPAC minutes) | nhai_list |
+#               nhai_tender | agency | exchange_filing (stock exchange or SEBI) | contractor_filing (the builder's own
+#               document or page) | rating (credit rating note) | specialist | news), publisher, title (what the
+#               document is), url, date (YYYY-MM-DD, as the document or its listing states it: published, or the day a
+#               status list is as of; left out when it states none). list = what being on it says of a package without a
+#               record: balance_for_award | awarded_not_started | tender | progress_report (progress up to that date,
+#               nothing later found). tender = the portal's tender id, linked to the tracker's tender page
 #   [[road]]    id, page (the card that lists it: a corridor id or a state expressway's id), sections (short name ->
-#               section corridor id), totals = [{count, scope ("whole" | "part" | a section's short name), source, quote}]
-#               (every total a source states, also when they disagree) or no_total (why there is none)
+#               section corridor id), totals = [{count, scope ("whole" | "part" | a section's short name), source,
+#               quote}] (every total a source states, also when they disagree) or no_total (why there is none).
+#               Optional: also = [{source, quote, show}] (show = true: the words stand on the page too); parts = [{name,
+#               count}], the source's own breakdown (adds up to count); table = true, the document states no number and
+#               lists that many packages one by one (exactly the roster's packages that cite it; the others are shown as
+#               not in it); unexplained = true, the source does not say which packages it counts
 #   packages    label (as the source writes it; its number is read from it), section, from / to, km = [from, to] (or a list
 #               of ranges), length_km, contractor, awarded, value_cr (the list's "Total Awarded Cost", Rs crore), source
 #               and quote (its exact words; a table row is its cells, joined with "|" or as the PDF's text runs), also =
 #               [{source, quote}] for facts another source gives. Every value given must stand in one of the quotes.
 #               correction = the id of the config/corrections.toml entry that has the source and quote (nothing else
-#               repeated here). record + record_why: the tracker's record, only where the rules cannot find it
+#               repeated here). With a source of its own beside it, the package's facts come from that source and it is
+#               matched by rule; the entry's facts only fill gaps and its sources follow.
+#               record + record_why: the tracker's record, only where the rules cannot find it
+#               agreement = concession agreement date, started = the day construction began (each in a quote)
+#               completed = {on (optional), source, quote}: the builder says this package is done; shown as its words,
+#               counted nowhere. parts = [{label, from, to, km, source, quote}]: another document's packages on the same
+#               km, which must make up the package's km exactly
 # Matching to records is by rule (package_roster.match) and one to one; what is not certain stays unmatched.
 #
-# *_hosts: which sources of config/corrections.toml are not primary (for `correction` entries).
+# *_hosts: the kind of a source of config/corrections.toml, by its host (any other is the builder's own: contractor_filing).
 
 news_hosts = ["timesofindia.indiatimes.com", "business-standard.com", "thestatesman.com"]
 specialist_hosts = ["themetrorailguy.com"]
-
+exchange_filing_hosts = ["bseindia.com", "sebi.gov.in"]
 
 [[source]]
 id = "nhai-dme-2023-03"
@@ -287,18 +299,257 @@ url = "https://upeida.up.gov.in/downloadmedia/siteContent/202108041123418416PMG_
 date = "2021-07-31"
 list = "progress_report"
 
+[[source]]
+id = "ls-645"
+kind = "parliament"
+publisher = "Lok Sabha"
+title = "Lok Sabha Unstarred Q.645: Delhi-Amritsar-Katra Green Field Expressway"
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/184/AU645_mF5qx1.pdf?source=lsapps"
+date = "2025-02-06"
+
+[[source]]
+id = "ls-2026"
+kind = "parliament"
+publisher = "Lok Sabha"
+title = "Lok Sabha Unstarred Q.2026: Service Road Access"
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/185/AU2026_ofQk0H.pdf?source=lsapps"
+date = "2025-07-31"
+
+[[source]]
+id = "pppac-130"
+kind = "appraisal"
+publisher = "PPPAC, Ministry of Finance"
+title = "Record of Discussion of the 130th meeting of the PPPAC, 30 June 2025"
+url = "https://www.pppinindia.gov.in/docs/document/pppac/RoD%20-%20130th%20meeting%20of%20the%20PPPAC.pdf"
+date = "2025-06-30"
+
+[[source]]
+id = "cag-19-2023"
+kind = "audit"
+publisher = "CAG"
+title = "Report No.19 of 2023, Implementation of Phase-I of Bharatmala Pariyojana"
+url = "https://cag.gov.in/webroot/uploads/download_audit_report/2023/Report-No.-19-of-203--Bharatmala-English-064d5db7bc63c20.06754442.pdf"
+
+[[source]]
+id = "msrdc-construction"
+kind = "agency"
+publisher = "MSRDC (archived copy of its project site)"
+title = "Construction Details, Maharashtra Samruddhi Mahamarg"
+url = "https://web.archive.org/web/20220118174954/https://www.mahasamruddhimahamarg.com/construction-details/"
+
+[[source]]
+id = "msrdc-progress"
+kind = "agency"
+publisher = "MSRDC (archived copy of its project site)"
+title = "Project Progress, Maharashtra Samruddhi Mahamarg"
+url = "https://web.archive.org/web/20220118174954/https://www.mahasamruddhimahamarg.com/project-progress/"
+
+[[source]]
+id = "msrdc-cp-1"
+kind = "agency"
+publisher = "MSRDC (archived copy of its project site)"
+title = "Construction Package 1, Maharashtra Samruddhi Mahamarg"
+url = "https://web.archive.org/web/20220120113451/http://www.mahasamruddhimahamarg.com/package/"
+
+[[source]]
+id = "msrdc-cp-2"
+kind = "agency"
+publisher = "MSRDC (archived copy of its project site)"
+title = "Construction Package 2, Maharashtra Samruddhi Mahamarg"
+url = "https://web.archive.org/web/20220120113451/http://www.mahasamruddhimahamarg.com/construction-package2/"
+
+[[source]]
+id = "msrdc-cp-3"
+kind = "agency"
+publisher = "MSRDC (archived copy of its project site)"
+title = "Construction Package 3, Maharashtra Samruddhi Mahamarg"
+url = "https://web.archive.org/web/20220120113451/http://www.mahasamruddhimahamarg.com/construction-package3/"
+
+[[source]]
+id = "msrdc-cp-4"
+kind = "agency"
+publisher = "MSRDC (archived copy of its project site)"
+title = "Construction Package 4, Maharashtra Samruddhi Mahamarg"
+url = "https://web.archive.org/web/20220120113451/http://www.mahasamruddhimahamarg.com/construction-package4/"
+
+[[source]]
+id = "msrdc-cp-5"
+kind = "agency"
+publisher = "MSRDC (archived copy of its project site)"
+title = "Construction Package 5, Maharashtra Samruddhi Mahamarg"
+url = "https://web.archive.org/web/20220120113451/http://www.mahasamruddhimahamarg.com/construction-package5/"
+
+[[source]]
+id = "msrdc-cp-6"
+kind = "agency"
+publisher = "MSRDC (archived copy of its project site)"
+title = "Construction Package 6, Maharashtra Samruddhi Mahamarg"
+url = "https://web.archive.org/web/20220120113451/http://www.mahasamruddhimahamarg.com/construction-package6/"
+
+[[source]]
+id = "msrdc-cp-7"
+kind = "agency"
+publisher = "MSRDC (archived copy of its project site)"
+title = "Construction Package 7, Maharashtra Samruddhi Mahamarg"
+url = "https://web.archive.org/web/20220120113451/http://www.mahasamruddhimahamarg.com/construction-package7/"
+
+[[source]]
+id = "msrdc-cp-8"
+kind = "agency"
+publisher = "MSRDC (archived copy of its project site)"
+title = "Construction Package 8, Maharashtra Samruddhi Mahamarg"
+url = "https://web.archive.org/web/20220120113451/http://www.mahasamruddhimahamarg.com/construction-package8/"
+
+[[source]]
+id = "msrdc-cp-9"
+kind = "agency"
+publisher = "MSRDC (archived copy of its project site)"
+title = "Construction Package 9, Maharashtra Samruddhi Mahamarg"
+url = "https://web.archive.org/web/20220120113451/http://www.mahasamruddhimahamarg.com/construction-package9/"
+
+[[source]]
+id = "msrdc-cp-10"
+kind = "agency"
+publisher = "MSRDC (archived copy of its project site)"
+title = "Construction Package 10, Maharashtra Samruddhi Mahamarg"
+url = "https://web.archive.org/web/20220120113451/http://www.mahasamruddhimahamarg.com/construction-package10/"
+
+[[source]]
+id = "msrdc-cp-11"
+kind = "agency"
+publisher = "MSRDC (archived copy of its project site)"
+title = "Construction Package 11, Maharashtra Samruddhi Mahamarg"
+url = "https://web.archive.org/web/20220120113451/http://www.mahasamruddhimahamarg.com/construction-package11/"
+
+[[source]]
+id = "msrdc-cp-12"
+kind = "agency"
+publisher = "MSRDC (archived copy of its project site)"
+title = "Construction Package 12, Maharashtra Samruddhi Mahamarg"
+url = "https://web.archive.org/web/20220120113451/http://www.mahasamruddhimahamarg.com/construction-package12/"
+
+[[source]]
+id = "msrdc-cp-13"
+kind = "agency"
+publisher = "MSRDC (archived copy of its project site)"
+title = "Construction Package 13, Maharashtra Samruddhi Mahamarg"
+url = "https://web.archive.org/web/20220120113451/http://www.mahasamruddhimahamarg.com/construction-package13/"
+
+[[source]]
+id = "msrdc-cp-14"
+kind = "agency"
+publisher = "MSRDC (archived copy of its project site)"
+title = "Construction Package 14, Maharashtra Samruddhi Mahamarg"
+url = "https://web.archive.org/web/20220120113451/http://www.mahasamruddhimahamarg.com/construction-package14/"
+
+[[source]]
+id = "msrdc-cp-15"
+kind = "agency"
+publisher = "MSRDC (archived copy of its project site)"
+title = "Construction Package 15, Maharashtra Samruddhi Mahamarg"
+url = "https://web.archive.org/web/20220120113451/http://www.mahasamruddhimahamarg.com/construction-package15/"
+
+[[source]]
+id = "msrdc-cp-16"
+kind = "agency"
+publisher = "MSRDC (archived copy of its project site)"
+title = "Construction Package 16, Maharashtra Samruddhi Mahamarg"
+url = "https://web.archive.org/web/20220120113451/http://www.mahasamruddhimahamarg.com/construction-package16/"
+
+[[source]]
+id = "bscpl-profile"
+kind = "contractor_filing"
+publisher = "BSCPL Infrastructure"
+title = "Company profile"
+url = "https://bscpl.net/BSCPLProfile.pdf"
+
+[[source]]
+id = "irb-appointed-2022"
+kind = "exchange_filing"
+publisher = "IRB Infrastructure (filing to BSE and NSE)"
+title = "Update regarding Appointed date for Meerut Budaun Expressway Limited"
+url = "https://nsearchives.nseindia.com/corporate/IRB_12102022221642_Update_appointeddateMB_12.10.2022.pdf"
+date = "2022-10-12"
+
+[[source]]
+id = "crisil-irb-2025"
+kind = "rating"
+publisher = "Crisil Ratings"
+title = "Rating rationale, IRB Infrastructure Trust"
+url = "https://www.crisil.com/mnt/winshare/Ratings/RatingList/RatingDocs/IRBInfrastructureTrust_October%2014_%202025_RR_379133.html"
+date = "2025-10-14"
+
+[[source]]
+id = "adani-fc-2022"
+kind = "exchange_filing"
+publisher = "Adani Enterprises (filing to BSE and NSE)"
+title = "Financial Closure, Ganga Expressway Project (Group-II, III & IV)"
+url = "https://www.adanienterprises.com/-/media/Project/Enterprises/Investors/Corporate-Announcement/FY-2021-22-Announcements/FY-2022-23-Announcement/454-Ganga-Expressway-Financial-Closure29092022.pdf"
+date = "2022-09-29"
+
+[[source]]
+id = "gril-completed"
+kind = "contractor_filing"
+publisher = "G R Infraprojects"
+title = "Highways & Bridges Projects – Completed"
+url = "https://grinfra.com/wp-content/uploads/2022/02/13.1-GRIL_Highways_Projects_Completed-1.pdf"
+
+[[source]]
+id = "pnc-pe5-2022"
+kind = "exchange_filing"
+publisher = "PNC Infratech (filing to NSE)"
+title = "Press release, March 16, 2022"
+url = "https://nsearchives.nseindia.com/corporate/PNCINFRA_16032022192606_PressRelease16032022.pdf"
+date = "2022-03-16"
+
+[[source]]
+id = "pnc-pe6-2022"
+kind = "exchange_filing"
+publisher = "PNC Infratech (filing to BSE)"
+title = "Bonus for early completion, Purvanchal Expressway (Package VI)"
+url = "https://bseindia.com/xml-data/corpfiling/AttachHis/0ea3171f-389e-45c4-8ee4-160719eaf194.pdf"
+date = "2022-04-20"
+
+[[source]]
+id = "gril-pe7-2022"
+kind = "exchange_filing"
+publisher = "G R Infraprojects (filing to BSE and NSE)"
+title = "Issue of Completion Certificate, Purvanchal Expressway (Package-VII)"
+url = "https://bseindia.com/xml-data/corpfiling/AttachHis/cfc28e1f-35ca-4c56-b34d-2f38760e9645.pdf"
+date = "2022-06-29"
+
+[[source]]
+id = "ose-completed"
+kind = "contractor_filing"
+publisher = "Oriental Structural Engineers"
+title = "EPC projects, completed"
+url = "https://orientalindia.com/?p=664"
+
+[[source]]
+id = "ose-structure"
+kind = "contractor_filing"
+publisher = "Oriental Structural Engineers"
+title = "Corporate Structure"
+url = "https://orientalindia.com/corporate-structure/"
+
 # ---- Delhi–Mumbai Expressway. NHAI's March 2023 report lists 53 packages (3 DND–Sohna, Jewar, 31 Delhi–Vadodara, 13
 # Vadodara–Virar, 5 Virar–JNPT; 1,386 km: the 53 and the 1,386 km of PIB, July 2024). Not in it: Pkg-XV-A (Lok
 # Sabha Q.2991) and the Bandikui–Jaipur spur (NHAI's completed list), which NHAI files under the same corridor.
+# The 52 of NHAI's green bond review is its own table (3 + 31 + 13 + 5: the same list without Jewar); its footnote, "4
+# packages were added later", does not say which. No document found says what the 48 of Lok Sabha Q.2272 counts (the
+# CAG's 31 + 17 projects are 48, but neither document says so).
 [[road]]
 id = "delhi-mumbai-expressway"
 page = "corridor-delhi-mumbai-expressway"
 sections = { spur-delhi = "corridor-delhi-faridabad-sohna-national-corridor", delhi-vadodara = "corridor-delhi-vadodara-expressway", vadodara-mumbai = "corridor-vadodara-mumbai-expressway" }
 totals = [
-  { count = 53, scope = "whole", source = "pib-2039504", quote = "Ministry has taken up construction of Delhi-Mumbai Expressway including spurs in 53 Nos. of packages having 1386 km length." },
-  { count = 52, scope = "whole", source = "dmedl-review-2024", quote = "The entire 1,350 km long Delhi–Mumbai Expressway has been divided into 4 sections with a total of 52 construction packages/tenders" },
-  { count = 48, scope = "whole", source = "ls-2272", quote = "The Project of Delhi Mumbai has been divided into 48 no. of packages having a length of about 1350 km" },
+  { count = 53, scope = "whole", source = "pib-2039504", quote = "Ministry has taken up construction of Delhi-Mumbai Expressway including spurs in 53 Nos. of packages having 1386 km length.", unexplained = true },
+  { count = 53, scope = "whole", source = "nhai-dme-2023-03", table = true, quote = "Delhi - Mumbai Total | 1386", parts = [{ name = "Delhi – Faridabad - Sohna", count = 4 }, { name = "Delhi – Vadodara", count = 31 }, { name = "Vadodara – Virar", count = 13 }, { name = "Virar – JNPT", count = 5 }], also = [{ source = "nhai-dme-2023-03", quote = "s4 | Uttar Pradesh | Jewar Connectivity | 0 | 30 | 31 | Awarded - Work to Commence | 01-Aug-22 | - | - | M/s APCO Infratech Pvt. Ltd. | -" }, { source = "nhai-dme-2023-03", quote = "Delhi – Faridabad - Sohna Total | 90" }, { source = "nhai-dme-2023-03", quote = "31 | Gujarat | Pkg 31 | 824.890 | 844.350 | 19 | Under Construction | 23-Jul-20 | 18-May-21 | 30-Jun-24 | M/s PNC Infratech Pvt. Ltd. | 80%" }, { source = "nhai-dme-2023-03", quote = "Delhi – Vadodara Total | 845" }, { source = "nhai-dme-2023-03", quote = "13 | Maharashtra | Pkg 13 | 26.582 | 50.700 | 24 | Under Construction | 15-Oct-20 | 22-Mar-22 | 30-Jun-24 | M/s G R Infraprojects Ltd. | 28%" }, { source = "nhai-dme-2023-03", quote = "Vadodara – Virar Total | 355" }, { source = "nhai-dme-2023-03", quote = "5 | Maharashtra | Pkg 18 (Spur to JNPT) | 79.780 | 94.290 | 18 | Bids to be Invited shortly | - | - | - | - | -" }, { source = "nhai-dme-2023-03", quote = "Virar – JNPT Total | 91" }] },
+  { count = 52, scope = "whole", source = "dmedl-review-2024", quote = "The entire 1,350 km long Delhi–Mumbai Expressway has been divided into 4 sections with a total of 52 construction packages/tenders", parts = [{ name = "DND –Faridabad–KMP", count = 3 }, { name = "Sohna–KMP–Vadodara", count = 31 }, { name = "Vadodara–Virar", count = 13 }, { name = "Virar–JNPT", count = 5 }], also = [{ source = "dmedl-review-2024", quote = "DND –Faridabad–KMP 59 03 1 in Delhi and 2 in Haryana" }, { source = "dmedl-review-2024", quote = "Sohna–KMP–Vadodara 844 31 3 in Haryana, 13 in Rajasthan, 9 in Madhya Pradesh and 6 in Gujarat" }, { source = "dmedl-review-2024", quote = "Vadodara–Virar 354 13 10 in Gujarat and 3 in Maharashtra" }, { source = "dmedl-review-2024", quote = "Virar–JNPT 92 05 5 in Maharashtra" }, { source = "dmedl-review-2024", show = true, quote = "4 packages were added later." }] },
+  { count = 48, scope = "whole", source = "ls-2272", quote = "The Project of Delhi Mumbai has been divided into 48 no. of packages having a length of about 1350 km", unexplained = true },
   { count = 3, scope = "spur-delhi", source = "ls-764", quote = "The DND-Faridabad-Sohna NH-148NA, Delhi spur of Delhi-Mumbai Expressway having total length of 59.063 km is being developed in 3 no. of construction packages" },
+  { count = 31, scope = "delhi-vadodara", source = "cag-19-2023", quote = "approved (December 2018) to construct Delhi-Vadodara Expressway with civil cost of ` 32,839 crore and pre-construction cost of ` 11,209.21 crore by dividing the corridor under 31 projects", also = [{ source = "cag-19-2023", show = true, quote = "for project appraisal and approval purposes, individual package was being considered as a separate project" }] },
+  { count = 17, scope = "vadodara-mumbai", source = "cag-19-2023", quote = "construct eight lane green-field Vadodara-Mumbai Expressway with an awarded cost of ` 27,506.76 crore and pre-construction cost of ` 17,459.70 crore by dividing the corridor under 17 projects", also = [{ source = "cag-19-2023", show = true, quote = "for project appraisal and approval purposes, individual package was being considered as a separate project" }] },
   { count = 10, scope = "part", source = "rs-741", quote = "In Gujarat, the construction of Vadodara-Mumbai Expressway has been taken up in ten packages" },
 ]
 packages = [
@@ -361,42 +612,52 @@ packages = [
 
 # ---- Delhi–Amritsar–Katra Expressway. Phase-I Pkg VIII, X, XI and Spur-II are out to bid again: NHAI's list as on
 # 01-Nov-2026 names the first three by their balance works. Phase-II Pkg-XIII: the tracker's N/02007/04006 is only its
-# 12.35 km Govindsar–Talwara spur, so the package itself has no record.
+# 12.35 km Govindsar–Talwara spur, so the package itself has no record. The whole road: Lok Sabha Q.645 lists its 21
+# packages and spurs in one numbered table (667 km). It gives 12.05.2022 for Spur-III's award; NHAI's list 12-08-2021.
 [[road]]
 id = "delhi-amritsar-katra-expressway"
 page = "corridor-delhi-amritsar-katra-expressway"
-no_total = "no source found states how many packages the whole road has"
+totals = [
+  { count = 21, scope = "whole", source = "ls-645", table = true, quote = "21 | J&K | Pkg-18 | 530+000 | 545+300 | 15.3 | Under Construction | 21.03.2023 | 21.11.2023 | 31.03.2026", also = [{ source = "ls-645", quote = "Total | | | | 667" }] },
+]
 packages = [
-  { label = "Phase-I Pkg-I", km = [0, 34], length_km = 34, contractor = "KCC Buildcon Pvt. Ltd.", awarded = "2021-03-05", source = "nhai-done-2026-10", quote = "410 Delhi-Amritsar-Katra Expressway (Phase-I Pkg-I) from Jussur Kheri on NH-KMP Expressway to Junction with Rohtak-Panipat road (NH-709) near Rukhi Paani village (Km 0+000 to Km 34+000) 709 34 05-03-2021 27-12-2021 4L KCC Buildcon Pvt. Ltd. Haryana" },
-  { label = "Phase-I Pkg-II", km = [34, 60.8], length_km = 26.8, contractor = "CDS Infra Projects Limited", awarded = "2021-03-05", source = "nhai-done-2026-10", quote = "411 Delhi-Amritsar-Katra Expressway (Phase-I Pkg-II) from Junction with Rohtak-Panipat road (NH-709) near Rukhi Paani village to Junction with Jind-Panipat road (NH-352A) near Gangana village (Km 34+000 to Km 60+800) 709 ,352A 26.8 05-03-2021 14-01-2022 4L CDS Infra Projects Limited Haryana" },
-  { label = "Phase-I Pkg-III", km = [60.8, 91.4], length_km = 30.6, contractor = "KCC Buildcon Pvt. Ltd.", awarded = "2021-03-05", source = "nhai-done-2026-10", quote = "412 Delhi-Amritsar-Katra Expressway (Phase-I Pkg-III) from Junction with Jind-Panipat road (NH-352A) near Gangana village to Junction with Jind-Karnal road (NH-709A) near Alewa village (Km 60+800 to Km 91+400) 709A ,352A 30.6 05-03-2021 24-12-2021 4L KCC Buildcon Pvt. Ltd. Haryana" },
-  { label = "Phase-I Pkg-IV", km = [91.4, 120.25], length_km = 28.85, contractor = "NKC Projects Private Limited", awarded = "2021-03-18", source = "nhai-done-2026-10", quote = "413 Delhi-Amritsar-Katra Expressway (Phase-I Pkg-IV) from Junction with Jind-Karnal road (NH-709A) near Alewa village to Junction with Ambala-Kaithal-Hissar road (NH- 152) near Kharak Pandwa village (Km 91+400 to Km 120+250) 709A ,152 28.85 18-03-2021 14-12-2021 4L NKC Projects Private Limited Haryana" },
-  { label = "Phase-I Pkg-V", km = [120.25, 157.92], length_km = 37.67, contractor = "CDS Infra Projects Limited", awarded = "2021-06-07", source = "nhai-done-2026-10", quote = "520 Delhi-Amritsar-Katra Expressway (Phase-I Pkg-V) from Junction with Ambala-Kaithal-Hissar road (NH- 152) near Kharak Pandwa village to Junction with Patiala-Samana-Patran road (SH-10) near Ghagga village (Km 120+250 to Km 157+920) 152 ,SH-10 37.67 07-06-2021 23-05-2022 4L CDS Infra Projects Limited Haryana, Punjab" },
-  { label = "Phase-I Pkg-VI", km = [157.25, 188.83], length_km = 30.91, contractor = "Shiv BuildIndia Pvt. Ltd. - Mehta construction Co. (JV)", awarded = "2021-07-12", source = "nhai-done-2026-10", quote = "1052 Delhi-Amritsar-Katra Expressway (Phase-I Pkg-VI) from Junction with Patiala-Samana-Patran road (SH-10) near Ghagga village to Junction with Patiala-Bathinda road (NH-7) near Bhawanigarh (Km 157+250 to Km 188+830) 7 ,SH-10 30.91 12-07-2021 23-05-2022 4L Shiv BuildIndia Pvt. Ltd. - Mehta construction Co. (JV) Punjab" },
-  { label = "Phase-I Pkg-VII", km = [188.83, 225.77], length_km = 36.94, contractor = "Ceigall India Ltd.", awarded = "2021-07-20", source = "nhai-done-2026-10", quote = "1053 Delhi-Amritsar-Katra Expressway (Phase-I Pkg-VII) from Junction with Patiala-Bathinda road (NH-7) near Bhawanigarh to Junction with Ludhiana-Malerhkotla (SH-11) near Bhogiwal village (Km 188+830 to km 225+770) 7 ,SH-11 36.94 20-07-2021 11-07-2022 4L Ceigall India Ltd. Punjab" },
-  { label = "PKG-08", km = [225.77, 260.86], length_km = 35.09, source = "nhai-bfa-2026-10", quote = "580 Balance works for Construction of four-lane Greenfield Delhi- Amritsar-Katra Expressway from Junction with Ludhiana- Malerkotla Road (SH-11) near Bhogiwal village to Junction with Ludhiana Moga Road (NH-5) near Mullanpur Dakha (Km 225+770 to km 260+860) on EPC mode under NH(O) in the state of Punjab (PKG-08). NE-5 35.09 EPC 4L Punjab" },
-  { label = "Phase-I Pkg-IX", km = [260.86, 303.9], length_km = 43.04, contractor = "OJSC Euro-Asian Construction Corporation Evrascon - MKC Infrastructure Ltd. (JV)", awarded = "2021-04-20", value_cr = 1234.4, source = "nhai-ui-2026-10", quote = "791 Delhi-Amritsar-Katra Expressway (Phase-I Pkg-IX) from Junction with Ludhiana-Moga road (NH-5) near Mullanpur Dakha to Junction with Jalandhar - Moga road (NH-703) near Kang Sahibu village (Km 260+860 to km 303+900) 5 43.04 20-04-2021 18-07-2022 1234.40 EPC 4L OJSC Euro-Asian Construction Corporation Evrascon - MKC Infrastructure Ltd. (JV) Punjab" },
-  { label = "Package-10", km = [[303.9, 319.4], [0, 24]], length_km = 39.5, source = "nhai-bfa-2026-10", quote = "581 Balance works for Construction of four-lane Greenfield Delhi- Amritsar-Katra Expressway from Junction with Jalandhar-Moga road (NH-703) near Kang Sahibu village to Junction with Jalandhar- Kapurthala road (NH-703A) near Khojewal village (Km 303+900 to km 319+400 of main expressway) and Junction with Jalandhar- Moga road (NH-703) near Kang Sahibu village to Junction with Kapurthala- Sultanpur Lodhi road (NH-703A) near Isharwal village (km 0+000 to km 24+000 of Amritsar connectivity) on EPC mode under NH(O) in the state of Punjab (Package-10). NE-5 39.5 EPC 4L Punjab" },
-  { label = "Package-11", km = [319.4, 362.42], length_km = 43.02, source = "nhai-bfa-2026-10", quote = "579 Balance works for Construction of four-lane Greenfield Delhi- Amritsar-Katra Expressway from Junction with Jalandhar- Kapurthala road (NH-703A) near Khojewal village to Junction with Amritsar-Mehta-Sri Hargobindpur-Tanda road (NH-503A) near Sri Hargobindpur (Km 319+400 to km 362+420) on EPC mode under NH(O) in the state of Punjab.(Package-11) NE-5 43.02 EPC 4L Punjab" },
-  { label = "Phase-I Pkg-XII", km = [362.42, 397.7], length_km = 35.28, contractor = "OJSC Euro-Asian Construction Corporation Evrascon - MKC Infrastructure Ltd. (JV)", awarded = "2021-04-23", value_cr = 853.66, source = "nhai-ui-2026-10", quote = "792 Delhi-Amritsar-Katra Expressway (Phase-I Pkg-XII) from Junction with Amritsar-Mehta-SriHargobindpur-Tanda road (NH-503A) near SriHargobindpur to Junction with Pathankot-Gurdaspur road (NH-54) near Gurdaspur (Km 362+420 to km 397+700) 503A , 54 35.28 23-04-2021 20-02-2025 853.66 EPC 4L OJSC Euro-Asian Construction Corporation Evrascon - MKC Infrastructure Ltd. (JV) Punjab" },
-  { label = "Phase-I Spur-I", km = [24, 41], length_km = 17, contractor = "S.P. Singla Construction Pvt. Ltd", awarded = "2022-03-25", value_cr = 973.77, source = "nhai-ui-2026-10", quote = "793 Delhi-Amritsar-Katra Expressway (Phase-I Spur-I) from Jn. with Kapurthala - Sultanpur Lodhi Road (NH-703A) near Isharwal village to Jn. with Kapurthala - Tarn Taran road (NH-703AA) near Goinwal Sahib [Km 24+000 to Km 41+000 of Amritsar connectivity] 3 17 25-03-2022 17-04-2023 973.77 EPC 4L S.P. Singla Construction Pvt. Ltd Punjab" },
-  { label = "Phase-I Spur-II", km = [41, 71], length_km = 30, contractor = "Ceigall India Ltd. - Krishna Constructions (JV)", awarded = "2021-05-12", source = "nhai-ana-2025-01", quote = "58 Delhi-Amritsar-Katra Expressway (Phase-I Spur-II) from Junction with Kapurthala- TarnTaran road(NH703AA) near Goinwal Sahib to Junction with AmritsarJalandhar road (NH-3) near Bhishambarpura [Km 41+000 to Km 71+000 of Amritsar connectivity] 3 30 12/05/2021 Ceigall India Ltd. - Krishna Constructions (JV) Punjab", also = [{ source = "nhai-bfa-2026-10", quote = "607 Construction of four-lane Greenfield Amritsar connectivity for Connection of Amritsar with Delhi-Amritsar-Katra Expressway from MDR Junction at ch. 40+900 Dhunda Village to Junction with NH3 and Taran taran Bypass near Mannawalla village chainage 70+950 (km 40+900 to km 70+950 of Amritsar connectivity) on EPC mode in the state of Punjab. Greenfield 30.05 EPC 4L Punjab" }] },
-  { label = "Phase-I Spur-III", km = [71, 99], length_km = 28, contractor = "Joint Stock Company Industrial Association Vozrozhdenie", awarded = "2021-08-12", value_cr = 925.03, source = "nhai-ui-2026-10", quote = "794 Delhi-Amritsar-Katra Expressway (Phase-I Spur-III) from Junction with Amritsar-Jalandhar road (NH-3) near Bhishambarpura to Junction with Amritsar-Anjala road (NH-354) near Amritsar Airport [Km 71+000 to Km 99+000 of Amritsar connectivity] 54 28 12-08-2021 09-11-2022 925.03 EPC 4L Joint Stock Company Industrial Association Vozrozhdenie Punjab" },
-  { label = "Phase-II Pkg-XIII", from = "Gurdaspur", to = "Balsua", km = [397.7, 423.5], length_km = 38.8, source = "nhai-bfa-2026-10", quote = "578 Delhi-Amritsar-Katra Expressway (Phase-II Pkg-XIII) Existing Gurdaspur-Balsua section i/c greenfield spur connectivity from Govindsar village to Talwara village on NH-44 from Km 397+700 to 423+500 54 38.8 EPC 4L Punjab" },
-  { label = "Phase-II Pkg-XIV", km = [423.5, 468.1], length_km = 44.6, contractor = "Megha Engineering and Infrastructure Ltd.", awarded = "2021-12-13", value_cr = 1939, source = "nhai-ui-2026-10", quote = "332 Delhi-Amritsar-Katra Expressway (Phase-II Pkg-XIV) from Junction with Pathankot-Gurdaspur road (NH-54) near Balsua to Junction with Hiranagar Road near village Gurha Baildaran (km 423+500 to km 468+100) 54 44.6 13-12-2021 26-09-2022 1939.00 HAM 4L Megha Engineering and Infrastructure Ltd. Jammu And Kashmir, Punjab" },
-  { label = "Phase-II Pkg-XV", km = [468.1, 503.25], length_km = 35.15, contractor = "Vishwa Samudra Engineering Pvt. Ltd.", awarded = "2021-12-15", value_cr = 1870, source = "nhai-ui-2026-10", quote = "311 Delhi-Amritsar-Katra Expressway (Phase-II Pkg-XV) [Junction with Hiranagar Road near village Gurha Baildaran to Junction with Jammu Ring Road (NH- 244A) near Jakh village from Km 468+100 to Km 503+250] 44 35.15 15-12-2021 26-09-2022 1870.00 HAM 4L Vishwa Samudra Engineering Pvt. Ltd. Jammu And Kashmir" },
-  { label = "Phase-II Pkg-XVI", km = [503.5, 514.5], length_km = 21, contractor = "Shivalaya Construction Co. Pvt. Ltd.", awarded = "2021-10-06", value_cr = 1765, source = "nhai-ui-2026-10", quote = "313 Delhi-Amritsar-Katra Expressway (Phase-II Pkg-XVI) Existing Jakh (Vijaypur)- Kunjwani section of NH-44 including spur Connectivity to Jammu Airport ( NH-144A) [Km 503+500 to km 514+500] 44 , 144A 21 06-10-2021 27-09-2022 1765.00 HAM 4L Shivalaya Construction Co. Pvt. Ltd. Jammu And Kashmir" },
-  { label = "Phase II-Package XVII", km = [[515, 528.3], [550.9, 566.52]], length_km = 28.92, contractor = "APCO Maa Vaishno Expressway Private Limited", awarded = "2022-08-01", value_cr = 1480.08, source = "nhai-ui-2026-10", quote = "312 4/6L Access Control Expressway from Design Chainage Km 515.000 to 528.300 (Kunjwani to Sidhra Section of NH-44) and from Design Chainage Km 550.900 to Km 566.520 (Domel to Katra Section) (Phase II-Package XVII) 144 28.92 01-08-2022 15-06-2023 1480.08 HAM 4L APCO Maa Vaishno Expressway Private Limited Jammu And Kashmir" },
-  { label = "Phase-II Pkg XVIII", km = [530, 545.3], length_km = 15.3, contractor = "Gawar Construction Ltd", awarded = "2023-03-21", value_cr = 650.99, source = "nhai-ui-2026-10", quote = "314 Delhi Amritsar Katra Expressway (Phase-II Pkg XVIII) Development and Upgradation of Four lane Access Control Expressway from Design Chainage KM 530.00 to KM 545.300 (Sidhra to Domel Section of NH-44) 44 15.3 21-03-2023 21-11-2023 650.99 EPC 4L Gawar Construction Ltd Jammu and Kashmir" },
+  { label = "Phase-I Pkg-I", km = [0, 34], length_km = 34, contractor = "KCC Buildcon Pvt. Ltd.", awarded = "2021-03-05", source = "nhai-done-2026-10", quote = "410 Delhi-Amritsar-Katra Expressway (Phase-I Pkg-I) from Jussur Kheri on NH-KMP Expressway to Junction with Rohtak-Panipat road (NH-709) near Rukhi Paani village (Km 0+000 to Km 34+000) 709 34 05-03-2021 27-12-2021 4L KCC Buildcon Pvt. Ltd. Haryana", also = [{ source = "ls-645", quote = "1 | Haryana | Pkg-1 | 0+000 | 34+000 | 34 | Provisionally Completed | 05.03.2021 | 27.12.2021" }] },
+  { label = "Phase-I Pkg-II", km = [34, 60.8], length_km = 26.8, contractor = "CDS Infra Projects Limited", awarded = "2021-03-05", source = "nhai-done-2026-10", quote = "411 Delhi-Amritsar-Katra Expressway (Phase-I Pkg-II) from Junction with Rohtak-Panipat road (NH-709) near Rukhi Paani village to Junction with Jind-Panipat road (NH-352A) near Gangana village (Km 34+000 to Km 60+800) 709 ,352A 26.8 05-03-2021 14-01-2022 4L CDS Infra Projects Limited Haryana", also = [{ source = "ls-645", quote = "2 | Haryana | Pkg-2 | 34+000 | 60+800 | 26.8 | Provisionally Completed | 05.03.2021 | 14.01.2022" }] },
+  { label = "Phase-I Pkg-III", km = [60.8, 91.4], length_km = 30.6, contractor = "KCC Buildcon Pvt. Ltd.", awarded = "2021-03-05", source = "nhai-done-2026-10", quote = "412 Delhi-Amritsar-Katra Expressway (Phase-I Pkg-III) from Junction with Jind-Panipat road (NH-352A) near Gangana village to Junction with Jind-Karnal road (NH-709A) near Alewa village (Km 60+800 to Km 91+400) 709A ,352A 30.6 05-03-2021 24-12-2021 4L KCC Buildcon Pvt. Ltd. Haryana", also = [{ source = "ls-645", quote = "3 | Haryana | Pkg-3 | 60+800 | 91+400 | 30.6 | Provisionally Completed | 05.03.2021 | 24.12.2021" }] },
+  { label = "Phase-I Pkg-IV", km = [91.4, 120.25], length_km = 28.85, contractor = "NKC Projects Private Limited", awarded = "2021-03-18", source = "nhai-done-2026-10", quote = "413 Delhi-Amritsar-Katra Expressway (Phase-I Pkg-IV) from Junction with Jind-Karnal road (NH-709A) near Alewa village to Junction with Ambala-Kaithal-Hissar road (NH- 152) near Kharak Pandwa village (Km 91+400 to Km 120+250) 709A ,152 28.85 18-03-2021 14-12-2021 4L NKC Projects Private Limited Haryana", also = [{ source = "ls-645", quote = "4 | Haryana | Pkg-4 | 91+400 | 120+250 | 28.85 | Provisionally Completed | 18.03.2021 | 14.12.2021" }] },
+  { label = "Phase-I Pkg-V", km = [120.25, 157.92], length_km = 37.67, contractor = "CDS Infra Projects Limited", awarded = "2021-06-07", source = "nhai-done-2026-10", quote = "520 Delhi-Amritsar-Katra Expressway (Phase-I Pkg-V) from Junction with Ambala-Kaithal-Hissar road (NH- 152) near Kharak Pandwa village to Junction with Patiala-Samana-Patran road (SH-10) near Ghagga village (Km 120+250 to Km 157+920) 152 ,SH-10 37.67 07-06-2021 23-05-2022 4L CDS Infra Projects Limited Haryana, Punjab", also = [{ source = "ls-645", quote = "5 | Haryana | Pkg-5 | 120+250 | 157+920 | 37.67 | Under Construction | 07.06.2021 | 23.05.2022" }] },
+  { label = "Phase-I Pkg-VI", km = [157.25, 188.83], length_km = 30.91, contractor = "Shiv BuildIndia Pvt. Ltd. - Mehta construction Co. (JV)", awarded = "2021-07-12", source = "nhai-done-2026-10", quote = "1052 Delhi-Amritsar-Katra Expressway (Phase-I Pkg-VI) from Junction with Patiala-Samana-Patran road (SH-10) near Ghagga village to Junction with Patiala-Bathinda road (NH-7) near Bhawanigarh (Km 157+250 to Km 188+830) 7 ,SH-10 30.91 12-07-2021 23-05-2022 4L Shiv BuildIndia Pvt. Ltd. - Mehta construction Co. (JV) Punjab", also = [{ source = "ls-645", quote = "6 | Punjab | Pkg-6 | 157+920 | 188+830 | 30.91 | Completed | 12.07.2021 | 23.05.2022" }] },
+  { label = "Phase-I Pkg-VII", km = [188.83, 225.77], length_km = 36.94, contractor = "Ceigall India Ltd.", awarded = "2021-07-20", source = "nhai-done-2026-10", quote = "1053 Delhi-Amritsar-Katra Expressway (Phase-I Pkg-VII) from Junction with Patiala-Bathinda road (NH-7) near Bhawanigarh to Junction with Ludhiana-Malerhkotla (SH-11) near Bhogiwal village (Km 188+830 to km 225+770) 7 ,SH-11 36.94 20-07-2021 11-07-2022 4L Ceigall India Ltd. Punjab", also = [{ source = "ls-645", quote = "7 | Punjab | Pkg-7 | 188+830 | 225+770 | 36.94 | Under Construction | 20.07.2021 | 11.07.2022" }] },
+  { label = "PKG-08", km = [225.77, 260.86], length_km = 35.09, source = "nhai-bfa-2026-10", quote = "580 Balance works for Construction of four-lane Greenfield Delhi- Amritsar-Katra Expressway from Junction with Ludhiana- Malerkotla Road (SH-11) near Bhogiwal village to Junction with Ludhiana Moga Road (NH-5) near Mullanpur Dakha (Km 225+770 to km 260+860) on EPC mode under NH(O) in the state of Punjab (PKG-08). NE-5 35.09 EPC 4L Punjab", also = [{ source = "ls-645", quote = "8 | Punjab | Pkg-8 | 225+770 | 260+860 | 35.09 | Under Construction | 12.07.2021 | 15.03.2023" }] },
+  { label = "Phase-I Pkg-IX", km = [260.86, 303.9], length_km = 43.04, contractor = "OJSC Euro-Asian Construction Corporation Evrascon - MKC Infrastructure Ltd. (JV)", awarded = "2021-04-20", value_cr = 1234.4, source = "nhai-ui-2026-10", quote = "791 Delhi-Amritsar-Katra Expressway (Phase-I Pkg-IX) from Junction with Ludhiana-Moga road (NH-5) near Mullanpur Dakha to Junction with Jalandhar - Moga road (NH-703) near Kang Sahibu village (Km 260+860 to km 303+900) 5 43.04 20-04-2021 18-07-2022 1234.40 EPC 4L OJSC Euro-Asian Construction Corporation Evrascon - MKC Infrastructure Ltd. (JV) Punjab", also = [{ source = "ls-645", quote = "9 | Punjab | Pkg-9 | 260+860 | 303+900 | 43.04 | Under Construction | 20.04.2021 | 18.07.2022" }] },
+  { label = "Package-10", km = [[303.9, 319.4], [0, 24]], length_km = 39.5, source = "nhai-bfa-2026-10", quote = "581 Balance works for Construction of four-lane Greenfield Delhi- Amritsar-Katra Expressway from Junction with Jalandhar-Moga road (NH-703) near Kang Sahibu village to Junction with Jalandhar- Kapurthala road (NH-703A) near Khojewal village (Km 303+900 to km 319+400 of main expressway) and Junction with Jalandhar- Moga road (NH-703) near Kang Sahibu village to Junction with Kapurthala- Sultanpur Lodhi road (NH-703A) near Isharwal village (km 0+000 to km 24+000 of Amritsar connectivity) on EPC mode under NH(O) in the state of Punjab (Package-10). NE-5 39.5 EPC 4L Punjab", also = [{ source = "ls-645", quote = "10 | Punjab | Pkg-10 | 303+900 | 319+400 | 39.5 | Under Construction | 28.05.2021 | 11.07.2022" }] },
+  { label = "Package-11", km = [319.4, 362.42], length_km = 43.02, source = "nhai-bfa-2026-10", quote = "579 Balance works for Construction of four-lane Greenfield Delhi- Amritsar-Katra Expressway from Junction with Jalandhar- Kapurthala road (NH-703A) near Khojewal village to Junction with Amritsar-Mehta-Sri Hargobindpur-Tanda road (NH-503A) near Sri Hargobindpur (Km 319+400 to km 362+420) on EPC mode under NH(O) in the state of Punjab.(Package-11) NE-5 43.02 EPC 4L Punjab", also = [{ source = "ls-645", quote = "11 | Punjab | Pkg-11 | 319+400 | 362+420 | 43.02 | Under Construction | 28.05.2021 | 15.11.2022" }] },
+  { label = "Phase-I Pkg-XII", km = [362.42, 397.7], length_km = 35.28, contractor = "OJSC Euro-Asian Construction Corporation Evrascon - MKC Infrastructure Ltd. (JV)", awarded = "2021-04-23", value_cr = 853.66, source = "nhai-ui-2026-10", quote = "792 Delhi-Amritsar-Katra Expressway (Phase-I Pkg-XII) from Junction with Amritsar-Mehta-SriHargobindpur-Tanda road (NH-503A) near SriHargobindpur to Junction with Pathankot-Gurdaspur road (NH-54) near Gurdaspur (Km 362+420 to km 397+700) 503A , 54 35.28 23-04-2021 20-02-2025 853.66 EPC 4L OJSC Euro-Asian Construction Corporation Evrascon - MKC Infrastructure Ltd. (JV) Punjab", also = [{ source = "ls-645", quote = "12 | Punjab | Pkg-12 | 362+420 | 397+700 | 35.28 | Under Construction | 23.04.2021 | 01.01.2024" }] },
+  { label = "Phase-I Spur-I", km = [24, 41], length_km = 17, contractor = "S.P. Singla Construction Pvt. Ltd", awarded = "2022-03-25", value_cr = 973.77, source = "nhai-ui-2026-10", quote = "793 Delhi-Amritsar-Katra Expressway (Phase-I Spur-I) from Jn. with Kapurthala - Sultanpur Lodhi Road (NH-703A) near Isharwal village to Jn. with Kapurthala - Tarn Taran road (NH-703AA) near Goinwal Sahib [Km 24+000 to Km 41+000 of Amritsar connectivity] 3 17 25-03-2022 17-04-2023 973.77 EPC 4L S.P. Singla Construction Pvt. Ltd Punjab", also = [{ source = "ls-645", quote = "14 | Punjab | Spur-I | 24+000 | 41+000 | 16.9 | Under Construction | 25.03.2022 | 17.04.2023" }] },
+  { label = "Phase-I Spur-II", km = [41, 71], length_km = 30, contractor = "Ceigall India Ltd. - Krishna Constructions (JV)", awarded = "2021-05-12", source = "nhai-ana-2025-01", quote = "58 Delhi-Amritsar-Katra Expressway (Phase-I Spur-II) from Junction with Kapurthala- TarnTaran road(NH703AA) near Goinwal Sahib to Junction with AmritsarJalandhar road (NH-3) near Bhishambarpura [Km 41+000 to Km 71+000 of Amritsar connectivity] 3 30 12/05/2021 Ceigall India Ltd. - Krishna Constructions (JV) Punjab", also = [{ source = "nhai-bfa-2026-10", quote = "607 Construction of four-lane Greenfield Amritsar connectivity for Connection of Amritsar with Delhi-Amritsar-Katra Expressway from MDR Junction at ch. 40+900 Dhunda Village to Junction with NH3 and Taran taran Bypass near Mannawalla village chainage 70+950 (km 40+900 to km 70+950 of Amritsar connectivity) on EPC mode in the state of Punjab. Greenfield 30.05 EPC 4L Punjab" }, { source = "ls-645", quote = "15 | Punjab | Spur-II | 41+000 | 71+000 | 30.05 | The EPC Contract has been terminated. The work will be taken up after resolving LA issues." }] },
+  { label = "Phase-I Spur-III", km = [71, 99], length_km = 28, contractor = "Joint Stock Company Industrial Association Vozrozhdenie", awarded = "2021-08-12", value_cr = 925.03, source = "nhai-ui-2026-10", quote = "794 Delhi-Amritsar-Katra Expressway (Phase-I Spur-III) from Junction with Amritsar-Jalandhar road (NH-3) near Bhishambarpura to Junction with Amritsar-Anjala road (NH-354) near Amritsar Airport [Km 71+000 to Km 99+000 of Amritsar connectivity] 54 28 12-08-2021 09-11-2022 925.03 EPC 4L Joint Stock Company Industrial Association Vozrozhdenie Punjab", also = [{ source = "ls-645", quote = "16 | Punjab | Spur-III | 71+000 | 99+000 | 28.07 | Under Construction | 12.05.2022 | 27.10.2022" }] },
+  { label = "Phase-II Pkg-XIII", from = "Gurdaspur", to = "Balsua", km = [397.7, 423.5], length_km = 38.8, source = "nhai-bfa-2026-10", quote = "578 Delhi-Amritsar-Katra Expressway (Phase-II Pkg-XIII) Existing Gurdaspur-Balsua section i/c greenfield spur connectivity from Govindsar village to Talwara village on NH-44 from Km 397+700 to 423+500 54 38.8 EPC 4L Punjab", also = [{ source = "ls-645", quote = "13 | Punjab | Pkg-13 | 397+700 | 423+500 | 25.8 | Under Existing 4-lane under BOT Concessionaire." }] },
+  { label = "Phase-II Pkg-XIV", km = [423.5, 468.1], length_km = 44.6, contractor = "Megha Engineering and Infrastructure Ltd.", awarded = "2021-12-13", value_cr = 1939, source = "nhai-ui-2026-10", quote = "332 Delhi-Amritsar-Katra Expressway (Phase-II Pkg-XIV) from Junction with Pathankot-Gurdaspur road (NH-54) near Balsua to Junction with Hiranagar Road near village Gurha Baildaran (km 423+500 to km 468+100) 54 44.6 13-12-2021 26-09-2022 1939.00 HAM 4L Megha Engineering and Infrastructure Ltd. Jammu And Kashmir, Punjab", also = [{ source = "ls-645", quote = "17 J&K Pkg-14 44.6 13.12.2021 26.09.2022 31.07.2025" }] },
+  { label = "Phase-II Pkg-XV", km = [468.1, 503.25], length_km = 35.15, contractor = "Vishwa Samudra Engineering Pvt. Ltd.", awarded = "2021-12-15", value_cr = 1870, source = "nhai-ui-2026-10", quote = "311 Delhi-Amritsar-Katra Expressway (Phase-II Pkg-XV) [Junction with Hiranagar Road near village Gurha Baildaran to Junction with Jammu Ring Road (NH- 244A) near Jakh village from Km 468+100 to Km 503+250] 44 35.15 15-12-2021 26-09-2022 1870.00 HAM 4L Vishwa Samudra Engineering Pvt. Ltd. Jammu And Kashmir", also = [{ source = "ls-645", quote = "18 | J&K | Pkg-15 | 468+100 | 503+250 | 35.15 | Under Construction | 15.12.2021 | 26.09.2022" }] },
+  { label = "Phase-II Pkg-XVI", km = [503.5, 514.5], length_km = 21, contractor = "Shivalaya Construction Co. Pvt. Ltd.", awarded = "2021-10-06", value_cr = 1765, source = "nhai-ui-2026-10", quote = "313 Delhi-Amritsar-Katra Expressway (Phase-II Pkg-XVI) Existing Jakh (Vijaypur)- Kunjwani section of NH-44 including spur Connectivity to Jammu Airport ( NH-144A) [Km 503+500 to km 514+500] 44 , 144A 21 06-10-2021 27-09-2022 1765.00 HAM 4L Shivalaya Construction Co. Pvt. Ltd. Jammu And Kashmir", also = [{ source = "ls-645", quote = "19 | J&K | Pkg-16 | 503+250 | 515+000 | 20.385 | Under Construction | 06.10.2021 | 27.09.2022" }] },
+  { label = "Phase II-Package XVII", km = [[515, 528.3], [550.9, 566.52]], length_km = 28.92, contractor = "APCO Maa Vaishno Expressway Private Limited", awarded = "2022-08-01", value_cr = 1480.08, source = "nhai-ui-2026-10", quote = "312 4/6L Access Control Expressway from Design Chainage Km 515.000 to 528.300 (Kunjwani to Sidhra Section of NH-44) and from Design Chainage Km 550.900 to Km 566.520 (Domel to Katra Section) (Phase II-Package XVII) 144 28.92 01-08-2022 15-06-2023 1480.08 HAM 4L APCO Maa Vaishno Expressway Private Limited Jammu And Kashmir", also = [{ source = "ls-645", quote = "20 | J&K | Pkg-17 | 515+000 | 528+300 | 28.92 | Under Construction | 01.08.2022 | 15.06.2023" }] },
+  { label = "Phase-II Pkg XVIII", km = [530, 545.3], length_km = 15.3, contractor = "Gawar Construction Ltd", awarded = "2023-03-21", value_cr = 650.99, source = "nhai-ui-2026-10", quote = "314 Delhi Amritsar Katra Expressway (Phase-II Pkg XVIII) Development and Upgradation of Four lane Access Control Expressway from Design Chainage KM 530.00 to KM 545.300 (Sidhra to Domel Section of NH-44) 44 15.3 21-03-2023 21-11-2023 650.99 EPC 4L Gawar Construction Ltd Jammu and Kashmir", also = [{ source = "ls-645", quote = "21 | J&K | Pkg-18 | 530+000 | 545+300 | 15.3 | Under Construction | 21.03.2023 | 21.11.2023 | 31.03.2026" }] },
 ]
 
 # ---- Surat–Nashik–Ahmednagar–Solapur. NHAI's list as on 01-Nov-2026 has the HAM packages 4 to VII B; a BOT
 # (Toll) tender for km 138–290 is open at the same time. Both stand as published; neither is taken to replace the other.
-# No source found names a contract package of Surat–Nashik before 4.
+# No source found names a contract package of Surat–Nashik before 4. PPPAC (June 2025): the HAM proposal from the
+# Maharashtra/Gujarat border to Akkalkot (13 packages, 468 km) was replaced by two BOT (Toll) packages from Nashik to
+# Akkalkot, I and II below; Lok Sabha Q.4488 (19-Mar-2026): "The construction of the linking Expressway from the
+# Delhi-Mumbai Expressway to Nashik is being undertaken by the State Government." NHAI's lists still carry the HAM packages.
 [[road]]
 id = "surat-solapur"
 page = "corridor-surat-nashik-ahmednagar-solapur-economic-corridor"
 sections = { tembhurni = "corridor-surat-nashik-ahmednagar-solapur-economic-corridor--ahmednagar-mirajgaon-karmala-tembhurni" }
+totals = [
+  { count = 2, scope = "part", source = "pppac-130", quote = "the proposed project has been revised to a greenfield alignment starting from Nashik in place of Maharashtra-Gujarat Border and end at Akkalkot with a reduced length of 374 Km and divided in 2 packages on BOT (Toll) Mode." },
+  { count = 13, scope = "part", source = "pppac-130", quote = "The proposed project was earlier submitted to the PPPAC, as a greenfield alignment with a total length of 468 km (MH/Gujarat Border to Akkalkot) divided in 13 packages on HAM Mode in September, 2024." },
+]
 no_total = "no source found states how many packages the whole road has"
 packages = [
   { label = "Package 4", length_km = 39, source = "nhai-bfa-2026-10", quote = "454 Surat - Nashik - Ahmednagar Greenfield (Package 4) NA 39 HAM 6L Aarvee Associates Architects Engineers & Consultants Pvt. Ltd. Maharashtra" },
@@ -404,7 +665,7 @@ packages = [
   { label = "Package-VI", km = [190.56, 245.1], length_km = 54.54, source = "nhai-bfa-2026-10", quote = "457 Surat Nashik Ahmednagar Greenfield Expressway ((Package-VI) from Km 190.560 to Km 245.100) - 54.54 HAM 6L/8L Aarvee Associates Architects Engineers & Consultants Pvt. Ltd. Maharashtra" },
   { label = "Package-VII-A", km = [245.1, 270], length_km = 24.9, source = "nhai-bfa-2026-10", quote = "458 Surat Nashik Ahmednagar Greenfield Expressway ((Package-VII-A) from Km 245.100 to Km 270.000) - 24.9 HAM 6L Maharashtra" },
   { label = "Package VII B", km = [270, 290], length_km = 20, source = "nhai-bfa-2026-10", quote = "459 Surat Nashik Ahmednagar Greenfield Expressway ((Package VII B)) from Km 270.000 to Km 290.000 - 20 HAM 6L Maharashtra" },
-  { label = "Ahilyanagar Bypass pkg I", from = "Adgaon", to = "Ahilyanagar", km = [138, 290], source = "cppp-277028", quote = "Develop of 6L access controlled greenfield highway starting from Junction with NH60 at Adgaon km. 138.00 to Ahilyanagar km. 290.000 (Ahilyanagar Bypass pkg I)" },
+  { label = "Ahilyanagar Bypass pkg I", from = "Adgaon", to = "Ahilyanagar", km = [138, 290], length_km = 152, source = "cppp-277028", quote = "Develop of 6L access controlled greenfield highway starting from Junction with NH60 at Adgaon km. 138.00 to Ahilyanagar km. 290.000 (Ahilyanagar Bypass pkg I)", also = [{ source = "pppac-130", quote = "I | Nashik to Ahmednagar | 138.00 | 290.00 | 152" }] },
   { label = "Ahmednagar Bypass", length_km = 40.6, contractor = "GHV (India) Pvt Ltd.", awarded = "2020-09-21", source = "nhai-done-2026-10", quote = "923 Ahmednagar Bypass 222 40.6 21-09-2020 21-07-2021 4L GHV (India) Pvt Ltd. Maharashtra" },
   { label = "Pkg-I", section = "tembhurni", from = "Ahmednagar", to = "Ghogargaon", km = [0, 38.775], length_km = 38.78, contractor = "GHV (India) Pvt Ltd.", awarded = "2021-03-30", source = "nhai-done-2026-10", quote = "924 4L of Ahmednagar - Mirajgaon - Karmala - Tembhurni (Pkg-I) [Ahmednagar to Ghogargaon] from km. 0.00 to km. 38.775 of NH-516A 516A 38.78 30-03-2021 28-12-2021 4L GHV (India) Pvt Ltd. Maharashtra" },
   { label = "Pkg-II", section = "tembhurni", from = "Ghogargaon", to = "Ahmednagar- Solpaur District Border", km = [38.775, 80.39], length_km = 41.62, contractor = "Anish Infracon India Pvt. Ltd. - GHV (India) Pvt Ltd.", awarded = "2021-03-30", source = "nhai-done-2026-10", quote = "925 4L of Ahmednagar - Mirajgaon - Karmala - Tembhurni (Pkg-II) [Ghogargaon to Ahmednagar- Solpaur District Border] from km. 38.775 to km. 80.390 of NH-516A 516A 41.62 30-03-2021 13-01-2022 4L Anish Infracon India Pvt. Ltd. - GHV (India) Pvt Ltd. Maharashtra" },
@@ -420,6 +681,9 @@ sections = { greenfield = "corridor-solapur-kurnool-chennai-economic-corridor--a
 totals = [
   { count = 3, scope = "part", source = "ls-1897", quote = "Akkalkot - KN/TS Border section of NH-150C as part of Surat Chennai Corridor (03 Pkgs)" },
   { count = 2, scope = "part", source = "rs-2324", quote = "Solapur – Kurnool – Chennai Corridor {Economic Corridor} | 4-laning of Akkalkot – Kurnool Section of NH-150C (Green Field). | 02 |" },
+  { count = 2, scope = "part", source = "ls-2026", quote = "Four laning of NH-716 from Kadapa to Renigunta having 121.9 km length has been taken up in 2 packages" },
+  { count = 2, scope = "part", source = "pppac-130", quote = "the proposed project has been revised to a greenfield alignment starting from Nashik in place of Maharashtra-Gujarat Border and end at Akkalkot with a reduced length of 374 Km and divided in 2 packages on BOT (Toll) Mode." },
+  { count = 13, scope = "part", source = "pppac-130", quote = "The proposed project was earlier submitted to the PPPAC, as a greenfield alignment with a total length of 468 km (MH/Gujarat Border to Akkalkot) divided in 13 packages on HAM Mode in September, 2024." },
 ]
 no_total = "no source found states how many packages the whole road has"
 packages = [
@@ -432,7 +696,7 @@ packages = [
   { label = "Package – XIII", section = "greenfield", km = [486, 512], length_km = 26, source = "nhai-bfa-2026-10", quote = "443 Ahmednagar – Solapur - Akkalkot - New Greenfield Highway from Katgaon village at Km. 486.000 to Hasapur village at Km.512.000 - Package – XIII NH No to be declared 26 HAM 6L Aarvee Associates Architects Engineers & Consultants Pvt. Ltd. Maharashtra" },
   { label = "Package – XV", section = "greenfield", km = [0, 33], length_km = 33, source = "nhai-bfa-2026-10", quote = "444 Ahmednagar – Solapur - Akkalkot - New Greenfield Highway from Musti at Km. 0.000 to Hattur village at Km.33.000 (Spur connectivity to Solapur city)- Package – XV NH No to be declared 33 HAM 6L Aarvee Associates Architects Engineers & Consultants Pvt. Ltd. Maharashtra" },
   { label = "Package – XVI", section = "greenfield", km = [0, 29], length_km = 29, source = "nhai-bfa-2026-10", quote = "448 Ahmednagar – Solapur - Akkalkot - New Greenfield Highway from Katgaon at Km. 0.000 to Bale village at Km. 29.000 (Spur connectivity to Solapur city)- Package – XVI NH No to be declared 29 HAM 6L Aarvee Associates Architects Engineers & Consultants Pvt. Ltd. Maharashtra" },
-  { label = "AHILYANAGAR BYPASS PKG 2", section = "greenfield", from = "Ahilyanagar", to = "Hasapur", km = [290, 512], source = "cppp-277031", quote = "Construction of 6L access controlled greenfield highway from Ahilyanagar km 290.000 to Hasapur km 512.000 (AHILYANAGAR BYPASS PKG 2)" },
+  { label = "AHILYANAGAR BYPASS PKG 2", section = "greenfield", from = "Ahilyanagar", to = "Hasapur", km = [290, 512], length_km = 222, source = "cppp-277031", quote = "Construction of 6L access controlled greenfield highway from Ahilyanagar km 290.000 to Hasapur km 512.000 (AHILYANAGAR BYPASS PKG 2)", also = [{ source = "pppac-130", quote = "II | Ahmednagar to Akkalkot | 290.00 | 512.000 | 222" }] },
   { label = "Package – XIV", km = [512, 548.4], length_km = 36.4, contractor = "G R Infraprojects Limited", awarded = "2023-03-29", value_cr = 872.17, source = "nhai-ui-2026-10", quote = "456 Akkalkot – MH/KN border New Greenfield corridor from Km 512.000 to Km 548.400 of NH-150C (part of Akkalkot – KN/TS Border section) (Package – XIV) 150C 36.4 29-03-2023 03-10-2024 872.17 HAM 6L G R Infraprojects Limited Karnataka, Maharashtra" },
   { label = "Pkg-II", km = [26, 97], length_km = 71, contractor = "PNC Infratech Pvt. Ltd.", awarded = "2022-03-30", value_cr = 1437.72, source = "nhai-ui-2026-10", quote = "390 6L of MH/KN Border (Nimbal Village) to KN/TS Border (Singnodi Village) from Km. 26.000 to Km. 97.000 in Gulbarga of NH-150C (Pkg-II) 150C 71 30-03-2022 28-12-2022 1437.72 HAM 6L PNC Infratech Pvt. Ltd. Karnataka" },
   { label = "Pkg-III", km = [97, 162.5], length_km = 65.5, contractor = "Dilip Buildcon Ltd.", awarded = "2022-12-16", value_cr = 1589, source = "nhai-ui-2026-10", quote = "391 6L of MH/KN Border (Nimbal Village) to KN/TS Border (Singnodi Village) from Km. 97.000 to Km. 162.500 in Yadgir of NH-150C (Pkg-III) 150-C 65.5 16-12-2022 24-04-2023 1589.00 HAM 6L Dilip Buildcon Ltd. Karnataka" },
@@ -446,35 +710,40 @@ packages = [
   { label = "Pkg-IV", km = [96.04, 116.1], length_km = 20.06, contractor = "IRB Infrastructure Developers Ltd.", awarded = "2021-09-24", value_cr = 909, source = "nhai-ui-2026-10", quote = "980 6L of Pondavakkam to Kannigaipair from km 96.040 to km 116.100 of NH 716B (Pkg-IV) 716B 20.06 24-09-2021 24-01-2023 909.00 HAM 6L IRB Infrastructure Developers Ltd. Tamil Nadu" },
 ]
 
-# ---- Mumbai–Nagpur Samruddhi Mahamarg: the sixteen entries of config/corrections.toml, not repeated here.
+# ---- Mumbai–Nagpur Samruddhi Mahamarg: stretch, km, length, builder and Letter of Acceptance date of each package from
+# MSRDC's own project site. That domain is no longer MSRDC's, so only archived copies are cited. The
+# sixteen entries of config/corrections.toml, which the tracker's records come from, follow as further sources. As MSRDC
+# prints them: Package 8's builder, and Package 9's end km (its length fits 444.845). Package 2's builder is left to the
+# SEBI filing (MSRDC writes "Afcon"); Package 8's village is cut off on MSRDC's page.
 [[road]]
 id = "samruddhi"
 page = "msrdc-samruddhi-mahamarg"
 totals = [
+  { count = 16, scope = "whole", source = "msrdc-construction", quote = "16 Qualiﬁed Contractors’ names have been declared for commencing the work on 16 packages for Hindu Hrudaysamrat Balasaheb Thackeray Maharashtra Samruddhi Mahamarg", also = [{ source = "msrdc-progress", quote = "All the bidders of the project for Package1 to 16, LOA and work starting date have been given." }] },
   { count = 16, scope = "whole", source = "pnc-2018", quote = "(MSRDC) is the proponent for this 700.0 km long Green Field Expressway Project comprising 16 individual packages." },
 ]
 packages = [
-  { label = "Package 1", correction = "samruddhi-pkg01" },
-  { label = "Package 2", correction = "samruddhi-pkg02" },
-  { label = "Package 3", correction = "samruddhi-pkg03" },
-  { label = "Package 4", correction = "samruddhi-pkg04" },
-  { label = "Package 5", correction = "samruddhi-pkg05" },
-  { label = "Package 6", correction = "samruddhi-pkg06" },
-  { label = "Package 7", correction = "samruddhi-pkg07" },
-  { label = "Package 8", correction = "samruddhi-pkg08" },
-  { label = "Package 9", correction = "samruddhi-pkg09" },
-  { label = "Package 10", correction = "samruddhi-pkg10" },
-  { label = "Package 11", correction = "samruddhi-pkg11" },
-  { label = "Package 12", correction = "samruddhi-pkg12" },
-  { label = "Package 13", correction = "samruddhi-pkg13" },
-  { label = "Package 14", correction = "samruddhi-pkg14" },
-  { label = "Package 15", correction = "samruddhi-pkg15" },
-  { label = "Package 16", correction = "samruddhi-pkg16" },
+  { label = "Package 1", from = "Shivmadka", to = "Khadki Amgaon", km = [0, 31], length_km = 31, contractor = "Megha Engineering & Infrastructure Ltd", awarded = "2018-08-30", source = "msrdc-cp-1", quote = "Package No : CP-1 Name of EPC Contractors : M/s. Megha Engineering & Infrastructure Ltd Length in Km : 31.000 LOA Issued date : 30.08.2018 Chainage details : Package 1, from Km. 0.000 to Km. 31.000 (Section – Village Shivmadka to Village Khadki Amgaon) in District Nagpur", correction = "samruddhi-pkg01" },
+  { label = "Package 2", from = "Khadki Amgaon", to = "Pimpalgaon", km = [31, 89.413], length_km = 58.413, awarded = "2018-08-30", source = "msrdc-cp-2", quote = "Package No : CP-2 Name of EPC Contractors : M/s. Afcon Infrastructure Ltd. Length in Km : 58.413 LOA Issued date : 30.08.2018 Chainage details : Package 2, from Km. 31.000 to Km. 89.413 (Section – Village Khadki Amgaon to Village Pimpalgaon) in District Wardha", correction = "samruddhi-pkg02" },
+  { label = "Package 3", from = "Ashta", to = "Wadhona Ramnath", km = [89.3, 162.667], length_km = 73.367, contractor = "NCC Ltd.", awarded = "2018-08-30", source = "msrdc-cp-3", quote = "Package No : CP-3 Name of EPC Contractors : M/s. NCC Ltd. Length in Km : 73.367 LOA Issued date : 30.08.2018 Chainage details : Package 3, From Km. 89.300 to Km. 162.667 (Section – Village Ashta to Village Wadhona Ramnath) in District Amravati", correction = "samruddhi-pkg03" },
+  { label = "Package 4", from = "Donad Bk.", to = "Januna kh.", km = [162.667, 217.023], length_km = 54.356, contractor = "PNC Infratech Ltd.", awarded = "2018-08-30", source = "msrdc-cp-4", quote = "Package No : CP-4 Name of EPC Contractors : M/s. PNC Infratech Ltd. Length in Km : 54.356 LOA Issued date : 30.08.2018 Chainage details : Package 4, From Km. 162.667 to Km. 217.023 In (Section – Village Donad Bk. to Village Januna kh.) in District Washim", correction = "samruddhi-pkg04" },
+  { label = "Package 5", from = "Kinhiraja", to = "Kenwad", km = [217.023, 259.9], length_km = 42.877, contractor = "Sadbhav Engineering Ltd.", awarded = "2018-08-30", source = "msrdc-cp-5", quote = "Package No : CP-5 Name of EPC Contractors : M/s. Sadbhav Engineering Ltd. Length in Km : 42.877 LOA Issued date : 30.08.2018 Chainage details : Package 5, From Km. 217.023 to Km. 259.900 (Section – Village Kinhiraja to Village Kenwad) in District Washim", correction = "samruddhi-pkg05" },
+  { label = "Package 6", from = "Belgaon", to = "Parda", km = [259.9, 296], length_km = 36.1, contractor = "APCO Infratech Pvt. Ltd.", awarded = "2018-08-30", source = "msrdc-cp-6", quote = "Package No : CP-6 Name of EPC Contractors : M/s. APCO Infratech Pvt. Ltd. Length in Km : 36.100 LOA Issued date : 30.08.2018 Chainage details : Package 6, From Km. 259.900 to Km. 296.000 (Section – Village Belgaon to Village Parda) in District Buldhana", correction = "samruddhi-pkg06" },
+  { label = "Package 7", from = "Banda", to = "Sawargaon Mal", km = [296, 347.19], length_km = 51.19, contractor = "Reliance Infrastructure Ltd.", awarded = "2018-08-30", source = "msrdc-cp-7", quote = "Package No : CP-7 Name of EPC Contractors : M/s. Reliance Infrastructure Ltd. Length in Km : 51.190 LOA Issued date : 30.08.2018 Chainage details : Package 7, From Km. 296.000 to Km. 347.190 (Section – Village Banda to Village Sawargaon Mal) in District Buldhana", correction = "samruddhi-pkg07" },
+  { label = "Package 8", km = [347.725, 390.445], length_km = 42.72, contractor = "Montecalro Ltd. Iron Tingle Ltd. JV", awarded = "2018-08-30", source = "msrdc-cp-8", quote = "Package No : CP-8 Name of EPC Contractors : M/s. Montecalro Ltd. Iron Tingle Ltd. JV Length in Km : 42.720 LOA Issued date : 30.08.2018 Chainage details : Package 8, from Km. 347.725 to Km. 390.445 (Section – Village Nhava to Villagef) in District Jalna", correction = "samruddhi-pkg08" },
+  { label = "Package 9", from = "Bendewadi", to = "Fatiwabad", km = [390.445, 444.485], length_km = 54.4, contractor = "Megha Engineering & Infrastructure Ltd", awarded = "2018-08-30", source = "msrdc-cp-9", quote = "Package No : CP-9 Name of EPC Contractors : M/s. Megha Engineering & Infrastructure Ltd Length in Km : 54.400 LOA Issued date : 30.08.2018 Chainage details : Package 9, from Km. 390.445 to Km. 444.485 (Section – Village Bendewadi to Village Fatiwabad) in District Aurangabad", correction = "samruddhi-pkg09" },
+  { label = "Package 10", from = "Fatiwabad", to = "Surala", km = [444.845, 502.752], length_km = 57.91, contractor = "L & T Limited", awarded = "2018-08-30", source = "msrdc-cp-10", quote = "Package No : CP-10 Name of EPC Contractors : M/s. L & T Limited Length in Km : 57.910 LOA Issued date : 30.08.2018 Chainage details : Package 10, from Km. 444.845 to Km. 502.752 (Section – Village Fatiwabad to Village Surala) in District Aurangabad", correction = "samruddhi-pkg10" },
+  { label = "Package 11", from = "Dhotre", to = "Derde Karhale", km = [502.698, 532.094], length_km = 29.396, contractor = "Gayatri Projects Ltd.", awarded = "2018-09-29", source = "msrdc-cp-11", quote = "Package No : CP-11 Name of EPC Contractors : M/s. Gayatri Projects Ltd. Length in Km : 29.396 LOA Issued date : 29.09.2018 Chainage details : Package 11, from Km 502.698 TO Km. 532.094 (Section – Village Dhotre to Village Derde Karhale) in district Ahmednagar", correction = "samruddhi-pkg11" },
+  { label = "Package 12", from = "Pathare Kh.", to = "Sonari", km = [532.094, 577.739], length_km = 45.645, contractor = "Dilip Buildcon Ltd.", awarded = "2018-08-30", source = "msrdc-cp-12", quote = "Package No : CP-12 Name of EPC Contractors : M/s. Dilip Buildcon Ltd. Length in Km : 45.645 LOA Issued date : 30.08.2018 Chainage details : Package 12, from Km. 532.094 To Km. 577.739 in section – Village Pathare Kh. to Village Sonari in District Nashik", correction = "samruddhi-pkg12" },
+  { label = "Package 13", from = "Sonari", to = "Taranganpada", km = [577.739, 623.379], length_km = 45.64, contractor = "BSCPL GVPR JV", awarded = "2018-09-29", source = "msrdc-cp-13", quote = "Package No : CP-13 Name of EPC Contractors : M/s. BSCPL GVPR JV Length in Km : 45.640 LOA Issued date : 29.09.2018 Chainage details : Package 13, from KM. 577.739 TO KM. 623.379 (Section – Village Sonari to Village Taranganpada) in District Nashik", also = [{ source = "bscpl-profile", quote = "EPC MODE FOR PACKAGE 13, FROM KM. 577.739 TO KM. 623.379 IN ( section - Village Sonari to Village Taranganpada) IN DISTRICT NASHIK" }], correction = "samruddhi-pkg13" },
+  { label = "Package 14", from = "Taranganpada- Pimpri Sadroddin", to = "Vashala BK", km = [623.379, 636.479], length_km = 13.1, contractor = "AFCONS Infrastructure Ltd.", awarded = "2018-11-05", source = "msrdc-cp-14", quote = "Package No : CP-14 Name of EPC Contractors : M/s. AFCONS Infrastructure Ltd. Length in Km : 13.100 LOA Issued date : 05.11.2018 Chainage details : Package 14, from Km. 623.379 to Km. 636.479 in section – Village Taranganpada- Pimpri Sadroddin to Village Vashala BK in District Nashik and Thane", correction = "samruddhi-pkg14" },
+  { label = "Package 15", from = "Vashala BK", to = "Birwadi", km = [636.479, 664.479], length_km = 28, contractor = "Navayuga Engineering Company Ltd.", awarded = "2018-11-05", source = "msrdc-cp-15", quote = "Package No : CP-15 Name of EPC Contractors : M/s. Navayuga Engineering Company Ltd. Length in Km : 28.000 LOA Issued date : 05.11.2018 Chainage details : Package 15, from Km. 636.479 to Km. 664.479 in section – Village Vashala BK to Village Birwadi in District Thane", correction = "samruddhi-pkg15" },
+  { label = "Package 16", from = "Birwadi", to = "Amne", km = [664.479, 701.362], length_km = 37, contractor = "Navayuga Engineering Company Ltd.", awarded = "2018-11-05", source = "msrdc-cp-16", quote = "Package No : CP-16 Name of EPC Contractors : M/s. Navayuga Engineering Company Ltd. Length in Km : 37.000 LOA Issued date : 05.11.2018 Chainage details : Package 16, from Km. 664.479 to Km. 701.362 in section – Village Birwadi to Village Amne in District Thane", correction = "samruddhi-pkg16" },
 ]
 
 # ---- Ganga Expressway: UPEIDA awarded four concessions (groups). Its project report of 2020 has twelve packages; bids
-# and awards are by group, so the twelve are in totals only. The group's grant is not a
-# contract value and is left out; awarded = the government order that approved the selected bidder.
+# and awards are by group, so the twelve are no packages here: each group shows the ones on its km (the km edges are the same; no
+# document found maps them). The group's grant is not a contract value and is left out; awarded = the Letter of Award.
 [[road]]
 id = "ganga-expressway"
 page = "upeida-ganga-expressway"
@@ -483,14 +752,15 @@ totals = [
   { count = 12, scope = "whole", source = "upeida-ganga-dpr", quote = "The proposed expressway has been divided into 12 packages." },
 ]
 packages = [
-  { label = "Group-I", from = "Meerut", to = "Budaun", length_km = 129.7, contractor = "IRB Infrastructure Developers Ltd.", awarded = "2021-12-16", source = "upeida-ganga", quote = "1 | Group-I | M/s IRB Infrastructure Developers Ltd. | 1746.00 |", also = [{ source = "upeida-ganga", quote = "have been approved as Selected Bidders vide GO.2648/77-3-21-90 (M)/ 21 dated 16.12.2021" }, { source = "pib-2022778", quote = "package I of the Ganga Expressway, i.e., the project involving building, operation and transfer of a six-lane greenfield expressway corridor of 129.7 km between Meerut and Budaun in Uttar Pradesh" }] },
-  { label = "Group-II", km = [137.6, 289.3], length_km = 151.7, contractor = "Adani Enterprises Ltd.", awarded = "2021-12-16", source = "upeida-ganga", quote = "2 | Group-II | M/s Adani Enterprises Ltd. | 1720.00 |", also = [{ source = "upeida-ganga", quote = "have been approved as Selected Bidders vide GO.2648/77-3-21-90 (M)/ 21 dated 16.12.2021" }, { source = "upeida-ganga-g2", quote = "Group-II: From Km. 137+600 to Km. 289+300 (total design length-151.700 Km)" }] },
-  { label = "Group-III", km = [289.3, 445], length_km = 155.7, contractor = "Adani Enterprises Ltd.", awarded = "2021-12-16", source = "upeida-ganga", quote = "3 | Group-III | M/s Adani Enterprises Ltd. | 2177.00 |", also = [{ source = "upeida-ganga", quote = "have been approved as Selected Bidders vide GO.2648/77-3-21-90 (M)/ 21 dated 16.12.2021" }, { source = "upeida-ganga-g3", quote = "Group-III: From Km. 289+300 to Km. 445+000 (total design length-155.700 Km)" }] },
-  { label = "Group-IV", from = "Sarso", to = "Judapur Dando", km = [445, 601.847], contractor = "Adani Enterprises Ltd.", awarded = "2021-12-16", source = "upeida-ganga", quote = "4 | Group-IV | M/s Adani Enterprises Ltd. | 2099.00 |", also = [{ source = "upeida-ganga", quote = "have been approved as Selected Bidders vide GO.2648/77-3-21-90 (M)/ 21 dated 16.12.2021" }, { source = "upeida-ganga-g4", quote = "Group-IV: From Km. 445+000 (Village: Sarso, Dist. Unnao) To Km. 601+847 (Village: Judapur Dando Dist. Prayagraj)." }] },
+  { label = "Group-I", from = "Meerut", to = "Budaun", km = [7.9, 137.6], length_km = 129.7, contractor = "IRB Infrastructure Developers Ltd.", awarded = "2021-12-16", agreement = "2022-01-06", started = "2022-10-12", source = "upeida-ganga", quote = "1 | Group-I | M/s IRB Infrastructure Developers Ltd. | 1746.00 |", also = [{ source = "upeida-ganga", quote = "The 'Letter of Awards' dated 16th December 2021 to aforesaid Selected Bidders have been issued by the Authority." }, { source = "upeida-ganga", quote = "have been approved as Selected Bidders vide GO.2648/77-3-21-90 (M)/ 21 dated 16.12.2021" }, { source = "pib-2022778", quote = "package I of the Ganga Expressway, i.e., the project involving building, operation and transfer of a six-lane greenfield expressway corridor of 129.7 km between Meerut and Budaun in Uttar Pradesh" }, { source = "irb-appointed-2022", quote = "[Group-I, from Km. 7+900 (Village: Bijoli, Distt: Meerut) to Km. 137+600, (Village: Nagla Barah, Distt: Budaun), Design length 129.700 Km] in the State of Uttar Pradesh on DBFOT (Toll) basis under PPP. Accordingly, the SPV has commenced construction on the Project w.e.f. October 12, 2022." }, { source = "crisil-irb-2025", quote = "MBEL is an SPV incorporated to implement the six laning of 130 km package-I of the Ganga Expressway" }, { source = "crisil-irb-2025", quote = "The CA was executed on January 6, 2022." }], parts = [{ label = "I", from = "Bijoli", to = "Chandner", km = [7.9, 56.9], source = "upeida-ganga-dpr", quote = "From Village Bijoli (Dist. Meerut) to Village- I 7.900 56.900 49.000 Chandner (Dist. Hapur)" }, { label = "II", from = "Chandner", to = "Mirzapur Dugar", km = [56.9, 86.9], source = "upeida-ganga-dpr", quote = "From Village-Chandner (Dist. Hapur) to Village- II 56.900 86.900 30.000 Mirzapur Dugar (Dist. Amroha)" }, { label = "III", from = "Mirzapur Dugar", to = "Nagla Barah", km = [86.9, 137.6], source = "upeida-ganga-dpr", quote = "From Mirzapur Dugar (Dist. Amroha) to Village- III 86.900 137.600 50.700 Nagla Barah (Dist. Budaun)" }] },
+  { label = "Group-II", from = "Nagla Barah", to = "Ubariya Khurd", km = [137.6, 289.3], length_km = 151.7, contractor = "Adani Enterprises Ltd.", awarded = "2021-12-16", source = "upeida-ganga", quote = "2 | Group-II | M/s Adani Enterprises Ltd. | 1720.00 |", also = [{ source = "upeida-ganga", quote = "The 'Letter of Awards' dated 16th December 2021 to aforesaid Selected Bidders have been issued by the Authority." }, { source = "upeida-ganga", quote = "have been approved as Selected Bidders vide GO.2648/77-3-21-90 (M)/ 21 dated 16.12.2021" }, { source = "upeida-ganga-g2", quote = "Group-II: From Km. 137+600 to Km. 289+300 (total design length-151.700 Km)" }, { source = "adani-fc-2022", quote = "[Group-II, from Km. 137+600 (Village: Nagla Barah, Distt: Budaun) to Km. 289+300, (Village: Ubariya Khurd, Distt: Hardoi)] length 151.700 Km" }], parts = [{ label = "IV", from = "Nagla Barah", to = "Binawar", km = [137.6, 189.7], source = "upeida-ganga-dpr", quote = "From Village-Nagla Barah (Dist. Budaun) to IV 137.600 189.700 52.100 Village-Binawar (Dist. Budaun)" }, { label = "V", from = "Binawar", to = "Girdharpur", km = [189.7, 236.4], source = "upeida-ganga-dpr", quote = "From Binawar (Dist.Budaun) to Girdharpur V 189.700 236.400 46.700 (Dist. Shahjahanpur)" }, { label = "VI", from = "Girdharpur", to = "Ubariya Khurd", km = [236.4, 289.3], source = "upeida-ganga-dpr", quote = "From Village- Girdharpur (Dist. Shahjahanpur) VI 236.400 289.300 52.900 to Village-Ubariya Khurd (Dist. Hardoi)" }] },
+  { label = "Group-III", from = "Ubariya Khurd", to = "Sarso", km = [289.3, 445], length_km = 155.7, contractor = "Adani Enterprises Ltd.", awarded = "2021-12-16", source = "upeida-ganga", quote = "3 | Group-III | M/s Adani Enterprises Ltd. | 2177.00 |", also = [{ source = "upeida-ganga", quote = "The 'Letter of Awards' dated 16th December 2021 to aforesaid Selected Bidders have been issued by the Authority." }, { source = "upeida-ganga", quote = "have been approved as Selected Bidders vide GO.2648/77-3-21-90 (M)/ 21 dated 16.12.2021" }, { source = "upeida-ganga-g3", quote = "Group-III: From Km. 289+300 to Km. 445+000 (total design length-155.700 Km)" }, { source = "adani-fc-2022", quote = "[Group-III, from Km. 289+300 (Village: Ubariya Khurd, Distt: Hardoi) to Km. 445+000, (Village: Sarso, Distt: Unnao)] length 155.700 Km" }], parts = [{ label = "VII", from = "Ubariya Khurd", to = "Pandra Lakhanpur", km = [289.3, 341.7], source = "upeida-ganga-dpr", quote = "From Village-Ubariya Khurd (Dist. Hardoi) to VII 289.300 341.700 52.400 Village- Pandra Lakhanpur (Dist. Hardoi)" }, { label = "VIII", from = "Pandra Lakhanpur", to = "Raiyamau", km = [341.7, 391.9], source = "upeida-ganga-dpr", quote = "From Village- Pandra Lakhanpur (Dist. Hardoi) VIII 341.700 391.900 50.200 to Village-Raiyamau(Dist. Unnao)" }, { label = "IX", from = "Raiyamau", to = "Sarso", km = [391.9, 445.0], source = "upeida-ganga-dpr", quote = "From Village- Raiyamau (Dist. Unnao) to IX 391.900 445.000 53.100 Village-Sarso (Dist. Unnao)" }] },
+  { label = "Group-IV", from = "Sarso", to = "Judapur Dando", km = [445, 601.847], contractor = "Adani Enterprises Ltd.", awarded = "2021-12-16", source = "upeida-ganga", quote = "4 | Group-IV | M/s Adani Enterprises Ltd. | 2099.00 |", also = [{ source = "upeida-ganga", quote = "The 'Letter of Awards' dated 16th December 2021 to aforesaid Selected Bidders have been issued by the Authority." }, { source = "upeida-ganga", quote = "have been approved as Selected Bidders vide GO.2648/77-3-21-90 (M)/ 21 dated 16.12.2021" }, { source = "upeida-ganga-g4", quote = "Group-IV: From Km. 445+000 (Village: Sarso, Dist. Unnao) To Km. 601+847 (Village: Judapur Dando Dist. Prayagraj)." }, { source = "adani-fc-2022", quote = "[Group-IV], from Km. 445+000 (Village: Sarso, Distt: Unnao) to Km. 601+847, (Village: Judapur Dando, Distt: Prayagraj)] length 156.847 Km" }], parts = [{ label = "X", from = "Sarso", to = "Terukha", km = [445.0, 496.8], source = "upeida-ganga-dpr", quote = "From Village- Sarso (Dist. Unnao) to Village- X 445.000 496.800 51.800 Terukha (Dist. Raebareli)" }, { label = "XI", from = "Terukha", to = "Arro", km = [496.8, 548.8], source = "upeida-ganga-dpr", quote = "From Village-Terukha (Dist. Raebareli) to XI 496.800 548.800 52.000 Village-Arro (Dist. Pratapgarh)" }, { label = "XII", from = "Arro", to = "Judapur Dando", km = [548.8, 601.847], source = "upeida-ganga-dpr", quote = "From Village- Arro (Dist. Pratapgarh) to Village- XII 548.800 601.847 53.047 Judapur Dando (Dist. Prayagraj)" }] },
 ]
 
 # ---- Purvanchal Expressway: UPEIDA's main report of each package, the builders from its progress report of 2021 (it
-# writes only "Oriental" for Package VIII, not a full firm name, so no builder is given there).
+# writes only "Oriental" for Package VIII; the full name is the firm's own). completed = what the builder says of its
+# own package; UPEIDA states only the inauguration of the whole road (16-Nov-2021). None found for I, II, III.
 [[road]]
 id = "purvanchal-expressway"
 page = "upeida-purvanchal-expressway"
@@ -501,9 +771,9 @@ packages = [
   { label = "Package-I", from = "Chand Sarai", to = "Sansara", km = [-0.27, 40.2], contractor = "Gayatri Ltd.", source = "upeida-pe-1", quote = "The stretch of green-field alignment from Chand Sarai (Km (–)0+270) (Dist. Lucknow) to Sansara (Km 40+200) (Dist. Barabanki) has been classified as Package-I of the Purvanchal Expressway", also = [{ source = "upeida-pmg-2021", quote = "1 (Gayatri Ltd.) | 1,28,80,083 | 1,28,80,083 | 1,28,15,336 | 99.50% | 99.50%" }] },
   { label = "Package-II", from = "Sansara", to = "Jaraikala", km = [40.2, 79.9], contractor = "Gayatri Ltd.", source = "upeida-pe-2", quote = "The stretch of green-field alignment from Sansara (Km 40+200) (Dist. Barabanki) to Jaraikala (Km 79+900) (Dist. Amethi) has been classified as Package-II of the Purvanchal Expressway", also = [{ source = "upeida-pmg-2021", quote = "2 (Gayatri Ltd.) | 1,21,30,222 | 1,21,30,222 | 1,21,25,383 | 99.96% | 99.96%" }] },
   { label = "Package-III", from = "Jaraikala", to = "Sidhi Ganeshpur", km = [79.9, 121.6], contractor = "Apco Ltd.", source = "upeida-pe-3", quote = "The stretch of green-field alignment from Jaraikala (Km 79+900) (Dist. Amethi) to Sidhi Ganeshpur (Km 121+600) (Dist. Sultanpur) has been classified as Package-III of the Purvanchal Expressway", also = [{ source = "upeida-pmg-2021", quote = "3 Apco Ltd. | 1,32,80,269 | 1,32,80,269 | 1,32,59,719 | 99.85% | 99.85%" }] },
-  { label = "Package-IV", from = "Sidhi Ganeshpur", to = "Sanasarpur", km = [121.6, 164.3], contractor = "GR Infra", source = "upeida-pe-4", quote = "The stretch of green-field alignment from Sidhi Ganeshpur (Km 121+600) (Dist. Sultanpur) to Sanasarpur (Km 164+300) (Dist. Sultanpur) has been classified as Package-IV of the Purvanchal Expressway", also = [{ source = "upeida-pmg-2021", quote = "4 GR Infra | 1,41,29,000 | 1,41,29,000 | 1,41,29,000 | 100.00% | 100.00%" }] },
-  { label = "Package-V", from = "Sansarpur", to = "Gobindpur", km = [164.3, 218.3], contractor = "PNC Ltd.", source = "upeida-pe-5", quote = "The stretch of green-field alignment from Sansarpur (Km 164+300) (Dist. Sultanpur) to Gobindpur (Km 218+300) (Dist. Azamgarh) has been classified as Package-V of the Purvanchal Expressway", also = [{ source = "upeida-pmg-2021", quote = "5 PNC Ltd. | 1,19,60,266 | 1,19,60,266 | 1,19,60,266 | 100.00% | 100.00%" }] },
-  { label = "Package-VI", from = "Gobindpur", to = "Mojrapur", km = [218.3, 246.5], contractor = "PNC Ltd.", source = "upeida-pe-6", quote = "The stretch of green-field alignment from Gobindpur (Km 218+300) (Dist. Azamgarh) to Mojrapur (Km 246+500) (Dist. Azamgarh) has been classified as Package-VI of the Purvanchal Expressway", also = [{ source = "upeida-pmg-2021", quote = "6 PNC Ltd. | 85,22,860 | 85,22,860 | 84,32,488 | 98.94% | 98.94%" }] },
-  { label = "Package-VII", from = "Mojrapur", to = "Bijaura", km = [246.5, 292.53], contractor = "GR Infra", source = "upeida-pe-7", quote = "The stretch of green-field alignment from Mojrapur (Km 246+500) (Dist. Azamgarh) to Bijaura (Km 292+530) (Dist. Ghazipur) has been classified as Package-VII of the Purvanchal Expressway", also = [{ source = "upeida-pmg-2021", quote = "7 GR Infra | 1,20,55,176 | 1,20,55,176 | 1,19,62,662 | 99.23% | 99.23%" }] },
-  { label = "Package-VIII", from = "Bijaura", to = "Haidariya", km = [292.53, 340.5], source = "upeida-pe-8", quote = "The stretch of green-field alignment from Bijaura (Km 292+530) (Dist. Ghazipur) to Haidariya (Km 340+500) (Dist. Ghazipur) has been classified as Package-VIII of the Purvanchal Expressway", also = [{ source = "upeida-pmg-2021", quote = "8 Oriental | 1,40,77,010 | 1,40,77,010 | 1,40,77,010 | 100.00% | 100.00%" }] },
+  { label = "Package-IV", from = "Sidhi Ganeshpur", to = "Sanasarpur", km = [121.6, 164.3], contractor = "GR Infra", source = "upeida-pe-4", quote = "The stretch of green-field alignment from Sidhi Ganeshpur (Km 121+600) (Dist. Sultanpur) to Sanasarpur (Km 164+300) (Dist. Sultanpur) has been classified as Package-IV of the Purvanchal Expressway", also = [{ source = "upeida-pmg-2021", quote = "4 GR Infra | 1,41,29,000 | 1,41,29,000 | 1,41,29,000 | 100.00% | 100.00%" }], completed = { source = "gril-completed", quote = "Purvanchal Expressway: Sidhi Ganeshpur (Dist. Sultanpur) to Sansarpur (Dist. Sultanpur) - Package-4 Development Package 4 42.70 Uttar Pradesh UPEIDA EPC" } },
+  { label = "Package-V", from = "Sansarpur", to = "Gobindpur", km = [164.3, 218.3], contractor = "PNC Ltd.", source = "upeida-pe-5", quote = "The stretch of green-field alignment from Sansarpur (Km 164+300) (Dist. Sultanpur) to Gobindpur (Km 218+300) (Dist. Azamgarh) has been classified as Package-V of the Purvanchal Expressway", also = [{ source = "upeida-pmg-2021", quote = "5 PNC Ltd. | 1,19,60,266 | 1,19,60,266 | 1,19,60,266 | 100.00% | 100.00%" }], completed = { on = "2021-10-26", source = "pnc-pe5-2022", quote = "“Development of Purvanchal Expressway (Package V) from Sansarpur (Dist. Sultanpur) to Gobindpur (Dist. Azamgarh) Km. 164+300 to Km. 218+300, in the state of Uttar Pradesh” from Uttar PradeshExpressways Industrial Development Authority (UPEIDA), Authority for the project, on 16.3.2022. The project has been completed on 26.10.2021" } },
+  { label = "Package-VI", from = "Gobindpur", to = "Mojrapur", km = [218.3, 246.5], contractor = "PNC Ltd.", source = "upeida-pe-6", quote = "The stretch of green-field alignment from Gobindpur (Km 218+300) (Dist. Azamgarh) to Mojrapur (Km 246+500) (Dist. Azamgarh) has been classified as Package-VI of the Purvanchal Expressway", also = [{ source = "upeida-pmg-2021", quote = "6 PNC Ltd. | 85,22,860 | 85,22,860 | 84,32,488 | 98.94% | 98.94%" }], completed = { on = "2021-11-30", source = "pnc-pe6-2022", quote = "“Development of Purvanchal Expressway (Package VI) from km 218+300 to 246+500, in the state of Uttar Pradesh” from Uttar Pradesh Expressways Industrial Development Authority (UPEIDA), Authority for the Project on 20.4.2022. The project has been completed on 30.11.2021" } },
+  { label = "Package-VII", from = "Mojrapur", to = "Bijaura", km = [246.5, 292.53], contractor = "GR Infra", source = "upeida-pe-7", quote = "The stretch of green-field alignment from Mojrapur (Km 246+500) (Dist. Azamgarh) to Bijaura (Km 292+530) (Dist. Ghazipur) has been classified as Package-VII of the Purvanchal Expressway", also = [{ source = "upeida-pmg-2021", quote = "7 GR Infra | 1,20,55,176 | 1,20,55,176 | 1,19,62,662 | 99.23% | 99.23%" }], completed = { on = "2022-03-07", source = "gril-pe7-2022", quote = "“Development of Purvanchal Expressway (Package‐VII) from Mojrapur (Dist. Azamgarh) to Bijaura (Dist. Ghazipur) (Km 246+500 to Km 292+530) in the state of Uttar Pradesh on EPC Basis” has been completed. The Completion certificate has been issued by the Independent Engineer on 28th June 2022 and has declared the project fit for entry into commercial operation with effect from 7th March 2022." } },
+  { label = "Package-VIII", from = "Bijaura", to = "Haidariya", km = [292.53, 340.5], contractor = "Oriental Structural Engineers", source = "upeida-pe-8", quote = "The stretch of green-field alignment from Bijaura (Km 292+530) (Dist. Ghazipur) to Haidariya (Km 340+500) (Dist. Ghazipur) has been classified as Package-VIII of the Purvanchal Expressway", also = [{ source = "upeida-pmg-2021", quote = "8 Oriental | 1,40,77,010 | 1,40,77,010 | 1,40,77,010 | 100.00% | 100.00%" }, { source = "ose-structure", quote = "Oriental Structural Engineers" }], completed = { on = "2021-11-06", source = "ose-completed", quote = "Development of Purvanchal Expressway Project from Km.292.530.240 to Km.340.500 from Bijaura to Haidariya in the state of Uttar Pradesh- Package VIII for Uttar Pradesh Expressway Industrial Development Authority for a value of Rs. 16.22 billion on EPC basis. Name of Package: | Purvanchal Expressway | Start Date Of Work: | 10– 10– 2018 | Completion Date Of Work: | 06-11-2021" } },
 ]

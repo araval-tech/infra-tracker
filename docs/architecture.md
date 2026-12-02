@@ -730,7 +730,7 @@ quote. The run stops at the first credit / auth error (or two failed calls in a 
 claim, event type, date and ≥ 1 source URL (+ optional quote, costs). Applied as `curated` events / figures beside the
 crawled ones; an entry with an unknown entity or a missing source is rejected and reported.
 
-**Contract package rosters** (contract 2.23; `config/package_rosters.toml`, `src/infra_tracker/package_roster.py`,
+**Contract package rosters** (contract 2.24; `config/package_rosters.toml`, `src/infra_tracker/package_roster.py`,
 `tracker enrich rosters`; tests `tests/test_package_roster.py`): for six roads (Delhi–Mumbai, Delhi–Amritsar–Katra,
 Surat–Solapur + Solapur–Chennai, Samruddhi, Ganga, Purvanchal) the contract packages published sources list, each with
 its source and exact words. The check fails on a package without a source or quote, or with a fact (label, km, length,
@@ -739,10 +739,17 @@ records (inside one road, or the section the roster names, one to one): same pac
 (km range, else length or both end places), or both km ends when one side has no number; an expressway of one series
 (state expressways) by number when nothing contradicts. Anything else stays unmatched with `why`: `none_found`,
 `differs`, `ambiguous`, `record_missing`. The road's card and its section cards get `package_roster`: `listed`,
-`with_record`, `without_record`, `totals` (every total a source states, with its quote), `totals_differ`, `no_total`,
-and `packages` [label, section, place, km, length_km, contractor, awarded, value_cr, sources, state, record, why,
-listed, listed_on, tender]. `state`: `record`; `listed` (no record, but the source is NHAI's balance-for-award or
-awarded-not-started list, or a tender); `none` (no status data found). The block is attached after every count,
+`with_record`, `without_record`, `totals` (every total a source states, with its quote; `also` further quotes, `parts`
+its own breakdown, `table` it lists the packages one by one and `not_in` those it leaves out, `unexplained` it does not
+say which packages it counts), `totals_differ`, `no_total`,
+and `packages` [label, section, place, km, length_km, contractor, awarded, value_cr, agreement, started, parts, sources,
+state, record, why, listed, listed_on, listed_by, tender]. `state`: `record`; `listed` (no record, but the source is
+NHAI's balance-for-award or awarded-not-started list, or a tender, or the builder says the package is done: `listed` =
+`completed`, `listed_by` the kind of source); `none` (no status data found). Source kinds are ranked (government, then
+exchange filings, the builder's own documents, rating notes, specialist sites, news); the page names the
+kinds that are not government. A Samruddhi package takes its facts from MSRDC's archived project pages and is matched by rule; its
+corrections entry only fills gaps and must reach the same record. `parts` of a package are another document's packages
+on the same km, shown and not counted. The block is attached after every count,
 rollup, map layer and list row is made and nothing reads it but the two card pages, so a package without a record is
 counted nowhere. The export's output lists `not_in_roster`: works records on the card that the roster does not name.
 

@@ -1,4 +1,4 @@
-"""Package rosters (package_roster.py, contract 2.23): every fact stands in a quoted source, conservative matching, and
+"""Package rosters (package_roster.py, contract 2.24): every fact stands in a quoted source, conservative matching, and
 a package without a record is counted nowhere."""
 
 import copy
@@ -94,6 +94,50 @@ def test_totals_need_a_source_a_quote_and_the_number():
     assert R.validate(cfg(pkg("Pkg-I"), no_total=""), [])  # no stated total and no reason
 
 
+def test_a_list_without_a_stated_number_counts_what_cites_it():
+    """`table`: the source lists the packages one by one, so the roster must cite it on exactly that many."""
+    t = {"count": 2, "scope": "whole", "source": "old", "table": True, "quote": "Total | 667",
+         "parts": [{"name": "North", "count": 1}, {"name": "South", "count": 1}],
+         "also": [{"source": "old", "quote": "1 | North"}, {"source": "old", "quote": "1 | South"}]}
+    cites = {"also": [{"source": "old", "quote": "row one of it"}]}
+    c = cfg(pkg("Pkg-I", [0, 20], **cites), pkg("Pkg-II", [20, 60], **cites), pkg("Spur"), totals=[t], no_total="")
+    assert R.validate(c, []) == []
+    f = files()
+    R.attach(f, c, [])
+    x = f[f"projects/{PAGE}.json"]["package_roster"]["totals"][0]
+    assert x["table"] and x["not_in"] == ["Spur"] and [p["count"] for p in x["parts"]] == [1, 1]
+    for bad in ({"count": 3}, {"parts": [{"name": "North", "count": 2}]}, {"parts": [{"name": "East", "count": 2}]}):
+        assert R.validate({**c, "road": [{**c["road"][0], "totals": [{**t, **bad}]}]}, [])
+
+
+def test_what_the_builder_says_is_done_is_its_own_word_and_never_counted():
+    done = {"on": "2022-03-07", "source": "filing", "quote": "Pkg-I has been completed, with effect from 7th March 2022"}
+    c = cfg(pkg("Pkg-I", [0, 20], completed=done))
+    c["source"] = [*SOURCES, {"id": "filing", "kind": "exchange_filing", "publisher": "Builder", "url": "https://bse.example/f"}]
+    assert R.validate(c, []) == []
+    for bad in ({"on": "2022-03-08"}, {"quote": "Pkg-II has been completed on 7th March 2022"}, {"quote": "Pkg-I, 7th March 2022"},
+                {"quote": ""}, {"source": "nope"}):
+        assert R.validate({**c, "road": [{**c["road"][0], "packages": [pkg("Pkg-I", [0, 20], completed={**done, **bad})]}]}, [])
+    f = files()
+    f[f"projects/{PAGE}.json"]["packages"] = []
+    R.attach(f, c, [])
+    b = f[f"projects/{PAGE}.json"]["package_roster"]
+    e = b["packages"][0]
+    assert (e["state"], e["listed"], e["listed_on"], e["listed_by"]) == ("listed", "completed", "2022-03-07", "exchange_filing")
+    assert (b["with_record"], b["without_record"]) == (0, 1) and f["index.json"] == files()["index.json"]
+
+
+def test_parts_make_up_the_km_exactly_and_dates_stand_in_a_quote():
+    part = [{"label": "I", "from": "Alpha", "to": "Beta", "km": [0, 5], "source": "old", "quote": "I Alpha to Beta 0.000 5.000"},
+            {"label": "II", "from": "Beta", "to": "Gamma", "km": [5, 20], "source": "old", "quote": "II Beta to Gamma 5.000 20.000"}]
+    p = pkg("Group-I", [0, 20], parts=part, agreement="2022-01-06",
+            also=[{"source": "old", "quote": "The CA was executed on January 6, 2022."}])
+    assert R.validate(cfg(p), []) == []
+    assert any("exactly" in e for e in R.validate(cfg({**p, "parts": part[:1]}), []))
+    assert any("agreement 2022-01-07" in e for e in R.validate(cfg({**p, "agreement": "2022-01-07"}), []))
+    assert any("not in the quote" in e for e in R.validate(cfg({**p, "parts": [part[0], {**part[1], "to": "Delta"}]}), []))
+
+
 def test_duplicates_private_individuals_and_unknown_keys_fail():
     assert any("listed twice" in e for e in R.validate(cfg(pkg("Pkg-I", [0, 20]), pkg("Pkg-I", [0, 20])), []))
     p = pkg("Pkg-I", contractor="Ramesh Kumar")
@@ -120,6 +164,7 @@ def test_numbers_and_dates_are_read_as_written():
     assert {225.77, 260.86} <= R._numbers("Km 225+770 to km 260+860")
     assert -0.27 in R._numbers("Km (–)0+270")
     assert R._dates("05-03-2021 and 12/05/2021, 16.12.2021, 31-Jul-20") == {"2021-03-05", "2021-05-12", "2021-12-16", "2020-07-31"}
+    assert R._dates("16th December 2021, October 12, 2022") == {"2021-12-16", "2022-10-12"}
     assert [R._number(x) for x in ("Phase-II Pkg-XIV", "Package VII B", "Package – X", "Group-III", "Pkg 02", "Spur-I")] == [
         "14", "7B", "10", "3", "2", None]
 
@@ -257,3 +302,25 @@ def test_a_correction_entry_gives_its_own_facts_and_sources():
     e = f[f"projects/{PAGE}.json"]["package_roster"]["packages"][0]
     assert (e["place"], e["km"], e["state"], e["record"]) == ("A – B (C district)", [[0.0, 31.0]], "record", "way-package-1")
     assert [(s["publisher"], s["news"]) for s in e["sources"]] == [("Builder", False), ("TMRG", True)]
+
+
+def test_a_correction_with_a_better_source_is_matched_by_rule():
+    """Its own source's facts come first and the correction's fill gaps; the record must be the correction's."""
+    corr = {"id": "c1", "entity": "way-package-1", "contractor": "Some Builders Ltd.", "event_type": "award", "date_kind": "actual",
+            "date": "2018-08-31", "package": {"no": "1", "stretch": "A – B, km 0–31", "quote": "q", "source_url": "https://bseindia.com/x",
+                                             "publisher": "Builder"}}
+    p = pkg("Package 1", [0, 31.2], correction="c1")
+    c = cfg(p)
+    c["exchange_filing_hosts"] = ["bseindia.com"]
+    assert R.validate(c, [corr]) == []
+
+    def run(rec):
+        f = {f"projects/{PAGE}.json": {"id": PAGE, "sx": {"packages": [{"id": rec, "name": "Way – Package 1", "length_km": 31.0,
+                                                                       "package_name": "A – B, km 0–31"}]}},
+             "projects/way-package-1.json": {"id": "way-package-1"}, f"projects/{rec}.json": {"id": rec}}
+        R.attach(f, c, [copy.deepcopy(corr)])
+        return f[f"projects/{PAGE}.json"]["package_roster"]["packages"][0]
+    e = run("way-package-1")
+    assert (e["state"], e["record"], e["km"], e["contractor"], e["awarded"]) == ("record", "way-package-1", [[0.0, 31.2]], "Some Builders Ltd.", "2018-08-31")
+    assert [s["kind"] for s in e["sources"]] == ["nhai_list", "exchange_filing"]
+    assert run("other")["why"] == "differs"

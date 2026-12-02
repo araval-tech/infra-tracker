@@ -141,7 +141,11 @@ def evidence(r: dict, facts: list[dict], *, tenders: list[dict] | None = None, c
             out.append(M.ev("land", "partial", date=s.get("as_of"), date_kind="reported", note=s.get("name"),
                             source=s.get("source"), source_label=rp.source_label(s.get("source")), url=s.get("url")))
     # works
-    pct = r.get("physical_pct")
+    pct = r.get("physical_pct") if r.get("commissioned_km") is not None else None  # the share of the length that is open
+    for f in by["progress_pct"]:
+        if _tier(f) == "official":
+            out.append(M.ev("works", "partial", date=f.get("as_of"), date_kind="reported", figure=f["value"], unit="%",
+                            figure_text=plain.t("ms.fig.pct", pct=rp.fmt_pct(f["value"])), **_kw(f)))
     pi = r.get("progress_items") or {}
     prog_txt = None
     if pi.get("girder") and r.get("length_km"):

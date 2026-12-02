@@ -64,7 +64,7 @@ def load(conn) -> list[dict]:
         d = _row_out(r._mapping)
         a = d.get("attrs") or {}
         d.update({k: a.get(k) for k in ("kind", "zone", "sections", "progress_items", "states_partly", "commissioned_km",
-                                        "sanction_fy",
+                                        "sanction_fy", "budget_fy",
                                         "sanction_date", "approving_body", "sanctioned_cost_inr", "latest_cost_inr",
                                         "latest_cost_as_of", "expenditure_inr", "late", "flagship", "dpr_agency",
                                         "length_tentative")})
@@ -179,10 +179,10 @@ def _facts_by_project(conn) -> dict[str, list[dict]]:
 
 
 _SHOWN_FIELDS = ("name", "length_km", "states", "districts", "zone", "executing_agency", "approving_body",
-                 "sanction_date", "sanction_fy", "sanctioned_cost_cr", "combined_sanctioned_cost_cr", "combined_reported_cost_cr",
+                 "sanction_date", "sanction_fy", "budget_fy", "sanctioned_cost_cr", "combined_sanctioned_cost_cr", "combined_reported_cost_cr",
                  "completion_cost_cr",
                  "reported_cost_cr", "revised_cost_cr", "original_cost_cr", "target_completion", "list_status",
-                 "section", "commissioned_km", "combined_commissioned_km", "progress_item", "expenditure_cr", "outlay_cr",
+                 "section", "commissioned_km", "combined_commissioned_km", "progress_item", "progress_pct", "expenditure_cr", "outlay_cr",
                  "status_text", "milestone", "land_note")
 
 
@@ -252,7 +252,7 @@ def card(r: dict, c: dict, facts: list[dict], hist: list[dict], events: list[dic
         "facts": {"kind": r.get("kind"), "kind_label": plain.t(f"rail.kind.{r.get('kind') or 'unknown'}"),
                   "length_km": r.get("length_km"), "zone": r.get("zone"), "executing_agency": r.get("executing_agency"),
                   "approving_body": r.get("approving_body"), "sanction_date": r.get("sanction_date"),
-                  "sanction_fy": r.get("sanction_fy"),
+                  "sanction_fy": r.get("sanction_fy"), "budget_fy": r.get("budget_fy"),
                   "sanctioned_cost_cr": _r(r["sanctioned_cost_inr"] / 1e7) if r.get("sanctioned_cost_inr") else None,
                   "latest_cost_cr": _r(r["latest_cost_inr"] / 1e7) if r.get("latest_cost_inr") else None,
                   "latest_cost_as_of": r.get("latest_cost_as_of"), "target_completion": r.get("target_completion"),

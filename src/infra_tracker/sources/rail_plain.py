@@ -134,6 +134,8 @@ def who(r: dict) -> dict:
         lines.append(item("rail.who.approved", body=body_label(r["approving_body"]), date=fmt_date(r["sanction_date"])))
     elif r.get("sanction_fy"):
         lines.append(item("rail.who.sanctioned_fy", fy=r["sanction_fy"]))
+    if r.get("budget_fy") and not r.get("sanction_date"):
+        lines.append(item("rail.who.budget_fy", fy=r["budget_fy"]))
     if r.get("executing_agency"):
         lines.append(item("rail.who.agency", agency=r["executing_agency"]))
     elif r.get("dpr_agency"):

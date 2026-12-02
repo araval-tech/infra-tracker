@@ -8,7 +8,7 @@
 # (filtered by title in rail_pib.is_cabinet_rail_works); other kinds keep titles matching title_re.
 # ---------------------------------------------------------------------------------------------------------------
 [pib]
-start = "2019-01-01"
+start = "2017-01-01"  # the title search returns nothing about railway works before 2017
 
 [[pib.queries]]
 text = "Rail"
@@ -100,9 +100,11 @@ title_re = "jammu|kashmir"
 lok_sabhas = [18, 17]
 terms = ["Railway Project", "Rail Project", "Railway Line", "Rail Line", "New Line", "Doubling", "Bullet Train",
          "High Speed", "Freight Corridor", "Gauge Conversion", "Rail Link", "Railway Connectivity",
-         "Rail Connectivity", "Multitracking", "Third Line", "Chenab"]
+         "Rail Connectivity", "Multitracking", "Third Line", "Chenab",
+         "Railway Infrastructure", "Railway Development", "Tracking", "Railway Corridor", "Railways Project"]
 subject_re = "project|line|doubling|tracking|corridor|bullet|high.?speed|gauge|connectivity|rail link|chenab|usbrl|bridge"
 max_answers = 450
+max_tables = 120  # stored answers without table rows whose PDF is read again per run (rail_sansad.reread_tables)
 
 # ---------------------------------------------------------------------------------------------------------------
 # Flagship projects: identity, scope and official pages. Facts shown on the site still come from sources

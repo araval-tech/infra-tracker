@@ -32,12 +32,13 @@ PAGE_SIZE = 10
 MAX_PAGES = 40
 
 # A Cabinet release about railway works (new lines, doubling, multitracking, gauge conversion, DFC, HSR)
-_RAIL_WORKS = re.compile(r"\brail|doubling|multi[- ]?tracking|tripling|quadrupling|\bgauge conversion|freight corridor|"
+_RAIL_WORKS = re.compile(r"\brail|doubling|double line|electrified line|multi[- ]?tracking|tripling|quadrupling|\bgauge conversion|freight corridor|"
                          r"high[- ]speed|bullet|\b(?:new|3rd|third|4th|fourth) lines?\b|\blines? projects?\b", re.I)
 _NOT_WORKS = re.compile(r"metro|rrts|regional rapid|bonus|\bplb\b|memorandum|\bmou\b|cadre|spectrum|zone\b|zone at|"
                         r"leas(?:e|ing)|warehous|vice chancellor|employees|condole|restructur|station(?:s)? (?:re)?develop|"
                         r"redevelopment|cooperation|divisional jurisdiction|underwater tunnel|road underwater|"
-                        r"administrative arrangement|status to|pact with|kisan rail", re.I)
+                        r"administrative arrangement|status to|pact with|kisan rail|convention committee|university|"
+                        r"guarantee|doubling (?:of )?(?:farmers|investment|income)", re.I)
 _APPROVAL = re.compile(r"\bapprove[ds]?\b|\bapproval\b", re.I)
 
 
@@ -50,10 +51,12 @@ def release_url(module_id: int, note_id: int) -> str:
     return f"{BASE}/{page}.aspx?NoteId={note_id}&ModuleId={module_id}"
 
 
-def is_cabinet_rail_works(title: str) -> bool:
-    """Cabinet/CCEA approval of railway works (not metro/RRTS, bonuses, MoUs, stations or organisation)."""
+def is_cabinet_rail_works(title: str, *, by_cabinet: bool = False) -> bool:
+    """Cabinet/CCEA approval of railway works (not metro/RRTS, bonuses, MoUs, stations or organisation). `by_cabinet`:
+    the release was issued by the Cabinet / CCEA, so its title need not say 'approves' ('Bhatni-Aurnihar Line Doubling
+    with Electrification')."""
     t = title or ""
-    return bool(_APPROVAL.search(t) and _RAIL_WORKS.search(t) and not _NOT_WORKS.search(t))
+    return bool((by_cabinet or _APPROVAL.search(t)) and _RAIL_WORKS.search(t) and not _NOT_WORKS.search(t))
 
 
 # ---------------------------------------------------------------------------
@@ -161,7 +164,7 @@ def crawl(ctx, cfg: dict, log=print) -> dict:
             counts["searches"] += 1
             kind = q.get("kind", "cabinet")
             for r in res:
-                if kind == "cabinet" and not is_cabinet_rail_works(r["title"]):
+                if kind == "cabinet" and not is_cabinet_rail_works(r["title"], by_cabinet=bool(mid) and r["module_id"] == 6):
                     continue
                 if kind != "cabinet" and q.get("title_re") and not re.search(q["title_re"], r["title"], re.I):
                     continue
@@ -299,7 +302,7 @@ def _item_from_line(line: str) -> dict | None:
         name = re.sub(r"\(\s*[^)]*" + re.escape(st) + r"[^)]*\)", "", name)
     name = re.sub(r"\s*[–—-]\s*$", "", name)
     name = rc.clean_name(re.sub(r"^(?:the\s+)?", "", name, flags=re.I))
-    if not _PLACE_SEP.search(name) and not re.search(r"\bof\b", name):
+    if (not _PLACE_SEP.search(name) and not re.search(r"\bof\b", name)) or re.search(r"\bdistricts of\b", name):
         return None
     if kind_of(name) == "unknown":
         return None
@@ -400,6 +403,54 @@ _TITLE_SINGLE = re.compile(r"(?:approves?|approved)\s+(?:the\s+)?(?P<body>(?:dou
                            r"\bRail Corridor Project from [^:]+)", re.I)
 
 
+_KIND_PHRASE = (r"(?:lines?\s+doubling|doubling|double\s+line|(?:electrified\s+)?(?:new|3rd|4th|third|fourth)"
+                r"(?:\s+(?:bg|broad gauge|railway|rail|electrified))*\s+line)")
+_APPROVED_WORK = re.compile(r"(?:has|have)\s+(?:given\s+(?:its\s+)?approv\w+|approved)\s+(?P<body>[^\n]{10,400})", re.I)
+_KM_LONG = re.compile(r"(\d{1,4}(?:\.\d+)?)\s*km(?:\s+long)?\s+([A-Z][\w .()-]{3,70}?)(?=\s+(?:&|and)\s+\d|\s+" + _KIND_PHRASE + ")", re.I)
+_LINE_BETWEEN = re.compile(r"(?P<kind>" + _KIND_PHRASE + r")\s+(?:with electrification\s+)?between\s+(?P<places>[A-Z][^.\d]{4,120}?)"
+                           r"(?=\s+(?:with\s+(?:an?\s+)?(?:approximate|estimated)|totall?ing|of\s+\d)|\s*\(\s*(?:length\s+|excluding\s+)?\d|\.\s|\.?$)", re.I)
+_THE_A_B_KIND = re.compile(r"construct the\s+(?P<places>[A-Z][\w ]{2,40}? and [A-Z][\w ]{2,60}?)\s+(?P<kind>doubling)\s*\(\s*\d", re.I)
+_LEN_NEAR = re.compile(r"(?:length(?:\s+of)?|totall?ing|of|\()\s*(\d{1,4}(?:\.\d+)?)\s*kms?\b", re.I)
+
+_LINE_FROM_TO = re.compile(r"\bnew (?:broad gauge|bg) electrified line of (\d{1,4}(?:\.\d+)?) route kms? from ([A-Z][a-z]+) to ([A-Z][a-z]+)", re.I)
+
+
+def _approved_works(text: str) -> list[dict]:
+    """The works named in the sentence 'the Cabinet … has approved …' of a release on one line (2017-2019 releases):
+    '130 Km long Jeypore-Malkangiri New Line project', 'new line between Budni to Indore (Mangaliyagaon) with approximate
+    length of 205.5 Km', 'two lines … at completion costs of Rs. X crore, Rs. Y crore respectively'."""
+    ft = _LINE_FROM_TO.search(text or "")
+    if ft:
+        return [{"name": f"{ft.group(2)} – {ft.group(3)} new line", "km": float(ft.group(1)), "quote": ft.group(0)}]
+    m = _APPROVED_WORK.search(text or "")
+    if not m:
+        return []
+    body = m.group("body")
+    km_long = _KM_LONG.findall(body)
+    kind = re.search(_KIND_PHRASE, body, re.I)
+    if km_long and kind:
+        costs = [_crore(c) for c in re.findall(_CR, body)] if re.search(r"\brespectively\b", body) else []
+        out = []
+        for i, (km, places) in enumerate(km_long):
+            p = {"name": rc.clean_name(f"{places} {kind.group(0)}"), "km": float(km), "quote": m.group(0)[:400]}
+            if len(km_long) > 1 and len(costs) == len(km_long):
+                p |= {"cost_cr": costs[i], "cost_quote": m.group(0)[:400]}
+            out.append(p)
+        return out
+    w = _LINE_BETWEEN.search(body) or _THE_A_B_KIND.search(body)
+    if not w:
+        return []
+    places = re.sub(r"\s+in\s+[A-Z][a-z]+(?:\s[A-Z][a-z]+)?(?=\s+(?:and|&)\s|$)|\(now\b.*$|\(excluding.*$", "", w.group("places"))
+    places, _, via = places.partition(" via ")
+    if re.search(r"[A-Za-z]-\s?[A-Z]", places):  # 'A-B and C-D': two lines, the pairs stay pairs
+        name = places
+    else:
+        name = re.sub(r"\s+(?:&|and|to)\s+|\s+-\s+", " – ", places, count=1)
+    km = _LEN_NEAR.search(body[w.start():w.end() + 80])
+    kind_words = re.sub(r"\b(?:railway|rail|electrified)\s+", "", w.group("kind"), flags=re.I)
+    return [{"name": rc.clean_name(f"{name} {kind_words}"), "km": float(km.group(1)) if km else None, "quote": m.group(0)[:400]}]
+
+
 def _single_project(title: str, text: str) -> dict | None:
     from .rail_sansad import kind_of
     for src in (text, title):
@@ -433,6 +484,11 @@ def _single_project(title: str, text: str) -> dict | None:
     mm = re.match(r"(?:the\s+)?(3rd|4th|third|fourth|new)\s+line\s+between\s+(.+?)\s*(?:&|and)\s*(.+)$", name.strip(), re.I)
     if mm:
         name = f"{mm.group(2)} – {mm.group(3)} {mm.group(1)} line"
+    mm = re.match(r"(?:line with electrification|(electrified )?(third line|doubling line)|(double line) with electrification)\s+between\s+(.+?)"
+                  r"(?:\s+(doubling))?$", name.strip(), re.I)  # 2017 releases
+    if mm:
+        places = mm.group(4) if re.search(r" – |-", mm.group(4)) else re.sub(r"\s+and\s+", " – ", mm.group(4))
+        name = f"{places} {mm.group(2) or mm.group(3) or mm.group(5)}"
     name = re.sub(r"\bsection\b", "", name, flags=re.I)
     name = rc.clean_name(name)
     if kind_of(name) == "unknown":
@@ -514,8 +570,7 @@ def parse_cabinet_release(title: str, text: str, published: str | None) -> dict:
         projects = _prose_projects(text)
     if not projects and (rel.get("n_projects") in (1, None)):
         sp = _single_project(title, text)
-        if sp:
-            projects = [sp]
+        projects = [sp] if sp else _approved_works(text)
     # per-project blocks: 'X 3rd and 4th Line (403 Km)' then '- Estimated Cost: Rs.14,926 crore' / districts sentences
     keys = [(i, set(rc.place_tokens(p["name"]))) for i, p in enumerate(projects)]
     cur = None

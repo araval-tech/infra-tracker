@@ -2,7 +2,10 @@
 
 Search: the Lok Sabha JSON API (`api_ls/question/qetFilteredQuestionsAns`, keyword = subject match), Lok Sabha 17 and
 18, kept when the ministry is RAILWAYS and the subject is about projects / lines / corridors. Answers are read from
-the Word file the API links (`questionsDocPath`, .docx: real tables), else the PDF (pypdf text, line-parsed).
+the Word file the API links (`questionsDocPath`, .docx: real tables), else the PDF (pypdf text, line-parsed). Until
+mid-2024 the Word files carry no tables: the rows of those answers' appendices are read from their PDF (`pdf_tables`)
+and kept after the answer's text (`TABLES_MARK`); answers stored before that was read are read again, a few a day
+(`reread_tables`).
 Member names are never stored (the brief keeps personal data out); the question number, date and subject identify
 the answer.
 
@@ -22,12 +25,16 @@ An answer about one project written as prose ('Railway has taken up the work on 
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import re
 import zipfile
 import xml.etree.ElementTree as ET
 
+from sqlalchemy import select
+
+from .. import db
 from ..dates import parse_loose
 from ..http import Blocked, FetchError, RobotsDisallowed
 from . import rail_common as rc
@@ -119,6 +126,63 @@ def pdf_text(content: bytes, max_pages: int = 60) -> str:
         return f"[pdf text extraction failed: {type(exc).__name__}]"
 
 
+TABLES_MARK = "[Tables in the PDF of this answer]"
+_PAGE_FURNITURE = re.compile(r"^[\W\d]*(?:contd\.?)?[\W\d]*$", re.I)
+_UNIT_LINE = re.compile(r"\W*(?:(?:Rs\.?|`|₹)\s*)?in\s+(?:crores?|cr\.?|lakhs?)\W*", re.I)
+
+
+def _cell_text(c) -> str:
+    """A PDF table cell on one line. A number broken over two lines of a narrow column is put together again
+    ('1012.' / '15' -> '1012.15', '178.69' / '37' -> '178.6937'); nothing else is joined."""
+    s = " ".join(str(c or "").split())
+    if re.fullmatch(r"[\d,]+\.\d* \d{1,4}", s):
+        s = s.replace(" ", "")
+    return s
+
+
+def pdf_tables(content: bytes, max_pages: int = 60, above: int = 5) -> str:
+    """The ruled tables of an answer's PDF as '| a | b |' rows, each after the lines of text right above it joined into
+    one (its heading). Until mid-2024 the Word file of a Railways answer is a converted PDF whose appendix tables lost
+    their columns; the PDF itself has them. A table that goes on over the page continues without its heading, and one
+    that goes on under a new heading without its header row gets the header again, so its rows keep their columns.
+    Only tables of three columns or more: narrower boxes hold running text."""
+    import logging
+
+    logging.getLogger("pdfminer").setLevel(logging.ERROR)
+    import pdfplumber
+
+    out: list[str] = []
+    header: list[str] | None = None
+    ctx = ""
+    with pdfplumber.open(io.BytesIO(content)) as pdf:
+        for page in pdf.pages[:max_pages]:
+            top = page.bbox[1]
+            for t in sorted(page.find_tables(), key=lambda t: t.bbox[1]):
+                rows = [r for r in ([_cell_text(c) for c in row] for row in t.extract()) if any(r)]
+                if not rows or len(rows[0]) < 3:
+                    continue
+                lines: list[str] = []
+                if t.bbox[1] - top > 4:
+                    text = page.crop((page.bbox[0], top, page.bbox[2], min(t.bbox[1], page.bbox[3]))).extract_text() or ""
+                    lines = [ln for ln in (" ".join(l.split()) for l in text.splitlines()) if ln and not _PAGE_FURNITURE.match(ln)]
+                top = max(top, t.bbox[3])
+                if all(_UNIT_LINE.fullmatch(ln) for ln in lines) and header:
+                    lines = []  # the same table on the next page, under nothing but '(Rs. in crore)'
+                is_header = any(_HDR_NAME.search(c) for c in rows[0]) and not re.fullmatch(r"\d+\.?", rows[0][0])
+                if lines:
+                    ctx = " ".join(lines[-above:])
+                    out.append(ctx)
+                    if not is_header and header and len(header) == len(rows[0]):
+                        out.append("| " + " | ".join(header) + " |")
+                first = rows[0]
+                if is_header and not lines and first == header:
+                    rows = rows[1:]  # the header row printed again on the next page
+                if is_header:
+                    header = first
+                out += ["| " + " | ".join(r) + " |" for r in rows]
+    return "\n".join(out)
+
+
 # ---------------------------------------------------------------------------
 # parsing an answer
 # ---------------------------------------------------------------------------
@@ -189,7 +253,10 @@ _HDR = {
     "target": re.compile(r"target|completion", re.I), "year": re.compile(r"year of sanction|sanction(?:ed)? (?:year|in)", re.I),
     "orig_cost": re.compile(r"original|sanctioned cost", re.I), "rev_cost": re.compile(r"revised|anticipated|latest", re.I),
     "zone": re.compile(r"\bzone\b|railway$", re.I), "state": re.compile(r"\bstate", re.I),
+    "budget_year": re.compile(r"year\s+of\s+inclusion|includ\w*\s+in\s+(?:the\s+)?budget|inclusion\s+in\s+(?:the\s+)?budget", re.I),
 }
+_UPTO = re.compile(r"up\s*-?\s*to\s+(?:the\s+)?([A-Z][a-z]{2,8}\.?,?\s*\d{4}|\d{1,2}[./]\d{1,2}[./]\d{4})", re.I)
+_FY_CELL = re.compile(r"((?:19|20)\d\d)\s*[-–]\s*((?:19|20)?\d\d)")
 
 _COMPLETED_CTX = re.compile(r"\bcompleted\b|commissioned", re.I)
 _TAKEN_UP_CTX = re.compile(r"taken up|ongoing|on-going|in progress|under (?:execution|construction|progress)|sanctioned", re.I)
@@ -200,6 +267,46 @@ _PROJECT_HEAD = re.compile(r"^(?P<name>[^|]{4,140}?)\s*\(\s*(?P<km>\d{1,4}(?:\.\
 _SANCTION_COST = re.compile(r"sanctioned[^.]{0,120}?(?:at|with) (?:a |the )?(?:total |estimated |anticipated |revised )?cost of\s*(?:₹|Rs\.?|`)\s*([\d,]+(?:\.\d+)?)\s*(?:crore|cr)", re.I)
 _EXPENDITURE = re.compile(r"expenditure of\s*(?:₹|Rs\.?|`)\s*([\d,]+(?:\.\d+)?)\s*(?:crore|cr)\.?[^.]{0,60}?(?:incurred|spent)[^.]{0,40}?(?:up\s*to|till|upto)\s*([A-Za-z]+[’' ]*\s*'?\d{2,4}|\d{2}\.\d{2}\.\d{4})", re.I)
 _OUTLAY = re.compile(r"outlay of\s*(?:₹|Rs\.?|`)\s*([\d,]+(?:\.\d+)?)\s*(?:crore|cr)[^.]{0,60}?(?:for|in)\s*(?:the )?(?:FY|financial year)?\s*(20\d{2}\s*-\s*\d{2,4})", re.I)
+
+
+def fy_cell(cell: str) -> str | None:
+    """A financial year as a table prints it ('2007- 08', '1999-2000') -> '2007-08', '1999-2000'; None unless the two
+    years follow each other and nothing else is in the cell."""
+    m = _FY_CELL.fullmatch(" ".join((cell or "").split()))
+    if not m or (int(m.group(1)) + 1) % 100 != int(m.group(2)) % 100:
+        return None
+    y = int(m.group(1))
+    return f"{y}-{y + 1}" if (y + 1) % 100 == 0 else f"{y}-{(y + 1) % 100:02d}"
+
+
+_ELECTRIFICATION = re.compile(r"electrification", re.I)
+
+
+def electrification_only(text: str) -> bool:
+    return bool(_ELECTRIFICATION.search(text)) and kind_of(text) == "unknown"
+
+
+# a list of surveys: 'following surveys have been sanctioned for preparation of Detailed Project Report', 'Final Location
+# Survey ... has been sanctioned'. A survey is not a work taken up. 'following works/surveys have been taken up' mixes
+# both, so the list says nothing about any one row.
+_SURVEY_CTX = re.compile(r"\bsurveys?\b", re.I)
+_WORKS_AND_SURVEYS = re.compile(r"\b(?:works?|projects?)\s*(?:/|and|&)\s*surveys?\b|\bsurveys?\s*(?:/|and|&)\s*(?:works?|projects?)\b", re.I)
+
+
+def list_kind(ctx: str) -> str:
+    """What a table's heading says about its rows: completed | taken_up | survey | mixed | table (nothing)."""
+    if _SURVEY_CTX.search(ctx):
+        last = [x for x in re.split(r"(?<=[.;])\s+", ctx) if x.strip()]
+        ctx_last = last[-1] if last else ctx
+        if _WORKS_AND_SURVEYS.search(ctx_last):
+            return "mixed"
+        if _SURVEY_CTX.search(ctx_last):
+            return "survey"
+    # 'projects where physical progress of 90 % is completed' is a progress list, not a completed one
+    if _COMPLETED_CTX.search(ctx) and not _TAKEN_UP_CTX.search(ctx.replace("sanctioned and completed", "")) \
+            and not rc.progress_only(ctx):
+        return "completed"
+    return "taken_up" if _TAKEN_UP_CTX.search(ctx) else "table"
 
 
 def _section_status(s: str) -> str:
@@ -220,11 +327,13 @@ def _section_status(s: str) -> str:
     return "other"
 
 
-def parse_answer(text: str, *, subject: str = "", answered_on: str | None = None) -> dict:
+def parse_answer(text: str, *, subject: str = "", answered_on: str | None = None, kind_rows: bool = False) -> dict:
     """Project observations in one Railways answer (structured text from docx_text / pdf_text).
 
     Returns {projects: [obs], context_states: [...], context_zones: [...]} where obs =
-    {name, raw, kind, km, cost_cr, list ('completed' | 'taken_up' | 'table'), state, zone, quote, extra{...}}."""
+    {name, raw, kind, km, cost_cr, list ('completed' | 'taken_up' | 'survey' | 'mixed' | 'table'), state, zone, quote,
+    ctx (the table's heading), extra{...}}. `kind_rows`: a row that holds only a kind of work ('Gauge conversion')
+    gives its kind to the rows below it (the appendices of older answers, read from their PDF)."""
     lines = [l for l in (text or "").splitlines()]
     # skip the question: the answer starts at 'ANSWER', a 'STATEMENT REFERRED TO' or the first '(a) to (x):' reply
     start = next((i for i, l in enumerate(lines) if re.match(r"^\s*(?:ANSWER\b|STATEMENT REFERRED|\(a\)\s*(?:to|&|and)\s*\([a-z]\)\s*:)", l, re.I)), 0)
@@ -305,7 +414,9 @@ def parse_answer(text: str, *, subject: str = "", answered_on: str | None = None
             for i, c in enumerate(cells):
                 if i == name_i:
                     continue
-                if _HDR_NOT_COST.search(c) and not _HDR["exp"].search(c) and not _HDR["outlay"].search(c):
+                if _HDR["budget_year"].search(c):
+                    cols.setdefault("budget_year", i)
+                elif _HDR_NOT_COST.search(c) and not _HDR["exp"].search(c) and not _HDR["outlay"].search(c):
                     cols.setdefault("other_money", i)  # e.g. 'Amount Paid to State (in Cr.)': never a project cost
                 elif _HDR["rev_cost"].search(c) and _HDR_COST.search(c):
                     cols.setdefault("rev_cost", i)
@@ -333,14 +444,19 @@ def parse_answer(text: str, *, subject: str = "", answered_on: str | None = None
             mzc = _ZONE_CTX.search(ctx_line)
             tzone = (rc.zone_from_text(mzc.group(1)) if mzc else None) or cur_zone
             header = {"cols": cols, "ctx": ctx_line, "section": is_section, "hdr": cells, "state": tstate, "zone": tzone,
-                      # 'projects where physical progress of 90 % is completed' is a progress list, not a completed one
-                      "list": ("completed" if _COMPLETED_CTX.search(ctx_line) and not _TAKEN_UP_CTX.search(
-                          ctx_line.replace("sanctioned and completed", "")) and not rc.progress_only(ctx_line) else
-                          "taken_up" if _TAKEN_UP_CTX.search(ctx_line) else "table")}
+                      "list": list_kind(ctx_line), "kind": None}
             continue
         if header is None:
             continue
         cols = header["cols"]
+        if kind_rows:
+            filled = [c for c in cells if c]
+            if len(filled) == 1 and len(filled[0]) < 60 and not re.search(r"\d\s*km", filled[0], re.I) \
+                    and (kind_of(filled[0]) != "unknown" or electrification_only(filled[0])):
+                header["kind"] = filled[0]
+                continue
+            if electrification_only(header["kind"] or header["ctx"][-160:]):
+                continue  # an electrification list: another work on the same lines, with its own cost and km
         ni = cols.get("name")
         if ni is None or ni >= len(cells):
             continue
@@ -366,8 +482,9 @@ def parse_answer(text: str, *, subject: str = "", answered_on: str | None = None
         k = kind_of(name_cell)
         if k == "unknown" and km is None:
             continue  # not a project row (e.g. a summary table keyed by category)
-        o = {"name": name, "raw": name_cell, "kind": k, "km": km, "list": header["list"], "state": header["state"],
-             "zone": header["zone"], "quote": line, "header": header["hdr"]}
+        raw_name = f"{name_cell} {header['kind']}" if k == "unknown" and header["kind"] else name_cell
+        o = {"name": name, "raw": raw_name, "kind": kind_of(raw_name), "km": km, "list": header["list"], "state": header["state"],
+             "zone": header["zone"], "quote": line, "header": header["hdr"], "ctx": header["ctx"]}
         for key in ("cost", "orig_cost", "rev_cost", "exp", "outlay"):
             if key in cols and cols[key] < len(cells):
                 v = parse_crore(cells[cols[key]])
@@ -375,6 +492,12 @@ def parse_answer(text: str, *, subject: str = "", answered_on: str | None = None
                     o[{"cost": "cost_cr", "orig_cost": "orig_cost_cr", "rev_cost": "rev_cost_cr", "exp": "expenditure_cr",
                        "outlay": "outlay_cr"}[key]] = v
                     o.setdefault("cost_header", {})[key] = header["hdr"][cols[key]]
+        if o.get("expenditure_cr") is not None:
+            m = _UPTO.search(header["hdr"][cols["exp"]])
+            if m:
+                o["expenditure_upto"] = " ".join(m.group(1).split())
+        if "budget_year" in cols and cols["budget_year"] < len(cells) and fy_cell(cells[cols["budget_year"]]):
+            o["budget_fy"] = fy_cell(cells[cols["budget_year"]])
         for key in ("status", "target", "zone", "state"):
             if key in cols and cols[key] < len(cells) and cells[cols[key]]:
                 o[f"{key}_cell"] = cells[cols[key]]
@@ -453,6 +576,57 @@ def single_project_progress(text: str, *, answered_on: str | None = None) -> dic
             "name_quote": " ".join(head.group(0).split())}
 
 
+# --- when one named project was sanctioned / put in the Budget, in a sentence ---------------------------------------
+#   'Deshpran-Nandigram (18.5 Km) Line was sanctioned in 2009-10 at cost of ₹ 121.44 crores.'
+#   'Lalitpur-Satna-Rewa-Singrauli (541 km) new line project was included in the Budget 1997-98.'
+#   '... (240 kms) new line project was included in the Budget 2016-17 and sanctioned on 31.10.2018 at a cost of `4939.78 crore.'
+_SAID = re.compile(r"(?P<name>[A-Z][^.:;|\n]{4,110}?)\s*\(\s*(?P<km>\d{1,4}(?:\.\d+)?)\s*kms?\.?\s*\)(?P<tail>[^.:;|()\n]{0,60}?)\s+"
+                   r"(?:was|has\s+been)\s+(?=(?:sanctioned|included)\b)(?P<rest>[^|\n]{0,220})", re.I)
+_SAID_FY = re.compile(r"^sanctioned\s+in\s+(?:the\s+)?(?:year\s+)?(?:FY\s*)?((?:19|20)\d\d\s*[-–]\s*\d{2,4})\b", re.I)
+_SAID_BUDGET = re.compile(r"^included\s+in\s+(?:the\s+)?(?:Railway\s+)?Budget\s+(?:of\s+)?((?:19|20)\d\d\s*[-–]\s*\d{2,4})\b", re.I)
+_SAID_ON = re.compile(r"^[^.]{0,90}?\bsanctioned\s+on\s+(\d{1,2})[./-](\d{1,2})[./-]((?:19|20)\d\d)\b", re.I)
+_SAID_COST = re.compile(r"^sanctioned\b[^.]{0,90}?\bat\s+(?:an?\s+|the\s+)?(?:estimated\s+|anticipated\s+)?cost\s+of\s*(?:₹|Rs\.?|`)\s*([\d,]+(?:\.\d+)?)\s*(?:crore|cr)", re.I)
+# words before the project's name in the same sentence
+_LEAD_IN = re.compile(r"^.*(?:\b(?:work\s+(?:of|on|for)|construction\s+of|projects?\s+(?:of|namely|viz\.?)|parts?\s+of|leg\s+of|sanctioning\s+of)|"
+                      r"\([a-z]\)\s*(?:(?:to|&|and|,)\s*\([a-z]\)\s*)?:?|^to\s+(?:improve|augment|enhance)[^,]{3,90},|"
+                      r"^(?:however|further|moreover|meanwhile|subsequently|in\s+addition),)\s+(?:the\s+)?", re.I)
+_CAPS_HEADING = re.compile(r"^(?:[A-Z]{2,}[A-Z0-9&,.()–\- ]*\s)+(?=[A-Z][a-z])")
+_SAID_NOT_WORK = re.compile(r"\bsurvey|\bFLS\b|\bDPR\b|detailed\s+project\s+report|\bland\s+acquisition\b", re.I)
+
+
+def said_about_one(text: str) -> list[dict]:
+    """What sentences of an answer say about one project named with its length: the year (or day) it was sanctioned,
+    the Railway Budget it was included in, the cost at sanction. The question's own words are skipped."""
+    lines = (text or "").splitlines()
+    start = next((i for i, l in enumerate(lines) if re.search(r"\bANSWER\b|STATEMENT REFERRED|\(a\)\s*(?:to|&|and|,)", l)), 0)
+    out = []
+    for line in lines[start:]:
+        if line.startswith("|"):
+            continue
+        for m in _SAID.finditer(line):
+            rest = m.group("rest")
+            end = re.search(r"(?<!Rs)\.(?:\s|$)", rest)
+            said = rest[:end.start() if end else len(rest)]
+            if _SAID_NOT_WORK.search(m.group("name")) or _SAID_NOT_WORK.search(said):
+                continue  # a survey, a project report or a sum for land was sanctioned, not the project
+            name = _CAPS_HEADING.sub("", _LEAD_IN.sub("", " ".join(m.group("name").split())))
+            o = {"name": rc.clean_name(name), "raw": f"{name} {m.group('tail')}", "km": float(m.group("km"))}
+            for key, rx in (("sanction_fy", _SAID_FY), ("budget_fy", _SAID_BUDGET)):
+                x = rx.search(said)
+                if x and fy_cell(x.group(1)):
+                    o[key] = fy_cell(x.group(1))
+            x = _SAID_ON.search(said)
+            if x:
+                o["sanction_date"] = f"{x.group(3)}-{int(x.group(2)):02d}-{int(x.group(1)):02d}"
+            x = _SAID_COST.search(said)
+            if x:
+                o["sanctioned_cost_cr"] = float(x.group(1).replace(",", ""))
+            if len(o) > 3 and len(rc.place_tokens(o["name"])) >= 2:
+                o["quote"] = (line[m.start():m.start("rest")] + said).strip()
+                out.append(o)
+    return out
+
+
 _PDF_ROW = re.compile(r"^\s*(\d{1,3})[.)]?\s+(?P<name>.+?\(\s*\d{1,4}(?:\.\d+)?\s*km\s*\)[^\d|]{0,40}?)\s+(?P<cost>\d{1,3}(?:,\d{2,3})+|\d{1,6})(?:\.\d+)?\s*$", re.I)
 
 
@@ -480,6 +654,73 @@ def pdf_to_struct(text: str) -> str:
 
 def keep(q: dict, subject_re: re.Pattern) -> bool:
     return "RAILWAY" in (q.get("ministry") or "").upper() and bool(subject_re.search(q.get("subjects") or ""))
+
+
+def has_rows(body: str | None) -> bool:
+    return any(l.startswith("|") for l in (body or "").splitlines())
+
+
+def lists_projects(body: str | None) -> bool:
+    """An answer that gives a list: three lengths or more, or an appendix / 'as under' list."""
+    b = body or ""
+    return len(_KM_ANY.findall(b)) >= 3 or bool(re.search(r"annex|append|statement showing|as under|as follows", b, re.I))
+
+
+def with_tables(body: str, tables: str) -> str:
+    return f"{body}\n{TABLES_MARK}\n{strip_names(tables)}"
+
+
+def split_tables(body: str | None) -> tuple[str, str]:
+    """(the answer's text, the rows read from its PDF)."""
+    text, _, tables = (body or "").partition(f"\n{TABLES_MARK}\n")
+    return text, tables
+
+
+def fetch_tables(client, url: str, log=print) -> str | None:
+    """The tables of an answer's PDF; '' when it has none, None when it could not be fetched or read (tried again)."""
+    try:
+        f = client.get(url, ext="pdf")
+    except (Blocked, RobotsDisallowed):
+        raise
+    except FetchError as exc:
+        log(f"[rail_sansad] {url.split('/')[-1][:60]}: {str(exc)[:100]}")
+        return None
+    if not f.content.startswith(b"%PDF"):
+        return None
+    try:
+        return pdf_tables(f.content)
+    except Exception as exc:  # noqa: BLE001 - malformed PDFs are common
+        log(f"[rail_sansad] {url.split('/')[-1][:60]}: unreadable ({type(exc).__name__})")
+        return ""
+
+
+def reread_tables(ctx, client, max_docs: int, log=print) -> dict:
+    """Stored answers that list projects but have no table row: read the tables from the PDF of the same answer, once
+    per answer, newest first. The text stays as it is (the rows are added after TABLES_MARK), and the answer's `meta`
+    says where they came from (`tables_url`) or that the PDF has none."""
+    counts = {"reread": 0, "with_tables": 0, "left": 0}
+    d = db.documents
+    with ctx.engine.connect() as conn:
+        rows = conn.execute(select(d.c.id, d.c.title, d.c.body, d.c.meta).where(d.c.source == SOURCE)
+                            .order_by(d.c.published_at.desc())).fetchall()
+    todo = []
+    for r in rows:
+        meta = db.loads(r.meta, {}) or {}
+        if meta.get("pdf_url") and "tables_url" not in meta and not has_rows(r.body) and lists_projects(r.body):
+            todo.append((r, meta))
+    for r, meta in todo[:max_docs]:
+        tables = fetch_tables(client, meta["pdf_url"], log)
+        if tables is None:
+            continue
+        counts["reread"] += 1
+        counts["with_tables"] += bool(tables)
+        body = with_tables(r.body, tables) if tables else r.body
+        meta["tables_url"] = meta["pdf_url"] if tables else None
+        with ctx.engine.begin() as conn:
+            conn.execute(d.update().where(d.c.id == r.id).values(
+                body=body, meta=db.dumps(meta), content_hash=hashlib.sha256(f"{r.title}\n{body}".encode()).hexdigest()))
+    counts["left"] = len(todo) - counts["reread"]
+    return counts
 
 
 def crawl(ctx, cfg: dict, log=print) -> dict:
@@ -549,14 +790,22 @@ def crawl(ctx, cfg: dict, log=print) -> dict:
             subject = " ".join((q.get("subjects") or "").split())
             title = f"Lok Sabha {q.get('lokNo')} {(q.get('type') or '').title()} Q.{q.get('quesNo')}: {subject}"
             body = _strip_members(body)
+            extra = {}
+            pdf_url = q.get("questionsFilePath")
+            if fmt == "docx" and pdf_url and not has_rows(body) and lists_projects(body):
+                tables = fetch_tables(client, pdf_url, log)
+                if tables is not None:
+                    extra = {"tables_url": pdf_url if tables else None}
+                    body = with_tables(body, tables) if tables else body
             _, state = store_document(
                 ctx, source=SOURCE, kind="parliament_question", key=key, url=url, title=title,
                 published_at=parse_loose(q.get("date")), body=body,
                 meta={"house": "Lok Sabha", "lok_sabha": q.get("lokNo"), "session": q.get("sessionNo"),
                       "number": q.get("quesNo"), "type": q.get("type"), "ministry": q.get("ministry"),
                       "subject": subject, "format": fmt, "terms": c["terms"],
-                      "pdf_url": q.get("questionsFilePath")}, fetch_id=fetch.id)
+                      "pdf_url": pdf_url, **extra}, fetch_id=fetch.id)
             counts["new_docs"] += state == "new"
+        counts["tables"] = reread_tables(ctx, client, int(ctx.options.get("max_tables", scfg.get("max_tables", 60))), log)
     return counts
 
 
@@ -626,12 +875,6 @@ def scrub_stored(engine) -> dict:
     """Run `_strip_members` over the answers already stored (bodies kept from before a layout was covered), in place.
     The content hash is recomputed the way `docs.store_document` does, so a later re-fetch of the same answer (whose
     text goes through `_strip_members` too) compares equal and does not bring the names back."""
-    import hashlib
-
-    from sqlalchemy import select
-
-    from .. import db
-
     changed = 0
     with engine.begin() as conn:
         rows = conn.execute(select(db.documents.c.id, db.documents.c.title, db.documents.c.body)

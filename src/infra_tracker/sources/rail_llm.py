@@ -156,7 +156,7 @@ def run(engine, *, max_calls: int | None = None, log=print) -> dict:
 
 def observations(conn) -> list[dict]:
     """LLM results -> observations, keeping only values whose quote is in the stored document."""
-    from .rail_registry import _fact, _obs, fine_kind
+    from .rail_registry import _DPR, _SURVEY_SANCTIONED, _fact, _obs, fine_kind, says_only_survey
     from .rail_sansad import canon_state
     try:
         rows = conn.execute(select(rail_llm_results)).fetchall()
@@ -192,7 +192,13 @@ def observations(conn) -> list[dict]:
             if p.get("status") == "completed" and rc.progress_only(p.get("status_quote")):
                 st = None  # '94 % excavation completed' is construction progress, not a completed project
             if st and rc.quote_in(p.get("status_quote") or "", hay):
-                _fact(o, st, "sanctioned" if st == "status_hint" else p["status"], quote=p["status_quote"], confidence=0.7)
+                if (st == "status_hint" and _SURVEY_SANCTIONED.search(p["status_quote"])) or \
+                        (p["status"] == "taken_up" and says_only_survey(p["status_quote"])):
+                    # the survey (for a project report) was sanctioned or taken up, not the work
+                    _fact(o, "ms", {"step": "dpr" if _DPR.search(p["status_quote"]) else "survey", "state": "partial"},
+                          quote=p["status_quote"], confidence=0.7, data={"cue": "survey"})
+                else:
+                    _fact(o, st, "sanctioned" if st == "status_hint" else p["status"], quote=p["status_quote"], confidence=0.7)
             for f in o["facts"]:
                 f["extractor"] = "llm"
             out.append(o)

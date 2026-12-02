@@ -32,7 +32,7 @@ SOURCE = "rail"
 AGENCIES = ("rail", "hsr", "dfc")  # registry_projects.agency values owned by the rail registry
 LAYER = "rail_registry"
 CONFIG_FILE = config.REPO_ROOT / "config" / "rail.toml"
-MIN_INTERVAL = 2.5  # seconds between requests to one host (the brief asks for >= 2 s)
+MIN_INTERVAL = 3.0  # seconds between requests to one host
 BUSY_TIMEOUT_S = 60
 
 rail_metadata = MetaData()

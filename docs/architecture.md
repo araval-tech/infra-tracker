@@ -411,10 +411,11 @@ Mumbai–Ahmedabad HSR (NHSRCL); the USBRL (incl. the Chenab bridge) as a comple
 redevelopment, electrification-only works; metro and RRTS are the metro registry's.
 
 ```
-rail_pib      PIB title search (JSON endpoint behind Advanced Search) -> Cabinet / CCEA approvals 2019→, HSR / DFC /
+rail_pib      PIB title search (JSON endpoint behind Advanced Search) -> Cabinet / CCEA approvals 2017→, HSR / DFC /
               USBRL releases and explainers -> documents (source rail_pib), structured text keeps <ol>/<table> lists
 rail_sansad   Lok Sabha API (LS 17 + 18, ministry RAILWAYS, project / line / corridor subjects) -> the answer's .docx
-              (real tables; PDF fallback) -> documents (rail_sansad); member and minister names are dropped
+              (real tables; PDF fallback) -> documents (rail_sansad); member and minister names are dropped. Answers of
+              2019 to mid-2024 have no tables in their .docx: the tables come from the answer's PDF (below)
 rail_official NHSRCL overview, RVNL's JSON project lists, IRCON's project page, K-RIDE pages; robots checks for
               DFCCIL and IREPS (both `Disallow: /`: not crawled)
 rail_registry observations -> projects (fuzzy place-name match + kind + length; existing projects first, so ids stay
@@ -452,13 +453,51 @@ flagships in `config/rail.toml` (the seven of the Union Budget 2026-27 and four 
 Every rail card has a `milestones` block ("where it stands", `rail_milestones.py` on the shared model in
 `milestones.py`; see docs/milestones.md).
 
+**Older answers, status cells, surveys (2026-12-02).** The .docx of a 2019 to mid-2024 answer has lost its tables; a
+run reads the ruled tables of the answer's own PDF instead (`rail_sansad.pdf_tables`, at most `max_tables` stored
+answers per run) and keeps them in the stored body after a marker line, with the PDF's address in
+`meta.tables_url`. Rows of these appendices only add to projects the registry already has (same kind, length within
+5 km or 10 %, every place of the shorter name; a row that fits two projects is left out) and never make a project, a
+name or a status from the list's heading; money is read only where the table says crore. They give the cost, the
+expenditure, the Railway Budget the project entered (`budget_fy`: a project can enter a Budget before it is
+sanctioned, so it is never shown as a sanction year) and status cells. A status cell that names open sections with
+their lengths gives the open length (added up only when every open section has one), "Physical progress - 70%" gives
+`progress_pct`, "Project is sanctioned at a cost of ..." the sanction and its cost. Sentences on one project named
+with its length give the sanction year or day, the Budget year and the cost at sanction. A list of surveys is not a
+list of works: its rows are `dpr` when the list or the row says the survey is for a Detailed Project Report, and
+without a status when it does not; a list of "works/surveys" gives no status beyond a row's own words, and a row of a
+works list whose own cell says only "DPR prepared" is not a work taken up (`says_only_survey`; the same for a stored LLM
+reading whose quote is about a survey). The events follow: a row of a list of surveys gives `rail_reported_survey`
+("Listed among surveys (not a work taken up)", stage `concept_dpr`), a row of a "works/surveys" list no list event unless
+its own cell says the work is taken up or complete. A change that comes from a source older than what the project already
+had is a version, not an event.
+
+**What the Railways does not publish (2026-12-02).** In the stored answers the Ministry gives no physical progress
+percentage and no completion date for an ordinary project, also when it is asked for them. Lok Sabha unstarred Q.2969 of 5 August 2026
+asked for the "percentage of physical progress and expected date of completion of each project": the answer lists
+structures completed and cost, no percentage and no date. LS17 starred Q.347 (18 March 2020): "As such no confirmed
+time line can be given for completion of these projects at this stage."; LS17 unstarred Q.1789 (13 December 2023):
+"As such confirmed time line for completion of project/s cannot be ascertained at this stage."; LS18 unstarred Q.4572
+(20 August 2025): "Zonal Railway wise details of Railway projects including cost, expenditure and outlay are made
+available in public domain on Indian Railway's website." So a missing progress % or target on a rail page is the
+source's gap. Exceptions found in 1,083 stored answers: the bullet train, the freight corridors, one answer on coal
+lines (LS17 unstarred Q.4748, 29 March 2023) with a percentage for three lines, and "about 80%" for Jiribam - Imphal
+(LS17 starred Q.344, 18 March 2020; a sentence that names no length, not read). Targets are in Cabinet releases.
+Looked at and not used: Rajya Sabha answers (11 of 2016-2025 sampled: 7 are scans without text, none has a ruled
+table), RVNL's and IRCON's project pages (one scheduled completion, no percentages), IRCON's annual report 2025-26 (no
+progress percentage per project found), DFCCIL (robots.txt `Disallow: /`), NHSRCL (progress pages not found), BSE / NSE
+(docs/research/award-sources.md), zonal railway sites (documents' reuse terms not stated on the page read: a decision
+for the owner, like the Pink Book).
+
 **History.** Each `tracker rail run` rebuilds every project from the stored documents and diffs it field by field
 with the stored row (`attrs.tracked`): status, target date, sanctioned / latest cost and km commissioned changes
 become `registry_project_versions` rows and events (`registry_status_changed`, `scheduled_completion_changed`,
 `registry_cost_changed`, `progress_reported`); dated facts from the sources themselves become events too
 (`rail_sanctioned`, `rail_target`, `rail_cost_reported` with the change from the previous Parliament figure,
-`rail_section_commissioned`, `rail_reported_taken_up` / `_completed`, `rail_milestone`). Snapshots are logged in
-`rail_snapshots`.
+`rail_section_commissioned`, `rail_reported_taken_up` / `_completed` / `_survey`, `rail_milestone`). An event read from a
+list or a section stands only while a current fact gives it (`CORRECTABLE`): after a corrected reading the next snapshot
+removes or re-dates it, with no change event; so does a status change to "sanctioned" or "being built" that no fact says
+any more (`_unsaid_status_changes`). Snapshots are logged in `rail_snapshots`.
 
 **First build (2026-11-09).** Documents: 101 PIB releases (42 Cabinet / CCEA rail approvals 2019–2026, 25 HSR,
 25 DFC, 9 USBRL), 510 Lok Sabha answers (back to Aug 2023, all .docx), 7 agency pages. ~5,850 observations ->

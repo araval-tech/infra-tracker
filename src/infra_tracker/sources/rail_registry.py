@@ -140,11 +140,13 @@ def _fact(o: dict, field: str, value, *, quote: str | None = None, scope: str = 
 
 
 def _docs(conn, source: str, where=None) -> list[dict]:
+    from .rail_sansad import split_tables
     q = select(db.documents, db.fetches.c.fetched_at.label("content_fetched_at")).select_from(
         db.documents.outerjoin(db.fetches, db.fetches.c.id == db.documents.c.fetch_id)).where(db.documents.c.source == source)
     rows = [dict(r._mapping) for r in conn.execute(q.order_by(db.documents.c.published_at)).fetchall()]
     for r in rows:
         r["meta"] = db.loads(r.get("meta"), {}) or {}
+        r["body"], r["tables"] = split_tables(r.get("body"))  # rows read from a Parliament answer's PDF, kept apart
         # undated pages (agency websites) are dated by when their current content was fetched, not when last seen
         r["content_date"] = (r.get("content_fetched_at") or r.get("first_seen_at") or "")[:10] or None
     return [r for r in rows if where is None or where(r)]
@@ -155,7 +157,7 @@ def pib_observations(conn) -> list[dict]:
     docs = _docs(conn, rail_pib.SOURCE, lambda d: d["meta"].get("rail_kind") == "cabinet")
     parsed = []
     for d in docs:
-        if not rail_pib.is_cabinet_rail_works(d["title"] or ""):
+        if not rail_pib.is_cabinet_rail_works(d["title"] or "", by_cabinet="cabinet" in (d["meta"].get("ministry") or "").lower()):
             continue
         parsed.append((d, rail_pib.parse_cabinet_release(d["title"] or "", d["body"] or "", d["published_at"])))
     # a release without a project list borrows the list of a PIB explainer about the same approval
@@ -231,34 +233,117 @@ def _first_sentence(text: str, pat: str) -> str | None:
 # what a 'Status' cell of a Parliament project table says outright about opening (explicit wording only):
 #   'So far, 357 Km length has been commissioned and work on balance section has been taken up', '57 KM commissioned.
 #   Works have been taken up in balance sections'                       -> commissioned_km
-#   'Project has been commissioned.', 'The project has been commissioned recently.', 'Recently Commissioned' -> completed
-_CELL_KM_OPEN = re.compile(r"^(?:so\s+far,?\s*)?(\d{1,4}(?:\.\d+)?)\s*kms?\.?\s+(?:length\s+)?"
+#   'A-B (48 km) section has been commissioned. B-C (48 km)- Work taken up.' (every open section with its length)
+#                                                                       -> commissioned_km, the sections added up
+#   'Project has been commissioned.', 'The project has been commissioned recently.', 'Commissioned',
+#   'Entire project has been completed in 2019-20'                      -> completed
+#   'Work taken up', 'Works have been taken up'                         -> taken_up (a row of a list that says nothing)
+#   'FLS has been sanctioned for preparation of DPR', 'DPR prepared'    -> the project report, not yet approved
+_CELL_KM_OPEN = re.compile(r"^\W*(?:so\s+far,?\s*|total\s+)?(\d{1,4}(?:\.\d+)?)\s*kms?\.?\s+(?:length\s+|section\s+)?"
                            r"(?:(?:has|have)\s+(?:already\s+)?been\s+)?commissioned\b", re.I)
-_CELL_ALL_OPEN = re.compile(r"^(?:the\s+)?(?:project\s+has\s+been\s+(?:recently\s+)?commissioned(?:\s+recently)?|"
-                            r"recently\s+commissioned)\s*\.?$", re.I)
+_CELL_ALL_OPEN = re.compile(r"^\W*(?:(?:the\s+|entire\s+)?project\s+has\s+been\s+(?:recently\s+)?commissioned(?:\s+recently)?|"
+                            r"(?:recently\s+)?commissioned|(?:the\s+)?entire\s+project\s+has\s+been\s+completed(?:\s+(?:and\s+commissioned|in\s+[\d-]+))?|"
+                            r"(?:project\s+)?completed\s+and\s+commissioned)\s*\.?$", re.I)
+_CELL_TAKEN_UP = re.compile(r"\bworks?\s+(?:(?:has|have)\s+(?:already\s+)?been\s+)?(?:also\s+)?taken\s+up\b|\bwork\s+(?:is\s+)?in\s+progress\b", re.I)
+_CELL_NOT_WORK = re.compile(r"\b(?:survey|fls|dpr|tender\w*|not|yet|frozen|shelved|subject\s+to|earlier|balance\s+work\s+to\s+be)\b", re.I)
+_DPR = re.compile(r"\bDPR\b|detailed\s+project\s+report", re.I)
+_SURVEY_OR_DPR = re.compile(r"\bsurveys?\b|\bFLS\b|\bDPR\b|detailed\s+project\s+report", re.I)
+_SURVEY_WORK = re.compile(r"\bsurvey\s+works?\b", re.I)
+_OF_WORK = re.compile(r"\bworks?\b|\bconstruction\b|\bcommissioned\b|\bprogress\b|\bearth\s*work\b|\bsanctioned\s+(?:recently\s+)?at\b", re.I)
+# the survey was sanctioned, not the work: 'Final Location Survey for … has been sanctioned', 'have been sanctioned for
+# preparation of Detailed Project Report', 'have been sanctioned and survey work has been taken up'
+_SURVEY_SANCTIONED = re.compile(r"\b(?:surveys?|FLS)\b[^.]{0,260}\bsanctioned\b|\bsanctioned\s+for\s+(?:the\s+)?preparation\s+of\b|"
+                                r"\bsanctioned\s+and\s+survey\b", re.I)
+#   'The project is sanctioned at a cost of ₹3,450 Cr. Expenditure of ₹3,192 Cr has been incurred in this project …
+#   127 Km out of this project from Nimpura to Salgajhari has been commissioned.'
+_CELL_SANCTIONED = re.compile(r"^\W*(?:the\s+)?(?:project|work)\s+(?:has\s+been|is)\s+sanctioned\s+(?:recently\s+)?at\s+a\s+cost\s+(?:of\s*)?"
+                              r"(?:₹|Rs\.?)\s*([\d,]+(?:\.\d+)?)\s*(?:crores?|cr)\b", re.I)
+_CELL_SPENT = re.compile(r"\bexpenditure\s+of\s*(?:₹|Rs\.?)\s*([\d,]+(?:\.\d+)?)\s*(?:crores?|cr)\.?\s+has\s+been\s+incurred\s+(?:in|on)\s+this\s+project", re.I)
+_CELL_KM_OF_IT = re.compile(r"(?:^|\.\s+)(\d{1,4}(?:\.\d+)?)\s*kms?\.?\s+(?:section\s+)?(?:out\s+)?of\s+this\s+project\b[^.]{0,200}?"
+                            r"\b(?:has|have)\s+been\s+commissioned\b", re.I)
+_CELL_PROGRESS = re.compile(r"\bphysical\s+progress\s*[-–:]?\s*(\d{1,3}(?:\.\d+)?)\s*%", re.I)
+_BULLETS = re.compile(r"[\uf0b7\uf0a7\uf0d8•▪●➢]|(?<=[.:;])\s+o\s+(?=[A-Z])|;|(?<=[a-z)])\.\s+(?=[A-Z(])")
+_KM_PAREN = re.compile(r"\(\s*(\d{1,4}(?:\.\d+)?)\s*(?:km|kms)\.?\s*\)", re.I)
 
 
-def _status_cell_facts(o: dict, cell: str, km: float | None) -> None:
+def open_km_of_cell(cell: str, km: float | None) -> float | None:
+    """The open length a status cell gives section by section: the lengths in brackets of the sections it says are
+    commissioned, added up. None when one of those sections has no length, or a length is not clearly that section's
+    ('out of 157 km …'), or the sum is more than the project: a part of the sum is never shown as the sum."""
+    total = 0.0
+    for clause in _BULLETS.split(cell or ""):
+        if not rc.says_opened(clause):
+            continue
+        if re.search(r"electrif|\bout of\b|\btotal\b|\bonly\b|\bexcept\b|\bexcluding\b", clause, re.I):
+            return None
+        kms = [float(x) for x in _KM_PAREN.findall(clause)]
+        n_all = len(re.findall(r"\d\s*(?:km|kms)\b", clause, re.I))
+        if not kms or len(kms) != n_all or (len(kms) > 1 and not re.search(r"\bsections\b", clause, re.I)):
+            return None
+        total += sum(kms)
+    total = round(total, 2)
+    return total if total and km and total <= km + 0.5 else None
+
+
+def _status_cell_facts(o: dict, cell: str, km: float | None, lst: str = "table") -> None:
+    """`lst`: what the list the row stands in already says (rail_sansad.list_kind)."""
     cell = " ".join((cell or "").split())
-    m = _CELL_KM_OPEN.match(cell)
+    m = _CELL_KM_OPEN.match(cell) or _CELL_KM_OF_IT.search(cell)
+    sanc, spent, prog = _CELL_SANCTIONED.match(cell), _CELL_SPENT.search(cell), _CELL_PROGRESS.search(cell)
+    if sanc:
+        _fact(o, "status_hint", "sanctioned", quote=sanc.group(0).strip())
+        _fact(o, "sanctioned_cost_cr", float(sanc.group(1).replace(",", "")), quote=sanc.group(0).strip())
+    if spent:
+        _fact(o, "expenditure_cr", {"cr": float(spent.group(1).replace(",", "")), "upto": None}, quote=spent.group(0))
+    if prog and float(prog.group(1)) <= 100:
+        _fact(o, "progress_pct", float(prog.group(1)))
+    sections = None if m else open_km_of_cell(cell, km)
     if m and km and 0 < float(m.group(1)) <= km + 0.5:
         _fact(o, "commissioned_km", {"done": float(m.group(1)), "total": km})
+    elif sections:
+        _fact(o, "commissioned_km", {"done": sections, "total": km}, data={"basis": "sections"})
     elif _CELL_ALL_OPEN.match(cell):
         _fact(o, "list_status", "completed")
+    elif lst in ("table", "mixed", "survey"):
+        taken = _CELL_TAKEN_UP.search(cell)
+        if taken and not _CELL_NOT_WORK.search(cell):
+            _fact(o, "list_status", "taken_up")
+        elif _DPR.search(cell) and lst != "table" and not taken:
+            _fact(o, "ms", {"step": "dpr", "state": "partial"}, data={"cue": "cell"})
+        elif _SURVEY_SANCTIONED.search(cell) and lst != "table" and not taken:  # 'FLS sanctioned'
+            _fact(o, "ms", {"step": "survey", "state": "partial"}, data={"cue": "cell"})
+
+
+def says_only_survey(text: str | None) -> bool:
+    """'DPR prepared', 'FLS sanctioned', 'survey for A-B 4th line has been taken up': words about a survey or a project
+    report and about no work. Not a work taken up, whatever the list's heading says."""
+    text = " ".join((text or "").split())
+    return bool(_SURVEY_OR_DPR.search(text)) and not _OF_WORK.search(_SURVEY_WORK.sub("", text))
+
+
+def _survey_fact(o: dict, ctx: str) -> None:
+    """A row of a list of surveys: a survey is under way; the project report too when the list says it is for one."""
+    quote = re.split(r"(?<=[.;])\s+", ctx.strip())[-1][:280] if ctx else ""
+    data = {"cue": "list", "row": o["quote"]}
+    _fact(o, "ms", {"step": "survey", "state": "partial"}, quote=quote, data=data)
+    if _DPR.search(quote):
+        _fact(o, "ms", {"step": "dpr", "state": "partial"}, quote=quote, data=data)
 
 
 def sansad_observations(conn) -> list[dict]:
     from . import rail_sansad
     out = []
     for d in _docs(conn, rail_sansad.SOURCE):
-        res = rail_sansad.parse_answer(d["body"] or "", subject=d["meta"].get("subject") or d["title"] or "",
-                                       answered_on=d["published_at"])
+        subject = d["meta"].get("subject") or d["title"] or ""
+        if d["tables"]:
+            out += appendix_observations(d, subject)
+        res = rail_sansad.parse_answer(d["body"] or "", subject=subject, answered_on=d["published_at"])
         for p in res["projects"]:
             states = p.get("states") or ([p["state"]] if p.get("state") else [])
             o = _obs("rail_sansad", d, name=p["name"], kind=fine_kind(p.get("raw") or p["name"]), km=p.get("km"),
                      states=states, zone=p.get("zone"), quote=p.get("quote") or "")
             o["state_scope"] = "fully_or_partly" if states else None
-            if p["list"] in ("completed", "taken_up", "table"):
+            if p["list"] in ("completed", "taken_up", "survey", "mixed", "table"):
                 _fact(o, "name", o["name"])
                 _fact(o, "kind", o["kind"])
                 if p.get("km"):
@@ -267,8 +352,10 @@ def sansad_observations(conn) -> list[dict]:
                     _fact(o, "states", states, data={"scope": "falls fully or partly in"})
                 if p.get("zone"):
                     _fact(o, "zone", p["zone"])
-                if p["list"] in ("completed", "taken_up"):
+                if p["list"] == "completed" or p["list"] == "taken_up" and not says_only_survey(p.get("status_cell")):
                     _fact(o, "list_status", p["list"])
+                elif p["list"] == "survey":
+                    _survey_fact(o, p.get("ctx") or "")
                 hdr = p.get("cost_header") or {}
                 if p.get("cost_cr"):
                     _fact(o, "reported_cost_cr", p["cost_cr"], data={"header": hdr.get("cost"), "list": p["list"]})
@@ -277,12 +364,14 @@ def sansad_observations(conn) -> list[dict]:
                 if p.get("rev_cost_cr"):
                     _fact(o, "revised_cost_cr", p["rev_cost_cr"], data={"header": hdr.get("rev_cost")})
                 if p.get("expenditure_cr") is not None:
-                    _fact(o, "expenditure_cr", {"cr": p["expenditure_cr"], "upto": None}, data={"header": hdr.get("exp")})
+                    _fact(o, "expenditure_cr", {"cr": p["expenditure_cr"], "upto": p.get("expenditure_upto")}, data={"header": hdr.get("exp")})
                 if p.get("outlay_cr") is not None:
                     _fact(o, "outlay_cr", {"cr": p["outlay_cr"], "year": None}, data={"header": hdr.get("outlay")})
+                if p.get("budget_fy"):
+                    _fact(o, "budget_fy", p["budget_fy"])
                 if p.get("status_cell"):
                     _fact(o, "status_text", p["status_cell"])
-                    _status_cell_facts(o, p["status_cell"], p.get("km"))
+                    _status_cell_facts(o, p["status_cell"], p.get("km"), p["list"])
             elif p["list"] == "section":
                 _fact(o, "section", p["section"])
             elif p["list"] == "block":
@@ -296,6 +385,14 @@ def sansad_observations(conn) -> list[dict]:
                     _fact(o, "outlay_cr", {"cr": p["outlay_cr"], "year": p.get("outlay_year")}, quote=p.get("quote"))
             if o["facts"]:
                 out.append(o)
+        for p in rail_sansad.said_about_one(d["body"] or ""):
+            o = _obs("rail_sansad", d, name=p["name"], kind=fine_kind(p["raw"]), km=p["km"], quote=p["quote"])
+            o["attach"] = True
+            for key, field in (("sanction_fy", "sanction_fy"), ("budget_fy", "budget_fy"), ("sanction_date", "sanction_date"),
+                               ("sanctioned_cost_cr", "sanctioned_cost_cr")):
+                if p.get(key):
+                    _fact(o, field, p[key])
+            out.append(o)
         # an answer about one project, in prose: how much of it has been commissioned (never the whole line by itself)
         sp = rail_sansad.single_project_progress(d["body"] or "", answered_on=d["published_at"])
         if sp:
@@ -305,6 +402,43 @@ def sansad_observations(conn) -> list[dict]:
             _fact(o, "length_km", sp["km"])
             _fact(o, "commissioned_km", {"done": sp["done_km"], "total": sp["km"]}, quote=sp["quote"])
             out.append(o)
+    return out
+
+
+def appendix_observations(d: dict, subject: str) -> list[dict]:
+    """The appendix tables of an older answer (2019 to mid-2024), read from its PDF: cost, expenditure, the year the
+    project entered the Railway Budget, its status. Marked `attach`: they add to projects the registry already has and
+    never make a new one, a new name, a kind or a zone (resolve). The list's heading gives no status ('under different
+    stages of planning / sanction / execution'); only a row's own status words do. Money only when the table says
+    crore."""
+    from . import rail_sansad
+    out = []
+    res = rail_sansad.parse_answer(d["tables"], subject=subject, answered_on=d["published_at"], kind_rows=True)
+    for p in res["projects"]:
+        kind = fine_kind(p.get("raw") or p["name"])
+        if p["list"] in ("section", "block") or not p.get("km") or kind == "unknown":
+            continue
+        o = _obs("rail_sansad", d, name=p["name"], kind=kind, km=p["km"], quote=p.get("quote") or "")
+        o["url"] = d["meta"].get("tables_url") or d["url"]
+        o["attach"] = True
+        _fact(o, "length_km", p["km"])
+        unit = f"{p.get('ctx') or ''} {' '.join(p.get('header') or [])}"
+        if re.search(r"crore|\bcrs?\b", unit, re.I) and not re.search(r"lakh", unit, re.I):
+            hdr = p.get("cost_header") or {}
+            if p.get("rev_cost_cr"):
+                _fact(o, "revised_cost_cr", p["rev_cost_cr"], data={"header": hdr.get("rev_cost")})
+            elif p.get("cost_cr"):
+                _fact(o, "reported_cost_cr", p["cost_cr"], data={"header": hdr.get("cost"), "list": p["list"]})
+            if p.get("orig_cost_cr"):
+                _fact(o, "original_cost_cr", p["orig_cost_cr"], data={"header": hdr.get("orig_cost")})
+            if p.get("expenditure_cr"):
+                _fact(o, "expenditure_cr", {"cr": p["expenditure_cr"], "upto": p.get("expenditure_upto")}, data={"header": hdr.get("exp")})
+        if p.get("budget_fy"):
+            _fact(o, "budget_fy", p["budget_fy"])
+        if p.get("status_cell"):
+            _fact(o, "status_text", p["status_cell"])
+            _status_cell_facts(o, p["status_cell"], p["km"])
+        out.append(o)
     return out
 
 
@@ -660,7 +794,7 @@ def resolve(existing: list[dict], observations: list[dict], cfg: dict) -> list[C
             by_flag[f["key"]] = c
     # official, dated observations first; Parliament before PIB so the zone-wise names (with lengths) seed clusters
     order = {"config": 0, "rail_sansad": 1, "rail_pib": 2}
-    for o in sorted(observations, key=lambda o: (order.get(o["source"], 3), o.get("as_of") or "")):
+    for o in sorted((o for o in observations if not o.get("attach")), key=lambda o: (order.get(o["source"], 3), o.get("as_of") or "")):
         if not o.get("flagship"):
             hit = _flagship_alias_hit(o, flags)
             if hit:
@@ -673,6 +807,8 @@ def resolve(existing: list[dict], observations: list[dict], cfg: dict) -> list[C
         if best is None or best_s < 0.99:
             if o.get("flagship"):
                 best = by_flag[o["flagship"]]
+            elif o["kind"] == "unknown" and len([t for t in rc.place_tokens(o["name"]) if t != "connectivity"]) < 2:
+                continue  # names neither a kind of work nor two places ('Ajanta Caves Rail Connectivity'): no new project
             else:
                 best = Cluster(None, "rail", o["name"], o["kind"], o.get("km"))
                 clusters.append(best)
@@ -684,7 +820,33 @@ def resolve(existing: list[dict], observations: list[dict], cfg: dict) -> list[C
             if best.kind in ("unknown", "multitracking") and o["kind"] not in ("unknown", "multitracking"):
                 best.kind = o["kind"]
     merge_bridged(clusters)
+    attach([c for c in clusters if c.obs], [o for o in observations if o.get("attach")], flags)
     return [c for c in clusters if c.obs or c.rid]
+
+
+def attach(clusters: list[Cluster], observations: list[dict], flags: list[dict]) -> int:
+    """Add observations that may not make a project of their own (rows of older lists, sentences) to the project they
+    name: every place of the shorter name is in the other, the same kind of work, the length within 10 % or 5 km, and
+    no second project fits as well. Words that give no kind of work must name exactly the project's places. An
+    observation that fits none, or two equally, is left out. Returns how many were added."""
+    n = 0
+    for o in observations:
+        if _flagship_alias_hit(o, flags):
+            continue
+        toks = rc.place_tokens(o["name"])
+        fits = []
+        for c in clusters:
+            if c.flagship or not c.km or abs(c.km - o["km"]) > max(5.0, 0.1 * c.km) or (
+                    o["kind"] != "unknown" and c.kind != o["kind"]):
+                continue
+            m = max((min(len(toks), len(t)) / max(len(toks), len(t)) for t in c.tokens if name_match(toks, t) >= 0.99), default=0.0)
+            if m >= (1.0 if o["kind"] == "unknown" else 0.01):
+                fits.append((m, -abs(c.km - o["km"]), c))
+        fits.sort(key=lambda x: x[:2], reverse=True)
+        if fits and (len(fits) == 1 or fits[0][:2] > fits[1][:2]):
+            fits[0][2].obs.append(o)
+            n += 1
+    return n
 
 
 def merge_bridged(clusters: list[Cluster]) -> int:
@@ -786,6 +948,7 @@ def build_row(c: Cluster, facts: list[dict], today: date) -> dict:
     agency_f = _latest(facts, "executing_agency")
     approval = _latest(facts, "sanction_date")
     sanction_fy = _latest(facts, "sanction_fy")
+    budget_fy = _latest(facts, "budget_fy")
     body = _latest(facts, "approving_body")
     sanc = [f for f in facts if f["field"] == "sanctioned_cost_cr"]
     sanc_f = min(sanc, key=lambda f: f.get("as_of") or "9999") if sanc else None
@@ -818,6 +981,8 @@ def build_row(c: Cluster, facts: list[dict], today: date) -> dict:
         status, status_as_of, status_fact = "commissioned", latest_list.get("as_of"), latest_list
         if c.flagship and km and commissioned_f and (commissioned_f.get("as_of") or "") <= (status_as_of or ""):
             done_km = km  # reported fully open after the last 'N of M km' figure: all of it is open
+        elif commissioned_f and not sections and (commissioned_f.get("as_of") or "") <= (status_as_of or ""):
+            done_km = None  # an older 'N of M km' figure is not what is open now
     elif done_km and km and done_km >= km - 0.5:
         status, status_as_of, status_fact = "commissioned", (commissioned_f or {}).get("as_of"), commissioned_f
     elif done_km:
@@ -840,6 +1005,12 @@ def build_row(c: Cluster, facts: list[dict], today: date) -> dict:
         if st:
             status, status_fact = st
             status_as_of = status_fact.get("as_of")
+    if not c.flagship and status == "not_published" and not (approval or sanction_fy or budget_fy or sanc_f):
+        # on a list of surveys taken up for a project report, and nothing says it was approved
+        dpr = [f for f in facts if f["field"] == "ms" and f["value"].get("step") == "dpr" and f["source"] in OFFICIAL_SOURCES]
+        if dpr:
+            status, status_fact = "dpr", max(dpr, key=lambda f: f.get("as_of") or "")
+            status_as_of = status_fact.get("as_of")
     target_date = (target or {}).get("value", {}).get("date") if target else None
     if status in NOT_APPROVED:
         target_date, target = None, None  # no completion date exists before a sanction
@@ -861,6 +1032,9 @@ def build_row(c: Cluster, facts: list[dict], today: date) -> dict:
     states_partly = any(f["field"] == "states" and f["source"] == "rail_sansad" for f in facts)
     exp = _latest(facts, "expenditure_cr")
     phys = round(min(100.0, done_km / km * 100), 1) if done_km is not None and km else None
+    said = _latest(facts, "progress_pct")  # 'Physical progress - 70%' in a Parliament table, with its date
+    if phys is None and said and status not in ("commissioned", *NOT_APPROVED):
+        phys = said["value"]
     agency = c.agency
     if not c.flagship:
         agency = "rail"
@@ -870,13 +1044,15 @@ def build_row(c: Cluster, facts: list[dict], today: date) -> dict:
         "zone": zone, "executing_agency": agency_f["value"] if agency_f else None,
         "status_key": status, "status_as_of": status_as_of, "status_fact": status_fact,
         "sanction_date": approval["value"] if approval else None, "approving_body": body["value"] if body else None,
-        "sanction_fy": sanction_fy["value"] if sanction_fy else None,
+        "sanction_fy": sanction_fy["value"] if sanction_fy else None, "budget_fy": budget_fy["value"] if budget_fy else None,
         "sanctioned_cost_inr": _inr(sanc_f["value"]) if sanc_f else None, "sanctioned_fact": sanc_f,
         "combined_fact": combined,
         "latest_cost_inr": _inr(latest_cost["value"]) if latest_cost else None,
         "latest_cost_as_of": latest_cost.get("as_of") if latest_cost else None, "latest_cost_fact": latest_cost,
         "target_completion": target_date, "target_fact": target,
-        "commissioned_km": done_km, "physical_pct": phys, "sections": list(sections.values()),
+        "commissioned_km": done_km, "physical_pct": phys,
+        "commissioned_as_of": (max([*(s.get("as_of") or "" for s in sections.values()), (commissioned_f or {}).get("as_of") or ""])
+                               or None) if done_km is not None else None, "sections": list(sections.values()),
         "expenditure_inr": _inr(exp["value"]["cr"]) if exp else None, "expenditure_fact": exp,
         "late": late, "late_by_days": late_days if late else (0 if late is False else None),
         "flagship": c.flagship, "aliases": c.aliases, "progress_items": progress_items, "states_partly": states_partly,
@@ -1042,7 +1218,7 @@ def snapshot(engine, cfg: dict | None = None, *, today: date | None = None, run_
                     stats["versions"] += 1
                     stats["changed"] += 1
                     for ch in changes:
-                        ev = _change_event(rid, row, ch, snap_date)
+                        ev = _change_event(rid, row, ch, snap_date) if is_news(ch, row, prev.get("source_updated_at")) else None
                         if ev:
                             emit_event(conn, None, **ev)
                             stats["events"] += 1
@@ -1084,7 +1260,7 @@ def _attrs(row: dict, g: dict) -> dict:
             "zone": row.get("zone"), "sections": row.get("sections") or [],
             "progress_items": row.get("progress_items") or {}, "states_partly": row.get("states_partly"),
             "commissioned_km": row.get("commissioned_km"), "sanction_date": row.get("sanction_date"),
-            "sanction_fy": row.get("sanction_fy"),
+            "sanction_fy": row.get("sanction_fy"), "budget_fy": row.get("budget_fy"),
             "approving_body": row.get("approving_body"), "sanctioned_cost_inr": row.get("sanctioned_cost_inr"),
             "latest_cost_inr": row.get("latest_cost_inr"), "latest_cost_as_of": row.get("latest_cost_as_of"),
             "expenditure_inr": row.get("expenditure_inr"), "late": row.get("late"),
@@ -1128,6 +1304,17 @@ def _presence_event(rid: str, row: dict, kind: str, snap_date: str) -> dict:
             "data": {"observed_on": snap_date, "agency": row["agency"]}}
 
 
+def is_news(ch: dict, row: dict, known_until: str | None) -> bool:
+    """Is a changed value something that happened, or only something read late? Only a value from a source newer than
+    every source the project had before (`known_until`) is news: an older answer read today, or a rule that reads a
+    stored answer better, changes the record (a version) but is not announced as a change of today."""
+    key = {"status_key": "status_as_of", "target_completion": "target_fact", "latest_cost_inr": "latest_cost_fact",
+           "sanctioned_cost_inr": "sanctioned_fact", "commissioned_km": "commissioned_as_of"}.get(ch["field"])
+    src = row.get(key) if key else None
+    as_of = src.get("as_of") if isinstance(src, dict) else src
+    return not known_until or bool(as_of and as_of > known_until)
+
+
 def _change_event(rid: str, row: dict, ch: dict, snap_date: str) -> dict | None:
     from . import rail_plain
     f = ch["field"]
@@ -1159,23 +1346,45 @@ def _change_event(rid: str, row: dict, ch: dict, snap_date: str) -> dict | None:
     return None
 
 
+# a status change to one of these stands only while some fact says it: 'sanctioned' / 'being built' read from words about
+# a survey is removed with the reading
+_SAID_BY = {"under_construction": ("list_status", "commissioned_km", "section"),
+            "sanctioned": ("status_hint", "sanction_date", "sanction_fy", "sanctioned_cost_cr", "list_status")}
+
+
+def _unsaid_status_changes(conn, rid: str, status: str, facts: list[dict]) -> list[str]:
+    have = {f["field"] for f in facts}
+    out = []
+    for r in conn.execute(select(db.events.c.id, db.events.c.data).where(
+            db.events.c.item_type == "registry", db.events.c.item_id == rid,
+            db.events.c.event_type == "registry_status_changed")).fetchall():
+        new = (db.loads(r.data, {}) or {}).get("new_status")
+        if new != status and new in _SAID_BY and not have & set(_SAID_BY[new]):
+            out.append(r.id)
+    return out
+
+
+CORRECTABLE = ("rail_section_commissioned", "rail_reported_taken_up", "rail_reported_completed", "rail_reported_survey")
+
+
 def _source_events(conn, rid: str, row: dict, facts: list[dict]) -> int:
     """Dated events read from the sources themselves (approval, Parliament-reported status and cost over time,
     sections commissioned, flagship milestones). Deterministic ids, so re-runs add nothing new."""
     from . import rail_plain
     from .base import emit_event, event_id
     n = 0
-    section_ids: set[str] = set()
+    current: set[str] = set()  # ids of the events of CORRECTABLE types that a current fact gives
 
     def ev(event_type, key, stage, d, kind, title, f, data=None):
         nonlocal n
-        if event_type == "rail_section_commissioned":
-            section_ids.add(event_id("registry", rid, event_type, key))
+        if event_type in CORRECTABLE:
+            current.add(event_id("registry", rid, event_type, key))
         state = emit_event(conn, None, item_type="registry", item_id=rid, event_type=event_type, key=key, stage=stage,
                    event_date=d, date_kind=kind, title=title, source=f["source"], source_url=f.get("url"),
                    evidence=f.get("quote"), confidence=f["confidence"] * (1.0 if f.get("quote_verified") else 0.7),
                    extractor="rule", data={**(data or {}), "quote_verified": f.get("quote_verified"),
-                                           "source_title": f.get("doc_title")})
+                                           "source_title": f.get("doc_title")},
+                   replace=event_type.startswith("rail_reported_"))  # one per list: it follows the first list now read
         n += state != "same"
 
     for f in facts:
@@ -1193,14 +1402,6 @@ def _source_events(conn, rid: str, row: dict, facts: list[dict]) -> int:
         elif f["field"] == "milestone":
             ev("rail_milestone", f"milestone|{hashlib.sha256(f['value']['title'].encode()).hexdigest()[:12]}", "construction",
                f.get("as_of"), "reported", f["value"]["title"][:240], f)
-    # a 'section commissioned' event stands only while a fact still reports that section open: one read from
-    # progress wording ('94 % excavation completed') is removed once the reading is corrected
-    stale = [r.id for r in conn.execute(select(db.events.c.id).where(
-        db.events.c.item_type == "registry", db.events.c.item_id == rid,
-        db.events.c.event_type == "rail_section_commissioned")).fetchall() if r.id not in section_ids]
-    if stale:
-        conn.execute(db.events.delete().where(db.events.c.id.in_(stale)))
-        n += len(stale)
     # Parliament-reported cost over time: first figure, then every change
     rep = sorted((f for f in facts if f["field"] == "reported_cost_cr" and f["source"] in OFFICIAL_SOURCES and f.get("as_of")
                   and (f["value"] or 0) > 0),
@@ -1237,6 +1438,32 @@ def _source_events(conn, rid: str, row: dict, facts: list[dict]) -> int:
             f = fs[0]
             ev(f"rail_reported_{status}", f"list|{status}", "completion" if status == "completed" else "construction",
                f["as_of"], "reported", rail_plain.t(f"rail.ev.list_{status}", source=rail_plain.source_label(f["source"])), f)
+    # a list of surveys says that a survey was sanctioned or taken up, not the work. The quote is the project's own row;
+    # the heading that makes it a list of surveys is the survey fact's quote
+    fs = sorted((f for f in facts if f["field"] == "ms" and f["value"].get("step") == "survey" and f.get("as_of")
+                 and (f.get("data") or {}).get("cue") == "list"), key=lambda f: f["as_of"])
+    if fs:
+        f = fs[0]
+        row_f = next((x for x in facts if x["field"] == "name" and x.get("doc_id") == f.get("doc_id")
+                      and x.get("quote") == f["data"].get("row")), f)
+        ev("rail_reported_survey", "list|survey", "concept_dpr", f["as_of"], "reported",
+           rail_plain.t("rail.ev.list_survey", source=rail_plain.source_label(f["source"])),
+           {**f, "quote": row_f.get("quote"), "quote_verified": row_f.get("quote_verified")}, {"list_heading": f.get("quote")})
+    # such an event stands only while a fact still gives it: a 'section commissioned' read from progress wording ('94 %
+    # excavation completed'), or 'taken up' read from a list of surveys, is removed once the reading is corrected
+    stale = [r.id for r in conn.execute(select(db.events.c.id).where(
+        db.events.c.item_type == "registry", db.events.c.item_id == rid,
+        db.events.c.event_type.in_(CORRECTABLE))).fetchall() if r.id not in current]
+    if not row.get("flagship"):  # a high-speed or freight corridor's status is read from milestone facts (rail_hsr)
+        stale += _unsaid_status_changes(conn, rid, row["status_key"], facts)
+    if row["status_key"] in ("announced", "dpr", "not_published"):
+        # 'first found' carries the stage of the status it was found with: corrected with it
+        conn.execute(db.events.update().where(
+            db.events.c.item_type == "registry", db.events.c.item_id == rid, db.events.c.event_type == "registry_listed",
+            db.events.c.stage != STATUS_STAGE[row["status_key"]]).values(stage=STATUS_STAGE[row["status_key"]]))
+    if stale:
+        conn.execute(db.events.delete().where(db.events.c.id.in_(stale)))
+        n += len(stale)
     return n
 
 

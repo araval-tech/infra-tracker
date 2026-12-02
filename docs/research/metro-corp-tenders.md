@@ -127,3 +127,22 @@ NIT); its terms page needs JavaScript and was not read, so no reader was built. 
 
 Individuals: a contractor that `names.py` takes for a possible person is not stored by name in award rows and is withheld in
 specialist rows. The app does not display `metro.packages` yet: it is data for the export and the API only.
+
+## Costs and target dates of the lines (issue #14, 2026-12-02)
+
+28 of 106 lines had no cost and 47 no target date. Looked in the stored PIB releases, Parliament answers and corporation
+pages, for each of those lines by its own aliases and end stations. Five figures stated for exactly the catalogued line or
+project were added to `config/metro_curated.toml` (kept only while their quote stands in the stored document): lines without
+a cost 28 to 24, without a target date 47 to 46.
+
+| Line | Figure | Source |
+|---|---|---|
+| Jaipur Pink Line (Phase 1) | Rs 3,149 crore, estimated cost at approval | Rajya Sabha answer, 18 March 2020 |
+| Mumbai Monorail | Rs 2,460 crore, excluding taxes | MMRDA page |
+| Hyderabad Phase II (A) / (B) | Rs 24,269 / 19,579 crore: estimates of proposals, not approved costs (shown "as reported") | HMRL page |
+| Pune Swargate - Katraj | target February 2029 | PIB release, 16 August 2024 |
+
+Seen and not taken, because the figure is for something else: Joka - BBD Bag "about Rs 5,000 crore" (PIB, 30 December 2022; the
+catalogued Purple Line ends at Esplanade), Ballabhgarh - Mujesar Rs 500 crore (one section of the Violet Line), and August 2021
+for Najafgarh - Dhansa Bus Stand (1.2 km of the Grey Line). Wikipedia states costs for the Kolkata lines; it is not an official
+source and was not used. News items were searched for a few place names only.

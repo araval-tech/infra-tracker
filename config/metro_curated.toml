@@ -188,3 +188,50 @@ url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU1054_J10HG
   field = "status"
   value = { text = "operational" }
   quote = "Ahmedabad Metro Rail Project (Phase I is fully operational from December, 2024)"
+
+# --- Jaipur Phase 1: the cost the Central Government's answer to Parliament states -------------------------------
+[[doc]]
+url = "https://bucketapi.rajyasabha.digital/public-bucket/rsdebate/assetstore/13/76/45/137645122387903914136178710025044215170?response-content-type=application%2Fpdf&response-content-disposition=inline%3B+filename%3D%22137645122387903914136178710025044215170.pdf%22"
+
+  [[doc.fact]]
+  subject = "project:jaipur-phase-1"
+  field = "cost"
+  value = { number = 3149, kind = "sanctioned" }
+  quote = "Jaipur Metro Rail Project Phase-1 in 2013 for a route length of 12.067 km. at an estimated cost of ` 3,149 crore"
+  note = "estimated cost at approval, as the Minister told the Rajya Sabha on 18 March 2020"
+
+# --- Pune: the Katraj extension's completion date (Cabinet approval release) --------------------------------------
+[[doc]]
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2046088"
+
+  [[doc.fact]]
+  subject = "project:pune-swargate-katraj"
+  field = "target_date"
+  value = { date = "2029-02" }
+  quote = "is set to be completed by February, 2029"
+
+# --- Mumbai Monorail: MMRDA's own page ------------------------------------------------------------------------------
+[[doc]]
+url = "https://mmrda.maharashtra.gov.in/en/projects/transport/mumbai-monorail/overview"
+
+  [[doc.fact]]
+  subject = "line:mmrda-monorail"
+  field = "cost"
+  value = { number = 2460, kind = "unspecified", basis_text = "project cost excluding taxes" }
+  quote = "Project cost excluding taxes - Rs. 2460 crore"
+
+# --- Hyderabad Phase II: HMRL's estimate of proposals the Centre has not approved (not a sanctioned cost) ------------
+[[doc]]
+url = "https://hmrl.co.in/phase-ii/"
+
+  [[doc.fact]]
+  subject = "line:hmrl-phase-2-part-a"
+  field = "cost"
+  value = { number = 24269, kind = "unspecified", basis_text = "estimated cost of the proposal submitted to the Centre" }
+  quote = "5 corridors (76.4 km) as a JV project of GoI and GoTG with an estimated cost of Rs.24,269 Cr"
+
+  [[doc.fact]]
+  subject = "line:hmrl-phase-2-part-b"
+  field = "cost"
+  value = { number = 19579, kind = "unspecified", basis_text = "estimated cost of the proposal submitted to the Centre" }
+  quote = "Three corridors totalling 86.1 km, submitted on 21 June 2025, with an estimated cost of Rs. 19,579 crore"

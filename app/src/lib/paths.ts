@@ -1,4 +1,6 @@
 export const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+/** the public repository (the footer, the About page's "Contribute") */
+export const REPO_URL = 'https://github.com/araval-tech/infra-tracker';
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? '').replace(/\/$/, '');
 
 /** Path for a static asset or data file, honouring the base path. */

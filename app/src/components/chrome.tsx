@@ -12,6 +12,7 @@
 import Link from '@/components/link';
 import type {T} from '@/i18n';
 import {date} from '@/i18n';
+import {REPO_URL} from '@/lib/paths';
 import {GA_ON} from '@/lib/analytics';
 import {SECTIONS, sectionOf, type Sec} from '@/lib/sections';
 import {CookieSettings} from './consent/consent';
@@ -152,6 +153,7 @@ export function SiteFooter({t, asOf, fixture}: {t: T; asOf: string; fixture: boo
           <ReportLink fallback={t.href('/about/') + '#report'} slot="foot-report">
             {t('about.report_title')}
           </ReportLink>
+          <a href={REPO_URL} target="_blank" rel="noopener noreferrer" data-slot="foot-github">{t('site.github')}</a>
           <Link prefetch={false} href="/privacy/">{t('privacy.link')}</Link>
           {GA_ON ? <CookieSettings /> : null}
         </p>

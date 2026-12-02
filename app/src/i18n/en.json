@@ -36,7 +36,8 @@
       "one": "NHAI Data Lake, {date}. {none} project has no published route and is in lists only.",
       "other": "NHAI Data Lake, {date}. {none} projects have no published route and are in lists only."
     },
-    "about_short": "About"
+    "about_short": "About",
+    "github": "Contribute on GitHub"
   },
   "money": {
     "crore": "₹{value} crore",
@@ -782,6 +783,9 @@
     "contact": "Write to {email}.",
     "report_title": "Report a mistake",
     "report_mail": "Or e-mail {email}.",
+    "contribute_title": "Contribute",
+    "contribute_body": "The code is open source under the MIT licence. To fix something, add a source or improve a translation, see {guide} and open an issue or a pull request on {github}. A correction needs a link to an official source.",
+    "contribute_guide": "how to contribute",
     "intro": "All figures come from public government records. Where records disagree or are old, the page says so.",
     "data_title": "Sources",
     "map_title": "The map",

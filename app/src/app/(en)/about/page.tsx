@@ -8,6 +8,7 @@ import {PageFrame, PageHead, NextSteps} from '@/components/frame/frame';
 import {CountChips} from '@/components/browse/browse';
 import {pageT, pageLocale} from '@/i18n/page';
 import {here} from '@/lib/lang-links';
+import {REPO_URL} from '@/lib/paths';
 import '@/components/hubs/pages.css';
 
 const t = pageT;
@@ -37,6 +38,21 @@ export default async function About({params}: {params: Promise<{lang?: string}>}
           <TellUs pageId="about" name={t('site.name')} dataDate={s.as_of} open />
         </div>
         {mail('about.report_mail')}
+        <h2 id="contribute">{t('about.contribute_title')}</h2>
+        <p>
+          {rich(t, 'about.contribute_body', {
+            guide: (
+              <a href={REPO_URL + '/blob/master/CONTRIBUTING.md'} target="_blank" rel="noopener noreferrer">
+                {t('about.contribute_guide')}
+              </a>
+            ),
+            github: (
+              <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
+                GitHub
+              </a>
+            ),
+          })}
+        </p>
         {meta.preview ? (
           <>
             <h2>{t('about.preview_title')}</h2>

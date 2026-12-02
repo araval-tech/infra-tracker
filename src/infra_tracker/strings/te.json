@@ -332,6 +332,7 @@
   "enrich.ev.bid_l1": "అతి తక్కువ బిడ్ ప్రకటించారు",
   "enrich.ev.cost_revision": "ఖర్చు సవరించారు",
   "enrich.ev.tolling": "ఈ భాగంలో టోల్ ప్లాజా ఉన్నట్లు జాబితాలో ఉంది",
+  "enrich.ev.balance_for_award": "NHAI జాబితాలో: కాంట్రాక్టు ఇంకా అప్పగించాలి",
   "enrich.ev.planned": "{event} (ప్రణాళికలో ఉంది)",
   "enrich.ev.section": "{event}: {section}",
   "enrich.ev.status_under_construction": "నిర్మాణంలో ఉన్నట్లు తెలిపారు",

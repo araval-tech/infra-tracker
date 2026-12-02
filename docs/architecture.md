@@ -819,7 +819,8 @@ daily step `awards`, before `enrich`). Route verdicts (robots.txt, terms, what w
 * **Publishing.** Linked items → `enrich_events` (extractor `nhai_awards` / `exchange_filing`, `curated = False`) and
   `enrich_costs` (cost_kind `awarded_bid`, or `balance_work` for "Balance work ..."; basis `epc_contract` for EPC /
   item rate, `bid_project_cost` for HAM / BOT / TOT). NHAI events: LoA dates (and appointed dates of the
-  under-implementation list) of the last 24 months.
+  under-implementation list) of the last 24 months, and older ones where the linked record gives the same date itself;
+  a record approved and not awarded that the latest Balance-for-Award list shows: `balance_for_award`, reported.
 
 ## NHIDCL monthly status register
 

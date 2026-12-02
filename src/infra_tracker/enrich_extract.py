@@ -51,6 +51,8 @@ STAGE = {"sanction": "sanction", "foundation_stone": "construction", "award": "a
          "status_under_construction": "construction",
          # a fee plaza listed on the stretch (sources/ihmcl_plazas.py): evidence of tolling, never read from text
          "tolling": "completion",
+         # in NHAI's list of approved works still to be awarded (sources/nhai_awards.py), never read from text
+         "balance_for_award": "tender",
          # curated-only steps before a sanction (milestones.py: announced, survey, DPR, land, clearances)
          "announcement": "concept_dpr", "survey": "concept_dpr", "dpr_submitted": "concept_dpr",
          "dpr_approved": "concept_dpr", "land_acquisition": "land_clearances", "clearance": "land_clearances",
@@ -60,7 +62,8 @@ CURATED_ONLY = ("announcement", "survey", "dpr_submitted", "dpr_approved", "land
                 "tender_invited")
 # the LLM prompt (LLM_SYSTEM, cached by its text) names these; bid_l1 comes from l1_context on its awards; the
 # curated-only milestone types stay out of the prompt (its text, and so its cache, is unchanged)
-LLM_EVENT_TYPES = tuple(t for t in EVENT_TYPES if t not in ("bid_l1", "tolling") and t not in CURATED_ONLY)
+LLM_EVENT_TYPES = tuple(t for t in EVENT_TYPES
+                        if t not in ("bid_l1", "tolling", "balance_for_award") and t not in CURATED_ONLY)
 
 L1 = re.compile(r"\bdeclared\s+(?:as\s+)?(?:the\s+)?(?:l-?1|lowest)\b|"
                 r"(?<!second-)(?<!second\s)(?<!2nd\s)(?<!2nd-)(?<!third-)\blowest\s+(?:\(l-?1\)\s+)?bidd?er\b|"

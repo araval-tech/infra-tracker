@@ -332,6 +332,7 @@
   "enrich.ev.bid_l1": "सर्वात कमी बोली जाहीर",
   "enrich.ev.cost_revision": "खर्चात बदल",
   "enrich.ev.tolling": "या भागावर टोल नाका नोंदलेला आहे",
+  "enrich.ev.balance_for_award": "NHAI च्या यादीत: कंत्राट देणे बाकी",
   "enrich.ev.planned": "{event} (नियोजित)",
   "enrich.ev.section": "{event}: {section}",
   "enrich.ev.status_under_construction": "बांधकाम सुरू असल्याचे कळवले",

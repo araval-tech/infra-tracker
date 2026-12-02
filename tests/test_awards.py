@@ -11,6 +11,7 @@ from sqlalchemy import select
 
 from infra_tracker import corridors as C
 
+from infra_tracker import db
 from infra_tracker import enrich_store as es
 from infra_tracker.sources import award_link as L
 from infra_tracker.sources import award_store as S
@@ -167,6 +168,62 @@ def test_nhai_rows_publish_events_and_costs(engine):
     with engine.connect() as conn:
         n = conn.execute(select(es.enrich_events.c.extractor)).fetchall()
     assert sorted(x.extractor for x in n) == ["nhai_awards", "rule"]
+
+
+def _store_list(engine, name, kind, text, status_as_on="2026-11-01"):
+    url = f"https://nhai.gov.in/x/{name}.pdf"
+    did = S.doc_key(N.SOURCE, url)
+    with engine.begin() as conn:
+        conn.execute(S.award_documents.insert().values(id=did, source=N.SOURCE, url=url, kind=kind, sha256=name, text=text,
+                                                       status="ok", status_as_on=status_as_on))
+    N.store_rows(engine, did, name, {"url": url, "kind": kind, "report_month": status_as_on[:7], "label": kind},
+                 N.parse_list(text, kind) | {"status_as_on": status_as_on})
+
+
+def _nhai_events(engine):
+    with engine.connect() as conn:
+        return [dict(r) for r in conn.execute(select(es.enrich_events).where(
+            es.enrich_events.c.extractor == "nhai_awards")).mappings()]
+
+
+def _set(engine, **values):
+    with engine.begin() as conn:
+        conn.execute(db.registry_projects.update().where(db.registry_projects.c.public_id == PKG9).values(**values))
+
+
+ROW9 = ("Construction of 8-lane access controlled Expressway from km 128.000 to km 154.600 of Vadodara-Mumbai\n"
+        "Expressway (Karvad to Jujuwa Section) in Gujarat on EPC mode (Pkg-IX)\n")
+
+
+def test_an_older_date_is_published_only_when_the_record_gives_it_too(engine):
+    _setup(engine)
+    _store_list(engine, "ans", "awarded_not_started", f"1\nBalance work for {ROW9}NE-04 26.6 09-11-2021 865.90 EPC 8L "
+                                                      "Ashoka Buildcon Ltd. Gujarat\n")
+    _set(engine, loa_date="2021-11-10")
+    N.link_and_publish(engine, since="2024-11-01", log=lambda *_: None)
+    assert _nhai_events(engine) == []
+    _set(engine, loa_date="2021-11-09")
+    N.link_and_publish(engine, since="2024-11-01", log=lambda *_: None)
+    ev = _nhai_events(engine)
+    assert [(e["entity_id"], e["event_type"], e["event_date"], e["date_verified"]) for e in ev] == [
+        (PKG9, "award", "2021-11-09", True)]
+    with engine.connect() as conn:
+        kinds = [c.cost_kind for c in conn.execute(select(es.enrich_costs).where(es.enrich_costs.c.extractor == "nhai_awards"))]
+    assert kinds == ["awarded_bid"]  # the record is this balance work: not awarded again
+
+
+def test_balance_for_award_is_evidence_only_for_a_record_not_awarded(engine):
+    _setup(engine)
+    _store_list(engine, "bfa", "balance_for_award", f"1\n{ROW9}NE-04 26.6 EPC 8L Gujarat\n")
+    _set(engine, status_key="under_construction")
+    N.link_and_publish(engine, log=lambda *_: None)
+    assert _nhai_events(engine) == []  # the Data Lake says it is being built: an older list row says nothing new
+    _set(engine, status_key="approved_not_awarded")
+    N.link_and_publish(engine, log=lambda *_: None)
+    (e,) = _nhai_events(engine)
+    assert (e["entity_id"], e["event_type"], e["event_date"], e["date_kind"], e["date_basis"]) == (
+        PKG9, "balance_for_award", "2026-11-01", "reported", "document_date")
+    assert e["quote_verified"] and e["title"] == "Listed by NHAI as still to be awarded"
 
 
 # ---------------------------------------------------------------------------

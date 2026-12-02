@@ -23,7 +23,9 @@ than the package are kept but never published as the package's completion (`nhai
 
 Published (extractor `nhai_completed`): one `completion` event per linked package, date_kind `reported`,
 date = "status as on" of the first list that shows it (date_basis document_date), confidence 0.9 (accepted link) or
-0.6 (weak); data: every list month that shows it and the last month that did not (`absent_in`).
+0.6 (weak); data: every list month that shows it and the last month that did not (`absent_in`). A row that is a
+record's operation / maintenance contract is not its completion; it is published as that contract's `award` (LoA) and
+`appointed_date` instead, each only when the linked record (accepted) gives the same date itself.
 """
 
 from __future__ import annotations
@@ -339,6 +341,44 @@ def link_rows(eng, log=print) -> dict:
     return dict(st)
 
 
+def contract_events(eng, contracts: dict[str, list[dict]], docs: dict[str, dict], now: str) -> list[dict]:
+    """`award` / `appointed_date` of operation and maintenance contracts (rows that are not a completion), when the
+    linked record's own date is the row's and no other NHAI list has published that date for it."""
+    from .. import enrich_store as es
+
+    P = db.registry_projects
+    with eng.connect() as conn:
+        reg = {x.public_id: dict(x._mapping) for x in conn.execute(select(P.c.public_id, P.c.loa_date, P.c.appointed_date))}
+        held = {tuple(x) for x in conn.execute(select(es.enrich_events.c.entity_id, es.enrich_events.c.event_type,
+                                                      es.enrich_events.c.event_date)
+                                               .where(es.enrich_events.c.extractor == NA.SOURCE))}
+    events = []
+    for eid, rs in contracts.items():
+        rs.sort(key=lambda r: (r["status_as_on"] or "", r["sr_no"] or 0))
+        for et, col in NA.REG_DATE.items():
+            r = next((r for r in rs if NA.same_date(r, reg, et, r[col])), None)
+            if r is None or (eid, et, r[col]) in held:
+                continue
+            d = docs.get(r["doc_id"]) or {}
+            quote = r["quote"] or ""
+            if not NA.lines_in_order(quote, d.get("text") or "") or not NA._dmy_in(r[col], quote):
+                continue
+            data = {"list_kind": KIND, "list_label": LABEL, "status_as_on": r["status_as_on"], "sr_no": r["sr_no"],
+                    "nh": r["nh"], "length_km": r["length_km"], "contractor": r["contractor"],
+                    "link_status": r["link_status"], "link_score": r["link_score"],
+                    "link_reasons": db.loads(r["link_reasons"], []) or [], "doc_title": f"NHAI MIS: {LABEL}",
+                    "doc_date": r["status_as_on"], "parse_quality": r["parse_quality"], "not_works": r["not_works"]}
+            events.append({"id": S.sid(SOURCE, eid, et, r[col]), "entity_id": eid, "entity_kind": "project",
+                           "event_type": et, "stage": S.stage_of(et), "event_date": r[col], "date_kind": "actual",
+                           "date_basis": "stated", "scope": "whole", "section": None, "title": S.event_title(et),
+                           "quote": quote[:1200], "quote_verified": True, "date_verified": True, "source": SOURCE,
+                           "source_url": d.get("url"), "doc_id": r["doc_id"],
+                           "publisher": f"NHAI MIS list: {LABEL} (status as on {r['status_as_on']})",
+                           "confidence": CONFIDENT, "extractor": SOURCE, "curated": False, "data": db.dumps(data),
+                           "first_seen_at": now, "updated_at": now})
+    return events
+
+
 def link_and_publish(eng, log=print) -> dict:
     ensure_tables(eng)
     linked = link_rows(eng, log=log)
@@ -349,10 +389,15 @@ def link_and_publish(eng, log=print) -> dict:
         rows = [dict(r) for r in conn.execute(select(nhai_completed_rows)).mappings() if cur.get(r["doc_id"]) == r["doc_sha"]]
     months = sorted({d["status_as_on"] for d in docs.values() if d.get("status_as_on")})
     by_entity: dict[str, list[dict]] = defaultdict(list)
+    contracts: dict[str, list[dict]] = defaultdict(list)
     for r in rows:
         if r["entity_id"] and r["link_status"] in ("accepted", "weak") and not r["not_works"]:
             by_entity[r["entity_id"]].append(r)
-    events, now = [], db.now_iso()
+        elif r["entity_id"] and r["link_status"] == "accepted":
+            contracts[r["entity_id"]].append(r)
+    now = db.now_iso()
+    events = contract_events(eng, contracts, docs, now)
+    n_contract = len(events)
     for eid, rs in by_entity.items():
         rs.sort(key=lambda r: (r["status_as_on"] or "", r["link_status"] != "accepted", r["sr_no"] or 0))
         first = rs[0]
@@ -382,8 +427,10 @@ def link_and_publish(eng, log=print) -> dict:
                        "extractor": SOURCE, "curated": False, "data": db.dumps(data), "first_seen_at": now,
                        "updated_at": now})
     pub = S.publish(eng, SOURCE, events, [])
-    out = {"linked": linked, "lists": len(docs), "packages_with_evidence": len(events),
-           "accepted": sum(e["confidence"] == CONFIDENT for e in events), **{f"published_{k}": v for k, v in pub.items()}}
+    done = events[n_contract:]
+    out = {"linked": linked, "lists": len(docs), "packages_with_evidence": len(done),
+           "accepted": sum(e["confidence"] == CONFIDENT for e in done), "contract_events": n_contract,
+           **{f"published_{k}": v for k, v in pub.items()}}
     log(f"[nhai_completed] {out}")
     return out
 

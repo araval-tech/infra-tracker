@@ -23,9 +23,11 @@ while it belongs to the latest month; it is re-parsed only when its sha256 chang
 
 Events (enrich_events, extractor `nhai_awards`): `award` on the LoA date (awarded-not-started, awarded-in-FY and
 under-implementation rows) and `appointed_date` (under-implementation rows), for dates in the window (default the
-last 24 months); confidence 0.9 when the registry link is confident, 0.6 when weak. The awarded cost goes to
+last 24 months) and, for older dates, where the linked record gives the same date itself; confidence 0.9 when the
+registry link is confident, 0.6 when weak. `balance_for_award` (reported, dated by the latest list that shows it) for
+a record NHAI gives as approved and not awarded whose row is in the Balance-for-Award list. The awarded cost goes to
 enrich_costs (cost_kind `balance_work` for "Balance work ..." rows, else `awarded_bid`; basis `epc_contract` for
-EPC / item-rate / PBMC, `bid_project_cost` for HAM / BOT / TOT). Balance-for-award rows are stored (status only).
+EPC / item-rate / PBMC, `bid_project_cost` for HAM / BOT / TOT).
 """
 
 from __future__ import annotations
@@ -615,9 +617,19 @@ def ancillary(r: dict, reg: dict | None) -> str | None:
     return None
 
 
-def derive_items(rows: list[dict], since: str) -> list[dict]:
+REG_DATE = {"award": "loa_date", "appointed_date": "appointed_date"}
+
+
+def same_date(r: dict, reg: dict[str, dict], event_type: str, iso: str | None) -> bool:
+    """True when the record the row is linked to (accepted) gives this very date itself: the row is its own contract."""
+    own = (reg.get(r.get("entity_id") or "") or {}).get(REG_DATE[event_type])
+    return bool(iso) and r.get("link_status") == "accepted" and own == iso
+
+
+def derive_items(rows: list[dict], since: str, reg: dict[str, dict] | None = None) -> list[dict]:
     """award (LoA) and appointed_date items from list rows, one per (project text, type, date); the earliest list
-    that shows it is the item's source, every list month that shows it is kept in data.seen_in."""
+    that shows it is the item's source, every list month that shows it is kept in data.seen_in. A date before `since`
+    counts only when the linked record in `reg` gives the same date (same_date)."""
     items: dict[str, dict] = {}
     rows = sorted(rows, key=lambda r: (r.get("status_as_on") or r.get("report_month") or "", r["list_kind"], r["sr_no"] or 0))
     for r in rows:
@@ -627,7 +639,7 @@ def derive_items(rows: list[dict], since: str) -> list[dict]:
         if r["list_kind"] == "under_implementation" and r.get("appointed_date"):
             evs.append(("appointed_date", r["appointed_date"]))
         for et, d in evs:
-            if d < since:
+            if d < since and not same_date(r, reg or {}, et, d):
                 continue
             key = S.sid(SOURCE, et, d, _norm(r["project"])[:240])
             it = items.get(key)
@@ -640,6 +652,45 @@ def derive_items(rows: list[dict], since: str) -> list[dict]:
                 continue
             items[key] = {"id": key, "event_type": et, "event_date": d, "row": r, "seen_in": [month]}
     return list(items.values())
+
+
+def awaiting_events(rows: list[dict], docs: dict, reg: dict[str, dict], now: str) -> list[dict]:
+    """One `balance_for_award` event per record the Data Lake gives as approved and not awarded and the latest
+    Balance-for-Award list shows (accepted link, the work itself: not a smaller work or a consultancy on it)."""
+    from .nhai_completed import not_works
+
+    bfa = [r for r in rows if r["list_kind"] == "balance_for_award" and r.get("status_as_on")]
+    latest = max((r["status_as_on"] for r in bfa), default=None)
+    seen: dict[str, set] = {}
+    best: dict[str, dict] = {}
+    for r in bfa:
+        rec = reg.get(r.get("entity_id") or "")
+        if rec is None or r.get("link_status") != "accepted" or rec["status_key"] != "approved_not_awarded" \
+                or not_works(r["project"]) or ancillary(r, rec):
+            continue
+        seen.setdefault(r["entity_id"], set()).add(r["status_as_on"])
+        if r["status_as_on"] == latest and ((r["link_score"] or 0) > (best.get(r["entity_id"], {}).get("link_score") or 0)):
+            best[r["entity_id"]] = r
+    out = []
+    for eid, r in best.items():
+        d, quote = docs.get(r["doc_id"]), r["quote"] or ""
+        if d is None or not lines_in_order(quote, d.text or ""):
+            continue
+        label = LIST_LABEL[r["list_kind"]]
+        data = {"list_kind": r["list_kind"], "list_label": label, "status_as_on": latest, "seen_in": sorted(seen[eid]),
+                "sr_no": r["sr_no"], "mode": r.get("mode"), "length_km": r.get("length_km"), "nh": r.get("nh"),
+                "link_status": r["link_status"], "link_score": r["link_score"],
+                "link_reasons": db.loads(r.get("link_reasons"), []) or [], "doc_title": f"NHAI MIS: {label}",
+                "doc_date": latest, "parse_quality": r.get("parse_quality")}
+        out.append({"id": S.sid("nhai_awards-bfa", eid), "entity_id": eid, "entity_kind": "project",
+                    "event_type": "balance_for_award", "stage": S.stage_of("balance_for_award"), "event_date": latest,
+                    "date_kind": "reported", "date_basis": "document_date", "scope": "whole", "section": None,
+                    "title": S.event_title("balance_for_award"), "quote": quote[:1200], "quote_verified": True,
+                    "date_verified": True, "source": SOURCE, "source_url": d.url, "doc_id": r["doc_id"],
+                    "publisher": f"NHAI MIS list: {label} (status as on {latest})", "confidence": S.CONFIDENT,
+                    "extractor": SOURCE, "curated": False, "data": db.dumps(data), "first_seen_at": now,
+                    "updated_at": now})
+    return out
 
 
 def link_and_publish(eng, *, since: str | None = None, log=print) -> dict:
@@ -656,8 +707,9 @@ def link_and_publish(eng, *, since: str | None = None, log=print) -> dict:
                                                      S.award_documents.c.title, S.award_documents.c.text))}
         reg = {x.public_id: dict(x._mapping) for x in conn.execute(select(
             db.registry_projects.c.public_id, db.registry_projects.c.length_km, db.registry_projects.c.loa_date,
-            db.registry_projects.c.cost_cr, db.registry_projects.c.name))}
-    items = derive_items(rows, since)
+            db.registry_projects.c.appointed_date, db.registry_projects.c.cost_cr, db.registry_projects.c.name,
+            db.registry_projects.c.status_key))}
+    items = derive_items(rows, since, reg)
     now = db.now_iso()
     events, costs, staged = [], [], []
     st = Counter()
@@ -715,7 +767,9 @@ def link_and_publish(eng, *, since: str | None = None, log=print) -> dict:
             costs.append({"id": S.sid("nhai_awards-cost", r["entity_id"], amt, it["event_date"]),
                           "entity_id": r["entity_id"], "entity_kind": r["entity_kind"] or "project",
                           "item_type": "document", "item_id": r["doc_id"],
-                          "cost_kind": "balance_work" if r.get("balance_work") else "awarded_bid",
+                          # a record that is itself the balance work (its own LoA date) was not awarded again
+                          "cost_kind": "balance_work" if r.get("balance_work") and not same_date(
+                              r, reg, "award", it["event_date"]) else "awarded_bid",
                           "amount_inr": amt, "basis": _basis(r.get("mode")), "as_of_date": it["event_date"],
                           "incl_gst": None, "scope_km": r.get("length_km"),
                           "scope_note": "balance work" if r.get("balance_work") else None,
@@ -729,6 +783,7 @@ def link_and_publish(eng, *, since: str | None = None, log=print) -> dict:
         conn.execute(S.award_items.delete().where(S.award_items.c.source == SOURCE))
         for s_ in {x["id"]: x for x in staged}.values():
             conn.execute(S.award_items.insert().values(**s_))
+    events += awaiting_events(rows, docs, reg, now)
     pub = S.publish(eng, SOURCE, events, costs)
     out = {"items": len(staged), "by_status": dict(st), **{f"published_{k}": v for k, v in pub.items()}}
     log(f"[nhai_awards] {out}")

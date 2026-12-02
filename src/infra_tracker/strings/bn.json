@@ -332,6 +332,7 @@
   "enrich.ev.bid_l1": "সবচেয়ে কম দর ঘোষণা",
   "enrich.ev.cost_revision": "খরচ সংশোধিত",
   "enrich.ev.tolling": "এই অংশে টোল প্লাজা তালিকায় আছে",
+  "enrich.ev.balance_for_award": "NHAI-এর তালিকায়: বরাত দেওয়া বাকি",
   "enrich.ev.planned": "{event} (পরিকল্পিত)",
   "enrich.ev.section": "{event}: {section}",
   "enrich.ev.status_under_construction": "কাজ চলছে বলে জানানো হয়েছে",

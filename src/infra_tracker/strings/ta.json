@@ -332,6 +332,7 @@
   "enrich.ev.bid_l1": "மிகக் குறைந்த விலைப்புள்ளி அறிவிக்கப்பட்டது",
   "enrich.ev.cost_revision": "செலவு திருத்தப்பட்டது",
   "enrich.ev.tolling": "இந்தப் பகுதியில் சுங்கச்சாவடி பட்டியலிடப்பட்டுள்ளது",
+  "enrich.ev.balance_for_award": "NHAI பட்டியலில்: ஒப்பந்தம் இன்னும் வழங்கப்படவில்லை",
   "enrich.ev.planned": "{event} (திட்டமிடப்பட்டது)",
   "enrich.ev.section": "{event}: {section}",
   "enrich.ev.status_under_construction": "கட்டுமானப் பணி நடப்பதாகத் தெரிவிக்கப்பட்டது",

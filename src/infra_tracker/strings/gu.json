@@ -332,6 +332,7 @@
   "enrich.ev.bid_l1": "સૌથી ઓછી બિડ જાહેર",
   "enrich.ev.cost_revision": "ખર્ચ સુધારાયો",
   "enrich.ev.tolling": "આ ભાગ પર ટોલ પ્લાઝા નોંધાયેલું છે",
+  "enrich.ev.balance_for_award": "NHAI ની યાદીમાં: કોન્ટ્રાક્ટ આપવાનો બાકી",
   "enrich.ev.planned": "{event} (આયોજનમાં)",
   "enrich.ev.section": "{event}: {section}",
   "enrich.ev.status_under_construction": "કામ ચાલુ હોવાનું જણાવાયું",

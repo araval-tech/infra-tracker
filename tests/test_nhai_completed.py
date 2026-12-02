@@ -7,6 +7,7 @@ Dholera / VME registry fixture (shown there as under construction); row 2 is a w
 from sqlalchemy import select
 
 from infra_tracker import corridors as C
+from infra_tracker import db
 from infra_tracker import enrich_store as es
 from infra_tracker.sources import nhai_completed as NC
 
@@ -67,3 +68,25 @@ def test_link_publish_first_listing(engine):
     assert '"absent_in": "2026-10-01"' in e["data"]  # not in the October list: completed in October 2026
     s = NC.summary(engine)
     assert s["packages_with_evidence"] == 1 and s["shown_not_done"] == 1
+
+
+def test_an_operation_contract_row_is_its_award_not_a_completion(engine):
+    load_fixture(engine)
+    C.rebuild(engine, log=lambda *_: None)
+    NC.ensure_tables(engine)
+    text = fixture_text("nhai_completed_excerpt.txt").replace("\nDelhi-Vadodara Greenfield Alignment (NH-148N) (Pkg-10)",
+                                                             "\nOperation and Maintenance of Delhi-Vadodara Greenfield "
+                                                             "Alignment (NH-148N) (Pkg-10)")
+    NC.store_list(engine, {"url": URL, "report_month": "2026-10"}, text, sha="s10")
+
+    def published(**values):
+        with engine.begin() as conn:
+            conn.execute(db.registry_projects.update().where(db.registry_projects.c.public_id == PKG10).values(**values))
+        NC.link_and_publish(engine, log=lambda *_: None)
+        with engine.connect() as conn:
+            return sorted((r.event_type, r.event_date, r.date_kind) for r in conn.execute(select(es.enrich_events).where(
+                es.enrich_events.c.extractor == NC.SOURCE, es.enrich_events.c.entity_id == PKG10)))
+
+    assert published(loa_date="2020-06-16", appointed_date=None) == []  # another date: not shown to be this contract
+    assert published(loa_date="2020-06-15", appointed_date="2021-01-01") == [
+        ("appointed_date", "2021-01-01", "actual"), ("award", "2020-06-15", "actual")]

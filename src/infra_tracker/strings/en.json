@@ -330,6 +330,7 @@
   "enrich.ev.bid_l1": "Lowest bid declared",
   "enrich.ev.cost_revision": "Cost revised",
   "enrich.ev.tolling": "Fee plaza listed on this stretch",
+  "enrich.ev.balance_for_award": "Listed by NHAI as still to be awarded",
   "enrich.ev.planned": "{event} (planned)",
   "enrich.ev.section": "{event}: {section}",
   "enrich.ev.status_under_construction": "Reported under construction",

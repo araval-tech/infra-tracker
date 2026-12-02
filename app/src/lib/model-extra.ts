@@ -143,6 +143,37 @@ export type CorridorPackage = {
   sub: string | null;
 };
 
+/** A contract package as published sources list it (contract 2.23; scripts/prepare-views.mjs rosterView). */
+export type RosterPackage = {
+  label: string;
+  place: string | null;
+  km: [number, number][];
+  len: number | null;
+  src: Src[];
+  /** no official or company source names it */
+  news: boolean;
+};
+export type RosterMissing = RosterPackage & {
+  builder: string | null;
+  awarded: string | null;
+  cost_cr: number | null;
+  /** listed: a source says what it waits for (`listed`, as of `listed_on`); none: no status data found */
+  state: 'listed' | 'none';
+  why: string | null;
+  listed: string | null;
+  listed_on: string | null;
+  tender: string | null;
+};
+export type Roster = {
+  listed: number;
+  /** every total a source states; whole: of this road (not of a part of it) */
+  totals: {n: number; whole: boolean; quote: string; src: Src}[];
+  differ: boolean;
+  no_total: boolean;
+  missing: RosterMissing[];
+  found: (RosterPackage & {id: string; page: boolean})[];
+};
+
 export type CorridorView = {
   id: string;
   slug: string;
@@ -176,6 +207,8 @@ export type CorridorView = {
   tenders: TenderRow[];
   /** "Where it stands" (road_milestones.py rollup_block): each step counted over the works packages; null on exports without it */
   milestones?: Milestones | null;
+  /** the contract packages published sources list; null on exports without it and on roads without a roster */
+  roster?: Roster | null;
   source: {label: string; url: string; snapshot_date: string} | null;
   as_of: string;
 };

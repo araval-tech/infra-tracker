@@ -1,0 +1,409 @@
+"""Package rosters (config/package_rosters.toml): the contract packages of a road as published sources list them,
+matched to the tracker's records. docs/architecture.md, "Contract package rosters".
+
+The tracker's cards start from what NHAI's Data Lake feed (and the agencies' pages) list; a contract package missing
+there would never be seen. A roster starts from the other side. `attach` (citizen_export, contract 2.23) puts a
+`package_roster` block on the road's card and on its section cards: every package with its sourced facts and what the
+tracker holds for it:
+    record   one record of the tracker is this package (`record` = its card id)
+    listed   no record, but the source is a list that says what it is waiting for (`listed`: balance_for_award,
+             awarded_not_started, tender; `listed_on` its date)
+    none     no record and no status data found (`listed` progress_report: the last progress report found, `listed_on`)
+The block is the only thing added: no rollup, total, status count, length, map layer or min row reads it, so a package
+without a record is never counted as complete, late or under construction.
+
+Matching is by rule, inside one road (one section, where the roster names it), one to one; anything not certain stays
+unmatched with the reason in `why`: none_found | differs (same number, another stretch) | ambiguous (two records, or
+two packages for one record) | record_missing.
+"""
+
+from __future__ import annotations
+
+import re
+import tomllib
+import unicodedata
+from datetime import date
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from . import config, names
+from . import corridors as C
+
+CONFIG_FILE = config.REPO_ROOT / "config" / "package_rosters.toml"
+KINDS = ("cabinet", "pib", "parliament", "nhai_list", "nhai_tender", "agency", "contractor_filing", "specialist", "news")
+NOT_PRIMARY = ("specialist", "news")
+LISTS = ("balance_for_award", "awarded_not_started", "tender", "progress_report")
+WHY = ("none_found", "differs", "ambiguous", "record_missing")
+SOURCE_KEYS = {"id", "kind", "publisher", "title", "url", "date", "list", "tender"}
+ROAD_KEYS = {"id", "page", "sections", "totals", "no_total", "packages"}
+PACKAGE_KEYS = {"label", "section", "from", "to", "km", "length_km", "contractor", "awarded", "value_cr", "source",
+                "quote", "also", "correction", "record", "record_why"}
+_WORDS = {w: n for n, w in enumerate("one two three four five six seven eight nine ten eleven twelve".split(), 1)}
+_MONTHS = {m: n for n, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split(), 1)}
+
+
+def load(path: Path | None = None) -> dict:
+    with open(path or CONFIG_FILE, "rb") as fh:
+        return tomllib.load(fh)
+
+
+# ---------------------------------------------------------------------------
+# checks: every fact stands in a quote
+# ---------------------------------------------------------------------------
+
+def _norm(s: str) -> str:
+    s = re.sub(r"[‐‑‒–—−]", "-", unicodedata.normalize("NFKC", s))
+    return re.sub(r"\s+", " ", re.sub(r"\bm/s\.?\s*", "", s, flags=re.I)).strip().casefold()
+
+
+def _numbers(text: str) -> set[float]:
+    """Every number in a text: 1,234.5 -> 1234.5, a chainage 225+770 -> 225.77, "(-)0+270" -> -0.27."""
+    t = _norm(text)
+    out = set()
+    for m in re.finditer(r"(\(-\)\s*)?(\d[\d,]*(?:\.\d+)?)(?:\+(\d{3}))?", t):
+        v = float(m.group(2).replace(",", "")) + (int(m.group(3)) / 1000 if m.group(3) else 0)
+        out.add(round(-v if m.group(1) else v, 4))
+    return out | {float(n) for w, n in _WORDS.items() if re.search(rf"\b{w}\b", t)}
+
+
+def _dates(text: str) -> set[str]:
+    """Dates written 05-03-2021, 12/05/2021, 16.12.2021 (day first) or 31-Jul-20."""
+    out = set()
+    for d, m, y in re.findall(r"(?<!\d)(\d{1,2})[-/.](\d{1,2}|[A-Za-z]{3})[-/.](\d{4}|\d{2})(?!\d)", text):
+        mo = int(m) if m.isdigit() else _MONTHS.get(m.lower(), 0)
+        try:
+            out.add(date(int(y) + (2000 if len(y) == 2 else 0), mo, int(d)).isoformat())
+        except ValueError:
+            continue
+    return out
+
+
+def ranges(p: dict) -> list[list[float]]:
+    km = p.get("km") or []
+    return [list(r) for r in km] if km and isinstance(km[0], list) else [list(km)] if km else []
+
+
+def _source_errors(s: dict) -> list[str]:
+    # an undated document has no date here (never the day it was read); a status list is nothing without its date
+    errs = [f"missing {k}" for k in ("id", "kind", "publisher", "url", *(["date"] if s.get("list") else [])) if not s.get(k)]
+    errs += [f"unknown key {k}" for k in sorted(set(s) - SOURCE_KEYS)]
+    if s.get("kind") and s["kind"] not in KINDS:
+        errs.append(f"unknown kind {s['kind']!r}")
+    if s.get("url") and not str(s["url"]).startswith("https://"):
+        errs.append("url must be https")
+    if s.get("list") and s["list"] not in LISTS:
+        errs.append(f"unknown list {s['list']!r}")
+    try:
+        if s.get("date") is not None:
+            date.fromisoformat(str(s["date"]))
+    except ValueError:
+        errs.append("date must be YYYY-MM-DD")
+    return errs
+
+
+def _quote_errors(where: dict, sources: dict) -> list[str]:
+    errs = []
+    if not str(where.get("source") or "").strip():
+        errs.append("missing source")
+    elif where["source"] not in sources:
+        errs.append(f"unknown source {where['source']!r}")
+    q = str(where.get("quote") or "").strip()
+    if len(q) < 8:
+        errs.append("missing quote")
+    elif names.redact_people(q) != q:
+        errs.append("quote names a person")
+    return errs
+
+
+def _package_errors(p: dict, road: dict, sources: dict, corrections: dict) -> list[str]:
+    errs = [f"unknown key {k}" for k in sorted(set(p) - PACKAGE_KEYS)]
+    if not p.get("label"):
+        errs.append("missing label")
+    if p.get("section") and p["section"] not in (road.get("sections") or {}):
+        errs.append(f"unknown section {p['section']!r}")
+    if bool(p.get("record")) != bool(p.get("record_why")):
+        errs.append("record and record_why go together")
+    if p.get("correction"):
+        if set(p) - {"label", "correction"}:
+            errs.append("a correction entry takes only label and correction")
+        c = corrections.get(p["correction"])
+        if not c or not (c.get("package") or {}).get("quote"):
+            errs.append(f"no package in corrections.toml entry {p['correction']!r}")
+        elif _number(p.get("label") or "") != str(c["package"].get("no")):
+            errs.append("label and the correction's package number differ")
+        return errs
+    errs += _quote_errors(p, sources)
+    for a in p.get("also") or []:
+        errs += [f"also: {e}" for e in _quote_errors(a, sources)]
+    text = " | ".join(str(x.get("quote") or "") for x in [p, *(p.get("also") or [])])
+    norm, nums = _norm(text), _numbers(text)
+    for k in ("label", "from", "to", "contractor"):
+        if p.get(k) and _norm(p[k]) not in norm:
+            errs.append(f"{k} {p[k]!r} is not in a quote")
+    for r in ranges(p):
+        if len(r) != 2 or r[0] >= r[1]:
+            errs.append(f"km must be [from, to]: {r}")
+        errs += [f"km {v} is not in a quote" for v in r if round(float(v), 4) not in nums]
+    for k in ("length_km", "value_cr"):
+        if p.get(k) is not None and round(float(p[k]), 4) not in nums:
+            errs.append(f"{k} {p[k]} is not in a quote")
+    if p.get("awarded") and p["awarded"] not in _dates(text):
+        errs.append(f"awarded {p['awarded']} is not in a quote")
+    if p.get("contractor") and names.possible_individual(p["contractor"]):
+        errs.append("contractor may be a private individual")
+    return errs
+
+
+def validate(cfg: dict, corrections: list[dict] | None = None) -> list[str]:
+    """Every problem in a roster file, as "where: what". A package without a source or a quote is one."""
+    if corrections is None:
+        from .enrich_extract import load_corrections
+        corrections = load_corrections()
+    by_corr = {c.get("id"): c for c in corrections}
+    sources = {s.get("id"): s for s in cfg.get("source", [])}
+    errs = [f"source {s.get('id')}: {e}" for s in cfg.get("source", []) for e in _source_errors(s)]
+    ids = [s.get("id") for s in cfg.get("source", [])] + [r.get("id") for r in cfg.get("road", [])]
+    errs += [f"duplicate id {i}" for i in sorted({i for i in ids if ids.count(i) > 1}, key=str)]
+    for road in cfg.get("road", []):
+        rid = road.get("id")
+        errs += [f"road {rid}: unknown key {k}" for k in sorted(set(road) - ROAD_KEYS)]
+        errs += [f"road {rid}: missing {k}" for k in ("id", "page", "packages") if not road.get(k)]
+        totals = road.get("totals") or []
+        if bool(road.get("no_total")) == any(t.get("scope") == "whole" for t in totals):
+            errs.append(f"road {rid}: give the stated total for the whole road, or no_total (why there is none)")
+        for t in totals:
+            e = _quote_errors(t, sources)
+            if t.get("scope") not in ("whole", "part", *(road.get("sections") or {})):
+                e.append(f"unknown scope {t.get('scope')!r}")
+            if not isinstance(t.get("count"), int) or float(t["count"]) not in _numbers(str(t.get("quote") or "")):
+                e.append(f"count {t.get('count')} is not in the quote")
+            errs += [f"road {rid}, total {t.get('count')}: {x}" for x in e]
+        seen = set()
+        for p in road.get("packages") or []:
+            key = (p.get("section"), _norm(p.get("label") or ""), str(p.get("km")))
+            if key in seen:
+                errs.append(f"road {rid}, {p.get('label')}: listed twice")
+            seen.add(key)
+            errs += [f"road {rid}, {p.get('label')}: {e}" for e in _package_errors(p, road, sources, by_corr)]
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# matching
+# ---------------------------------------------------------------------------
+
+_NO = re.compile(r"(?<![a-z])(?:pkg|package|pack|group)[\s.:-]*(?:no\.?\s*)?([ivxl]{1,6}|\d{1,3})(?:[\s-]?([ab]))?(?![a-z0-9])", re.I)
+
+
+def _number(text: str) -> str | None:
+    """The package number a label or a record's name carries: "Pkg-IV" -> "4", "Package VII B" -> "7B"."""
+    m = _NO.search(_norm(text))
+    if not m:
+        return None
+    n = int(m.group(1)) if m.group(1).isdigit() else C.roman_to_int(m.group(1))
+    return f"{n}{(m.group(2) or '').upper()}" if n else None
+
+
+def _overlap(a: list[float], b: list[float]) -> bool:
+    o = min(a[1], b[1]) - max(a[0], b[0])
+    la, lb = a[1] - a[0], b[1] - b[0]
+    return o > 0 and o >= 0.9 * min(la, lb) and o >= 0.75 * max(la, lb)
+
+
+def _agree(p: dict, r: dict) -> tuple[bool, bool, bool]:
+    """(stretch agrees, both km ends agree, something contradicts) between a roster package and a record."""
+    pk, rk = ranges(p), r["km"]
+    km = bool(pk and rk) and any(_overlap(a, rk) for a in pk)
+    ends = bool(pk and rk) and any(abs(a[0] - rk[0]) <= 1 and abs(a[1] - rk[1]) <= 1 for a in pk)
+    a, b = p.get("length_km"), r["length_km"]
+    length = bool(a and b) and abs(a - b) <= max(0.5, 0.02 * max(a, b))
+    place = bool(p.get("from") and r["places"]) and (
+        C.same_place(p["from"], r["places"][0]) and C.same_place(p["to"], r["places"][1]))
+    against = bool((pk and rk and not km) or (a and b and not length))
+    return km or place or (length and not (pk and rk)), ends or (place and length), against
+
+
+def _same(p: dict, r: dict, *, only_series: bool) -> str:
+    """"yes" | "differs" | "no". Same number and an agreeing stretch; without a number on one side, both km ends (or
+    both end places and the length); on an expressway whose packages are one series, the number alone when nothing
+    contradicts it."""
+    stretch, ends, against = _agree(p, r)
+    a, b = _number(p["label"]), r["number"]
+    if a and b:
+        if a != b:
+            return "no"
+        if stretch or (only_series and not against):
+            return "yes"
+        return "differs"
+    if ends:
+        return "yes"
+    if not a and not b and not against and p.get("length_km") and r["length_km"]:
+        la, lb = C.name_stem(p["label"]), C.name_stem(r["name"])
+        return "yes" if la and la == lb else "no"
+    return "no"
+
+
+def records_of(card: dict) -> list[dict]:
+    """The records a road's card lists as its packages, in one shape."""
+    out = []
+    for x in card.get("packages") or []:
+        if x.get("role") == "works":
+            km = [x["km_from"], x["km_to"]] if x.get("km_from") is not None and x.get("km_to") is not None else None
+            out.append({"id": x["id"], "name": x.get("name") or "", "section": x.get("section"), "km": km,
+                        "length_km": x.get("length_km"), "places": C.endpoint_pair(x.get("name"))})
+    for x in (card.get("sx") or {}).get("packages") or []:
+        km = C.km_ranges(x.get("package_name"))
+        out.append({"id": x["id"], "name": x.get("name") or "", "section": None, "km": list(km[0]) if km else None,
+                    "length_km": x.get("length_km"), "places": None})
+    for r in out:
+        r["number"] = _number(r["name"])
+    return out
+
+
+def match(road: dict, card: dict, known: set[str], corrections: dict[str, dict]) -> list[tuple[str | None, str | None]]:
+    """(record id, why not) for every package of a road, in order. `known` = the ids of all exported cards."""
+    recs, sections = records_of(card), road.get("sections") or {}
+    series = bool(card.get("sx"))
+    out: list[tuple[str | None, str | None]] = []
+    for p in road["packages"]:
+        # a correction entry is where the tracker's own record of that package comes from; `record` is a reviewed link
+        fixed = corrections[p["correction"]]["entity"] if p.get("correction") else p.get("record")
+        if fixed:
+            out.append((fixed, None) if fixed in known else (None, "record_missing"))
+            continue
+        sec = sections.get(p.get("section"))
+        found = {r["id"]: _same(p, r, only_series=series) for r in recs if not sec or r["section"] == sec}
+        yes = [i for i, v in found.items() if v == "yes"]
+        differs = "differs" in found.values() and (sec or series or not sections and not _repeats(recs))
+        out.append((yes[0], None) if len(yes) == 1 else
+                   (None, "ambiguous" if yes else "differs" if differs else "none_found"))
+    ids = [i for i, _ in out if i]
+    return [(None, "ambiguous") if i and ids.count(i) > 1 else (i, w) for i, w in out]
+
+
+def _repeats(recs: list[dict]) -> bool:
+    """Package numbers repeat on this road (per state or phase), so the same number says nothing."""
+    nos = [r["number"] for r in recs if r["number"]]
+    return len(nos) != len(set(nos))
+
+
+# ---------------------------------------------------------------------------
+# export
+# ---------------------------------------------------------------------------
+
+def _src(s: dict, quote: str) -> dict:
+    return {"kind": s["kind"], "publisher": s["publisher"], "title": s.get("title"), "url": s["url"],
+            "date": s.get("date"), "news": s["kind"] in NOT_PRIMARY, "quote": quote}
+
+
+def _corr_kind(url: str, cfg: dict) -> str:
+    host = (urlsplit(url).hostname or "").removeprefix("www.")
+    return next((k for k in NOT_PRIMARY if host in cfg.get(f"{k}_hosts", [])), "contractor_filing")
+
+
+def _from_correction(p: dict, c: dict, cfg: dict) -> dict:
+    """A roster package whose facts stand in config/corrections.toml: the same facts, one source per quote."""
+    k = c["package"]
+    stretch = str(k.get("stretch") or "")
+    srcs = [(k.get("source_url"), k.get("publisher"), k.get("quote")),
+            (k.get("length_source_url"), k.get("length_publisher"), k.get("length_quote")),
+            (c.get("contractor_source_url"), c.get("contractor_publisher"), c.get("contractor_quote")),
+            *((s.get("url"), s.get("publisher"), s.get("quote")) for s in c.get("sources") or [])]
+    seen, out = set(), []
+    for url, pub, quote in srcs:
+        if url and quote and (url, quote) not in seen:
+            seen.add((url, quote))
+            out.append(_src({"kind": _corr_kind(url, cfg), "publisher": pub or "", "url": url}, quote))
+    return {"label": p["label"], "place": re.sub(r",?\s*km [\d.]+[–-][\d.]+$", "", stretch) or None,
+            "km": [list(r) for r in C.km_ranges(stretch)], "length_km": k.get("length_km"),
+            "contractor": c.get("contractor"),
+            "awarded": str(c["date"]) if c.get("event_type") == "award" and c.get("date_kind") == "actual" else None,
+            "value_cr": None, "sources": out}
+
+
+def _entry(p: dict, cfg: dict, sources: dict, corrections: dict, tenders: set[str]) -> dict:
+    if p.get("correction"):
+        e = _from_correction(p, corrections[p["correction"]], cfg)
+        cited = []
+    else:
+        cited = [sources[x["source"]] for x in [p, *(p.get("also") or [])]]
+        e = {"label": p["label"], "place": f"{p['from']} – {p['to']}" if p.get("from") else None, "km": ranges(p),
+             "length_km": p.get("length_km"), "contractor": p.get("contractor"), "awarded": p.get("awarded"),
+             "value_cr": p.get("value_cr"),
+             "sources": [_src(sources[x["source"]], x["quote"]) for x in [p, *(p.get("also") or [])]]}
+    tid = next(("cppp-" + s["tender"].lower().replace("_", "-") for s in cited if s.get("tender")), None)
+    lst = next((s for s in cited if s.get("list")), {})
+    return {**e, "tender": tid if tid in tenders else None, "listed": lst.get("list"), "listed_on": lst.get("date")}
+
+
+def _block(road: dict, entries: list[dict], sources: dict, scope: str | None) -> dict:
+    own = "whole" if scope is None else scope  # on a section's card its own totals are the whole
+    totals = [{"count": t["count"], "scope": "whole" if t["scope"] == own else "part",
+               **_src(sources[t["source"]], t["quote"])}
+              for t in road.get("totals") or [] if scope is None or t["scope"] == scope]
+    whole = {t["count"] for t in totals if t["scope"] == "whole"}
+    return {"listed": len(entries), "with_record": sum(1 for e in entries if e["state"] == "record"),
+            "without_record": sum(1 for e in entries if e["state"] != "record"),
+            "totals": totals, "totals_differ": len(whole) > 1,
+            "no_total": scope is None and not whole, "packages": entries}
+
+
+def attach(files: dict, cfg: dict | None = None, corrections: list[dict] | None = None) -> dict:
+    """Put `package_roster` on every roster road's card and on its section cards. Nothing else in `files` changes."""
+    cfg = cfg or load()
+    if corrections is None:
+        from .enrich_extract import load_corrections
+        corrections = load_corrections()
+    by_corr = {c.get("id"): c for c in corrections}
+    sources = {s["id"]: s for s in cfg["source"]}
+    cards = {rel[len("projects/"):-len(".json")]: c for rel, c in files.items()
+             if rel.startswith("projects/") and isinstance(c, dict)}
+    tenders = {rel[len("tenders/d/"):-len(".json")] for rel in files if rel.startswith("tenders/d/")}
+    stats = {}
+    for road in cfg["road"]:
+        card = cards.get(road["page"])
+        if not card:
+            stats[road["id"]] = "no card"
+            continue
+        secs, entries = road.get("sections") or {}, []
+        for p, (rid, why) in zip(road["packages"], match(road, card, set(cards), by_corr)):
+            e = _entry(p, cfg, sources, by_corr, tenders)
+            state = "record" if rid else "listed" if e["listed"] not in (None, "progress_report") else "none"
+            entries.append({"section": secs.get(p.get("section")), **e, "state": state, "record": rid, "why": why})
+        card["package_roster"] = _block(road, entries, sources, None)
+        for ch in card.get("children") or []:
+            sub = cards.get(ch["id"] if isinstance(ch, dict) else ch)
+            if not sub:
+                continue
+            ids = {x["id"] for x in sub.get("packages") or []}
+            mine = [e for e in entries if e["section"] == sub["id"] or (e["record"] in ids and e["record"])]
+            if mine:
+                alias = next((k for k, v in secs.items() if v == sub["id"]), "")
+                sub["package_roster"] = _block(road, mine, sources, alias)
+        b, used = card["package_roster"], {e["record"] for e in entries}
+        stats[road["id"]] = {"listed": b["listed"], "with_record": b["with_record"], "without_record": b["without_record"],
+                             "not_in_roster": [r["id"] for r in records_of(card) if r["id"] not in used]}
+    return stats
+
+
+def check(out_dir: Path) -> list[str]:
+    """Contract check of the written cards: counts add up, every package has a source and a quote, and a package
+    without a record names none."""
+    import json
+    errs = []
+    for road in load()["road"]:
+        path = Path(out_dir) / "projects" / f"{road['page']}.json"
+        if not path.exists():
+            continue
+        b = json.loads(path.read_text(encoding="utf-8")).get("package_roster")
+        if not b:
+            errs.append(f"package_roster: {road['page']} has none")
+            continue
+        if b["listed"] != len(b["packages"]) or b["listed"] != b["with_record"] + b["without_record"]:
+            errs.append(f"package_roster: {road['page']} counts do not add up")
+        for e in b["packages"]:
+            if not e["sources"] or any(not s["url"] or not s["quote"] for s in e["sources"]):
+                errs.append(f"package_roster: {road['page']} {e['label']}: no source or quote")
+            if (e["state"] == "record") != bool(e["record"]) or (e["state"] != "record" and e["why"] not in WHY):
+                errs.append(f"package_roster: {road['page']} {e['label']}: state and record disagree")
+    return errs

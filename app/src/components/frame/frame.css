@@ -414,6 +414,9 @@ li[data-k='late'] .f-hist-note { color: var(--late-text); font-weight: 600; }
 .b-name { font-size: 16.5px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
 .b-meta { font-size: var(--f-small); color: var(--ink-2); }
 .b-meta .is-late { color: var(--late-text); font-weight: 600; }
+.f-roster > p.b-meta { margin: 8px 0 0; }
+.f-roster .b-name > a:not(.src-mark), .f-roster-state > a { display: inline-flex; align-items: center; min-height: 44px; }
+.f-roster q { color: var(--ink-2); }
 .b-group h2 .count { font-size: var(--f-small); font-weight: 400; color: var(--ink-2); }
 /* a folded list group (long state / NH lists): the heading is the toggle; 44 px tall, chevron after the count */
 .b-group.b-fold > summary h2 { margin: 0; }

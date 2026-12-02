@@ -1,4 +1,4 @@
-"""`tracker enrich ...`: corridors, enrichment crawls, extraction, LLM, corrections, daily / backfill runs."""
+"""`tracker enrich ...`: corridors, enrichment crawls, extraction, LLM, corrections, package rosters, daily / backfill runs."""
 
 from __future__ import annotations
 
@@ -99,6 +99,16 @@ def corrections_cmd(check: bool = typer.Option(False, "--check", help="Validate 
         _print({"ok": not bad, "errors": bad})
         raise typer.Exit(1 if bad else 0)
     _print(X.apply_corrections(_eng()))
+
+
+@app.command()
+def rosters():
+    """Validate config/package_rosters.toml: every package has a source and a quote, every fact stands in a quote."""
+    from . import package_roster as R
+    cfg = R.load()
+    bad = R.validate(cfg)
+    _print({"ok": not bad, "packages": {r["id"]: len(r["packages"]) for r in cfg["road"]}, "errors": bad})
+    raise typer.Exit(1 if bad else 0)
 
 
 @app.command()

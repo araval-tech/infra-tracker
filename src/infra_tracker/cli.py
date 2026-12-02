@@ -37,7 +37,7 @@ app.add_typer(_metro_app, name="metro")  # tracker metro crawl | extract | snaps
 
 from .enrich_cli import app as _enrich_app  # noqa: E402
 
-app.add_typer(_enrich_app, name="enrich")  # tracker enrich corridors | crawl | extract | llm | corrections | daily | backfill | status
+app.add_typer(_enrich_app, name="enrich")  # tracker enrich corridors | crawl | extract | llm | corrections | rosters | daily | backfill | status
 
 from .sources.award_cli import app as _awards_app  # noqa: E402
 

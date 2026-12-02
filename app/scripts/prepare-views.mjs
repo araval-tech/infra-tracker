@@ -314,6 +314,7 @@ export function buildCorridors(X, {dir, views, hasProjectPage}) {
       tenders: pr.tenders,
       // "where it stands" (2.16): the works packages' steps counted ("24 of 28 packages"); null on older exports
       milestones: msView(card.milestones),
+      roster: rosterView(card.package_roster),
       source: card.source ?? null,
       as_of: X.AS_OF,
       search: row.search ?? '',
@@ -369,6 +370,41 @@ const mSrc = (s) => (s ? {kind: s.source ?? null, tier: s.tier ?? null, url: s.u
 /** "Where it stands" (milestones.py build(), docs/milestones.md): the steps as exported, quotes capped; null when absent */
 const MS_STATES = new Set(['done', 'partial', 'not_yet', 'unknown']);
 const msItem = (x) => ({tender_id: x.tender_id ?? null, title: String(x.title ?? x.what ?? ''), published_at: x.published_at ?? null, closing_at: x.closing_at ?? null, status: x.status ?? null, value_cr: x.value_cr ?? null, org: x.org ?? null, contractor: x.contractor ?? null, date: x.date ?? null, url: x.url ?? null});
+/**
+ * The contract package roster (contract 2.23, package_roster.py; absent on older exports and on every other road): the
+ * packages published sources list, split into those with no record here (`missing`, with their sourced facts) and those
+ * with one (`found`, a link). Nothing else reads it: no count, roll-up, status or map layer.
+ */
+export function rosterView(r) {
+  if (!r || !Array.isArray(r.packages) || !r.packages.length) return null;
+  const src = (s) => ({label: s.publisher, url: s.url ?? null, title: s.title ?? null, date: s.date ?? null});
+  const sources = (e) => {
+    const seen = new Set();
+    return (e.sources ?? []).filter((s) => s.url && !seen.has(s.url) && seen.add(s.url)).map(src);
+  };
+  const base = (e) => ({label: e.label, place: e.place ?? null, km: e.km ?? [], len: e.length_km ?? null, src: sources(e), news: (e.sources ?? []).length > 0 && e.sources.every((s) => s.news)});
+  return {
+    listed: r.packages.length,
+    totals: (r.totals ?? []).map((t) => ({n: t.count, whole: t.scope !== 'part', quote: t.quote, src: src(t)})),
+    differ: !!r.totals_differ,
+    no_total: !!r.no_total,
+    missing: r.packages
+      .filter((e) => e.state !== 'record')
+      .map((e) => ({
+        ...base(e),
+        builder: e.contractor && !nameWithheld(e.contractor) ? companyName(e.contractor) : null,
+        awarded: e.awarded ?? null,
+        cost_cr: e.value_cr ?? null,
+        state: e.state,
+        why: e.why ?? null,
+        listed: e.listed ?? null,
+        listed_on: e.listed_on ?? null,
+        tender: e.tender ?? null,
+      })),
+    found: r.packages.filter((e) => e.state === 'record').map((e) => ({...base(e), id: e.record, page: true})),
+  };
+}
+
 export function msView(m) {
   if (!m || !Array.isArray(m.steps) || !m.steps.length) return null;
   return {

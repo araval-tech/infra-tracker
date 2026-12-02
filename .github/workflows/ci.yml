@@ -40,6 +40,8 @@ jobs:
         run: uv run --frozen pytest -q
       - name: Validate config/corrections.toml
         run: uv run --frozen tracker enrich corrections --check
+      - name: Validate config/package_rosters.toml
+        run: uv run --frozen tracker enrich rosters
 
   site:
     name: Site typecheck

@@ -277,6 +277,10 @@ The home headline counts under-construction projects after these rules: on 25-No
   summed cost, and one note line when a verified opening meets packages NHAI still shows unfinished; every package in
   kilometre order (grouped by section on parent corridors; a row lights its line on the map, a tap on the line opens
   its card); dates; cost figures; sections; linked tenders; the event log (folded); share.
+- Contract packages in published sources (`frame/roster.tsx`, contract 2.23; six roads' corridor and expressway pages,
+  after the packages): one count line, the totals the sources state with their words, then every package with no record
+  here: its sourced facts and "No status data found", or what its source lists it as. No status chip, no colour, no map
+  line, in no count of the page; the packages with a record fold to links.
 - Reconciliation: one note line in the lead box, on a soft NH-yellow tint with a yellow rule, only for a real conflict
   (NHAI's record older than a verified source, or a verified source disagreeing with it), with both sources' markers.
   The longer note texts stay on their events in the event log.

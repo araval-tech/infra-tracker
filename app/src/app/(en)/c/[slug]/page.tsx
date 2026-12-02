@@ -15,6 +15,7 @@ import {PageFrame, PageHead, KeyFacts, Section, More, Fold, Actions, Tally, Abou
 import {corridorSummary, corridorQuestions} from '@/lib/summary';
 import {stateSteps} from '@/lib/next-steps';
 import {History, type HistoryItem} from '@/components/frame/history';
+import {RosterSection} from '@/components/frame/roster';
 import {WhereItStands} from '@/components/rail/where-it-stands';
 import type {LegendItem, OverlayCard} from '@/components/project/overlay-map';
 import {LiveLayout} from '@/components/w2p/live-layout';
@@ -457,6 +458,7 @@ export default async function CorridorPage({params}: {params: Promise<{slug: str
             );
           })()}
         </Section>
+        <RosterSection r={c.roster} t={t} />
 
         <div className={c.children.length ? 'f-split' : undefined}>
           <Section id="s-dates" title={t('frame.history.title')}>

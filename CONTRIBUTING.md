@@ -89,6 +89,7 @@ in [docs/deploy.md](docs/deploy.md). Run the same commands as the other jobs bef
 # from the repo root
 uv run --frozen pytest -q                               # Python tests
 uv run --frozen tracker enrich corrections --check      # config/corrections.toml is valid
+uv run --frozen tracker enrich rosters                  # config/package_rosters.toml is valid
 python3 scripts/i18n/check_all.py --live-en             # every string in all 7 languages (see below)
 
 # from app/

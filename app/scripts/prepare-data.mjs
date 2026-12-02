@@ -10,7 +10,7 @@ import {daysBetween, addDays} from '../src/lib/format.ts';
 import {STATUS_KEYS, CUES, statusFromNhai, modeKey} from '../src/lib/status.ts';
 import {companyName, nameWithheld, WITHHELD} from '../src/lib/names.ts';
 import {createExtra, bm} from './prepare-extra.mjs';
-import {buildCorridors, buildMetro, buildRail, corridorSlug, humanTitle, msView} from './prepare-views.mjs';
+import {buildCorridors, buildMetro, buildRail, corridorSlug, humanTitle, msView, rosterView} from './prepare-views.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PREVIEW = process.argv.includes('--preview');
@@ -774,6 +774,7 @@ function buildBackend() {
 function enrichView(view, c) {
   // "where it stands" (contract 2.16, road_milestones.py): the card's road block as exported; null on older exports
   view.milestones = msView(c.milestones);
+  if (c.package_roster) view.roster = rosterView(c.package_roster);
   if (!X) return;
   const chain = c.corridor?.chain ?? [];
   // map filter (contract 2.7): an expressway package (backend rule: corridor kind, MoRTH's access-controlled list or
@@ -1033,6 +1034,7 @@ if (BACKEND && X) {
     if (c.parent) c.parent.page = cPage.has(c.parent.slug);
     for (const ch of c.children) ch.page = cPage.has(ch.slug);
     for (const g of c.groups) g.page = g.slug ? cPage.has(g.slug) : false;
+    for (const e of c.roster?.found ?? []) e.page = hasPage.has(e.id);
   }
   for (const p of projects) for (const cr of p.crumbs ?? []) cr.page = cPage.has(cr.slug);
   for (const l of metro?.lines ?? []) {
@@ -1056,6 +1058,7 @@ for (const p of projects) {
     p.stretch.lead_page = !!(p.stretch.lead_id && hasPage.has(p.stretch.lead_id));
     for (const o of p.stretch.others ?? []) o.page = hasPage.has(o.id);
   }
+  for (const e of p.roster?.found ?? []) e.page = hasPage.has(e.id);
   if (!BACKEND) {
     p.details = `d/p/${p.id}.json`;
     writeFileSync(join(PUB_OUT, 'p', p.id + '.json'), JSON.stringify(details.get(p.id)));

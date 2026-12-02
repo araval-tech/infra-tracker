@@ -1075,6 +1075,57 @@
     "km_about": "km {from}–{to} (approx.)",
     "phase": "Phase {n}"
   },
+  "roster": {
+    "title": "Contract packages in published sources",
+    "count": {
+      "one": "{n} contract package listed",
+      "other": "{n} contract packages listed"
+    },
+    "with": {
+      "one": "{n} with a record here",
+      "other": "{n} with a record here"
+    },
+    "without": {
+      "one": "{n} without a record here",
+      "other": "{n} without a record here"
+    },
+    "without_head": {
+      "one": "{n} package without a record here",
+      "other": "{n} packages without a record here"
+    },
+    "totals": "Totals the sources state",
+    "total": {
+      "one": "{n} package:",
+      "other": "{n} packages:"
+    },
+    "total_part": {
+      "one": "{n} package, for a part of the road:",
+      "other": "{n} packages, for a part of the road:"
+    },
+    "differ": "The sources give different totals.",
+    "no_total": "No source found gives a total for the whole road.",
+    "none": "No status data found",
+    "listed": {
+      "balance_for_award": "On NHAI's list of works still to be awarded, {date}",
+      "awarded_not_started": "On NHAI's list of works awarded but not started, {date}",
+      "tender": "Tender published: {date}",
+      "progress_report": "Last progress report found: {date}"
+    },
+    "why": {
+      "differs": "A record here has the same package number but another stretch",
+      "ambiguous": "More than one record here could be this package"
+    },
+    "builder": "Builder: {name}",
+    "awarded": "Awarded: {date}",
+    "cost": "Awarded cost: {amount}",
+    "news": "Named only by a news report or a specialist site",
+    "tender": "Tender details",
+    "not_counted": "These facts are as the sources state them. They are not counted in any figure on this site.",
+    "with_fold": {
+      "one": "{n} package with a record here",
+      "other": "{n} packages with a record here"
+    }
+  },
   "tenders": {
     "title": "Live transport tenders",
     "intro": "Open transport tenders from central and state portals, read daily. Repeated deadline extensions usually mean few bidders.",

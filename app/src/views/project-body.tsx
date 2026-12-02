@@ -33,6 +33,7 @@ import {stepsWith, type StepData} from '@/lib/next-steps-data';
 import {StepList} from '@/components/frame/step-list';
 import {WhereItStands} from '@/components/rail/where-it-stands';
 import {History} from '@/components/frame/history';
+import {RosterSection} from '@/components/frame/roster';
 import {FollowRow} from '@/components/follow/feed-link';
 import {TellUs} from '@/components/tellus/tell-us';
 import type {HereProps} from '@/components/chrome';
@@ -203,6 +204,8 @@ export default function ProjectBody({m, t}: {m: ProjectModel; t: T}) {
             </ul>
           </Section>
         ) : null}
+        {/* a state expressway's contract packages as published sources list them (contract 2.23) */}
+        <RosterSection r={p.roster} t={t} />
         {/* 6. the cost ledger, then each change on its own receipt */}
         {ledger.length > 1 ? <CostLedger rows={ledger} note={ledgerNote} /> : null}
         <Receipts items={rcpts} t={t} />

@@ -2,7 +2,7 @@
 // (public/data/, see DATA_CONTRACT.md there) or app/fixtures/. Components only ever read these shapes.
 import type {StatusKey, ModeKey} from './status';
 import type {TitleParts} from './titles';
-import type {StorySection, Recon, EventRow, CostLog, TenderRow, Crumb, MetroSummary, RailSummary, Milestones, Msg} from './model-extra';
+import type {StorySection, Recon, EventRow, CostLog, TenderRow, Crumb, MetroSummary, RailSummary, Milestones, Msg, Roster} from './model-extra';
 
 export type SourceRef = {
   id: string;
@@ -153,6 +153,8 @@ export type ProjectView = {
   agency_long?: string | null;
   state_agency?: boolean;
   pkg_parent?: boolean;
+  /** contract 2.23: the contract packages published sources list (a state expressway) */
+  roster?: Roster | null;
 };
 
 type LeadSrc = {label: string; url: string | null; kind?: string | null; title?: string | null; date?: string | null};

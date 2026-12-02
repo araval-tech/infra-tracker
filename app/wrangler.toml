@@ -1,8 +1,8 @@
 # Cloudflare Pages project "kaam-chalu-hai" (Araval account f9fcd80ec9fe59254877a684452eb5ee), https://kaamchaluhai.in.
 # Run every wrangler command from app/ with the Araval login, never the default one:
 #   XDG_CONFIG_HOME=$HOME/.config/araval-cf CLOUDFLARE_ACCOUNT_ID=f9fcd80ec9fe59254877a684452eb5ee npx --yes wrangler@4.168.0 ...
-# Deploy: the GitHub workflow deploy.yml runs ../scripts/deploy-site.sh with an API token (docs/deploy.md; the same
-# script with the login above is the local fallback) = wrangler pages deploy out --project-name kaam-chalu-hai
+# Deploy: the GitHub workflow deploy.yml runs ../scripts/deploy-site.sh with an API token (docs/deploy.md)
+# = wrangler pages deploy out --project-name kaam-chalu-hai
 # --branch main, after checking the export. wrangler picks up Functions from app/functions/ because it runs in app/:
 #   functions/_middleware.js   HTTP Basic Auth on every path while PREVIEW_GATE is not "off"; adds X-Robots-Tag;
 #                              answers the per-project files from R2 (BLOBS, docs/r2.md)

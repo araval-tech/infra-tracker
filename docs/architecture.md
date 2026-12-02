@@ -644,9 +644,8 @@ https://kaamchaluhai.in, with the per-project files in R2 (`docs/r2.md`). The Gi
 it (`docs/deploy.md`): `scripts/deploy-site.sh [dir]` checks the export (index.html, ≤ 20,000 files, ≤ 25 MiB a file,
 data age, page count against the live sitemap), uploads the changed R2 files and runs `wrangler pages deploy …
 --project-name kaam-chalu-hai --branch main` from `app/`, which is where wrangler finds `app/wrangler.toml` (vars,
-D1 and R2 bindings) and `app/functions/`. In Actions it uses the API token of the `production` environment; on the
-operator's machine (the fallback, `LOCAL_DEPLOY=1`) the operator's own Cloudflare login. Contributors never need
-Cloudflare access: pull requests are built but not deployed, and `npm run dev` / `npm run build` run without it.
+D1 and R2 bindings) and `app/functions/`. It uses the API token of the `production` environment. The daily
+job never builds or deploys the site on the operator's machine. Contributors never need Cloudflare access: pull requests are built but not deployed, and `npm run dev` / `npm run build` run without it.
 
 - `functions/_middleware.js`: an optional private-preview gate, HTTP Basic Auth on every path (user `preview`;
   password = Pages secret `PREVIEW_PASSWORD`) while `PREVIEW_GATE` in `wrangler.toml` is not `off` (it is `off`: the
@@ -846,7 +845,7 @@ new contractor filings; before `tracker enrich daily`), `tracker export` and
 `data/logs/daily-YYYY-MM-DD.log` (kept 60 days). A failed step does not stop the later ones. Installed as a systemd
 user timer (no sudo). The unit assumes the checkout is at `~/infra-tracker`; the `sed` writes your own path into it.
 Then it publishes the export (`scripts/publish-data.sh`, release `data-latest`), starts the GitHub deploy and waits
-for it (when GitHub cannot deploy, it builds and deploys locally instead), and runs IndexNow after a deploy
+for it (when GitHub cannot deploy, the live site stays as it is), and runs IndexNow after a deploy
 (`docs/deploy.md`); at the start it fast-forwards `master` to `origin/master`.
 Its publish, deploy and `reports pull` steps need the operator's GitHub and Cloudflare logins, so elsewhere they fail;
 contributors do not need to run this job.

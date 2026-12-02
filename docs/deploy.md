@@ -14,9 +14,6 @@ flowchart LR
     crawl --> publish["scripts/publish-data.sh<br/>bundle of app/public/data"]
     publish --> trigger["gh workflow run deploy.yml<br/>wait for the run"]
     trigger --> indexnow["IndexNow"]
-    publish -.->|fails| local["fallback: build here<br/>+ scripts/deploy-site.sh"]
-    trigger -.->|run fails| local
-    local --> indexnow
   end
   subgraph github["GitHub"]
     pr["pull request"] --> ci["CI: Python tests, Site typecheck,<br/>Translations, Site build"]
@@ -46,8 +43,8 @@ flowchart LR
 2. **Data** (the maintainer's machine): `scripts/daily.sh` crawls and exports as before, then publishes the export as
    a bundle on the release `data-latest` (`scripts/publish-data.sh`) and starts the Deploy workflow on `master`. It
    waits for the run so that its log says how the deploy went, and announces the changed pages to IndexNow from the
-   live sitemap afterwards. If GitHub cannot do it, the machine builds and deploys itself the old way (below, "When
-   GitHub fails"), so a GitHub problem never costs a day's deploy.
+   live sitemap afterwards. The machine never builds or deploys the site: if GitHub cannot do it, the live site keeps
+   the previous deploy (below, "When a deploy fails").
 
 The machine also takes merged code: at the start of each run `daily.sh` fetches `origin` and fast-forwards `master`
 when no tracked file has local changes, then runs the updated copy of itself. If the checkout is on another branch,
@@ -176,26 +173,22 @@ export, without `--force`). The deploy runs it with `--max-age-days=3`. Contribu
   `bundle.json` plus `asset`, `sha256`, `size`), upload that with `gh release upload data-latest site-data.json
   --clobber`, and run the workflow with `allow_older_data` (and `max_data_age_days` if needed).
 
-## When GitHub fails: the automatic fallback
+## When a deploy fails
 
-`scripts/daily.sh` builds and deploys on this machine (the old `site` + `deploy` steps: `npm run build` with the live
-settings, then `scripts/deploy-site.sh` with this machine's Cloudflare login), and logs why, when:
+Nothing is built or deployed on the maintainer's machine. The live site keeps the previous deploy, the step is marked
+failed in the log and the journal, and IndexNow waits for the next successful deploy.
 
-| What happened | Log line | Local deploy? |
-|---|---|---|
-| `publish` failed: `gh` cannot log in (the keyring is locked after a reboot with nobody logged in, and there is no token file), GitHub is down, an upload error | `publish failed, so GitHub has no new bundle; deploying locally` | yes |
-| the workflow could not be started | `deploy-ci failed: could not start the workflow (<gh's error>); deploying locally` | yes |
-| the started run did not appear within 5 minutes | `deploy-ci failed: the dispatched run did not appear within 5 minutes; deploying locally` | yes |
-| the run ended `failure`, `cancelled`, `timed_out`, ... in the deploy job | `deploy-ci failed: run <id> ended <conclusion>; deploying locally` | yes |
-| `gh run view` kept failing until the wait ended | `deploy-ci failed: lost sight of run <id> ...; deploying locally` | yes, if no Deploy run is running |
-| the run's **CI jobs** failed (the gate) | `run <id>: master fails its CI checks; NOT deploying locally either (fix master)` | **no**: master fails its own checks, and deploying it from here would skip the gate |
-| the run is still queued or running when the wait (`DEPLOY_WAIT_MIN`, 100) ends | `run <id> still in_progress after 100 min; NOT deploying locally, the run goes on and deploys` | **no**: the run finishes the job |
-| any of the "yes" rows, while **another** Deploy run is queued or running on GitHub | `...; NOT deploying locally: a Deploy run is queued or running on GitHub and deploys instead: <url>` | **no** |
+| What happened | What to do |
+|---|---|
+| `publish` failed: `gh` cannot log in (the keyring is locked after a reboot with nobody logged in, and there is no token file), GitHub is down, an upload error | `scripts/publish-data.sh`, then start the workflow (below) |
+| the workflow could not be started, or the started run did not appear within 5 minutes | start the workflow |
+| the run ended `failure`, `cancelled`, `timed_out`, ... in the deploy job | read the run's log, then re-run it or start the workflow again |
+| the run's **CI jobs** failed (the gate) | fix `master` in a pull request; its merge deploys |
+| the run is still queued or running when the wait (`DEPLOY_WAIT_MIN`, 100) ends | nothing: the run goes on and deploys |
 
-IndexNow runs after whichever deploy went through (the local build's sitemap, or the live one after a GitHub
-deploy). The step that failed still marks the run as failed in the log and the journal, even when the local deploy
-then succeeds. After a local deploy, a merge deploys again only once a newer bundle is published (the workflow refuses
-data older than the live site's); `scripts/publish-data.sh` publishes the current export by hand.
+Start the workflow with `gh workflow run deploy.yml -R araval-tech/infra-tracker --ref master`, or Actions -> Deploy ->
+Run workflow. Without either, the next daily run publishes and deploys newer data. The workflow refuses a bundle
+exported more than 3 days ago (`max_data_age_days`).
 
 ## One deploy at a time
 
@@ -204,11 +197,9 @@ manifest that misses the other's uploads, and one's prune could delete what the 
 keep them apart:
 
 1. **GitHub**: the workflow's concurrency group `deploy-production` runs one Deploy run at a time, in order.
-2. **This machine**: `daily.sh` deploys locally only when the run it started is over (or never started), and asks the
-   public GitHub API (no login needed, so it works when `gh` cannot log in) whether any Deploy run is queued or
-   running; if one is, it deploys nothing. If GitHub cannot be asked at all, it goes ahead and relies on the lease.
-3. **The deploy lease** `_deploy/lock.json` in the bucket, taken by `scripts/deploy-site.sh` wherever it runs (GitHub
-   or here, `LOCAL_DEPLOY=1` included): after the checks and before its first write it takes the lease; every manifest
+2. **This machine**: `daily.sh` never deploys; it only starts the workflow.
+3. **The deploy lease** `_deploy/lock.json` in the bucket, taken by `scripts/deploy-site.sh` wherever it runs (normally only
+   on GitHub): after the checks and before its first write it takes the lease; every manifest
    save renews it and first checks it is still the holder (a deploy that lost it stops before writing anything else);
    it is released when the script exits, also on failure or cancellation, and expires 30 minutes after its last
    renewal if the holder dies. A second deploy waits up to 30 minutes (`LOCK_WAIT_MIN`) and then refuses. R2 offers
@@ -220,28 +211,13 @@ the manifest after each batch of 200 -> Pages -> live check -> prune (objects ma
 they are deleted) -> release the lease. So the manifest in R2 only ever names objects that are in the bucket
 (`docs/r2.md`).
 
-## The manual fallback
-
-```bash
-LOCAL_DEPLOY=1 scripts/daily.sh                  # the whole daily run, building and deploying here (no GitHub deploy)
-# or, after an export, just the site:
-cd app && SITE_URL=https://kaamchaluhai.in SITE_INDEXABLE=1 NEXT_PUBLIC_LOCALES=en,hi,bn,mr,te,ta,gu npm run build && cd ..
-DRY_RUN=1 scripts/deploy-site.sh                 # what it would upload, deploy and prune; writes nothing
-scripts/deploy-site.sh                           # the deploy, with this machine's Cloudflare login
-```
-
-`next build` reads the GA id from `app/.env.production` by itself. A local deploy reads and writes the same R2
-manifest as the workflow and takes the same lease, so the two take turns. To keep the timer on local deploys:
-`systemctl --user edit infra-tracker-daily.service`, add `Environment=LOCAL_DEPLOY=1` under `[Service]`, and remove it
-when GitHub is back.
-
 ## Files
 
 | File | Role |
 |---|---|
 | `.github/workflows/deploy.yml` | the Deploy workflow |
 | `.github/workflows/ci.yml` | pull-request checks, called by the deploy; Site build |
-| `scripts/daily.sh` | the daily job: update, crawl, export, publish, start the deploy (or deploy here), IndexNow |
+| `scripts/daily.sh` | the daily job: update, crawl, export, publish, start the deploy, IndexNow |
 | `scripts/publish-data.sh` | the data bundle -> release `data-latest` |
 | `app/scripts/fetch-data.mjs` | release `data-latest` -> `app/public/data` (`npm run data:fetch`) |
 | `scripts/deploy-site.sh` | checks, R2, Pages, check, prune (`DRY_RUN=1`, `SKIP_R2=1`) |

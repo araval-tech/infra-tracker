@@ -3,8 +3,7 @@
 # kaam-chalu-hai (production branch main -> https://kaam-chalu-hai.pages.dev, https://kaamchaluhai.in), with the
 # Functions in app/functions/ (preview gate + POST /api/tellus) and the bindings in app/wrangler.toml.
 #   scripts/deploy-site.sh [dir=app/out]
-# Normally run by the GitHub workflow .github/workflows/deploy.yml (docs/deploy.md); on this machine only as the
-# fallback (LOCAL_DEPLOY=1 scripts/daily.sh).
+# Run by the GitHub workflow .github/workflows/deploy.yml (docs/deploy.md); scripts/daily.sh never runs it.
 # Login: in GitHub Actions (or with CF_AUTH=token) the API token in CLOUDFLARE_API_TOKEN for the account in
 # CLOUDFLARE_ACCOUNT_ID, which must be the Araval account below. Anywhere else always the Araval Cloudflare login
 # (XDG_CONFIG_HOME=~/.config/araval-cf), never the default wrangler one; any CLOUDFLARE_API_TOKEN in the environment

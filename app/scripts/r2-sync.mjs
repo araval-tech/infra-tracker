@@ -12,7 +12,7 @@
 // time.
 //
 // The manifest. Its shared copy is the object _deploy/r2-manifest.json in the bucket itself (R2_MANIFEST_KEY), so every
-// deployer (GitHub Actions, or this machine with LOCAL_DEPLOY=1) reads the same one: push reads it first, then writes it
+// deployer reads the same one: push reads it first, then writes it
 // back after every batch; prune writes it before and after deleting. .cache/r2-manifest.json is the working copy. The
 // manifest never claims an object that may be missing: uploads are recorded after they succeed, and keys about to be
 // deleted are first marked "deleting" (re-uploaded if built again, deleted again by the next prune).

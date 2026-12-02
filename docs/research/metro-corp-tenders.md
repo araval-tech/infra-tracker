@@ -126,7 +126,7 @@ NIT); its terms page needs JavaScript and was not read, so no reader was built. 
 (Ceigall filing, 26 July 2025) and is left out.
 
 Individuals: a contractor that `names.py` takes for a possible person is not stored by name in award rows and is withheld in
-specialist rows. The app does not display `metro.packages` yet: it is data for the export and the API only.
+specialist rows. The line pages list the packages with their tier.
 
 ## Costs and target dates of the lines (issue #14, 2026-12-02)
 

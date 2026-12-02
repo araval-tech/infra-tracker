@@ -21,6 +21,7 @@ import {metroHref, metroCityHref} from '@/lib/paths';
 import {Info} from '@/components/icons';
 import {metroOverlay} from '@/components/metro/metro-map';
 import {AwardList} from '@/components/metro/awards';
+import {PackageList} from '@/components/metro/packages';
 import {FollowRow} from '@/components/follow/feed-link';
 import {TellUs} from '@/components/tellus/tell-us';
 import {WhereItStands} from '@/components/rail/where-it-stands';
@@ -89,6 +90,8 @@ export default async function MetroPage({params}: {params: Promise<{id: string; 
   const when = l.when.filter((w) => !(l.targets.length > 1 && w.msg.key === 'metro.when.target_moved') && !(f.progress_pct !== null && w.msg.key === 'metro.when.progress'));
   // contracts on this line; the ones for its whole project / network are counted here and listed on the city page
   const awards = l.awards ?? [];
+  // the line's contract packages; an award that is one of them is listed there only (prepare-views.mjs)
+  const packages = l.packages ?? [];
   const wider = (l.awards_wider?.project ?? 0) + (l.awards_wider?.system ?? 0);
   const kmOf = (n: number) => t('frame.list.km', {km: num(n, n % 1 ? 1 : 0)});
   // 2. key facts
@@ -125,9 +128,10 @@ export default async function MetroPage({params}: {params: Promise<{id: string; 
   }));
   const events: HistoryItem[] = l.events.length > 1 ? l.events.map((e) => ({date: e.date?.slice(0, 10) ?? '', kind: e.date_kind === 'planned' ? 'planned' : 'actual', text: t.msg(e.title), sources: e.url ? [{label: t.has('src.' + e.kind) ? t('src.' + e.kind) : e.kind, url: e.url}] : []})) : [];
   const hasAwards = !!(awards.length || wider);
+  const awardAnchor = packages.some((p) => p.status === 'awarded') ? 's-packages' : hasAwards ? 's-awards' : undefined;
   // the sections opened are in "Along the line" (with the open km), so the dated lists below keep targets, contracts
   // and the history
-  const dated = targets.length + events.length > 0 || hasAwards;
+  const dated = targets.length + events.length > 0 || hasAwards || packages.length > 0;
   // the map: this line in its own colour (a fast train: the railway symbol), open stretches solid with illustrative
   // trains, the rest dashed or dotted (lib/transit.ts); a fast train rides its line once
   const fast = (l as MetroLine & {cat?: string}).cat === 'fast';
@@ -280,7 +284,7 @@ export default async function MetroPage({params}: {params: Promise<{id: string; 
         </FrameMap>
         {hasSteps ? (
           <Reveal className="w2t-road">
-            <WhereItStands ms={l.milestones} t={t} anchors={{tenders: 's-tenders', awarded: hasAwards ? 's-awards' : undefined}} />
+            <WhereItStands ms={l.milestones} t={t} anchors={{tenders: 's-tenders', awarded: awardAnchor}} />
           </Reveal>
         ) : (
           about
@@ -294,8 +298,15 @@ export default async function MetroPage({params}: {params: Promise<{id: string; 
                 <History items={targets} t={t} plain />
               </Section>
             ) : null}
+            {packages.length ? (
+              <Section id="s-packages" title={t('metro.packages.title')}>
+                <Reveal className="w2t-awards">
+                  <PackageList rows={packages} t={t} />
+                </Reveal>
+              </Section>
+            ) : null}
             {hasAwards ? (
-              <Section id="s-awards" title={t('metro.s.awards')}>
+              <Section id="s-awards" title={t(packages.some((p) => p.status === 'awarded') ? 'metro.packages.others' : 'metro.s.awards')}>
                 <Reveal className="w2t-awards">
                   <AwardList rows={awards} t={t} />
                 </Reveal>

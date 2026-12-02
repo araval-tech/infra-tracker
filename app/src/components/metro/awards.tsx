@@ -11,8 +11,8 @@ import {metroHref} from '@/lib/paths';
 type LineRef = {name: string; page: boolean};
 
 /** the work, cut to one or two lines on a phone (the full text is in the tooltip) */
-const WHAT_MAX = 110;
-function shortWhat(s: string) {
+export const WHAT_MAX = 110;
+export function shortWhat(s: string) {
   if (s.length <= WHAT_MAX) return s;
   const cut = s.lastIndexOf(' ', WHAT_MAX - 1);
   return s.slice(0, cut > 60 ? cut : WHAT_MAX - 1).replace(/[\s,;:(–—-]+$/, '') + '…';

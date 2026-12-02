@@ -449,6 +449,45 @@ export function msView(m) {
 /** a contract award from a metro corporation's awarded-tenders page (contract 2.9) */
 const mAward = (a) => ({id: a.id, date: a.date ?? null, date_kind: a.date_kind ?? null, contractor: companyName(a.contractor) ?? (nameWithheld(a.contractor) ? WITHHELD : ''), what: a.what ?? '', value_inr: a.value_inr ?? null, incl_gst: a.incl_gst ?? null, basis: a.value_basis ?? null, line: a.line ?? null, scope: a.scope, src: mSrc(a.source)});
 
+/** how a package is listed: newest award first, then the undated ones (official, filing, specialist), then the tenders */
+const PK_TIER = ['official', 'filing', 'specialist'];
+const PK_STATUS = ['awarded', 'tendered', 'tender_closed'];
+const pkTier = (s) => (PK_TIER.includes(s?.tier) ? s.tier : 'official');
+/** the tender pages' id of a stored tender (tender_export.py tender_slug) */
+const pkTender = (id) => (id ? (id.includes(':') ? id : 'cppp:' + id).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') : null);
+const pkFirm = (c) => ({contractor: companyName(c), withheld: nameWithheld(c)});
+/**
+ * A contract package of a metro line (metro/packages.json, card metro.packages; contract 2.13, `also` and the tiers
+ * from 2.28). Only listed: no status, count, date or map of the line reads it.
+ */
+const mPackage = (p) => ({
+  id: p.id,
+  code: p.code ?? null,
+  kind: bm(p.kind_label, p.kind_label_i18n),
+  status: p.status,
+  status_label: bm(p.status_label, p.status_label_i18n),
+  title: p.title ?? '',
+  ...pkFirm(p.contractor),
+  date: p.award_date ?? null,
+  date_kind: p.award_date_kind ?? null,
+  value_inr: p.value_inr ?? null,
+  value_kind: p.value_kind ?? null,
+  incl_gst: p.incl_gst ?? null,
+  // a value the source states but that is not one rupee figure (rupees plus euro), in the source's own words
+  value_text: p.value_inr == null && /^INR\s/i.test(p.value_note ?? '') ? p.value_note : null,
+  closing: p.closing_at ?? null,
+  tender: pkTender(p.tender_id),
+  tier: pkTier(p.source),
+  src: mSrc(p.source),
+  also: (p.also ?? []).map((a) => ({...pkFirm(a.contractor), value_inr: typeof a.value_cr === 'number' ? Math.round(a.value_cr * 1e7) : null, tier: pkTier(a.source), src: mSrc(a.source)})),
+});
+/** the order of a line's packages; the list folds after the first few */
+const pkOrder = (a, b) =>
+  PK_STATUS.indexOf(a.status) - PK_STATUS.indexOf(b.status) ||
+  (b.date ?? '').localeCompare(a.date ?? '') ||
+  PK_TIER.indexOf(a.tier) - PK_TIER.indexOf(b.tier) ||
+  a.title.localeCompare(b.title);
+
 export function buildMetro(X, {dir, tendersFor}) {
   const ixPath = join(dir, 'metro/index.json');
   if (!existsSync(ixPath)) return null;
@@ -456,6 +495,9 @@ export function buildMetro(X, {dir, tendersFor}) {
   const min = X.readJson(join(dir, ix.files?.lines_min ?? 'metro/lines.min.json'));
   const lines = [];
   const byId = new Map(min.rows.map((r) => [r.id, r]));
+  const awFile = join(dir, ix.files?.awards ?? 'metro/awards.json');
+  // a metro corporation's awards by id, newest first (metro/awards.json)
+  const awardRows = new Map((existsSync(awFile) ? X.readJson(awFile).rows ?? [] : []).map((a) => [a.id, a]));
   for (const r of min.rows) {
     const f = join(dir, 'metro/lines', r.id + '.json');
     if (!existsSync(f)) continue;
@@ -464,6 +506,17 @@ export function buildMetro(X, {dir, tendersFor}) {
     const col = metroColour(c.name);
     const st = c.status ?? {};
     const pl = c.plain ?? {};
+    // a contract shows once: an award that is one of the line's packages is in the packages list only, also in the
+    // "more contracts" count of its project / network
+    const packages = (m.packages ?? []).map(mPackage).sort(pkOrder);
+    const packed = new Set((m.packages ?? []).map((p) => p.award_id).filter(Boolean));
+    const projectKeys = new Set((m.projects ?? []).map((p) => p.key));
+    const wider = m.awards_wider ? {...m.awards_wider} : null;
+    for (const id of wider ? packed : []) {
+      const a = awardRows.get(id);
+      if (a?.scope === 'project' && projectKeys.has(a.project)) wider.project = Math.max(0, wider.project - 1);
+      else if (a?.scope === 'system' && a.system === m.system) wider.system = Math.max(0, wider.system - 1);
+    }
     lines.push({
       id: c.id,
       name: c.name,
@@ -525,8 +578,9 @@ export function buildMetro(X, {dir, tendersFor}) {
       parent: m.parent && byId.get(m.parent) ? {id: m.parent, name: byId.get(m.parent).name} : null,
       children: min.rows.filter((x) => x.parent === c.id).map((x) => ({id: x.id, name: x.name})),
       tenders: tendersFor.get(c.id) ?? [],
-      awards: (m.awards ?? []).map(mAward),
-      awards_wider: m.awards_wider ?? null,
+      awards: (m.awards ?? []).filter((a) => !packed.has(a.id)).map(mAward),
+      awards_wider: wider,
+      packages,
       milestones: msView(c.milestones),
       as_of: ix.today,
       row: r,
@@ -553,15 +607,12 @@ export function buildMetro(X, {dir, tendersFor}) {
   }));
   // contract awards per city (metro/awards.json, newest first): the city page lists them, folded after the latest few
   const cityAwards = {};
-  const awPath = join(dir, ix.files?.awards ?? 'metro/awards.json');
-  if (existsSync(awPath)) {
-    for (const a of X.readJson(awPath).rows ?? []) {
-      const c = (cityAwards[citySlug(a.city)] ??= {count: 0, with_value: 0, corps: [], rows: []});
-      c.rows.push(mAward(a));
-      c.count += 1;
-      if (a.value_inr) c.with_value += 1;
-      if (a.corp && !c.corps.includes(a.corp)) c.corps.push(a.corp);
-    }
+  for (const a of awardRows.values()) {
+    const c = (cityAwards[citySlug(a.city)] ??= {count: 0, with_value: 0, corps: [], rows: []});
+    c.rows.push(mAward(a));
+    c.count += 1;
+    if (a.value_inr) c.with_value += 1;
+    if (a.corp && !c.corps.includes(a.corp)) c.corps.push(a.corp);
   }
   const ucOrPartly = min.rows.filter((r) => r.status === 'under_construction' || r.status === 'partly_open');
   const summary = {

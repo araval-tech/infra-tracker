@@ -303,6 +303,14 @@ The home headline counts under-construction projects after these rules: on 25-No
   Line pages: "Contracts awarded" for the line, then one line "N more contracts cover the whole project or network"
   linking the city page; city pages: "Recent contracts (N)" for every line, project and network award, with each
   line-level row linking its line, and one note line when the corporation publishes no values.
+- Metro contract packages (contract 2.13, `components/metro/packages.tsx`; tiers and `also` from 2.28): line pages list
+  "Contract packages" before the awards: contractor, the work, then one small line with the kind, the status, "Award date
+  not published" and "Value not published" where the source prints none, and who states it, on every row: "Official
+  source", "Stock exchange filing" or "The Metro Rail Guy (specialist site)". A tender says "Tender open" and links its
+  own page, an estimate is called an estimate, and another source that states the same package has its own line, also
+  when it disagrees. The latest 5 show, the rest fold. An award that is a package is not repeated under "Other contracts
+  awarded", and is not counted again in "N more contracts cover the whole project or network". Nothing else on the page
+  reads the packages: no status, count, date or map. No package, no section.
 - Follow (contract 2.10, `components/follow/`): a 44 px "Follow" button (bell; filled `--ink` and "Following" when
   on) right under the lead box on project, corridor, metro line and rail pages and at the top of the place view, with
   one muted line beside it; kept in this browser only (`localStorage`, every access guarded; the button is not shown

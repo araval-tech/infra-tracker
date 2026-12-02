@@ -280,6 +280,8 @@ export type MetroLine = {
   awards: MetroAward[];
   /** how many more awards are recorded for the line's whole project / system (shown on the city page) */
   awards_wider: {project: number; system: number} | null;
+  /** the line's contract packages (contract 2.13; listed only, never counted); the awards above are not repeated here */
+  packages: MetroPackage[];
   /** "Where it stands" (milestones.py); null on exports without it */
   milestones: Milestones | null;
   as_of: string;
@@ -298,6 +300,34 @@ export type MetroAward = {
   line: string | null;
   scope: 'line' | 'project' | 'system';
   src: MSrc;
+};
+
+/** One contract package of a line (metro/packages.json, card metro.packages). `tier`: who states it. */
+export type PackageTier = 'official' | 'filing' | 'specialist';
+export type MetroPackage = {
+  id: string;
+  code: string | null;
+  kind: BeMsg | null;
+  status: 'awarded' | 'tendered' | 'tender_closed';
+  status_label: BeMsg | null;
+  title: string;
+  contractor: string | null;
+  /** a builder is named but not shown: it may be a person's own name */
+  withheld: boolean;
+  date: string | null;
+  date_kind: string | null;
+  value_inr: number | null;
+  value_kind: string | null;
+  incl_gst: boolean | null;
+  /** the source's own words for a value that is not one rupee figure */
+  value_text: string | null;
+  closing: string | null;
+  /** id of the tender's own page */
+  tender: string | null;
+  tier: PackageTier;
+  src: MSrc;
+  /** other sources that state the same package, also where they disagree */
+  also: {contractor: string | null; withheld: boolean; value_inr: number | null; tier: PackageTier; src: MSrc}[];
 };
 
 export type MetroRow = {

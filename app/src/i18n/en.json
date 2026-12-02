@@ -1637,7 +1637,24 @@
         "other": "{n} proposed, awaiting approval"
       }
     },
-    "late_caveat_full": "Against the latest official target on record; it may have been revised."
+    "late_caveat_full": "Against the latest official target on record; it may have been revised.",
+    "packages": {
+      "title": "Contract packages",
+      "note": "Contracts and tenders found in public sources. The list may be incomplete.",
+      "all": "All {n} packages",
+      "others": "Other contracts awarded",
+      "no_date": "Award date not published",
+      "no_value": "Value not published",
+      "estimate": "Estimated value: {amount}",
+      "value_stated": "Value as stated: {text}",
+      "also": "{tier} also lists it: {text}",
+      "same": "same contractor",
+      "tier": {
+        "official": "Official source",
+        "filing": "Stock exchange filing",
+        "specialist": "The Metro Rail Guy (specialist site)"
+      }
+    }
   },
   "rail": {
     "title": "Rail projects",

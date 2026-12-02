@@ -632,7 +632,8 @@ page's date, history only; a lowest bidder, a cancelled tender or a terminated c
 stock-exchange filing (tier filing) or a post of that site states (each kept only while its words are in the stored
 document), and (c) tenders named by a `[[tender]]` rule (DMRC tenders for Patna). A package several sources state is one
 row: the best tier first, the others in `also`. No money figure is read from the tables: they print none, and the site's
-"X wins" headlines often report a lowest bid. `builders/index.json` counts official packages only.
+"X wins" headlines often report a lowest bid. `builders/index.json` counts official packages only. The
+line pages list them (`app/src/components/metro/packages.tsx`), each with its tier.
 A contractor name withheld in one metro row is withheld in every other one (`sources/metro_names.py`): the withheld names,
 read in memory from the rows of the award facts and the specialist cells, are matched to every contractor value, `also`
 statement and quote of the metro files, spelled another way or inside a joint venture too, and removed from their texts.

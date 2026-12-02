@@ -1020,6 +1020,7 @@ a.city-head:hover .city-n { text-decoration: underline; }
   .crumbs li + li::before { flex: none; }
   .crumbs li a, .crumbs li span, .frame .crumbs li a, .frame .crumbs li span { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 44px; }
   .ev-list > li, .story-list li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .pk-list time:not([datetime]) { display: none; }
   .pkg-prog { grid-template-columns: 1fr; gap: 4px; }
   .pkg-route { margin-left: 0; }
   .map-banner { right: 10px; bottom: 34px; font-size: 13.5px; }

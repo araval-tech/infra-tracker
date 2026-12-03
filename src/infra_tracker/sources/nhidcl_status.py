@@ -1024,10 +1024,14 @@ def apply_overlay(conn, rows: list[dict]) -> int:
         return 0
     cur = current_rows([dict(x) for x in conn.execute(select(nhidcl_rows).where(
         nhidcl_rows.c.report_id == rep["id"], nhidcl_rows.c.match == "accepted")).mappings()])
+    from ..rejected_links import current as rejected  # rows a person found to be another work (config/rejected_links.toml)
+    rj = rejected()
     n = 0
     for r in rows:
         x = cur.get(r.get("id"))
         if not x or r.get("agency") not in ("NHIDCL", "MoRTH"):  # MoRTH: a row merged into its record (link_rows)
+            continue
+        if rj and rj.nhidcl_row(r.get("public_id"), x, rep.get("url")):
             continue
         if r.get("layer") == REGISTER_LAYER:  # a register-only record: the stored row is the report's row already
             r["status_source"] = {"source": SOURCE, "label": PUBLISHER, "url": rep["url"], "as_on": rep.get("as_on"),

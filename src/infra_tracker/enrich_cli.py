@@ -91,13 +91,17 @@ def llm(budget: float = typer.Option(1.0, "--budget", help="Stop when this many 
 
 @app.command("corrections")
 def corrections_cmd(check: bool = typer.Option(False, "--check", help="Validate only.")):
-    """Validate (and apply) config/corrections.toml."""
+    """Validate (and apply) config/corrections.toml; --check also validates config/rejected_links.toml."""
     from . import enrich_extract as X
+    from . import rejected_links as R
     if check:
         bad = [{"id": c.get("id"), "errors": X.validate_correction(c)} for c in X.load_corrections()]
         bad = [b for b in bad if b["errors"]]
-        _print({"ok": not bad, "errors": bad})
-        raise typer.Exit(1 if bad else 0)
+        rej = R.load()
+        rbad = R.validate(rej)
+        _print({"ok": not bad and not rbad, "errors": bad,
+                "rejected_links": {"entries": len(rej), "errors": rbad}})
+        raise typer.Exit(1 if bad or rbad else 0)
     _print(X.apply_corrections(_eng()))
 
 

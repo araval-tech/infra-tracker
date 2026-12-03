@@ -1029,6 +1029,7 @@
   "ms.note.work_completed": "કામ પૂરું થયું",
   "ms.note.pcod_list": "NHAI ની પૂર્ણ (PCOD) યાદીમાં, {date}",
   "ms.note.reported_completed": "પૂર્ણ થયાનું જણાવાયું {date}",
+  "ms.note.reported_completed_by": "પૂર્ણ થયાનું જણાવાયું ({by})",
   "ms.note.reported_on": "જણાવાયું {date}",
   "ms.note.bids_due": "બિડની છેલ્લી તારીખ {date}",
   "ms.note.status_says": "સ્થિતિ: “{raw}”",

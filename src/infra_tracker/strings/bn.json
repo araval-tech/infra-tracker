@@ -1029,6 +1029,7 @@
   "ms.note.work_completed": "কাজ শেষ",
   "ms.note.pcod_list": "NHAI-এর কাজ শেষের (PCOD) তালিকায়, {date}",
   "ms.note.reported_completed": "কাজ শেষ বলে জানানো হয়েছে {date}",
+  "ms.note.reported_completed_by": "কাজ শেষ বলে জানানো হয়েছে ({by})",
   "ms.note.reported_on": "জানানো হয়েছে {date}",
   "ms.note.bids_due": "দর জমার শেষ তারিখ {date}",
   "ms.note.status_says": "অবস্থা: “{raw}”",

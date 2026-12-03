@@ -161,9 +161,11 @@ export type ProjectView = {
 
 type LeadSrc = {label: string; url: string | null; kind?: string | null; title?: string | null; date?: string | null};
 /** NHAI's own record, kept for the one-line note when a verified event is newer */
-export type NhaiRecord = {status: string; raw: string | null; as_of: string; pct: number | null; due: string | null; late_days: number | null};
+export type NhaiRecord = {status: string; raw: string | null; as_of: string; pct: number | null; due: string | null; late_days: number | null; agency?: string | null; updated?: string | null};
 export type Lead =
   | {kind: 'opened'; flip: boolean; first: string; first_precision?: string; trial: string | null; opened: string | null; inaugurated: string | null; inherited: string | null; delay: number | null; src: {first: LeadSrc[]; trial: LeadSrc[]; opened: LeadSrc[]; inaugurated: LeadSrc[]}; nhai: NhaiRecord}
+  /** a firm completion (Parliament answer, PIB, NHIDCL's register, a curated entry) on a record the agency does not show as open */
+  | {kind: 'completed'; flip: boolean; date: string; precision?: string; delay: number | null; src: LeadSrc[]; nhai: NhaiRecord}
   | {kind: 'reawarded'; date: string; contractor: string | null; months: number | null; amount_cr: number | null; src: LeadSrc[]; nhai: NhaiRecord}
   | {kind: 'l1'; date: string; date_kind: string; contractor: string | null; amount_cr: number | null; src: LeadSrc[]; nhai: NhaiRecord}
   | {kind: 'retendered'; date: string; src: LeadSrc[]; nhai: NhaiRecord}
@@ -184,7 +186,7 @@ export type SearchProject = [
   older: 0 | 1, // MoRTH / NHIDCL record (last updated 2016–18)
   title: string, // short human title ("Delhi–Vadodara Expressway · Package 31"), '' when it is the name
   sub: string, // the package's end places ("Pratapnagar – Dodka"), or ''
-  lead: '' | 'opened' | 'reawarded' | 'l1' | 'retendered' | 'work_done', // what the page leads with (deriveLead)
+  lead: '' | 'opened' | 'completed' | 'reawarded' | 'l1' | 'retendered' | 'work_done', // what the page leads with (deriveLead)
   openDelay: number | null, // opened: days from the scheduled date to the first verified opening
   x?: 0 | 1, // expressway package (NHAI or a state agency): the place view's Expressways group
   openDate?: string | null, // opened: the first verified opening (place view: "opened since …")

@@ -107,6 +107,16 @@ above the event log (on 09-Nov-2026, 9 of 55 notes qualify for the top box). Hea
 images and the home teaser use registry data, tender records or gated events only. Metro and rail figures
 come from their own pipelines with verified quotes and are shown with those quotes.
 
+**What the page leads with** (`deriveLead`, `scripts/prepare-data.mjs`; decided 2026-12-03/04): a gated opening leads
+("Opened 13-Apr-2026"), and so does a gated **completion** of the whole work stated by a Parliament answer, PIB,
+NHIDCL's register or a curated entry on a record its agency does not show as open (no status, being built, or a
+cancelled contract): "Completed 30-Sep-2024" with its source. The agency's own status is never hidden: it is the line
+under the lead ("NHAI's list still shows it as being built …", "MoRTH's own record gives no status (last updated
+17-Mar-2018)."). A **curated entry leads even when its only source is news**; the date tile names that source
+(the outlet and its date), and `config/corrections.toml` asks for official sources first and a `note` saying when only
+news exists. A source link a person found to be about another work is taken off the project in
+`config/rejected_links.toml` (it leaves the card, "where it stands", the notes and the audit).
+
 Costs: the lineage draws every figure on one ₹ scale, NHAI's first; "=" / "≠" against NHAI's figure follow the
 backend's `cost_summary.comparisons` (a package sum is never the same basis as a whole-road figure), so differing bases
 are never called an overrun. Rail: a Cabinet total for several projects reads "Part of a ₹X approval covering N

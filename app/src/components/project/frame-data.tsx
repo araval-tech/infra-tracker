@@ -31,6 +31,10 @@ export function projectAnswer(p: ProjectView, t: T): {parts: AnswerPart[]; statu
     parts.push({text: t(L.trial && L.trial === L.first ? 'verdict.opened_trial' : 'verdict.opened', {date: date(t, L.first, prec(L.first_precision))})});
     if (L.delay !== null && sched) parts.push(L.delay > 30 ? {text: t('verdict.late', {duration: duration(t, sched, L.first, 'short', true)}), tone: 'late'} : {text: t('verdict.opened_on_time')});
     parts.push(cost);
+  } else if (L?.kind === 'completed') {
+    parts.push({text: t('verdict.completed_on', {date: date(t, L.date, prec(L.precision))})});
+    if (L.delay !== null && sched && L.delay > 30) parts.push({text: t('verdict.late', {duration: duration(t, sched, L.date, 'short', true)}), tone: 'late'});
+    parts.push(cost);
   } else if (L?.kind === 'reawarded') {
     parts.push({text: t(L.contractor ? 'frame.answer.reawarded_to' : 'frame.answer.reawarded', {name: L.contractor ?? ''}) + (L.amount_cr !== null ? ` (${crore(t, L.amount_cr)})` : '')});
   } else if (L?.kind === 'l1') {
@@ -62,8 +66,11 @@ export function projectKeyFacts(p: ProjectView, t: T): KeyFact[] {
   const from = p.status_from ?? null;
   const lead = (L?.kind === 'opened' && L.flip) || L?.kind === 'reawarded' || L?.kind === 'l1' || L?.kind === 'retendered';
   const leadSrc: Src[] = L?.kind === 'opened' ? L.src.first : L && 'src' in L && Array.isArray(L.src) ? L.src : [];
-  // an opening a source reports is the date tile itself ("Opened 13-Apr-2026"): no separate "Status: Opened" tile
-  if (!(L?.kind === 'opened' && L.flip)) facts.push({
+  // an opening a source reports is the date tile itself ("Opened 13-Apr-2026"): no separate "Status: Opened" tile. A
+  // completion a source reports leads the box ("Completed 30-Sep-2024", the date tile first) and the agency's own
+  // status stays beside it ("No update since 2018", "Cancelled"): both are shown
+  const st = L?.kind === 'completed' ? L.nhai.status : p.status;
+  const statusTile = (): KeyFact => ({
     key: 'status',
     label: t('frame.fact.status'),
     value:
@@ -73,18 +80,29 @@ export function projectKeyFacts(p: ProjectView, t: T): KeyFact[] {
           ? t('status_short.reawarded')
           : L?.kind === 'l1' || L?.kind === 'retendered'
             ? t('card.retendered')
-            : p.status === 'uc_late' || p.status === 'uc_on_time'
+            : st === 'uc_late' || st === 'uc_on_time'
               ? t('frame.being_built')
               : p.record_updated
                 ? t('frame.note.no_update', {year: p.record_updated.slice(0, 4)})
-                : t('status_short.' + p.status),
+                : t('status_short.' + st),
     // a status read from another source than the record's own registry names that source and its date
     note: L?.kind === 'reawarded' ? [L.contractor ? t('frame.note.to', {name: L.contractor}) : null, date(t, L.date)].filter(Boolean).join(t('list.comma')) : from && !lead ? [t('frame.note.status_from', {source: from.label}), from.as_on ? t('frame.note.as_of', {date: date(t, from.as_on)}) : null].filter(Boolean).join(t('list.comma')) : p.record_updated ? t('frame.note.last_updated', {date: date(t, p.record_updated)}) : t('frame.note.as_of', {date: date(t, p.as_of)}),
     sources: lead ? leadSrc : from?.url ? [{label: from.label, url: from.url, date: from.as_on, quote: from.quote}] : reg,
   });
+  if (!(L?.kind === 'opened' && L.flip) && L?.kind !== 'completed') facts.push(statusTile());
 
   // the date that matters
-  if (L?.kind === 'opened') {
+  if (L?.kind === 'completed') {
+    facts.push({
+      key: 'date',
+      label: t('frame.fact.completed'),
+      value: date(t, L.date, prec(L.precision)),
+      note: L.delay !== null && sched ? (L.delay > 30 ? t('frame.note.after_due', {duration: duration(t, sched, L.date, 'short', true)}) : t('frame.note.on_time')) : null,
+      tone: L.delay !== null && L.delay > 30 ? 'late' : undefined,
+      sources: L.src,
+    });
+    facts.push(statusTile());
+  } else if (L?.kind === 'opened') {
     facts.push({
       key: 'date',
       label: t('frame.fact.opened'),
@@ -243,7 +261,12 @@ export function projectNotes(p: ProjectView, t: T): {text: string; sources: Src[
   const nhaiStatus = L && 'nhai' in L ? L.nhai.status : p.status;
   const status = t.first(['note.status.' + nhaiStatus, 'status.' + nhaiStatus]);
   const wording = p.status_raw ? ' ' + t('note.nhai_wording', {raw: p.status_raw}) : '';
-  if (L?.kind === 'opened' && L.flip) out.push({text: t('note.nhai_still', {status, pct: L.nhai.pct !== null ? num(L.nhai.pct, 0) : '—', date: date(t, L.nhai.as_of)}) + wording, sources: reg});
+  if ((L?.kind === 'opened' || L?.kind === 'completed') && L.flip && L.nhai.status === 'unknown') {
+    // an older record (no status published): say whose record it is and how old
+    const agency = L.nhai.agency ?? 'NHAI';
+    out.push({text: L.nhai.updated ? t('note.record_no_status', {agency, date: date(t, L.nhai.updated)}) : t('note.record_no_status_undated', {agency}), sources: reg});
+  } else if (L?.kind === 'completed' && !L.flip) out.push({text: t('note.record_still', {agency: L.nhai.agency ?? 'NHAI', status, date: date(t, L.nhai.as_of)}), sources: reg});
+  else if ((L?.kind === 'opened' || L?.kind === 'completed') && L.flip) out.push({text: t('note.nhai_still', {status, pct: L.nhai.pct !== null ? num(L.nhai.pct, 0) : '—', date: date(t, L.nhai.as_of)}) + wording, sources: reg});
   else if (L?.kind === 'reawarded' && (L.nhai.status === 'uc_late' || L.nhai.status === 'uc_on_time')) out.push({text: t('note.nhai_old_contract', {pct: L.nhai.pct !== null ? pctText(L.nhai.pct) : '—', due: L.nhai.due ? date(t, L.nhai.due) : '—', date: date(t, L.nhai.as_of)}) + wording, sources: reg});
   else if (L?.kind === 'l1' && L.nhai.status !== 'terminated') out.push({text: t('note.nhai_still_plain', {status, date: date(t, L.nhai.as_of)}) + wording, sources: reg});
   else {

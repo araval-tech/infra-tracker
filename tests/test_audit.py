@@ -636,3 +636,26 @@ def test_portal_under_maintenance():
              "last_seen": "2026-11-28"}]
     fs = A.check_tender_coverage(data(portal_status=ps, portal_orgs=orgs))
     assert [f.rule for f in fs] == ["org_shortfall"]
+
+
+def test_status_freshness_leaves_out_records_whose_page_already_leads_with_it():
+    """A record whose page already leads with a firm opening or completion is not a finding; the audit says which
+    records it left out. A weak link still is one."""
+    shown = reg("morth:1", agency="MoRTH", public_id="morth-1", status_key="not_published")
+    weak = reg("morth:2", agency="MoRTH", public_id="morth-2", status_key="not_published")
+    ev = [{"entity_id": "morth-1", "entity_kind": "project", "event_type": "completion", "event_date": "2022-12-27",
+           "date_kind": "actual", "scope": "whole", "source": "curated", "curated": 1, "confidence": 0.95,
+           "source_url": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/184/AU2388.pdf"},
+          {"entity_id": "morth-2", "entity_kind": "project", "event_type": "completion", "event_date": "2022-12-01",
+           "date_kind": "actual", "scope": "whole", "source": "sansad", "curated": 0, "confidence": 0.6,
+           "source_url": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU2058.pdf"}]
+    d = data(registry={x["id"]: x for x in (shown, weak)}, events=ev)
+    fs = A.check_status_freshness(d)
+    assert [(f.entity_id, f.rule) for f in fs] == [("morth-2", "opened_evidence")]
+    assert d.skipped["status_freshness"] == ["morth-1"]
+    # an overdue package whose corridor-wide inauguration is recorded on it (curated) is left out too
+    pkg = reg("nhai:P2", public_id="nhai-p2", physical_pct=99.0, sched="2024-09-02")
+    ev2 = [{"entity_id": "nhai-p2", "entity_kind": "project", "event_type": "inauguration", "event_date": "2026-04-14",
+            "date_kind": "actual", "scope": "whole", "source": "curated", "curated": 1, "confidence": 0.95,
+            "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2251855"}]
+    assert A.check_status_freshness(data(registry={pkg["id"]: pkg}, events=ev2)) == []

@@ -269,3 +269,43 @@ def test_coverage_counts_states_per_step():
     c = rm.coverage(blocks)
     assert c["projects"] == 2 and c["steps"]["awarded"] == {"done": 1, "partial": 0, "not_yet": 0, "unknown": 1}
     assert c["steps"]["land"]["unknown"] == 2 and c["reached"]["none"] == 1
+
+
+def test_an_official_completion_also_marks_the_road_open():
+    """A firm "completed" of the whole work from a Parliament answer (here a curated entry citing Lok Sabha) marks the
+    Opened step done with the date and who said so, as NHAI's completed / PCOD list does; news, a section or a
+    weak link do not."""
+    r = _rec(agency="MoRTH", public_id="morth-1", scheme=None)
+    ls = _event("completion", "2024-09-30", curated=True, confidence=0.95, source="curated", source_url=LS_URL,
+                sources=[{"source": "curated", "label": "Lok Sabha Unstarred Q.2388 (MoRTH), 13-Mar-2025",
+                          "url": LS_URL, "quote": "| 9 | Repalle to Eeppurpalem | 62.13 | 30.09.2024 | Completed |"}])
+    s = _steps(_block(r, "not_published", events=[ls]))
+    assert s["progress"]["state"] == "done" and s["progress"]["date"] == "2024-09-30"
+    assert s["opened"]["state"] == "done" and s["opened"]["date"] == "2024-09-30"
+    assert s["opened"]["note"] == "reported completed (Parliament answer)" and s["opened"]["tier"] == "curated"
+    # a Parliament table row read by the rules at story confidence (data.gov.in) does the same
+    dg = _event("completion", "2023-04-30", source="datagov", confidence=0.85,
+                sources=[{"source": "datagov", "label": "data.gov.in", "url": "https://api.data.gov.in/x"}])
+    s = _steps(_block(r, "not_published", events=[dg]))
+    assert s["opened"]["state"] == "done" and s["opened"]["note"] == "reported completed (Parliament answer)"
+    # not: news, a section, a weak link, a reported (undated) completion
+    news = _event("completion", "2024-01-01", source="news", confidence=0.9,
+                  sources=[{"source": "news", "label": "A paper", "url": "https://example.org/n"}])
+    section = _event("completion", "2024-01-01", scope="section", section="km 0-10", source="sansad", confidence=0.9)
+    weak = _event("completion", "2024-01-01", source="sansad", confidence=0.7)
+    reported = _event("completion", "2024-01-01", date_kind="reported", source="sansad", confidence=0.9)
+    for e in (news, section, weak, reported):
+        assert _steps(_block(r, "not_published", events=[e]))["opened"]["state"] != "done", e
+
+
+def test_opening_shown_reads_stored_rows_and_grouped_events():
+    today = date(2026, 12, 3)
+    row = {"event_type": "completion", "event_date": "2023-06", "date_kind": "actual", "scope": "whole",
+           "source": "curated", "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1", "curated": 1,
+           "confidence": 0.95}
+    assert rm.opening_shown(row, today) and rm.completion_by(row) == "pib"
+    assert rm.completion_by({**row, "source_url": "https://indianinfrastructure.com/x"}) == "curated"
+    assert rm.opening_shown({**row, "event_type": "inauguration", "source": "news", "curated": 0, "confidence": 0.9}, today)
+    assert not rm.opening_shown({**row, "event_date": "2027-01-01"}, today)  # not yet
+    assert not rm.opening_shown({**row, "source": "sansad", "curated": 0, "confidence": 0.7}, today)  # weak link
+    assert not rm.opening_shown({**row, "event_type": "award"}, today)

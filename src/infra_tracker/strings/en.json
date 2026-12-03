@@ -1027,6 +1027,7 @@
   "ms.note.work_completed": "work completed",
   "ms.note.pcod_list": "on NHAI's completed (PCOD) list, {date}",
   "ms.note.reported_completed": "reported completed {date}",
+  "ms.note.reported_completed_by": "reported completed ({by})",
   "ms.note.reported_on": "reported {date}",
   "ms.note.bids_due": "bids due {date}",
   "ms.note.status_says": "status: “{raw}”",

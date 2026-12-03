@@ -1,0 +1,195 @@
+# Rejected source links: a document, table row or event the rules linked to the wrong project, taken off that project
+# after a person read it (src/infra_tracker/rejected_links.py; checked by `tracker enrich corrections --check`).
+# The item leaves that project's card (events, costs, "where it stands", reconciliation, story) and the data audit; an
+# NHIDCL register row named here no longer sets the record's status. The document itself stays, and stays linked to
+# any other project it is about.
+#
+#   id            stable id (lower-case letters, digits, hyphens)
+#   entity        the project the item was wrongly linked to
+#   source        optional: pib | sansad | news | datagov | nhidcl_status | tmrg | ...
+#   url / urls    optional: the source URL(s)
+#   event         optional: one stored event id
+#   match         optional: words in the item's quote / evidence (spaces, case and dash style ignored)
+#   event_types   optional: only these event types (costs from the source are then left alone)
+#   reason        why the item is about another work (required)
+#   reviewed      YYYY-MM-DD (required)
+# At least one of url / urls / event / match; an item is rejected when every field given matches it.
+
+# --- Status review of the data audit of 2026-12-03 (status_freshness), PR #34 ----------------------------------------
+# MoRTH records (last updated 2017-18) that picked up rows about smaller or other works on the same road.
+
+[[reject]]
+id = "morth-50023-peth-pqc-repair"
+entity = "morth-50023"
+source = "sansad"
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU2058_pQ5Rmf.pdf?source=lsapps"
+match = "PQC of existing carriageway from Km. 57/00 to 57/284"
+reason = "The row is a 0.284 km concrete-pavement repair (Rs 1.57 crore) on NH-848, not the 39 km, Rs 203 crore Nashik - Peth - Gujarat border work."
+reviewed = "2026-12-03"
+
+[[reject]]
+id = "morth-50212-harda-betul-nhai-pkg1"
+entity = "morth-50212"
+source = "pib"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2005045"
+reason = "The release dedicates NHAI's four-laning of Harda - Betul Package-I (km 0-30, its own record nhai-n-04024-02002-mp), not this 2018 MoRTH work of Rs 81.65 crore."
+reviewed = "2026-12-03"
+
+[[reject]]
+id = "morth-50402-retaining-walls"
+entity = "morth-50402"
+source = "sansad"
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/185/AU3110_S2I1IW.pdf?source=lsapps"
+reason = "The rows are two retaining walls on NH-85 (Rs 3.45 and Rs 1.51 crore), not the 18 km, Rs 61 crore Madurai - Cochin section work."
+reviewed = "2026-12-03"
+
+[[reject]]
+id = "morth-50421-thirumangalam-kollam-improvement"
+entity = "morth-50421"
+source = "sansad"
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/185/AU3110_S2I1IW.pdf?source=lsapps"
+reason = "The row is a 17.7 km improvement of NH-744 (Rs 35.61 crore); the record is a 0.03 km, Rs 3.25 crore work."
+reviewed = "2026-12-03"
+
+[[reject]]
+id = "morth-50429-kollam-punalur-rail"
+entity = "morth-50429"
+source = "pib"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1856136"
+reason = "The release dedicates the electrified Kollam - Punalur railway section, not the road."
+reviewed = "2026-12-03"
+
+[[reject]]
+id = "morth-52297-ambala-kala-amb-four-lane"
+entity = "morth-52297"
+source = "pib"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2285702"
+reason = "The release is about the Ambala - Kala Amb four-lane project; the record is a 0.78 km, Rs 20.48 crore work of 2018."
+reviewed = "2026-12-03"
+
+[[reject]]
+id = "morth-54009-nh383-strengthening"
+entity = "morth-54009"
+source = "sansad"
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/185/AU3110_S2I1IW.pdf?source=lsapps"
+reason = "The row is a 2.9 km strengthening of NH-383 Extn (Rs 11.69 crore); the record is a Rs 6 crore work on NH-85."
+reviewed = "2026-12-03"
+
+[[reject]]
+id = "morth-58013-solar-projects"
+entity = "morth-58013"
+source = "pib"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2171198"
+reason = "The sentence is about solar projects at Phalodi and Jaisalmer, not the road."
+reviewed = "2026-12-03"
+
+[[reject]]
+id = "morth-68296-villupuram-nagapattinam-packages"
+entity = "morth-68296"
+urls = [
+  "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/186/AU1970_006607.pdf?source=lsapps",
+  "https://www.newindianexpress.com/states/tamil-nadu/2023/jul/29/villupuramnagapattinam-nh-to-open-after-jan-2025-2599643.html",
+]
+reason = "These are NHAI's four-lane packages of Villupuram - Nagapattinam (29-57 km, Rs 1,358-2,566 crore); the record is a 0.4 km, Rs 2.08 crore work."
+reviewed = "2026-12-03"
+
+[[reject]]
+id = "morth-68296-villupuram-nagapattinam-foundation"
+entity = "morth-68296"
+source = "news"
+event = "5a5af7fed58cd2b844f1e905c438c1dd"
+reason = "A 2021 news report on the foundation stone of the Villupuram - Nagapattinam four-laning (NHAI's packages), not this 0.4 km work."
+reviewed = "2026-12-03"
+
+[[reject]]
+id = "morth-91397-villupuram-nagapattinam-packages"
+entity = "morth-91397"
+urls = [
+  "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/186/AU1970_006607.pdf?source=lsapps",
+  "https://www.newindianexpress.com/states/tamil-nadu/2023/jul/29/villupuramnagapattinam-nh-to-open-after-jan-2025-2599643.html",
+]
+reason = "These are NHAI's four-lane packages of Villupuram - Nagapattinam (29-57 km, Rs 1,358-2,566 crore); the record is a 3 km, Rs 5 crore work."
+reviewed = "2026-12-03"
+
+[[reject]]
+id = "morth-91397-villupuram-nagapattinam-foundation"
+entity = "morth-91397"
+source = "news"
+event = "52d68f1dc4ed2d54bac62749f0027a26"
+reason = "A 2021 news report on the foundation stone of the Villupuram - Nagapattinam four-laning (NHAI's packages), not this 3 km work."
+reviewed = "2026-12-03"
+
+# NHIDCL register rows matched by place names to the wrong record.
+
+[[reject]]
+id = "nhidcl-60047-dhubri-approach-road"
+entity = "nhidcl-60047"
+source = "nhidcl_status"
+match = "Dhubri - Phulbari Bridge approach (Package-II)"
+reason = "The register row is Package-II of the Srirampur - Dhubri road up to the bridge approach (26.5 km, Rs 453.9 crore awarded), not the Brahmaputra bridge between Dhubri and Phulbari."
+reviewed = "2026-12-03"
+
+[[reject]]
+id = "nhidcl-80894-digboi-ledo-oti"
+entity = "nhidcl-80894"
+source = "nhidcl_status"
+match = "One time improvement of Digboi to Ledo Town section"
+reason = "The register row is a one-time improvement of the existing road through Digboi, Powai and Margherita (Rs 30.84 crore); the record is a realignment by-passing those towns. Linked by place names only."
+reviewed = "2026-12-03"
+
+# NHAI packages.
+
+[[reject]]
+id = "vme-pkg12-dve-pkg12-row"
+entity = "nhai-n-01001-12003-mh"
+source = "sansad"
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU1088_kwgaO3.pdf?source=lsapps"
+match = "Ch. 331.030 to 359.170"
+reason = "The row is Delhi - Vadodara Package-12 (Ch. 331-359, Rajasthan / Madhya Pradesh), not Vadodara - Mumbai Expressway Package XII (Masvan - Ganjad)."
+reviewed = "2026-12-03"
+
+[[reject]]
+id = "ghandal-kangra-bypass"
+entity = "nhai-n-08037-06003-hp"
+urls = [
+  "https://himachalscape.com/2026/11/01/nhai-commissions-4-5-km-bypass-on-shimla-mataur-corridor-593-metre-twin-tube-tunnel-and-major-bridges-form-part-of-project/",
+  "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/186/AU1879_o6WbNN.pdf?source=lsapps",
+]
+reason = "The news item is the Kangra bypass and the Lok Sabha row the whole Shimla - Mataur corridor's monsoon damage; the record is a 0.115 km landslide repair at Ghandal (km 18.5)."
+reviewed = "2026-12-03"
+
+[[reject]]
+id = "patnitop-chenani-nashri-tunnel-news"
+entity = "nhai-n-09106-01001-jk"
+source = "news"
+match = "Chenani-Nashri"
+reason = "The 2017 Chenani - Nashri tunnel and later items on it (or a tunnel beside it) are not this 2024 contract to upgrade the old road over Patnitop."
+reviewed = "2026-12-03"
+
+[[reject]]
+id = "patnitop-chenani-nashri-tunnel-pib"
+entity = "nhai-n-09106-01001-jk"
+source = "pib"
+urls = ["https://www.pib.gov.in/PressReleasePage.aspx?PRID=1944166", "https://www.pib.gov.in/PressNoteDetails.aspx?NoteId=158902&ModuleId=3"]
+reason = "Both recall the Chenani - Nashri tunnel (opened 2017, now the Syama Prasad Mukherjee tunnel), not this 2024 contract on the road over Patnitop."
+reviewed = "2026-12-03"
+
+[[reject]]
+id = "panvel-indapur-2011-start"
+entity = "nhai-n-04002-01002-mh"
+source = "sansad"
+match = "commencement of first package between Panvel to Indapur"
+reason = "The sentence gives the 2011 start of the first Panvel - Indapur contract, read as a completion; this record is the balance work awarded in 2023."
+reviewed = "2026-12-03"
+
+# Metro: The Metro Rail Guy's airport page on the Golden Line extension (no line the sentence could be mapped to in
+# config/tmrg.toml).
+
+[[reject]]
+id = "golden-t1-airport-terminal"
+entity = "metro-dmrc-golden-ext-t1"
+source = "tmrg"
+url = "https://themetrorailguy.com/delhi-igi-airport-status-update-news-plan-design/"
+match = "Terminal 1 (T1) was inaugurated"
+reason = "The sentence is the inauguration of the airport's new Terminal 1 (March 2024), not the metro extension to it, which is being built."
+reviewed = "2026-12-03"

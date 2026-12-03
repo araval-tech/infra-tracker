@@ -105,7 +105,8 @@
     "unknown": "स्थिति नहीं बताई गई",
     "work_done": "काम पूरा, अंतिम मंज़ूरी बाकी",
     "opened": "यातायात के लिए खुला",
-    "reawarded": "बचे हुए काम का दोबारा ठेका दिया गया"
+    "reawarded": "बचे हुए काम का दोबारा ठेका दिया गया",
+    "reported_completed": "पूरा बताया गया"
   },
   "status_short": {
     "uc_late": "काम जारी · देरी से",
@@ -118,7 +119,8 @@
     "unknown": "स्थिति नहीं बताई गई",
     "work_done": "काम पूरा, अंतिम मंज़ूरी बाकी",
     "opened": "खुल गया",
-    "reawarded": "दोबारा ठेका दिया गया"
+    "reawarded": "दोबारा ठेका दिया गया",
+    "reported_completed": "पूरा"
   },
   "home": {
     "title": "क्या आपकी सड़क समय पर बन रही है?",
@@ -1783,6 +1785,7 @@
     "inaugurated_also": "उद्घाटन हुआ: {date}",
     "opened_late": "तय तारीख़ के {duration} बाद",
     "opened_on_time": "समय पर",
+    "completed_on": "पूरा हुआ: {date}",
     "months": {
       "one": "{n} महीना",
       "other": "{n} महीने"
@@ -1809,6 +1812,9 @@
     "nhai_still": "NHAI की सूची में {date} तक इसकी स्थिति अब भी यही है: {status} ({pct}% काम पूरा)।",
     "nhai_old_contract": "NHAI की सूची में {date} तक अब भी पुराना ठेका ही दिख रहा है ({pct}% काम पूरा, {due} तक पूरा होना था)।",
     "nhai_still_plain": "NHAI की सूची में {date} तक इसकी स्थिति अब भी यही है: {status}।",
+    "record_still": "{agency} के अपने रिकॉर्ड में {date} तक इसकी स्थिति अब भी यही है: {status}।",
+    "record_no_status": "{agency} के अपने रिकॉर्ड में कोई स्थिति नहीं बताई गई (आख़िरी अपडेट {date})।",
+    "record_no_status_undated": "{agency} के अपने रिकॉर्ड में कोई स्थिति नहीं बताई गई।",
     "status": {
       "uc_late": "बन रहा है",
       "uc_on_time": "बन रहा है",
@@ -2144,7 +2150,8 @@
       "work_old": "पुराने ठेके में बना",
       "work_cancelled": "रद्द होने से पहले बना",
       "finish": "पूरा होने की तारीख़",
-      "expected": "अनुमानित"
+      "expected": "अनुमानित",
+      "completed": "पूरा हुआ"
     },
     "note": {
       "nhai_as_of": "NHAI का डेटा, {date}",

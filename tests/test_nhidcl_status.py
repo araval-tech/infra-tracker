@@ -351,3 +351,24 @@ def test_short_name_and_nh_cell():
     long = FRONTIER[5] + " under SARDP-NE"
     s = NR.short_name(long)
     assert len(s) <= 150 and long.startswith(s.rstrip("…")) and NR.short_name("Short name") == "Short name"
+
+
+def test_a_rejected_register_row_no_longer_sets_the_status(engine, monkeypatch, tmp_path):
+    """config/rejected_links.toml: a register row a person found to be another work leaves the record's status as the
+    Data Lake has it; the audit reads the same overlay (the status the page shows)."""
+    from infra_tracker import audit as A
+    from infra_tracker import rejected_links as R
+    _load(engine)
+    _ingest(engine, monkeypatch, [ZMORH, ZOJILA, HUNLI, BRIDGE])
+    N.link_and_publish(engine, log=lambda *_: None)
+    rows = [{"id": "nhidcl:60030", "agency": "NHIDCL", "public_id": "nhidcl-60030", "layer": "nhidcl_link_projects",
+             "status_key": "not_published", "source_updated_at": "2018-06-01T13:40"}]
+    assert A.page_status(str(tmp_path / "test.db"), rows) == 1 and rows[0]["status_key"] == "open_to_traffic"
+    rj = R.Rejections([{"id": "hunli-row", "entity": "nhidcl-60030", "source": "nhidcl_status",
+                        "match": "Hunli-Anini road from Existing km. 120.000", "reason": "test: another work",
+                        "reviewed": "2026-12-03"}])
+    monkeypatch.setattr(R, "current", lambda: rj)
+    with engine.connect() as conn:
+        got = {r["id"]: r for r in registry.load_rows(conn)}
+    assert got["nhidcl:60030"]["status_key"] == "not_published" and "status_source" not in got["nhidcl:60030"]
+    assert got["nhidcl:60059"]["status_key"] == "under_construction"  # other rows still apply

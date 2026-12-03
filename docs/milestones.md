@@ -99,7 +99,7 @@ export only (no pages yet).
 | awarded | LoA / award date, award events (NHAI award lists, NHIDCL, exchange filings, curated), a named contractor, the status; "Balance for Award" = not yet; lowest bidder named = under way | award date, named contractor (never a lender's loan signing) |
 | works | appointed date (record or event), status under construction or later; "Awarded, Not Appointed" = not yet | work start date, a status of under construction or later (never a lender's "effective" date) |
 | progress | physical % + snapshot date; status completed or an actual-completion event = done | progress % + date; actual completion date = done |
-| opened | opening / inauguration events (section = part), NHAI's completed / PCOD list, status "PCC issued"; earlier statuses = not yet (with the due date) | opening date (state expressways) |
+| opened | opening / inauguration events (section = part), NHAI's completed / PCOD list, status "PCC issued", a firm "completed" of the whole work from a Parliament answer, PIB, NHIDCL's register or a curated entry ("reported completed (Parliament answer)", 2026-12-04); earlier statuses = not yet (with the due date) | opening date (state expressways) |
 | completion_certificate | status completed (CC issued); "PCC issued, CC pending" and earlier = not yet | nothing stored states it |
 
 Choices made, and why:

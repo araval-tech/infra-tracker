@@ -48,6 +48,7 @@ export function ProjectTitle({p, t}: {p: ProjectView; t: T}) {
 function chipLabel(p: ProjectView, t: T): string | undefined {
   const L = p.lead;
   if (L?.kind === 'opened' && L.flip) return t('status.opened');
+  if (L?.kind === 'completed') return t('status.reported_completed');
   if (L?.kind === 'reawarded') return t('status.reawarded');
   if (L?.kind === 'work_done') return t('project.work_done_chip', {pct: num(L.pct, L.pct % 1 ? 1 : 0)});
   return undefined;

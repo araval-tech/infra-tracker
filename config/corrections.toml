@@ -1,6 +1,9 @@
 # Curated corrections: sourced facts the crawlers miss or get wrong, added by hand (`tracker enrich corrections`
 # validates and applies them; `tracker enrich daily` applies them every day). The pipeline treats each entry like any
 # sourced event, marked `curated`, and never lets it silently replace NHAI's data: both are shown.
+# An opening or completion entry leads the project's page ("Opened …", "Completed …") whatever its source, with that
+# source named beside the date, so cite official sources (Parliament, PIB, the agency) first and, when only news
+# exists, say so in `note`. A wrong source link is taken off a project in config/rejected_links.toml, not here.
 #
 # Required per [[correction]]:
 #   id          stable id (letters, digits, hyphens)

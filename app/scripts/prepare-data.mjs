@@ -11,6 +11,7 @@ import {STATUS_KEYS, CUES, statusFromNhai, modeKey} from '../src/lib/status.ts';
 import {companyName, nameWithheld, WITHHELD} from '../src/lib/names.ts';
 import {createExtra, bm} from './prepare-extra.mjs';
 import {buildCorridors, buildMetro, buildRail, corridorSlug, humanTitle, msView, rosterView} from './prepare-views.mjs';
+import {officialOrCurated, pickCompletion} from './lead-rules.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PREVIEW = process.argv.includes('--preview');
@@ -219,7 +220,7 @@ const OPEN_TYPES = ['opened_trial', 'opened', 'inauguration'];
 const UC = ['uc_late', 'uc_on_time'];
 const dayOf = (d) => (d ? String(d).slice(0, 10) : null);
 const firstDay = (d) => (!d ? null : d.length === 4 ? d + '-01-01' : d.length === 7 ? d + '-01' : d.slice(0, 10));
-const leadStats = {opened: 0, opened_uc: 0, reawarded: 0, l1: 0, retendered: 0, work_done: 0};
+const leadStats = {opened: 0, opened_uc: 0, completed: 0, reawarded: 0, l1: 0, retendered: 0, work_done: 0};
 
 // ---------------------------------------------------------------- projects
 const projects = [];
@@ -849,12 +850,16 @@ function builderOf(view) {
 
 function deriveLead(view, c, pr) {
   view.lead = null;
-  if (view.rich || view.older) return;
+  if (view.rich) return;
   const sched = view.dates.scheduled_completion?.date ?? null;
   const firm = (pr.events ?? []).filter((e) => e.firm && e.date && e.scope !== 'section' && e.date_kind !== 'planned');
   const own = firm.filter((e) => !e.inherited);
   const byDate = (a, b) => String(a.date).localeCompare(String(b.date));
-  const nhai = {status: view.status, raw: view.status_raw, as_of: view.as_of, pct: view.progress?.physical_pct ?? null, due: sched, late_days: view.late?.days ?? null};
+  // the agency's own record, kept for the line that says what it still shows (`updated`: an older record's own date)
+  const nhai = {status: view.status, raw: view.status_raw, as_of: view.as_of, pct: view.progress?.physical_pct ?? null, due: sched, late_days: view.late?.days ?? null, agency: view.agency_label ?? c.agency ?? null, updated: view.record_updated ?? null};
+  // an older MoRTH / NHIDCL record (no status published, last updated 2016-18) leads only with a firm opening or
+  // completion; nothing else below applies to it
+  const unknown = view.status === 'unknown';
   const costRows = (pr.costs?.rows ?? []).filter((r) => r.firm && !r.registry);
   const costFor = (e, kinds) => {
     const urls = new Set(e.sources.map((s) => s.url).filter(Boolean));
@@ -864,15 +869,15 @@ function deriveLead(view, c, pr) {
   };
   const was = UC.includes(view.status) || view.status === 'work_done';
   // 1. opened
-  const opens = firm.filter((e) => OPEN_TYPES.includes(e.type) && e.date_kind === 'actual' && (!e.inherited || ['completed', 'open_pending'].includes(view.status))).sort(byDate);
-  if (opens.length && (was || ['completed', 'open_pending'].includes(view.status))) {
+  const opens = firm.filter((e) => OPEN_TYPES.includes(e.type) && e.date_kind === 'actual' && (!e.inherited || ['completed', 'open_pending'].includes(view.status)) && (!unknown || officialOrCurated(e))).sort(byDate);
+  if (opens.length && (was || unknown || ['completed', 'open_pending'].includes(view.status))) {
     const first = opens[0];
     const trial = opens.find((e) => e.type === 'opened_trial') ?? null;
     const inaug = [...opens].reverse().find((e) => e.type === 'inauguration') ?? null;
     const opened = opens.find((e) => e.type === 'opened') ?? null;
     view.lead = {
       kind: 'opened',
-      flip: was,
+      flip: was || unknown,
       first: dayOf(first.date),
       first_precision: first.precision,
       trial: trial ? dayOf(trial.date) : null,
@@ -892,6 +897,22 @@ function deriveLead(view, c, pr) {
     }
     return;
   }
+  // 1b. completed: a firm completion of the whole work stated by an official source (a Parliament answer, PIB,
+  // NHIDCL's register) or a curated entry, on a record the agency does not show as open (no status, being built, or a
+  // cancelled contract): the page leads with it, as with an opening; the agency's own status stays in the note under
+  // the lead. Not when the work was awarded or re-tendered again after that date (a newer story, below).
+  const done = pickCompletion(pr.events, view.status);
+  if (done) {
+    view.lead = {kind: 'completed', flip: was || unknown, date: dayOf(done.date), precision: done.precision, delay: sched ? daysBetween(sched, firstDay(done.date)) : null, src: done.sources.slice(0, 3), nhai};
+    leadStats.completed++;
+    if (was) {
+      view.status = 'open_pending';
+      view.late = null;
+      view.ready = {kind: 'done', date: null, source: null};
+    }
+    return;
+  }
+  if (view.older || unknown) return;
   // 2. the old contract ended and the balance work was awarded again
   const regAward = view.dates.loa?.date ?? view.dates.appointed?.date ?? null;
   const ended = view.status === 'terminated' || own.some((e) => e.type === 'termination') || costRows.some((r) => r.kind === 'balance_work');

@@ -17,7 +17,9 @@ Checks (each `check_<id>(d: AuditData) -> list[Finding]`; the docstring of each 
     corridor_completeness   stated length vs packages, chainage holes, package-number gaps, states with no packages,
                             same-NH packages left out, corridors with 0-2 packages but > 100 km
     big_no_packages         state expressways / corridors over ~100 km with no packages
-    status_freshness        "being built" while a source says it opened; >= 95 % done and > 6 months overdue
+    status_freshness        "being built" while a source says it opened; >= 95 % done and > 6 months overdue (the
+                            status the page shows, NHIDCL's register included; pages that already lead with a firm
+                            opening or completion left out and listed under "skipped")
     award_vs_datalake       award lists / exchange filings show a re-award, a newer LoA, a termination or another
                             contractor than the Data Lake
     award_list_unmatched    works in NHAI's newest award / under-implementation lists that match no package of ours
@@ -31,7 +33,7 @@ Checks (each `check_<id>(d: AuditData) -> list[Finding]`; the docstring of each 
 
 Severity is 0-100: roughly 80+ = the site shows something a source in our own DB contradicts; 50-79 = a likely gap
 in what we hold; below 50 = coverage information. Several rules hitting one entity in one check are merged into one
-finding (highest severity + 5 per extra rule).
+finding (highest severity + 5 per extra rule). Items config/rejected_links.toml takes off a project are not read.
 """
 
 from __future__ import annotations
@@ -48,7 +50,8 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable, Iterable
 
-from . import config
+from . import config, rejected_links
+from . import road_milestones as RM
 
 DL_URL = "https://datalakeg.nhai.gov.in/nhai/MISC/DataLakeGISDashboard"
 AUDIT_DIR = config.DATA_DIR / "audit"
@@ -63,6 +66,9 @@ OPEN_EVENT_TYPES = ("opened", "opened_trial", "inauguration", "completion")
 OFFICIAL_SOURCES = ("pib", "sansad", "curated", "sx_agency", "sx_dipr", "exchange_filing", "nhai_awards", "tender", "nhidcl_status",
                     "corp", "official", "datagov", "mospi_flash")
 TOP_N = 50
+SKIP_WHY = {"status_freshness": "records whose page already leads with a firm opening or completion (curated, or an "
+                                "official source at story confidence: road_milestones.opening_shown)",
+            "rejected_links": "projects with stored items taken off them by config/rejected_links.toml (not read)"}
 
 
 # ---------------------------------------------------------------------------
@@ -128,6 +134,9 @@ class AuditData:
     state_index: object | None = None                              # geo.AreaIndex over state polygons
     failed_steps: list[dict] = field(default_factory=list)
     load_notes: list[str] = field(default_factory=list)
+    # check -> entity ids left out because the page already shows what the finding would ask for (status_freshness:
+    # an opening or completion it leads with); "rejected_links": stored items config/rejected_links.toml takes off
+    skipped: dict[str, list[str]] = field(default_factory=dict)
     db_path: str = ""
 
     # derived lookups (filled by index())
@@ -399,6 +408,25 @@ def connect_ro(path: str | Path) -> sqlite3.Connection:
     return conn
 
 
+def page_status(db_path: str | Path, rows: list[dict], notes: list | None = None) -> int:
+    """The status the site shows, not the registry's raw one: NHIDCL's monthly register sets the status of the NHIDCL
+    (and merged MoRTH) records it matches (sources/nhidcl_status.apply_overlay, the same read-time overlay
+    registry.load_rows applies for the export). Read-only; a failure leaves the raw statuses and is noted."""
+    try:
+        from sqlalchemy import create_engine
+        from .sources.nhidcl_status import apply_overlay
+        eng = create_engine(f"sqlite:///file:{Path(db_path).resolve()}?mode=ro&uri=true")
+        try:
+            with eng.connect() as conn:
+                return apply_overlay(conn, rows)
+        finally:
+            eng.dispose()
+    except Exception as exc:  # noqa: BLE001 - the audit still runs on the registry's own statuses
+        if notes is not None:
+            notes.append(f"NHIDCL register overlay not applied ({type(exc).__name__}): statuses are the registry's own")
+        return 0
+
+
 def _q(conn, sql: str, params=(), notes: list | None = None) -> list[dict]:
     try:
         return [dict(r) for r in conn.execute(sql, params)]
@@ -504,6 +532,7 @@ def load(db_path: str | Path, today: date | None = None, *, config_dir: Path = C
             r["states"] = _loads(r["states"], []) or []
             r["attrs"] = _loads(r.get("attrs"), {}) or {}
             d.registry[r["id"]] = r
+        page_status(db_path, list(d.registry.values()), n)
         for r in _q(conn, "SELECT id, geometry FROM registry_projects WHERE present = 1 AND layer = 'state_expressway' "
                           "AND geometry IS NOT NULL", notes=n):
             d.sx_lengths[r["id"]] = round(geom_length_km(_loads(r["geometry"])), 1)
@@ -524,8 +553,13 @@ def load(db_path: str | Path, today: date | None = None, *, config_dir: Path = C
         d.approx_routes = {r["registry_id"]: r for r in _q(
             conn, "SELECT registry_id, method, confidence FROM corridor_routes", notes=n)}
         d.events = _q(conn, "SELECT id, entity_id, entity_kind, event_type, stage, event_date, date_kind, scope, section, "
-                            "title, source, source_url, publisher, confidence, curated, quote_verified FROM enrich_events",
-                      notes=n)
+                            "title, source, source_url, publisher, confidence, curated, quote_verified, quote "
+                            "FROM enrich_events", notes=n)
+        # items a person found to be about another work leave the project, as they leave its page
+        rj = rejected_links.Rejections(rejected_links.load(config_dir / "rejected_links.toml"))
+        if rj:
+            d.skipped["rejected_links"] = sorted({e["entity_id"] for e in d.events if rj.event(e["entity_id"], e)})
+            d.events = rj.keep_events(d.events)
         d.award_items = _q(conn, "SELECT id, source, doc_id, company, event_type, event_date, project, package, km_from, "
                                  "km_to, value_cr, balance_work, contractor, entity_id, entity_kind, link_status, "
                                  "unlinked_reason FROM award_items", notes=n)
@@ -973,12 +1007,17 @@ def check_status_freshness(d: AuditData) -> list[Finding]:
       document is probably linked to the wrong project; e.g. the 2017 Chenani-Nashri tunnel on the 2024 Patnitop job);
     - progress_overdue: "being built" with progress >= 95 % and a scheduled completion more than 6 months past
       (the evidence says how long the progress figure has not changed in our snapshots).
-    Official sources (PIB, Parliament, agencies, curated) rank above news; section-only events rank lower."""
+    Official sources (PIB, Parliament, agencies, curated) rank above news; section-only events rank lower.
+    The status is the one the page shows (`page_status`: NHIDCL's register for its records). A road record whose page
+    already leads with a firm opening or completion (road_milestones.opening_shown: curated, or an official source at
+    story confidence) is left out of opened_evidence / progress_overdue / corridor_opened and listed in
+    d.skipped["status_freshness"]; event_before_award is still checked."""
     out: list[Finding] = []
     ev_by: dict[str, list[dict]] = defaultdict(list)
     for e in d.events:
         ev_by[e["entity_id"]].append(e)
     today = d.today
+    covered: set[str] = set()
     for rid, r in d.registry.items():
         st = r.get("status_key") or "not_published"
         if st not in NOT_OPEN:
@@ -1033,6 +1072,10 @@ def check_status_freshness(d: AuditData) -> list[Finding]:
                                 "sources": _sources(*[_src(h.get("url"), h["source"], str(h.get("date") or ""))
                                                       for h in early[:6]])},
                                "Unlink these documents from this package (they describe an earlier work)."))
+        if kind == "project" and any(RM.opening_shown(e, today) for e in ev_by.get(pub, [])):
+            # the page already leads with a firm opening or completion (road_milestones.opening_shown): nothing to do
+            covered.add(pub)
+            continue
         base = {"status": st, "status_raw": r.get("status_raw"), "progress_pct": r.get("physical_pct"),
                 "scheduled_completion": r.get("scheduled_completion_date"), "agency": r.get("agency"),
                 "snapshot": r.get("last_seen")}
@@ -1085,7 +1128,7 @@ def check_status_freshness(d: AuditData) -> list[Finding]:
             r = d.registry.get(m["registry_id"])
             appointed = to_date(r.get("appointed_date")) if r else None
             if r and r.get("status_key") == "under_construction" and (r.get("physical_pct") or 0) >= 90 \
-                    and m.get("role") == "works" and (not appointed or appointed < ed):
+                    and m.get("role") == "works" and (not appointed or appointed < ed) and r["public_id"] not in covered:
                 out.append(Finding("status_freshness", "corridor_opened", r["public_id"], "project", disp_name(r), 50,
                                    f"{c['name']} reported opened ({e['event_date']}, {e['source']}); this package is "
                                    f"still being built at {r['physical_pct']:g} %",
@@ -1094,6 +1137,7 @@ def check_status_freshness(d: AuditData) -> list[Finding]:
                                     "sources": _sources(_src(DL_URL, "NHAI Data Lake"),
                                                         _src(e.get("source_url"), e["source"], e["event_date"]))},
                                    "Check whether this package is part of the opened stretch."))
+    d.skipped["status_freshness"] = sorted(covered)
     return out
 
 
@@ -2197,6 +2241,7 @@ def write_reports(d: AuditData, findings: list[Finding], errors: dict, out_dir: 
            "counts": {c: counts.get(c, 0) for c, _ in CHECKS},
            "rule_counts": {f"{c}.{r}": n for (c, r), n in sorted(rule_counts.items())},
            "errors": errors, "load_notes": d.load_notes,
+           "skipped": {k: {"count": len(v), "why": SKIP_WHY.get(k, ""), "entities": v} for k, v in d.skipped.items()},
            "nh_summary": ({k: v for k, v in nh.items() if k != "missing_list"} | {
                "missing_numbers": [e["number"] for e in nh["missing_list"]]}) if nh else None,
            "sources": source_table(d),
@@ -2249,6 +2294,9 @@ def render_md(d: AuditData, findings, counts, rule_counts, errors, nh, top) -> s
     for c, _ in CHECKS:
         rs = ", ".join(f"{r} {n}" for (cc, r), n in sorted(rule_counts.items()) if cc == c)
         L.append(f"| {c} | {counts.get(c, 0)} | {rs or '—'} |")
+    for k, v in d.skipped.items():
+        if v:
+            L.append(f"\nLeft out ({k}): {len(v)} {SKIP_WHY.get(k, '')}")
     if errors:
         L += ["", "Checks that failed: " + "; ".join(f"{k}: {v}" for k, v in errors.items())]
     L += ["", f"## Top {top} by severity", "", "| # | sev | check | entity | name | finding |", "|---:|---:|---|---|---|---|"]

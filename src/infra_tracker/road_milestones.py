@@ -28,7 +28,9 @@ National-highway packages (NHAI / MoRTH / NHIDCL records; `nh_evidence`)
                     Appointed" = not yet
     progress        physical progress % with the snapshot date; completed (status, or an actual-completion event) = done
     opened          opening / inauguration events (a section = part), NHAI's completed / PCOD list, the status "PCC
-                    issued"; a status before that = not yet (with the scheduled date)
+                    issued", a firm official completion of the whole work (a Parliament answer, PIB, NHIDCL's register,
+                    a curated entry: "reported completed (Parliament answer)"); a status before that = not yet (with
+                    the scheduled date)
     completion_certificate   the status "completed" (CC issued); "PCC issued, CC pending" and earlier = not yet
 
 Events count only at story confidence (curated, or confidence >= 0.8: the official registers and lists, promoted
@@ -62,6 +64,11 @@ EVENT_TIER = {"pib": "official", "sansad": "official", "datagov": "official", "n
               "nhai_awards": "official", "nhai_completed": "official", "ihmcl": "official", "nhai_dl": "official",
               "tender": "derived", "tmrg": "specialist", "exchange_filing": "specialist", "news": "news"}
 OPENING = ("opened", "inauguration", "opened_trial")
+# a firm completion from these sources (whole work, actual date) also marks the road open, as NHAI's PCOD list does
+COMPLETION_OPENS = ("sansad", "datagov", "pib", "nhidcl_status", "curated")
+BY_KEY = {"sansad": "enrich.source.sansad", "pib": "enrich.source.pib", "nhidcl_status": "enrich.source.nhidcl_status",
+          "datagov": "enrich.source.sansad", "curated": "enrich.source.curated"}
+_OFFICIAL_HOST = (("sansad", re.compile(r"sansad\.in|rajyasabha|loksabha", re.I)), ("pib", re.compile(r"pib\.gov\.in", re.I)))
 NOT_AWARDED = "approved_not_awarded"
 NOT_STARTED = "awarded_not_started"
 BUILDING = ("under_construction", "open_to_traffic", "partly_open", "completed")
@@ -134,6 +141,30 @@ def registry_ref(r: dict, snapshot: str | None) -> tuple[dict, str | None]:
 def firm(e: dict) -> bool:
     """May this grouped event feed a step? (the story rule: curated, or confidence >= 0.8)"""
     return bool(e.get("curated")) or (e.get("confidence") or 0) >= STORY_CONFIDENCE
+
+
+def completion_by(e: dict) -> str | None:
+    """Which kind of source states a firm completion that marks the road open (COMPLETION_OPENS): its source key, or
+    for a curated entry the kind of its first source's site (sansad / pib; "curated" otherwise); None when it does
+    not qualify."""
+    src = e.get("source")
+    if src not in COMPLETION_OPENS:
+        return None
+    if src != "curated":
+        return src
+    url = ((e.get("sources") or [{}])[0].get("url") if e.get("sources") else None) or e.get("source_url") or ""
+    return next((k for k, rx in _OFFICIAL_HOST if rx.search(url)), "curated")
+
+
+def opening_shown(e: dict, today: date) -> bool:
+    """Does this event mark a road's Opened step done on its page? A firm (curated or confidence >= 0.8) opening,
+    trial opening or inauguration, or a firm completion from COMPLETION_OPENS, of the whole work, with an actual date
+    on or before today. `e`: an enrich_events row or a grouped event (event_type / type, event_date / date)."""
+    t = e.get("type") or e.get("event_type")
+    d = str(e.get("date") or e.get("event_date") or "")[:10]
+    if not d or d > today.isoformat() or e.get("date_kind") != "actual" or e.get("scope") == "section" or not firm(e):
+        return False
+    return t in OPENING or (t == "completion" and completion_by(e) is not None)
 
 
 def _event_kw(e: dict) -> dict | None:
@@ -210,6 +241,14 @@ def event_evidence(events: list[dict], today: date, *, whole_open: bool = True, 
                                                    date=_fd(d)), **kw))
         elif t == "completion" and kind == "actual":
             out.append(ev("progress", "done", date=d, note=_t("ms.note.work_completed", "work completed"), **kw))
+            by = completion_by(e)
+            if by and e.get("scope") != "section" and not e.get("inherited_name"):
+                # an official "completed" (a Parliament answer, PIB, NHIDCL's register): the road is open, as on
+                # NHAI's completed / PCOD list
+                by_label = (kw.get("source_label") or source_label(by)) if by == "curated" else \
+                    plain.t(BY_KEY[by]) if BY_KEY[by] in plain.strings() else source_label(by)
+                out.append(ev("opened", "done", date=d, note=_t("ms.note.reported_completed_by",
+                                                                "reported completed ({by})", by=by_label), **kw))
         elif t == "completion" and kind == "reported" and d:
             if e.get("source") == "nhai_completed":
                 out.append(ev("opened", "done", note=_t("ms.note.pcod_list", "on NHAI's completed / PCOD list of {date}",

@@ -31,7 +31,7 @@ from datetime import date
 from sqlalchemy import select
 
 from . import corridors as C
-from . import db, export, geo, names, plain, registry, tender_history
+from . import db, export, geo, names, plain, registry, rejected_links, tender_history
 from .enrich_extract import planned_label
 from . import milestones, road_milestones as RM
 from .tender_link import nh_numbers, registry_nh
@@ -797,6 +797,12 @@ def augment(result: dict, db_path, today: date, contract_version: str) -> dict:
         ev_by = defaultdict(list)
         for e in conn.execute(select(es.enrich_events)).mappings():
             ev_by[e["entity_id"]].append(dict(e))
+    # items a person found to be about another work (config/rejected_links.toml) leave the project they were linked to
+    rj = rejected_links.current()
+    if rj:
+        n_ev = sum(map(len, ev_by.values()))
+        ev_by = defaultdict(list, {k: [e for e in v if not rj.event(k, e)] for k, v in ev_by.items()})
+        stats["rejected_events"] = n_ev - sum(map(len, ev_by.values()))
     promo = promote([r for rs_ in ev_by.values() for r in rs_])  # checked AI / corroborated news (contract 2.9)
     with eng.connect() as conn:
         cost_by = defaultdict(list)
@@ -809,6 +815,10 @@ def augment(result: dict, db_path, today: date, contract_version: str) -> dict:
         runs = [dict(r._mapping) for r in conn.execute(select(es.enrich_runs).order_by(es.enrich_runs.c.started_at.desc())
                                                        .limit(20))]
         plan_n = conn.execute(select(es.enrich_news_plan.c.bucket)).fetchall()
+    if rj:
+        cost_by = defaultdict(list, {k: [c for c in v if not rj.cost(k, c)] for k, v in cost_by.items()})
+        ms_extra = {k: [x for x in v if not rj.event(k, {"source": x.get("source"), "source_url": x.get("url"),
+                                                           "quote": x.get("quote")})] for k, v in ms_extra.items()}
     by_rid = {r["id"]: r for r in rows}
     by_pid = {r["public_id"]: r for r in rows}
     snapshot = (files.get("index.json") or {}).get("freshness", {}).get("nhai_datalake", {}).get("last_snapshot_date")

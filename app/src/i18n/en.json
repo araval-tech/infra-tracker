@@ -105,7 +105,8 @@
     "unknown": "No status given",
     "work_done": "Work done, awaiting sign-off",
     "opened": "Opened to traffic",
-    "reawarded": "Remaining work re-awarded"
+    "reawarded": "Remaining work re-awarded",
+    "reported_completed": "Reported completed"
   },
   "status_short": {
     "uc_late": "Being built · late",
@@ -118,7 +119,8 @@
     "unknown": "No status given",
     "work_done": "Work done, awaiting sign-off",
     "opened": "Opened",
-    "reawarded": "Re-awarded"
+    "reawarded": "Re-awarded",
+    "reported_completed": "Completed"
   },
   "home": {
     "title": "Is your road on time?",
@@ -1783,6 +1785,7 @@
     "inaugurated_also": "inaugurated {date}",
     "opened_late": "{duration} after the scheduled date",
     "opened_on_time": "On time",
+    "completed_on": "Completed {date}",
     "months": {
       "one": "{n} month",
       "other": "{n} months"
@@ -1809,6 +1812,9 @@
     "nhai_still": "NHAI's list still shows it as {status} ({pct}% done) as of {date}.",
     "nhai_old_contract": "NHAI's list still shows the old contract ({pct}% done, due {due}) as of {date}.",
     "nhai_still_plain": "NHAI's list still shows it as {status} as of {date}.",
+    "record_still": "{agency}'s own record still shows it as {status}, as of {date}.",
+    "record_no_status": "{agency}'s own record gives no status (last updated {date}).",
+    "record_no_status_undated": "{agency}'s own record gives no status.",
     "status": {
       "uc_late": "being built",
       "uc_on_time": "being built",
@@ -2144,7 +2150,8 @@
       "work_old": "Built under old contract",
       "work_cancelled": "Built before cancellation",
       "finish": "Finish date",
-      "expected": "Expected"
+      "expected": "Expected",
+      "completed": "Completed"
     },
     "note": {
       "nhai_as_of": "NHAI data, {date}",

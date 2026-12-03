@@ -15,6 +15,7 @@ import {CostTrail} from '@/components/project/cost-trail';
 import {LiveLayout} from '@/components/w2p/live-layout';
 import {ProjectLive} from '@/components/w2p/project-live';
 import {LeadFacts} from '@/components/w2p/lead';
+import type {StatusKey} from '@/lib/status';
 import {PromiseReplay} from '@/components/w2p/deadline';
 import {CostLedger} from '@/components/w2p/ledger';
 import {Receipts} from '@/components/w2p/receipts';
@@ -61,7 +62,7 @@ export type ProjectModel = {
 
 export function shareLine(p: ProjectView, t: T) {
   const L = p.lead;
-  const status = L?.kind === 'opened' && L.flip ? t('status.opened') : L?.kind === 'reawarded' ? t('status.reawarded') : t('status.' + p.status);
+  const status = L?.kind === 'opened' && L.flip ? t('status.opened') : L?.kind === 'completed' ? t('status.reported_completed') : L?.kind === 'reawarded' ? t('status.reawarded') : t('status.' + p.status);
   const extra = p.late
     ? t('card.late_by', {duration: duration(t, p.late.since, p.late.as_of)}) + t('list.stop')
     : p.cost.headline
@@ -91,7 +92,8 @@ export default function ProjectBody({m, t}: {m: ProjectModel; t: T}) {
   const ledgerNote = p.rich ? t('cost.missing_award') : p.costs_log?.note && !ledger.some((r) => r.cmp?.same) ? t.msg(p.costs_log.note) : null;
   // the lead: reported, observed, promised; the newest change on record
   const facts = projectKeyFacts(p, t);
-  const opened = p.lead?.kind === 'opened';
+  // an opening or a completion a source reports: the date tile is what was observed, not a target
+  const opened = p.lead?.kind === 'opened' || p.lead?.kind === 'completed';
   const noDate = !opened && !p.dates.scheduled_completion?.date;
   // the newest change with a value before and after (a receipt); the status tile already says how fresh the record is
   const newestRcpt = rcpts.find((r) => r.date <= p.as_of && r.dated !== false);
@@ -123,7 +125,7 @@ export default function ProjectBody({m, t}: {m: ProjectModel; t: T}) {
           <>
             {/* 1. the title; 2. the lead: what was reported, what was observed, what is promised, the last change */}
             <PageHead t={t} crumbs={p.crumbs ?? []} mark={p.state_agency ? null : <NhStone nh={p.nh[0]} t={t} />} title={name} sub={p.subtitle} answer={[]} />
-            <LeadFacts facts={facts} t={t} status={p.status} opened={opened} noDate={noDate} delay={delayWords(p, t)} last={last} />
+            <LeadFacts facts={facts} t={t} status={p.lead?.kind === 'completed' ? (p.lead.nhai.status as StatusKey) : p.status} opened={opened} noDate={noDate} delay={delayWords(p, t)} last={last} />
             {/* who is building it: company names only (the data layer withholds bare personal names) */}
             {p.builder ? (
               <p className="f-builder" data-slot="builder">

@@ -12,7 +12,7 @@ import {ArrowRight} from './icons';
 export function CardStatus({p, t, asOf}: {p: SearchProject; t: T; asOf: string}) {
   const [, , si, lateDays, , , , , , , , , , lead, openDelay] = p;
   const s = STATUS_KEYS[si];
-  const label = lead === 'opened' && s === 'open_pending' ? 'opened' : lead === 'reawarded' ? 'reawarded' : null;
+  const label = lead === 'opened' && s === 'open_pending' ? 'opened' : lead === 'completed' ? 'reported_completed' : lead === 'reawarded' ? 'reawarded' : null;
   const span = (days: number, round = false) => duration(t, addDays(asOf, -days), asOf, 'short', round);
   const extra =
     lead === 'opened' && openDelay !== null
@@ -39,7 +39,7 @@ export function CardStatus({p, t, asOf}: {p: SearchProject; t: T; asOf: string})
 /** A cancelled contract gets no progress bar (a live-looking bar beside "Cancelled" reads as work going on): the
  * figure is kept in words, "95.3% built before the contract was cancelled". A re-awarded one keeps its bar. */
 export const cancelledNoBar = (s: string, lead?: string | null) => s === 'terminated' && lead !== 'reawarded';
-export const showsProgress = (s: string, lead?: string | null) => lead !== 'opened' && (s === 'uc_late' || s === 'uc_on_time' || s === 'work_done' || s === 'terminated' || s === 'unknown' || lead === 'reawarded');
+export const showsProgress = (s: string, lead?: string | null) => lead !== 'opened' && lead !== 'completed' && (s === 'uc_late' || s === 'uc_on_time' || s === 'work_done' || s === 'terminated' || s === 'unknown' || lead === 'reawarded');
 
 /** `go`: end with a visible "View project →" line (the card a map tap opens, where nothing else says it is a link). */
 /** a search row's kind of work (contract 2.22): construction unless the row says m / s / o */

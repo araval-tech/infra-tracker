@@ -160,6 +160,38 @@ export, without `--force`). The deploy runs it with `--max-age-days=3`. Contribu
    ```
 7. **Optional**: make **Site build** a required status check on `master` once it has run green for a while.
 
+## Functions and the daily request limit
+
+The Araval Cloudflare account is on the free Workers plan: **100,000 Functions requests a day** for all its Workers
+and Pages Functions together, reset at 00:00 UTC (05:30 IST). Past it, Function requests fail until the reset.
+Static files on Pages are free and unmetered.
+
+Until 03-Dec-2026, `app/functions/_middleware.js` ran on every request: pages, scripts, map tiles, data. With
+crawlers (GPTBot, Googlebot) and scrapers that reached about 83,000 by 22:30 IST that day, and Cloudflare sent the
+"Workers daily request usage" alert. Now `app/public/_routes.json` (copied to `out/`, used by `wrangler pages deploy`)
+lists the only paths that run Functions:
+
+| paths | why they need the Function |
+|---|---|
+| `/data/projects/*`, `/data/rail/projects/*`, `/data/tenders/d/*`, `/og/*` | served from the R2 bucket (docs/r2.md) |
+| `/geo/basemap.pmtiles`, `/data/geo/routes.pmtiles` | HTTP Range for the map tiles |
+| `/hi/*` … `/gu/*` | a translated page that left the export redirects to the English one |
+| `/api/*` | the Tell-us form |
+
+That is about 11,000–15,000 requests a day at December 2026 traffic, mostly map tiles. Side effects:
+
+- `*.pages.dev` copies get `X-Robots-Tag: noindex` from two host rules in `_headers` (static files) and from the
+  middleware (its own paths).
+- `www.kaamchaluhai.in` redirects to the apex only on the paths above; other www pages are served as they are
+  and name the apex page as canonical. A zone Redirect Rule (www → apex) in the Cloudflare dashboard would cover
+  every path without a Function.
+- Turning the preview gate back on needs `"/*"` in the include list.
+- A new Function, or a middleware feature that must see other paths, needs its paths added to `_routes.json`
+  (at most 100 rules).
+
+Usage per day: `kch_analytics.py query` with `pagesFunctionsInvocationsAdaptiveGroups` (account level), or the
+Workers & Pages overview in the dashboard.
+
 ## Rollback
 
 - **Pages, instantly**: Cloudflare dashboard -> Workers & Pages -> `kaam-chalu-hai` -> Deployments -> the deployment

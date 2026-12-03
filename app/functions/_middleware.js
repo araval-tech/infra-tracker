@@ -1,9 +1,13 @@
-// Runs in front of every path of the Pages site (pages, /_next, /data, /api/*):
+// Runs only on the paths listed in public/_routes.json: the R2 files (BLOB below), the two .pmtiles files (Range),
+// the translated pages (the lost-copy redirect at the end) and /api/*. Every other request is a static file that
+// Pages serves without a Function, so it does not count against the free plan's 100,000 Functions requests a day
+// (before 03-Dec-2026 this ran on every request and came near that limit; docs/deploy.md). Something new here that
+// must see other paths needs a line in _routes.json too. On the paths it covers:
 //  1. Private-preview gate: HTTP Basic Auth (user "preview", password = Pages secret PREVIEW_PASSWORD) unless
 //     PREVIEW_GATE is "off" (wrangler.toml [vars]). Fails closed: a missing PREVIEW_GATE counts as on, and a
 //     missing password locks everyone out. Gated responses get X-Robots-Tag and private caching.
-//     Remove the gate later: PREVIEW_GATE = "off" in wrangler.toml, redeploy (and drop the X-Robots-Tag rule in
-//     public/_headers once the site should be indexed).
+//     The gate is off (PREVIEW_GATE = "off" in wrangler.toml). Turning it back on also needs "/*" in the include
+//     list of public/_routes.json, or only the paths listed there would be gated.
 //  2. HTTP Range (single range -> 206), which the Pages asset server ignores behind Functions and PMTiles needs
 //     (/data/geo/*.pmtiles). This part stays when the gate is off: keep this middleware unless the .pmtiles files
 //     move to a host that serves ranges itself.
@@ -150,7 +154,8 @@ const CANONICAL_HOST = 'kaamchaluhai.in';
 export async function onRequest({request, env, next, waitUntil}) {
   const gated = env.PREVIEW_GATE !== 'off';
   const url = new URL(request.url);
-  // one public address: www -> apex, permanently (search engines would otherwise list both)
+  // one public address: www -> apex, permanently (search engines would otherwise list both). Only on the paths in
+  // _routes.json now; the other www pages are served as they are and name the apex page as canonical.
   if (!gated && url.hostname === 'www.' + CANONICAL_HOST) {
     url.hostname = CANONICAL_HOST;
     return Response.redirect(url.toString(), 301);
@@ -171,7 +176,7 @@ export async function onRequest({request, env, next, waitUntil}) {
     return new Response(null, {status: 302, headers: {Location: lost[2] + url.search, 'Cache-Control': 'public, max-age=3600'}});
   }
   const out = new Response(res.body, res);
-  // copies on *.pages.dev (deploy previews) stay out of search engines
+  // copies on *.pages.dev (deploy previews) stay out of search engines (static files: the host rules in _headers)
   if (!gated && url.hostname !== CANONICAL_HOST) out.headers.set('X-Robots-Tag', ROBOTS);
   if (gated) {
     out.headers.set('X-Robots-Tag', ROBOTS);

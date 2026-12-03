@@ -326,7 +326,8 @@ if (!robots) fail('robots.txt missing', '/robots.txt');
 const open = !!robots && !/^Disallow:\s*\/\s*$/m.test(robots);
 if (open && !robots.includes(`Sitemap: ${SITE}/sitemap.xml`)) fail('robots.txt is open but does not name the sitemap', '/robots.txt');
 const headers = existsSync(join(OUT, '_headers')) ? readFileSync(join(OUT, '_headers'), 'utf8') : '';
-const headerNoindex = /^\s*X-Robots-Tag:.*noindex/im.test(headers);
+// path rules only: the https://…pages.dev host rules (deploy previews) are meant to say noindex
+const headerNoindex = /^\s*X-Robots-Tag:.*noindex/im.test(headers.split(/\n\s*\n/).filter((b) => !/^\s*https:\/\/\S*pages\.dev\//m.test(b)).join('\n\n'));
 
 // ---- report
 const L = [];

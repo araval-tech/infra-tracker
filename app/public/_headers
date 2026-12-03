@@ -1,7 +1,8 @@
 # Cloudflare Pages response headers (next build copies this file to out/).
-# Public and open to search engines since 2026-11-28. Hosts other than kaamchaluhai.in (www, *.pages.dev) are
-# handled in functions/_middleware.js: www redirects to the apex, pages.dev copies are marked noindex.
-# No rule here may tell search engines to stay away (npm run seo:audit checks it).
+# Public and open to search engines since 2026-11-28. No path rule here may tell search engines to stay away
+# (npm run seo:audit checks it). The copies on *.pages.dev (deploy previews) are the exception: the two host rules
+# at the end mark them noindex. That used to be done in functions/_middleware.js, which now runs only on the paths
+# in _routes.json (docs/deploy.md, "Functions and the daily request limit").
 #
 # Caching (docs/seo.md, "Speed"). Pages' default is "max-age=0, must-revalidate": every file is asked for again on
 # every visit. Only what cannot go stale gets a long life:
@@ -36,3 +37,10 @@
 
 /apple-touch-icon.png
   Cache-Control: public, max-age=86400
+
+# deploy previews and branch copies on pages.dev stay out of search engines (Cloudflare's documented pattern)
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex

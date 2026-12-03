@@ -267,7 +267,11 @@ of each selected org (one page per org, all rows) → detail pages of new / chan
 `tender_versions`, `tender_meta` and delisting (a tender gone from a complete listing). Same politeness as CPPP:
 UA `infra-tracker/0.1`, robots.txt per host, ≥ 1.5 s between requests to one host, one thread per host, a 401 / 403 /
 451 recorded as blocked and not retried (`--retry-blocked` to try again), no captcha pages (search, archive, results,
-documents). Phone numbers and e-mail addresses are cut out of every text field before storing (`nhai_datalake.redact_text`).
+documents). A portal that serves its maintenance notice in place of a page (a redirect to `/Announcement.html`, the
+title "Portal Maintenance", or an organisation page with no list that says "Portal Under Maintenance") is recorded as
+`maintenance` with the reason: the run stops there, no stored tender is delisted or changed, `last_ok_at` keeps the
+last good read, the next daily run tries it as usual, and the crawl summary says "N under maintenance".
+Phone numbers and e-mail addresses are cut out of every text field before storing (`nhai_datalake.redact_text`).
 No names of individuals: a contractor / consultant value that may be a person's own name (a proprietor: "M/s Ramesh
 Kumar", not "M/s RKC Infrabuilt Pvt Ltd") is replaced by the constant marker `[name withheld]`. One rule decides,
 `names.classify` (src/infra_tracker/names.py); `tracker redact-names` applies it to the store (contractor columns, the
@@ -327,6 +331,13 @@ without org patterns), first term 0.25, each further term 0.10 (max 0.20), +0.10
 "Tenders"), written by `tracker citizen-export` (or `tracker tenders export`). Transport tenders only (non-transport
 ones of selected orgs are counted), live plus those closed in the last 60 days. A state whose file would exceed
 ~400 KB (UP, MP) is split into `tenders/<state>/<district>.json` so phones load one district at a time.
+When the tenders were last really read (contract 2.29, `tender_export.portals_out` / `reading`): the index, its states
+and the state / district files carry `last_read` and `outage`, the portals `last_read` and `outage`. A portal is down
+when its last run read no list and that run met its maintenance notice, or more than half of the enabled portals read
+no list on their last run (then a 503 or a timeout counts the same), or its last good read is two days or more before
+that run. While some of a page's open tenders come from portals that are down, the tender pages say so, give the day
+they were last read in place of today's (when they are most of the page's), and call a stored deadline that passed
+since then "may have been extended", never "closed" (`app/src/components/tenders/outage.tsx`).
 `tenders/d/<id>.json` (contract 2.22, `src/infra_tracker/tender_detail.py`; served from R2, `docs/r2.md`) holds one
 listed tender's curated detail page: key dates and the dates corrigenda moved, EMD / fees, terms, location and the
 inviting office's address, documents by name (direct links only for the metro corporations' own pages), the linked
@@ -966,7 +977,8 @@ loginctl show-user "$USER" -p Linger                        # Linger=yes: runs e
 - `registry_snapshots` (one row per layer fetch: date, hash, features, dropped field names, ingest stats),
   `registry_projects` (normalised NHAI / MoRTH / NHIDCL projects + display geometry), `registry_project_versions`
   (field-level history). Adding tables to an existing SQLite file backs it up first (`<db>.bak-premigrate-<ts>`).
-- `portal_status` (one row per GePNIC portal: status, reason, orgs total / selected, tenders, last run's counts),
+- `portal_status` (one row per GePNIC portal: status open | partial | blocked | robots | unreachable | maintenance |
+  unsupported, reason, orgs total / selected, tenders, last run's counts, last_ok_at = the last run that read a list),
   `portal_orgs` (every org seen per portal, with its tender count, decision, rule, reason, rows listed / kept),
   `tender_meta` (per tender: portal, sector, kind, mode, state + basis, district + basis, rules version),
   `tender_project_links` (tender -> citizen project id, per linker, score, reasons, accepted | review).

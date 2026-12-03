@@ -521,16 +521,19 @@ export function createExtra({dir, AS_OF, simplify, bboxOf, statusIndex}) {
   let noPage = new Set();
   const setNoPage = (ids) => (noPage = new Set(ids));
   const linked = (id) => (id && !noPage.has(id) ? id : null);
+  // contract 2.29: when the portals are down. Copied only when the export has it, so an older export builds the same files.
+  const outageOf = (x) => (x?.outage?.read ? {outage: x.outage} : {});
   function tenderSummary() {
     if (!tIndex) return null;
     return {
       as_of: tIndex.today,
+      ...outageOf(tIndex),
       totals: tIndex.totals,
       sectors: tIndex.sectors,
       kinds: tIndex.kinds,
       closed_days: tIndex.closed_days,
-      states: (tIndex.states ?? []).map((s) => ({name: s.name, slug: s.slug, split: !!s.split, tenders: s.tenders, live: s.live ?? 0, extended: s.extended, est_cr: s.est_cost_cr_total, by_sector: s.by_sector, linked: s.linked, districts: (s.districts ?? []).map((d) => ({name: d.name, slug: d.slug, n: d.tenders, live: d.live ?? 0}))})),
-      portals: (tIndex.portals ?? []).map((p) => ({key: p.key, name: p.name, state: p.state, url: p.url, status: p.status, reason: p.reason, tenders: p.tenders, enabled: p.enabled})),
+      states: (tIndex.states ?? []).map((s) => ({name: s.name, slug: s.slug, split: !!s.split, tenders: s.tenders, live: s.live ?? 0, extended: s.extended, est_cr: s.est_cost_cr_total, by_sector: s.by_sector, linked: s.linked, districts: (s.districts ?? []).map((d) => ({name: d.name, slug: d.slug, n: d.tenders, live: d.live ?? 0})), ...outageOf(s)})),
+      portals: (tIndex.portals ?? []).map((p) => ({key: p.key, name: p.name, state: p.state, url: p.url, status: p.status, reason: p.reason, tenders: p.tenders, enabled: p.enabled, ...(p.outage && p.last_read ? {last_read: p.last_read, outage: p.outage} : {})})),
       most_extended: (tIndex.most_extended ?? []).map((r) => ({id: r.id, portal: r.portal, state: r.state, org: r.org, title: r.title, sector: r.sector, ext: r.extensions, slip: r.days_slipped, due0: r.closing_original, due: r.closing_current, project: linked(r.project)})),
       closing_soon: closingSoon(),
       biggest: biggestOpen(),

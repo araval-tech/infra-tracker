@@ -161,7 +161,7 @@ export function StateTenders({state, stateName, split, districts, asOf}: {state:
       {ready ? (
         wide ? (
           stateRows ? (
-            <TenderList rows={stateRows} asOf={asOf} limit={12} query={q} short openOnly initialSort="biggest" timeline />
+            <TenderList rows={stateRows} asOf={asOf} limit={12} query={q} short openOnly initialSort="biggest" timeline outageNote={false} />
           ) : (
             <p role="status" className="sub">
               {t('tenders.search.loading')}
@@ -172,7 +172,7 @@ export function StateTenders({state, stateName, split, districts, asOf}: {state:
             {t('tenders.pick_district', {state: stateName, n: num(districts.reduce((a, x) => a + x.live, 0))})} {t('tenders.pick_hint')}
           </p>
         ) : (
-          <TenderList source={{state, district: d}} asOf={asOf} limit={12} query={q} short openOnly initialSort="biggest" timeline />
+          <TenderList source={{state, district: d}} asOf={asOf} limit={12} query={q} short openOnly initialSort="biggest" timeline outageNote={false} />
         )
       ) : null}
     </>

@@ -11,9 +11,11 @@
     tenders/d/<id>.json        one detail file per listed tender (tender_detail.py, contract 2.22; served from R2)
 
 Rows: live tenders of every selected org on every crawled GePNIC portal, plus tenders that left the live list in
-the last CLOSED_DAYS days (status "closed"). Tenders of a selected org that are not transport (a PWD's building
-works) are counted in the index (`non_transport`) but not listed. Read-only on the DB (in-memory copy); every file
-is written atomically, index last; state files that are no longer produced are removed.
+the last CLOSED_DAYS days (status "closed"). The index, its states and the state / district files say when their
+tenders were last really read and whether the portals are down (contract 2.29, `portals_out`, `reading`). Tenders of
+a selected org that are not transport (a PWD's building works) are counted in the index (`non_transport`) but not
+listed. Read-only on the DB (in-memory copy); every file is written atomically, index last; state files that are no
+longer produced are removed.
 
 Also here: `reclassify` (tracker tenders classify) and `summary` (tracker tenders stats).
 """
@@ -174,6 +176,83 @@ def build_rows(conn, today: date, keep: set[str] | None = None) -> tuple[list[di
     return rows, {"cfg": cfg}
 
 
+# ---------------------------------------------------------------------------
+# when the tenders were last really read, and whether the portals are down (contract 2.29)
+# ---------------------------------------------------------------------------
+
+# portal_status of a run that read no list. "blocked" is not one: the portal refused us, which is not an outage.
+# ("robots" on an enabled portal is a robots.txt that answered with a server error.)
+NOT_READ = ("maintenance", "unreachable", "unsupported", "robots")
+STALE_AFTER = timedelta(days=2)  # a portal not read for this long before its last check is down on its own
+
+
+def _when(v: str | None) -> datetime | None:
+    if not v:
+        return None
+    d = datetime.fromisoformat(v)
+    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+
+def _ist_day(v: str | None) -> str | None:
+    d = _when(v)
+    return d.astimezone(IST).date().isoformat() if d else None
+
+
+def gepnic_keys(cfg) -> set[str]:
+    """The GePNIC portals of the config (CPPP + state / UT), not the metro corporations' own websites."""
+    from .sources.metro_corp_tenders import CorpPortal
+    return {k for k, p in cfg.portals.items() if not isinstance(p, CorpPortal)}
+
+
+def portals_out(cfg, status: dict) -> dict[str, str]:
+    """{portal key: "maintenance" | "unread"}: the enabled GePNIC portals that are down, from their stored
+    portal_status alone (no date is configured). A portal whose last run read no list (NOT_READ) is down when
+      - that run met its maintenance notice, or
+      - more than half of the enabled portals read no list on their last run (then a 503 or a timeout counts the
+        same as the notice), or
+      - its last good read is STALE_AFTER or more before that run.
+    A single portal that fails once is not down."""
+    keys = gepnic_keys(cfg)
+    ran = {k: status[k] for k, p in cfg.portals.items() if p.enabled and k in keys and k in status}
+    unread = {k: st for k, st in ran.items() if st.status in NOT_READ}
+    wide = 2 * len(unread) > len(ran)
+    out = {}
+    for k, st in unread.items():
+        ok, seen = _when(st.last_ok_at), _when(st.checked_at)
+        if st.status == "maintenance" or wide or (ok and seen and seen - ok >= STALE_AFTER):
+            out[k] = "maintenance" if st.status == "maintenance" else "unread"
+    return out
+
+
+def _mode_day(days: list[str]) -> str | None:
+    """The day most often in `days` (the earlier one on a tie)."""
+    c = Counter(d for d in days if d)
+    return min((d for d, n in c.items() if n == max(c.values())), default=None)
+
+
+def reading(rows: list[dict], out: dict[str, str], read_on: dict[str, str | None], gepnic: set[str], *,
+            whole: bool = False) -> dict:
+    """{last_read, outage} of a list of rows (open transport tenders; all of them when none is open).
+
+    last_read  the day most of its GePNIC-portal tenders were last read (null when it has none)
+    outage     null, or, when some of its tenders come from portals that are down (`out`; for the whole index: at
+               least half of them), {reason: maintenance | unread (what most of those portals' last run met),
+               read: the day most of those tenders were last read, tenders: how many, others: the other tenders
+               (metro corporations' own sites, portals that are up), others_read: the earliest day those were read}"""
+    rows = [r for r in rows if r["sector"] != "non_transport"]
+    rows = [r for r in rows if r["status"] == "live"] or rows
+    last = _mode_day([read_on.get(r["portal"]) for r in rows if r["portal"] in gepnic])
+    hit = [r for r in rows if r["portal"] in out and read_on.get(r["portal"])]
+    if not hit or (whole and 2 * len(hit) < len(rows)):
+        return {"last_read": last, "outage": None}
+    rest = [r for r in rows if not (r["portal"] in out and read_on.get(r["portal"]))]
+    said = sum(1 for r in hit if out[r["portal"]] == "maintenance")
+    return {"last_read": last, "outage": {
+        "reason": "maintenance" if 2 * said >= len(hit) else "unread",
+        "read": _mode_day([read_on[r["portal"]] for r in hit]), "tenders": len(hit), "others": len(rest),
+        "others_read": min((read_on[r["portal"]] for r in rest if read_on.get(r["portal"])), default=None)}}
+
+
 ROW_KEYS = ("id", "tender_id", "ref", "portal", "org", "title", "sector", "kind", "mode", "state", "district",
             "published", "closing_original", "closing_current", "extensions", "extensions_basis", "corrigenda_seen",
             "days_slipped", "est_cost_inr", "est_cost_cr", "est_cost_is_estimate", "est_cost_basis", "status",
@@ -225,6 +304,9 @@ def build(engine, today: date | None = None) -> dict:
             .join(db.corrigenda, db.corrigenda.c.tender_id == db.tender_meta.c.tender_id)
             .group_by(db.tender_meta.c.portal)).all())
     cfg = ctx["cfg"]
+    out = portals_out(cfg, status)
+    read_on = {k: _ist_day(st.last_ok_at) for k, st in status.items()}
+    gep = gepnic_keys(cfg)
     cv = contract_version()
     generated = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
     by_state: dict[str, list[dict]] = defaultdict(list)
@@ -238,8 +320,9 @@ def build(engine, today: date | None = None) -> dict:
         s = "unknown" if st == "Unknown" else slug(st)
         path = f"{DIR}/{s}.json"
         pub = [_public(r) for r in srows if r["sector"] != "non_transport"]
+        rd = reading(srows, out, read_on, gep)
         head = {"contract_version": cv, "generated_at": generated, "today": today.isoformat(), "state": name,
-                "slug": s, "count": len(pub)}
+                "slug": s, "count": len(pub), **rd}
         by_d: dict[str | None, list[dict]] = defaultdict(list)
         for r in pub:
             by_d[r["district"]].append(r)
@@ -258,7 +341,7 @@ def build(engine, today: date | None = None) -> dict:
             districts.append(entry)
         files[path] = {**head, "split": split, "districts": districts, "rows": [] if split else pub}
         states.append({"name": name, "slug": s, "file": path, "bytes": len(_encode(files[path])), "split": split,
-                       **_agg(srows),
+                       **rd, **_agg(srows),
                        "districts": [{"name": d["name"], "slug": d["slug"], "tenders": d["tenders"], "live": d["live"]}
                                      for d in districts]})
     portals = []
@@ -274,10 +357,12 @@ def build(engine, today: date | None = None) -> dict:
                         "tenders_kept": st.tenders_selected if st else None,
                         "tenders": sum(1 for r in prow if r["sector"] != "non_transport"),
                         "with_corrigenda_history": corr_by_portal.get(k, 0),
-                        "checked_at": st.checked_at if st else None, "last_ok_at": st.last_ok_at if st else None})
+                        "checked_at": st.checked_at if st else None, "last_ok_at": st.last_ok_at if st else None,
+                        "last_read": read_on.get(k), "outage": out.get(k)})
     index = {
         "contract_version": cv, "generated_at": generated, "today": today.isoformat(),
         "rules_version": RULES_VERSION,
+        **reading(rows, out, read_on, gep, whole=True),
         "totals": _agg(rows),
         "sectors": [{"key": s, "label": SECTOR_LABELS[s]} for s in SECTORS],
         "kinds": [{"key": k, "label": KIND_LABELS[k]} for k in SIMPLE_KINDS],
@@ -355,7 +440,8 @@ def check(out_dir: Path) -> list[str]:
         return [f"{DIR}/index.json unreadable: {exc}"]
     if index.get("contract_version") != contract_version():
         errs.append(f"{DIR}/index.json: contract_version {index.get('contract_version')!r}")
-    for k in ("generated_at", "totals", "sectors", "kinds", "states", "portals", "most_extended", "files"):
+    for k in ("generated_at", "totals", "sectors", "kinds", "states", "portals", "most_extended", "files", "last_read",
+              "outage"):
         if k not in index:
             errs.append(f"{DIR}/index.json: missing {k}")
     ids: set[str] = set()

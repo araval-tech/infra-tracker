@@ -622,3 +622,17 @@ def test_held_doc_newer_than_status_reads_tables_of_commissioned_stretches():
     assert [(f.entity_id, f.rule, f.evidence["newest_doc_date"]) for f in fs] == [
         ("metro-bmrcl-purple-line", "newer_completion_doc", "2024-11-28")]
     assert "KR Pura to Whitefield 25.03.2023" in fs[0].evidence["newer_documents"][0]["quotes"][0]
+
+
+def test_portal_under_maintenance():
+    """A portal on its maintenance notice is one source-health finding; its orgs, last seen on its last good read,
+    still count for the shortfall check (the maintenance run saw no org list at all)."""
+    ps = [{"portal": "rj", "name": "Rajasthan eProcurement", "status": "maintenance", "app_url": "https://x/app",
+           "reason": "portal under maintenance: redirects to its maintenance notice (/Announcement.html)",
+           "checked_at": "2026-12-03T01:00:00+00:00", "last_ok_at": "2026-11-28T01:03:00+00:00"}]
+    fs = [f for f in A.check_source_health(data(portal_status=ps)) if f.entity_id == "portal:rj"]
+    assert [(f.rule, f.evidence["last_ok_at"]) for f in fs] == [("maintenance", "2026-11-28T01:03:00+00:00")]
+    orgs = [{"portal": "rj", "org": "PWD", "decision": "include", "tender_count": 40, "kept": 40,
+             "last_seen": "2026-11-28"}]
+    fs = A.check_tender_coverage(data(portal_status=ps, portal_orgs=orgs))
+    assert [f.rule for f in fs] == ["org_shortfall"]

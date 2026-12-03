@@ -288,6 +288,12 @@ The home headline counts under-construction projects after these rules: on 25-No
   (≈ when estimated from the bid security), the portal link and tender ID. Lists filter by kind of work, contract
   type and "deadline pushed back only", and sort by most extended, closing soonest, biggest, newest. Files load lazily
   per state, or per district for split states.
+- Tender portals down (contract 2.29, `components/tenders/outage.tsx`, `outage-note.tsx`): one quiet box
+  (`.notice-bar.tn-outage`, no colour of its own) under the answer of the tender pages, over a tender list or history,
+  at the top of a tender's details: why, the day we last read them, deadlines may have been extended, check the
+  portal. The answer and the as-of line give that day ("8,307 live tenders as of 28-Nov-2026"); a stored deadline
+  that passed since reads "Deadline … passed; it may have been extended", never "Closed". Nothing changes while no
+  portal is down, or on an export without the fields.
 - Home: the metro line under the highway headline ("22 of 70 metro lines … past an official target date"), the map
   filters on the map (see above) with "Older records" and the line-style hints above the status key, and a "Bid
   deadlines pushed back" teaser.

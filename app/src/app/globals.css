@@ -781,6 +781,11 @@ a.pcard:hover { border-color: var(--ink); }
 /* footer: the colophon strip is in shell.css */
 
 .notice-bar { margin: 0 var(--gutter); padding: 8px 12px; border-radius: 8px; background: var(--surface-2); font-size: 14px; color: var(--ink-2); }
+/* tenders read before their portals went down (components/tenders/outage-note.tsx): under the page's answer, over a
+   list, at the top of a tender's details */
+.notice-bar.tn-outage { margin: 12px 0 0; max-width: 72ch; border: 1px solid var(--line); color: var(--ink); line-height: 1.45; }
+.notice-bar.tn-outage b { font-weight: 600; }
+.tenders > .tn-outage, .th > .tn-outage, .td > .tn-outage { margin: 0 0 10px; }
 
 /* ---------------------------------------------------------------- contract 2.6: corridors, evidence, tenders, metro, rail */
 .crumbs ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 0; align-items: center; }

@@ -14,6 +14,8 @@ import {showTitle} from '@/lib/names';
 import {projectLink} from './project-link';
 import {loadTenderDir} from './tender-list';
 import {Check, Chevron, External, Link as LinkIcon} from '../icons';
+import {readOn, useTenderOutage} from './outage';
+import {OutageLine} from './outage-note';
 
 type When = string; // "2026-12-30" or "2026-12-30T11:00" (IST, as the portal gives it)
 export type TenderDetail = {
@@ -216,8 +218,11 @@ export function TenderDetailView({d, t, estimate, share = true}: {d: TenderDetai
   const steps = d.source === 'metro' ? ['1', '2', '3'] : ['1', '2', '3', '4'];
   const portal = portalName(t, d.portal);
   const shareHref = `/tenders/t/?id=${d.id}`;
+  // its portal is down (contract 2.29): when we last read it
+  const read = readOn(useTenderOutage(), d.portal);
   return (
     <div className="td" data-slot="tender-detail">
+      {read ? <OutageLine text={t('tenders.outage.detail', {date: date(t, read)})} /> : null}
       {d.work ? <p className="td-work">{showTitle(d.work, t('tenders.name_withheld'))}</p> : null}
       <section className="td-group" data-slot="tender-dates">
         <h4>{t('tenders.detail.dates_title')}</h4>

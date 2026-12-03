@@ -7,6 +7,7 @@ import type {TenderRow} from '@/lib/model-extra';
 import {useT} from '../i18n-client';
 import {date, money} from '@/i18n';
 import {External} from '../icons';
+import {ListOutageNote, readOn, useTenderOutage, type TenderOutage} from './outage';
 
 const SHOW = 5;
 const GROUP_FROM = 8; // more rows than this: year headings
@@ -16,10 +17,13 @@ type T = ReturnType<typeof useT>;
 const kmNum = (x: number) => String(Math.round(x * 1000) / 1000);
 const rowDate = (r: TenderRow) => r.h?.date ?? r.published ?? r.h?.since ?? null;
 
-function outcome(t: T, r: TenderRow): string {
+function outcome(t: T, r: TenderRow, down: TenderOutage | null): string {
   const o = r.h?.outcome;
   if (!o) return '';
   const d = o.date ? date(t, o.date) : null;
+  // "closed" by a deadline that passed after we last read its portal (now down): it may have been extended
+  const read = readOn(down, r.portal);
+  if (o.key === 'closed' && r.status === 'live' && d && read && o.date!.slice(0, 10) >= read) return t('tenders.due_passed', {date: d});
   const amount = o.amount_cr !== null && o.amount_cr !== undefined ? money(t, o.amount_cr * 1e7, true) : null;
   // a possible individual's name is never shown: the list names someone, and we say so without the name
   const name = o.withheld ? t('tenders.history.withheld') : o.contractor;
@@ -45,7 +49,7 @@ function outcome(t: T, r: TenderRow): string {
   }
 }
 
-function Row({r, t}: {r: TenderRow; t: T}) {
+function Row({r, t, down}: {r: TenderRow; t: T; down: TenderOutage | null}) {
   const h = r.h;
   const d = rowDate(r);
   const parts = [
@@ -66,7 +70,7 @@ function Row({r, t}: {r: TenderRow; t: T}) {
         ))}
       </p>
       <p className="th-out">
-        <span>{outcome(t, r)}</span>
+        <span>{outcome(t, r, down)}</span>
         {srcs.map((s, i) => (
           <a key={i} className="src" href={s.url} target="_blank" rel="noopener noreferrer">
             {s.label ?? t('tenders.history.source')}
@@ -82,6 +86,7 @@ function Row({r, t}: {r: TenderRow; t: T}) {
 
 export function TenderHistory({rows}: {rows: TenderRow[]}) {
   const t = useT();
+  const down = useTenderOutage();
   const [all, setAll] = useState(false);
   // newest first (the data is oldest first)
   const list = [...rows].sort((a, b) => String(rowDate(b) ?? '').localeCompare(String(rowDate(a) ?? '')));
@@ -95,13 +100,14 @@ export function TenderHistory({rows}: {rows: TenderRow[]}) {
   }
   return (
     <div className="th">
+      <ListOutageNote rows={list} />
       <p className="tn-count">{t('tenders.history.count', {n: list.length})}</p>
       {groups.map((g) => (
         <div key={g.year + g.rows[0].id} className="th-group">
           {list.length > GROUP_FROM ? <h3 className="th-year">{g.year}</h3> : null}
           <ul className="th-list">
             {g.rows.map((r) => (
-              <Row key={r.id} r={r} t={t} />
+              <Row key={r.id} r={r} t={t} down={down} />
             ))}
           </ul>
         </div>

@@ -12,6 +12,7 @@ import {pageT, pageLocale} from '@/i18n/page';
 import {here} from '@/lib/lang-links';
 import {HBars} from '@/components/firms/viz';
 import {HubMotion} from '@/components/hubs/hub-motion';
+import {WithOutage, mostlyUnread} from '@/components/tenders/outage-note';
 import '@/components/hubs/hubs.css';
 import '@/components/hubs/tenders.css';
 
@@ -44,18 +45,24 @@ export default async function StateTendersPage({params}: {params: Promise<{state
   const live = s.live ?? 0;
   const districts = [...(s.districts ?? [])].filter((d) => d.live > 0).sort((a, x) => x.live - a.live);
   const closed = Math.max(0, s.tenders - live);
-  const answer: AnswerPart[] = [{text: t('tenders.count', {n: live})}, ...(closed ? [{text: t('frame.tenders.closed_recent', {n: num(closed), days: all.closed_days})}] : []), ...(s.extended ? [{text: t('tenders.extended_count', {n: num(s.extended)}), tone: 'late' as const}] : [])];
+  // some of the state's tenders come from portals that are down (contract 2.29); most of them: the day they were last
+  // read in place of today's
+  const o = s.outage?.read ? s.outage : null;
+  const out = mostlyUnread(o) ? o : null;
+  const answer: AnswerPart[] = [{text: out ? t('tenders.count_read', {n: live, date: date(t, out.read)}) : t('tenders.count', {n: live})}, ...(closed ? [{text: t('frame.tenders.closed_recent', {n: num(closed), days: all.closed_days})}] : []), ...(s.extended ? [{text: t('tenders.extended_count', {n: num(s.extended)}), tone: 'late' as const}] : [])];
   return (
-    <PageFrame here={here(tendersHref(state))} t={t} asOf={all.as_of} fixture={meta.data_mode === 'fixture'} ld={pageLd({path: tendersHref(state), name: t('tenders.state_title', {state: s.name}), description: seo(state).description, crumbs: [{name: t('nav.tenders'), path: '/tenders/'}], type: 'CollectionPage'})}>
+    <PageFrame here={here(tendersHref(state))} t={t} asOf={out ? out.read : all.as_of} fixture={meta.data_mode === 'fixture'} ld={pageLd({path: tendersHref(state), name: t('tenders.state_title', {state: s.name}), description: seo(state).description, crumbs: [{name: t('nav.tenders'), path: '/tenders/'}], type: 'CollectionPage'})}>
       <PageHead t={t} crumbs={[{slug: '', name: t('nav.tenders'), href: '/tenders/'}]} here={s.name} title={t('tenders.state_title', {state: s.name})} answer={answer} />
       <HubMotion count="main .f-answer > span > span > span" />
-      <AsOf>
-        {t('frame.source')}:{' '}
-        <Link prefetch={false} href="/tenders/#t-portals">
-          {t('frame.tenders.source')}
-        </Link>
-        {t('list.dot') + t('frame.note.as_of', {date: date(t, all.as_of)})}
-      </AsOf>
+      <WithOutage t={t} info={o}>
+        <AsOf>
+          {t('frame.source')}:{' '}
+          <Link prefetch={false} href="/tenders/#t-portals">
+            {t('frame.tenders.source')}
+          </Link>
+          {t('list.dot') + (out ? t('tenders.outage.last_read', {date: date(t, out.read)}) : t('frame.note.as_of', {date: date(t, all.as_of)}))}
+        </AsOf>
+      </WithOutage>
       <section className="f-sec f-state-tenders" aria-label={t('tenders.search.label_state', {state: s.name})}>
         <StateTenders state={state} stateName={s.name} split={s.split} districts={s.districts} asOf={all.as_of} />
       </section>

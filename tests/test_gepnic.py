@@ -294,7 +294,7 @@ class MockPortal:
     """Serves the saved Rajasthan org page, the PWD listing (4 rows), an empty listing for every other org, and the
     saved detail page for any tender link. Records every URL requested."""
 
-    def __init__(self, status_for_org_page: int = 200, robots: str | None = None):
+    def __init__(self, status_for_org_page: int = 200, robots: str | None = None, maintenance: str | None = None):
         self.urls: list[str] = []
         self.org_html = fixture_text("gepnic_rj_orgs.html")
         self.listing_html = fixture_text("gepnic_rj_listing.html")
@@ -305,6 +305,10 @@ class MockPortal:
         self.detail_urls = {str(httpx.URL(urljoin(org_url, r["href"]))) for r in parse_tender_list(self.listing_html)}
         self.status_for_org_page = status_for_org_page
         self.robots = robots
+        # "org": the org page redirects to the maintenance notice; "listing": the org page works, listings redirect;
+        # "words": the org page itself serves the notice's words (no redirect, another title)
+        self.maintenance = maintenance
+        self.notice_html = fixture_text("gepnic_maintenance.html")
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         url = str(request.url)
@@ -312,6 +316,16 @@ class MockPortal:
         assert request.headers["user-agent"] == "infra-tracker/0.1" and "referer" not in request.headers
         if url.endswith("/robots.txt"):
             return httpx.Response(200, text=self.robots) if self.robots else httpx.Response(404, text="")
+        notice = "https://eproc.rajasthan.gov.in/Announcement.html"
+        if url == notice:
+            return httpx.Response(200, text=self.notice_html, headers={"content-type": "text/html"})
+        if self.maintenance == "org" and "FrontEndTendersByOrganisation&service=page" in url:
+            return httpx.Response(302, headers={"location": notice})
+        if self.maintenance == "words" and "FrontEndTendersByOrganisation&service=page" in url:
+            return httpx.Response(200, text=self.notice_html.replace("Portal Maintenance", "eProcurement System"),
+                                  headers={"content-type": "text/html"})
+        if self.maintenance == "listing" and url in self.org_hrefs.values():
+            return httpx.Response(302, headers={"location": notice})
         if "FrontEndTendersByOrganisation&service=page" in url:
             return httpx.Response(self.status_for_org_page, text=self.org_html, headers={"content-type": "text/html"})
         if url == self.org_hrefs["PWD - CE AND AS"]:
@@ -408,3 +422,61 @@ def test_403_is_recorded_and_not_retried(engine, cfg, tmp_path):
 def test_contacts_are_scrubbed():
     assert gepnic.scrub({"a": "EE PWD, Ph: 0141-2222333, ee.pwd@rajasthan.gov.in", "b": ["Mob 9876543210 x"], "c": 5}) == \
         {"a": "EE PWD", "b": ["x"], "c": 5}
+
+
+# ---------------------------------------------------------------------------
+# a portal under maintenance (hand-written notice page, tests/fixtures/gepnic_maintenance.html)
+# ---------------------------------------------------------------------------
+
+def test_maintenance_notice_is_recognised():
+    html = fixture_text("gepnic_maintenance.html")
+    assert gepnic.maintenance_notice("https://x.gov.in/Announcement.html", "") is not None
+    assert gepnic.maintenance_notice("https://x.gov.in/nicgep/app?page=x", html) is not None  # the title
+    other = html.replace("Portal Maintenance", "eProcurement System")
+    assert gepnic.maintenance_notice("https://x.gov.in/nicgep/app", other) is None  # a page may announce a window
+    assert gepnic.maintenance_notice("https://x.gov.in/nicgep/app", other, no_list=True) is not None
+    assert gepnic.maintenance_notice("https://x.gov.in/nicgep/app", fixture_text("gepnic_rj_orgs.html"), no_list=True) is None
+
+
+def _state(engine):
+    with engine.connect() as conn:
+        tenders = {t.tender_id: (t.status, t.closing_at, t.current_version) for t in conn.execute(select(db.tenders))}
+        versions = conn.execute(select(db.tender_versions.c.id)).fetchall()
+        st = conn.execute(select(db.portal_status).where(db.portal_status.c.portal == "rj")).one()
+    return tenders, len(versions), st
+
+
+@pytest.mark.parametrize("where", ["org", "words", "listing"])
+def test_maintenance_keeps_the_tenders_and_the_last_good_read(engine, cfg, where):
+    res, _, _ = _crawl(engine, cfg, MockPortal())
+    assert res.status == "works"
+    before, n_versions, ok = _state(engine)
+    assert ok.status == "open" and ok.last_ok_at and len(before) == 4
+    mock = MockPortal(maintenance=where)
+    res, ctx, _ = _crawl(engine, cfg, mock)
+    assert (res.status, res.reason) == ("partial", "site under maintenance") and "under maintenance" in res.detail
+    after, n_versions2, st = _state(engine)
+    # recorded as maintenance with the reason; not an ok run; no tender delisted or changed, no event
+    assert st.status == "maintenance" and st.reason.startswith("portal under maintenance: ")
+    assert st.last_ok_at == ok.last_ok_at and st.checked_at >= ok.checked_at
+    assert (st.orgs_total, st.tenders_selected) == (ok.orgs_total, ok.tenders_selected)
+    assert after == before and n_versions2 == n_versions and ctx.new_events == [] and ctx.changed_events == []
+    # the notice is read once, never retried; no detail page is asked for
+    assert sum(1 for u in mock.urls if u.endswith("/Announcement.html")) <= 1
+    assert not any(u in mock.detail_urls for u in mock.urls)
+    # the next daily run crawls it as usual (maintenance is not a reason to skip a portal), and it is read again
+    src = gepnic.GepnicPortals(transport=httpx.MockTransport(MockPortal()), sleep=lambda s: None)
+    logs: list[str] = []
+    out = src.crawl(CrawlContext(run_id="t3", engine=engine, projects=[], options={"portals": ["rj"]}, log=logs.append))
+    assert out.status == "works" and out.counts["portals_skipped"] == 0 and out.counts["portals_maintenance"] == 0
+    assert _state(engine)[2].status == "open"
+
+
+def test_crawl_summary_counts_portals_under_maintenance(engine, cfg):
+    src = gepnic.GepnicPortals(transport=httpx.MockTransport(MockPortal(maintenance="org")), sleep=lambda s: None)
+    logs: list[str] = []
+    out = src.crawl(CrawlContext(run_id="t4", engine=engine, projects=[], options={"portals": ["rj"]}, log=logs.append))
+    assert out.status == "partial" and out.reason == "1 portal under maintenance"
+    assert "1 under maintenance (rj)" in out.detail and "0 partial" in out.detail and "0 failed" in out.detail
+    assert out.counts["portals_maintenance"] == 1
+    assert any(x.startswith("[gepnic_rj] -> partial: ") and "under maintenance" in x for x in logs)

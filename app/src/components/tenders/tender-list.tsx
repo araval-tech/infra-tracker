@@ -17,6 +17,7 @@ import {glossOf} from './gloss';
 import {External} from '../icons';
 import {DeadlineSlide} from '../hubs/deadline-slide';
 import {TenderDetailToggle} from './tender-detail';
+import {ListOutageNote, passedUnseen, useTenderOutage} from './outage';
 
 /** c and d[][2] count LIVE tenders (the files also list those closed in the last 60 days) */
 type DirState = {n: string; s: string; sp: 0 | 1; c: number; x: number; d: [name: string, slug: string, live: number, x: number, file: 0 | 1][]};
@@ -159,6 +160,9 @@ function TenderItemShort({r, t, asOf, names, timeline}: {r: TenderRow; t: Return
   const lead = dots(t, [place, roadNo(r.title), r.sector ? t('tenders.sector.' + r.sector) : null, cost]);
   const portal = portalName(t, r.portal);
   const gloss = glossOf(r.title);
+  // a deadline that passed after we last read its portal (now down) may have been extended: never "Closed"
+  const down = useTenderOutage();
+  const unseen = r.status === 'live' && passedUnseen(down, r.portal, due, asOf);
   return (
     <li className="tn tn-short" data-slot="tender-row" data-link={r.url ? 'true' : undefined} data-ext={r.ext && r.ext > 0 ? 'true' : undefined}>
       <p className="tn-lead">{lead}</p>
@@ -166,7 +170,7 @@ function TenderItemShort({r, t, asOf, names, timeline}: {r: TenderRow; t: Return
       {/* one muted line: the deadline and how often it moved, who put it out, where to open it (the tender ID is in
           the link's tooltip), and the project page when there is one */}
       <p className="tn-meta tn-src">
-        {due ? <span className="tn-due">{due < asOf ? t('tenders.history.closed', {date: date(t, due)}) : t('tenders.due', {date: date(t, due)})}</span> : null}
+        {due ? <span className="tn-due">{unseen ? t('tenders.due_passed', {date: date(t, due)}) : due < asOf ? t('tenders.history.closed', {date: date(t, due)}) : t('tenders.due', {date: date(t, due)})}</span> : null}
         {r.ext && r.ext > 0 ? (
           <>
             {due ? t('list.dot') : ''}
@@ -210,6 +214,7 @@ function TenderItemShort({r, t, asOf, names, timeline}: {r: TenderRow; t: Return
 }
 
 export function TenderItem({r, t, asOf, names, short, timeline}: {r: TenderRow; t: ReturnType<typeof useT>; asOf: string; names?: Record<string, string>; short?: boolean; /** the tender hubs: draw a pushed-back deadline's slide (short rows) */ timeline?: boolean}) {
+  const o = useTenderOutage();
   if (short) return <TenderItemShort r={r} t={t} asOf={asOf} names={names} timeline={timeline} />;
   const due = r.due?.slice(0, 10) ?? null;
   const due0 = r.due0?.slice(0, 10) ?? null;
@@ -239,7 +244,7 @@ export function TenderItem({r, t, asOf, names, short, timeline}: {r: TenderRow; 
         {due0 && due0 !== due
           ? rich(t, 'list.paren', {text: <span className="tn-due">{due ? t('tenders.due', {date: date(t, due)}) : ''}</span>}, {note: t('tenders.due_first', {date: date(t, due0)})})
           : <span className="tn-due">{due ? t('tenders.due', {date: date(t, due)}) : ''}</span>}
-        {due && due < asOf ? t('list.dot') + t('tenders.closed') : ''}
+        {due && due < asOf ? t('list.dot') + (r.status === 'live' && passedUnseen(o, r.portal, due, asOf) ? t('tenders.passed_maybe') : t('tenders.closed')) : ''}
         {t('list.dot')}
         <span className="tn-cost">{cost}</span>
       </p>
@@ -265,6 +270,17 @@ export function TenderItem({r, t, asOf, names, short, timeline}: {r: TenderRow; 
   );
 }
 
+/** The count line, with the outage note over it while some rows come from portals that are down. One slot in the
+ *  list's tree, as the count line alone was: the rows' Details ids (useId) stay what they were. */
+function CountLine({note, rows, children}: {note: boolean; rows: TenderRow[]; children: React.ReactNode}) {
+  return (
+    <>
+      {note ? <ListOutageNote rows={rows} /> : null}
+      {children}
+    </>
+  );
+}
+
 export function TenderList({
   rows: inline,
   source,
@@ -282,6 +298,7 @@ export function TenderList({
   placeholder,
   openOnly,
   timeline,
+  outageNote = true,
 }: {
   rows?: TenderRow[];
   source?: {state: string; district?: string | null} | null;
@@ -304,6 +321,8 @@ export function TenderList({
   openOnly?: boolean;
   /** the tender hubs: a pushed-back deadline's slide under each such row */
   timeline?: boolean;
+  /** a line over the rows while some come from portals that are down (off where the page says it already) */
+  outageNote?: boolean;
 }) {
   const t = useT();
   const box = useRef<HTMLDivElement>(null);
@@ -415,13 +434,15 @@ export function TenderList({
             ) : null}
             {list.length ? (
               <>
-                <p className="tn-count" aria-live="polite" data-slot="tenders-count">
-                  {openOnly
-                    ? withClosed && list.length > nOpenShown
-                      ? t('tenders.shown_all', {shown: num(Math.min(shown, list.length)), n: num(list.length), open: num(nOpenShown), closed: num(list.length - nOpenShown)})
-                      : t('tenders.shown_open', {shown: num(Math.min(shown, list.length)), n: num(list.length)})
-                    : t('tenders.shown', {shown: num(Math.min(shown, list.length)), n: num(list.length)})}
-                </p>
+                <CountLine note={outageNote} rows={all}>
+                  <p className="tn-count" aria-live="polite" data-slot="tenders-count">
+                    {openOnly
+                      ? withClosed && list.length > nOpenShown
+                        ? t('tenders.shown_all', {shown: num(Math.min(shown, list.length)), n: num(list.length), open: num(nOpenShown), closed: num(list.length - nOpenShown)})
+                        : t('tenders.shown_open', {shown: num(Math.min(shown, list.length)), n: num(list.length)})
+                      : t('tenders.shown', {shown: num(Math.min(shown, list.length)), n: num(list.length)})}
+                  </p>
+                </CountLine>
                 <ul className="tn-list">
                   {list.slice(0, shown).map((r) => (
                     <TenderItem key={r.id} r={r} t={t} asOf={asOf} names={names} short={short} timeline={timeline} />

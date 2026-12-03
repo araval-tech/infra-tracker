@@ -21,6 +21,9 @@ is not held, is fetched again), so the first full crawl resumes over the followi
 
 Gated (captcha) on GePNIC, therefore never fetched: search, archive, results / AOC, document downloads. A portal
 that refuses us (HTTP 401/403/451) is recorded as blocked and is not retried; robots.txt is respected per host.
+A portal that serves its maintenance notice (a redirect to /Announcement.html, "Portal Under Maintenance") is recorded
+as `maintenance`: the run stops there, stored tenders stay as they are, last_ok_at does not move, and the next daily
+run tries again as usual.
 """
 
 from __future__ import annotations
@@ -41,7 +44,7 @@ from sqlalchemy import select
 from .. import config, db, linking
 from ..http import Blocked, FetchError, PoliteClient, RobotsDisallowed
 from ..tender_class import RULES_VERSION, sector, simple_kind, simple_mode
-from .base import BLOCKED, ROBOTS, UNREACHABLE, CrawlContext, SourceResult, emit_event
+from .base import BLOCKED, MAINTENANCE, ROBOTS, UNREACHABLE, CrawlContext, SourceResult, emit_event
 from .cppp import (
     CORR_MODES,
     _norm_title,
@@ -73,6 +76,27 @@ DECISIONS = ("include", "transport_only", "umbrella", "exclude")
 
 class StaleSession(Exception):
     pass
+
+
+class Maintenance(Exception):
+    """The portal serves its maintenance notice instead of the page asked for (not a FetchError: it ends the run)."""
+
+
+_NOTICE_PATH = re.compile(r"/announcement\.html?$", re.I)
+_NOTICE_TITLE = re.compile(r"<title>\s*portal\s+(?:is\s+)?(?:under\s+)?maintenance\s*</title>", re.I)
+_NOTICE_TEXT = re.compile(r"portal\s+(?:is\s+)?under\s+maintenance", re.I)
+
+
+def maintenance_notice(url: str, html: str, *, no_list: bool = False) -> str | None:
+    """Why a response is the portal's maintenance notice, else None. The words alone count only on an organisation page
+    without a list (`no_list`): a working page may announce a maintenance window."""
+    if _NOTICE_PATH.search(urlsplit(url).path):
+        return "redirects to its maintenance notice (/Announcement.html)"
+    if _NOTICE_TITLE.search(html[:3000]):
+        return "serves its maintenance notice (Portal Maintenance)"
+    if no_list and _NOTICE_TEXT.search(html):
+        return "the organisation page says the portal is under maintenance"
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -329,11 +353,22 @@ class PortalCrawler:
         return self._sub_decisions[sub], sub
 
     # -- fetching ---------------------------------------------------------
+    @staticmethod
+    def _get(client: PoliteClient, url: str):
+        f = client.get(url)
+        why = maintenance_notice(f.url, f.text)
+        if why:
+            raise Maintenance(why)
+        return f
+
     def _open_orgs(self, client: PoliteClient) -> list[dict]:
-        f = client.get(self.portal.org_page)
+        f = self._get(client, self.portal.org_page)
         if is_stale_session(f.text):
             raise StaleSession("org page")
         orgs = parse_org_list(f.text)
+        why = None if orgs else maintenance_notice(f.url, f.text, no_list=True)
+        if why:
+            raise Maintenance(why)
         self._org_url = f.url
         self._orgs = {o["name"]: o for o in orgs}
         return orgs
@@ -342,7 +377,7 @@ class PortalCrawler:
         o = self._orgs.get(org)
         if not o or not o.get("href"):
             raise FetchError(f"{org!r} not on the organisation page")
-        f = client.get(urljoin(self._org_url, o["href"]))
+        f = self._get(client, urljoin(self._org_url, o["href"]))
         if is_stale_session(f.text):
             if not _retry:
                 raise StaleSession(f"listing {org}")
@@ -357,7 +392,7 @@ class PortalCrawler:
         if not href:
             raise FetchError(f"no link for {native}")
         try:
-            f = client.get(urljoin(base, href))
+            f = self._get(client, urljoin(base, href))
             if is_stale_session(f.text):
                 raise StaleSession(native)
             detail = scrub(parse_tender_detail(f.text))
@@ -375,7 +410,7 @@ class PortalCrawler:
                     continue
                 seen.add(ctype)  # one history page per corrigendum type lists all of that type
                 try:
-                    hf = client.get(urljoin(f.url, c["href"]))
+                    hf = self._get(client, urljoin(f.url, c["href"]))
                 except Blocked:
                     raise
                 except FetchError as exc:  # keep the detail; this history stays unfetched (title fallback)
@@ -647,6 +682,10 @@ class PortalCrawler:
         except Blocked as exc:  # refused mid-crawl: recorded as blocked, not retried with other headers
             self._record_status(engine, "blocked", str(exc), seconds=time.monotonic() - t0, counts=counts)
             return SourceResult("blocked", str(exc), counts, reason=BLOCKED)
+        except Maintenance as exc:  # at the org page or mid-crawl: nothing is delisted, the next run starts over
+            self._record_status(engine, "maintenance", f"portal under maintenance: {exc}",
+                                seconds=time.monotonic() - t0, counts=counts)
+            return SourceResult("partial", f"{p.name}: portal under maintenance ({exc})", counts, reason=MAINTENANCE)
         finally:
             client.close()
         seconds = time.monotonic() - t0
@@ -898,13 +937,23 @@ class GepnicPortals:
             for k, v in (res.counts or {}).items():
                 counts[k] = counts.get(k, 0) + int(v or 0)
         ok = [k for k, r in results.items() if r.status == "works"]
-        part = [k for k, r in results.items() if r.status == "partial"]
+        maint = [k for k, r in results.items() if r.reason == MAINTENANCE]
+        part = [k for k, r in results.items() if r.status == "partial" and k not in maint]
         bad = [k for k, r in results.items() if r.status not in ("works", "partial")]
-        counts.update(portals_ok=len(ok), portals_partial=len(part), portals_failed=len(bad), portals_skipped=len(skipped))
+        counts.update(portals_ok=len(ok), portals_partial=len(part), portals_failed=len(bad), portals_skipped=len(skipped),
+                      portals_maintenance=len(maint))
         detail = (f"{len(run)} portals crawled: {len(ok)} complete, {len(part)} partial ({', '.join(part) or '-'}), "
-                  f"{len(bad)} failed ({', '.join(f'{k}: {results[k].status}' for k in bad) or '-'}); skipped "
+                  f"{len(bad)} failed ({', '.join(f'{k}: {results[k].status}' for k in bad) or '-'}), "
+                  f"{len(maint)} under maintenance ({', '.join(maint) or '-'}); skipped "
                   f"{', '.join(f'{k} ({v})' for k, v in skipped.items()) or '-'}; {counts.get('kept', 0)} tenders kept, "
                   f"{counts.get('details_fetched', 0)} detail pages, {counts.get('histories_fetched', 0)} histories")
-        status = "works" if not part and not bad else ("partial" if ok or part else "error")
-        return SourceResult(status, detail, counts, reason=None if status == "works" else
-                            ("some portals partial or unreachable" if status == "partial" else UNREACHABLE))
+        status = "works" if not part and not bad and not maint else ("partial" if ok or part or maint else "error")
+        if status == "works":
+            reason = None
+        elif status == "error":
+            reason = UNREACHABLE
+        elif maint:
+            reason = f"{len(maint)} portal{'' if len(maint) == 1 else 's'} under maintenance"
+        else:
+            reason = "some portals partial or unreachable"
+        return SourceResult(status, detail, counts, reason=reason)

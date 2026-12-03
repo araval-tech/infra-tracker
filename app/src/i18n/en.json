@@ -1157,6 +1157,10 @@
       "one": "{n} live tender",
       "other": "{n} live tenders"
     },
+    "count_read": {
+      "one": "{n} live tender as of {date}",
+      "other": "{n} live tenders as of {date}"
+    },
     "extended_count": {
       "one": "{n} had its deadline pushed back",
       "other": "{n} had deadlines pushed back"
@@ -1180,6 +1184,7 @@
       "blocked": "blocked",
       "robots": "robots.txt disallows",
       "unsupported": "no open list",
+      "maintenance": "under maintenance",
       "not_run": "not run yet"
     },
     "filters": "Filter tenders",
@@ -1220,7 +1225,9 @@
     },
     "due": "Bids due {date}",
     "due_first": "first due {date}",
+    "due_passed": "Deadline {date} passed; it may have been extended",
     "closed": "Closed",
+    "passed_maybe": "Passed; may have been extended",
     "cost": "{amount}",
     "cost_est": "≈ {amount} (from bid security)",
     "cost_none": "Value not published",
@@ -1482,6 +1489,22 @@
       "share_desc": "One tender's key dates, money, terms and documents, from the portal's own notice, with the Tender ID to open it there.",
       "share_none": "No tender was given. Open a tender's Details on a tender list and use “Link to this tender”.",
       "share_missing": "This tender is not in our lists any more (they keep tenders closed in the last 60 days; data as of {date})."
+    },
+    "outage": {
+      "maintenance": "The government tender portals are under maintenance.",
+      "unread": "The government tender portals could not be read.",
+      "body": "We last read them on {date}, so deadlines shown may have been extended since. Check the portal for the current dates.",
+      "others": {
+        "one": "The other tender here was read on {date}.",
+        "other": "The other {n} tenders here were read on {date}."
+      },
+      "part": {
+        "one": "{n} tender here comes from them.",
+        "other": "{n} of the tenders here come from them."
+      },
+      "list": "Tender portals are down: we last read them on {date}, so deadlines may have been extended since. Check the portal.",
+      "detail": "We last read this tender on {date}, and its portal has been down since. Its dates may have been extended.",
+      "last_read": "last read {date}"
     }
   },
   "src": {

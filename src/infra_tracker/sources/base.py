@@ -28,6 +28,7 @@ ROBOTS = "blocked by robots.txt"
 TLS = "site certificate error"
 NOT_BUILT = "not built yet"
 UNREACHABLE = "site unreachable"
+MAINTENANCE = "site under maintenance"
 
 
 def short_reason(status: str | None, detail: str | None) -> str | None:
@@ -35,6 +36,8 @@ def short_reason(status: str | None, detail: str | None) -> str | None:
     st, d = (status or "").lower(), (detail or "").lower()
     if st == "works":
         return None
+    if "under maintenance" in d and st == "partial":
+        return MAINTENANCE
     if "robots" in d and ("disallow" in d or "blocked" in d):
         return ROBOTS
     if st == "blocked":

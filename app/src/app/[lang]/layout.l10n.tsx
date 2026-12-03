@@ -9,6 +9,8 @@ import {LocaleProvider} from '@/components/i18n-client';
 import {GA_ON} from '@/lib/analytics';
 import {ConsentBanner} from '@/components/consent/consent';
 import {MapShell} from '@/components/shell/map-shell';
+import {TenderOutageProvider} from '@/components/tenders/outage';
+import {tenderOutage} from '@/lib/tender-outage';
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -29,6 +31,7 @@ export default async function LanguageLayout({children, params}: {children: Reac
   const {lang} = await params;
   const locale: Locale = isLocale(lang) ? lang : 'en';
   const t = getT(locale);
+  const outage = tenderOutage();
   return (
     <>
       {/* the exported file already says so (scripts/postbuild.mjs); this covers `next dev` */}
@@ -39,7 +42,14 @@ export default async function LanguageLayout({children, params}: {children: Reac
       <LocaleProvider locale={locale}>
         {GA_ON ? <ConsentBanner /> : null}
         {/* the living map: one map per page, owned here; pages ask for it with <MapSlot/> + useMapIntent */}
-        <MapShell>{children}</MapShell>
+        {/* while tender portals are down (contract 2.29): which ones, and when each was last read */}
+        {outage ? (
+          <TenderOutageProvider value={outage}>
+            <MapShell>{children}</MapShell>
+          </TenderOutageProvider>
+        ) : (
+          <MapShell>{children}</MapShell>
+        )}
       </LocaleProvider>
     </>
   );

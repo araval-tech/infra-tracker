@@ -3,6 +3,7 @@ import {getMeta, getTenders, getSummary} from '@/lib/data';
 import {pageMeta, pageLd, fixedDesc} from '@/lib/seo';
 import {PageFrame, PageHead, NextSteps} from '@/components/frame/frame';
 import {TenderShare} from '@/components/tenders/tender-detail';
+import {mostlyUnread} from '@/components/tenders/outage-note';
 import {pageT, pageLocale} from '@/i18n/page';
 import {here} from '@/lib/lang-links';
 
@@ -19,7 +20,9 @@ export async function generateMetadata({params}: {params: Promise<{lang?: string
 export default async function TenderPage({params}: {params: Promise<{lang?: string}>}) {
   pageLocale((await params).lang);
   const meta = getMeta();
-  const asOf = getTenders()?.as_of ?? getSummary().as_of;
+  // while the portals are down for most tenders (contract 2.29): the day they were last read
+  const ts = getTenders();
+  const asOf = (mostlyUnread(ts?.outage) ? ts!.outage!.read : ts?.as_of) ?? getSummary().as_of;
   return (
     <PageFrame here={here('/tenders/t/')} t={t} asOf={asOf} fixture={meta.data_mode === 'fixture'} ld={pageLd({path: '/tenders/t/', name: t('tenders.detail.share_title'), description: description(), crumbs: [{name: t('nav.tenders'), path: '/tenders/'}]})}>
       <PageHead t={t} crumbs={[{slug: '', name: t('nav.tenders'), href: '/tenders/'}]} here={t('tenders.detail.share_title')} title={t('tenders.detail.share_title')} answer={[]} />

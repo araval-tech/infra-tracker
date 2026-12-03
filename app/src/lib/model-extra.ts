@@ -471,15 +471,22 @@ export type RailSummary = {
   sources: {key: string; label: string; status: string; note: string | null; documents: number}[];
 };
 
-export type TenderState = {name: string; slug: string; split: boolean; tenders: number; live: number; extended: number; est_cr: number; by_sector: Record<string, number>; linked: number; districts: {name: string | null; slug: string; n: number; live: number}[]};
+/** contract 2.29: some of a list's tenders come from portals that are down (tender_export.reading). Absent on older
+ *  exports. read: the day most of those tenders were last read; others: the other tenders in the list (metro
+ *  corporations' own sites, portals that are up), read on others_read or later. */
+export type TenderOutageInfo = {reason: 'maintenance' | 'unread'; read: string; tenders: number; others: number; others_read: string | null};
+export type TenderState = {name: string; slug: string; split: boolean; tenders: number; live: number; extended: number; est_cr: number; by_sector: Record<string, number>; linked: number; districts: {name: string | null; slug: string; n: number; live: number}[]; outage?: TenderOutageInfo | null};
 export type TenderSummary = {
   as_of: string;
+  /** contract 2.29: whether the portals are down for most of the open tenders (absent on older exports) */
+  outage?: TenderOutageInfo | null;
   totals: {tenders: number; live: number; non_transport: number; by_sector: Record<string, number>; by_kind: Record<string, number>; extended: number; extensions_verified: number; days_slipped_median: number; with_est_cost: number; est_cost_estimated: number; est_cost_cr_total: number; linked: number};
   sectors: {key: string; label: string}[];
   kinds: {key: string; label: string}[];
   closed_days: number;
   states: TenderState[];
-  portals: {key: string; name: string; state: string | null; url: string; status: string; reason: string | null; tenders: number; enabled: boolean}[];
+  /** last_read, outage: contract 2.29 (absent on older exports); outage set while the portal is down */
+  portals: {key: string; name: string; state: string | null; url: string; status: string; reason: string | null; tenders: number; enabled: boolean; last_read?: string | null; outage?: 'maintenance' | 'unread' | null}[];
   most_extended: {id: string; portal: string; state: string | null; org: string; title: string; sector: string; ext: number; slip: number; due0: string; due: string; project: string | null}[];
   /** the 20 open tenders closing soonest (the /tenders/ list before its search index loads) */
   closing_soon?: TenderRow[];

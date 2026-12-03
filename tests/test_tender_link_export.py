@@ -224,3 +224,96 @@ def test_export_merges_district_spellings(engine, monkeypatch):
     files = tender_export.build(engine)
     up = next(s for s in files["tenders/index.json"]["states"] if s["slug"] == "uttar-pradesh")
     assert [(d["name"], d["tenders"]) for d in up["districts"]] == [("Bulandshahr", 2), (None, 1)]
+
+
+# ---------------------------------------------------------------------------
+# when the tenders were last read, and the portals being down (contract 2.29)
+# ---------------------------------------------------------------------------
+
+def _portal_status(conn, portal, status, last_ok, checked="2026-12-03T01:00:00+00:00"):
+    conn.execute(db.portal_status.insert().values(portal=portal, name=portal, status=status, checked_at=checked,
+                                                  last_ok_at=last_ok, reason=None))
+
+
+OK_28 = "2026-11-28T01:03:00+00:00"  # 06:33 IST on 28-Nov
+
+
+def _seed_outage(engine):
+    _seed(engine)
+    with engine.begin() as conn:  # a metro corporation's own website, read fine
+        _tender(conn, "gmrc:ph2-c1", "gmrc", "Gujarat Metro Rail Corporation", "Viaduct of Phase 2", portal="gmrc",
+                state="Gujarat", sector="metro")
+
+
+def test_last_read_without_any_status_is_null_and_no_outage(engine, tmp_path):
+    _seed(engine)
+    files = tender_export.build(engine, today=date(2026, 12, 3))
+    idx = files["tenders/index.json"]
+    assert (idx["last_read"], idx["outage"]) == (None, None)
+    assert all(s["outage"] is None for s in idx["states"]) and all(p["outage"] is None for p in idx["portals"])
+    assert files["tenders/rajasthan.json"]["outage"] is None
+    tender_export.write(files, tmp_path)
+    assert tender_export.check(tmp_path) == []
+
+
+def test_portals_down_for_most_tenders_is_an_outage(engine, tmp_path):
+    _seed_outage(engine)
+    with engine.begin() as conn:
+        _portal_status(conn, "cppp", "maintenance", OK_28)
+        _portal_status(conn, "rj", "maintenance", OK_28)
+        _portal_status(conn, "eprocure", "unreachable", OK_28)  # a timeout, not the notice: down with the rest
+        _portal_status(conn, "kl", "open", "2026-12-03T00:30:00+00:00")
+        _portal_status(conn, "gmrc", "unreachable", "2026-12-02T04:00:00+00:00")  # never part of a portal outage
+    files = tender_export.build(engine, today=date(2026, 12, 3))
+    idx = files["tenders/index.json"]
+    # 9 of the 11 open tenders come from portals that are down; most of those portals met the notice
+    assert idx["last_read"] == "2026-11-28"
+    assert idx["outage"] == {"reason": "maintenance", "read": "2026-11-28", "tenders": 9, "others": 2,
+                             "others_read": "2026-12-02"}
+    st = {s["slug"]: s for s in idx["states"]}
+    assert st["rajasthan"]["outage"] == {"reason": "maintenance", "read": "2026-11-28", "tenders": 5, "others": 0,
+                                         "others_read": None}
+    assert st["andhra-pradesh"]["outage"]["reason"] == "unread"
+    assert st["kerala"]["outage"] is None and st["kerala"]["last_read"] == "2026-12-03"
+    assert st["gujarat"]["outage"] is None and st["gujarat"]["last_read"] is None  # metro corporation only
+    # the state files carry the same as their index entry
+    for slug in ("rajasthan", "kerala", "gujarat"):
+        f = files[f"tenders/{slug}.json"]
+        assert (f["last_read"], f["outage"]) == (st[slug]["last_read"], st[slug]["outage"])
+    ports = {p["key"]: p for p in idx["portals"]}
+    assert (ports["rj"]["outage"], ports["rj"]["last_read"]) == ("maintenance", "2026-11-28")
+    assert (ports["eprocure"]["outage"], ports["kl"]["outage"], ports["gmrc"]["outage"]) == ("unread", None, None)
+    assert ports["rj"]["last_ok_at"] == OK_28 and ports["mh"]["last_read"] is None
+    tender_export.write(files, tmp_path)
+    assert tender_export.check(tmp_path) == []
+
+
+def test_one_portal_down_is_its_states_outage_only(engine):
+    _seed_outage(engine)
+    fresh = "2026-12-03T00:30:00+00:00"
+    with engine.begin() as conn:
+        _portal_status(conn, "rj", "maintenance", OK_28)
+        _portal_status(conn, "up", "unreachable", "2026-12-02T00:30:00+00:00")  # failed once: not down
+        for k in ("cppp", "eprocure", "kl"):
+            _portal_status(conn, k, "open", fresh)
+    files = tender_export.build(engine, today=date(2026, 12, 3))
+    idx = files["tenders/index.json"]
+    assert idx["outage"] is None  # 5 of 11 open tenders: not the whole site
+    assert idx["last_read"] == "2026-11-28"  # 5 portal tenders read on 28-Nov, 5 on 03-Dec: the earlier day on a tie
+    st = {s["slug"]: s for s in idx["states"]}
+    assert st["rajasthan"]["outage"]["tenders"] == 5 and st["telangana"]["outage"] is None
+    cfg = tender_export._portals()
+    with engine.connect() as conn:
+        status = {r.portal: r for r in conn.execute(select(db.portal_status))}
+    assert tender_export.portals_out(cfg, status) == {"rj": "maintenance"}
+    # not read for two days or more before its last check: down on its own, whatever the others do
+    with engine.begin() as conn:
+        conn.execute(db.portal_status.update().where(db.portal_status.c.portal == "up").values(last_ok_at=OK_28))
+        status = {r.portal: r for r in conn.execute(select(db.portal_status))}
+    assert tender_export.portals_out(cfg, status) == {"rj": "maintenance", "up": "unread"}
+    # a portal that refused us (blocked) is not down, nor is a disabled one
+    with engine.begin() as conn:
+        conn.execute(db.portal_status.update().where(db.portal_status.c.portal == "rj").values(status="blocked"))
+        _portal_status(conn, "mh", "robots", None)
+        status = {r.portal: r for r in conn.execute(select(db.portal_status))}
+    assert tender_export.portals_out(cfg, status) == {"up": "unread"}

@@ -1497,7 +1497,8 @@ def check_tender_coverage(d: AuditData) -> list[Finding]:
         if t.get("status") == "live":
             held[(t.get("portal") or "", t.get("org") or "")] += 1
             held_by_source[t.get("source") or ""] += 1
-    checked = {p["portal"]: (p.get("checked_at") or "")[:10] for p in d.portal_status}
+    # the day each portal's org list was last read (a run that read no list, e.g. maintenance, saw no org)
+    checked = {p["portal"]: (p.get("last_ok_at") or p.get("checked_at") or "")[:10] for p in d.portal_status}
     for o in d.portal_orgs:
         if o.get("decision") not in ("include", "transport_only", "umbrella"):
             continue
@@ -1597,6 +1598,7 @@ def check_source_health(d: AuditData) -> list[Finding]:
     - error_rate: >= 20 % of the last 30 days' fetches failed (10+ fetches);
     - no_new_rows: fetched in the last 30 days but no new record (document, tender, fact, award) first seen;
     - stale_content: the source says its content was last modified more than a year ago;
+    - maintenance: a tender portal served its maintenance notice on its last run;
     - blocked: blocked / skipped / robots / unsupported in source_status, portal_status, the configs (contractors,
       state-expressway agencies, metro tender pages) or docs/research (MSRDC, MMRDA, MPRDC, BSE, NSE ...)."""
     out: list[Finding] = []
@@ -1645,7 +1647,14 @@ def check_source_health(d: AuditData) -> list[Finding]:
                            f"daily.sh step {fs['step']} FAILED (exit {fs['exit']}) at {fs['at']}", fs,
                            f"Read {fs['log']} and fix the step."))
     for p in d.portal_status:
-        if p.get("status") in ("robots", "unsupported", "blocked"):
+        if p.get("status") == "maintenance":
+            out.append(Finding("source_health", "maintenance", f"portal:{p['portal']}", "portal",
+                               p.get("name") or p["portal"], 40, (p.get("reason") or "portal under maintenance")[:160],
+                               {"status": p["status"], "reason": p.get("reason"), "state": p.get("state"),
+                                "checked_at": p.get("checked_at"), "last_ok_at": p.get("last_ok_at"),
+                                "sources": _sources(_src(p.get("app_url"), "portal"))},
+                               "Wait: the portal is tried again by every daily run; the site shows the last-read date."))
+        elif p.get("status") in ("robots", "unsupported", "blocked"):
             out.append(Finding("source_health", "blocked", f"portal:{p['portal']}", "portal", p.get("name") or p["portal"],
                                45 if p.get("status") == "robots" else 40,
                                f"{p['status']}: {(p.get('reason') or '')[:140]}",

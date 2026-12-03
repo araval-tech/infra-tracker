@@ -328,7 +328,7 @@ portal_status = Table(
     Column("name", Text),
     Column("state", String(60)),  # NULL for central portals
     Column("app_url", Text),
-    Column("status", String(20), nullable=False),  # open | partial | blocked | robots | unreachable | unsupported
+    Column("status", String(20), nullable=False),  # open | partial | blocked | robots | unreachable | maintenance | unsupported
     Column("reason", Text),
     Column("orgs_total", Integer),
     Column("orgs_selected", Integer),

@@ -15,7 +15,15 @@ export const metadata: Metadata = {
   title: {default: t('site.name'), template: `%s · ${t('site.name')}`},
   description: t('site.description'),
   openGraph: {siteName: t('site.name'), type: 'website', locale: 'en_IN'},
-  icons: {icon: [{url: (process.env.NEXT_PUBLIC_BASE_PATH ?? '') + '/icon.svg', type: 'image/svg+xml'}]},
+  // favicon.ico for browsers and crawlers that want one (sized 32x32 so browsers that read SVG still pick icon.svg),
+  // a 180 px PNG for iOS home screens; scripts/favicon.mjs draws both from icon.svg
+  icons: {
+    icon: [
+      {url: (process.env.NEXT_PUBLIC_BASE_PATH ?? '') + '/favicon.ico', sizes: '32x32'},
+      {url: (process.env.NEXT_PUBLIC_BASE_PATH ?? '') + '/icon.svg', type: 'image/svg+xml'},
+    ],
+    apple: [{url: (process.env.NEXT_PUBLIC_BASE_PATH ?? '') + '/apple-touch-icon.png', sizes: '180x180'}],
+  },
 };
 
 export const viewport: Viewport = {

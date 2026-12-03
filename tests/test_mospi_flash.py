@@ -1,6 +1,7 @@
 """MoSPI's monthly Flash Report (sources/mospi_flash.py) and NHAI's NH network map (nh_network.py)."""
 
 import json
+from datetime import date
 
 from sqlalchemy import select
 
@@ -255,3 +256,123 @@ def test_plausible_records_block_a_new_record():
     assert not M.creatable({**base, "plausible": '[{"id": "morth-1"}]'})
     assert not M.creatable({**base, "plausible": None, "agency": "NHAI"})  # NHAI's own register is held in full
     assert not M.creatable({**base, "plausible": None, "nh": "[]"})
+
+
+# ---------------------------------------------------------------------------
+# NH numbers the report gives records that publish none (nh_fill, apply_nh_overlay)
+# ---------------------------------------------------------------------------
+
+def test_report_nhs_road_worked_on_only():
+    f = M.report_nhs
+    assert f("Upgradation of NH-347 C to Two lane") == ["347C"] and f("Charthana Jintur Section of NH 752 I Km 25") == ["752I"]
+    assert f("Widening on NH-58 in the State of Gujarat") == ["58"] and f("NH-1 to 2 lane specifications") == ["1"]
+    assert f("on NH-60 new NH-14 from km 273 of NH to km 478 of NH-2 New NH 16") == ["14", "16"]
+    assert f("on NH-96 Km 42.0 to Km 53.300 as per new NH-330, design") == ["330"]
+    assert f("Gumkhal to Satpuli of NH-534 (Old NH-119)") == ["534"] and f("NH-44 (old NH-7)", with_old=True) == ["44", "7"]
+    assert f("from intersection with Jalandhar-Amritsar Highway NH-3 near Beas till Batala") == []  # a road it meets
+    assert f("Highway from junction with NH-20 in Bongabar village to junction with NH-30 in Lepo") == []
+    assert f("connecting NH-107/old-109 to NH-07") == [] and f("Outer Ring Road from Manegaon to NH-45 Pkg-2") == []
+    assert f("newly declared NH-761 from NH- 61Junction-Belhe") == ["761"]
+    assert f("on NH-60 NH-14 over River Kangshabati") == ["60", "14"]
+
+
+def _rec(**kw):
+    base = {"id": "morth:50066", "public_id": "morth-50066", "agency": "MoRTH", "name": "Mhaswad to Tembhurni",
+            "nh": None, "nh_old": None, "states": ["Maharashtra"], "length_km": 59.0, "cost_cr": 489.0, "text_nh": []}
+    return {**base, **kw}
+
+
+def _row(**kw):
+    base = {"agency": "MoRTH", "state": "Maharashtra", "states": '["Maharashtra"]', "length_km": None,
+            "name": "Mhaswad to Tembhurni section of NH-548C - 2L PS", "cost_original_cr": 488.6, "cost_revised_cr": None}
+    return {**base, **kw}
+
+
+WHY = ["state Maharashtra", "places: Mhaswad, Tembhurni", "TPC 488.6 cr ~ 489 cr"]
+
+
+def test_nh_fill_check():
+    ok = M.nh_fill_check
+    assert ok(_row(), _rec(), WHY) == ("548C", None)
+    assert ok(_row(), _rec(nh="965"), WHY) == (None, None)  # the agency's own number is never replaced
+    assert ok(_row(), _rec(name="Mhaswad to Tembhurni of NH-548C"), WHY) == (None, None)
+    assert ok(_row(name="Mhaswad to Tembhurni"), _rec(), WHY)[1] == "the report names no NH number for the work"
+    assert "several NH numbers" in ok(_row(name="Mhaswad - Tembhurni of NH-548C and NH-965"), _rec(), WHY)[1]
+    assert ok(_row(), _rec(agency="NHIDCL"), WHY)[1].startswith("agency differs")
+    assert ok(_row(state="Karnataka", states='["Karnataka"]'), _rec(), WHY)[1].startswith("state differs")
+    assert ok(_row(), _rec(), ["state Maharashtra", "places: Mhaswad", "TPC 488.6 cr ~ 489 cr"])[1] == \
+        "the names share fewer than two places"
+    assert ok(_row(), _rec(text_nh=["548C"]), ["state Maharashtra", "TPC 488.6 cr ~ 489 cr"])[0] == "548C"
+    assert ok(_row(), _rec(cost_cr=0.41), WHY)[1] == "the record publishes no usable cost (0.41)"  # a DPR study's fee
+    assert ok(_row(), _rec(cost_cr=None), WHY)[1] == "the record publishes no usable cost (none)"
+    assert ok(_row(), _rec(cost_cr=298.0), WHY)[1].startswith("cost differs")
+    assert ok(_row(length_km=20.0), _rec(), WHY)[1].startswith("length differs")
+
+
+def _bare_records(engine):
+    with engine.begin() as conn:
+        for rid, name, nh, cost, km, attrs in (
+                ("morth:50066", "Mhaswad to Tembhurni", None, 489.0, 59.0, {}),
+                ("morth:91703", "Anantapur - Kalyandurg", None, 312.54, 56.0,
+                 {"name": "Rehabilitation and upgradation of NH-544DD Anantapur to Kalyandurg"}),
+                ("morth:60001", "Satara - Koregaon", "965D", 300.0, 30.0, {})):
+            conn.execute(db.registry_projects.insert().values(
+                id=rid, agency="MoRTH", native_id=rid.split(":")[1], public_id=rid.replace(":", "-"),
+                layer="morth_link_projects", name=name, nh=nh, states=db.dumps(["Maharashtra" if "Anantapur" not in name
+                                                                                else "Andhra Pradesh"]),
+                length_km=km, cost_cr=cost, cost_inr=int(cost * 1e7), attrs=db.dumps(attrs),
+                status_key="not_published", version=1, present=True))
+
+
+MHASWAD = _raw("ongoing", 960, "Mhaswad to Tembhurni section of NH-548C - 2L PS", "MoRTH", "618400", "Maharashtra",
+               ["03/2022", "(01/2023)"], ["01/2025", "(06/2027)"], ["488.60", "(-)"])
+ANANTAPUR = _raw("ongoing", 961, "Rehabilitation and upgradation of New NH 544DD from Km 0.000 to Km 46.200 to two lane",
+                 "MoRTH", "618401", "Andhra Pradesh", ["03/2022", "(01/2023)"], ["01/2025", "(06/2027)"],
+                 ["294.13", "(285.29)"])
+SATARA = _raw("ongoing", 962, "Satara - Koregaon section of NH-548C", "MoRTH", "618402", "Maharashtra",
+              ["03/2022", "(01/2023)"], ["01/2025", "(06/2027)"], ["300.00", "(-)"])
+
+
+def test_records_take_the_reports_nh_number(engine, monkeypatch):
+    from infra_tracker import citizen_export as cx, plain
+    from infra_tracker.audit import AuditData, nh_index
+
+    M.ensure_tables(engine)
+    _bare_records(engine)
+    _ingest(engine, monkeypatch, [MHASWAD, ANANTAPUR, SATARA])
+    out = M.link_and_publish(engine, log=lambda *_: None)
+    with engine.connect() as conn:
+        rows = {r.sl: r for r in conn.execute(select(M.mospi_rows))}
+        recs = {r["id"]: r for r in registry.load_rows(conn)}
+    assert (rows[960].match, rows[960].nh_fill) == ("accepted", "548C")
+    assert (rows[961].match, rows[961].registry_id, rows[961].nh_fill) == ("attached", "morth:91703", "544DD")
+    assert rows[962].nh_fill is None  # the record has its own NH-965D: never replaced
+    assert out["rows_nh_fill"] == 2 and out.get("records_created", 0) == 0
+    m = recs["morth:50066"]
+    assert m["nh"] is None and m["nh_report"] == ["548C"]  # the stored field stays as the agency left it
+    assert (m["nh_source"]["source"], m["nh_source"]["as_on"], m["nh_source"]["url"]) == ("mospi_flash", "2026-10", URL)
+    assert "October 2026" in m["nh_source"]["label"]
+    assert "nh_report" not in recs["morth:60001"] and recs["morth:60001"]["nh"] == "965D"
+    f = cx._nh_fields(m)
+    assert f["nh_numbers"] == [] and f["nh_from_report"][0]["nh"] == "548C" and f["nh_from_report"][0]["url"] == URL
+    w = plain.where(m)
+    assert str(w["nh_note"]).startswith("NH-548C per MoSPI Flash Report") and "no NH number" in str(w["nh_note"])
+    d = AuditData(today=date(2026, 12, 4), registry={k: v for k, v in recs.items()})
+    idx = nh_index(d)
+    assert idx["by_report"]["548C"] == ["morth:50066"] and "morth:50066" in idx["by_nh"]["548C"]
+    with engine.connect() as conn:
+        ev = {(e.entity_id, e.event_type) for e in conn.execute(select(es.enrich_events))}
+    assert ("morth-91703", "completion") in ev  # the attached row publishes like an accepted one
+
+
+def test_two_rows_giving_one_record_different_numbers(engine, monkeypatch):
+    M.ensure_tables(engine)
+    _bare_records(engine)
+    other = {**MHASWAD, "sl": "963", "code": "618403", "name": "Mhaswad to Tembhurni section of NH-965G - 2L PS"}
+    _ingest(engine, monkeypatch, [MHASWAD, other])
+    M.link_and_publish(engine, log=lambda *_: None)
+    with engine.connect() as conn:
+        rows = {r.sl: r for r in conn.execute(select(M.mospi_rows))}
+        recs = {r["id"]: r for r in registry.load_rows(conn)}
+    assert rows[960].nh_fill is None and "different NH numbers" in rows[960].nh_note
+    assert "nh_report" not in recs["morth:50066"]

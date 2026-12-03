@@ -77,6 +77,7 @@
   "where.constituencies.one": "Lok Sabha constituency: {names}",
   "where.constituencies.other": "Lok Sabha constituencies: {names}",
   "where.state_from_map": "State taken from the map route",
+  "where.nh_from_report": "{nh} per {report}; the agency's own record gives no NH number",
   "rail.where.from_map": "Taken from the map route",
   "delta.later": "{human} later",
   "delta.earlier": "{human} earlier",

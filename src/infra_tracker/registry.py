@@ -693,6 +693,11 @@ def load_rows(conn, present_only: bool = True) -> list[dict]:
         apply_overlay(conn, out)
     except Exception:  # noqa: BLE001 - an overlay problem must never break reading the registry
         pass
+    try:  # a record without an NH number of its own: the one MoSPI's Flash Report gives its work (nh_report)
+        from .sources.mospi_flash import apply_nh_overlay
+        apply_nh_overlay(conn, out)
+    except Exception:  # noqa: BLE001 - an overlay problem must never break reading the registry
+        pass
     for r in out:  # a MoRTH work only MoSPI's Flash Report lists: its status is that report's (sources/mospi_flash.py)
         if r.get("layer") == "mospi_flash_register" and not r.get("status_source"):
             a = r.get("attrs") or {}

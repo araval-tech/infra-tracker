@@ -959,6 +959,15 @@ relink | status [--held]`, daily step `mospi` (before `enrich`). Survey: `docs/r
 * **First run (03-Dec-2026, October 2026 edition):** 111 MoRTH works became records (114 NH numbers); 2,146 events
   and 1,151 cost figures on 703 records; missing NH numbers 253 -> 212, NH km covered (each NH up to its length)
   61 % -> 63 %. 115 MoRTH rows are held with a plausible record, 47 NHAI rows unmatched.
+* **NH numbers for records that publish none** (`nh_fill_check`, `apply_nh_overlay`): a record whose own NH field and
+  name give no number takes the one the report's row names, only on an unambiguous match (one record, one NH number,
+  same agency and state, two shared places or overlapping km or the record's own description naming that NH, cost
+  within 10 % of a usable record cost, length within 0.67-1.5 x, no conflicting row). A held row that passes is
+  `attached` to its one plausible record (no record is created). The stored `nh` field is never changed: the number is
+  added at read time as `nh_report` with `nh_source` (registry.load_rows, the audit's `by_report`), exported as
+  `facts.nh_from_report` (contract 2.30) and shown with the note "NH-x per MoSPI Flash Report <month>; the agency's own
+  record gives no NH number". First run (04-Dec-2026): 5 records, missing NH numbers 212 -> 210; the 63 held rows that
+  stay held and why: `docs/research/new-sources-2026-12.md`.
 
 ## NH network map (approximate routes along the NH)
 

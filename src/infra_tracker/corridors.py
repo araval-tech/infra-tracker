@@ -1410,11 +1410,12 @@ def place_pairs(name: str | None) -> list[tuple[str, str]]:
 
 
 def record_nhs(r: dict) -> list[str]:
-    """A record's NH numbers: its NH field, else the NH its name gives as the road worked on."""
+    """A record's NH numbers: its NH field, else the NH its name gives as the road worked on, else the one MoSPI's
+    Flash Report gives its work (nh_report, registry.load_rows)."""
     from .audit import nh_from_name, parse_nh
 
     nhs = parse_nh(r.get("nh"))[0]
-    return list(nhs) or nh_from_name(r.get("name"))
+    return list(nhs) or nh_from_name(r.get("name")) or list(r.get("nh_report") or [])
 
 
 def network_route(net, r: dict, a: str, b: str, gaz: dict) -> dict | None:

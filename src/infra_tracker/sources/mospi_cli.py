@@ -75,13 +75,13 @@ def status(held: bool = typer.Option(False, help="List the newest report's road 
                                                        M.mospi_rows.c.match.in_(["unlinked", "weak", "part"]))
                             .order_by(M.mospi_rows.c.agency, M.mospi_rows.c.sl)).mappings().all()
     t = Table(title=f"Road rows without a 1:1 record ({rep['month']})")
-    for c in ("sl", "agency", "state", "project", "NH", "cost cr", "match", "why / plausible"):
+    for c in ("sl", "agency", "state", "project", "NH", "cost cr", "match", "why / plausible", "NH not given because"):
         t.add_column(c)
     for r in rows:
         plaus = ", ".join(p["id"] for p in db.loads(r["plausible"], []) or [])
         t.add_row(str(r["sl"] or ""), r["agency"] or "", r["state"] or "", (r["name"] or "")[:70],
                   ",".join(db.loads(r["nh"], []) or []), f"{r['cost_original_cr']:g}" if r["cost_original_cr"] else "",
-                  r["match"] or "", (plaus or r["unlinked_reason"] or "")[:60])
+                  r["match"] or "", (plaus or r["unlinked_reason"] or "")[:60], (r["nh_note"] or "")[:70])
     console.print(t)
 
 

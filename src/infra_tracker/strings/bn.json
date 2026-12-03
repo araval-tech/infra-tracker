@@ -79,6 +79,7 @@
   "where.constituencies.one": "লোকসভা কেন্দ্র: {names}",
   "where.constituencies.other": "লোকসভা কেন্দ্র: {names}",
   "where.state_from_map": "রাজ্য ম্যাপের রুট থেকে নেওয়া",
+  "where.nh_from_report": "{report} অনুযায়ী {nh}; সংস্থার নিজের রেকর্ডে কোনো NH নম্বর নেই",
   "rail.where.from_map": "ম্যাপের রুট থেকে নেওয়া",
   "delta.later": "{human} পিছিয়ে",
   "delta.earlier": "{human} এগিয়ে",

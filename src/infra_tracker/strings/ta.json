@@ -79,6 +79,7 @@
   "where.constituencies.one": "மக்களவைத் தொகுதி: {names}",
   "where.constituencies.other": "மக்களவைத் தொகுதிகள்: {names}",
   "where.state_from_map": "வரைபட வழியை வைத்துக் கண்டறிந்த மாநிலம்",
+  "where.nh_from_report": "{report} படி {nh}; நிறுவனத்தின் சொந்தப் பதிவில் NH எண் இல்லை",
   "rail.where.from_map": "வரைபட வழியை வைத்துக் கண்டறியப்பட்டது",
   "delta.later": "{human} பின்னர்",
   "delta.earlier": "{human} முன்னதாக",

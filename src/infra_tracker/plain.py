@@ -684,6 +684,9 @@ def where(r: dict) -> dict:
            if pcs else None}
     if r.get("state_source") == "map":
         out["note"] = t("where.state_from_map")
+    if r.get("nh_report") and r.get("nh_source"):  # sources/mospi_flash.apply_nh_overlay
+        out["nh_note"] = t("where.nh_from_report", nh=", ".join(f"NH-{n}" for n in r["nh_report"]),
+                           report=r["nh_source"].get("label") or "")
     return out
 
 

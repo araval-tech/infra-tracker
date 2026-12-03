@@ -79,6 +79,7 @@
   "where.constituencies.one": "लोकसभा सीट: {names}",
   "where.constituencies.other": "लोकसभा सीटें: {names}",
   "where.state_from_map": "राज्य नक्शे पर बने रूट से लिया गया",
+  "where.nh_from_report": "{report} के अनुसार {nh}; एजेंसी के अपने रिकॉर्ड में NH नंबर नहीं है",
   "rail.where.from_map": "नक्शे पर बने रूट से लिया गया",
   "delta.later": "{human} बाद",
   "delta.earlier": "{human} जल्दी",

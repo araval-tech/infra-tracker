@@ -418,7 +418,14 @@ def page_status(db_path: str | Path, rows: list[dict], notes: list | None = None
         eng = create_engine(f"sqlite:///file:{Path(db_path).resolve()}?mode=ro&uri=true")
         try:
             with eng.connect() as conn:
-                return apply_overlay(conn, rows)
+                n = apply_overlay(conn, rows)
+                try:  # NH numbers MoSPI's Flash Report gives records that publish none (mospi_flash.apply_nh_overlay)
+                    from .sources.mospi_flash import apply_nh_overlay
+                    apply_nh_overlay(conn, rows)
+                except Exception as exc:  # noqa: BLE001
+                    if notes is not None:
+                        notes.append(f"MoSPI NH overlay not applied ({type(exc).__name__})")
+                return n
         finally:
             eng.dispose()
     except Exception as exc:  # noqa: BLE001 - the audit still runs on the registry's own statuses
@@ -1738,9 +1745,11 @@ def check_source_health(d: AuditData) -> list[Finding]:
 def nh_index(d: AuditData, official: set[str] | None = None) -> dict:
     """NH number -> our records (NHAI / MoRTH / NHIDCL). `by_field`: from the NH field;
     `by_name`: from the record's name when its field gives no number (only numbers in the official list, when one is
-    given, since names often carry pre-2010 numbers); `by_nh`: both."""
+    given, since names often carry pre-2010 numbers); `by_report`: neither gives one, MoSPI's Flash Report does
+    (`nh_report`, page_status); `by_nh`: all three."""
     by_field: dict[str, list[str]] = defaultdict(list)
     by_name: dict[str, list[str]] = defaultdict(list)
+    by_report: dict[str, list[str]] = defaultdict(list)
     status_by_agency: dict[str, Counter] = defaultdict(Counter)
     examples: dict[tuple[str, str], list[str]] = defaultdict(list)
     rec_nhs: dict[str, list[str]] = {}
@@ -1758,12 +1767,17 @@ def nh_index(d: AuditData, official: set[str] | None = None) -> dict:
             named = [n for n in nh_from_name(r.get("name")) if official is None or n in official]
             for nh in named:
                 by_name[nh].append(rid)
-        rec_nhs[rid] = nhs or named
+        reported = []
+        if not nhs and not nes and not named:
+            reported = list(r.get("nh_report") or [])
+            for nh in reported:
+                by_report[nh].append(rid)
+        rec_nhs[rid] = nhs or named or reported
     by_nh: dict[str, list[str]] = defaultdict(list)
-    for src in (by_field, by_name):
+    for src in (by_field, by_name, by_report):
         for k, v in src.items():
             by_nh[k].extend(v)
-    return {"by_nh": by_nh, "by_field": by_field, "by_name": by_name, "rec_nhs": rec_nhs,
+    return {"by_nh": by_nh, "by_field": by_field, "by_name": by_name, "by_report": by_report, "rec_nhs": rec_nhs,
             "status_by_agency": status_by_agency, "examples": examples}
 
 

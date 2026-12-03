@@ -79,6 +79,7 @@
   "where.constituencies.one": "લોકસભા બેઠક: {names}",
   "where.constituencies.other": "લોકસભા બેઠકો: {names}",
   "where.state_from_map": "રાજ્ય નકશા પરના રૂટ પરથી લીધું છે",
+  "where.nh_from_report": "{report} મુજબ {nh}; એજન્સીના પોતાના રેકોર્ડમાં NH નંબર નથી",
   "rail.where.from_map": "નકશા પરના રૂટ પરથી લીધું છે",
   "delta.later": "{human} પછી",
   "delta.earlier": "{human} વહેલાં",

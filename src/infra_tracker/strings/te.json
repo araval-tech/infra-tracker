@@ -79,6 +79,7 @@
   "where.constituencies.one": "లోక్‌సభ నియోజకవర్గం: {names}",
   "where.constituencies.other": "లోక్‌సభ నియోజకవర్గాలు: {names}",
   "where.state_from_map": "మ్యాప్‌లోని మార్గం ఆధారంగా గుర్తించిన రాష్ట్రం",
+  "where.nh_from_report": "{report} ప్రకారం {nh}; సంస్థ సొంత రికార్డులో NH నంబరు లేదు",
   "rail.where.from_map": "మ్యాప్‌లోని మార్గం ఆధారంగా",
   "delta.later": "{human} ఆలస్యంగా",
   "delta.earlier": "{human} ముందుగా",

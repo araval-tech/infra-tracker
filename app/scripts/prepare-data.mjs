@@ -33,7 +33,14 @@ function nhPlaces(f) {
   const label = (n) => (/^NE\d/.test(n) ? 'NE-' + n.slice(2) : 'NH ' + n);
   const out = f.nh_numbers.map(label);
   for (const x of f.nh_from_name ?? []) out.push(label(x.nh) + (x.old ? ' (old)' : ''));
+  for (const x of f.nh_from_report ?? []) out.push(label(x.nh)); // MoSPI's Flash Report, for a record that gives none
   return [...new Set(out)];
+}
+// The NH numbers a page shows: the agency's own field, else the number MoSPI's Flash Report gives a record that
+// publishes none (contract 2.30, facts.nh_from_report; the page says where it comes from, flag `note`).
+function nhShown(f) {
+  const own = String(f?.nh ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+  return own.length ? own : (f?.nh_from_report ?? []).map((x) => x.nh);
 }
 const slug = (s) =>
   s
@@ -645,7 +652,7 @@ function buildBackend() {
       // records on one stretch: the group and whether this one is drawn for it (its lead); the card's lists
       stretch: c.stretch ? {grp: r.grp ?? null, lead: !!c.stretch.lead, others: c.stretch.others ?? null, lead_id: c.stretch.lead_id ?? null, lead_name: c.stretch.lead_name ?? null, lead_wc: c.stretch.lead_work_class ?? null} : null,
       upc: c.native_id,
-      nh: String(c.facts?.nh ?? '').split(',').map((x) => x.trim()).filter(Boolean),
+      nh: nhShown(c.facts),
       nh_places: nhPlaces(c.facts),
       states: where.states ?? (where.state ? [where.state] : []),
       districts: where.districts ?? [],
@@ -726,6 +733,13 @@ function buildBackend() {
     if (status === 'uc_late') fl.push({key: 'late_no_new_date', params: {date: w.scheduled_completion}, source: rec.id});
     if (!cost?.amount_inr) fl.push({key: 'no_cost', params: {agency: c.agency}, source: rec.id});
     if (where.note) fl.push({key: 'note', msg: bm(where.note, where.note_i18n), source: rec.id});
+    // the NH number comes from MoSPI's Flash Report, not the agency's record: said beside the report it comes from
+    const nhRep = (c.facts?.nh_from_report ?? [])[0];
+    if (where.nh_note && nhRep) {
+      const ns = sourceFor('other', nhRep.url ?? null, nhRep.as_on ?? null, nhRep.label ?? 'MoSPI Flash Report');
+      sources[ns.id] = ns;
+      fl.push({key: 'note', msg: bm(where.nh_note, where.nh_note_i18n), source: ns.id});
+    }
     if (basis === 'none') fl.push({key: 'location_none', params: {agency: c.agency}});
     // MoRTH / NHIDCL Data Lake records (last updated 2016–18) carry no status and stay "older": off the default map,
     // lists and counts. One with a real, sourced status is a normal record: the status comes from NHIDCL's monthly

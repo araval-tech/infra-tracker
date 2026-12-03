@@ -114,6 +114,8 @@ mospi_rows = Table(
     Column("reasons", Text),  # JSON list
     Column("unlinked_reason", Text),
     Column("plausible", Text),  # JSON: records that may be this row's project (never created while any)
+    Column("nh_fill", String(12)),  # the NH number this row gives its record, which publishes none (nh_fill_check)
+    Column("nh_note", Text),  # why a record without an NH number did not take this row's (held rows only)
     Column("updated_at", String(40)),
 )
 
@@ -449,14 +451,51 @@ def length_of(name: str) -> float | None:
     return None
 
 
-_OLD_BEFORE_NEW = re.compile(r"N\.?\s?H\.?[\s\-.]*(?:no\.?\s*)?\d{1,3}[A-Z]{0,3}\s*[(,]?\s*(?=new\s+N\.?\s?H)", re.I)
+_NH_MENTION = re.compile(r"(?<![A-Za-z])(?:N\.?\s?H\.?|National\s+Highway)(?:\s*No\.?)?[\s\-.:]*0*(\d{1,3})"
+                         r"(?:([A-Z]{1,3})(?![A-Za-z])|[\s-](?!(?:NH|NE|SH|KM)\b)([A-Z]{1,2})(?![A-Za-z]))?", re.I)
+_OLD_BEFORE = re.compile(r"(?:\bold\b|\(\s*old)[\s\-.:]*$", re.I)
+_LINK_BEFORE = re.compile(r"(?:junction|\bjn\.?|crossing|connecting|connectivity|link(?:ing)?|meeting|joining|"
+                          r"intersection)\b[^,;()]{0,50}$|\b(?:from|to|upto|up\s+to)\s*$", re.I)
+_NEW_AFTER = re.compile(r"^\s*[(,]?\s*(?:as\s+per\s+)?new\s+N\.?\s?H", re.I)
+_LINK_AFTER = re.compile(r"^\s*(?:junction|jn\b)", re.I)
 
 
-def nh_numbers(name: str) -> list[str]:
-    """NH numbers the name gives as the road worked on: 'NH-60 new NH-14' -> ['14']; '(old NH-7)' dropped."""
-    from ..audit import nh_from_name
+def report_nhs(name: str | None, *, with_old: bool = False) -> list[str]:
+    """The NH numbers a report row's name gives for the road worked on, normalised ("NH-347 C" -> 347C, "NH 131 A" ->
+    131A, "NH-58 in" -> 58). Dropped: old numbers ("old NH-06", "(Old NH-119)", "NH-60 new NH-14" keeps 14) unless
+    with_old, and roads the work only meets ("junction with NH-20", "connecting NH-107", "NH- 61Junction")."""
+    from .. import nh as NH
 
-    return nh_from_name(_OLD_BEFORE_NEW.sub(" ", name or ""))
+    s = name or ""
+    found: list[tuple[str, bool]] = []
+    ms = list(_NH_MENTION.finditer(s))
+    prev_link_end = None
+    for k, m in enumerate(ms):
+        sep = m.group(3) if m.group(3) and m.group(3).isupper() and m.group(3) not in ("NH", "NE", "SH", "KM") else ""
+        suffix = m.group(2) or sep
+        if m.group(2) and not m.group(2).isupper():
+            suffix = ""  # "NH-58in": lower case is a word, not a suffix
+        end = m.end() if suffix else m.end(1)
+        n = NH.norm(m.group(1) + suffix)
+        if not n:
+            continue
+        before, after = s[max(0, m.start() - 70):m.start()], s[end:]
+        chained = prev_link_end is not None and len(s[prev_link_end:m.start()]) <= 16  # "connecting NH-107/old-109 to NH-07"
+        if _LINK_BEFORE.search(before) or _LINK_AFTER.match(after) or chained:
+            prev_link_end = end
+            continue
+        prev_link_end = None
+        old = bool(_OLD_BEFORE.search(before)) or bool(_NEW_AFTER.match(after)) or (
+            k + 1 < len(ms) and re.search(r"\bnew\s*$", s[end:ms[k + 1].start()], re.I) is not None
+            and len(s[end:ms[k + 1].start()]) < 60)
+        if old and not with_old:
+            continue
+        if n not in [x for x, _ in found]:
+            found.append((n, old))
+    return [n for n, _ in found]
+
+
+nh_numbers = report_nhs  # the name the first version used
 
 
 def normalise(raw: dict, month: str | None) -> dict:
@@ -679,10 +718,8 @@ _IDENTITY = re.compile(r"^(?:places?:|km overlap|TPC |awarded )")
 
 
 def _nh_all(name: str) -> set[str]:
-    """Every NH number the name prints, old ones included (for agreement checks)."""
-    from ..audit import nh_from_name
-
-    return set(nh_numbers(name)) | set(nh_from_name(re.sub(r"\b(?:old|existing)\b", " ", name or "", flags=re.I)))
+    """Every NH number the name prints for the road worked on, old ones included (for agreement checks)."""
+    return set(report_nhs(name, with_old=True))
 
 
 def _base(nhs: set[str]) -> set[str]:
@@ -710,6 +747,73 @@ def plausible(row: dict, cands: list) -> list[dict]:
     return sorted(out, key=lambda x: (-x["score"], x["id"]))[:3]
 
 
+# A record that publishes no NH number takes the one the report gives its work (nh_fill), only on an unambiguous
+# match: one record, the same agency and state, two places of the record's name in the row's (or its one place and
+# overlapping km), the same cost within 10 % and, where both give one, a length within 0.67-1.5 x.
+FILL_COST_TOL = 0.10
+FILL_LEN = (0.67, 1.5)
+MIN_RECORD_COST_CR = 15.0  # the report lists works of Rs 150 crore and above: a record cost ten times smaller is no crore
+
+
+def record_fields(conn) -> dict[str, dict]:
+    """registry id -> the record's own fields the NH fill reads (NHAI / MoRTH / NHIDCL, present)."""
+    from .. import nh as NH
+
+    q = select(db.registry_projects.c.id, db.registry_projects.c.public_id, db.registry_projects.c.agency,
+               db.registry_projects.c.name, db.registry_projects.c.nh, db.registry_projects.c.nh_old,
+               db.registry_projects.c.states, db.registry_projects.c.length_km, db.registry_projects.c.cost_cr,
+               db.registry_projects.c.description, db.registry_projects.c.attrs) \
+        .where(db.registry_projects.c.agency.in_(list(ROAD_AGENCIES)), db.registry_projects.c.present.is_(True))
+    out = {}
+    for r in conn.execute(q).mappings():
+        a = db.loads(r["attrs"], {}) or {}
+        text = " ".join(filter(None, [a.get("name"), a.get("chainage"), r["description"]]))
+        out[r["id"]] = {**{k: r[k] for k in ("id", "public_id", "agency", "name", "nh", "nh_old", "length_km",
+                                             "cost_cr")},
+                        "states": db.loads(r["states"], []) or [],
+                        "text_nh": [x["nh"] for x in NH.from_name(text) if not x["old"]] + report_nhs(text)}
+    return out
+
+
+def record_has_nh(rec: dict) -> list[str]:
+    """NH numbers the record already gives: its field (current or old) or its own name."""
+    from .. import nh as NH
+
+    out = NH.numbers(rec.get("nh")) + NH.numbers(rec.get("nh_old"))
+    return out + [x["nh"] for x in NH.from_name(rec.get("name"))]
+
+
+def nh_fill_check(row: dict, rec: dict, why: list[str]) -> tuple[str | None, str | None]:
+    """(NH number, None) when the record takes the row's NH number, else (None, the reason it does not)."""
+    if record_has_nh(rec):
+        return None, None  # the record has a number of its own: never replaced
+    nhs = report_nhs(row.get("name"))
+    if not nhs:
+        return None, "the report names no NH number for the work"
+    if len(nhs) > 1:
+        return None, f"the report names several NH numbers ({', '.join(nhs)})"
+    if row.get("agency") != rec.get("agency"):
+        return None, f"agency differs (report {row.get('agency')}, record {rec.get('agency')})"
+    rs = db.loads(row.get("states"), []) or ([row["state"]] if row.get("state") else [])
+    if not rs or not rec.get("states") or not set(rs) <= set(rec["states"]):
+        return None, f"state differs (report {', '.join(rs) or '-'}, record {', '.join(rec.get('states') or []) or '-'})"
+    places = next((w[len("places:"):].split(",") for w in why if w.startswith("places:")), [])
+    km = any(w.startswith("km overlap") for w in why)
+    own_text = nhs[0] in (rec.get("text_nh") or [])  # the record's own full description names the same NH
+    if not (len(places) >= 2 or (places and km) or own_text):
+        return None, "the names share fewer than two places"
+    rc = rec.get("cost_cr")
+    if not rc or rc < MIN_RECORD_COST_CR:
+        return None, f"the record publishes no usable cost ({rc if rc else 'none'})"
+    vals = [v for v in (row.get("cost_original_cr"), row.get("cost_revised_cr")) if v]
+    if not vals or min(abs(v - rc) / rc for v in vals) > FILL_COST_TOL:
+        return None, f"cost differs (report {' / '.join(f'{v:g}' for v in vals) or '-'} cr, record {rc:g} cr)"
+    ln, rl = row.get("length_km"), rec.get("length_km")
+    if ln and rl and not FILL_LEN[0] <= ln / rl <= FILL_LEN[1]:
+        return None, f"length differs (report {ln:g} km, record {rl:g} km)"
+    return nhs[0], None
+
+
 def link_rows(eng, log=print) -> dict:
     """Link the stored road rows: a record of this source's own layer by PAIMANA code; else the scored 1:1 match
     against our NHAI / MoRTH / NHIDCL records (accepted / part / weak / unlinked). A match whose NH numbers disagree
@@ -721,6 +825,7 @@ def link_rows(eng, log=print) -> dict:
         recs = build_records(conn)
         rows = [dict(r) for r in conn.execute(select(mospi_rows)).mappings()]
         own = own_by_code(conn)
+        raw = record_fields(conn)
     by_id = {r.registry_id: r for r in recs}
     by_state: dict[str, list] = defaultdict(list)
     for rec in recs:
@@ -728,6 +833,26 @@ def link_rows(eng, log=print) -> dict:
             by_state[s].append(rec)
     st: Counter = Counter()
     cache: dict[tuple, tuple] = {}
+    decided: list[tuple] = []
+
+    def _fill(r: dict, m, plaus: list[dict]) -> tuple[str | None, str | None, str | None]:
+        """(target record, NH number to give it, why a record without a number does not take it)."""
+        if m.status == "accepted":
+            target, why = m.registry_id, m.reasons
+        elif m.status in ("unlinked", "weak") and len(plaus) == 1:
+            target = plaus[0]["registry_id"]
+            why = N.score(_score_row(r), by_id[target])[1] if target in by_id else []
+        else:
+            bare = [p["id"] for p in plaus if p["registry_id"] in raw and not record_has_nh(raw[p["registry_id"]])]
+            note = (f"{len(plaus)} plausible records ({', '.join(p['id'] for p in plaus)})"
+                    if bare and len(plaus) > 1 else None)
+            return None, None, note
+        rec = raw.get(target)
+        if rec is None:
+            return target, None, None
+        fill, note = nh_fill_check(r, rec, why)
+        return target, fill, note
+
     with eng.begin() as conn:
         for r in rows:
             plaus: list[dict] = []
@@ -751,11 +876,27 @@ def link_rows(eng, log=print) -> dict:
                         plaus = plausible(r, cands)
                     cache[key] = (m, plaus)
                 m, plaus = cache[key]
+            decided.append((r, m, plaus, *_fill(r, m, plaus)))
+        # two rows giving one record different numbers: neither does
+        by_rec: dict[tuple, set] = defaultdict(set)
+        for r, m, plaus, target, fill, note in decided:
+            if fill:
+                by_rec[(r["report_id"], target)].add(fill)
+        for r, m, plaus, target, fill, note in decided:
+            nums = by_rec.get((r["report_id"], target)) or set()
+            if fill and len(nums) > 1:
+                fill, note = None, f"rows of the report give this record different NH numbers ({', '.join(sorted(nums))})"
+            if fill and m.status in ("unlinked", "weak"):  # a held row attached to the one record it plausibly is
+                rec = raw[target]
+                m = N.Match(target, rec["public_id"], "attached", plaus[0]["score"],
+                            [f"attached: the one plausible record; NH-{fill} from the report", *plaus[0]["why"]])
             st[m.status] += 1
+            st["nh_fill"] += bool(fill)
             conn.execute(mospi_rows.update().where(mospi_rows.c.id == r["id"]).values(
                 registry_id=m.registry_id, entity_id=m.entity_id, match=m.status, score=m.score,
                 reasons=db.dumps(m.reasons), unlinked_reason=m.unlinked_reason,
-                plausible=db.dumps(plaus) if plaus else None, updated_at=db.now_iso()))
+                plausible=db.dumps(plaus) if plaus else None, nh=db.dumps(report_nhs(r.get("name"))),
+                nh_fill=fill, nh_note=note, updated_at=db.now_iso()))
     log(f"[mospi] linked rows: {dict(st)}")
     return {f"rows_{k}": v for k, v in st.items()}
 
@@ -944,7 +1085,7 @@ def build_publication(rows: list[dict], rep: dict, history: dict[str, list[dict]
     now = db.now_iso()
     events, costs = [], []
     for r in rows:
-        if r.get("match") not in ("accepted", "record") or not r.get("entity_id"):
+        if r.get("match") not in ("accepted", "attached", "record") or not r.get("entity_id"):
             continue
         quote = r.get("quote") or ""
         qv = bool(quote) and _qnorm(quote) in text
@@ -1045,6 +1186,43 @@ def link_and_publish(eng, log=print) -> dict:
     return out
 
 
+def nh_fills(conn) -> dict[str, dict]:
+    """registry id -> the NH number the newest edition gives the record (nh_fill), with its provenance."""
+    from sqlalchemy import inspect as _inspect
+
+    if not _inspect(conn).has_table("mospi_rows"):
+        return {}
+    rep = latest_report(conn)
+    if not rep:
+        return {}
+    out: dict[str, dict] = {}
+    for x in conn.execute(select(mospi_rows).where(mospi_rows.c.report_id == rep["id"],
+                                                   mospi_rows.c.nh_fill.is_not(None))).mappings():
+        out.setdefault(x["registry_id"], {"nh": x["nh_fill"], "source": SOURCE,
+                                          "label": f"{PUBLISHER}, {month_label(rep.get('month'))}",
+                                          "url": rep["url"], "as_on": rep.get("month"), "code": x["code"],
+                                          "sl": x["sl"], "quote": x["quote"]})
+    return out
+
+
+def apply_nh_overlay(conn, rows: list[dict]) -> int:
+    """registry.load_rows / audit hook: a record that publishes no NH number gets the one MoSPI's newest Flash Report
+    gives its work (`nh_report`, provenance in `nh_source`). The record's own `nh` field is never changed or read
+    over; a record with a number of its own (field or name) takes none. Returns how many rows took one."""
+    from .. import nh as NH
+
+    fills = nh_fills(conn)
+    n = 0
+    for r in rows:
+        f = fills.get(r.get("id"))
+        if not f or NH.numbers(r.get("nh")) or NH.numbers(r.get("nh_old")) or NH.from_name(r.get("name")):
+            continue
+        r["nh_report"] = [f["nh"]]
+        r["nh_source"] = f
+        n += 1
+    return n
+
+
 def summary(eng) -> dict:
     with eng.connect() as conn:
         rep = latest_report(conn)
@@ -1055,7 +1233,11 @@ def summary(eng) -> dict:
         own = conn.execute(select(db.registry_projects.c.id, db.registry_projects.c.present, db.registry_projects.c.nh)
                            .where(db.registry_projects.c.layer == LAYER)).all()
     by = Counter((r["tbl"], r["agency"], r["match"]) for r in rows)
+    fills = {r["registry_id"] for r in rows if r.get("nh_fill")}
     return {"reports": 1, "month": rep["month"], "url": rep["url"], "road_rows": len(rows),
             "by_table_agency_match": {"/".join(map(str, k)): v for k, v in sorted(by.items())},
             "records_own": sum(1 for r in own if r.present), "records_delisted": sum(1 for r in own if not r.present),
+            "records_given_an_nh_number": len(fills),
+            "rows_held_for_nh": dict(Counter(re.sub(r"\s*\(.*$", "", r["nh_note"]) for r in rows
+                                             if r.get("nh_note"))),
             "nh_numbers_on_own_records": len({n for r in own if r.present for n in (r.nh or "").split(",") if n})}

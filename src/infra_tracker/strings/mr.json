@@ -79,6 +79,7 @@
   "where.constituencies.one": "लोकसभा मतदारसंघ: {names}",
   "where.constituencies.other": "लोकसभा मतदारसंघ: {names}",
   "where.state_from_map": "राज्य नकाशावरील मार्गावरून घेतले",
+  "where.nh_from_report": "{report} नुसार {nh}; एजन्सीच्या स्वतःच्या नोंदीत NH क्रमांक नाही",
   "rail.where.from_map": "नकाशावरील मार्गावरून घेतले",
   "delta.later": "{human} नंतर",
   "delta.earlier": "{human} आधी",

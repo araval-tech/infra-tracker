@@ -33,3 +33,28 @@ kind = "rrts"
 pattern = "meerut metro"
 entity = "metro-ncrtc-meerut-metro"
 kind = "metro_line"
+
+# Status review of the data audit of 2026-12-03 (status_freshness): posts the metro catalogue gave to the wrong line.
+# A title mapped here moves the post's facts to the right line; a body sentence mapped here to another line than the
+# post's own is dropped from the post's line ("another project named in passing", tmrg.run).
+# "MG Road – Magadi Road" (2016) and "Magadi Road – Mysore Road" (2015) are Phase 1 Purple Line sections, not the
+# Phase 3 Hosahalli – Kadabagere line that runs along Magadi Road.
+[[map]]
+pattern = "history of bangalore metro.{1,3}s mg road .{1,3} magadi road section|bangalore metro.{1,3}s 6\\.4 km magadi road .{1,3} mysore line"
+entity = "metro-bmrcl-purple-line"
+kind = "metro_line"
+
+# Gurgaon's 2017 "Phase 2" posts are Rapid Metro Gurugram's southern section (Sikandarpur – Sector 56), and the info
+# page's "opened ... on November 14, 2013" is Rapid Metro's first phase: neither is the GMRL Millennium City Centre –
+# Cyber City line (approved in 2023, being built).
+[[map]]
+pattern = "gurgaon metro.{1,3}s 7 ?km phase 2|opened to the public for commercial operations on november 14, 2013"
+entity = "metro-rapid-metro-gurugram"
+kind = "metro_line"
+
+# Posts on the Swargate – Katraj extension recall that the Swargate underground section of the Purple Line was
+# "inaugurated ... in September 2024": that opening is the Purple Line's, not the extension's.
+[[map]]
+pattern = "gulermak jv and inaugurated by india.s prime minister in september 2024"
+entity = "metro-pune-purple-line"
+kind = "metro_line"

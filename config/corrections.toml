@@ -987,3 +987,186 @@ sources = [
 costs = [
   { amount = 42000, unit = "crore", cost_kind = "revised", basis = "unknown", as_of = "2024-10-18", quote = "the overall cost of the Pune Ring Road project is estimated to be around Rs 42,000 crore following a recent approval of a cost escalation of around Rs 20,000 crore by the state government", source_url = "https://business-standard.com/companies/news/roadway-solutions-secures-loa-for-major-msrdc-projects-worth-rs-4-700-cr-124101801359_1.html", publisher = "Business Standard, 18-Oct-2024", note = "estimate ('around')" },
 ]
+
+# Status review of the data audit of 2026-12-03 (check status_freshness): records shown as not open while a source we
+# hold says the work opened or was completed. Each source below was read against the record: name, NH, length,
+# chainage, cost or contractor agree. Official sources first (Parliament answers, PIB); news only where nothing
+# official was found (said in `note`). A "Completed" row of a Parliament table is recorded as `completion` (the work
+# is done; the answer does not say when traffic began). Low-confidence links that proved to be other works (a 0.3 km
+# repair, a retaining wall, a rail line on a road's name) were left out. NHAI's / MoRTH's own data is not changed:
+# both are shown.
+
+# NH-216 coastal road, Andhra Pradesh (MoRTH records last updated 2018): Lok Sabha Unstarred Q.2388, 13-Mar-2025,
+# annexure "Status of development of NH-216" (columns: length, sanctioned cost, expenditure, "Scheduled/Revised/
+# Actual date of completion", present physical progress).
+
+[[correction]]
+id = "losari-machavaram-completion-2022-12-27"
+entity = "morth-52023"
+event_type = "completion"
+date = "2022-12-27"
+date_kind = "actual"
+claim = "The two-laning with paved shoulders of the Losari – Machavaram section of NH-216 (49.4 km) was completed on 27-Dec-2022."
+quote = "Rehabilitation and up-gradation of Losari to Machavaram section from Km 34.230 to Km 84.550 of NH-214A (New NH-216) to two lane with paved shoulder | 49.40 | 459.37 | 427.14 | 27.12.2022 | Completed"
+note = "Same work as the record: name, NH-216 and length (record 49 km). The table gives Rs 459.37 crore sanctioned; the record's Rs 288 crore is an older figure."
+sources = [
+  { url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/184/AU2388_uMq3f0.pdf?source=lsapps", publisher = "Lok Sabha Unstarred Q.2388 (MoRTH), 13-Mar-2025", quote = "Rehabilitation and up-gradation of Losari to Machavaram section from Km 34.230 to Km 84.550 of NH-214A (New NH-216) to two lane with paved shoulder | 49.40 | 459.37 | 427.14 | 27.12.2022 | Completed" },
+]
+
+[[correction]]
+id = "machilipatnam-avanigadda-completion-2023-07-28"
+entity = "morth-64834"
+event_type = "completion"
+date = "2023-07-28"
+date_kind = "actual"
+claim = "The two-laning with paved shoulders of the Machilipatnam – Avanigadda section of NH-216 (34.76 km) was completed on 28-Jul-2023."
+quote = "Rehabilitation and up-gradation of Machilipatnam to Avanigadda section from Km 82+300 to Km 116+700 (Existing from Km 84/550 to 124/200) of NH-214 A (New NH-216) to two lane with paved shoulder | 34.76 | 433.88 | 408.95 | 28.07.2023 | Completed"
+note = "Same work as the record: name, NH-216, length (record 34.4 km) and contractor (RVR-SIPL JV in the record)."
+sources = [
+  { url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/184/AU2388_uMq3f0.pdf?source=lsapps", publisher = "Lok Sabha Unstarred Q.2388 (MoRTH), 13-Mar-2025", quote = "Rehabilitation and up-gradation of Machilipatnam to Avanigadda section from Km 82+300 to Km 116+700 (Existing from Km 84/550 to 124/200) of NH-214 A (New NH-216) to two lane with paved shoulder | 34.76 | 433.88 | 408.95 | 28.07.2023 | Completed" },
+]
+
+[[correction]]
+id = "repalle-eeppurpalem-completion-2024-09-30"
+entity = "morth-64836"
+event_type = "completion"
+date = "2024-09-30"
+date_kind = "actual"
+claim = "The two-laning with paved shoulders of the Repalle – Eeppurpalem section of NH-216 (62.13 km) was completed on 30-Sep-2024."
+quote = "Rehabilitation and up-gradation of Repalle to Eeppurpalem section from Km 122/725 to Km 184/855 (Existing from Km 129/927 to Km 195/000) of NH-214A (New NH-216) to two lane with paved shoulder | 62.13 | 785.65 | 733.71 | 30.09.2024 | Completed"
+note = "Same work as the record: name, NH-216 and length (62.13 km in both)."
+sources = [
+  { url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/184/AU2388_uMq3f0.pdf?source=lsapps", publisher = "Lok Sabha Unstarred Q.2388 (MoRTH), 13-Mar-2025", quote = "Rehabilitation and up-gradation of Repalle to Eeppurpalem section from Km 122/725 to Km 184/855 (Existing from Km 129/927 to Km 195/000) of NH-214A (New NH-216) to two lane with paved shoulder | 62.13 | 785.65 | 733.71 | 30.09.2024 | Completed" },
+]
+
+# Other MoRTH records (last updated 2017-18) with a completion date in a Parliament answer.
+
+[[correction]]
+id = "sonepur-madhapur-completion-2023-04-30"
+entity = "morth-53008"
+event_type = "completion"
+date = "2023-04-30"
+date_kind = "actual"
+claim = "The widening to two lanes with paved shoulders of NH-57 from km 50 to km 140.9 (Sonepur – Madhapur, 86.61 km) was completed on 30-Apr-2023."
+quote = "Widening to 2L+PS from km 50/0 to km 140/9 (Sonepur to Madhapur) of NH-57 | 86.61 | 295.67 | 30.04.2023"
+note = "Listed under 'Completed Projects in year 2023-2024' with the column 'Actual date of Completion/ PCOD'. Same work as the record: name, NH-57 and cost (Rs 295.67 crore; record Rs 296 crore)."
+sources = [
+  { url = "https://bucketapi.rajyasabha.digital/public-bucket/rsdebate/assetstore/24/36/42/24364298770264739276260852602052968034?response-content-type=application%2Fpdf&response-content-disposition=inline%3B+filename%3D%2224364298770264739276260852602052968034.pdf%22", publisher = "Rajya Sabha Unstarred Q.578 (MoRTH), 07-Feb-2024", quote = "Widening to 2L+PS from km 50/0 to km 140/9 (Sonepur to Madhapur) of NH-57 | 86.61 | 295.67 | 30.04.2023" },
+]
+
+[[correction]]
+id = "katni-umariya-completion-2018-04-14"
+entity = "morth-55055"
+event_type = "completion"
+date = "2018-04-14"
+date_kind = "actual"
+claim = "The two-laning with paved shoulders of the Katni – Umariya section of NH-43 (69.1 km) was completed on 14-Apr-2018 and is under operation and maintenance."
+quote = "2-lane with paved shoulder of Katni-Umariya Section | 69.10 | Completed on 14.04.2018 and Presently under Operation & Maintenance (O&M)."
+note = "Same work as the record: name, NH-43 and length (record 69 km)."
+sources = [
+  { url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU4521_6kTgrY.pdf?source=lsapps", publisher = "Lok Sabha Unstarred Q.4521 (MoRTH), 19-Mar-2026", quote = "2-lane with paved shoulder of Katni-Umariya Section | 69.10 | Completed on 14.04.2018 and Presently under Operation & Maintenance (O&M)." },
+]
+
+[[correction]]
+id = "nattukal-thanavu-completion-2023-06"
+entity = "morth-60507"
+event_type = "completion"
+date = "2023-06"
+date_kind = "actual"
+claim = "The widening of NH-966 from Nattukal to Thanavu was completed in June 2023, except about 300 metres near Thanavu Junction left out for want of right of way."
+quote = "A stretch of approximately 300 metres near Thanavu Junction was excluded from the widening work of NH-966 from Nattukal to Thanavu, which was completed in June, 2023, due to inadequate Right of Way (ROW) to accommodate widening."
+sources = [
+  { url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/185/AU1936_18XoRT.pdf?source=lsapps", publisher = "Lok Sabha Unstarred Q.1936 (MoRTH), 31-Jul-2025", quote = "A stretch of approximately 300 metres near Thanavu Junction was excluded from the widening work of NH-966 from Nattukal to Thanavu, which was completed in June, 2023, due to inadequate Right of Way (ROW) to accommodate widening." },
+]
+
+# NHAI packages.
+
+[[correction]]
+id = "chettikulam-natham-completion-2024-02-05"
+entity = "nhai-n-06024-02001-tn"
+event_type = "completion"
+date = "2024-02-05"
+date_kind = "actual"
+claim = "The four-laning of the Chettikulam – Natham section of NH-785 (29 km) was completed on 05-Feb-2024."
+quote = "Chettikulam - Natham section of NH-785 | 29 | 838 | 05.11.2018 | 100% | Completed on 05.02.2024"
+note = "Same package: name, NH-785, appointed date (05-Nov-2018) and cost (Rs 838 crore; record Rs 837.61 crore). It is also on NHAI's Completed & PCC/PCOD list."
+sources = [
+  { url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/186/AU1970_006607.pdf?source=lsapps", publisher = "Lok Sabha Unstarred Q.1970 (MoRTH), 11-Dec-2025", quote = "Chettikulam - Natham section of NH-785 | 29 | 838 | 05.11.2018 | 100% | Completed on 05.02.2024" },
+]
+
+[[correction]]
+id = "sundernagar-bypass-completed-2024-11-28"
+entity = "nhai-n-08021-08001-hp"
+event_type = "completion"
+date = "2024-11-28"
+date_kind = "reported"
+claim = "The four-lane Sundernagar Bypass was reported completed on 28-Nov-2024."
+quote = "4 Lane, Sundernagar Bypass, NH-154 | Completed"
+note = "Annexure to Lok Sabha Unstarred Q.660 of 28-Nov-2024, published by PIB (column 'Physical Progress / Status'). The table names the highway by its new number (NH-154); NHAI's record uses the old one (NH-21). No completion date is given."
+sources = [
+  { url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2078849", publisher = "PIB (MoRTH), 28-Nov-2024", quote = "4 Lane, Sundernagar Bypass, NH-154 | Completed" },
+]
+
+# Delhi–Dehradun Expressway: the Prime Minister inaugurated the Delhi–Dehradun Economic Corridor on 14-Apr-2026
+# (PIB). The release names no packages. Pkg-2 and Pkg-4 of the greenfield Delhi–Saharanpur section (NHAI code N/11009)
+# and Pkg-2 of the Saharanpur Bypass – Ganeshpur section (N/04040, "of Delhi- Dehradun Economic Corridor" in its own
+# name) are on the main line; NHAI's data still lists them as being built at 99 %. The Haridwar spur (N/11009, Spur to
+# Haridwar) is not part of the main line and is left as it is.
+
+[[correction]]
+id = "dde-greenfield-pkg2-inauguration-2026-04-14"
+entity = "nhai-n-11009-02001-up"
+event_type = "inauguration"
+date = "2026-04-14"
+date_kind = "actual"
+claim = "The Delhi–Dehradun Economic Corridor (Delhi–Dehradun Expressway), of which this package is a part, was inaugurated on 14-Apr-2026."
+quote = "Today, with the inauguration of the Delhi-Dehradun Expressway, another major milestone has been added"
+note = "The release covers the whole corridor and names no packages; a news report two days later gives the same date for the inauguration of the expressway."
+sources = [
+  { url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2251855", publisher = "PIB (PMO), 14-Apr-2026", quote = "Today, with the inauguration of the Delhi-Dehradun Expressway, another major milestone has been added" },
+  { url = "https://www.ndtv.com/auto/delhi-dehradun-expressway-reality-check-can-you-really-do-it-in-2-5-hours-11371486", publisher = "NDTV, 16-Apr-2026", quote = "With the inauguration of the Delhi-Dehradun Expressway on April 14, 2026, this corridor has been positioned as a game-changer for connectivity" },
+]
+
+[[correction]]
+id = "dde-greenfield-pkg4-inauguration-2026-04-14"
+entity = "nhai-n-11009-01001-up"
+event_type = "inauguration"
+date = "2026-04-14"
+date_kind = "actual"
+claim = "The Delhi–Dehradun Economic Corridor (Delhi–Dehradun Expressway), of which this package is a part, was inaugurated on 14-Apr-2026."
+quote = "Today, with the inauguration of the Delhi-Dehradun Expressway, another major milestone has been added"
+note = "The release covers the whole corridor and names no packages; a news report two days later gives the same date for the inauguration of the expressway."
+sources = [
+  { url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2251855", publisher = "PIB (PMO), 14-Apr-2026", quote = "Today, with the inauguration of the Delhi-Dehradun Expressway, another major milestone has been added" },
+  { url = "https://www.ndtv.com/auto/delhi-dehradun-expressway-reality-check-can-you-really-do-it-in-2-5-hours-11371486", publisher = "NDTV, 16-Apr-2026", quote = "With the inauguration of the Delhi-Dehradun Expressway on April 14, 2026, this corridor has been positioned as a game-changer for connectivity" },
+]
+
+[[correction]]
+id = "dde-saharanpur-ganeshpur-pkg2-inauguration-2026-04-14"
+entity = "nhai-n-04040-04006-uk"
+event_type = "inauguration"
+date = "2026-04-14"
+date_kind = "actual"
+claim = "The Delhi–Dehradun Economic Corridor (Delhi–Dehradun Expressway), of which this package is a part, was inaugurated on 14-Apr-2026."
+quote = "Today, with the inauguration of the Delhi-Dehradun Expressway, another major milestone has been added"
+note = "The release covers the whole corridor and names no packages; NHAI's own name for this package places it on the corridor. Package-1 of the same section is on NHAI's Completed & PCC/PCOD list."
+sources = [
+  { url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2251855", publisher = "PIB (PMO), 14-Apr-2026", quote = "Today, with the inauguration of the Delhi-Dehradun Expressway, another major milestone has been added" },
+  { url = "https://www.ndtv.com/auto/delhi-dehradun-expressway-reality-check-can-you-really-do-it-in-2-5-hours-11371486", publisher = "NDTV, 16-Apr-2026", quote = "With the inauguration of the Delhi-Dehradun Expressway on April 14, 2026, this corridor has been positioned as a game-changer for connectivity" },
+]
+
+# Madurai Ring Road, Phase 1 (Vadipatti – Thamaraipatti, NH-744A): news only; no PIB release or Parliament answer we
+# hold reports the opening.
+
+[[correction]]
+id = "madurai-ring-road-ph1-inauguration-2026-10-11"
+entity = "nhai-n-02012-01001-tn"
+event_type = "inauguration"
+date = "2026-10-11"
+date_kind = "actual"
+claim = "The four-laning of the Vadipatti – Thamaraipatti section of the Madurai Ring Road (NH-744A, km 0 to 29.96) was inaugurated on 11-Oct-2026."
+quote = "The second project inaugurated was Vadipatti-Chittampatti four-lane road project (Bharatmala Pariyojana). The project involves four-laning of the 29.96 km Vadipatti-Thamaraipatti section of the Madurai Ring Road on NH-744A, from km 0 to km 29.96, at a cost of Rs 8.54 billion."
+note = "News only (no official source found). The report gives the date for both projects inaugurated together: 'The central government inaugurated the Thirumangalam-Therkuvenganallur four-laning road project (NH-744), Package II on October 11, 2026.' Same package: name, NH-744A and km 0 to 29.96."
+sources = [
+  { url = "https://indianinfrastructure.com/2026/10/15/central-government-inaugurated-two-road-projects-in-tamil-nadu/", publisher = "Indian Infrastructure, 15-Oct-2026", quote = "The second project inaugurated was Vadipatti-Chittampatti four-lane road project (Bharatmala Pariyojana)." },
+]

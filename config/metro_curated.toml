@@ -183,6 +183,15 @@ url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU1054_J10HG
   value = { text = "operational" }
   quote = "Mumbai Metro Rail Line 3 (Project is fully operational from Oct, 2025)"
 
+  # added 2026-12-03 (status review): Annexure I, Agra's operational length; Agra's Line 2 is not open, so the
+  # city's figure is Line 1's (its priority corridor)
+  [[doc.fact]]
+  subject = "line:upmrc-agra-line-1"
+  field = "operational_km"
+  value = { number = 6 }
+  quote = "19. Agra 6 24.1"
+  note = "city-wise table: 6 km operational, 24.1 km under construction in Agra"
+
   [[doc.fact]]
   subject = "project:ahmedabad-phase-1"
   field = "status"
@@ -235,3 +244,150 @@ url = "https://hmrl.co.in/phase-ii/"
   field = "cost"
   value = { number = 19579, kind = "unspecified", basis_text = "estimated cost of the proposal submitted to the Centre" }
   quote = "Three corridors totalling 86.1 km, submitted on 21 June 2025, with an estimated cost of Rs. 19,579 crore"
+
+  # added 2026-12-03 (status review): Phase I's three corridors, as HMRL describes them on the same page
+  [[doc.fact]]
+  subject = "line:hmrl-blue-line"
+  field = "status"
+  value = { text = "operational" }
+  quote = "Phase I of the Hyderabad Metro Rail covering 3 corridors (69 km) has been implemented with about Rs. 22,000 Cr. The system has become very popular"
+  note = "Phase I = Corridors I (Red), II (Green) and III (Blue); HMRL's own page"
+
+  [[doc.fact]]
+  subject = "line:hmrl-green-line"
+  field = "status"
+  value = { text = "operational" }
+  quote = "Phase I of the Hyderabad Metro Rail covering 3 corridors (69 km) has been implemented with about Rs. 22,000 Cr. The system has become very popular"
+  note = "Phase I = Corridors I (Red), II (Green) and III (Blue); HMRL's own page"
+
+# ===================================================================================================================
+# Status review of the data audit of 2026-12-03 (check status_freshness): lines shown as "no official or news status
+# yet" or "being built" while a document already held says they (or a section) run. Official text first; news only
+# where no official text is held. A section that opened is recorded as a section (from / to), never as the whole line.
+# ===================================================================================================================
+
+# --- Chennai Phase I (Blue and Green lines): Lok Sabha Unstarred Q.4160, 2020-03-19 (MoHUA) ------------------------
+[[doc]]
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/173/AU4160.pdf?source=lsapps"
+
+  [[doc.fact]]
+  subject = "line:cmrl-green-line"
+  field = "status"
+  value = { text = "operational" }
+  quote = "Chennai Metro Rail Project Phase I As per Sanction Order, the project was to be completed by December 2015. The project has been made fully operational since February 2019."
+  note = "Phase I = Corridor 1 (Blue, Washermanpet - Airport) and Corridor 2 (Green, Chennai Central - St. Thomas Mount)"
+
+# --- Jaipur Phase 1 (Pink Line): Union Cabinet release on Phase 2, 2026-04-08 (official) ----------------------------
+[[doc]]
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2250040"
+source = "pib"
+
+  [[doc.fact]]
+  subject = "line:jmrc-pink-line"
+  field = "status"
+  value = { text = "operational" }
+  quote = "Jaipur already has an operational metro system under Phase-1, running along the East–West corridor from Mansarovar to Badi Chaupar, covering 11.64 km with 11 stations"
+
+# --- Delhi Metro Yellow Line: Lok Sabha Starred Q.50, 2024-11-28 (MoHUA) -------------------------------------------
+[[doc]]
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/183/AS50_HaLU2u.pdf?source=lsapps"
+
+  [[doc.fact]]
+  subject = "line:dmrc-yellow-line"
+  field = "status"
+  value = { text = "operational" }
+  quote = "The Delhi Metro Rail Corporation Ltd. (DMRC) has two operational Delhi Metro lines passing through Model Town (Delhi) – Yellow Line (Line -2) and Pink Line (Line- 7)"
+
+# --- Rapid Metro Gurugram: Union Cabinet release on the Gurugram metro, 2023-06-07 (official background note) ------
+[[doc]]
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1930450"
+source = "pib"
+
+  [[doc.fact]]
+  subject = "line:rapid-metro-gurugram"
+  field = "opened"
+  value = { date = "2013-11-14", from = "Sikandarpur", to = "Cyber Hub", km = 5.1, text = "first phase opened" }
+  quote = "First phase is loop between Sikandarpur to Cyber Hub with total route length 5.1 km, initially constructed by consortium of DLF and two companies of IL&FS group i.e. IERS (IL&FS Enso Rail system) and ITNL (IL&FS Transport Network Limited). The first phase was run by SPV named Rapid Metro Gurgaon Limited wef 14.11.2013."
+
+  [[doc.fact]]
+  subject = "line:rapid-metro-gurugram"
+  field = "opened"
+  value = { date = "2017-03-31", from = "Sikandarpur", to = "Sector-56", km = 6.5, text = "second phase opened" }
+  quote = "Second phase is between Sikandarpur to Sector-56 with route length of 6.5 km, initially constructed by consortium of two companies of IL&FS i.e. ITNL (IL&FS Transport Network Limited) and IRL (IL&FS Rail Limited). This phase was run by SPV namely Rapid Metro Gurgaon South Limited since 31.03.2017"
+
+  [[doc.fact]]
+  subject = "line:rapid-metro-gurugram"
+  field = "status"
+  value = { text = "operational" }
+  quote = "The operation was taken over by Haryana Mass Rapid Transit Company (HMRTC) since 22.10.2019"
+
+  # the same note's background on the Yellow Line (Line-2): 'Date of commencement of operation at different stretches'
+  [[doc.fact]]
+  subject = "line:dmrc-yellow-line"
+  field = "opened"
+  value = { date = "2004-12", from = "Vishvidyalaya", to = "Kashmere Gate", text = "section opened" }
+  quote = "Vishvidyalaya to Kashmere Gate | Dec 2004"
+
+  [[doc.fact]]
+  subject = "line:dmrc-yellow-line"
+  field = "opened"
+  value = { date = "2005-07", from = "Kashmere Gate", to = "Central Secretariat", text = "section opened" }
+  quote = "Kashmere Gate to Central Secretariat | July 2005"
+
+  [[doc.fact]]
+  subject = "line:dmrc-yellow-line"
+  field = "opened"
+  value = { date = "2009-02", from = "Vishvavidyalaya", to = "Jehangirpuri", text = "section opened" }
+  quote = "Vishvavidyalaya to Jehangirpuri | Feb 2009"
+
+  [[doc.fact]]
+  subject = "line:dmrc-yellow-line"
+  field = "opened"
+  value = { date = "2010-06", from = "Qutab Minar", to = "Huda City", text = "section opened" }
+  quote = "Qutab Minar to Huda City | Jun 2010"
+
+  [[doc.fact]]
+  subject = "line:dmrc-yellow-line"
+  field = "opened"
+  value = { date = "2010-09", from = "Qutub Minar", to = "Central Secretariat", text = "section opened" }
+  quote = "Qutub Minar to Central Secretariat | Sept 2010"
+
+  [[doc.fact]]
+  subject = "line:dmrc-yellow-line"
+  field = "opened"
+  value = { date = "2015-11", from = "Jehangirpuri", to = "Samaypur Badli", text = "section opened" }
+  quote = "Jehangirpuri to Samaypur Badli | Nov 2015"
+
+# --- Mumbai Metro Line 9: MMRDA's own page (Phase I section) -------------------------------------------------------
+[[doc]]
+url = "https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-9/overview"
+
+  [[doc.fact]]
+  subject = "line:mmrda-line-9"
+  field = "opened"
+  value = { date = "2026-04-07", from = "Dahisar (E)", to = "Kashigaon", km = 4.7, text = "Phase I section opened" }
+  quote = "Phase I of Line 9 (Dahisar (E) to Kashigaon, 4.7 km with 4 stations): Operational from 07-April-2026."
+
+# --- Pune Metro Line 3: the inauguration release, 2026-11-03 (official) ---------------------------------------------
+[[doc]]
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2332011"
+source = "pib"
+
+  [[doc.fact]]
+  subject = "line:pmrda-pune-line-3"
+  field = "opened"
+  value = { date = "2026-11-03", from = "Hinjawadi", to = "Shivajinagar", text = "corridor inaugurated" }
+  quote = "the inauguration of the Hinjawadi to Shivajinagar corridor will provide superior connectivity to a major IT hub"
+  note = "dated by the release itself (inaugurated 'today', 3 November 2026); news reports of 25-Nov-2026 say 19 of the line's 23 stations are open"
+
+# --- Chennai Metro Phase II Corridor 4: the first section, news (no official text on the opening is held) ----------
+[[doc]]
+url = "https://economictimes.indiatimes.com/industry/transportation/railways/chennai-metro-route-timings-new-poonamalleevadapalani-stretch-opens-with-11-stations-when-can-passengers-board-trains/articleshow/134867457.cms"
+source = "news"
+
+  [[doc.fact]]
+  subject = "line:cmrl-line-4"
+  field = "opened"
+  value = { date = "2026-10-11", from = "Poonamallee", to = "Vadapalani", text = "section opened" }
+  quote = "New Poonamallee–Vadapalani stretch opens with 11 stations"
+  note = "dated by the report itself, released on 11 October 2026, the day the stretch was inaugurated"

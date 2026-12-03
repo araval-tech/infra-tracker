@@ -71,3 +71,17 @@ is never really sent in tests).
    see them in reports.
 
 If any of the above is changed in a way that collects more, change `/privacy/` (and its "last changed" date) first.
+
+## Ads (AdSense): verification only
+
+Applying to AdSense needs proof that Araval owns the site. Two files do that, and nothing else:
+
+- `app/public/ads.txt` names the publisher account (`pub-1206272920497963`, the Araval AdSense account that runmail.in also uses).
+- `layout.tsx` adds `<meta name="google-adsense-account" content="ca-pub-1206272920497963">` to every page.
+
+No AdSense script loads, no cookie is set and no ad shows, so the privacy page and the consent banner are unchanged.
+Showing ads is a separate change after AdSense approves the site: ad spaces on chosen pages, ad cookies in the
+consent banner, and the privacy page.
+
+Owner's steps in AdSense: Sites → Add site → `kaamchaluhai.in` → verify with the meta tag (already on every page)
+or ads.txt → Request review. The review takes days to a few weeks.

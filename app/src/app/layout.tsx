@@ -24,6 +24,8 @@ export const metadata: Metadata = {
     ],
     apple: [{url: (process.env.NEXT_PUBLIC_BASE_PATH ?? '') + '/apple-touch-icon.png', sizes: '180x180'}],
   },
+  // AdSense site verification only: a meta tag, no script, no cookie, no ad (docs/analytics.md, "Ads")
+  other: {'google-adsense-account': 'ca-pub-1206272920497963'},
 };
 
 export const viewport: Viewport = {

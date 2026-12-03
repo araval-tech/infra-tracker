@@ -61,7 +61,7 @@ NOT_OPEN = ("under_construction", "awarded_not_started", "approved_not_awarded",
             "not_confirmed", "not_published", "terminated")
 OPEN_EVENT_TYPES = ("opened", "opened_trial", "inauguration", "completion")
 OFFICIAL_SOURCES = ("pib", "sansad", "curated", "sx_agency", "sx_dipr", "exchange_filing", "nhai_awards", "tender", "nhidcl_status",
-                    "corp", "official", "datagov")
+                    "corp", "official", "datagov", "mospi_flash")
 TOP_N = 50
 
 
@@ -1587,7 +1587,7 @@ RESEARCH_BLOCKED = [
      "docs/research/state-expressways.md"),
     ("NSE announcements", "nseindia.com", "terms of use prohibit automated collection", "docs/research/award-sources.md"),
 ]
-CADENCE_DAYS = {"sx_agency": 8, "nhai_awards": 8, "metro_wiki": 40, "sx_osm": 35, "rail_osm": 35, "curated": 10_000,
+CADENCE_DAYS = {"sx_agency": 8, "nhai_awards": 8, "mospi_flash": 8, "metro_wiki": 40, "sx_osm": 35, "rail_osm": 35, "curated": 10_000,
                 "enrich_probe": 10_000, "metro_osm": 3}
 
 

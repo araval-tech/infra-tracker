@@ -50,6 +50,7 @@ from zoneinfo import ZoneInfo
 
 from . import config, plain
 from . import names as NM
+from .registry import REGISTER_LAYERS
 
 WINDOW_DAYS = 120
 PROGRESS_JUMP = 10.0
@@ -562,8 +563,8 @@ def build_files(files: Mapping[str, object] | Files, today: date, *, ledger: dic
         if not isinstance(c, dict) or not c.get("id"):
             continue
         cid = c["id"]
-        if (c.get("source") or {}).get("layer") == "nhidcl_status_register":
-            continue  # a project only NHIDCL's register lists: on the site without a page, so no entry links to it
+        if (c.get("source") or {}).get("layer") in REGISTER_LAYERS:
+            continue  # a project only another register lists: on the site without a page, so no entry links to it
         is_corr = c.get("type") == "corridor" or cid.startswith("corridor-")
         kind = "corridor" if is_corr else ("state_expressway" if c.get("sx") or c.get("agency") not in HW_AGENCIES
                                            else "highway")

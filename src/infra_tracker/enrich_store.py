@@ -68,7 +68,7 @@ corridor_routes = Table(
     "corridor_routes", enrich_metadata,
     Column("registry_id", String(160), primary_key=True),
     Column("public_id", String(160), nullable=False),
-    Column("method", String(30), nullable=False),  # corridor_chainage | endpoints_geonames
+    Column("method", String(30), nullable=False),  # corridor_chainage | corridor_sequence | nh_network | endpoints_geonames
     Column("geometry", Text, nullable=False),  # GeoJSON LineString (approximate)
     Column("confidence", Float),
     Column("note", Text),

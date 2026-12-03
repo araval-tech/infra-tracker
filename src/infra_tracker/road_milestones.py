@@ -120,11 +120,13 @@ def registry_ref(r: dict, snapshot: str | None) -> tuple[dict, str | None]:
     ss = r.get("status_source")
     a = r.get("attrs") or {}
     if ss and ss.get("url"):
-        return ({"source": "nhidcl_status", "source_label": plain.t("source.nhidcl_status"), "url": ss["url"],
+        key = ss.get("source") or "nhidcl_status"
+        return ({"source": key, "source_label": plain.t(f"source.{key}"), "url": ss["url"],
                  "tier": "official"}, ss.get("as_on"))
-    if r.get("layer") == "nhidcl_status_register" and a.get("report_url"):
-        return ({"source": "nhidcl_status", "source_label": plain.t("source.nhidcl_status"), "url": a["report_url"],
-                 "tier": "official"}, a.get("report_as_on"))
+    src = registry.REGISTER_LAYERS.get(r.get("layer"))
+    if src and a.get("report_url"):  # a record only NHIDCL's register / MoSPI's Flash Report lists
+        return ({"source": src, "source_label": plain.t(f"source.{src}"), "url": a["report_url"],
+                 "tier": "official"}, a.get("report_as_on") or a.get("report_month"))
     return ({"source": "nhai_dl", "source_label": plain.t("source.nhai_dl"), "url": registry.DASHBOARD_URL,
              "tier": "official"}, snapshot)
 

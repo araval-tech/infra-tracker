@@ -27,7 +27,8 @@ from pathlib import Path
 from . import names, registry
 
 M = names.MARKER
-LIST_SOURCES = ("nhai_awards", "nhai_completed", "nhidcl_status", "nhai_dl", "datagov", "sh_agency", "sx_agency")
+LIST_SOURCES = ("nhai_awards", "nhai_completed", "nhidcl_status", "nhai_dl", "datagov", "sh_agency", "sx_agency",
+                "mospi_flash")
 # (table, key column, text columns, JSON columns, optional `source`-style filter column)
 TEXT_TARGETS = (
     ("award_rows", "id", ("quote", "project", "stage"), (), None),

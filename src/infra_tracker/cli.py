@@ -63,6 +63,10 @@ from .sources.datagov_cli import app as _datagov_app  # noqa: E402
 
 app.add_typer(_datagov_app, name="datagov")  # tracker datagov run | relink | status (data.gov.in OGD project tables)
 
+from .sources.mospi_cli import app as _mospi_app  # noqa: E402
+
+app.add_typer(_mospi_app, name="mospi")  # tracker mospi run | relink | status | nh-network (MoSPI Flash Report; NH map)
+
 from .audit import app as _audit_app  # noqa: E402
 
 app.add_typer(_audit_app, name="audit")  # tracker audit run: read-only data-gap audit -> data/audit/<date>.json + .md

@@ -114,14 +114,15 @@ _RAW_HIDE = {"drone_video_name", "nsv_availability", "alignment_id", "id"}  # in
 
 
 def _card_source(r: dict, src_layer: dict) -> dict:
-    """Where the record itself comes from: the NHAI Data Lake layer, or (layer nhidcl_status_register: a project only
-    NHIDCL's monthly status register lists, sources/nhidcl_records.py) that report."""
-    if r.get("layer") == "nhidcl_status_register":
+    """Where the record itself comes from: the NHAI Data Lake layer, or (registry.REGISTER_LAYERS: a project only
+    NHIDCL's monthly status register or MoSPI's monthly Flash Report lists) that report."""
+    src = registry.REGISTER_LAYERS.get(r.get("layer"))
+    if src:
         a = r.get("attrs") or {}
-        return {"key": "nhidcl_status", "label": plain.t("source.nhidcl_status"), "url": a.get("report_url"),
-                "layer": r.get("layer"), "snapshot_date": a.get("report_as_on") or r.get("last_seen"),
-                "first_seen": r.get("first_seen"), "last_seen": r.get("last_seen"),
-                "record_updated": r.get("source_updated_at"), "raw_note": plain.t("source.nhidcl_status.copy")}
+        return {"key": src, "label": plain.t(f"source.{src}"), "url": a.get("report_url"),
+                "layer": r.get("layer"), "snapshot_date": a.get("report_as_on") or a.get("report_month")
+                or r.get("last_seen"), "first_seen": r.get("first_seen"), "last_seen": r.get("last_seen"),
+                "record_updated": r.get("source_updated_at"), "raw_note": plain.t(f"source.{src}.copy")}
     return {"key": registry.SOURCE, "label": plain.t("source.nhai_dl"), "url": registry.DASHBOARD_URL,
             "layer": r.get("layer"), "snapshot_date": src_layer.get("snapshot_date") or r.get("last_seen"),
             "first_seen": r.get("first_seen"), "last_seen": r.get("last_seen"),
@@ -164,7 +165,8 @@ def project_card(r: dict, card: dict, hist: list[dict], events: list[dict], snap
         "raw": {k: v for k, v in (r.get("attrs") or {}).items() if k not in _RAW_HIDE},
         "source": _card_source(r, src_layer),
         # NHIDCL records: status / dates / progress / cost from NHIDCL's monthly status report (sources/nhidcl_status)
-        **({"status_source": {**r["status_source"], "label": plain.t("source.nhidcl_status")}}
+        **({"status_source": {**r["status_source"],
+                              "label": plain.t(f"source.{r['status_source'].get('source') or 'nhidcl_status'}")}}
            if r.get("status_source") else {}),
         "linked_project": linked,
     }

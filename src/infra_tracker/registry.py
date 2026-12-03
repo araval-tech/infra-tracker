@@ -30,8 +30,11 @@ from .dates import days_between, to_date
 SOURCE = "nhai_dl"
 DASHBOARD_URL = "https://datalakeg.nhai.gov.in/nhai/MISC/DataLakeGISDashboard"
 AGENCIES = ("NHAI", "MoRTH", "NHIDCL")
-# layers of these agencies that are not Data Lake layers (sources/nhidcl_status.py: projects only in NHIDCL's register)
-FOREIGN_LAYERS = ("nhidcl_status_register",)
+# layers of these agencies that are not Data Lake layers: projects only another register lists, keyed by the layer,
+# valued by the source that keeps them (sources/nhidcl_records.py: NHIDCL's monthly status register;
+# sources/mospi_flash.py: MoRTH works only MoSPI's monthly Flash Report lists). They are list-only on the site.
+REGISTER_LAYERS = {"nhidcl_status_register": "nhidcl_status", "mospi_flash_register": "mospi_flash"}
+FOREIGN_LAYERS = tuple(REGISTER_LAYERS)
 
 # fields whose change is history (a version); geometry is tracked by hash separately
 TRACKED = ("name", "package_name", "description", "length_km", "lanes_raw", "mode_raw", "scheme", "phase", "piu", "ro",
@@ -690,6 +693,12 @@ def load_rows(conn, present_only: bool = True) -> list[dict]:
         apply_overlay(conn, out)
     except Exception:  # noqa: BLE001 - an overlay problem must never break reading the registry
         pass
+    for r in out:  # a MoRTH work only MoSPI's Flash Report lists: its status is that report's (sources/mospi_flash.py)
+        if r.get("layer") == "mospi_flash_register" and not r.get("status_source"):
+            a = r.get("attrs") or {}
+            r["status_source"] = {"source": "mospi_flash", "label": "MoSPI Flash Report", "url": a.get("report_url"),
+                                  "as_on": a.get("report_month"), "code": a.get("paimana_code"),
+                                  "sl": a.get("report_sl"), "quote": None, "replaced": {}}
     return out
 
 

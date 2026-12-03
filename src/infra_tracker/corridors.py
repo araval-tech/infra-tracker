@@ -439,13 +439,15 @@ def build_groups(rows: list[dict], overrides: list[Override] | None = None) -> l
         for s in _section_groups(g, by_rid, taken):
             if s.id not in groups:
                 groups[s.id] = s
+    from .registry import REGISTER_LAYERS
+
     # 4. MoRTH / NHIDCL stems
     stems: dict[tuple, list[str]] = defaultdict(list)
     for r in rows:
         if r.get("agency") not in ("MoRTH", "NHIDCL"):
             continue
-        if r.get("layer") == "nhidcl_status_register":
-            continue  # the register's long work descriptions give no usable stem ("with hard shoulders of ...")
+        if r.get("layer") in REGISTER_LAYERS:
+            continue  # the registers' long work descriptions give no usable stem ("with hard shoulders of ...")
         st = name_stem(r.get("name") or r.get("description"))
         if len(st) < 5:
             continue
@@ -1372,8 +1374,105 @@ def geocode_pair(a: str, b: str, states: list[str], length_km: float | None, gaz
             "places": [a, b], "straight_km": round(d, 1), "ambiguous": ambiguous}
 
 
+_PLACE = r"[A-Z][a-z][A-Za-z.']+(?:\s+[A-Z][a-z][A-Za-z.']+){0,2}"
+_PAIR_RES = (
+    # "... of Kuakhia - Mangalpur section", "Hanumangarh to Kenchiyan section", "Goras to Shyampur Road section"
+    re.compile(rf"(?<![A-Za-z])({_PLACE})\s*(?:-|–|—|\bto\b)\s*({_PLACE})\s+(?:section|road|stretch|corridor)\b"),
+    # "from Km. 73.300 Bikapur to Km. 140.960 Patranga"
+    re.compile(rf"\bkm\.?\s*[\d./+]+\s*\(?({_PLACE})\)?\s+to\s+km\.?\s*[\d./+]+\s*\(?({_PLACE})\)?", re.I),
+    # "Kondamodu to Perecherla", "Siddipet-Elkathurthy" anywhere
+    re.compile(rf"(?<![A-Za-z])({_PLACE})\s*(?:-|–|—|\bto\b)\s*({_PLACE})(?![A-Za-z])"),
+)
+_NOT_PLACE = re.compile(r"^(?:km|design|chainage|existing|lane|paved|shoulders?|section|construction|widening|"
+                        r"strengthening|rehabilitation|upgradation|up|gradation|improvement|four|two|six|new|old|nh|"
+                        r"national|highway|the|and|with|of|from|to|bypass|road|bridge|major|minor|state|district|"
+                        r"package|pkg|phase|epc|ham|mode|configuration|carriageway|service|roads?|reconstruction|"
+                        r"provision|providing|development|balance|work|works|part|left|right|side|hand)$", re.I)
+
+
+def place_pairs(name: str | None) -> list[tuple[str, str]]:
+    """End-place pairs a work's name may give, best first: endpoint_pair, then "A - B section" / "Km x A to Km y B" /
+    "A to B" anywhere in the name (words that are not places, such as "Design" or "Paved", are dropped)."""
+    out = []
+    ep = endpoint_pair(name)
+    if ep:
+        out.append(ep)
+    for rx in _PAIR_RES:
+        for m in rx.finditer(name or ""):
+            pair = []
+            for g in m.groups():
+                words = [w for w in g.split() if not _NOT_PLACE.match(w.strip(".'"))]
+                pair.append(" ".join(words))
+            a, b = pair
+            if 3 <= len(a) <= 30 and 3 <= len(b) <= 30 and a.lower() != b.lower() and (a, b) not in out:
+                out.append((a, b))
+    return out[:4]
+
+
+def record_nhs(r: dict) -> list[str]:
+    """A record's NH numbers: its NH field, else the NH its name gives as the road worked on."""
+    from .audit import nh_from_name, parse_nh
+
+    nhs = parse_nh(r.get("nh"))[0]
+    return list(nhs) or nh_from_name(r.get("name"))
+
+
+def network_route(net, r: dict, a: str, b: str, gaz: dict) -> dict | None:
+    """The record's NH on NHAI's NH network map between its two end places (GeoNames, in the record's states). The
+    line must fit the published length (0.5-1.6 x; works shorter than 2 km are never drawn this way) or, without a
+    length, be no longer than 2.5 x the straight distance; of several place candidates the one closest to the length
+    wins (`ambiguous` when there was a choice)."""
+    states = r.get("states") or []
+    length = r.get("length_km")
+    if length is not None and length < 2:
+        return None  # a bridge, flyover or other structure: its place on a long stretch is not known
+
+    def cands(n):
+        ps = [p for p in gaz.get(_gn_key(n), []) if not states or p[2] in states]
+        pp = [p for p in ps if len(p) < 4 or p[3] == "P"]
+        return (pp or ps)[:8]
+    ca, cb = cands(a), cands(b)
+    if not ca or not cb:
+        return None
+    best = None
+    for nh in record_nhs(r):
+        if nh not in net.by_nh:
+            continue
+        for x in ca:
+            for y in cb:
+                straight = haversine_km(x, y)
+                if straight < 1.0 or straight > 600:
+                    continue
+                rt = net.route(nh, x, y)
+                if rt is None:
+                    continue
+                km = rt["km"]
+                if length:
+                    if not (0.5 * length <= km <= 1.6 * length + 1.0):
+                        continue
+                    key = abs(km - length)
+                elif km > 2.5 * straight + 5:
+                    continue
+                else:
+                    key = sum(rt["snap_km"])
+                if best is None or key < best[0]:
+                    best = (key, nh, rt, x, y)
+    if best is None:
+        return None
+    _, nh, rt, x, y = best
+    coords = [[round(c[0], 5), round(c[1], 5)] for c in rt["coordinates"]]
+    return {"geometry": {"type": "LineString", "coordinates": coords}, "nh": nh,
+            "ambiguous": len(ca) > 1 or len(cb) > 1,
+            "inputs": {"places": [a, b], "nh": nh, "route_km": round(rt["km"], 1), "snap_km": list(rt["snap_km"]),
+                       "segments": rt["segments"][:50], "network": NN_LAYER, "network_snapshot": net.snapshot}}
+
+
+NN_LAYER = "NHAI Data Lake nh_network_of_india_new"
+
+
 def approximate_routes(eng, log=print) -> dict:
-    """Approximate routes for route-less packages: corridor chainage interpolation, else GeoNames end places.
+    """Approximate routes for route-less packages: corridor chainage interpolation, else along the work's NH on NHAI's
+    NH network map between two places of its name (nh_network.py), else a straight line between GeoNames end places.
     Replaces corridor_routes."""
     from . import enrich_store as es, registry
 
@@ -1414,17 +1513,33 @@ def approximate_routes(eng, log=print) -> dict:
                 out[rid] = {"method": "corridor_sequence", "geometry": res["geometry"], "confidence": 0.4,
                             "note": plain.t("route.approx.sequence", a=_pkg_name(rows.get(a0)), b=_pkg_name(rows.get(a1))),
                             "inputs": {**res, "corridor": c.id, "chain": chain}}
-    # 2. end places (GeoNames)
+    # 2. end places (GeoNames): along the record's own NH on NHAI's NH network map when the network has that NH and
+    #    both places lie on it (nh_network.py), else a straight line between them
+    from . import nh_network as NN
+
+    with eng.connect() as conn:
+        net = NN.load(conn)
     want = {}
     for rid, r in rows.items():
         if r.get("geometry") or rid in out:
             continue
-        pair = endpoint_pair(r.get("name"))
-        if pair:
-            want[rid] = pair
-    gaz = geonames_lookup({n for p in want.values() for n in p})
-    for rid, (a, b) in want.items():
+        pairs = place_pairs(r.get("name")) if net.by_nh else []
+        ep = endpoint_pair(r.get("name"))
+        if pairs or ep:
+            want[rid] = (pairs, ep)
+    gaz = geonames_lookup({n for ps, ep in want.values() for p in [*ps, *([ep] if ep else [])] for n in p})
+    for rid, (pairs, ep) in want.items():
         r = rows[rid]
+        for a, b in pairs:
+            res = network_route(net, r, a, b, gaz)
+            if res is not None:
+                out[rid] = {"method": "nh_network", "geometry": res["geometry"],
+                            "confidence": 0.35 if res["ambiguous"] else 0.45,
+                            "note": plain.t("route.approx.nh_network", nh=res["nh"], a=a, b=b), "inputs": res["inputs"]}
+                break
+        if rid in out or not ep:
+            continue
+        a, b = ep
         res = geocode_pair(a, b, r.get("states") or [], r.get("length_km"), gaz)
         if res is None:
             continue

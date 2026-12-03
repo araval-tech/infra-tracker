@@ -755,7 +755,9 @@ def status_block(r: dict, today: date) -> dict:
             out["late_text"] = t("late.no_date")
         elif late:
             by = t("late.by_human", human=human_days(days), days=days) if days >= 30 else plural("late.by_days", days, days=days)
-            cav = t("late.caveat.nhidcl") if r.get("status_source") else t("late.caveat")  # NHIDCL report overlay
+            ss = r.get("status_source")  # NHIDCL's report overlay, or MoSPI's Flash Report for a record only it lists
+            cav = (t("late.caveat.mospi_flash") if ss.get("source") == "mospi_flash" else t("late.caveat.nhidcl")) \
+                if ss else t("late.caveat")
             out["late_text"] = t("late.full", late_by=by, caveat=cav)
             out["late_caveat"] = cav
         else:

@@ -570,10 +570,12 @@ def project_story(r: dict, card: dict, events: list[dict], costs_: dict, tenders
     rs = _reg_src(snapshot)
     what_src = rs  # name / length / place come from the NHAI Data Lake record
     ss = r.get("status_source")
-    if ss:  # status, dates, progress and cost from NHIDCL's monthly report (sources/nhidcl_status.apply_overlay)
-        rs = {"source": ss["source"], "label": plain.t("source.nhidcl_status"), "url": ss["url"], "as_of": ss["as_on"]}
+    if ss:  # status, dates, progress and cost from NHIDCL's monthly report (sources/nhidcl_status.apply_overlay) or,
+        # for a MoRTH work only MoSPI's Flash Report lists, that report (registry.load_rows)
+        src_key = ss.get("source") or "nhidcl_status"
+        rs = {"source": src_key, "label": plain.t(f"source.{src_key}"), "url": ss["url"], "as_of": ss["as_on"]}
         snapshot = ss["as_on"]
-        if r.get("layer") == "nhidcl_status_register":
+        if r.get("layer") in registry.REGISTER_LAYERS:
             what_src = rs  # a record only the register lists: its name / length / place are the register's too
     st = card["status"]
     plain_ = card  # plain.card(): status, data_quality, what, where, who, cost, when
@@ -583,7 +585,8 @@ def project_story(r: dict, card: dict, events: list[dict], costs_: dict, tenders
         items["what"].append(_line("corridor.package_of", [what_src], name=corridor_name))
     if plain_["where"]["key"] != "where.unknown":
         items["where"].append({k: plain_["where"][k] for k in ("key", "params", "text")} | {"sources": [what_src]})
-    items["status"].append(_line("story.status.nhidcl" if ss else "story.status.registry", [rs], status=st["label"],
+    items["status"].append(_line(("story.status.mospi_flash" if ss.get("source") == "mospi_flash" else "story.status.nhidcl")
+                                 if ss else "story.status.registry", [rs], status=st["label"],
                                  date=_fd(snapshot)))
     ms = [e for e in events if e["date_kind"] == "actual" and e["type"] in MILESTONES and e["date"]]
     if ms:
@@ -907,7 +910,8 @@ def augment(result: dict, db_path, today: date, contract_version: str) -> dict:
             "sources": sources,
             "route_approx": {"geometry": json.loads(rt["geometry"]), "method": rt["method"], "note": rt["note"],
                              "confidence": rt["confidence"], "label": plain.t("route.approx.label"),
-                             "attribution": plain.t("source.geonames") if rt["method"] == "endpoints_geonames" else None}
+                             "attribution": plain.t("source.geonames")
+                             if rt["method"] in ("endpoints_geonames", "nh_network") else None}
             if rt and not r.get("geometry") else None,
         })
         stats["cards"] += 1

@@ -732,9 +732,9 @@ function buildBackend() {
     // expressways are current records.
     const curatedStatus = (c.events ?? []).some((e) => e.curated && e.date_kind !== 'planned' && /^enrich_(opened|opened_trial|inauguration|completion|termination|status_under_construction)$/.test(e.event_type));
     view.older = (c.agency === 'MoRTH' || c.agency === 'NHIDCL') && !(status !== 'unknown' && (!!c.status_source || curatedStatus));
-    // a project only NHIDCL's register lists (no Data Lake record, no route): in lists and search, no page of its own
-    // (Cloudflare Pages' 20,000-file limit: a page costs 3-4 files)
-    view.list_only = c.source?.layer === 'nhidcl_status_register';
+    // a project only NHIDCL's register or MoSPI's Flash Report lists (no Data Lake record, no published route): in
+    // lists and search, no page of its own (Cloudflare Pages' 20,000-file limit: a page costs 3-4 files)
+    view.list_only = c.source?.layer === 'nhidcl_status_register' || c.source?.layer === 'mospi_flash_register';
     // where the status comes from when it is not the record's own registry: shown beside the status on the page
     view.status_from = c.status_source?.label ? {label: c.status_source.label, url: c.status_source.url ?? null, as_on: c.status_source.as_on ?? null, quote: c.status_source.quote ?? null} : null;
     // a record with no status is dated by its own last update (2016-18), not by the day its registry was read

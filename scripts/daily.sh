@@ -145,6 +145,15 @@ step ihmcl   "$UV" run --frozen tracker ihmcl run
 #      when its `updated` changes; rules only -> rows linked 1:1 to highway / rail / metro records -> enrich_events /
 #      enrich_costs (extractor datagov; facts already held from Parliament answers are not repeated); the rest is held
 step datagov "$UV" run --frozen tracker datagov run
+# 2b-mospi. MoSPI's monthly Flash Report on central infrastructure projects of Rs 150 crore and above (www.mospi.gov.in:
+#      the publications list at most weekly, the newest report PDF only when its URL is new; road ministry rows only,
+#      parsed rows kept, no PDF on disk; rules only) -> rows linked 1:1 to NHAI / MoRTH / NHIDCL records -> enrich_events
+#      / enrich_costs (extractor mospi_flash); a MoRTH work we hold nothing for, not even a doubtful match, becomes a
+#      list-only record (layer mospi_flash_register); the rest is held (`tracker mospi status --held`)
+step mospi   "$UV" run --frozen tracker mospi run
+# 2b-nh-network. NHAI Data Lake's NH network map (layer nh_network_of_india_new, ~120 MB, at most monthly; returns at
+#      once otherwise): `enrich daily` below draws route-less NH works along their own NH between their end places
+step nh-network "$UV" run --frozen tracker mospi nh-network
 # (`enrich daily` below also reads the Rajya Sabha's road-ministry answers by title, <= 40 new ones a day, and parses
 #  the annexure tables of every stored Parliament answer: package lists, revised target dates, status, costs)
 # 2c. corridors + sourced events for every project: PIB (14 days), MoRTH answers, today's share of the news plan

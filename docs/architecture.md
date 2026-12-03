@@ -27,6 +27,8 @@ SEO, R2, languages, the redesign and its performance budgets).
 - [Corridors and enrichment (every project, not just the seed)](#corridors-and-enrichment-every-project-not-just-the-seed)
 - [Contract awards (NHAI MIS lists + contractors' exchange filings)](#contract-awards-nhai-mis-lists--contractors-exchange-filings)
 - [NHIDCL monthly status register](#nhidcl-monthly-status-register)
+- [MoSPI monthly Flash Report (road works of Rs 150 crore and above)](#mospi-monthly-flash-report-road-works-of-rs-150-crore-and-above)
+- [NH network map (approximate routes along the NH)](#nh-network-map-approximate-routes-along-the-nh)
 - [NHAI "Completed & PCC/PCOD Issue" list (opening evidence)](#nhai-completed--pccpcod-issue-list-opening-evidence)
 - [The Metro Rail Guy (specialist tier)](#the-metro-rail-guy-specialist-tier)
 - [Daily schedule (the maintainer's machine)](#daily-schedule-the-maintainers-machine)
@@ -71,6 +73,7 @@ Every fact on the site links to the record it came from. The main sources:
 | [PIB](https://pib.gov.in) press releases | sanctions, Cabinet approvals, openings, costs |
 | Parliament answers ([Lok Sabha](https://sansad.in/ls), Rajya Sabha) | status, revised dates and costs, from the answers and their annexure tables |
 | NHAI MIS lists, the NHIDCL status register, IHMCL's fee-plaza list | contract awards, completions and openings, status of NHIDCL works |
+| [MoSPI's monthly Flash Report](https://www.mospi.gov.in/) (PAIMANA, projects of Rs 150 crore and above) | road works the state PWD NH wings build for MoRTH; approval month, original / revised target month and cost, progress for NHAI, MoRTH and NHIDCL works |
 | Metro corporations, NHSRCL / RVNL / IRCON / K-RIDE, state road and expressway agencies, data.gov.in | metro, rail, state expressway, state highway and city road records |
 | Contractors' stock-exchange filings, news reports | awards and events, each with its quoted words; which of them a page may state as fact is set by the evidence rules in `app/DESIGN.md` ("Evidence") |
 
@@ -86,7 +89,13 @@ The full list of sources, how each is read and which ones are blocked or skipped
   from that Survey of India outline and the internal state edges of the NHAI Data Lake's state layer, clipped 2 km
   inside the outline. It contains no OpenStreetMap data. Provenance and hashes: `app/public/geo/geo-manifest.json`.
 - **Routes**: NHAI, MoRTH and NHIDCL highway routes come from the NHAI Data Lake. Approximate lines are drawn dashed
-  and labelled as approximate; a project with no published route is not drawn.
+  and labelled as approximate; a project with no published route is not drawn. Some approximate lines follow the NH on
+  the Data Lake's own NH network map (`nh_network_of_india_new`) between two places named in the work's title (places:
+  GeoNames); they are still approximate and say so.
+- **MoSPI**: the monthly Flash Report (Ministry of Statistics and Programme Implementation, generated from its PAIMANA
+  portal from what the line ministries report) is reused under MoSPI's copyright policy: reuse allowed with prominent
+  attribution, data marked as modified where it is, never presented as MoSPI's official statistics. The site cites the
+  report and quotes the row.
 - **OpenStreetMap**: rail lines and stations, metro / RRTS lines and stations, state expressway routes and state
   highway / city road lines are derived from OpenStreetMap through Overpass queries:
   **© OpenStreetMap contributors**, licensed under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/);
@@ -197,6 +206,9 @@ uv run tracker sx run                    # state-built expressways: agency pages
 uv run tracker sx show upeida-ganga-expressway   # one state expressway: fields, cost comparisons, every fact + source
 uv run tracker datagov run               # data.gov.in (OGD) project tables: catalogue (weekly) -> kept datasets (when `updated` changes) -> link -> publish
 uv run tracker datagov status            # datasets catalogued / kept / skipped, rows, facts published by domain, rows held (relink: offline)
+uv run tracker mospi run                 # MoSPI Flash Report: publications list (weekly), the newest PDF when new -> link -> MoRTH records -> publish
+uv run tracker mospi status --held       # road rows of the newest edition without a 1:1 record (and their plausible records); relink: offline
+uv run tracker mospi nh-network          # NHAI Data Lake NH network map (monthly) -> nh_network (approximate routes along the NH)
 uv run tracker metro daily               # metro / RRTS: crawl (rules only) -> facts -> registry snapshot (daily)
 uv run tracker metro crawl -s pib -s sansad   # some metro sources (pib sansad corp news osm wiki); --offline re-parses OSM
 uv run tracker metro extract --force     # re-run the deterministic extractors over every stored metro document
@@ -247,6 +259,8 @@ that tender falls back to the corrigendum number in its title (shown as "~n" and
 | 6 | BSE / NSE corporate announcements (contractor LoA disclosures) | **blocked** | `api.bseindia.com` (the API the BSE site uses) answers HTTP 403 (Akamai "Access Denied") to our client (re-checked 2026-11-25); recorded as blocked, never retried with other headers. NSE's API answers without cookies, but NSE's terms of use prohibit "any systematic or automated data collection activities (including scraping ...)", so it is not used. The same disclosures are read from the companies' own sites instead (6b). See docs/research/award-sources.md. |
 | 6a | **NHAI MIS award lists** (nhai.gov.in → Project Information → MIS) | **works** | `POST /nhai/api/rest_api` (nid=project-informations-mis; no captcha) returns the page linking monthly PDFs: awarded but not started, projects awarded in the FY, balance for award, under implementation, completed. robots.txt 404 (allowed); NHAI's copyright policy asks for acknowledgement, so the site shows extracted facts + a row quote + the link, never the PDFs. Page and latest-month PDFs re-read at most weekly, re-parsed only when the hash changes; every copy's rows kept. See "Contract awards" below. |
 | 6b | **Contractors' stock-exchange filings** (their own IR pages, `config/contractors.toml`) | **works for 11 of 17 (IRB: titles only)** | Ashoka, H.G. Infra, Ceigall, NCC, Welspun, RVNL, IRCON, Dilip Buildcon, KEC: listing + PDFs; G R Infra: listing + PDFs (some without a text layer: title only); IRB: titles only (robots.txt disallows its PDFs). Blocked / not usable: Sadbhav (robots Disallow: /), Afcons (bot challenge), J Kumar (API needs an Authorization header), HCC (session-cookie form + restrictive terms), PNC (no regulation-30 page), KNR (list stops at FY 2023-24). |
+| 6c | **MoSPI monthly Flash Report** (www.mospi.gov.in, PAIMANA) | **works** | `POST /api/publications-reports/get-web-publications-report-list` (the JSON the ministry's Publications page reads; anonymous, no captcha; robots.txt is the site's HTML shell, no rules) at most weekly; the newest edition's PDF (~6.5 MB, Reporting Services layout) only when its URL is new. Road ministry rows of Table 6 (all ongoing) and Table 3 (completed in the month). See "MoSPI monthly Flash Report" below. |
+| 5d | **NHAI Data Lake NH network map** (`nh_network_of_india_new`) | **works** | Same GeoServer and rules as row 5; ~120 MB GeoJSON at most monthly (`tracker mospi nh-network`). Used only for approximate routes along the NH (below). |
 | 7 | CAG audit reports (cag.gov.in) | **skipped** | Reachable, no captcha on the audit-report listing; report discovery + PDF parsing (e.g. Bharatmala cost escalation) not built in the MVP. |
 
 Politeness: ≥1.5 s between requests per host (6 s for GDELT), retries with exponential backoff on
@@ -754,8 +768,9 @@ safety package in Chitoor–Ranipet and the Patna Ring Road in Aurangabad–Darb
 **Approximate routes** (`corridor_routes`, `geo/approx.geojson`, never shown as the alignment): for route-less works
 packages, a straight segment placed by km chainage between the neighbouring packages that have NHAI routes (the gap's
 two ends are the closest end points of the neighbours; rejected when the straight distance does not fit the chainage),
-else by package order and length, else a straight line between the two end places in the name found in GeoNames
-(same state, distance 0.35–1.1 × the length). Not done: OpenStreetMap linear referencing (needed for spurs whose
+else by package order and length, else along the work's own NH on the Data Lake's NH network map between two places
+of its name (see "NH network map" below), else a straight line between the two end places in the name found in
+GeoNames (same state, distance 0.35–1.1 × the length). Not done: OpenStreetMap linear referencing (needed for spurs whose
 villages GeoNames does not have, e.g. the VME spur Pkg XIV–XVII).
 
 **Sources** (documents shared with the seed crawlers: same `documents` rows, source names and keys). PIB: the JSON
@@ -911,6 +926,57 @@ relink | status [--unmatched]`, daily step `nhidcl` (before `enrich`). Survey an
   First run 25-Nov-2026 (editions 28-02-2026 + 30-09-2026): 73 of 224 records moved from "No status given" to a status
   (62 done, 6 being built, 5 contract cancelled); 265 report rows have no 1:1 record (newer projects, packages).
 
+## MoSPI monthly Flash Report (road works of Rs 150 crore and above)
+
+Most national highways we held no record for (253 of 660 on 03-Dec-2026, e.g. NH-548B, 753F, 516E) are built by the
+state PWDs' NH wings for MoRTH, which the NHAI Data Lake's `morth_link_projects` layer (2015-18) barely covers. MoSPI's
+monthly Flash Report on central sector infrastructure projects costing Rs 150 crore and above lists every ongoing one
+(generated from PAIMANA from what the ministries enter on CRIP). `sources/mospi_flash.py`, CLI `tracker mospi run |
+relink | status [--held]`, daily step `mospi` (before `enrich`). Survey: `docs/research/new-sources-2026-12.md`.
+
+* **Access.** The publications list is the anonymous JSON the ministry's own page reads; the newest edition's PDF is
+  fetched only when its URL is new. MoSPI's copyright policy (2026) allows reuse with prominent attribution.
+* **Parsing.** pdfplumber words with their positions and fonts: the column edges come from each page's header row; a
+  row is its name lines, the agency line (bold italic), the PAIMANA project code and the "(legacy code) (PMGID)" line;
+  ministry / sector headings are told apart by the wider gap above the name. Only the road ministry's rows are kept
+  (October 2026: 972 ongoing, 21 completed). The PDF is not stored; the raw store keeps the parsed rows (JSON).
+* **Fields.** name, agency (NHAI / MoRTH / NHIDCL), project code, state(s), approval and start month, original /
+  revised target month, original / revised cost, cumulative expenditure, physical progress %, (table 3) the month of
+  completion; NH numbers ("NH-60 new NH-14" gives 14), length from the km ranges in the name.
+* **Matching.** The NHIDCL scorer (state, NH, place names, km range, length, cost) against every NHAI, MoRTH and
+  NHIDCL record; only a clear 1:1 match is `accepted`, and a match whose NH numbers disagree with the record's (no two
+  places and no km overlap to explain a renumbering) is only `weak`. October 2026: 608 of 993 rows accepted.
+* **Records of our own** (layer `mospi_flash_register`, key `paimana-<code>`, list-only like NHIDCL's register-only
+  records, `registry.REGISTER_LAYERS`): a MoRTH row of table 6 with an NH number and no record of ours that even
+  plausibly is the same work (a candidate scoring >= 0.40 with a shared place, overlapping km or the same cost and no NH
+  disagreement). Rows with such a candidate are held (`tracker mospi status --held`), never created; NHAI and NHIDCL
+  rows never create records (their own registers are held in full). Each later edition is diffed like a Data Lake
+  snapshot (versions, change events); a work the report no longer lists is delisted.
+* **Published** (extractor / source `mospi_flash`, 0.85) for accepted rows and the records of our own: the approval
+  month (`sanction`), the revised (else original) target month as the planned completion with the slip against the
+  previous edition, "being built" as of the report month, the completion month (table 3); original and revised cost
+  (total project cost). Dates are month-precision ("2027-08").
+* **First run (03-Dec-2026, October 2026 edition):** 111 MoRTH works became records (114 NH numbers); 2,146 events
+  and 1,151 cost figures on 703 records; missing NH numbers 253 -> 212, NH km covered (each NH up to its length)
+  61 % -> 63 %. 115 MoRTH rows are held with a plausible record, 47 NHAI rows unmatched.
+
+## NH network map (approximate routes along the NH)
+
+The Data Lake layer `nh_network_of_india_new` is NHAI's map of the national highway network: 7,452 segments, 641 NH
+numbers, about 146,800 km of NH (MoRTH's total: 146,194 km), each with state, developing agency (NHAI / Road_Wing /
+NHIDCL / Others) and lane status. `nh_network.py` reads it at most monthly (`tracker mospi nh-network`, daily step
+`nh-network`) into `nh_network` (lines simplified to ~20 m; the layer repeats some features, kept once).
+
+`corridors.approximate_routes` uses it before the straight-line fallback: for a route-less NHAI / MoRTH / NHIDCL work
+with an NH number and two places in its name (`place_pairs`: the existing end-place rule, then "A - B section",
+"Km x A to Km y B", "A to B"), both places found in GeoNames in the record's state(s) and within 8 km of that NH's
+line, the line is the shortest way along the NH between the two points (line ends closer than 1 km are joined). It
+must fit the published length (0.5-1.6 x; works shorter than 2 km, i.e. structures, are never drawn this way) or,
+without a length, be at most 2.5 x the straight distance. Method `nh_network`, confidence 0.45 (0.35 when a place
+name had several candidates), note "Approximate line along NH-x on NHAI's map of the NH network, A to B": dashed and
+labelled approximate like every other approximate route; the network itself is not drawn. First run: 28 routes (of
+463 route-less NH works; most work names give no two places).
+
 ## NHAI "Completed & PCC/PCOD Issue" list (opening evidence)
 
 The MIS page (shared with `tracker awards`) links one completed-projects PDF a month (~1,740 rows, no completion
@@ -941,7 +1007,8 @@ own log `data/logs/tenders-YYYY-MM-DD.log`; waited for before linking), then `tr
 sources), `tracker link` (rule-based; the LLM step is never run by the job: `LLM_ENABLED` and the key are unset),
 `tracker metro daily` (metro / RRTS crawl with rules only, then the registry snapshot), `tracker metro tenders-crawl`
 (metro corporations' own tender pages), `tracker awards daily` (NHAI's MIS award lists, re-read at most weekly, and
-new contractor filings; before `tracker enrich daily`), `tracker export` and
+new contractor filings; before `tracker enrich daily`), `tracker mospi run` and `tracker mospi nh-network` (MoSPI's
+Flash Report, list weekly; the NH network map, monthly; both before `tracker enrich daily`), `tracker export` and
 `tracker citizen-export`, under a lock (`data/daily.lock`), logging to
 `data/logs/daily-YYYY-MM-DD.log` (kept 60 days). A failed step does not stop the later ones. Installed as a systemd
 user timer (no sudo). The unit assumes the checkout is at `~/infra-tracker`; the `sed` writes your own path into it.

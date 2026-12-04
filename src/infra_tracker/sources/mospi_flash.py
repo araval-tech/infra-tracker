@@ -52,7 +52,8 @@ SITE = "https://www.mospi.gov.in/"
 PORTAL = "https://paimana-proj.mospi.gov.in"
 REFRESH_DAYS = 7
 CONFIDENT = 0.85
-PUBLISHER = "MoSPI Flash Report on Central Sector Infrastructure Projects (Rs 150 crore and above)"
+PUBLISHER = "MoSPI Flash Report"  # + ", <Month YYYY>": the label a page shows beside the fact (the full title: TITLE)
+TITLE = "Flash Report on Central Sector Infrastructure Projects (Rs 150 crore and above)"
 ROAD_MINISTRY = re.compile(r"^Ministry of Road Transport\s*&\s*Highways$", re.I)
 ROAD_AGENCIES = ("NHAI", "MoRTH", "NHIDCL")
 IST = ZoneInfo("Asia/Kolkata")
@@ -1097,7 +1098,8 @@ def build_publication(rows: list[dict], rep: dict, history: dict[str, list[dict]
                 "approval": r.get("approval"), "start": r.get("start"), "doc_original": r.get("doc_original"),
                 "doc_revised": r.get("doc_revised"), "cost_original_cr": r.get("cost_original_cr"),
                 "cost_revised_cr": r.get("cost_revised_cr"), "expenditure_cr": r.get("expenditure_cr"),
-                "physical_pct": r.get("progress_pct"), "status_as_on": month, "doc_title": publisher,
+                "physical_pct": r.get("progress_pct"), "status_as_on": month,
+                "doc_title": f"{TITLE}, {month_label(month)}" if month else TITLE,
                 "doc_date": month, "link_score": r.get("score"),
                 "link_reasons": db.loads(r.get("reasons"), []) or []}
 

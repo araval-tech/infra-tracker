@@ -298,7 +298,10 @@ def test_nh_fill_check():
     assert ok(_row(), _rec(name="Mhaswad to Tembhurni of NH-548C"), WHY) == (None, None)
     assert ok(_row(name="Mhaswad to Tembhurni"), _rec(), WHY)[1] == "the report names no NH number for the work"
     assert "several NH numbers" in ok(_row(name="Mhaswad - Tembhurni of NH-548C and NH-965"), _rec(), WHY)[1]
-    assert ok(_row(), _rec(agency="NHIDCL"), WHY)[1].startswith("agency differs")
+    assert ok(_row(), _rec(agency="NHIDCL"), WHY) == ("548C", None)  # NHIDCL / NHAI build for the ministry
+    assert ok(_row(), _rec(agency="NHAI"), WHY) == ("548C", None)
+    assert ok(_row(agency="NHAI"), _rec(), WHY)[1].startswith("agency differs")  # an NHAI row is never a MoRTH work
+    assert ok(_row(agency="NHIDCL"), _rec(agency="NHAI"), WHY)[1].startswith("agency differs")
     assert ok(_row(state="Karnataka", states='["Karnataka"]'), _rec(), WHY)[1].startswith("state differs")
     assert ok(_row(), _rec(), ["state Maharashtra", "places: Mhaswad", "TPC 488.6 cr ~ 489 cr"])[1] == \
         "the names share fewer than two places"

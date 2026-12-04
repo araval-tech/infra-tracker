@@ -748,8 +748,10 @@ def plausible(row: dict, cands: list) -> list[dict]:
 
 
 # A record that publishes no NH number takes the one the report gives its work (nh_fill), only on an unambiguous
-# match: one record, the same agency and state, two places of the record's name in the row's (or its one place and
+# match: one record, the same agency (a row the report files under MoRTH may be an NHAI or NHIDCL record: they build
+# for the ministry) and state, two places of the record's name in the row's (or its one place and
 # overlapping km), the same cost within 10 % and, where both give one, a length within 0.67-1.5 x.
+BUILD_FOR_MORTH = ("NHAI", "NHIDCL")  # the report files their works for the ministry under "MoRTH" too
 FILL_COST_TOL = 0.10
 FILL_LEN = (0.67, 1.5)
 MIN_RECORD_COST_CR = 15.0  # the report lists works of Rs 150 crore and above: a record cost ten times smaller is no crore
@@ -792,7 +794,7 @@ def nh_fill_check(row: dict, rec: dict, why: list[str]) -> tuple[str | None, str
         return None, "the report names no NH number for the work"
     if len(nhs) > 1:
         return None, f"the report names several NH numbers ({', '.join(nhs)})"
-    if row.get("agency") != rec.get("agency"):
+    if row.get("agency") != rec.get("agency") and not (row.get("agency") == "MoRTH" and rec.get("agency") in BUILD_FOR_MORTH):
         return None, f"agency differs (report {row.get('agency')}, record {rec.get('agency')})"
     rs = db.loads(row.get("states"), []) or ([row["state"]] if row.get("state") else [])
     if not rs or not rec.get("states") or not set(rs) <= set(rec["states"]):

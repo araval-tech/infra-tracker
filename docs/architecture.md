@@ -961,7 +961,7 @@ relink | status [--held]`, daily step `mospi` (before `enrich`). Survey: `docs/r
   61 % -> 63 %. 115 MoRTH rows are held with a plausible record, 47 NHAI rows unmatched.
 * **NH numbers for records that publish none** (`nh_fill_check`, `apply_nh_overlay`): a record whose own NH field and
   name give no number takes the one the report's row names, only on an unambiguous match (one record, one NH number,
-  same agency and state, two shared places or overlapping km or the record's own description naming that NH, cost
+  same agency (a MoRTH row may be an NHAI or NHIDCL record) and state, two shared places or overlapping km or the record's own description naming that NH, cost
   within 10 % of a usable record cost, length within 0.67-1.5 x, no conflicting row). A held row that passes is
   `attached` to its one plausible record (no record is created). The stored `nh` field is never changed: the number is
   added at read time as `nh_report` with `nh_source` (registry.load_rows, the audit's `by_report`), exported as

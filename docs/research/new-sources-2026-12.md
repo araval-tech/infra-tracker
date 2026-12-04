@@ -87,7 +87,8 @@ only when the match is unambiguous (`mospi_flash.nh_fill_check`):
   `attached` to it and publishes like a matched one; no record is created);
 * the report names exactly one NH number for the work (`report_nhs`: old numbers and roads the work only meets, as
   in "from junction with NH-20" or "intersection with ... NH-3", are not the road worked on);
-* the same agency and state(s);
+* the same agency and state(s) (a row the report files under MoRTH may be an NHAI or NHIDCL record: they build for
+  the ministry; added 04-Dec-2026 on the user's decision, everything else unchanged);
 * a strong name match: two places of the record's name in the row's name, or its one place and overlapping km, or the
   record's own full description (PMIS name) giving the same NH number;
 * the same cost within 10 % (the record must publish one of at least Rs 15 crore: the report lists works of Rs 150
@@ -117,11 +118,15 @@ DPR-study records whose cost is the consultancy fee (`morth-50384`, Rs 0.41 cror
 has no NH number, 4 gave one; 36 rows name none themselves, 3 records publish no usable cost, 2 costs and 1 length
 differ.
 
+Letting a MoRTH row match an NHAI or NHIDCL record changed nothing: all 7 rows held for "agency differs" fail the
+place test as well (another road with a similar cost, e.g. NH-61 "km 101 to 125" against NHIDCL's Pfutsero–Phek, km
+19.9 to 40.1; NH-135A's Mirzapur bypass against the Kanpur ring road), so they stay held, now with that reason.
+
 Held rows whose plausible record has no NH number (`tracker mospi status --held` lists them with the same reasons):
 
 | State | Report row (agency, PAIMANA code) | NH in the report | Plausible record(s) | Why held |
 |---|---|---|---|---|
-| Andhra Pradesh | Rehabilitation and Upgradation to 2-lane with paved shoulders… (MoRTH, 618257) | 516E | `nhai-n-07068-01001-ap` | agency differs (report MoRTH, record NHAI) |
+| Andhra Pradesh | Rehabilitation and Upgradation to 2-lane with paved shoulders… (MoRTH, 618257) | 516E | `nhai-n-07068-01001-ap` | the names share fewer than two places |
 | Arunachal Pradesh | Construction of road from Bile-Migging section of Frontier Highway… (MoRTH, 619268) | 913 | `nhidcl-dn-09013-04002-ar`, `nhidcl-60012` | several plausible records |
 | Assam | Construction of Mangaldoi Bypass NH-15 starting at Ch 26400 and… (MoRTH, 617895) | 15 | `morth-55556`, `morth-55566`, `morth-55567` | several plausible records |
 | Assam | Construction of 4 lane Gauripur Bypass Starting bfrom Km 852.56 of… (MoRTH, 617896) | 31 | `morth-55556` | the record publishes no usable cost (none) |
@@ -140,7 +145,7 @@ Held rows whose plausible record has no NH number (`tracker mospi status --held`
 | Jammu and Kashmir | Up-gradation to 4-lane with Paved Shoulder of Jammu-Akhnoor road… (NHIDCL, 618406) | 144A | `nhidcl-60058`, `nhidcl-102178`, `nhai-n-02007-01001-jk` | several plausible records |
 | Jammu and Kashmir | Widening and Up-gradation to 2-Lane with Paved Shoulder of… (NHIDCL, 618397) | 244 | `nhidcl-dn-09008-02027-jm`, `nhai-n-02007-01001-jk`, `nhai-n-09106-01001-jk` | several plausible records |
 | Jammu and Kashmir | Up-gradation to 2-lane with Paved Shoulder from Km 20.300 to Km… (NHIDCL, 618398) | 244 | `nhai-n-02007-01001-jk`, `nhidcl-151430` | several plausible records |
-| Jharkhand | Construction of bypass around Chatra Town on NH-22 old NH-99 in the… (MoRTH, 619005) | 22 | `nhai-n-04044-04004-jh` | agency differs (report MoRTH, record NHAI) |
+| Jharkhand | Construction of bypass around Chatra Town on NH-22 old NH-99 in the… (MoRTH, 619005) | 22 | `nhai-n-04044-04004-jh` | the names share fewer than two places |
 | Karnataka | Widening to Two Lane with Paved Shoulders from KB Cross to… (MoRTH, 618086) | 150A | `morth-50456`, `morth-61479`, `nhai-n-04025-07002-ka` | several plausible records |
 | Karnataka | Widening to intermediate/two lane to 2 lane with paved shoulder from… (MoRTH, 618087) | 150A | `morth-61479`, `morth-54098` | several plausible records |
 | Karnataka | Widening to 4 lane from Km 51.60 to 76.20 Hebri to Parkala and from… (MoRTH, 618109) | 169A | `morth-50475`, `morth-54082`, `morth-61467` | several plausible records |
@@ -167,19 +172,19 @@ Held rows whose plausible record has no NH number (`tracker mospi status --held`
 | Maharashtra | Pune raigarh District Border To Mangaon Ch 69000 to 103775 NH-753F (MoRTH, 618180) | 753F | `morth-65467` | the names share fewer than two places |
 | Maharashtra | Capacity Augmentation in the stretch of Pimpri Sado Vadape section… (NHAI, 619204) | 848 | `nhai-n-02008-21002-mh`, `morth-64595` | several plausible records |
 | Maharashtra | Upgradation of 2L/4L with Paved Shoulder of Shirwal-Lonand Section… (NHAI, 618754) | 965DD, 965D | `morth-50078` | the report names several NH numbers (965DD, 965D) |
-| Meghalaya | Improvement and Widening two lannig with paved Shoulder of NH 127B… (MoRTH, 618076) | 127B | `nhidcl-152814` | agency differs (report MoRTH, record NHIDCL) |
-| Nagaland | Widening of existing Single lane / Intermediate lane road to 2 lane… (MoRTH, 617886) | 61 | `nhidcl-122657` | agency differs (report MoRTH, record NHIDCL) |
+| Meghalaya | Improvement and Widening two lannig with paved Shoulder of NH 127B… (MoRTH, 618076) | 127B | `nhidcl-152814` | the names share fewer than two places |
+| Nagaland | Widening of existing Single lane / Intermediate lane road to 2 lane… (MoRTH, 617886) | 61 | `nhidcl-122657` | the names share fewer than two places |
 | Odisha | Widening & strengthenlng to 2LPS from km 0,000 to 40.000 Dhaugaon-… (MoRTH, 618012) | 326 | `morth-52174` | the names share fewer than two places |
 | Telangana | Widening to 2 lane with paved shoulders from Km 62/920 to km 106/830… (MoRTH, 618183) | — | `morth-50391` | the report names no NH number for the work |
 | Telangana | Construction of 4-lane flyover at Amberpet-X road, Hyderabad on… (MoRTH, 618001) | 202 | `morth-80640` | cost differs (report 216.53 / 265.88 cr, record 186.7 cr) |
 | Telangana | Widening to two/four lane with paved shoulders from Km.34.250 to… (MoRTH, 618140) | 365A | `morth-50367`, `nhai-n-09058-01001-ts`, `nhai-n-05011-02003-ts` | several plausible records |
 | Telangana | Widening to 2 lane with Paved Shoulders of Medak - Siddipet section… (MoRTH, 618197) | 765DG | `morth-50390` | the names share fewer than two places |
-| Uttar Pradesh | Construction of 4 lane Mirzapur bypass including bridge over river… (MoRTH, 618247) | 135A | `nhai-n-02005-23002-up` | agency differs (report MoRTH, record NHAI) |
+| Uttar Pradesh | Construction of 4 lane Mirzapur bypass including bridge over river… (MoRTH, 618247) | 135A | `nhai-n-02005-23002-up` | the names share fewer than two places |
 | Uttar Pradesh | Improvement and Up-gradation to two Lane with Paved Shoulder/Four… (MoRTH, 618252) | 227A | `nhai-n-08024-02002-up`, `nhai-n-09086-01003-up`, `nhai-n-11009-02001-up` | several plausible records |
-| Uttar Pradesh | Improvement and up-gradation of NH-227B 84 Kosi Parikrama Marg… (MoRTH, 618114) | 227B | `nhai-n-11009-02002-up` | agency differs (report MoRTH, record NHAI) |
+| Uttar Pradesh | Improvement and up-gradation of NH-227B 84 Kosi Parikrama Marg… (MoRTH, 618114) | 227B | `nhai-n-11009-02002-up` | the names share fewer than two places |
 | Uttar Pradesh | Construction of two lane with paved shoulders bypass to… (NHAI, 618843) | 319D, 31 | `nhai-n-02021-10003-up`, `nhai-n-02021-10004-up`, `nhai-n-08026-03006-up` | several plausible records |
 | Uttar Pradesh | 4 -Laning of MP/UP Border to Kabarai section of NH-34&35 from km… (NHAI, 618669) | 34 | `nhai-n-04021-03001-up`, `nhai-n-04017-11003-up`, `nhai-n-11009-01001-up` | several plausible records |
-| Uttar Pradesh | Construction of Deoria Bypass from existing Km. 27.140 to existing… (MoRTH, 618262) | 727A | `nhai-n-02005-23002-up` | agency differs (report MoRTH, record NHAI) |
+| Uttar Pradesh | Construction of Deoria Bypass from existing Km. 27.140 to existing… (MoRTH, 618262) | 727A | `nhai-n-02005-23002-up` | the names share fewer than two places |
 | Uttar Pradesh | Construction of Salempur bypass to 4LPS from km 64.000 of NH-727A Km… (MoRTH, 618260) | 727A, 727B | `nhai-n-09086-01003-up`, `nhai-n-11009-02001-up` | several plausible records |
 | Uttar Pradesh | Construction of four lane highway with paved shoulder from Km.74.700… (MoRTH, 618164) | 731A | `nhai-n-08024-02003-up`, `nhai-n-11009-02002-up` | several plausible records |
 | Uttar Pradesh | Construction of 4-lane highway with paved shoulder from km 112.950… (MoRTH, 619182) | 731A | `nhai-n-11009-01001-up`, `nhai-n-01005-01006-up`, `nhai-n-09086-01003-up` | several plausible records |

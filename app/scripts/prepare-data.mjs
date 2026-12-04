@@ -739,6 +739,7 @@ function buildBackend() {
       const ns = sourceFor('other', nhRep.url ?? null, nhRep.as_on ?? null, nhRep.label ?? 'MoSPI Flash Report');
       sources[ns.id] = ns;
       fl.push({key: 'note', msg: bm(where.nh_note, where.nh_note_i18n), source: ns.id});
+      view.nh_note = {msg: bm(where.nh_note, where.nh_note_i18n), source: ns.id}; // shown with the page's notes
     }
     if (basis === 'none') fl.push({key: 'location_none', params: {agency: c.agency}});
     // MoRTH / NHIDCL Data Lake records (last updated 2016–18) carry no status and stay "older": off the default map,

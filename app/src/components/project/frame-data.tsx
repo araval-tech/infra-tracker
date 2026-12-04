@@ -275,6 +275,8 @@ export function projectNotes(p: ProjectView, t: T): {text: string; sources: Src[
     else if (p.mode_conflict) out.push({text: t('flags.mode_conflict', {nhai: p.mode_conflict.raw ?? '', cabinet: 'BOT (Toll)'}), sources: []});
   }
   if (p.approx?.note) out.push({text: t.msg(p.approx.note), sources: []});
+  // the NH number on the page is MoSPI's Flash Report's, the agency's record gives none (contract 2.30)
+  if (p.nh_note) out.push({text: t.msg(p.nh_note.msg), sources: refSrc(p.sources[p.nh_note.source])});
   return out;
 }
 

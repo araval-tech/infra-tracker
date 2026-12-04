@@ -168,6 +168,9 @@ export type Lead =
   | {kind: 'opened'; flip: boolean; first: string; first_precision?: string; trial: string | null; opened: string | null; inaugurated: string | null; inherited: string | null; delay: number | null; src: {first: LeadSrc[]; trial: LeadSrc[]; opened: LeadSrc[]; inaugurated: LeadSrc[]}; nhai: NhaiRecord}
   /** a firm completion (Parliament answer, PIB, NHIDCL's register, a curated entry) on a record the agency does not show as open */
   | {kind: 'completed'; flip: boolean; date: string; precision?: string; delay: number | null; src: LeadSrc[]; nhai: NhaiRecord}
+  /** a newer official periodic register's status (MoSPI's Flash Report, NHIDCL's register) on a stale record
+   *  (lead-rules.mjs pickReportedStatus): `date` its month, `due` the same register's planned completion */
+  | {kind: 'reported'; status: 'uc_late' | 'uc_on_time'; date: string; precision: string; due: string | null; src: LeadSrc[]; nhai: NhaiRecord}
   | {kind: 'reawarded'; date: string; contractor: string | null; months: number | null; amount_cr: number | null; src: LeadSrc[]; nhai: NhaiRecord}
   | {kind: 'l1'; date: string; date_kind: string; contractor: string | null; amount_cr: number | null; src: LeadSrc[]; nhai: NhaiRecord}
   | {kind: 'retendered'; date: string; src: LeadSrc[]; nhai: NhaiRecord}

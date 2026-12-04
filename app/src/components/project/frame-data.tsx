@@ -35,6 +35,8 @@ export function projectAnswer(p: ProjectView, t: T): {parts: AnswerPart[]; statu
     parts.push({text: t('verdict.completed_on', {date: date(t, L.date, prec(L.precision))})});
     if (L.delay !== null && sched && L.delay > 30) parts.push({text: t('verdict.late', {duration: duration(t, sched, L.date, 'short', true)}), tone: 'late'});
     parts.push(cost);
+  } else if (L?.kind === 'reported') {
+    parts.push({text: t('frame.being_built')}, {text: t('frame.note.as_of', {date: date(t, L.date, 'month')})}, cost);
   } else if (L?.kind === 'reawarded') {
     parts.push({text: t(L.contractor ? 'frame.answer.reawarded_to' : 'frame.answer.reawarded', {name: L.contractor ?? ''}) + (L.amount_cr !== null ? ` (${crore(t, L.amount_cr)})` : '')});
   } else if (L?.kind === 'l1') {
@@ -89,7 +91,12 @@ export function projectKeyFacts(p: ProjectView, t: T): KeyFact[] {
     note: L?.kind === 'reawarded' ? [L.contractor ? t('frame.note.to', {name: L.contractor}) : null, date(t, L.date)].filter(Boolean).join(t('list.comma')) : from && !lead ? [t('frame.note.status_from', {source: from.label}), from.as_on ? t('frame.note.as_of', {date: date(t, from.as_on)}) : null].filter(Boolean).join(t('list.comma')) : p.record_updated ? t('frame.note.last_updated', {date: date(t, p.record_updated)}) : t('frame.note.as_of', {date: date(t, p.as_of)}),
     sources: lead ? leadSrc : from?.url ? [{label: from.label, url: from.url, date: from.as_on, quote: from.quote}] : reg,
   });
-  if (!(L?.kind === 'opened' && L.flip) && L?.kind !== 'completed') facts.push(statusTile());
+  if (L?.kind === 'reported') {
+    // a newer official register's status leads ("Being built", as of Oct-2026, its source); the agency's own status
+    // stays beside it ("No update since 2018", its record)
+    facts.push({key: 'status', label: t('frame.fact.status'), value: t('frame.being_built'), note: t('frame.note.as_of', {date: date(t, L.date, 'month')}), sources: L.src});
+    facts.push({...statusTile(), key: 'status_agency', label: t('frame.fact.agency_record', {agency: L.nhai.agency ?? 'NHAI'})});
+  } else if (!(L?.kind === 'opened' && L.flip) && L?.kind !== 'completed') facts.push(statusTile());
 
   // the date that matters
   if (L?.kind === 'completed') {

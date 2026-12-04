@@ -2141,6 +2141,7 @@
     "built": "{pct}% built",
     "fact": {
       "status": "Status",
+      "agency_record": "{agency}'s record",
       "due": "Due",
       "was_due": "Was due",
       "opened": "Opened",

@@ -215,6 +215,12 @@ map colour and the national counts:
   a running counter; a remaining-work figure is never compared with the original total capital cost.
 - **Lowest bid** (`bid_l1`) / **put out to bid again**: "Put out to bid again; Ashoka Buildcon made the lowest bid
   (₹1,465 crore), contract not signed yet"; the status stays NHAI's ("Contract cancelled").
+- **Newer official status** (`pickReportedStatus`, `scripts/lead-rules.mjs`; decided 2026-12-04): on a stale record (no
+  status published, or an agency record older than the report) an official periodic register's dated status for the
+  whole work leads the status box: "Being built · as of Oct-2026 · MoSPI Flash Report, October 2026" (MoSPI's monthly
+  Flash Report, NHIDCL's monthly register). Only when strictly newer than the record and than any status already read
+  from a register; never news; a completion still leads first. The agency's own status stays as the tile beside it
+  ("MoRTH's record · No update since 2018 · NHAI Data Lake"); the chip, the counts and the map keep the record's status.
 - **Work done, awaiting sign-off**: under construction at 99–100% work done in NHAI's own numbers. Its own status
   (`work_done`, drawn in the completed grey, a little heavier); "Was due …", no running "late by" counter (we don't
   know when the work finished).

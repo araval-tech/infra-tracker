@@ -125,7 +125,7 @@ export default function ProjectBody({m, t}: {m: ProjectModel; t: T}) {
           <>
             {/* 1. the title; 2. the lead: what was reported, what was observed, what is promised, the last change */}
             <PageHead t={t} crumbs={p.crumbs ?? []} mark={p.state_agency ? null : <NhStone nh={p.nh[0]} t={t} />} title={name} sub={p.subtitle} answer={[]} />
-            <LeadFacts facts={facts} t={t} status={p.lead?.kind === 'completed' ? (p.lead.nhai.status as StatusKey) : p.status} opened={opened} noDate={noDate} delay={delayWords(p, t)} last={last} />
+            <LeadFacts facts={facts} t={t} status={p.lead?.kind === 'completed' ? (p.lead.nhai.status as StatusKey) : p.lead?.kind === 'reported' ? p.lead.status : p.status} opened={opened} noDate={noDate} delay={delayWords(p, t)} last={last} />
             {/* who is building it: company names only (the data layer withholds bare personal names) */}
             {p.builder ? (
               <p className="f-builder" data-slot="builder">

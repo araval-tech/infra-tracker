@@ -2141,6 +2141,7 @@
     "built": "{pct}% बन चुका",
     "fact": {
       "status": "स्थिति",
+      "agency_record": "{agency} का रिकॉर्ड",
       "due": "पूरा होना है",
       "was_due": "पूरा होना था",
       "opened": "खुल गया",

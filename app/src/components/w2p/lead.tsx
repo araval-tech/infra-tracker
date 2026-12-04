@@ -14,7 +14,7 @@ import {StatusIcon} from '../icons';
 import type {StatusKey} from '@/lib/status';
 
 type Group = 'reported' | 'observed' | 'target' | 'money';
-const groupOf = (f: KeyFact): Group => (f.key === 'status' ? 'reported' : f.key === 'work' ? 'observed' : f.key === 'cost' ? 'money' : 'target');
+const groupOf = (f: KeyFact): Group => (f.key.startsWith('status') ? 'reported' : f.key === 'work' ? 'observed' : f.key === 'cost' ? 'money' : 'target');
 
 export function LeadFacts({facts, t, status, opened, noDate, delay, last}: {
   facts: KeyFact[];

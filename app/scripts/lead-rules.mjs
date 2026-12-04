@@ -1,5 +1,5 @@
-// Which firm completion a highway page leads with (scripts/prepare-data.mjs, deriveLead; tested by
-// tests/test_lead_rules.py). Plain JavaScript with no imports, so the rule can be run on its own.
+// Which firm completion, or newer official status, a highway page leads with (scripts/prepare-data.mjs, deriveLead;
+// tested by tests/test_lead_rules.py). Plain JavaScript with no imports, so the rule can be run on its own.
 //
 // A completion of the whole work (actual date) stated by an official source (a Parliament answer, also via data.gov.in;
 // PIB; NHIDCL's register) or by a curated entry, on a record whose agency does not show it as open: no status
@@ -25,4 +25,32 @@ export function pickCompletion(events, status) {
   if (!done) return null;
   const later = own.some((e) => ['award', 'bid_l1', 'retender'].includes(e.type) && String(e.date) > String(done.date));
   return later ? null : done;
+}
+
+// A newer official periodic register's status leads the status box of a stale record: the register gives a dated
+// status for the whole work ("being built" as on Oct-2026: MoSPI's monthly Flash Report, NHIDCL's monthly register)
+// and the agency's own record is older than it (no status published since 2018, or an older status). Never news, never
+// when the record or a status already read from a register is as new; a completion still leads first (pickCompletion).
+export const STATUS_REPORT_KINDS = ['mospi_flash', 'nhidcl_status'];
+export const REPORT_LEADS = ['unknown', 'uc_late', 'uc_on_time', 'awarded', 'approved'];
+const ym = (s) => String(s ?? '').slice(0, 7);
+const fromRegister = (e) => (e.sources ?? []).some((s) => STATUS_REPORT_KINDS.includes(s.kind));
+
+/** {event, status, due} for the newest register status that is strictly newer than `recordDate` (the agency record's
+ *  own date) and `readDate` (a status already read from a register, if any), else null. `status`: being built, late
+ *  when the same register's planned completion is before the month it reports. */
+export function pickReportedStatus(events, status, recordDate, readDate = null) {
+  if (!REPORT_LEADS.includes(status)) return null;
+  const own = (events ?? []).filter((e) => e.firm && e.date && e.scope !== 'section' && !e.inherited && fromRegister(e));
+  const rep = own
+    .filter((e) => e.type === 'status_under_construction' && e.date_kind === 'reported')
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+  if (!rep) return null;
+  const newest = [recordDate, readDate].filter(Boolean).map(ym).sort().pop() ?? '';
+  if (!(ym(rep.date) > newest)) return null;
+  const urls = new Set((rep.sources ?? []).map((s) => s.url).filter(Boolean));
+  const due = own
+    .filter((e) => e.type === 'completion' && e.date_kind === 'planned' && (e.sources ?? []).some((s) => urls.has(s.url)))
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+  return {event: rep, status: due && ym(due.date) < ym(rep.date) ? 'uc_late' : 'uc_on_time', due: due?.date ?? null};
 }

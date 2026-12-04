@@ -58,3 +58,50 @@ def test_an_older_record_leads_with_an_opening_only_when_curated_or_official():
           " officialOrCurated(e(['news'], true)), officialOrCurated(e(['nhai_completed']))]));")
     out = subprocess.run([NODE, "--input-type=module", "-e", js], capture_output=True, text=True, check=True)
     assert json.loads(out.stdout) == [False, True, True, True]
+
+
+# ---------------------------------------------------------------------------
+# a newer official periodic register's status leads a stale record's status box (pickReportedStatus)
+# ---------------------------------------------------------------------------
+
+def reported(events, status, record_date, read_date=None):
+    js = (f"import {{pickReportedStatus}} from {json.dumps(RULES.as_uri())};"
+          f"console.log(JSON.stringify(pickReportedStatus({json.dumps(events)}, {json.dumps(status)}, "
+          f"{json.dumps(record_date)}, {json.dumps(read_date)})));")
+    out = subprocess.run([NODE, "--input-type=module", "-e", js], capture_output=True, text=True, check=True)
+    return json.loads(out.stdout)
+
+
+FLASH = [{"kind": "mospi_flash", "label": "MoSPI Flash Report, October 2026", "url": "https://www.mospi.gov.in/x.pdf"}]
+
+
+def uc(d="2026-10", **kw):
+    return ev("status_under_construction", d, **{"date_kind": "reported", "sources": FLASH, **kw})
+
+
+def test_a_newer_register_status_leads_a_stale_record():
+    r = reported([uc(), ev("completion", "2027-06", date_kind="planned", sources=FLASH)], "unknown", "2018-01-30")
+    assert (r["status"], r["event"]["date"], r["due"]) == ("uc_on_time", "2026-10", "2027-06")
+    # the same register's target is before the month it reports: being built, late
+    late = reported([uc(), ev("completion", "2026-08", date_kind="planned", sources=FLASH)], "unknown", "2018-01-30")
+    assert late["status"] == "uc_late"
+    # an older status ("being built" in 2018) on a stale record is led too; NHIDCL's register counts as well
+    nh = [{"kind": "nhidcl_status", "label": "NHIDCL", "url": "https://nhidcl.com/r.pdf"}]
+    assert reported([uc(sources=nh)], "uc_late", "2018-06-01")["status"] == "uc_on_time"
+    # the newest of two editions
+    assert reported([uc("2026-09"), uc("2026-10")], "unknown", "2018-01-30")["event"]["date"] == "2026-10"
+
+
+def test_what_a_register_status_does_not_lead():
+    assert reported([uc()], "unknown", "2026-11-30") is None  # the agency's record is newer
+    assert reported([uc()], "unknown", "2026-10-15") is None  # the same month is not strictly newer
+    assert reported([uc()], "unknown", "2018-01-30", "2026-10") is None  # a register status already read is as new
+    assert reported([uc()], "completed", "2018-01-30") is None and reported([uc()], "open_pending", "2018-01-30") is None
+    assert reported([uc()], "terminated", "2018-01-30") is None
+    news = [{"kind": "news", "label": "A paper", "url": "https://news.example/x"}]
+    assert reported([uc(sources=news)], "unknown", "2018-01-30") is None  # official registers only
+    assert reported([uc(firm=False)], "unknown", "2018-01-30") is None
+    assert reported([uc(scope="section")], "unknown", "2018-01-30") is None
+    assert reported([uc(inherited="Some Expressway")], "unknown", "2018-01-30") is None
+    # a completion keeps leading first (deriveLead runs pickCompletion before this)
+    assert pick([ev("completion", "2024-09-30"), uc()], "unknown")["date"] == "2024-09-30"

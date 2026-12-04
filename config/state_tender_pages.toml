@@ -1,0 +1,114 @@
+# State departments' and authorities' own tender pages that are not GePNIC portals (sources/state_tender_pages.py;
+# `tracker tenders sites`, daily before `tracker tenders link`). Only plain HTML tables that robots.txt allows are read:
+# one GET per page, no form post-back, no login, no captcha, no document download.
+#
+# These pages were found in the state-development source registry of Hisaab (https://github.com/theadiram/Hisaab,
+# MIT licence, (c) 2026 theadiram and Hisaab contributors; data/state-development-sources.json), checked 2026-12-04.
+# The `via` line of each entry names the registry entry. No Hisaab code is used.
+#
+# One [[site]] per publisher:
+#   key        tender source, portal key and id prefix ("cgpwd" -> tenders.source "cgpwd", ids "cgpwd:<slug>")
+#   org        tenders.org; decided by the org rules of config/portals.toml like a GePNIC organisation (a PWD is
+#              `include`: every row is kept and classified; a development authority is `transport_only`: only rows
+#              whose title is transport are kept)
+#   state      the state of every row; `location` (optional) is the place the rows are about, for the district
+#   [[site.pages]]  kind = "live" | "awarded", url, table (css selector), [site.pages.columns] field = header regex:
+#                fields: ref, nit_no, tender_no, unit (division / department: the org chain's second level), title,
+#                cost, period, tenderer_class, published, sale_to (last day to buy / apply for the form), closing,
+#                opening, contractor (awarded pages). Only these fields are read from a row: nothing else is stored.
+#              ref / ident   templates of the reference shown and of the row's identity (the id), from the fields
+#              cost_unit     "lakh" | "crore" for a bare number in the cost column; a description that prints its
+#                            estimate ("Estimate Cost Rs.4,77,00,000/-") gives the cost when there is no cost column
+#              list_marker   a regex the page must match to be the list: the marker without the table is an empty list
+#                            (every live row of the site is then delisted), a page without the marker is not the list
+#              unlinked      why the award rows link to no record of ours (award_items.unlinked_reason)
+#   enabled    false = never fetched; `status` / `note` record the survey verdict
+
+[defaults]
+min_interval = 2.0      # seconds between requests to one host (never below 2)
+
+[[site]]
+key = "cgpwd"
+name = "Public Works Department, Chhattisgarh: road works up to ₹10 lakh"
+short = "CG PWD website"
+org = "Public Works Department, Chhattisgarh"
+state = "Chhattisgarh"
+site = "https://pwd.cg.nic.in"
+via = "Hisaab registry: cg-pwd-road (PWD road tender estimates in lakh)"
+status = "usable"
+note = "Road works notices up to Rs 10 lakh, whose forms are sold at the division office: 14 rows on 2026-12-04, one page, no pagination (the department's 'Live Tenders' page counts the same 14 road tenders). Larger works are tendered on eproc.cgstate.gov.in, which is not crawled. No published date: the list gives the last day to apply for the form, the due date and the opening date"
+
+[[site.pages]]
+kind = "live"
+url = "https://pwd.cg.nic.in/TenderNIT/NitRoad.aspx"
+table = "#GridView1"
+list_marker = 'action="\./NitRoad\.aspx"'
+cost_unit = "lakh"
+ref = "NIT {nit_no} / {tender_no}"
+ident = "{unit}-{nit_no}-{tender_no}"
+[site.pages.columns]
+unit = 'concerned\s+division'
+nit_no = '^nit\s*no'
+tender_no = '^tender\s*no'
+title = 'name\s+of\s+agreement'
+cost = '^pac\b'
+period = 'time\s+allowed'
+tenderer_class = 'class\s+of\s+contractor'
+sale_to = 'last\s+date\s+to\s+apply'
+opening = 'date\s+of\s+opening'
+closing = 'due\s+date'
+
+[[site]]
+key = "apcrda"
+name = "Andhra Pradesh Capital Region Development Authority (APCRDA)"
+short = "APCRDA website"
+org = "Andhra Pradesh Capital Region Development Authority (APCRDA)"
+state = "Andhra Pradesh"
+location = "Amaravati"
+site = "https://crda.ap.gov.in"
+via = "Hisaab registry: ap-crda-tenders-awards (APCRDA notices and successful bidders)"
+status = "usable"
+note = "One page, all departments by default: 9 tender / auction notices (number, department, initiated on, valid up to, description) and 32 awarded works (AP eProcurement tender id, work, successful bidder; no date or value) on 2026-12-04. Documents are on apeprocurement.gov.in (login-first), not on this page"
+
+[[site.pages]]
+kind = "live"
+url = "https://crda.ap.gov.in/apcrdav2/views/NotificationsView.aspx"
+table = "#GvReportGrid"
+list_marker = 'id="ddlTenderDept"'
+[site.pages.columns]
+unit = 'department'
+ref = 'notification\s+number'
+published = 'initiated'
+closing = 'valid\s+up\s*to'
+title = 'description'
+
+[[site.pages]]
+kind = "awarded"
+url = "https://crda.ap.gov.in/apcrdav2/views/NotificationsView.aspx"
+table = "#gvAwardedWorks"
+list_marker = 'id="ddlTenderDept"'
+unlinked = "no record of ours for Amaravati capital-city works (government buildings and land-pooling zone infrastructure are not tracked)"
+[site.pages.columns]
+ref = 'tender\s*id'
+title = 'description'
+contractor = 'successful\s+bidder'
+
+# --- read, not built (2026-12-04) ------------------------------------------------------------------------------------
+
+[[site]]
+key = "bsrdcl"
+name = "Bihar State Road Development Corporation Limited (BSRDCL)"
+site = "https://bsrdcl.bihar.gov.in"
+via = "Hisaab registry: bihar-roads (Bihar State Road Development Corporation tenders)"
+enabled = false
+status = "empty"
+note = "tenders.aspx is a JavaScript (Angular) shell. Its own data calls, /new-api/tenders (published or any status) and /new-api/projects, answered with no rows on 2026-12-04; /new-api/notices holds 9 notices dated 2022-2024 (scanned PDFs, two letters of acceptance). The site says Bihar eProc 2.0 (eproc2.bihar.gov.in, token + captcha) is the official record. Nothing to read"
+
+[[site]]
+key = "arunachalipr"
+name = "Arunachal Pradesh Department of Information and Public Relations: tender notices"
+site = "https://www.arunachalipr.gov.in"
+via = "Hisaab registry: arunachal-ipr-tenders (official classroom, health and road tender notices)"
+enabled = false
+status = "not_built"
+note = "Newspaper notices as PDFs (mostly scanned), about 20 a page, newest 16-Jun-2026, many titled only 'NIT' or 'Tender Notice'; no closing date or value on the page. The works would have to be read from the PDFs; Arunachal Tenders (GePNIC) is already crawled"

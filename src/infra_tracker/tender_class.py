@@ -96,7 +96,7 @@ def is_consultancy(title: str | None, detail: dict | None = None) -> bool:
 # bump it when a rule changes so `tracker tenders classify` re-labels everything.
 # ---------------------------------------------------------------------------
 
-RULES_VERSION = "2026-11-25.1"
+RULES_VERSION = "2026-12-04.1"  # 2026-12-04: Hindi road / bridge / works words; district cooling, data centres
 SECTORS = ("road", "bridge", "metro", "rail", "other_transport", "non_transport")
 TRANSPORT_SECTORS = SECTORS[:-1]
 SIMPLE_KINDS = ("works", "consultancy", "om", "supply", "other")
@@ -104,7 +104,9 @@ SIMPLE_KINDS = ("works", "consultancy", "om", "supply", "other")
 _METRO = re.compile(r"\bmetro\b|\bmrts\b|\brrts\b|regional rapid|rapid transit|mass rapid|namo bharat|monorail", re.I)
 _BRIDGE = re.compile(r"\bbridges?\b|\bfly ?-?overs?\b|\b(?:robs?|rubs?)\b|\bover ?bridge|\bunder ?bridge|\bunderpass|"
                      r"\b(?:l?vup|pup|svup)s?\b|\bviaducts?\b|\belevated (?:road|corridor|highway)|\bsubway|\bsetu\b|"
-                     r"\bcauseway|\bfoot ?over ?bridge|\bfob\b|grade separat", re.I)
+                     r"\bcauseway|\bfoot ?over ?bridge|\bfob\b|grade separat|"
+                     # Hindi (Devanagari) titles, e.g. Chhattisgarh PWD's lists: bridge(s), setu, causeway; not "पुलिस"
+                     r"पुल(?:ों|ो)?(?![\u0900-\u097F])|सेतु|रपटा", re.I)
 _RAIL = re.compile(r"\brail(?:way)?s?\b|\brly\b|freight corridor|\bdfc\b|high[- ]speed rail|bullet train|\bsiding\b|"
                    r"gauge conversion|\bohe\b|rolling stock|\bwagons?\b|locomotive|railway station|new (?:bg )?line\b", re.I)
 _ROAD = re.compile(r"\broads?\b|\bhighways?\b|\bn\.?h\.?[\s\-–.]*(?:no\.?\s*)?\d|\bs\.?h\.?[\s\-–.]*(?:no\.?\s*)?\d|\bmdr\b|"
@@ -113,7 +115,9 @@ _ROAD = re.compile(r"\broads?\b|\bhighways?\b|\bn\.?h\.?[\s\-–.]*(?:no\.?\s*)?
                    r"\bkm\.?\s*\d|footpath|junction improvement|traffic|road safety|crash barrier|signage|\bmarg\b|"
                    r"\bpath\b|pmgsy|cmgsy|\btunnel|service road|slip road|\bkerb|road marking|thermoplastic|pothole|"
                    r"patch ?work|\bstreet\b|\bghat\b|\bculverts?\b|\btoll\b|fee plaza|user fee|\bdpr\b.*\b(?:corridor|nh)\b|"
-                   r"\bm/r\b|motor road|\bmotar\b|\brd\.? ?\d", re.I)
+                   r"\bm/r\b|motor road|\bmotar\b|\brd\.? ?\d|"
+                   # Hindi: road (marg, sadak, rod), culvert, widening, bituminous surfacing
+                   r"मार्ग|सड़क|सडक|रोड(?![\u0900-\u097F])|पुलिया|चौड़ीकरण|चौडीकरण|डामरीकरण", re.I)
 _OTHER_TRANSPORT = re.compile(r"bus (?:stand|station|terminal|terminus|depot|shelter|stop|queue|bay|port)s?\b|\bisbt\b|"
                               r"\bbrts\b|ropeway|cable car|\bparking\b|car park|truck terminal|transport (?:nagar|hub)|"
                               r"multi ?-?modal|\bmmlp\b|e-?bus|electric bus|charging station|cycle track", re.I)
@@ -125,7 +129,11 @@ _BUILDING = re.compile(r"\bbuildings?\b|\bhospital|\bschool|\bcollege|\bhostel|\
                        r"\bvidyalaya|\buniversity|\bclinic|\bdispensar|\bphc\b|\bchc\b|\bsolar|\binternal electri|"
                        r"\blifts?\b|\bair ?condition|\bhvac|\bfurniture|\bcomputers?\b|\bstationery|\bsoftware|\bcctv|"
                        r"\bfire fighting|\btemple|\bmandir|\bcommunity|\bhousing|\bflats?\b|\bguest ?house|\bcircuit house|"
-                       r"\bwarehouse|\bgodown|\bboundary wall|\bmedical|\bnursing|\bpanchayat ghar|\bstaff\b", re.I)
+                       r"\bwarehouse|\bgodown|\bboundary wall|\bmedical|\bnursing|\bpanchayat ghar|\bstaff\b|"
+                       r"\bdistrict cooling|\bcooling (?:system|plant)|\bdata cent(?:re|er)|"
+                       # Hindi: school, hostel, hospital, anganwadi, toilet (not "bhavan": PWD's own name is
+                       # "lok nirman vibhag (bhavan / sadak)")
+                       r"विद्यालय|छात्रावास|अस्पताल|आंगनबाड़ी|आंगनबाडी|शौचालय", re.I)
 
 _PRODUCT_SECTOR = (("bridge", "bridge"), ("road", "road"), ("highway", "road"), ("railway", "rail"), ("rail", "rail"),
                    ("metro", "metro"))
@@ -177,11 +185,11 @@ _SUPPLY_WORKS = re.compile(r"supply,? (?:and |& )?(?:install|fix|lay|erect)|\bsi
 _OM = re.compile(r"operation (?:and|&) maintenance|\bo\s*&\s*m\b|\bo and m\b|\bomt\b|routine maintenance|annual maintenance|"
                  r"ordinary maintenance|\bamc\b|comprehensive maintenance|upkeep|housekeeping|cleaning|sweeping|\btoll\b|"
                  r"user fee|fee plaza|fee collection|incident management|\bstmc\b|short term maintenance|\bmanning\b|"
-                 r"operation of\b|\bpatrolling\b|rate contract", re.I)
+                 r"operation of\b|\bpatrolling\b|rate contract|संधारण|अनुरक्षण|रखरखाव", re.I)
 _WORKS = re.compile(r"construct|\bworks?\b|repair|improvement|widening|strengthening|renewal|rehabilitat|upgrad|"
                     r"\bproviding\b|\blaying\b|restoration|reconstruct|development of|\bbuilding\b|special repairs|"
                     r"\bp/?l\b|\bmaking\b|\bfixing\b|\berection\b|\bdpr\b|installation|commissioning|\b[racm]/[rioa]\b|\brrd\b|"
-                    r"damage|\bspl\.? repair", re.I)
+                    r"damage|\bspl\.? repair|निर्माण|मरम्मत|रिपेयर|सुधार|कार्य", re.I)
 
 
 # Maintenance of an existing road (2026-11-25): overlay / SMA / periodic renewal / renewal coat / micro-surfacing /

@@ -59,7 +59,8 @@ const toRow = (r: Raw): TenderRow => ({
   ext_basis: (r.extensions_basis as string) ?? null,
   corr: (r.corrigenda_seen as number) ?? null,
   slip: (r.days_slipped as number) ?? null,
-  cost: (r.est_cost_cr as number) ?? null,
+  // crore; from the rupee amount when there is one (est_cost_cr has 2 decimals: a ₹8.50 lakh works would read ₹9 lakh)
+  cost: typeof r.est_cost_inr === 'number' ? r.est_cost_inr / 1e7 : ((r.est_cost_cr as number) ?? null),
   est: !!r.est_cost_is_estimate,
   status: (r.status as string) ?? 'live',
   project: (r.project as string) ?? null,
@@ -118,14 +119,20 @@ export function findArea(dir: TenderDir, state: string | null | undefined, distr
 export {projectLink};
 
 type Sort = 'extended' | 'closing' | 'biggest' | 'newest';
-// portals and the metro corporations' own tender pages (config/metro_tender_pages.toml keys)
+// portals, the metro corporations' own tender pages (config/metro_tender_pages.toml keys) and the state departments'
+// (config/state_tender_pages.toml keys)
 const PORTAL_LABEL: Record<string, string> = {
   cppp: 'CPPP etenders.gov.in',
   eprocure: 'CPPP eprocure.gov.in',
   gmrc: 'GMRC (Gujarat Metro)',
   punemetro: 'Pune Metro',
   cmrl: 'CMRL (Chennai Metro)',
+  cgpwd: 'Chhattisgarh PWD',
+  apcrda: 'APCRDA (Amaravati)',
 };
+// the publishers' own pages: a row there is found by its reference, not by a GePNIC Tender ID
+const OWN_PAGE = new Set(['gmrc', 'punemetro', 'cmrl', 'cgpwd', 'apcrda']);
+const idHint = (t: ReturnType<typeof useT>, r: TenderRow) => (r.tid && !OWN_PAGE.has(r.portal ?? '') ? t('tenders.portal_hint', {id: r.tid}) : undefined);
 
 /** A portal's name: its own for the ones we know, else "<ID> eProcurement" */
 const portalName = (t: ReturnType<typeof useT>, id: string | null | undefined) => (id ? PORTAL_LABEL[id] ?? t('tenders.portal_generic', {portal: id.toUpperCase()}) : null);
@@ -187,7 +194,7 @@ function TenderItemShort({r, t, asOf, names, timeline}: {r: TenderRow; t: Return
           <>
             {t('list.dot')}
             {/* the whole row opens this link (its ::after covers the row; the row's other controls sit above it) */}
-            <a className="src tn-open" href={r.url} target="_blank" rel="noopener noreferrer" title={r.tid ? t('tenders.portal_hint', {id: r.tid}) : undefined}>
+            <a className="src tn-open" href={r.url} target="_blank" rel="noopener noreferrer" title={idHint(t, r)}>
               {portal ? t('tenders.open_on', {portal}) : t('tenders.open_on_portal')}
               <External />
               <span className="sr-only">{t('a11y.external')}</span>
@@ -250,7 +257,7 @@ export function TenderItem({r, t, asOf, names, short, timeline}: {r: TenderRow; 
       </p>
       <p className="tn-meta">
         {r.url ? (
-          <a className="src" href={r.url} target="_blank" rel="noopener noreferrer" title={r.tid ? t('tenders.portal_hint', {id: r.tid}) : undefined}>
+          <a className="src" href={r.url} target="_blank" rel="noopener noreferrer" title={idHint(t, r)}>
             {portal ?? t('tenders.portal_word')}
             <External />
             <span className="sr-only">{t('a11y.external')}</span>

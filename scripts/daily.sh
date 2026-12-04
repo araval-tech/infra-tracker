@@ -6,6 +6,7 @@
 #   2. tracker link            rule-based linking + registry links; the LLM step is opt-in and never runs here
 #   2a. tracker metro daily    metro / RRTS: PIB, Parliament, corporation pages, news, OSM -> rule facts -> snapshot
 #       tracker metro tenders-crawl  metro corporations' own tender pages (config/metro_tender_pages.toml) -> tenders + award facts
+#       tracker tenders sites  state departments' own tender pages (config/state_tender_pages.toml) -> tenders + award_items
 #   2a'. tracker rail run      rail: PIB, Lok Sabha answers, NHSRCL / RVNL / IRCON / K-RIDE -> rail snapshot (+ history,
 #                              events, costs, approximate lines) -> "rail" tender links
 #   2a''. tracker sx run       state-built expressways (UPEIDA, HSIIDC, ...): agency pages + progress PDFs (re-read at
@@ -117,6 +118,10 @@ step link    "$UV" run --frozen tracker link
 step mmrda   "$UV" run --frozen tracker metro mmrda
 step metro   "$UV" run --frozen tracker metro daily
 step metro-tenders "$UV" run --frozen tracker metro tenders-crawl
+# 2a-sites. state departments' own tender pages that are not GePNIC (config/state_tender_pages.toml: Chhattisgarh PWD's
+#      road works list, APCRDA's notices and awarded works; found in Hisaab's source registry): one GET per page, about
+#      4 requests a day -> tenders (+ versions, events, published estimate) and award_items; before `tenders link`
+step tender-sites "$UV" run --frozen tracker tenders sites
 step rail   "$UV" run --frozen tracker rail run
 step sx      "$UV" run --frozen tracker sx run
 # state & city roads (sources/sh_*.py): city roads first (RBDCK's crawl feeds both layers: flyovers -> city roads, ROBs /

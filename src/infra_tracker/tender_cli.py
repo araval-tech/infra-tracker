@@ -1,4 +1,5 @@
-"""`tracker tenders ...`: the GePNIC multi-portal tender crawl and its review / export commands."""
+"""`tracker tenders ...`: the GePNIC multi-portal tender crawl, the state departments' own tender pages (`sites`) and
+their review / export commands."""
 
 from __future__ import annotations
 
@@ -12,7 +13,8 @@ from sqlalchemy import func, select
 
 from . import db
 
-app = typer.Typer(add_completion=False, help="GePNIC tender portals: crawl, review org selection, classify, link, export.")
+app = typer.Typer(add_completion=False, help="GePNIC tender portals (and state departments' own tender pages): crawl, "
+                                             "review org selection, classify, link, export.")
 console = Console()
 
 
@@ -49,6 +51,20 @@ def crawl(
     console.print(f"tenders crawl {res['status']} in {time.monotonic() - t0:.0f}s: {res['detail']}")
     console.print(f"{len(ctx.new_events)} new, {len(ctx.changed_events)} changed events")
     if res["status"] == "error":
+        raise typer.Exit(1)
+
+
+@app.command()
+def sites(
+    site: list[str] = typer.Option(None, "--site", "-s", help="Site key(s) from config/state_tender_pages.toml "
+                                   "(default: every enabled one)."),
+):
+    """State departments' own tender pages (not GePNIC): live notices -> tenders, award lists -> award_items."""
+    from .sources import state_tender_pages
+
+    res = state_tender_pages.crawl(db.get_engine(), {"sites": site or None}, log=_log)
+    console.print(f"tenders sites {res['status']}: {res['new_events']} new events")
+    if res["status"] not in ("works", "partial"):
         raise typer.Exit(1)
 
 

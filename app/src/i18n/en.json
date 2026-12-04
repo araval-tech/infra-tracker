@@ -1484,6 +1484,11 @@
           "1": "Open the corporation's tender page:",
           "2": "Find the reference {ref}.",
           "3": "The notice and documents are linked there, and above."
+        },
+        "site": {
+          "1": "Open the department's tender list:",
+          "2": "Find the reference {ref}.",
+          "3": "The list links no documents: the office it names has them, or the state's e-procurement portal."
         }
       },
       "captcha": "Who bid and at what price is behind a captcha on the portal; we do not read it. An award shows on the project page once NHAI's lists or the company's filing name it.",

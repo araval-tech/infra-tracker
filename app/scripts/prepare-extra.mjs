@@ -16,6 +16,9 @@ import {companyName, nameWithheld} from '../src/lib/names.ts';
 export const FIRM_CONFIDENCE = 0.8;
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
 const round = (v, k = 1e4) => Math.round(v * k) / k;
+// a tender's estimate in crore: from the rupee amount when there is one, to ₹1,000 below a crore (est_cost_cr has 2
+// decimals, so a ₹8.50 lakh works would read ₹9 lakh), to the 2 decimals of est_cost_cr above it
+const costCr = (r) => (typeof r.est_cost_inr === 'number' ? (r.est_cost_inr < 1e7 ? round(r.est_cost_inr / 1e7) : round(r.est_cost_inr / 1e7, 100)) : r.est_cost_cr ?? null);
 
 // ---------------------------------------------------------------- names
 const GENERIC = new Set(
@@ -473,7 +476,7 @@ export function createExtra({dir, AS_OF, simplify, bboxOf, statusIndex}) {
       ext_basis: r.extensions_basis ?? null,
       corr: r.corrigenda_seen ?? null,
       slip: r.days_slipped ?? null,
-      cost: r.est_cost_cr ?? null,
+      cost: costCr(r),
       est: !!r.est_cost_is_estimate,
       status: r.status ?? 'live',
       project: linked(r.project),
@@ -599,7 +602,7 @@ export function createExtra({dir, AS_OF, simplify, bboxOf, statusIndex}) {
         r.id, r.tender_id ?? 0, r.ref && r.ref !== r.tender_id ? r.ref : 0, r.title ?? '', ix('org', r.org), p, ix('sector', r.sector), ix('kind', r.kind),
         ix('state', r.state), ix('district', r.district), (r.published ?? '').slice(0, 10) || 0, d0 === d1 ? 0 : d0, d1,
         r.extensions ?? null, ix('basis', r.extensions_basis), r.corrigenda_seen ?? null, r.days_slipped ?? null,
-        r.est_cost_cr ?? null, r.est_cost_is_estimate ? 1 : 0, r.status === 'live' ? 1 : 0, linked(r.project) ?? 0,
+        costCr(r), r.est_cost_is_estimate ? 1 : 0, r.status === 'live' ? 1 : 0, linked(r.project) ?? 0,
       ]);
     }
     return {as_of: tIndex.today, ...dicts, rows};

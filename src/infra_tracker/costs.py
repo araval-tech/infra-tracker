@@ -375,7 +375,10 @@ def tender_source_url(source: str | None) -> str:
     if _PORTAL_URLS is None:
         try:
             from .sources.gepnic import load_portals
-            _PORTAL_URLS = {p.source: p.org_page for p in load_portals().portals.values()}
+            from .sources.metro_corp_tenders import with_corp_pages
+            from .sources.state_tender_pages import with_site_pages
+            # GePNIC portals, the metro corporations' and the state departments' own tender pages
+            _PORTAL_URLS = {p.source: p.org_page for p in with_site_pages(with_corp_pages(load_portals())).portals.values()}
         except OSError:
             _PORTAL_URLS = {}
     return _PORTAL_URLS.get(source or "cppp") or \
@@ -411,6 +414,8 @@ def derive_tender_costs(engine, ctx=None, min_n: int = 3, batch: int = 500) -> d
         with engine.begin() as conn:
             for t in tenders[i:i + batch]:
                 d = db.loads(t.detail, {}) or {}
+                if d.get("source_kind") == "site":
+                    continue  # a state department's own list: its crawler records the published estimate itself
                 mode = tender_mode(t.title, d.get("form_of_contract"))
                 v, e = d.get("tender_value"), d.get("emd")
                 pub = day(t.published_at)

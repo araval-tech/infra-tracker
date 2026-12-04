@@ -5,7 +5,9 @@
                           period of work, bid validity, covers, category, tenderer class), where (location, district,
                           the inviting office's address and pincode), the corrigenda by title, the documents by name and
                           size (direct links only where the publisher's own page has public URLs: the metro
-                          corporations), and the linked project
+                          corporations), and the linked project. `source`: gepnic | cppp | metro (a metro
+                          corporation's own page) | site (a state department's own list, sources/state_tender_pages.py:
+                          no documents; its division / department in `org_chain`)
 
 Read lazily by the Details toggle of a tender row and by the share page /tenders/t/?id=<id>; served from R2 like the
 per-project files (docs/r2.md). Every listed tender gets one: the live ones and those closed in the last CLOSED_DAYS
@@ -178,9 +180,10 @@ def build_one(t, m, d: dict, row: dict, corrs: list) -> dict:
     """The detail file of one tender: `t` its tenders row, `m` its tender_meta row, `d` its stored detail, `row` its
     exported list row (tender_export.build_rows), `corrs` its corrigenda rows."""
     raw = d.get("raw_fields") or {}
-    metro = "documents" in d and not raw  # a metro corporation's own tender page
+    site = d.get("source_kind") == "site" and not raw  # a state department's own list (sources/state_tender_pages.py)
+    metro = not site and "documents" in d and not raw  # a metro corporation's own tender page
     dates = {k: _when(d.get(src)) for k, src in DATE_KEYS}
-    if metro:
+    if metro or site:
         dates.update(docs_from=_when(d.get("sale_from")), docs_to=_when(d.get("sale_to")))
     dates = {k: v for k, v in dates.items() if v}
     places = {"prebid_place": _text(d.get("prebid_place") or d.get("prebid_address"), 200),
@@ -208,16 +211,18 @@ def build_one(t, m, d: dict, row: dict, corrs: list) -> dict:
         "period_days": int(d["period_days"]) if isinstance(d.get("period_days"), (int, float)) and d["period_days"] > 0 else None,
         "validity_days": int(d["bid_validity_days"]) if isinstance(d.get("bid_validity_days"), (int, float)) and d["bid_validity_days"] > 0 else None,
         "covers": int(d["covers"]) if isinstance(d.get("covers"), (int, float)) and d["covers"] > 0 else None,
-        "tenderer_class": _text(raw.get("Tenderer Class"), 80),
+        "tenderer_class": _text(raw.get("Tenderer Class") if not site else d.get("tenderer_class"), 80),
     }
     chain = [p for p in (_text(x, 120) for x in (d.get("org_chain") or t.org_chain or "").split("||")) if p]
     raw_work = d.get("work_description") if isinstance(d.get("work_description"), str) else ""
     if metro:
         raw_work = raw_work.split(" | ")[0]
+    if site:
+        raw_work = ""  # the list prints the work once: it is the title
     title = row["title"]
     same = re.sub(r"\W+", "", raw_work).lower() == re.sub(r"\W+", "", t.title or "").lower()
     work = None if same else _text(raw_work, 600, pieces=True)
-    office = _text(d.get("inviting_authority_address"), 240)
+    office = _text(d.get("inviting_authority_address"), 240)  # (a site's division is in org_chain)
     location = _text(d.get("location"), 200, pieces=True)
     where = {
         "location": None if location and office and location.lower() == office.lower() else location,
@@ -244,8 +249,8 @@ def build_one(t, m, d: dict, row: dict, corrs: list) -> dict:
         "ref": _text(row.get("ref"), 160),
         "portal": row["portal"],
         "url": row.get("url"),
-        "page": d.get("source_page") if metro and isinstance(d.get("source_page"), str) and d["source_page"].startswith("https://") else None,
-        "source": "metro" if metro else ("cppp" if t.source == "cppp" else "gepnic"),
+        "page": d.get("source_page") if (metro or site) and isinstance(d.get("source_page"), str) and d["source_page"].startswith("https://") else None,
+        "source": "site" if site else "metro" if metro else ("cppp" if t.source == "cppp" else "gepnic"),
         "title": title,
         "work": work,
         "org": row.get("org"),

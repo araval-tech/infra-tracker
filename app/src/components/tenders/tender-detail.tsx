@@ -26,7 +26,7 @@ export type TenderDetail = {
   portal: string | null;
   url: string | null;
   page: string | null;
-  source: 'gepnic' | 'cppp' | 'metro';
+  source: 'gepnic' | 'cppp' | 'metro' | 'site';
   title: string;
   work: string | null;
   org: string | null;
@@ -75,7 +75,8 @@ const when = (t: Tt, w: When | null | undefined) => (w ? date(t, w.slice(0, 10))
 /** now in IST as "YYYY-MM-DDTHH:MM", to compare with the portal's own times */
 const nowIst = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 16);
 
-const PORTAL_LABEL: Record<string, string> = {cppp: 'CPPP etenders.gov.in', eprocure: 'CPPP eprocure.gov.in', gmrc: 'GMRC (Gujarat Metro)', punemetro: 'Pune Metro', cmrl: 'CMRL (Chennai Metro)'};
+// portals, the metro corporations' and the state departments' own tender pages (config/*tender_pages.toml keys)
+const PORTAL_LABEL: Record<string, string> = {cppp: 'CPPP etenders.gov.in', eprocure: 'CPPP eprocure.gov.in', gmrc: 'GMRC (Gujarat Metro)', punemetro: 'Pune Metro', cmrl: 'CMRL (Chennai Metro)', cgpwd: 'Chhattisgarh PWD', apcrda: 'APCRDA (Amaravati)'};
 const portalName = (t: Tt, id: string | null) => (id ? PORTAL_LABEL[id] ?? t('tenders.portal_generic', {portal: id.toUpperCase()}) : t('tenders.portal_word'));
 
 /** The copy button: the Tender ID to the clipboard, "Copied" for a moment (announced). */
@@ -215,7 +216,10 @@ export function TenderDetailView({d, t, estimate, share = true}: {d: TenderDetai
   const fee = M.fee ? [money(t, M.fee, true), yesNo(t, M.fee_exempt, 'tenders.detail.exempt_yes', 'tenders.detail.exempt_no')].filter(Boolean).join(t('list.dot')) : null;
   const pin = W.office_pin ? t('tenders.detail.pin', {pin: W.office_pin}) : null;
   const projHref = d.project && np && !np.has(d.project.id) ? projectLink(d.project.id) : null;
-  const steps = d.source === 'metro' ? ['1', '2', '3'] : ['1', '2', '3', '4'];
+  // the publisher's own page (a metro corporation's, a state department's list): its reference, three steps
+  const own = d.source === 'metro' || d.source === 'site';
+  const how = own ? d.source : 'portal';
+  const steps = own ? ['1', '2', '3'] : ['1', '2', '3', '4'];
   const portal = portalName(t, d.portal);
   const shareHref = `/tenders/t/?id=${d.id}`;
   // its portal is down (contract 2.29): when we last read it
@@ -317,9 +321,9 @@ export function TenderDetailView({d, t, estimate, share = true}: {d: TenderDetai
         {d.tender_id || d.ref ? (
           <p className="td-id">
             <span>
-              {d.source === 'metro' ? t('tenders.detail.ref') : t('tenders.detail.tender_id')} <code data-slot="tender-id">{d.source === 'metro' ? d.ref ?? d.tender_id : d.tender_id}</code>
+              {own ? t('tenders.detail.ref') : t('tenders.detail.tender_id')} <code data-slot="tender-id">{own ? d.ref ?? d.tender_id : d.tender_id}</code>
             </span>
-            <CopyId text={(d.source === 'metro' ? d.ref ?? d.tender_id : d.tender_id) ?? ''} t={t} />
+            <CopyId text={(own ? d.ref ?? d.tender_id : d.tender_id) ?? ''} t={t} />
             {share ? (
               <a className="btn td-share" href={shareHref} data-slot="tender-share">
                 <LinkIcon />
@@ -333,7 +337,7 @@ export function TenderDetailView({d, t, estimate, share = true}: {d: TenderDetai
             <li key={k}>
               {k === '1' ? (
                 <>
-                  {t(`tenders.detail.steps.${d.source === 'metro' ? 'metro' : 'portal'}.1`, {portal})}{' '}
+                  {t(`tenders.detail.steps.${how}.1`, {portal})}{' '}
                   {d.page ?? d.url ? (
                     <a href={(d.page ?? d.url)!} target="_blank" rel="noopener noreferrer">
                       {portal}
@@ -343,14 +347,17 @@ export function TenderDetailView({d, t, estimate, share = true}: {d: TenderDetai
                   ) : null}
                 </>
               ) : (
-                t(`tenders.detail.steps.${d.source === 'metro' ? 'metro' : 'portal'}.${k}`, {id: d.tender_id ?? '', ref: d.ref ?? d.tender_id ?? '', org: d.org_chain[0] ?? d.org ?? ''})
+                t(`tenders.detail.steps.${how}.${k}`, {id: d.tender_id ?? '', ref: d.ref ?? d.tender_id ?? '', org: d.org_chain[0] ?? d.org ?? ''})
               )}
             </li>
           ))}
         </ol>
-        <p className="td-note" data-slot="tender-captcha">
-          {t('tenders.detail.captcha')}
-        </p>
+        {/* a state department's list: its bids are not on a captcha-gated portal page we could point to */}
+        {d.source !== 'site' ? (
+          <p className="td-note" data-slot="tender-captcha">
+            {t('tenders.detail.captcha')}
+          </p>
+        ) : null}
       </section>
     </div>
   );

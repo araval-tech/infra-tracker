@@ -179,6 +179,7 @@ uv run tracker awards status --notable   # counts, unlinked reasons, LLM spend; 
 uv run tracker awards relink             # offline: re-extract filings (rules), re-link, re-publish events / costs
 uv run tracker tenders crawl             # every GePNIC state / central portal except CPPP etenders, in parallel (see below)
 uv run tracker tenders crawl -p rj -p tn # some portals; `-p all` adds cppp; --max-minutes N per portal (default 110)
+uv run tracker tenders sites             # state departments' own tender pages, not GePNIC (CG PWD, APCRDA; daily, see below)
 uv run tracker tenders portals           # per portal: status, orgs total / selected, tenders kept, corrigendum histories
 uv run tracker tenders orgs -p hr        # every org seen with its tender count and include / exclude decision (review)
 uv run tracker tenders classify          # re-run sector / kind / mode / state / district rules over stored tenders (offline)
@@ -247,7 +248,7 @@ that tender falls back to the corrigendum number in its title (shown as "~n" and
 | # | Source | Status | How / why |
 |---|--------|--------|-----------|
 | 1 | **CPPP etenders.gov.in — NHAI and other central infrastructure orgs** | **works** | Since 2026-11-08 the `cppp` source is the generic GePNIC crawler (`sources/gepnic.py`) on etenders.gov.in: every selected org (NHAI, DMRC, BMRCL, MPMRCL, UPMRC, NCRTC, NHSRCL, IRCON, K-RIDE, Indian Port Rail, …), NHAI exactly as before. Org list → NHAI listing (all 434 rows on one page, no pagination) → each detail page → "View Corrigendum History" popups. No captcha on these pages. Tapestry links are session-bound (`session=T&sp=…`): one cookie jar, links followed from the page just fetched, never stored; a "Stale Session" page triggers one re-walk from the org list. The history popup has a JS `window.name` check that only redirects browsers; the HTML is served as-is. |
-| 1b | **GePNIC eProcurement portals: CPPP eprocure.gov.in + state / UT portals** | **works** (see "GePNIC tender portals") | Same software and crawl as CPPP, one config entry per portal in `config/portals.toml`; infrastructure orgs only (org selection reviewable in `portal_orgs`). Maharashtra (robots.txt disallows all) and Manipur (no open org list) are not crawled; AP, Telangana, Bihar, Chhattisgarh, Gujarat and Karnataka are not GePNIC. |
+| 1b | **GePNIC eProcurement portals: CPPP eprocure.gov.in + state / UT portals** | **works** (see "GePNIC tender portals") | Same software and crawl as CPPP, one config entry per portal in `config/portals.toml`; infrastructure orgs only (org selection reviewable in `portal_orgs`). Maharashtra (robots.txt disallows all) and Manipur (no open org list) are not crawled; AP, Telangana, Bihar, Chhattisgarh, Gujarat and Karnataka are not GePNIC (Chhattisgarh PWD's and APCRDA's own lists are read: "State departments' own tender pages"). |
 | 1a | CPPP results / AOC, Tender Status, Archive, Cancelled/Retendered, Latest Corrigendums search, site search, document downloads | **gated** | Captcha on every one of these (server-side captcha component on the GeM-CPPP "Results of Tenders" SPA too). Not scraped. So **awards/AOC are not visible from CPPP** in this MVP. The portal's "Awards" page is the portal's own prizes, not contract awards. |
 | 2 | **PIB press releases** | **works** | `AdvanceSearch.aspx` ASP.NET postback (form serialised like a browser), keyword search 2017→today (matches titles only), then `PressReleasePage.aspx?PRID=…`. No captcha. robots.txt returns an HTML page (no rules). |
 | 3 | **Parliament Q&A (sansad.in)** | **works** | Lok Sabha JSON API `api_ls/question/qetFilteredQuestionsAns` (LS 17 + 18); its keyword only matches the *subject*, so we search "563", "Telangana" and place names, keep road-ministry highway questions, download the answer PDF (pypdf) and look for the project inside. Rajya Sabha: `integration.rajyasabha.digital/rsdebate/api/question/search-questions` (title search). The rsdoc.nic.in full-text endpoint takes a raw SQL WHERE fragment from the browser; deliberately **not used**. No robots.txt on these hosts. |
@@ -369,6 +370,45 @@ tenders (9,088 transport tenders exported, 2,568 non-transport counted), corrige
 daily from here: the tenders step is bound by UP (61 listing pages plus ~300 new and ~200 changed tenders a day at
 ≥ 1.5 s per request): about 15–25 min, beside the main crawl, so the whole job takes ~25–30 min; the next run or two
 are longer while UP's deferred histories catch up (~1,600 requests, ~45 min), within the 110-min budget.
+
+### State departments' own tender pages (not GePNIC)
+
+`sources/state_tender_pages.py`, `config/state_tender_pages.toml`, `tracker tenders sites` (daily, after the metro
+corporations' pages and before `tracker tenders link`). For states whose e-procurement portal is not GePNIC or not open
+(Chhattisgarh's cgeproc, Andhra Pradesh's login-first portal, Bihar's eProc 2.0), a department's own list page is read
+instead. The pages came from the state-development source registry of Hisaab (github.com/theadiram/Hisaab, MIT,
+`data/state-development-sources.json`); no Hisaab code is used. One GET per page (a page holding two tables is fetched
+once), no form post-back, login, captcha or document download; the shared client (UA `infra-tracker/0.1`, robots.txt per
+origin, ≥ 2 s per host, retries with backoff, TLS verified); a refusal or robots.txt stops that site for the run. The
+table the config names is read by header text, and only the configured columns are read from a row (a whitelist: no
+official's name or phone number is ever read); only the tables, phone numbers and e-mail addresses cut, reach the raw
+store.
+
+- **Chhattisgarh PWD** (`cgpwd`, `pwd.cg.nic.in/TenderNIT/NitRoad.aspx`): the road works notices up to ₹10 lakh, whose
+  forms are sold at the division office (larger works are on cgeproc, not crawled). Row: division, NIT no., tender no.,
+  work (often in Hindi), PAC in lakh, time allowed (month-day), contractor class, last day to apply for the form, due
+  date, opening date; no published date. Id `cgpwd:<division>-<nit>-<tender no>` (tender numbers repeat across
+  divisions); reference shown "NIT 4 / T0073"; the division is the org chain's second level (district from it).
+- **APCRDA** (`apcrda`, `crda.ap.gov.in/apcrdav2/views/NotificationsView.aspx`, all departments on one page): tender /
+  auction notices (number, department, initiated on, valid up to, description; the estimate when the description prints
+  one, "Estimate Cost Rs.4,77,00,000/-") and awarded works (AP eProcurement tender id, work, successful bidder; no date
+  or value). APCRDA is a development authority (`transport_only`): only transport notices are kept.
+
+Live rows become tenders like a metro corporation's (source = site key, `tender_versions`, events, `tender_meta` through
+the same classifier and org rules, status `live` until the row leaves a list read whole, then `not_listed`); the
+published estimate is `detail.tender_value` plus a `tender_estimate` cost with the list's wording and page
+(`costs.derive_tender_costs` leaves `detail.source_kind = "site"` tenders alone). A page without the configured
+`list_marker` is not the list (layout change, maintenance notice): nothing is delisted; the marker with no table is an
+empty list. Award rows go to `award_documents` (kind `site_awards`) and `award_items` (event `award`, contractor as
+published, an individual not by name; upserted, never deleted) with the reason they link to no record
+(`awards status` lists them). The citizen tender files treat each site like a metro corporation's page (a portal of its
+own, never counted in a portal outage); the detail file's `source` is `site` (the reference, the list page, the
+division in `org_chain`; no documents). The classifier reads Hindi road / bridge / works words since
+`RULES_VERSION` 2026-12-04.1 (no stored GePNIC tender changed sector or kind). Read and not built (verdicts kept in the
+config): BSRDCL (Bihar: an Angular site whose tender API answers with no rows), Arunachal IPR (newspaper notices as
+scanned PDFs). First run 2026-12-04: CG PWD 14 rows (13 transport, all with the published estimate), APCRDA 9 notices
+(none transport) and 32 awarded works (none on a record of ours); `docs/research/new-sources-2026-12.md`, "From the
+Hisaab registry".
 
 ## NHAI Data Lake registry
 

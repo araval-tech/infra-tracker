@@ -62,10 +62,12 @@ KIND_LABELS = {k: plain.t(f"tender.kind.{k}") for k in SIMPLE_KINDS}
 
 
 def _portals():
-    """config/portals.toml plus the metro corporations' own tender pages (config/metro_tender_pages.toml)."""
+    """config/portals.toml plus the metro corporations' own tender pages (config/metro_tender_pages.toml) and the
+    state departments' (config/state_tender_pages.toml)."""
     from .sources.gepnic import load_portals
     from .sources.metro_corp_tenders import with_corp_pages
-    return with_corp_pages(load_portals())
+    from .sources.state_tender_pages import with_site_pages
+    return with_site_pages(with_corp_pages(load_portals()))
 
 
 def tender_slug(tender_id: str) -> str:
@@ -199,7 +201,8 @@ def _ist_day(v: str | None) -> str | None:
 
 
 def gepnic_keys(cfg) -> set[str]:
-    """The GePNIC portals of the config (CPPP + state / UT), not the metro corporations' own websites."""
+    """The GePNIC portals of the config (CPPP + state / UT), not the metro corporations' or the state departments' own
+    websites (state_tender_pages.SitePortal is a CorpPortal)."""
     from .sources.metro_corp_tenders import CorpPortal
     return {k for k, p in cfg.portals.items() if not isinstance(p, CorpPortal)}
 

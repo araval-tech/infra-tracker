@@ -51,6 +51,40 @@ Value and reliability are H / M / L; effort is S / M / L. "Built" means it is in
 | Border Roads Organisation (`bro.gov.in`) | **blocked: TLS** | certificate expired (`bro.gov.in`) / issued for another name (`www.bro.gov.in`); BRO builds NH-505 and other border NHs |
 | morth.gov.in | **unreachable** | time-outs (row 9); the new site is the token-gated SPA of the November survey |
 
+## From the Hisaab registry (04-Dec-2026)
+
+The state-development source registry of [Hisaab](https://github.com/theadiram/Hisaab) (MIT licence, (c) 2026
+theadiram and Hisaab contributors; `data/state-development-sources.json` on main, split per state in its open PR #60)
+lists department pages for states where we hold no state tenders. Four were checked with the same client and rules as
+above (one request per page, robots.txt first: `pwd.cg.nic.in` and `crda.ap.gov.in` have none, `bsrdcl.bihar.gov.in`
+says `Allow: /`; no captcha, login or form post-back; nothing about land or plots requested). Hisaab's registry only
+pointed to the pages; none of its code is used. Verdicts are also kept in `config/state_tender_pages.toml`.
+
+| Source (Hisaab id) | URL | What it publishes | Verdict |
+|---|---|---|---|
+| Chhattisgarh PWD road NITs (`cg-pwd-road`) | `pwd.cg.nic.in/TenderNIT/NitRoad.aspx` | one ASP.NET table, no pagination: division, NIT no., tender no., work (English or Hindi), PAC in lakh, time allowed (month-day), contractor class, last day to apply for the form, due date, opening date. The road works up to Rs 10 lakh whose forms are sold at the division office; the department's "Live Tenders" page counts the same 14 road tenders (and 54 building ones, `NitBuilding.aspx`, not read: buildings are not transport). Larger works go to cgeproc | **built** (`cgpwd`) |
+| APCRDA notifications (`ap-crda-tenders-awards`) | `crda.ap.gov.in/apcrdav2/views/NotificationsView.aspx` | one page, all departments by default (a department filter needs a post-back, not used): tender / auction notices (number, department, initiated on, valid up to, description, sometimes "Estimate Cost Rs. ...") and "Awarded Works" (AP eProcurement tender id, work, successful bidder; no date or value). Documents are on apeprocurement.gov.in after login | **built** (`apcrda`): transport notices -> tenders, awards -> `award_items` |
+| BSRDCL tenders (`bihar-roads`) | `bsrdcl.bihar.gov.in/tenders.aspx` | an Angular shell; its own data calls `/new-api/tenders` (status PUBLISHED, or any) and `/new-api/projects` answered with no rows; `/new-api/notices` holds 9 notices of 2022-2024 (scanned PDFs, two letters of acceptance). The site names Bihar eProc 2.0 (token + captcha) as the official record | not built: nothing to read |
+| Arunachal IPR tender notices (`arunachal-ipr-tenders`) | `www.arunachalipr.gov.in/tenders` | newspaper notices as PDFs (mostly scanned), about 20 a page, newest 16-Jun-2026, many titled only "NIT" or "Tender Notice"; no closing date or value on the page | not built: low yield, PDFs only; Arunachal Tenders (GePNIC) is crawled |
+
+Two more pages on `pwd.cg.nic.in`, "Live Tenders" (counts and a year / category / office search) and "Opened Tenders",
+need form post-backs per office and year: not used.
+
+**Measured on a copy of the database (04-Dec-2026, one run of `tracker tenders sites`, 4 requests, 6 s):**
+
+| | Chhattisgarh | Andhra Pradesh | Bihar |
+|---|---:|---:|---:|
+| rows read | 14 | 9 notices + 32 awarded works | 0 |
+| live transport tenders added | **13** (12 road, 1 bridge; all with the published estimate, Rs 3.0-10 lakh, Rs 1.06 crore in all) | 0 (an RfP for programme management, housekeeping, cloud services, a district cooling PPP, water-plant O&M, energy stations, data centres, software) | 0 |
+| state's live transport tenders in the citizen files | 9 -> 22 (the 9 are MoRTH / NHAI works on CPPP) | 25 (unchanged) | 47 (unchanged) |
+| linked to a project of ours | 0 (small works on PWD roads; no NH / SH number, no record of ours) | - | - |
+| award evidence | - | 32 awards (10 firms): 18 land-pooling zone infrastructure packages, 14 government buildings; none on a record of ours (`unlinked`) | - |
+
+Hindi titles: two of the 14 rows were classed "not transport" until the classifier learned the Hindi words for road,
+bridge and works (`tender_class.RULES_VERSION` 2026-12-04.1); none of the 28,553 stored tenders changed sector or kind.
+APCRDA's "District Cooling System ... along Seed Access Road" was classed "road"; a district cooling system or a data
+centre is now not transport.
+
 ## What was built
 
 * **MoSPI Flash Report** (`sources/mospi_flash.py`, `tracker mospi run | relink | status`): see the architecture

@@ -47,8 +47,12 @@ _STOP = set("the of and for in at on to from road work works construction improv
 
 
 def portal_states() -> dict[str, str]:
+    """{portal key: state} of config/portals.toml and of the state departments' own tender pages
+    (config/state_tender_pages.toml)."""
+    from .state_tender_pages import site_states
     with open(config.REPO_ROOT / "config" / "portals.toml", "rb") as fh:
-        return {p["key"]: p.get("state") or "" for p in tomllib.load(fh).get("portal", [])}
+        out = {p["key"]: p.get("state") or "" for p in tomllib.load(fh).get("portal", [])}
+    return {**site_states(), **out}
 
 
 # central tenders (CPPP / eprocure: MoRTH's CRIF works on state highways, NHAI) carry no portal state: read it from the

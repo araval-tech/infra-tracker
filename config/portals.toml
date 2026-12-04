@@ -411,7 +411,8 @@ status = "unsupported"
 note = "the org-list URL redirects to UnauthorisedAccessPage (2026-11-07 and the 2026-11-08 retry): no open listing"
 
 # Not GePNIC (custom platforms; not crawled): Andhra Pradesh, Telangana (login-first), Bihar (EPSV2), Chhattisgarh,
-# Gujarat (nProcure), Karnataka (KPPP). Also Maharashtra (robots.txt) and Manipur (above).
+# Gujarat (nProcure), Karnataka (KPPP). Also Maharashtra (robots.txt) and Manipur (above). Some of their departments'
+# own list pages are read instead: config/state_tender_pages.toml (Chhattisgarh PWD, APCRDA).
 
 # ---------------------------------------------------------------------------------------------------------------
 # tender -> project linking providers run by `tracker tenders link` besides the built-in NHAI / MoRTH / NHIDCL

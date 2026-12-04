@@ -970,8 +970,10 @@ relink | status [--held]`, daily step `mospi` (before `enrich`). Survey: `docs/r
   stay held and why: `docs/research/new-sources-2026-12.md`.
 * **The page's status box** (`app/scripts/lead-rules.mjs` `pickReportedStatus`, app/DESIGN.md "What the page leads
   with"): on a stale record (no status, or a record older than the report) the report's "being built as of <month>"
-  for a 1:1 matched or attached row leads the status box beside the agency's own status. 35 pages on 04-Dec-2026
-  (29 MoRTH, 6 NHIDCL; 8 of them late against the report's own target).
+  for a 1:1 matched or attached row leads the status box beside the agency's own status. Where the agency publishes no
+  completion date the finish tile shows the report's target month, late once that month has passed (`reportTarget`);
+  the home and list counts keep the record's own status. 35 pages on 04-Dec-2026 (29 MoRTH, 6 NHIDCL), all with a
+  report target, 15 of them past it.
 
 ## NH network map (approximate routes along the NH)
 

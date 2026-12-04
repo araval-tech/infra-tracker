@@ -170,7 +170,7 @@ export type Lead =
   | {kind: 'completed'; flip: boolean; date: string; precision?: string; delay: number | null; src: LeadSrc[]; nhai: NhaiRecord}
   /** a newer official periodic register's status (MoSPI's Flash Report, NHIDCL's register) on a stale record
    *  (lead-rules.mjs pickReportedStatus): `date` its month, `due` the same register's planned completion */
-  | {kind: 'reported'; status: 'uc_late' | 'uc_on_time'; date: string; precision: string; due: string | null; src: LeadSrc[]; nhai: NhaiRecord}
+  | {kind: 'reported'; status: 'uc_late' | 'uc_on_time'; date: string; precision: string; due: string | null; target?: {date: string; late: boolean; since: string} | null; src: LeadSrc[]; nhai: NhaiRecord}
   | {kind: 'reawarded'; date: string; contractor: string | null; months: number | null; amount_cr: number | null; src: LeadSrc[]; nhai: NhaiRecord}
   | {kind: 'l1'; date: string; date_kind: string; contractor: string | null; amount_cr: number | null; src: LeadSrc[]; nhai: NhaiRecord}
   | {kind: 'retendered'; date: string; src: LeadSrc[]; nhai: NhaiRecord}

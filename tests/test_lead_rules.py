@@ -105,3 +105,29 @@ def test_what_a_register_status_does_not_lead():
     assert reported([uc(inherited="Some Expressway")], "unknown", "2018-01-30") is None
     # a completion keeps leading first (deriveLead runs pickCompletion before this)
     assert pick([ev("completion", "2024-09-30"), uc()], "unknown")["date"] == "2024-09-30"
+
+
+def node(expr):
+    js = f"import * as R from {json.dumps(RULES.as_uri())};console.log(JSON.stringify({expr}));"
+    out = subprocess.run([NODE, "--input-type=module", "-e", js], capture_output=True, text=True, check=True)
+    return json.loads(out.stdout)
+
+
+def test_the_register_target_fills_a_missing_finish_date():
+    # no agency date: the register's target month, late once that month has passed
+    assert node('R.reportTarget("2026-08", null, "2026-12-04")') == {"date": "2026-08", "late": True,
+                                                                     "since": "2026-09-01"}
+    assert node('R.reportTarget("2027-06", null, "2026-12-04")') == {"date": "2027-06", "late": False,
+                                                                     "since": "2027-07-01"}
+    assert node('R.reportTarget("2026-12", null, "2026-12-04")')["late"] is False  # the target month itself: not yet
+    assert node('R.reportTarget("2026-12", null, "2027-01-02")')["since"] == "2027-01-01"
+    # an agency date stays the promise (the register's revision shows in the promise replay); no target: nothing
+    assert node('R.reportTarget("2027-06", "2025-03-31", "2026-12-04")') is None
+    assert node('R.reportTarget(null, null, "2026-12-04")') is None
+
+
+def test_the_lead_status_is_late_against_today():
+    events = [uc(), ev("completion", "2026-11", date_kind="planned", sources=FLASH)]
+    assert reported(events, "unknown", "2018-01-30")["status"] == "uc_on_time"  # by the month the report gives
+    r = node(f"R.pickReportedStatus({json.dumps(events)}, 'unknown', '2018-01-30', null, '2026-12-04')")
+    assert r["status"] == "uc_late"  # November has passed by December

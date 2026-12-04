@@ -118,6 +118,17 @@ export function projectKeyFacts(p: ProjectView, t: T): KeyFact[] {
       tone: L.delay !== null && L.delay > 30 ? 'late' : undefined,
       sources: L.src.first,
     });
+  } else if (L?.kind === 'reported' && L.target) {
+    // the agency publishes no completion date: the register's target month, its lateness worded against that target
+    const tg = L.target;
+    facts.push({
+      key: 'date',
+      label: t('frame.fact.target'),
+      value: date(t, tg.date, 'month'),
+      note: tg.late ? t('frame.note.late_vs_report', {duration: duration(t, tg.since, p.as_of)}) : t('frame.note.to_go', {duration: duration(t, p.as_of, tg.since)}),
+      tone: tg.late ? 'late' : undefined,
+      sources: L.src,
+    });
   } else if (sched) {
     const onTime = p.status === 'uc_on_time' && sched > p.as_of;
     facts.push({

@@ -221,6 +221,9 @@ map colour and the national counts:
   Flash Report, NHIDCL's monthly register). Only when strictly newer than the record and than any status already read
   from a register; never news; a completion still leads first. The agency's own status stays as the tile beside it
   ("MoRTH's record · No update since 2018 · NHAI Data Lake"); the chip, the counts and the map keep the record's status.
+  When the agency publishes no completion date, the finish tile shows the register's target month ("Target Aug-2026 ·
+  3 mo past the report's target", `reportTarget`); an agency date stays the promise and the register's revision shows
+  in the promise replay. The home and list late counts keep the record's own status and date (unchanged).
 - **Work done, awaiting sign-off**: under construction at 99–100% work done in NHAI's own numbers. Its own status
   (`work_done`, drawn in the completed grey, a little heavier); "Was due …", no running "late by" counter (we don't
   know when the work finished).

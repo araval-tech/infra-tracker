@@ -94,7 +94,7 @@ export default function ProjectBody({m, t}: {m: ProjectModel; t: T}) {
   const facts = projectKeyFacts(p, t);
   // an opening or a completion a source reports: the date tile is what was observed, not a target
   const opened = p.lead?.kind === 'opened' || p.lead?.kind === 'completed';
-  const noDate = !opened && !p.dates.scheduled_completion?.date;
+  const noDate = !opened && !p.dates.scheduled_completion?.date && !(p.lead?.kind === 'reported' && p.lead.target);
   // the newest change with a value before and after (a receipt); the status tile already says how fresh the record is
   const newestRcpt = rcpts.find((r) => r.date <= p.as_of && r.dated !== false);
   const last = newestRcpt ? {date: newestRcpt.date, text: t('w2p.lead.last_change', {what: newestRcpt.what, value: newestRcpt.after.value}), href: '#' + newestRcpt.id, src: newestRcpt.after.src} : null;

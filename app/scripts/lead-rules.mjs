@@ -38,8 +38,8 @@ const fromRegister = (e) => (e.sources ?? []).some((s) => STATUS_REPORT_KINDS.in
 
 /** {event, status, due} for the newest register status that is strictly newer than `recordDate` (the agency record's
  *  own date) and `readDate` (a status already read from a register, if any), else null. `status`: being built, late
- *  when the same register's planned completion is before the month it reports. */
-export function pickReportedStatus(events, status, recordDate, readDate = null) {
+ *  when the same register's planned completion month has passed by `today` (default: the month it reports). */
+export function pickReportedStatus(events, status, recordDate, readDate = null, today = null) {
   if (!REPORT_LEADS.includes(status)) return null;
   const own = (events ?? []).filter((e) => e.firm && e.date && e.scope !== 'section' && !e.inherited && fromRegister(e));
   const rep = own
@@ -52,5 +52,15 @@ export function pickReportedStatus(events, status, recordDate, readDate = null) 
   const due = own
     .filter((e) => e.type === 'completion' && e.date_kind === 'planned' && (e.sources ?? []).some((s) => urls.has(s.url)))
     .sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
-  return {event: rep, status: due && ym(due.date) < ym(rep.date) ? 'uc_late' : 'uc_on_time', due: due?.date ?? null};
+  return {event: rep, status: due && ym(due.date) < ym(today ?? rep.date) ? 'uc_late' : 'uc_on_time', due: due?.date ?? null};
+}
+
+/** The finish-date tile of a page the register's status leads: the register's target month when the agency's record
+ *  publishes no completion date (an agency date stays the promise; the register's revision shows in the promise
+ *  replay), else null. `late` when the target month has passed by `today`; `since` the day after the target month. */
+export function reportTarget(due, scheduled, today) {
+  if (scheduled || !due) return null;
+  const [y, m] = ym(due).split('-').map(Number);
+  const since = m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`;
+  return {date: ym(due), late: ym(due) < ym(today), since};
 }

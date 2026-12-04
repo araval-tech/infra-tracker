@@ -11,7 +11,7 @@ import {STATUS_KEYS, CUES, statusFromNhai, modeKey} from '../src/lib/status.ts';
 import {companyName, nameWithheld, WITHHELD} from '../src/lib/names.ts';
 import {createExtra, bm} from './prepare-extra.mjs';
 import {buildCorridors, buildMetro, buildRail, corridorSlug, humanTitle, msView, rosterView} from './prepare-views.mjs';
-import {officialOrCurated, pickCompletion, pickReportedStatus} from './lead-rules.mjs';
+import {officialOrCurated, pickCompletion, pickReportedStatus, reportTarget} from './lead-rules.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PREVIEW = process.argv.includes('--preview');
@@ -227,7 +227,7 @@ const OPEN_TYPES = ['opened_trial', 'opened', 'inauguration'];
 const UC = ['uc_late', 'uc_on_time'];
 const dayOf = (d) => (d ? String(d).slice(0, 10) : null);
 const firstDay = (d) => (!d ? null : d.length === 4 ? d + '-01-01' : d.length === 7 ? d + '-01' : d.slice(0, 10));
-const leadStats = {opened: 0, opened_uc: 0, completed: 0, reported: 0, reawarded: 0, l1: 0, retendered: 0, work_done: 0};
+const leadStats = {opened: 0, opened_uc: 0, completed: 0, reported: 0, reported_target: 0, reported_target_late: 0, reawarded: 0, l1: 0, retendered: 0, work_done: 0};
 
 // ---------------------------------------------------------------- projects
 const projects = [];
@@ -930,10 +930,15 @@ function deriveLead(view, c, pr) {
   // 1c. a newer official periodic register's status (MoSPI's Flash Report, NHIDCL's register) on a stale record: the
   // status box leads with it and its month; the agency's own status stays beside it. view.status is not changed.
   const recordDate = view.record_updated ?? (view.older ? c.plain?.when?.updated?.slice(0, 10) ?? null : view.as_of);
-  const rep = pickReportedStatus(pr.events, view.status, recordDate ?? '0000', view.status_from?.as_on ?? null);
+  const rep = pickReportedStatus(pr.events, view.status, recordDate ?? '0000', view.status_from?.as_on ?? null, view.as_of);
   if (rep) {
-    view.lead = {kind: 'reported', status: rep.status, date: String(rep.event.date).slice(0, 7), precision: 'month', due: rep.due, src: rep.event.sources.slice(0, 3), nhai};
+    // the register's target month fills the finish-date tile only when the agency publishes no date; the home and list
+    // counts keep the record's own status (as for every register status lead)
+    const target = reportTarget(rep.due, sched, view.as_of);
+    view.lead = {kind: 'reported', status: rep.status, date: String(rep.event.date).slice(0, 7), precision: 'month', due: rep.due, target, src: rep.event.sources.slice(0, 3), nhai};
     leadStats.reported++;
+    if (target) leadStats.reported_target++;
+    if (target?.late) leadStats.reported_target_late++;
     return;
   }
   if (view.older || unknown) return;

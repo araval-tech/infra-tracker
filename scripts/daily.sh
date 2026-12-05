@@ -112,6 +112,14 @@ TENDERS_PID=$!
 step crawl   "$UV" run --frozen tracker crawl
 wait "$TENDERS_PID" || failed=1
 step link    "$UV" run --frozen tracker link
+# 2a-mospi. MoSPI's monthly Flash Report on central infrastructure projects of Rs 150 crore and above (www.mospi.gov.in:
+#      the publications list at most weekly, the newest report PDF only when its URL is new; road ministry rows only,
+#      parsed rows kept, no PDF on disk; rules only) -> rows linked 1:1 to NHAI / MoRTH / NHIDCL records -> enrich_events
+#      / enrich_costs (extractor mospi_flash); a MoRTH work we hold nothing for, not even a doubtful match, becomes a
+#      list-only record (layer mospi_flash_register); the rest is held (`tracker mospi status --held`). Its railway and
+#      metro rows are linked here and read by the `metro` and `rail` snapshots below, so it runs before them: run after
+#      them (as until 06-Dec-2026), a new edition reached the rail and metro pages one day late
+step mospi   "$UV" run --frozen tracker mospi run
 # 2a0. MMRDA's own project pages for the Mumbai metro lines (each page at most weekly; pinned CA intermediates in
 #      config/tls, full verification): length, stations, cost, openings, activity progress -> metro facts (official),
 #      before `metro daily` so today's snapshot reads them
@@ -150,12 +158,6 @@ step ihmcl   "$UV" run --frozen tracker ihmcl run
 #      when its `updated` changes; rules only -> rows linked 1:1 to highway / rail / metro records -> enrich_events /
 #      enrich_costs (extractor datagov; facts already held from Parliament answers are not repeated); the rest is held
 step datagov "$UV" run --frozen tracker datagov run
-# 2b-mospi. MoSPI's monthly Flash Report on central infrastructure projects of Rs 150 crore and above (www.mospi.gov.in:
-#      the publications list at most weekly, the newest report PDF only when its URL is new; road ministry rows only,
-#      parsed rows kept, no PDF on disk; rules only) -> rows linked 1:1 to NHAI / MoRTH / NHIDCL records -> enrich_events
-#      / enrich_costs (extractor mospi_flash); a MoRTH work we hold nothing for, not even a doubtful match, becomes a
-#      list-only record (layer mospi_flash_register); the rest is held (`tracker mospi status --held`)
-step mospi   "$UV" run --frozen tracker mospi run
 # 2b-nh-network. NHAI Data Lake's NH network map (layer nh_network_of_india_new, ~120 MB, at most monthly; returns at
 #      once otherwise): `enrich daily` below draws route-less NH works along their own NH between their end places
 step nh-network "$UV" run --frozen tracker mospi nh-network

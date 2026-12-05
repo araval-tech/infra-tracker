@@ -162,6 +162,18 @@ def dq_flags(r: dict, facts: list[dict], today: date) -> list[dict]:
     rep = [f["value"] for f in facts if f["field"] == "reported_cost_cr" and isinstance(f["value"], (int, float)) and f["value"] > 0]
     if rep and max(rep) > 2 * min(rep):
         out.append({"flag": "cost_spread", **rp.item("rail.dq.cost_spread", low=rp.fmt_cr(min(rep)), high=rp.fmt_cr(max(rep)))})
+    for f in facts:
+        # MoSPI's report printed a date of completion that cannot be one (sources/mospi_transit.current_doc): say so,
+        # and that the page does not use it
+        if f["field"] != "report_date_set_aside" or not isinstance(f["value"], dict):
+            continue
+        v = f["value"]
+        bad = v.get("revised") or v.get("original")
+        ref = {"before_start": v.get("start"), "before_approval": v.get("approval"),
+               "before_original": v.get("original")}.get(v.get("why"))
+        if bad and ref:
+            out.append({"flag": "report_date_set_aside",
+                        **rp.item(f"rail.dq.report_date_{v['why']}", date=rp.fmt_date(bad), ref=rp.fmt_date(ref))})
     unv = sum(1 for f in facts if f["source_kind"] == "official" and f["quote_verified"] is False)
     if unv:
         out.append({"flag": "unverified_quotes", **rp.item("rail.dq.unverified_quotes", n=unv)})

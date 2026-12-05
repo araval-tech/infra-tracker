@@ -415,10 +415,41 @@ def revised_cost(r: dict) -> float | None:
 # what the rail registry reads
 # ---------------------------------------------------------------------------
 
+def doc_problem(d: str | None, r: dict) -> str | None:
+    """Why a date of completion printed in the report cannot be one: it falls at or before the month work started,
+    or before the approval (the report's own data-entry errors, e.g. Hathua - Bhatni: start 01/2022, revised date of
+    completion 03/2015). None when the date is possible (or absent)."""
+    if not d:
+        return None
+    if r.get("start") and d <= r["start"]:
+        return "before_start"
+    if r.get("approval") and d < r["approval"]:
+        return "before_approval"
+    return None
+
+
+def current_doc(r: dict) -> tuple[str | None, dict | None]:
+    """The report's current date of completion of a row: the revised date when it is a possible one, else the original
+    date when that is possible. A revised date before the original one, at or before the start of work or before the
+    approval is the report's own error (October 2026: 10 railway rows): it is never a target, and the second value
+    says what was set aside and why ({"revised": "2015-03", "why": "before_start"})."""
+    orig, rev = r.get("doc_original"), r.get("doc_revised")
+    orig_ok = orig if orig and not doc_problem(orig, r) else None
+    if rev:
+        why = doc_problem(rev, r) or ("before_original" if orig and rev < orig else None)
+        if not why:
+            return rev, None
+        return orig_ok, {"revised": rev, "why": why}
+    if orig and not orig_ok:
+        return None, {"original": orig, "why": doc_problem(orig, r)}
+    return orig_ok, None
+
+
 def rail_observations(conn) -> list[dict]:
     """One observation per linked railway row of the newest edition, routed to its rail project by id (`rid`): the
     approval month, the original cost (sanctioned), a revised cost (reported), the original and the current date of
-    completion, expenditure, physical progress, and the listing (ongoing = taken up; completed)."""
+    completion (current_doc: an impossible date is set aside, never a target), expenditure, physical progress, and the
+    listing (ongoing = taken up; completed)."""
     from .rail_registry import _fact, _obs, fine_kind
     rep, rows = _latest_rows(conn, "rail")
     if not rows:
@@ -444,12 +475,19 @@ def rail_observations(conn) -> list[dict]:
         rev = revised_cost(r)
         if rev:
             _fact(o, "reported_cost_cr", rev, confidence=CONFIDENCE, data={**hdr, "header": "Revised Cost (Rs crore)"})
-        if r.get("doc_original"):
+        cur, set_aside = current_doc(r)
+        if r.get("doc_original") and not doc_problem(r["doc_original"], r):
             _fact(o, "target_completion", {"date": r["doc_original"], "basis": "original"}, confidence=CONFIDENCE,
                   as_of=r.get("approval") or month, data=hdr)
-        if r["tbl"] == "ongoing" and (r.get("doc_revised") or r.get("doc_original")):
-            _fact(o, "target_completion", {"date": r.get("doc_revised") or r["doc_original"], "basis": "report"},
-                  confidence=CONFIDENCE, data=hdr)
+        if r["tbl"] == "ongoing" and cur:
+            # the current date; when the revised one was set aside it is the original date, and says so
+            _fact(o, "target_completion", {"date": cur, "basis": "report",
+                                           **({"of": "original"} if set_aside and cur == r.get("doc_original") else {})},
+                  confidence=CONFIDENCE, data={**hdr, **({"set_aside": set_aside} if set_aside else {})})
+        if set_aside:
+            # kept on the card as a data-quality note (rail_export.dq_flags), never as a date
+            _fact(o, "report_date_set_aside", {**set_aside, "start": r.get("start"), "approval": r.get("approval"),
+                                               "original": r.get("doc_original")}, confidence=CONFIDENCE, data=hdr)
         if r.get("expenditure_cr") is not None:
             _fact(o, "expenditure_cr", {"cr": r["expenditure_cr"], "upto": month}, confidence=CONFIDENCE,
                   data={**hdr, "header": "Cumulative Expenditure (Rs crore)"})

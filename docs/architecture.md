@@ -1039,9 +1039,16 @@ relink | status [--held]`, daily step `mospi` (before `enrich`). Survey: `docs/r
   official), the metro snapshot as facts on the phase or line (`metro_facts`, source `mospi`, official). Both
   registries then apply their own rules, with the road pages' rules for a second-hand register (`app/DESIGN.md`):
   a newer "ongoing" listing (with a start month) leads over an older sanctioned or unpublished status and never
-  undoes a completion; the original date of completion (the promise) and the revised one are the target only where
-  no other official source gives one, else they are listed beside it (rail events "by <date> (the date set at
-  approval)" / "by <date>"; metro target history); the original cost fills a missing sanctioned cost, a revised cost
+  undoes a completion; metro: the original date of completion (the promise) and the revised one are the target only
+  where no other official source gives one, else they are listed beside it (metro target history); rail (06-Dec-2026):
+  every project is late or not against one basis, the newest official statement of its completion date
+  (`rail_registry.current_target`): the report's current date (revised, else original) is dated by the report's month,
+  so where the report lists a work it is the target and an older Cabinet "completed in N years" promise stays beside
+  it as an event ("by <date> (the date set at approval)"). A date the report prints that cannot be one (a revised
+  date before the original, at or before the start of work or before the approval; October 2026: 10 railway rows, e.g.
+  Hathua - Bhatni start 01/2022, revised 03/2015) is never a target (`mospi_transit.current_doc`): the original date is
+  used and the card carries a data-quality note; the audit's `rail_late_basis` check flags any page measured against
+  an impossible or an older target. The original cost fills a missing sanctioned cost, a revised cost
   is the latest cost when not below the newest figure another official source gives (the report can raise the cost
   shown, never lower it); the approval month fills a missing sanction date; progress and (rail) expenditure are the
   newest. A metro line the catalogue shows only once sanctioned is not revealed by the report alone.
@@ -1100,8 +1107,10 @@ own log `data/logs/tenders-YYYY-MM-DD.log`; waited for before linking), then `tr
 sources), `tracker link` (rule-based; the LLM step is never run by the job: `LLM_ENABLED` and the key are unset),
 `tracker metro daily` (metro / RRTS crawl with rules only, then the registry snapshot), `tracker metro tenders-crawl`
 (metro corporations' own tender pages), `tracker awards daily` (NHAI's MIS award lists, re-read at most weekly, and
-new contractor filings; before `tracker enrich daily`), `tracker mospi run` and `tracker mospi nh-network` (MoSPI's
-Flash Report, list weekly; the NH network map, monthly; both before `tracker enrich daily`), `tracker export` and
+new contractor filings; before `tracker enrich daily`), `tracker mospi run` (MoSPI's Flash Report, list weekly; right
+after `tracker link`, before the metro and rail snapshots that read its railway and metro rows, so a new edition reaches
+those pages the same day) and `tracker mospi nh-network` (the NH network map, monthly; before `tracker enrich daily`),
+`tracker export` and
 `tracker citizen-export`, under a lock (`data/daily.lock`), logging to
 `data/logs/daily-YYYY-MM-DD.log` (kept 60 days). A failed step does not stop the later ones. Installed as a systemd
 user timer (no sudo). The unit assumes the checkout is at `~/infra-tracker`; the `sed` writes your own path into it.

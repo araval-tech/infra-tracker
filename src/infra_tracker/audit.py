@@ -30,6 +30,8 @@ Checks (each `check_<id>(d: AuditData) -> list[Finding]`; the docstring of each 
     nh_coverage             official MoRTH NH list (config/nh_list.toml) vs the NH numbers and km in our records
     held_doc_newer_than_status  rail / metro: the status shown is dated before a held official document that names the
                             project and says something was completed / commissioned / opened (a rule read nothing)
+    rail_late_basis         rail: the target a page is late against is impossible (before approval, or a report date
+                            set aside) or is not the newest official target (two bases in one late count)
 
 Severity is 0-100: roughly 80+ = the site shows something a source in our own DB contradicts; 50-79 = a likely gap
 in what we hold; below 50 = coverage information. Several rules hitting one entity in one check are merged into one
@@ -618,7 +620,8 @@ def load(db_path: str | Path, today: date | None = None, *, config_dir: Path = C
         d.metro_geoms = {r["line_id"]: r for r in _q(conn, "SELECT line_id, source, length_km FROM metro_line_geoms",
                                                      notes=n)}
         d.rail_facts = _q(conn, "SELECT project_key, field, value, as_of, source, source_url FROM rail_facts WHERE field IN "
-                                "('list_status', 'status_hint', 'commissioned_km', 'combined_commissioned_km')", notes=n)
+                                "('list_status', 'status_hint', 'commissioned_km', 'combined_commissioned_km', "
+                                "'target_completion', 'report_date_set_aside')", notes=n)
         d.sx_facts = _q(conn, "SELECT project_key, field, value, as_of, source, source_url FROM sx_facts "
                               "WHERE field != 'mention'", notes=n)
         for r in _q(conn, """SELECT id, json_extract(attrs, '$.status.as_of') AS rail_as_of,
@@ -2174,6 +2177,66 @@ def check_held_doc_newer_than_status(d: AuditData) -> list[Finding]:
     return out
 
 
+RAIL_OFFICIAL_TARGET_SOURCES = ("rail_pib", "rail_sansad", "rail_nhsrcl", "rail_kride", "rail_rvnl", "rail_ircon",
+                                "mospi_flash", "config")
+
+
+def check_rail_late_basis(d: AuditData) -> list[Finding]:
+    """Rail projects counted late (or not) against the wrong date. Every rail project is measured against one basis: the
+    newest official statement of its completion date (rail_registry.current_target: MoSPI's current date of completion
+    where the report lists the work, else the newest Cabinet / Parliament target). Until 06-Dec-2026 two bases were
+    mixed (12 pages late against 2017-2021 Cabinet promises, 40 against the report), and impossible report dates were
+    used (Hathua - Bhatni 'late 11 yr 8 mo' against a revised date before its own start).
+    - impossible_target: the target shown is before the project's approval, or is a report date set aside as impossible
+      (mospi_transit.current_doc);
+    - target_not_newest: a newer official target statement exists than the one the page measures against."""
+    out: list[Finding] = []
+    by: dict[str, list[dict]] = defaultdict(list)
+    for f in d.rail_facts:
+        if f["field"] in ("target_completion", "report_date_set_aside"):
+            by[f["project_key"]].append({**f, "v": _loads(f["value"], {}) or {}})
+    for rid, r in d.registry.items():
+        if r.get("layer") != "rail_registry" or (r.get("status_key") or "") in ("commissioned", "announced", "dpr"):
+            continue
+        tgt = (r.get("scheduled_completion_date") or "")[:7]
+        if not tgt:
+            continue
+        fs = by.get(rid, [])
+        pub, name = r.get("public_id") or rid, disp_name(r)
+        aside = {f["v"].get("revised") or f["v"].get("original") for f in fs if f["field"] == "report_date_set_aside"}
+        approval = (r.get("loa_date") or "")[:7]
+        # the report's current date shown, earlier than the report's own original date for the same work
+        orig = [f["v"].get("date") for f in fs if f["source"] == "mospi_flash" and f["field"] == "target_completion"
+                and f["v"].get("basis") == "original" and f["v"].get("date")]
+        from_report = any(f["source"] == "mospi_flash" and f["field"] == "target_completion"
+                          and f["v"].get("basis") == "report" and (f["v"].get("date") or "")[:7] == tgt for f in fs)
+        if tgt in aside or (approval and tgt < approval) or (from_report and orig and tgt < min(orig)):
+            out.append(Finding("rail_late_basis", "impossible_target", pub, "rail_project", name, 90,
+                               f"target {tgt} shown, but it is " + ("a report date set aside as impossible" if tgt in aside
+                                                                   else f"before the approval {approval}"
+                                                                   if approval and tgt < approval
+                                                                   else f"before the report's original date {min(orig)}"),
+                               {"target": tgt, "approval": approval or None, "set_aside": sorted(x for x in aside if x)},
+                               "Check sources/mospi_transit.current_doc and rail_registry.current_target, re-snapshot."))
+            continue
+        cur = [f for f in fs if f["field"] == "target_completion" and f["source"] in RAIL_OFFICIAL_TARGET_SOURCES
+               and not (f["source"] == "mospi_flash" and f["v"].get("basis") == "original") and f["v"].get("date")]
+        if not cur:
+            continue
+        newest = max(cur, key=lambda f: f.get("as_of") or "")
+        if (newest["v"]["date"] or "")[:7] != tgt and not any((f["v"].get("date") or "")[:7] == tgt
+                                                            and (f.get("as_of") or "") == (newest.get("as_of") or "")
+                                                            for f in cur):
+            out.append(Finding("rail_late_basis", "target_not_newest", pub, "rail_project", name, 80,
+                               f"late measured against {tgt}; the newest official target is {newest['v']['date']} "
+                               f"({newest['source']}, {newest.get('as_of')})",
+                               {"target": tgt, "newest": newest["v"]["date"], "newest_source": newest["source"],
+                                "newest_as_of": newest.get("as_of"),
+                                "sources": _sources(_src(newest.get("source_url"), newest["source"], newest.get("as_of")))},
+                               "Re-run `tracker rail snapshot`; if it persists, check rail_registry.current_target."))
+    return out
+
+
 CHECKS: list[tuple[str, Callable[[AuditData], list[Finding]]]] = [
     ("corridor_completeness", check_corridor_completeness),
     ("big_no_packages", check_big_no_packages),
@@ -2187,6 +2250,7 @@ CHECKS: list[tuple[str, Callable[[AuditData], list[Finding]]]] = [
     ("source_health", check_source_health),
     ("nh_coverage", check_nh_coverage),
     ("held_doc_newer_than_status", check_held_doc_newer_than_status),
+    ("rail_late_basis", check_rail_late_basis),
 ]
 
 

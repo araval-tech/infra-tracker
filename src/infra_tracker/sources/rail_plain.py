@@ -11,9 +11,10 @@ Status (rail.status.<key>):
   announced               announced by the government (Budget speech / PIB / Parliament); not sanctioned
   dpr                     the detailed project report is being prepared (an official source says so); not sanctioned
   Announced and DPR-stage projects have no completion date and are never late.
-Late: a project that is not commissioned is late when the official target (PIB: "to be completed by 2029-30" = end
-of March 2030, or "in N years" from the approval date) has passed. Always with the caveat that a revised target may
-have been set since.
+Late: a project that is not commissioned is late when its current official target has passed: the newest official
+statement of the completion date (rail_registry.current_target): MoSPI's Flash Report's current date where the report
+lists the work, else PIB's "to be completed by 2029-30" (= end of March 2030) or "in N years" from the approval date.
+Always with the caveat that a revised target may have been set since.
 """
 
 from __future__ import annotations
@@ -64,7 +65,9 @@ def target_text(v: dict | None) -> str:
         return t("rail.when.target_fy", fy=v["fy"], date=fmt_date(v["date"]))
     if v.get("basis") == "years_from_approval" and v.get("years"):
         return t("rail.when.target_years", years=v["years"], date=fmt_date(v["date"]))
-    if v.get("basis") == "original":  # MoSPI's Flash Report: the original date of completion (sources/mospi_transit.py)
+    if v.get("basis") == "original" or v.get("of") == "original":
+        # MoSPI's Flash Report: the original date of completion (sources/mospi_transit.py), also where it is the
+        # report's current date because its revised date was not a possible one (current_doc)
         return t("rail.when.target_original", date=fmt_date(v["date"]))
     return t("rail.when.target", date=fmt_date(v["date"]))
 

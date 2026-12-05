@@ -264,8 +264,9 @@ def test_rail_report_dates_fill_a_gap_costs_only_rise():
     rr._fact(pib, "reported_cost_cr", 1000.0, confidence=0.9)
     c = next(c for c in rr.resolve(existing, [o, pib], {}) if c.rid == "rail:ir-alpha-betapur-new-line")
     row = rr.build_row(c, rr.facts_for(c), date(2026, 12, 5))
-    # PIB's target stays (the report's later date is an event beside it); the report's lower cost is not taken
-    assert row["target_completion"] == "2025-03" and row["target_fact"]["source"] == "rail_pib"
+    # the report's current date (Oct-2026) is newer than PIB's 2024 promise: it is the target every project is measured
+    # against (the promise stays an event beside it); the report's lower cost is not taken
+    assert row["target_completion"] == "2028-03" and row["target_fact"]["source"] == "mospi_flash"
     assert row["latest_cost_inr"] == int(1000.0 * 1e7)
     o["facts"] = [f for f in o["facts"] if f["field"] != "reported_cost_cr"]
     rr._fact(o, "reported_cost_cr", 1200.0, confidence=0.85)
@@ -312,3 +313,104 @@ def test_rail_report_approval_adds_no_event_beside_an_official_one(engine):
         assert conn.execute(select(db.events.c.event_date).where(db.events.c.item_id == "rail:ir-c-d",
                                                                 db.events.c.event_type == "rail_sanctioned")).scalar() \
             == "2019-08"
+
+
+# rows of the October 2026 edition as printed (rail.md, reality check 05-Dec-2026): approval, (start), DoC (revised DoC)
+HATHUA_BHATNI = {"approval": "2006-04", "start": "2022-01", "doc_original": "2025-03", "doc_revised": "2015-03"}
+MUNIRABAD = {"approval": "2013-11", "start": "2015-03", "doc_original": "2022-12", "doc_revised": "2015-03"}
+ROWGHAT_JAGDALPUR = {"approval": "2025-05", "start": "2026-06", "doc_original": "2028-05", "doc_revised": "2025-06"}
+AHILYANAGAR_PARLI = {"approval": "1997-02", "start": "2013-04", "doc_original": "2026-12", "doc_revised": "2026-03"}
+CHHOTA_UDEPUR = {"approval": "2007-02", "start": "2008-08", "doc_original": "2025-12", "doc_revised": "2025-12"}
+JAYNAGAR = {"approval": "2015-08", "start": "2012-11", "doc_original": "2022-03", "doc_revised": "2026-03"}
+
+
+def test_report_dates_that_cannot_be_one_are_set_aside():
+    # a revised date before the start of work / at the start month / before the original date is the report's error
+    assert T.current_doc(HATHUA_BHATNI) == ("2025-03", {"revised": "2015-03", "why": "before_start"})
+    assert T.current_doc(MUNIRABAD) == ("2022-12", {"revised": "2015-03", "why": "before_start"})
+    assert T.current_doc(ROWGHAT_JAGDALPUR) == ("2028-05", {"revised": "2025-06", "why": "before_start"})
+    assert T.current_doc(AHILYANAGAR_PARLI) == ("2026-12", {"revised": "2026-03", "why": "before_original"})
+    # possible dates are kept: equal to the original; a start printed before the approval says nothing of the date
+    assert T.current_doc(CHHOTA_UDEPUR) == ("2025-12", None)
+    assert T.current_doc(JAYNAGAR) == ("2026-03", None)
+    assert T.current_doc({"start": "2020-01", "doc_original": "2019-01"}) == (
+        None, {"original": "2019-01", "why": "before_start"})
+    assert T.current_doc({"approval": "2020-01", "doc_original": "2024-03"}) == ("2024-03", None)
+
+
+def _report_obs(rid, row, *, progress=40.0):
+    doc = {"id": "d", "url": URL, "title": "Flash", "published_at": "2026-11-25"}
+    o = rr._obs("mospi_flash", doc, name="X - Y", quote="q")
+    o["rid"], o["as_of"] = rid, "2026-10"
+    cur, aside = T.current_doc(row)
+    if row.get("doc_original") and not T.doc_problem(row["doc_original"], row):
+        rr._fact(o, "target_completion", {"date": row["doc_original"], "basis": "original"}, as_of=row["approval"],
+                 confidence=0.85)
+    if cur:
+        rr._fact(o, "target_completion", {"date": cur, "basis": "report",
+                                          **({"of": "original"} if aside and cur == row.get("doc_original") else {})},
+                 confidence=0.85)
+    if aside:
+        rr._fact(o, "report_date_set_aside", {**aside, "start": row.get("start"), "approval": row.get("approval"),
+                                              "original": row.get("doc_original")}, confidence=0.85)
+    rr._fact(o, "list_status", "taken_up", confidence=0.85)
+    rr._fact(o, "progress_pct", progress, confidence=0.85)
+    return o
+
+
+def _row_for(rid, obs):
+    existing = [{"id": rid, "agency": "rail", "name": "X – Y New Line", "length_km": 50.0,
+                 "attrs": {"kind": "new_line", "aliases": ["X – Y New Line"]}}]
+    c = next(c for c in rr.resolve(existing, obs, {}) if c.rid == rid)
+    return rr.build_row(c, rr.facts_for(c), date(2026, 12, 5))
+
+
+def test_no_late_from_an_impossible_report_date():
+    """Hathua - Bhatni and Munirabad - Mahabubnagar were 'late 11 yr 8 mo' (4,266 days) against a revised date of
+    03/2015 that precedes their own start; Rowghat - Jagdalpur (approved 05/2025, due 05/2028) was 'late 1 yr 5 mo'."""
+    rid = "rail:ir-x-y-new-line"
+    row = _row_for(rid, [_report_obs(rid, HATHUA_BHATNI, progress=39.0)])
+    assert row["target_completion"] == "2025-03" and row["late_by_days"] == 613  # the original date, not 2015-03
+    from infra_tracker.sources import rail_plain
+    assert str(rail_plain.target_text(row["target_fact"]["value"])) == "by Mar-2025 (the date set at approval)"
+    row = _row_for(rid, [_report_obs(rid, ROWGHAT_JAGDALPUR, progress=1.0)])
+    assert row["target_completion"] == "2028-05" and row["late"] is False
+    row = _row_for(rid, [_report_obs(rid, AHILYANAGAR_PARLI, progress=93.0)])
+    assert row["target_completion"] == "2026-12" and row["late"] is False
+    # never a target below the start, whatever else is there
+    for r in (HATHUA_BHATNI, MUNIRABAD, ROWGHAT_JAGDALPUR):
+        assert _row_for(rid, [_report_obs(rid, r)])["target_completion"] != r["doc_revised"]
+
+
+def test_late_is_measured_against_the_current_official_target():
+    """One basis for every project: the report's current date where it is a possible one beats a 2018 Cabinet promise
+    (Jeypore - Malkangiri: PIB Mar-2022, report Jul-2033); with no report row, the promise is the target."""
+    rid = "rail:ir-x-y-new-line"
+    pib = rr._obs("rail_pib", {"id": "p", "url": "https://pib.gov.in/x", "title": "Cabinet", "published_at": "2018-02-20"},
+                  name="X – Y New Line", quote="q")
+    rr._fact(pib, "target_completion", {"date": "2022-03", "basis": "fy_end", "fy": "2021-22"}, confidence=0.9)
+    pib["rid"] = rid
+    rep = _report_obs(rid, {"approval": "2018-02", "start": "2018-06", "doc_original": "2033-07", "doc_revised": None})
+    row = _row_for(rid, [pib, rep])
+    assert (row["target_completion"], row["late"], row["target_fact"]["source"]) == ("2033-07", False, "mospi_flash")
+    taken = rr._obs("rail_sansad", {"id": "s", "url": "https://sansad.in/x", "title": "LS", "published_at": "2026-08-05"},
+                    name="X – Y New Line", quote="q")
+    rr._fact(taken, "list_status", "taken_up", confidence=0.9)
+    taken["rid"] = rid
+    row = _row_for(rid, [pib, taken])
+    assert (row["target_completion"], row["late"], row["target_fact"]["source"]) == ("2022-03", True, "rail_pib")
+    # the report's original date alone (a completed row gives no current date) does not beat a promise
+    orig_only = _report_obs(rid, {"approval": "2018-02", "start": "2018-06", "doc_original": "2033-07"})
+    orig_only["facts"] = [f for f in orig_only["facts"] if (f["value"] if isinstance(f["value"], dict) else {}).get("basis") != "report"]
+    row = _row_for(rid, [pib, taken, orig_only])
+    assert row["target_fact"]["source"] == "rail_pib"
+
+
+def test_set_aside_date_is_a_data_quality_note():
+    from infra_tracker.sources import rail_export as rx
+    facts = [{"field": "report_date_set_aside", "source": "mospi_flash", "source_kind": "official",
+              "quote_verified": True, "value": {"revised": "2015-03", "why": "before_start", "start": "2022-01",
+                                                "approval": "2006-04", "original": "2025-03"}}]
+    flags = rx.dq_flags({"status_key": "under_construction"}, facts, date(2026, 12, 5))
+    assert [f["flag"] for f in flags] == ["report_date_set_aside"]
+    assert "Mar-2015" in flags[0]["text"] and "Jan-2022" in flags[0]["text"] and "not used" in flags[0]["text"]

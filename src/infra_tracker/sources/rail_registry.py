@@ -948,6 +948,20 @@ def report_costs_kept(facts: list[dict]) -> list[dict]:
                                      and (f["value"] or 0) < ref * 0.99)]
 
 
+def current_target(facts: list[dict]) -> dict | None:
+    """The one target every rail project is measured against (late or not): the newest official statement of when it
+    will be complete. MoSPI's Flash Report gives the government's current date of completion each month (the revised
+    date where it is a possible one, sources/mospi_transit.current_doc), dated by the report's month, so for a project
+    the report lists it is newer than a Cabinet release's "to be completed in N years" (2017-2021) and is the target;
+    the older promise stays beside it as an event ("by <date> (PIB)"). The report's original date (the date set at
+    approval, dated by the approval) is the target only when no other official source gives one. Before 06-Dec-2026
+    the report's dates only filled a gap, so 12 pages were late against a 2017-2021 promise and 40 against the 2026
+    report: two bases in one count."""
+    tf = [f for f in facts if f["field"] == "target_completion" and f["source"] in OFFICIAL_SOURCES | {"config"}]
+    current = [f for f in tf if not (f["source"] == "mospi_flash" and (f.get("value") or {}).get("basis") == "original")]
+    return _latest(current, "target_completion") or _latest(tf, "target_completion")
+
+
 def build_row(c: Cluster, facts: list[dict], today: date) -> dict:
     """Resolve one project's fields from its facts (official sources first, newest dated figure wins)."""
     facts = report_costs_kept(facts)
@@ -977,10 +991,7 @@ def build_row(c: Cluster, facts: list[dict], today: date) -> dict:
     combined = _latest(facts, "combined_sanctioned_cost_cr") or _latest(facts, "combined_reported_cost_cr")
     reported = [f for f in facts if f["field"] in ("reported_cost_cr", "revised_cost_cr") and f["source"] in OFFICIAL_SOURCES]
     latest_cost = max(reported, key=lambda f: (f.get("as_of") or "", f["field"] == "revised_cost_cr")) if reported else None
-    # MoSPI's Flash Report dates fill a gap only, as on the road pages (app/scripts/lead-rules.mjs reportTarget): a
-    # target an official source of the project's own states stays the target; the report's dates are events beside it
-    target = _latest([f for f in facts if not (f["field"] == "target_completion" and f["source"] == "mospi_flash")],
-                     "target_completion") or _latest(facts, "target_completion")
+    target = current_target(facts)
     # status
     lst = [f for f in facts if f["field"] == "list_status" and f["source"] in OFFICIAL_SOURCES]
     if any(f["value"] == "completed" for f in lst):

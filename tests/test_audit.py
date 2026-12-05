@@ -659,3 +659,26 @@ def test_status_freshness_leaves_out_records_whose_page_already_leads_with_it():
             "date_kind": "actual", "scope": "whole", "source": "curated", "curated": 1, "confidence": 0.95,
             "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2251855"}]
     assert A.check_status_freshness(data(registry={pkg["id"]: pkg}, events=ev2)) == []
+
+
+def test_rail_late_basis():
+    def rail(rid, target, loa=None, st="under_construction"):
+        return {"id": rid, "public_id": rid.replace(":", "-"), "layer": "rail_registry", "agency": "rail", "name": rid,
+                "status_key": st, "scheduled_completion_date": target, "loa_date": loa, "states": []}
+    def fact(rid, field, value, source="mospi_flash", as_of="2026-10"):
+        return {"project_key": rid, "field": field, "value": json.dumps(value), "as_of": as_of, "source": source,
+                "source_url": "https://x"}
+    reg = {r["id"]: r for r in (rail("rail:a", "2015-03", "2006-04"), rail("rail:b", "2022-03", "2018-02"),
+                                rail("rail:c", "2033-07", "2018-02"), rail("rail:d", "2021-01", "2022-05"),
+                                rail("rail:e", "2015-03", "2013-11"))}
+    facts = [fact("rail:a", "report_date_set_aside", {"revised": "2015-03", "why": "before_start"}),
+             fact("rail:b", "target_completion", {"date": "2022-03", "basis": "fy_end"}, "rail_pib", "2018-02-20"),
+             fact("rail:b", "target_completion", {"date": "2033-07", "basis": "report"}),
+             fact("rail:c", "target_completion", {"date": "2022-03", "basis": "fy_end"}, "rail_pib", "2018-02-20"),
+             fact("rail:c", "target_completion", {"date": "2033-07", "basis": "report"}),
+             # the code before 06-Dec-2026: no set-aside fact, the report's revised date before its original one
+             fact("rail:e", "target_completion", {"date": "2022-12", "basis": "original"}, as_of="2013-11"),
+             fact("rail:e", "target_completion", {"date": "2015-03", "basis": "report"})]
+    got = rules(A.check_rail_late_basis(data(registry=reg, rail_facts=facts)))
+    assert got == {("rail-a", "impossible_target"), ("rail-b", "target_not_newest"), ("rail-d", "impossible_target"),
+                   ("rail-e", "impossible_target")}

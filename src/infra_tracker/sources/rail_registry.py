@@ -42,12 +42,16 @@ SOURCE_LABEL = {"rail_pib": "PIB", "rail_sansad": "Lok Sabha answer", "rail_nhsr
 # mospi_flash: the railway ministry's rows of MoSPI's monthly Flash Report, linked 1:1 to a project
 # (sources/mospi_transit.py); they only add to projects we hold, never make one
 OFFICIAL_SOURCES = {"rail_pib", "rail_sansad", "rail_nhsrcl", "rail_kride", "rail_rvnl", "rail_ircon", "mospi_flash"}
-STATUS_KEYS = ("announced", "dpr", "sanctioned", "sanctioned_not_started", "under_construction", "partly_commissioned",
-               "commissioned", "not_published")
+STATUS_KEYS = ("announced", "survey", "dpr", "sanctioned", "sanctioned_not_started", "under_construction",
+               "partly_commissioned", "commissioned", "dropped", "not_published")
+# dropped: the newest official answer says the project is not taken forward (Ara - Bhabua Road, LS Q.2908, 05-Aug-2026)
+NO_TARGET = ("announced", "survey", "dpr", "dropped")
 # announced / dpr: a corridor the government has announced, or whose project report is being prepared, and that is
 # not sanctioned (rail_hsr.status_of). Never late, never given a target date: there is none to be late against.
-NOT_APPROVED = ("announced", "dpr")
-STATUS_STAGE = {"announced": "concept_dpr", "dpr": "concept_dpr", "sanctioned": "sanction", "sanctioned_not_started": "sanction", "under_construction": "construction",
+# survey: Parliament lists it among the surveys taken up (not a work, not a project report yet; 06-Dec-2026: 82 such
+# pages said "No status given")
+NOT_APPROVED = ("announced", "survey", "dpr")
+STATUS_STAGE = {"announced": "concept_dpr", "survey": "concept_dpr", "dpr": "concept_dpr", "dropped": "concept_dpr", "sanctioned": "sanction", "sanctioned_not_started": "sanction", "under_construction": "construction",
                 "partly_commissioned": "construction", "commissioned": "completion", "not_published": "concept_dpr"}
 KINDS = ("new_line", "doubling", "third_line", "fourth_line", "third_fourth_line", "fifth_sixth_line", "multitracking",
          "gauge_conversion", "semi_high_speed", "high_speed", "freight_corridor", "bridge", "bypass", "unknown")
@@ -249,6 +253,10 @@ _CELL_ALL_OPEN = re.compile(r"^\W*(?:(?:the\s+|entire\s+)?project\s+has\s+been\s
 _CELL_TAKEN_UP = re.compile(r"\bworks?\s+(?:(?:has|have)\s+(?:already\s+)?been\s+)?(?:also\s+)?taken\s+up\b|\bwork\s+(?:is\s+)?in\s+progress\b", re.I)
 _CELL_NOT_WORK = re.compile(r"\b(?:survey|fls|dpr|tender\w*|not|yet|frozen|shelved|subject\s+to|earlier|balance\s+work\s+to\s+be)\b", re.I)
 _DPR = re.compile(r"\bDPR\b|detailed\s+project\s+report", re.I)
+_CELL_DROPPED = re.compile(r"\bnot\s+(?:been\s+)?taken\s+forward\b|\bhas\s+been\s+(?:dropped|shelved)\b", re.I)
+_CELL_LAND_ONLY = re.compile(r"^\W*(?:(?:under|awaiting)\s+land\s+acquisition|land\s+acquisition\s+(?:is\s+)?(?:in\s+progress|"
+                             r"under\s+progress|taken\s+up|started))(?:\W+recently\s+sanctioned)?\W*$|^\W*recently\s+sanctioned\W*$",
+                             re.I)
 _SURVEY_OR_DPR = re.compile(r"\bsurveys?\b|\bFLS\b|\bDPR\b|detailed\s+project\s+report", re.I)
 _SURVEY_WORK = re.compile(r"\bsurvey\s+works?\b", re.I)
 _OF_WORK = re.compile(r"\bworks?\b|\bconstruction\b|\bcommissioned\b|\bprogress\b|\bearth\s*work\b|\bsanctioned\s+(?:recently\s+)?at\b", re.I)
@@ -306,6 +314,11 @@ def _status_cell_facts(o: dict, cell: str, km: float | None, lst: str = "table")
         _fact(o, "commissioned_km", {"done": sections, "total": km}, data={"basis": "sections"})
     elif _CELL_ALL_OPEN.match(cell):
         _fact(o, "list_status", "completed")
+    elif _CELL_DROPPED.search(cell):
+        _fact(o, "list_status", "dropped", quote=cell[:280])
+    elif _CELL_LAND_ONLY.match(cell) and lst in ("taken_up", "table", "mixed"):
+        # 'Under Land acquisition' (Vadodara - Ratlam, LS Q.55, 03-Dec-2025): taken up, no construction reported
+        _fact(o, "land_stage", True, quote=cell[:280])
     elif lst in ("table", "mixed", "survey"):
         taken = _CELL_TAKEN_UP.search(cell)
         if taken and not _CELL_NOT_WORK.search(cell):
@@ -345,7 +358,7 @@ def sansad_observations(conn) -> list[dict]:
             o = _obs("rail_sansad", d, name=p["name"], kind=fine_kind(p.get("raw") or p["name"]), km=p.get("km"),
                      states=states, zone=p.get("zone"), quote=p.get("quote") or "")
             o["state_scope"] = "fully_or_partly" if states else None
-            if p["list"] in ("completed", "taken_up", "survey", "mixed", "table"):
+            if p["list"] in ("completed", "taken_up", "survey", "mixed", "table", "land_delayed"):
                 _fact(o, "name", o["name"])
                 _fact(o, "kind", o["kind"])
                 if p.get("km"):
@@ -358,6 +371,10 @@ def sansad_observations(conn) -> list[dict]:
                     _fact(o, "list_status", p["list"])
                 elif p["list"] == "survey":
                     _survey_fact(o, p.get("ctx") or "")
+                elif p["list"] == "land_delayed":
+                    # 'major projects which are delayed due to land acquisition': sanctioned works, land still owed
+                    _fact(o, "status_hint", "sanctioned", quote=(p.get("ctx") or "").strip()[-280:] or None,
+                          data={"list": "land_delayed"})
                 hdr = p.get("cost_header") or {}
                 if p.get("cost_cr"):
                     _fact(o, "reported_cost_cr", p["cost_cr"], data={"header": hdr.get("cost"), "list": p["list"]})
@@ -394,6 +411,31 @@ def sansad_observations(conn) -> list[dict]:
                                ("sanctioned_cost_cr", "sanctioned_cost_cr")):
                 if p.get(key):
                     _fact(o, field, p[key])
+            out.append(o)
+        # an answer that says a named project is not taken forward (newest wins over an older "taken up" listing); a
+        # section of a named project commissioned (its open km): both only on a project we hold (attach)
+        for p in rail_sansad.not_taken_forward(d["body"] or ""):
+            o = _obs("rail_sansad", d, name=p["name"], kind=p["kind"], km=p["km"], quote=p["quote"])
+            o["attach"], o["loose_km"] = True, True  # Ara - Bhabua Road: 122 km here, 125 / 150 km elsewhere
+            _fact(o, "list_status", "dropped")
+            out.append(o)
+        for p in rail_sansad.named_sections_commissioned(d["body"] or ""):
+            # a page for exactly that section is open; works going on in the rest of the parent project (and later
+            # lists that name the parent the same way) do not reopen it (Kadur - Chikmagalur, open since 2013)
+            o = _obs("rail_sansad", d, name=p["name"], kind="unknown", km=p["km"], quote=p["quote"])
+            o["attach"] = True
+            _fact(o, "list_status", "completed", data={"section_open": True})
+            out.append(o)
+        for p in rail_sansad.dpr_prepared(d["body"] or ""):
+            # "the DPR has been prepared; the project requires ... approvals": waiting for its sanction now
+            o = _obs("rail_sansad", d, name=p["name"], kind=p["kind"], km=p["km"], quote=p["quote"])
+            o["attach"] = True
+            _fact(o, "ms", {"step": "dpr", "state": "done"}, data={"cue": "dpr_prepared"})
+            out.append(o)
+        for p in rail_sansad.sections_commissioned(d["body"] or ""):
+            o = _obs("rail_sansad", d, name=p["name"], kind=p["kind"], km=p["km"], quote=p["name_quote"])
+            o["attach"] = True
+            _fact(o, "commissioned_km", {"done": p["done_km"], "total": p["km"]}, quote=p["quote"])
             out.append(o)
         # an answer about one project, in prose: how much of it has been commissioned (never the whole line by itself)
         sp = rail_sansad.single_project_progress(d["body"] or "", answered_on=d["published_at"])
@@ -724,6 +766,8 @@ class Cluster:
         self.aliases = list(dict.fromkeys([name, *(aliases or [])]))
         self.tokens = [rc.place_tokens(a) for a in self.aliases]
         self.obs: list[dict] = []
+        self.first_seen: str | None = None
+        self.merged_into: str | None = None  # merge_duplicates: this project is the same work as that one
 
     def add_alias(self, name: str) -> None:
         if name not in self.aliases:
@@ -786,6 +830,7 @@ def resolve(existing: list[dict], observations: list[dict], cfg: dict) -> list[C
         attrs = r.get("attrs") or {}
         c = Cluster(r["id"], r["agency"], r.get("name") or "", attrs.get("kind") or r.get("project_type") or "unknown",
                     r.get("length_km"), attrs.get("flagship"), attrs.get("aliases") or [])
+        c.first_seen = r.get("first_seen")
         clusters.append(c)
         if c.flagship:
             by_flag[c.flagship] = c
@@ -827,8 +872,68 @@ def resolve(existing: list[dict], observations: list[dict], cfg: dict) -> list[C
             if best.kind in ("unknown", "multitracking") and o["kind"] not in ("unknown", "multitracking"):
                 best.kind = o["kind"]
     merge_bridged(clusters)
+    merge_duplicates(clusters)
     attach([c for c in clusters if c.obs], [o for o in observations if o.get("attach") and not o.get("rid")], flags)
     return [c for c in clusters if c.obs or c.rid]
+
+
+_KM_SUFFIX = re.compile(r"-\d+(?:km)?$")
+_LOOSE_KINDS = ({"bridge", "doubling"},)  # 'Agthori - Kamakhya doubling with a rail-cum-road bridge' is filed as both
+
+
+def _same_work(a: Cluster, b: Cluster, pair_only: bool) -> bool:
+    """Two projects are one work: the same places (canon_places), the same kind (or one not known, or a bridge filed as
+    the doubling it is part of), the same length within 10 % or 3 km. A length missing on one side is accepted only
+    when they are the only two candidates."""
+    if a.kind != b.kind and "unknown" not in (a.kind, b.kind) and {a.kind, b.kind} not in _LOOSE_KINDS:
+        return False
+    if a.km and b.km:
+        tol = 0.02 * max(a.km, b.km) if {a.kind, b.kind} in _LOOSE_KINDS else max(3.0, 0.10 * max(a.km, b.km))
+        return abs(a.km - b.km) <= tol
+    return pair_only and not {a.kind, b.kind} in _LOOSE_KINDS
+
+
+def merge_duplicates(clusters: list[Cluster]) -> dict[str, str]:
+    """Merge projects that are one work under two ids (the reality check of 05-Dec-2026 found 23 such groups, 12 of
+    them with contradicting statuses: 'Manmad - Jalgaon 3rd line' being built beside '... -160km' open). Unlike
+    merge_bridged this merges existing projects too: the one kept is the id without a length suffix or a spelling
+    artefact, a zonal railway's id before the generic 'ir', else the older one; the other is delisted with `merged_into` (rail_export writes the redirects).
+    Returns {merged-away id: kept id}."""
+    groups: dict[frozenset, list[Cluster]] = defaultdict(list)
+    for c in clusters:
+        if c.flagship or not (c.obs or c.rid):
+            continue
+        key = rc.canon_places(c.name)
+        if len(key) >= 2:
+            groups[key].append(c)
+    out: dict[str, str] = {}
+    for key, cs in groups.items():
+        if len(cs) < 2:
+            continue
+        pair_only = len(cs) == 2
+        # kept: an id without a length suffix or a spelling artefact, a zone's own id before the generic 'ir', the older
+        cs.sort(key=lambda c: (c.rid is None, bool(_KM_SUFFIX.search(c.rid or "")), rc.unfuse(c.name) != c.name,
+                               (c.rid or "").startswith("rail:ir-"), c.first_seen or "9999", c.rid or c.name))
+        kept: list[Cluster] = []
+        for c in cs:
+            fits = [k for k in kept if _same_work(k, c, pair_only)]
+            if len(fits) > 1 and c.kind == "unknown" and len({k.kind for k in fits}) > 1:
+                fits = []  # a work of no stated kind that fits two kinds of work: neither
+            if not fits:
+                kept.append(c)
+                continue
+            k = fits[0]
+            k.obs += c.obs
+            for al in c.aliases:
+                k.add_alias(al)
+            k.km = k.km or c.km
+            if k.kind == "unknown":
+                k.kind = c.kind
+            c.obs = []
+            if c.rid and k.rid:
+                c.merged_into = k.rid
+                out[c.rid] = k.rid
+    return out
 
 
 def attach(clusters: list[Cluster], observations: list[dict], flags: list[dict]) -> int:
@@ -843,9 +948,12 @@ def attach(clusters: list[Cluster], observations: list[dict], flags: list[dict])
         toks = rc.place_tokens(o["name"])
         fits = []
         for c in clusters:
-            if c.flagship or not c.km or abs(c.km - o["km"]) > max(5.0, 0.1 * c.km) or (
+            tol = 0.25 * c.km if o.get("loose_km") and c.km else max(5.0, 0.1 * (c.km or 0))
+            if c.flagship or not c.km or abs(c.km - o["km"]) > tol or (
                     o["kind"] != "unknown" and c.kind != o["kind"]):
                 continue
+            if o.get("loose_km") and rc.canon_places(o["name"]) != rc.canon_places(c.name):
+                continue  # a length that differs this much: only the very same places
             m = max((min(len(toks), len(t)) / max(len(toks), len(t)) for t in c.tokens if name_match(toks, t) >= 0.99), default=0.0)
             if m >= (1.0 if o["kind"] == "unknown" else 0.01):
                 fits.append((m, -abs(c.km - o["km"]), c))
@@ -1011,6 +1119,9 @@ def build_row(c: Cluster, facts: list[dict], today: date) -> dict:
         km = km or commissioned_f["value"]["total"]
     status, status_as_of, status_fact = "not_published", None, None
     latest_list = max(lst, key=lambda f: (f.get("as_of") or "", f["value"] == "completed")) if lst else None
+    open_section = [f for f in lst if f["value"] == "completed" and (f.get("data") or {}).get("section_open")]
+    if open_section and not c.flagship:
+        latest_list = max(open_section, key=lambda f: f.get("as_of") or "")
     if latest_list and latest_list["value"] == "completed":
         if c.flagship:
             # many later answers repeat one line about a flagship in passing; the status shown cites the newest
@@ -1031,8 +1142,17 @@ def build_row(c: Cluster, facts: list[dict], today: date) -> dict:
         open_secs = [f for f in _values(facts, "section") if f["value"].get("status") == "commissioned"]
         if open_secs and (commissioned_f is None or (commissioned_f.get("as_of") or "") < (open_secs[-1].get("as_of") or "")):
             status_fact = open_secs[-1]  # the open length was added up from section rows: cite the newest of them
+    elif latest_list and latest_list["value"] == "dropped":
+        status, status_as_of, status_fact = "dropped", latest_list.get("as_of"), latest_list
     elif latest_list and latest_list["value"] == "taken_up":
         status, status_as_of, status_fact = "under_construction", latest_list.get("as_of"), latest_list
+        land = _latest(facts, "land_stage")
+        work = [f for f in facts if f["source"] in OFFICIAL_SOURCES and (
+            (f["field"] == "progress_pct" and (f["value"] or 0) > 0)
+            or (f["field"] == "section" and f["value"].get("status") in ("in_progress", "commissioned")))]
+        if land and not work and not done_km:
+            # the newest word on the ground is 'under land acquisition': approved, construction not reported
+            status, status_as_of, status_fact = "sanctioned_not_started", land.get("as_of"), land
     elif any(f["field"] == "status_hint" for f in facts):
         f = _latest(facts, "status_hint")
         status, status_as_of, status_fact = "sanctioned", f.get("as_of"), f
@@ -1044,17 +1164,32 @@ def build_row(c: Cluster, facts: list[dict], today: date) -> dict:
         if st:
             status, status_fact = st
             status_as_of = status_fact.get("as_of")
+    if not c.flagship and status == "sanctioned":
+        # an answer newer than every word of its approval says the DPR has been prepared and the project needs its
+        # approvals (Vaibhavwadi - Kolhapur: approved 2019, LS Q.5311 of 25-Mar-2026): not approved now, never late
+        dprs = [f for f in facts if f["field"] == "ms" and (f.get("data") or {}).get("cue") == "dpr_prepared"
+                and f["source"] in OFFICIAL_SOURCES]
+        said = max([f.get("as_of") or "" for f in facts if f["field"] in ("status_hint", "sanction_date")
+                    and f["source"] in OFFICIAL_SOURCES] or [""])
+        newest = max(dprs, key=lambda f: f.get("as_of") or "") if dprs else None
+        if newest and (newest.get("as_of") or "") > said:
+            status, status_fact, status_as_of = "dpr", newest, newest.get("as_of")
     if not c.flagship and status == "not_published" and not (approval or sanction_fy or budget_fy or sanc_f):
         # on a list of surveys taken up for a project report, and nothing says it was approved
         dpr = [f for f in facts if f["field"] == "ms" and f["value"].get("step") == "dpr" and f["source"] in OFFICIAL_SOURCES]
+        survey = [f for f in facts if f["field"] == "ms" and f["value"].get("step") == "survey"
+                  and f["source"] in OFFICIAL_SOURCES and (f.get("data") or {}).get("cue") in ("list", "cell")]
         if dpr:
             status, status_fact = "dpr", max(dpr, key=lambda f: f.get("as_of") or "")
             status_as_of = status_fact.get("as_of")
+        elif survey:
+            status, status_fact = "survey", max(survey, key=lambda f: f.get("as_of") or "")
+            status_as_of = status_fact.get("as_of")
     target_date = (target or {}).get("value", {}).get("date") if target else None
-    if status in NOT_APPROVED:
-        target_date, target = None, None  # no completion date exists before a sanction
+    if status in NO_TARGET:
+        target_date, target = None, None  # no completion date exists before a sanction, nor for a dropped project
     late, late_days = None, None
-    if target_date and status not in ("commissioned", "not_published", *NOT_APPROVED):
+    if target_date and status not in ("commissioned", "not_published", *NO_TARGET):
         d = to_date(target_date)
         # a month-precision target counts as the end of that month
         if d is not None:
@@ -1269,16 +1404,26 @@ def snapshot(engine, cfg: dict | None = None, *, today: date | None = None, run_
                 conn.execute(db.registry_projects.update().where(db.registry_projects.c.id == rid).values(**upd))
             stats["events"] += _source_events(conn, rid, row, [f for f in all_facts if f["project_key"] == rid])
             stats["costs"] += _write_costs(conn, rid, row, [f for f in all_facts if f["project_key"] == rid], emit_cost)
-    # projects that no longer resolve (their documents are gone or were re-matched) are delisted, never deleted
+    # projects that no longer resolve (their documents are gone or were re-matched) are delisted, never deleted; one
+    # merged into the same work under another id (merge_duplicates) keeps where it went, for the redirect
+    merged = {c.rid: c.merged_into for c in clusters if c.rid and c.merged_into and c.merged_into in rows}
+    stats["merged"] = 0
     with engine.begin() as conn:
         for rid, prev in existing_by_id.items():
-            if rid in rows or not prev.get("present", True):
+            attrs = prev.get("attrs") or {}
+            if rid in rows or (not prev.get("present", True) and attrs.get("merged_into") == merged.get(rid)):
+                continue
+            if not prev.get("present", True):  # delisted before; now (or no longer) known as a duplicate
+                conn.execute(db.registry_projects.update().where(db.registry_projects.c.id == rid).values(
+                    attrs=db.dumps({**attrs, "merged_into": merged.get(rid)})))
                 continue
             version = (prev.get("version") or 1) + 1
-            _write_version(conn, rid, version, "delisted", snap_date, run_id, (prev.get("attrs") or {}).get("tracked") or {}, [])
+            _write_version(conn, rid, version, "delisted", snap_date, run_id, attrs.get("tracked") or {}, [])
             conn.execute(db.registry_projects.update().where(db.registry_projects.c.id == rid).values(
-                present=False, version=version, updated_at=db.now_iso()))
+                present=False, version=version, updated_at=db.now_iso(),
+                attrs=db.dumps({**attrs, "merged_into": merged.get(rid)})))
             stats["delisted"] += 1
+            stats["merged"] += rid in merged
     with engine.begin() as conn:
         fp_all = fingerprint({rid: tracked(r) for rid, r in sorted(rows.items())})
         last = conn.execute(select(rc.rail_snapshots).order_by(rc.rail_snapshots.c.taken_at.desc()).limit(1)).first()

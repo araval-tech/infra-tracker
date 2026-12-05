@@ -1699,21 +1699,25 @@
     "status": {
       "sanctioned": "મંજૂર, હજુ કામ થયાનું જણાવાયું નથી",
       "announced": "જાહેરાત થઈ, મંજૂર નથી",
+      "survey": "સર્વે ચાલુ, મંજૂર નથી",
       "dpr": "પ્રોજેક્ટ રિપોર્ટ તૈયાર થઈ રહ્યો છે",
       "sanctioned_not_started": "મંજૂર, કામ શરૂ થયું નથી",
       "under_construction": "કામ ચાલુ છે",
       "partly_commissioned": "અમુક ભાગ ખુલ્લો",
       "commissioned": "ખુલ્લો",
+      "dropped": "આગળ વધારાયો નથી",
       "not_published": "સ્થિતિ જણાવી નથી"
     },
     "status_short": {
       "sanctioned": "મંજૂર",
       "announced": "જાહેરાત",
+      "survey": "સર્વે",
       "dpr": "DPR તબક્કો",
       "sanctioned_not_started": "શરૂ થયું નથી",
       "under_construction": "કામ ચાલુ છે",
       "partly_commissioned": "અમુક ભાગ ખુલ્લો",
       "commissioned": "ખુલ્લો",
+      "dropped": "પડતો મૂકાયો",
       "not_published": "સ્થિતિ જણાવી નથી"
     },
     "s": {
@@ -2286,6 +2290,10 @@
         "early": {
           "one": "વધુ {n} પ્રોજેક્ટ રિપોર્ટના તબક્કે",
           "other": "વધુ {n} પ્રોજેક્ટ રિપોર્ટના તબક્કે"
+        },
+        "survey": {
+          "one": "વધુ {n} સર્વેના તબક્કે",
+          "other": "વધુ {n} સર્વેના તબક્કે"
         }
       },
       "sources": "કેબિનેટની અખબારી યાદીઓ અને લોકસભામાં અપાયેલા જવાબોમાંથી."

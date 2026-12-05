@@ -1699,21 +1699,25 @@
     "status": {
       "sanctioned": "मंजूर, काम सुरू झाल्याचे अजून कळवलेले नाही",
       "announced": "घोषणा झाली, मंजुरी नाही",
+      "survey": "सर्वेक्षण सुरू, मंजुरी नाही",
       "dpr": "प्रकल्प अहवाल तयार होत आहे",
       "sanctioned_not_started": "मंजूर, काम सुरू झाले नाही",
       "under_construction": "काम सुरू आहे",
       "partly_commissioned": "काही भाग खुला",
       "commissioned": "खुला",
+      "dropped": "पुढे नेलेला नाही",
       "not_published": "स्थिती दिलेली नाही"
     },
     "status_short": {
       "sanctioned": "मंजूर",
       "announced": "घोषणा",
+      "survey": "सर्वेक्षण",
       "dpr": "DPR टप्पा",
       "sanctioned_not_started": "सुरू झाले नाही",
       "under_construction": "काम सुरू आहे",
       "partly_commissioned": "काही भाग खुला",
       "commissioned": "खुला",
+      "dropped": "रद्द",
       "not_published": "स्थिती दिलेली नाही"
     },
     "s": {
@@ -2286,6 +2290,10 @@
         "early": {
           "one": "आणखी {n} प्रकल्प अहवालाच्या टप्प्यावर",
           "other": "आणखी {n} प्रकल्प अहवालाच्या टप्प्यावर"
+        },
+        "survey": {
+          "one": "आणखी {n} सर्वेक्षणाच्या टप्प्यावर",
+          "other": "आणखी {n} सर्वेक्षणाच्या टप्प्यावर"
         }
       },
       "sources": "मंत्रिमंडळाची प्रसिद्धीपत्रके आणि लोकसभेतील उत्तरे यांवरून."

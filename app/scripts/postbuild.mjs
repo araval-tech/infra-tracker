@@ -72,3 +72,17 @@ if (existsSync(IDX)) {
     console.log(`postbuild: ${n} per-project files without the day's stamps (${day})`);
   }
 }
+
+// Rail projects found to be one work under two ids (rail/index.json `merged`, contract 2.32): the old page address
+// redirects to the kept one (Cloudflare Pages reads out/_redirects; public/_redirects is copied there by next build).
+const RAIL_IDX = join(OUT, 'data', 'rail', 'index.json');
+if (existsSync(RAIL_IDX)) {
+  const merged = Object.entries(JSON.parse(readFileSync(RAIL_IDX, 'utf8')).merged ?? {});
+  if (merged.length) {
+    const red = join(OUT, '_redirects');
+    const head = existsSync(red) ? readFileSync(red, 'utf8').replace(/\n*$/, '\n') : '';
+    const lines = merged.map(([from, to]) => `/r/${from}/ /r/${to}/ 301`);
+    writeFileSync(red, head + '# Rail projects merged into the same work under another id (rail/index.json merged)\n' + lines.join('\n') + '\n');
+    console.log(`postbuild: ${merged.length} redirects for merged rail pages`);
+  }
+}

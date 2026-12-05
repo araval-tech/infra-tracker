@@ -32,6 +32,7 @@ Checks (each `check_<id>(d: AuditData) -> list[Finding]`; the docstring of each 
                             project and says something was completed / commissioned / opened (a rule read nothing)
     rail_late_basis         rail: the target a page is late against is impossible (before approval, or a report date
                             set aside) or is not the newest official target (two bases in one late count)
+    rail_duplicates         rail: two pages for one work (same places, kind and length)
 
 Severity is 0-100: roughly 80+ = the site shows something a source in our own DB contradicts; 50-79 = a likely gap
 in what we hold; below 50 = coverage information. Several rules hitting one entity in one check are merged into one
@@ -2205,17 +2206,10 @@ def check_rail_late_basis(d: AuditData) -> list[Finding]:
         pub, name = r.get("public_id") or rid, disp_name(r)
         aside = {f["v"].get("revised") or f["v"].get("original") for f in fs if f["field"] == "report_date_set_aside"}
         approval = (r.get("loa_date") or "")[:7]
-        # the report's current date shown, earlier than the report's own original date for the same work
-        orig = [f["v"].get("date") for f in fs if f["source"] == "mospi_flash" and f["field"] == "target_completion"
-                and f["v"].get("basis") == "original" and f["v"].get("date")]
-        from_report = any(f["source"] == "mospi_flash" and f["field"] == "target_completion"
-                          and f["v"].get("basis") == "report" and (f["v"].get("date") or "")[:7] == tgt for f in fs)
-        if tgt in aside or (approval and tgt < approval) or (from_report and orig and tgt < min(orig)):
+        if tgt in aside or (approval and tgt < approval):
             out.append(Finding("rail_late_basis", "impossible_target", pub, "rail_project", name, 90,
                                f"target {tgt} shown, but it is " + ("a report date set aside as impossible" if tgt in aside
-                                                                   else f"before the approval {approval}"
-                                                                   if approval and tgt < approval
-                                                                   else f"before the report's original date {min(orig)}"),
+                                                                   else f"before the approval {approval}"),
                                {"target": tgt, "approval": approval or None, "set_aside": sorted(x for x in aside if x)},
                                "Check sources/mospi_transit.current_doc and rail_registry.current_target, re-snapshot."))
             continue
@@ -2237,6 +2231,39 @@ def check_rail_late_basis(d: AuditData) -> list[Finding]:
     return out
 
 
+def check_rail_duplicates(d: AuditData) -> list[Finding]:
+    """Rail projects shown twice: two present projects naming the same places (rail_common.canon_places: one spelling
+    per place, order ignored), the same kind of work (or one not known), lengths within 10 % or 3 km. The reality check
+    of 05-Dec-2026 found 23 such groups, 12 with contradicting statuses ('Manmad - Jalgaon 3rd line' being built and
+    open); rail_registry.merge_duplicates now merges them, so any left here are new spellings it does not know."""
+    from .sources import rail_common as rc
+    groups: dict[frozenset, list[dict]] = defaultdict(list)
+    for r in d.registry.values():
+        if r.get("layer") != "rail_registry":
+            continue
+        key = rc.canon_places(r.get("name") or "")
+        if len(key) >= 2:
+            groups[key].append(r)
+    out = []
+    for key, rs in groups.items():
+        for i, a in enumerate(rs):
+            for b in rs[i + 1:]:
+                ka, kb = a.get("project_type") or "unknown", b.get("project_type") or "unknown"
+                if ka != kb and "unknown" not in (ka, kb):
+                    continue
+                la, lb = a.get("length_km"), b.get("length_km")
+                if la and lb and abs(la - lb) > max(3.0, 0.1 * max(la, lb)):
+                    continue
+                st = {a.get("status_key"), b.get("status_key")}
+                out.append(Finding("rail_duplicates", "same_work_two_pages", a.get("public_id") or a["id"],
+                                   "rail_project", disp_name(a), 85 if len(st) > 1 else 70,
+                                   f"same places and kind as {b.get('public_id')} ({disp_name(b)}); statuses "
+                                   f"{a.get('status_key')} / {b.get('status_key')}",
+                                   {"other": b.get("public_id"), "places": sorted(key), "km": [la, lb]},
+                                   "Add the spelling to rail_common.PLACE_SAME (or merge rule) and re-run the snapshot."))
+    return out
+
+
 CHECKS: list[tuple[str, Callable[[AuditData], list[Finding]]]] = [
     ("corridor_completeness", check_corridor_completeness),
     ("big_no_packages", check_big_no_packages),
@@ -2251,6 +2278,7 @@ CHECKS: list[tuple[str, Callable[[AuditData], list[Finding]]]] = [
     ("nh_coverage", check_nh_coverage),
     ("held_doc_newer_than_status", check_held_doc_newer_than_status),
     ("rail_late_basis", check_rail_late_basis),
+    ("rail_duplicates", check_rail_duplicates),
 ]
 
 

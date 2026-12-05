@@ -977,7 +977,7 @@ function Headline({t, mode, summary, run, lateRun, reduced}: {t: ReturnType<type
 }
 
 const METRO_ORDER = ['fully_open', 'partly_open', 'under_construction', 'approved_not_started', 'awaiting_approval', 'on_hold', 'not_confirmed'];
-const RAIL_ORDER = ['under_construction', 'partly_commissioned', 'commissioned', 'sanctioned', 'sanctioned_not_started', 'dpr', 'announced', 'not_published'];
+const RAIL_ORDER = ['under_construction', 'partly_commissioned', 'commissioned', 'sanctioned', 'sanctioned_not_started', 'dpr', 'survey', 'announced', 'dropped', 'not_published'];
 /** The colour key of metro lines or rail works: every status the data has, with its count (lines and works, as the
  *  lists count them), the line style it is drawn in, and the page with all of them. */
 function ModeKey({t, kind, summary, heading, hint}: {t: ReturnType<typeof useT>; kind: 'metro' | 'rail'; summary: HomeSummary; heading: boolean; hint?: string | null}) {

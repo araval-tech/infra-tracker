@@ -26,6 +26,9 @@ How a title is made (`readable`):
   3. a rewrite that fails the check is not used: English falls back to the rule-based cleanup (`clean_en`, itself
      checked) or the official title; Hindi to the English title (or, for a Devanagari official title, to that title
      with its spacing tidied).
+  4. one set of names (`withhold`): a private name the rules of title_mask find in the official or the English title
+     is withheld in the official, English and Hindi titles alike; a readable title in which it cannot be found is not
+     shown. The export check fails when the three carry different counts of "[name withheld]".
 """
 from __future__ import annotations
 
@@ -480,6 +483,11 @@ _VIA_HI = re.compile(r"(?<![\u0900-\u097F])(?:होते\s+हुए|होत
 _CONNECT = re.compile(r"(?i)^(?:to|from|se|tak|tk|upto|till|via|and|aur|evam|avam|va|ke|ka|ki|me|mein|in|of|on|at|hote|"
                       r"hokar|marg|road|link|sampark)$|^(?:से|तक|और|एवं|के|का|की|में|होते|हुए|होकर|मार्ग|सड़क|संपर्क)$")
 _KM_SE = re.compile(r"(?i)(?<![a-z])ke\s+km\.?\s*-?\s*(\d[\d./+]*)\s+se(?![a-z])")
+_KM_LINK = re.compile(r"(?i)(?<![a-z])(?:road|rd|marg)\.?\s+km\.?\s*[-:]?\s*(\d+(?:\.\d+)?)\s+(?:to|se)\s+(?!km\b)[a-z]")
+_HI_WORK = re.compile(r"मरम्मत|निर्माण|चौड़ीकरण|सुदृढ़ीकरण|नवीनीकरण|उन्नयन|कार्य")
+_SUBHEAD = re.compile(r"(?<![A-Za-z])S\.?H\.?\s*[:.\-]*\s*(?=C\s?/\s?O|P\s?/\s?L|P\s+L\b|R\s?/\s?R|M\s?/\s?T|"
+                      r"(?i:providing|construction|const|repair|laying|widening|improvement|metalling|tarring|"
+                      r"wearing|re-?surfacing|painting))")
 
 
 def _names_near(text: str, start: int, end: int, forward: bool) -> list[str]:
@@ -544,6 +552,24 @@ def _relations(official: str, d: str, lang: str) -> list[str]:
             out.append("km relation changed")
         if lang == "hi" and not re.search(rf"(?:किमी|km)\.?\s*-?\s*{n}\s*(?:से|पर)", dd, re.I):
             out.append("km relation changed")
+    # "SR on X road km 57 to Y road": the link road from km 57 of X; never "repair of X road, km 57 to Y" (the work
+    # moved onto X) and in Hindi "X मार्ग के किमी 57 से", not "X मार्ग की विशेष मरम्मत, किमी 57 से"
+    lk = _KM_LINK.search(o)
+    if lk and not km:
+        n = re.escape(lk.group(1))
+        if lang == "en" and re.search(rf"(?i)(?:road|rd|marg)\s*[,;:–—-]\s*km\.?\s*-?\s*{n}\b", dd):
+            out.append("km link changed")
+        if lang == "hi":
+            for k in re.finditer(rf"(?:किमी|km)\.?\s*-?\s*{n}(?!\d)", dd, re.I):
+                road = list(re.finditer(r"मार्ग|सड़क|रोड", dd[:k.start()]))
+                if road and _HI_WORK.search(dd[road[-1].end():k.start()]):
+                    out.append("km link changed")  # "X मार्ग की विशेष मरम्मत, किमी 57 से Y"
+                    break
+    # "SH C/O R/wall": SH is the sub-head of the estimate, not a state highway that is built
+    if _SUBHEAD.search(o) and (re.search(r"(?:एसएच|SH)\s*(?:का|की|के)\s+(?:निर्माण|मरम्मत|चौड़ीकरण)|राज्य\s+राजमार्ग", dd)
+                               or re.search(r"(?i)(?:construction|repair|widening|improvement)\s+of\s+(?:the\s+)?SH\b|"
+                                            r"state\s+highway", dd)):
+        out.append("sub-head read as a road")
     # the two ends of "A to B" / "A se B" stay on their side, and a stretch stays a stretch ("Basti Mahason Road to
     # Mahason Tiraha par" is not "at Mahason Tiraha on Basti Mahason Road")
     so = [m for m in re.finditer(r"(?i)(?<![a-z])(?:to|se|upto|till)(?![a-z])", o)]
@@ -751,6 +777,148 @@ def plain_field(r: dict) -> dict | None:
     """The exported `title_plain` of a readable() result: {"en"?, "hi"?} with only what exists, or None."""
     d = {k: r[k] for k in LANGS if r.get(k)}
     return d or None
+
+
+# ------------------------------------------------------------------------------------------------ one set of names
+# The rules of title_mask read the cleaner English title better than the official one ("Vijay Gupta hous" is "Vijay
+# Gupta house" there), so the names to withhold are worked out once from the official title and its English one and
+# withheld in all three: a name the rules find in one is found in the others (the same letters, or in Hindi the same
+# consonants) and withheld there too. A readable title that would then carry a different count of "[name withheld]"
+# than the official one is dropped (the page shows the next one: Hindi -> English -> official), so the three never
+# disagree about who is named.
+_HON_WORDS = frozenset("shri shree sri sree sh smt shrimati srimati mr mrs ms late lt swargiya sv sva dr er adv ji jee "
+                       "sahab saheb".split())
+# what may follow a name in the same word: "Singhs field", "Biswalhouse", "panikatirahakeghar", "SEWARAMHOUSEAND"
+_GLUED = re.compile(r"(?i)(?:s|ke|ki|ka)$|(?:s|ke|ki|ka)?(?:house|hous|hosue|houe|houst|home|ghar|makaan|makan)")
+
+
+def _norm_index(text: str) -> tuple[str, list[int]]:
+    chars, idx = [], []
+    for i, ch in enumerate(text):
+        if ch.isalnum():
+            chars.append(ch.lower())
+            idx.append(i)
+    return "".join(chars), idx
+
+
+def _locate(text: str, name: str) -> list[tuple[int, int]]:
+    """Where a name withheld in another form of the title stands in `text`: the same letters, case, spaces and dots
+    aside ("Prabhakar Biswal" in "Prabhakar Biswalhouse", "Gopal Prajapati" in "GOPALPRAJAPATI"), else a run of words
+    with the same consonants ("Vijay Gupta" = "विजय गुप्ता"). [] when it is not there."""
+    blank = text.replace(MARK, " " * len(MARK))
+    words = [w for w in re.findall(r"[A-Za-z]+|[ऀ-ॣ०-ॿ]+", name) if w.lower() not in _HON_WORDS]
+    if not words:
+        return []
+    out: list[tuple[int, int]] = []
+    norm, idx = _norm_index(blank)
+    for cand in dict.fromkeys(["".join(re.findall(r"[^\W_]", name)).lower(), "".join(words).lower()]):
+        if len(cand) < 3:
+            continue
+        for m in re.finditer(re.escape(cand), norm):
+            a, b = idx[m.start()], idx[m.end() - 1] + 1
+            if a > 0 and blank[a - 1].isalnum():
+                continue  # not the start of a word
+            rest = re.match(r"[^\W_]*", blank[b:]).group(0)
+            if rest and not _GLUED.match(rest):
+                continue  # "Ram" in "Ramnagar", "Ramsingh"
+            out.append((a, b))
+        if out:
+            return out
+    # the same consonants: a name written in Devanagari, or spelt a little differently
+    core = [w for w in words if len(w) > 1 or _DEVA.search(w)]
+    want = re.sub(r"(.)\1+", r"\1", "".join(skeleton(w) for w in core))
+    if len(want) < 3:
+        return []
+    toks = [(m.group(0), m.start(), m.end()) for m in _TOKEN.finditer(blank)]
+    hits: list[tuple[int, int, int]] = []  # (distance, start, end)
+    for n in range(max(1, len(core) - 1), len(core) + 3):
+        for i in range(len(toks) - n + 1):
+            win = toks[i:i + n]
+            if any(_CONNECT.match(t) for t, _, _ in win) or all(_common(t) for t, _, _ in win):
+                continue  # ("K.K. Shukla" is not "स्कूल", school: s-k-l both)
+            sks = {""}
+            for t, _, _ in win:
+                sks = {x + y for x in sks for y in skeletons(t)}
+            sks = {re.sub(r"(.)\1+", r"\1", x) for x in sks}
+            if want in sks:
+                hits.append((0, win[0][1], win[-1][2]))
+            elif len(want) >= 5 and any(x[:1] == want[:1] and _close(x, want) for x in sks):
+                hits.append((min(_lev(x, want) for x in sks), win[0][1], win[-1][2]))
+    if not hits:
+        return []
+    best = min(h[0] for h in hits)  # the closest reading only ("अब्दुल रशीद भट", not "अब्दुल रशीद")
+    for _, a, b in sorted(hits, key=lambda h: (h[1], -h[2])):
+        if _ != best or any(a < y and x < b for x, y in out):
+            continue
+        lead = re.search(r"(?:(?:[A-Za-z]|[ऀ-ॿ]{1,3})\.\s*)+$", blank[:a])  # initials: "K.K." / "के.के."
+        out.append((lead.start() if lead and len(words) > len(core) else a, b))
+    return out
+
+
+def _cut(text: str, spans: list[tuple[int, int]]) -> str:
+    """`text` with each span replaced by the marker ("Fatte Singhs field" -> "[name withheld]'s field")."""
+    merged: list[list[int]] = []
+    for a, b in sorted(spans):
+        if merged and a <= merged[-1][1] + (1 if text[merged[-1][1]:a].isspace() else 0):
+            merged[-1][1] = max(merged[-1][1], b)
+        else:
+            merged.append([a, b])
+    out, last = [], 0
+    for a, b in merged:
+        out.append(text[last:a])
+        rest = re.match(r"[^\W_]*", text[b:]).group(0)
+        if rest.lower() == "s":
+            out.append(MARK + "'s")
+            b += 1
+        else:
+            out.append(MARK + (" " if rest else ""))
+        last = b
+    out.append(text[last:])
+    return "".join(out)
+
+
+@lru_cache(maxsize=65536)
+def _withhold(official: str, en: str | None, hi: str | None) -> tuple[str, str | None, str | None]:
+    from .title_mask import spans
+    forms = {"title": official, "en": en, "hi": hi}
+    forms = {k: v for k, v in forms.items() if v}
+    for _ in range(8):
+        # names from the official title and the English one (the rules read Latin letters; Hindi only receives)
+        found = {k: spans(v) for k, v in forms.items() if k != "hi"}
+        named = [(k, forms[k][a:b]) for k, sp in found.items() for a, b in sp]
+        if not named:
+            break
+        new = {}
+        for k, v in forms.items():
+            cut = list(found.get(k, []))
+            for k2, nm in named:
+                if k2 != k:
+                    cut += _locate(v, nm)
+            new[k] = _cut(v, cut) if cut else v
+        if new == forms:
+            break
+        forms = new
+    title = forms["title"]
+    n = title.count(MARK)
+    out = {k: forms.get(k) for k in LANGS}
+    for k in LANGS:
+        if out[k] and (out[k].count(MARK) != n or k == "en" and out[k] == title):
+            out[k] = None
+    if en and out["en"] is None and not _DEVA.search(title):
+        cand = clean_en(title)  # the English title was dropped: the rule-based cleanup of the title as now withheld
+        if cand != title and cand.count(MARK) == n and not problems(title, cand, "en") and not spans(cand):
+            out["en"] = cand
+    return title, out["en"], out["hi"]
+
+
+def withhold(official: str | None, plain: dict | None) -> tuple[str | None, dict | None]:
+    """(official title, title_plain) with the same private names withheld in the official title and in each readable
+    title, and the same count of "[name withheld]" in all of them (contract 2.33). Idempotent."""
+    if not official:
+        return official, plain
+    title, en, hi = _withhold(official, (plain or {}).get("en"), (plain or {}).get("hi"))
+    d = {k: v for k, v in (("en", en), ("hi", hi)) if v}
+    return title, d or None
 
 
 # ------------------------------------------------------------------------------------------------ the store

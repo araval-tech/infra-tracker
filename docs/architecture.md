@@ -441,8 +441,10 @@ Hindi titles. Pages in Hindi show `hi`, falling back to `en`; the other five lan
    "to" / "from" / "via" (तक / होते हुए) where the official title has no route word, none lost where it has one; the
    two ends of "A to B" / "A se B" on their own side; the place before *hote hue* (or after "via") is the via place
    ("A se B hote hue C tak" is "from A via B to C", never "A to B via C"); "X marg ke km N se Y" never becomes "X road
-   from km N to Y"; abbreviations other than the listed ones kept; the withheld-name marker as often; the right
-   script; a sane length.
+   from km N to Y"; "SR on X road km 57 to Y road" (the link road from km 57 of X) never puts the work on X ("repair
+   of X road, km 57 to Y", "X मार्ग की विशेष मरम्मत, किमी 57 से Y"); "SH C/O R/wall" (SH = the estimate's sub-head)
+   never "construction of SH" or a state highway; abbreviations other than the listed ones kept; the withheld-name
+   marker as often; the right script; a sane length.
 3. **What is shown.** English: the checked rewrite for titles written in English; for titles written in Hindi the
    rule-based cleanup (`clean_en`: spacing, labels, listed short forms and typos, case; codes such as OR2407 and A2
    and letter-spaced capitals kept as written), itself checked, else the official title. **English rewrites of titles
@@ -453,9 +455,16 @@ Hindi titles. Pages in Hindi show `hi`, falling back to `en`; the other five lan
    official title: itself, spacing tidied).
 4. **Private names.** `title_mask` withholds more private people's names (06-Dec-2026: a bare name before house /
    tubewell after "by / in / road / or", Hindi possessions such as *ghota, gonda, gher*, "X wali gali", two or three
-   words ending in a surname at the ends of "to / se / tak", and names listed next to a withheld one). The export
-   masks every official title with today's rules before its readable titles are made, so a rewrite never repeats a
-   name; `tracker tenders titles` (and `tracker redact-names`) delete stored rewrites of titles no tender has any more.
+   words ending in a surname at the ends of "to / se / tak", and names listed next to a withheld one), and leaves
+   offices, states, institutions, squares, villages on a route or at the ends of a link road, and anything inside
+   Devanagari alone. The export masks every official title with today's rules before its readable titles are made,
+   so a rewrite never repeats a name; `tracker tenders titles` (and `tracker redact-names`) delete stored rewrites of
+   titles no tender has any more. **One set of names** (`tender_titles.withhold`, in `build_rows` and again in the
+   export gate): the rules read the cleaner English title better ("Vijay Gupta hous" is "Vijay Gupta house" there),
+   so a name they find in the official or the English title is withheld in the official, English and Hindi titles
+   alike (found again by its letters, or in Devanagari by its consonants); a readable title in which it cannot be
+   found is not shown. `tender_export.check` fails when `title`, `title_plain.en` and `title_plain.hi` carry
+   different counts of "[name withheld]" (rows, `most_extended`, detail files).
 
 First run (05-Dec-2026, on a copy of the database): 20,908 distinct transport titles, 1,046 batch requests (959
 Haiku, 87 Sonnet), **$2.37** at batch prices (~$0.09 per 1,000 English titles and ~$1.75 per 1,000 Hindi ones at
@@ -463,7 +472,12 @@ direct prices); the 328 titles the new name rules changed were sent again for $0
 (20,906 titles): English shows 17,649 checked rewrites (84.4 %), 2,095 rule-based cleanups (10.0 %) and 1,162
 official titles (5.6 %); 18,194 (87.0 %) differ from the official title. Hindi shows 15,260 checked rewrites (73.0 %);
 the other 5,646 show the English title. The new name rules withhold names in 302 more transport titles (341 of all
-27,347 stored titles; three samples of 50 read for places named after people, which stay). The Hindi word list was
+27,347 stored titles; three samples of 50 read for places named after people, which stay). After the second check of
+06-Dec-2026 (one set of names, the link-road and sub-head checks, tighter rules): English 17,555 checked rewrites,
+2,178 rule-based cleanups, 1,173 official titles; Hindi 15,239; 345 transport titles have a name withheld that the
+rules before this change left (44 of them found through their English title); every exported title, English and Hindi
+title carries the same count of markers (44,428 objects checked). The 43 titles whose withheld words changed were
+sent again for $0.05. The Hindi word list was
 learned from the rewrites (words in two titles or more that are no name of their official title, reviewed), so new
 titles pass somewhat less often until it is refreshed (`scripts/build_tender_words.py` rebuilds the English one).
 Daily: 400–1,260 new transport titles on a crawl day (20–28 Nov 2026), about $0.09–0.29 a day.

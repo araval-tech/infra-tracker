@@ -37,6 +37,7 @@ from . import config, db, export, plain
 from .costs import calibrate_emd, calibration_org, rupees
 from .tender_class import RULES_VERSION, SECTORS, SIMPLE_KINDS, TRANSPORT_SECTORS
 from .tender_geo import canon_district, official_districts, slug
+from .names import MARKER
 from .title_mask import mask
 
 IST = ZoneInfo("Asia/Kolkata")
@@ -177,10 +178,12 @@ def build_rows(conn, today: date, keep: set[str] | None = None) -> tuple[list[di
             "_nhai": t.source == "cppp" and t.org == NHAI,
         })
     # the readable title per language beside the official one (contract 2.33, tender_titles.py)
-    from .tender_titles import plain_field, readable_all
+    # and the same private names withheld in all of them (tender_titles.withhold: the rules may read the English one
+    # better than the official one)
+    from .tender_titles import plain_field, readable_all, withhold
     plain = readable_all(conn, [r["title"] or "" for r in rows])
     for r in rows:
-        r["title_plain"] = plain_field(plain[r["title"] or ""])
+        r["title"], r["title_plain"] = withhold(r["title"], plain_field(plain[r["title"] or ""]))
     rows.sort(key=lambda r: (r["published"] or "", r["id"]), reverse=True)
     return rows, {"cfg": cfg}
 
@@ -485,6 +488,14 @@ def check(out_dir: Path) -> list[str]:
     missing = [i for i in ids if not (out_dir / DIR / "d" / f"{i}.json").exists()]
     if missing:
         errs.append(f"{DIR}/d: {len(missing)} listed tenders without a detail file (e.g. {sorted(missing)[:3]})")
+    for r in index.get("most_extended", []):
+        errs.extend(_marker_check(f"{DIR}/index.json most_extended", r))
+    for i in sorted(ids):
+        p = out_dir / DIR / "d" / f"{i}.json"
+        if p.exists():
+            d = read(f"{DIR}/d/{i}.json")
+            if isinstance(d, dict):
+                errs.extend(_marker_check(f"{DIR}/d/{i}.json", d))
     return errs
 
 
@@ -506,7 +517,17 @@ def _check_rows(rel: str, rows: list[dict], ids: set[str]) -> list[str]:
         tp = r.get("title_plain")
         if tp is not None and (not isinstance(tp, dict) or set(tp) - {"en", "hi"} or not all(isinstance(v, str) and v for v in tp.values())):
             errs.append(f"{rel}[{r['id']}]: bad title_plain")
+        errs.extend(_marker_check(rel, r))
     return errs
+
+
+def _marker_check(rel: str, r: dict) -> list[str]:
+    """The official title and each readable title withhold the same names: the same count of "[name withheld]"."""
+    tp = r.get("title_plain") if isinstance(r.get("title_plain"), dict) else {}
+    counts = [(r.get("title") or "").count(MARKER)] + [v.count(MARKER) for v in tp.values() if isinstance(v, str)]
+    if len(set(counts)) > 1:
+        return [f"{rel}[{r.get('id')}]: names withheld differ between the official and readable titles {counts}"]
+    return []
 
 
 def write_tenders(out_dir: Path, *, db_path: Path | None = None, engine=None, today: date | None = None) -> dict:

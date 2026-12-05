@@ -207,6 +207,11 @@ def test_dump_and_import_carry_rewrites_to_another_database(engine, tmp_path):
     ("(Molik Nidhi) Construction of CC Road at Pappu Parihar Wali Gali. Zone No.03", ["Pappu"], ["Wali Gali", "Zone No.03"]),
     ("Gram Panditpur me Pulia se Shiv Prasad Pandey, Nand Kumar, Ram Lal ke ghar tak Interlocking", ["Pandey", "Nand"],
      ["Gram Panditpur", "Pulia"]),
+    ("Construction of R.C.C drain from behind Vijay Gupta hous to culvert near the bus stand", ["Vijay"], ["behind", "hous"]),
+    ("W-05 C.C ROAD MUNNA DHAKRE TO SHIV DEVI HOUSE AND HARI SHANKAR HOUSE TO NAALE TAK", ["HARI"], ["NAALE TAK"]),
+    ("Repair of Lane Drain from PWD Road NHO of Mohd Iqbal Rather to the main road", ["Iqbal"], ["PWD Road NHO of"]),
+    ("up to the area beyond Satyadev Gupta's orchard", ["Satyadev"], ["the area beyond"]),
+    ("from Mohalla Wajidpur South Jagdish Srivastava's house to Police Line lane", ["Jagdish"], ["Mohalla Wajidpur South"]),
 ])
 def test_more_private_names_are_withheld(title, gone, kept):
     m = title_mask.mask(title)
@@ -236,6 +241,88 @@ def test_places_named_after_people_stay(title):
             assert w in m, (w, m)
 
 
+@pytest.mark.parametrize("title", [
+    # offices, states, institutions, squares and villages: the readable titles read these better than the official
+    # ones, and nothing of them may be withheld (verify-pr45b)
+    "Internal road in the campus of Central Training Institute, Jharkhand Home Guard, Dhurwa, Ranchi",
+    "Road through the club house up to the District Development Officer's residence, length 511 m.",
+    "Special repair of the connecting road from the GM's bungalow to the Officers Club",
+    "Repair of the approach road extending up to the Pradhan's village head's house",
+    "Retaining wall at km 1 from Chauradev Marg, Pradhan's house to Ludhani border",
+    "CC road and drain work from Station Road to M.S. Chauhan degree college, Mainpuri",
+    "CC road and drain work from Station Road to MS Chauhan Degree College, Mainpuri",
+    "Construction of link road, Mohalla Late Haji Shafi, Halqa Ward No. 2, Panchayat Ujhan",
+    "Construction Of CC Road From Katiya Bakhal To Jhula Chok Yadav Dharmshala Under Ward-31",
+    "Special repair of the road from Pan Baba passing through Ahirauli Tiwari to Baragaon",
+    "Providing PVC pipe in Moh. Bhardwaj wali Gali in ward No. 14",
+    "Interlocking tiles on the road from Rajesh Rawat Memorial to Mulla Chowk",
+    "Special repair at km 1-350 of the connecting road to Machhariya Daljit Kunwar Khas Tola",
+    "आउटलेट RD 6800-TR दरियावाला सब Mr पर जलमार्ग का विस्तार",
+    "Road signage from Mithaiwala Crossing to Manoj Pandey Crossing near the old bridge",
+    "CC nala at Beti Bachao Chouraha Pradeep Jain to the main road",
+])
+def test_offices_places_and_hindi_words_are_not_withheld(title):
+    m = title_mask.mask(title)
+    for w in ("Jharkhand", "District Development Officer", "GM's", "Pradhan's village head's", "Pradhan's house",
+              "Degree College", "degree college", "Mohalla Late Haji Shafi", "Jhula Chok", "Ahirauli Tiwari", "Moh.",
+              "Rajesh Rawat Memorial", "Daljit Kunwar Khas Tola", "जलमार्ग", "Manoj Pandey Crossing", "Beti Bachao Chouraha"):
+        if w in title:
+            assert w in m, (w, m)
+    assert "Moh. " + MARK in title_mask.mask("Providing PVC pipe in Moh. Bhardwaj wali Gali in ward No. 14")
+
+
+# ---------------------------------------------------------------------------------------------- one set of names
+@pytest.mark.parametrize("official, plain, gone", [
+    ("Construction of CC Road from NH-55 to Prabhakar Biswalhouse Aandamunda under DMF",
+     {"en": "Construction of CC road from NH-55 to Prabhakar Biswal house, Aandamunda, under DMF",
+      "hi": "DMF के तहत NH-55 से आंदामुंडा में प्रभाकर बिस्वाल के मकान तक सीसी सड़क का निर्माण"},
+     ["Prabhakar", "प्रभाकर", "बिस्वाल"]),
+    ("Construction of Paver Road Gautam Kirana Store to K.K. Shukla house in Ward No. 01",
+     {"en": "Construction of paver road from Gautam Kirana Store to K.K. Shukla house in Ward No. 01",
+      "hi": "वार्ड सं. 01 में गौतम किराना स्टोर से के.के. शुक्ला के मकान तक पेवर सड़क का निर्माण"},
+     ["Shukla", "शुक्ला", "के.के."]),
+    ("Road from the Pradhan Mantri Road at Sumerpur passing by Fatte Singhs field up to Mansuriya village",
+     {"en": "Road from the Pradhan Mantri road at Sumerpur passing by Fatte Singh's field up to Mansuriya village"},
+     ["Fatte"]),
+    ("Repair from PWD Road to House Abdul Rasheed Bhat, ward no. 4",
+     {"en": "Repair from PWD road to the house of Abdul Rasheed Bhat, ward no. 4",
+      "hi": "पीडब्ल्यूडी सड़क से अब्दुल रशीद भट के मकान तक मरम्मत, वार्ड सं. 4"},
+     ["Rasheed", "रशीद", "भट"]),
+])
+def test_names_are_withheld_alike_in_every_form(official, plain, gone):
+    title, tp = tt.withhold(official, plain)
+    forms = [title, *tp.values()]
+    assert len(tp) == len(plain), tp
+    assert len({f.count(MARK) for f in forms}) == 1 and title.count(MARK) >= 1, forms
+    assert not any(g in f for g in gone for f in forms), forms
+    assert tt.withhold(title, tp) == (title, tp)  # idempotent: the export gate runs it again
+    assert "Gautam Kirana Store" in title or "Gautam" not in official
+    if "Singhs" in official:
+        assert f"{MARK}'s field" in title
+
+
+def test_a_readable_title_whose_name_cannot_be_found_is_dropped():
+    official = "CC road 150 meters from Shoka Nagla Road to Ajay house"
+    title, tp = tt.withhold(official, {"en": "CC road, 150 meters from Shoka Nagla road to Ajay house",
+                                       "hi": "शोका नगला सड़क से अजय के मकान तक 150 मीटर सीसी सड़क"})
+    assert MARK in title and tp["en"].count(MARK) == 1 and "hi" not in tp  # "Ajay" is too short to find in Devanagari
+    assert tt.withhold("Road to Patel Nagar", {"en": "Road to Patel Nagar via the canal"}) == \
+        ("Road to Patel Nagar", {"en": "Road to Patel Nagar via the canal"})
+    assert tt._locate("Road from Ramnagar to Ramsingh Pura", "Ram") == []  # never a piece of another word
+    assert tt._locate("Road from Lalji panikatirahakeghar se X", "Lalji Panikatiraha") == [(10, 28)]
+
+
+def test_export_gate_and_check_hold_the_counts_together():
+    from infra_tracker import tender_export
+    row = {"tender_id": "x", "id": "up-1", "title": "Drain from behind Vijay Gupta hous to culvert",
+           "title_plain": {"en": "Drain from behind Vijay Gupta house to the culvert", "hi": "विजय गुप्ता के मकान के पीछे से कलवर्ट तक नाला"}}
+    out = title_mask.mask_export({"rows": [row]}, every_title=True)["rows"][0]
+    assert "Vijay" not in json.dumps(out, ensure_ascii=False) and "विजय" not in json.dumps(out, ensure_ascii=False)
+    assert tender_export._marker_check("f", out) == []
+    bad = {**out, "title": "Drain from behind Vijay Gupta hous to culvert"}
+    assert tender_export._marker_check("f", bad)
+
+
 # ---------------------------------------------------------------------------------------------- relations
 @pytest.mark.parametrize("official, display, lang, why", [
     ("Repairing of Link Road Lauhvan khaki baba to keshav dham hote huye naglakaji.",
@@ -251,6 +338,13 @@ def test_places_named_after_people_stay(title):
     ("Janpad Basti Me Basti Mahason Road to Mahason Tiraha Par Sadak Suraksha Ka Karya",
      "Road safety work at Mahason Tiraha on Basti Mahason Road in Janpad Basti", "en", "relation lost"),
     ("Kachhwaha purva sampark marg ki marammat", "Repair of Kachhwaha east link road", "en", "names lost"),
+    ("SR ON SHIKOHABAD BHOGAON ROAD KM 57 TO NAGLA MANGALI ROAD",
+     "शिकोहाबाद–भोगांव मार्ग की विशेष मरम्मत, किमी 57 से नगला मंगली मार्ग", "hi", "km link changed"),
+    ("SR ON SHIKOHABAD BHOGAON ROAD KM 57 TO NAGLA MANGALI ROAD",
+     "Special repair of the Shikohabad–Bhogaon road, km 57 to Nagla Mangali road", "en", "km link changed"),
+    ("RRD on Gird nallah to Sadyana road KM. 0/00 to 3/00. (SH C/O R/wall at RD 2/910 to 2/921)",
+     "गिर्द नाला से सद्याना सड़क तक आरआरडी, किमी 0/00 से 3/00 (एसएच का निर्माण, आरडी 2/910 से 2/921 पर रिटेनिंग वॉल)", "hi",
+     "sub-head read as a road"),
 ])
 def test_relations_are_checked(official, display, lang, why):
     assert any(p.startswith(why) for p in tt.problems(official, display, lang)), tt.problems(official, display, lang)
@@ -263,6 +357,12 @@ def test_relations_are_checked(official, display, lang, why):
      "लौहवन खाकी बाबा से केशव धाम होते हुए नगलाकाजी तक संपर्क मार्ग की मरम्मत", "hi"),
     ("Special Repair HHAAJ Marg Ke Km-38 SE Sultanpur Ghosh Sampark Marg",
      "HHAAJ मार्ग के किमी 38 से सुल्तानपुर घोष संपर्क मार्ग की विशेष मरम्मत", "hi"),
+    ("SR ON SHIKOHABAD BHOGAON ROAD KM 57 TO NAGLA MANGALI ROAD",
+     "शिकोहाबाद भोगांव मार्ग के किमी 57 से नगला मंगली मार्ग की विशेष मरम्मत", "hi"),
+    ("SR ON SHIKOHABAD BHOGAON ROAD KM 57 TO NAGLA MANGALI ROAD",
+     "Special repair on Shikohabad Bhogaon road km 57 to Nagla Mangali road", "en"),
+    ("Upgradation of Ding Makhosarani road Km 0.00 to 7.80 Road ID 5817",
+     "Upgradation of Ding Makhosarani road, km 0.00 to 7.80, Road ID 5817", "en"),
 ])
 def test_faithful_relations_pass(official, display, lang):
     assert tt.problems(official, display, lang) == []

@@ -1564,6 +1564,7 @@
     },
     "late_by": "Late by {duration}",
     "open_km": "{open} of {total} km running",
+    "running_measured": "{km} km of it measured on the map (OpenStreetMap): no official length is held for those lines",
     "open_km_only": "at least {open} km running",
     "cities_title": "Cities",
     "city_title": "Metro in {city}",
@@ -2250,6 +2251,7 @@
         "note": "Note"
       },
       "km": "{km} km",
+      "km_about": "about {km} km",
       "show_no_status": "Show them",
       "hidden_no_status": {
         "one": "{n} more has no status",
@@ -3387,6 +3389,7 @@
       "hint_state": "Point at a state, or tap its pin, to fly there on the map.",
       "show_on_map": "Show {name} on the map",
       "running": "{km} km running",
+      "running_about": "about {km} km running",
       "projects": {
         "one": "{count} project",
         "other": "{count} projects"

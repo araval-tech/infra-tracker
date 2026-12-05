@@ -563,7 +563,7 @@ export function buildMetro(X, {dir, tendersFor}) {
           }
         : null,
       when: (pl.when?.lines ?? []).map((l) => ({msg: bm(l), src: mSrc(l.source)})).filter((l) => l.msg),
-      facts: {length_km: c.facts?.length_km ?? null, stations: c.facts?.stations ?? null, open_km: c.facts?.open_km ?? null, termini: c.facts?.termini ?? [], progress_pct: c.facts?.progress_pct ?? null, progress_as_of: c.facts?.progress_as_of ?? null, target: c.facts?.target ?? null, target_project: c.facts?.target_scope === 'project' ? c.facts?.target_project ?? null : null, construction: c.facts?.construction_type ?? null, sanctioned: c.facts?.sanctioned ?? []},
+      facts: {length_km: c.facts?.length_km ?? null, stations: c.facts?.stations ?? null, open_km: c.facts?.open_basis === 'osm' ? null : c.facts?.open_km ?? null, termini: c.facts?.termini ?? [], progress_pct: c.facts?.progress_pct ?? null, progress_as_of: c.facts?.progress_as_of ?? null, target: c.facts?.target ?? null, target_project: c.facts?.target_scope === 'project' ? c.facts?.target_project ?? null : null, construction: c.facts?.construction_type ?? null, sanctioned: c.facts?.sanctioned ?? []},
       sections: (m.sections ?? []).map((s) => ({date: s.date ?? null, fy: s.fy ?? null, from: s.from ?? null, to: s.to ?? null, km: s.km ?? null, src: mSrc(s.source)})),
       targets: (m.target_history ?? []).map((x) => ({date: x.date, text: x.text ?? null, basis: x.basis ?? null, stated_on: x.stated_on ?? null, moved: x.moved_by_days ?? null, src: mSrc(x.source), repeated: (x.repeated_in ?? []).length})),
       stations: (m.stations ?? []).map((s) => ({name: s.name, status: s.status})),
@@ -602,6 +602,8 @@ export function buildMetro(X, {dir, tendersFor}) {
     by_status: ct.by_status,
     late: ct.late,
     open_km: ct.open_km,
+    // 2.32: the part of open_km measured on OpenStreetMap (fully open lines with no sourced length): said "about"
+    open_km_approx: ct.open_km_approx ?? 0,
     ids: lines.filter((l) => l.city === ct.city).map((l) => l.id),
     systems: [...new Set(lines.filter((l) => l.city === ct.city).map((l) => l.system))],
   }));

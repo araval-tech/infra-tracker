@@ -69,6 +69,21 @@ def llm_calls_used(eng) -> int:
             db.llm_cache.c.purpose.like("metro_extract%"))).scalar() or 0
 
 
+# The deterministic rules' version: when it changes, the next `extract` (the daily run's too) reads every stored
+# document again once, so the stored facts follow the new rules without a manual `extract --force`. The version read
+# last is kept in source_status ("metro_rules"). 2026-12-05.1: a stretch of another line, split station counts, decorated
+# trains (docs/architecture.md "Status, targets and costs").
+RULES_VERSION = "2026-12-05.1"
+RULES_STATUS = "metro_rules"
+
+
+def rules_stale(eng) -> bool:
+    from .. import db
+    with eng.connect() as conn:
+        r = conn.execute(select(db.source_status.c.detail).where(db.source_status.c.source == RULES_STATUS)).first()
+    return (r.detail if r else None) != RULES_VERSION
+
+
 def rule_docs(eng, run_id: str, cat, force: bool = False) -> int:
     """Deterministic facts (annexure tables, narrative sentences) for Parliament answers, corporation pages and news;
     derived data, replaced per document. Wikipedia keeps its own (discovery-only) facts."""
@@ -99,10 +114,14 @@ def extract(eng, *, use_llm: bool = False, max_calls: int | None = None, sources
 
     cat = mc.cached()
     run_id = _start(eng, "metro_extract")
-    stats = {"rule_facts": metro_pib.rule_extract(eng, run_id, cat, force=force),
+    stale = rules_stale(eng)
+    force = force or stale  # the rules changed since the stored facts were read: read every document again once
+    stats = {"rules_reread": stale, "rule_facts": metro_pib.rule_extract(eng, run_id, cat, force=force),
              "table_facts": rule_docs(eng, run_id, cat, force=force), "llm_docs": 0, "llm_facts": 0,
              "llm_verified": 0, "llm_dropped_unverified": 0}
     # curated facts (config/metro_curated.toml): each kept only while its quote is in the stored source
+    if stale:
+        ms.set_status(eng, RULES_STATUS, "works", RULES_VERSION)  # every stored document has been read by these rules
     from . import metro_curated
     try:
         stats["curated"] = metro_curated.apply(eng, cat, run_id, log=log)

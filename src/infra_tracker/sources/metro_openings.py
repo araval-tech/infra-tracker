@@ -189,6 +189,16 @@ def completed_and_running_facts(doc: dict, cat: mc.Catalogue, sents: list[str], 
     return out
 
 
+def stretch_of_another_line(cat: mc.Catalogue, line: mc.Line, a: str, b: str) -> bool:
+    """Both ends of the stretch are places of another line of the system and not both of this one: 'Baranagar -
+    Dakshineshwar (2 km) has been commissioned' under the Pink Line's corridor row is the Blue Line's Dakshineswar
+    extension (shared track), never the Pink Line's opening (RC7)."""
+    if mc.place_on_line(line, a) and mc.place_on_line(line, b):
+        return False
+    return any(mc.place_on_line(o, a) and mc.place_on_line(o, b) for o in cat.lines.values()
+               if o.system == line.system and o.id != line.id)
+
+
 def section_commissioned_facts(doc: dict, cat: mc.Catalogue, sents: list[str], doc_systems: list[str]) -> list[dict]:
     """'(iii) New Garia - Belaghata - Dum Dum Airport (32 km): New Garia - Belaghata (9.8 km) has been commissioned and
     balance work ... has been taken up': the open length of a section, for the line the sentence names. Never a status."""
@@ -201,6 +211,9 @@ def section_commissioned_facts(doc: dict, cat: mc.Catalogue, sents: list[str], d
             line = _one_line(cat, s[: m.end()], cat.systems_in_text(s) or doc_systems)
             km = float(m.group("km"))
             if line is None or not 0 < km <= 60:
+                continue
+            a, b = m.group("a").strip(" -–"), m.group("b").strip(" -–")
+            if stretch_of_another_line(cat, line, a, b):
                 continue
             out.append(_fact(f"line:{line.id}", "operational_km",
                              {"number": km, "from": m.group("a").strip(" -–"), "to": m.group("b").strip(" -–"), "section": True},

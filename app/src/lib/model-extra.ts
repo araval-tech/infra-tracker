@@ -353,7 +353,7 @@ export type MetroRow = {
   parent: string | null;
   tenders: number;
 };
-export type MetroCity = {city: string; slug: string; state: string; lines: number; by_status: Record<string, number>; late: number; open_km: number; ids: string[]; systems: string[]; awards?: {count: number; with_value: number; corps: string[]; rows: MetroAward[]} | null};
+export type MetroCity = {city: string; slug: string; state: string; lines: number; by_status: Record<string, number>; late: number; open_km: number; /** 2.32: km of open_km measured on OpenStreetMap (no sourced length): shown as "about" */ open_km_approx?: number; ids: string[]; systems: string[]; awards?: {count: number; with_value: number; corps: string[]; rows: MetroAward[]} | null};
 export type MetroSummary = {
   as_of: string;
   lines: number;

@@ -57,10 +57,15 @@ def load(path: Path | None = None) -> list[dict]:
 
 def validate(docs: list[dict], cat: mc.Catalogue) -> list[str]:
     errs = []
+    seen_urls: set[str] = set()
     for d in docs:
         url = d.get("url") or ""
         if not url.startswith("https://"):
             errs.append(f"doc {url!r}: url must be https")
+        if url in seen_urls:
+            # facts are replaced per document: a second entry for the same URL would silently drop the first's
+            errs.append(f"doc {url}: listed twice (put every fact of one document under one [[doc]])")
+        seen_urls.add(url)
         if d.get("source") and d["source"] not in DOC_SOURCES:
             errs.append(f"doc {url}: source {d['source']!r} not in {sorted(DOC_SOURCES)}")
         for f in d.get("fact", []):

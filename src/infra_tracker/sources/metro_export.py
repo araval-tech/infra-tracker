@@ -103,9 +103,6 @@ def status_block(a: dict, today: date) -> dict:
     if key in ("approved_not_started", "under_construction", "partly_open"):
         if not a.get("target"):
             out["late_text"] = plain.t("metro.late.no_date")
-        elif a.get("target_passed_extent_unknown"):
-            out["late_text"] = plain.t("metro.late.extent_unknown", target=_target_label(a),
-                                       source=_src_label(a.get("target_source")))
         elif late:
             by = plain.t("late.by_human", human=plain.human_days(days), days=days) if days >= 30 else \
                 plain.plural("late.by_days", days, days=days)
@@ -118,6 +115,13 @@ def status_block(a: dict, today: date) -> dict:
                 out["late_text"] = plain.t("metro.late.full", late_by=by, target=_target_label(a),
                                            source=_src_label(src))
             out["late_caveat"] = plain.t("metro.late.caveat")
+        elif a.get("target_tier") == "news" and a.get("target_passed"):
+            # a date only news gives is shown, never counted late (metro_registry, RC4)
+            out["late_text"] = plain.t("metro.late.news_only", target=_target_label(a),
+                                       source=_src_label(a.get("target_source")))
+        elif a.get("target_passed_extent_unknown"):
+            out["late_text"] = plain.t("metro.late.extent_unknown", target=_target_label(a),
+                                       source=_src_label(a.get("target_source")))
         else:
             out["late_text"] = plain.t("metro.late.on_time")
     elif key != "fully_open" and a.get("target") and a.get("target_passed"):
@@ -198,6 +202,10 @@ def _section(o: dict) -> str:
     return plain.t("metro.section.unnamed")
 
 
+def _done(a: dict) -> bool:
+    return a.get("status") == "fully_open"
+
+
 def when(a: dict) -> dict:
     lines = []
     for s in a.get("sanctioned") or []:
@@ -216,7 +224,8 @@ def when(a: dict) -> dict:
         else:
             it = plain.item("metro.when.opened", section=_section(o), date=plain.fmt_date(o["date"]))
         lines.append(_with_src(it, o.get("source")))
-    if a.get("target"):
+    done = a.get("status") == "fully_open"  # RC13: a running line shows no works progress and no "due" date
+    if a.get("target") and not done:
         if a.get("target_derived"):
             it = plain.item("metro.when.target_derived", date=plain.fmt_date(a["target"]), years=int(_years(a)),
                             source=_src_label(a.get("target_source")))
@@ -232,7 +241,7 @@ def when(a: dict) -> dict:
             lines.append(_with_src(plain.item("metro.when.target_moved", old=plain.fmt_date(prev["date"]),
                                               new=plain.fmt_date(cur["date"]), delta=plain.human_delta(cur['moved_by_days'])),
                                    cur.get("source")))
-    if a.get("progress_pct") is not None:
+    if a.get("progress_pct") is not None and not done:
         if a.get("progress_scope") == "project":
             proj = next((p["name"] for p in a["projects"] if p.get("progress_source") and
                          p["progress_source"].get("fact_id") == (a.get("progress_source") or {}).get("fact_id")), None)
@@ -309,10 +318,13 @@ def card(r: dict, a: dict, hist: list, events: list, stations: list, cat: mc.Cat
         "status": st, "data_quality": dq_block(a),
         "plain": {"what": what(a, cat), "where": where(a), "who": who(a), "cost": cost(a), "when": when(a)},
         "facts": {"length_km": a.get("length_km"), "stations": a.get("stations"), "open_km": a.get("open_km"),
+                  "open_basis": a.get("open_basis"),  # 2.32: length | sections | figure | osm (measured on the map)
                   "construction_type": a.get("construction_type"), "city": a["city"], "state": a["state"],
                   "system": a["system_name"], "corp": a["corp"], "parent": a.get("parent"), "termini": a.get("termini"),
-                  "progress_pct": a.get("progress_pct"), "progress_as_of": a.get("progress_as_of"),
-                  "target": a.get("target"), "target_scope": a.get("target_scope"),
+                  # 2.32: a fully open line carries no works progress and no target (the history keeps them)
+                  "progress_pct": None if _done(a) else a.get("progress_pct"),
+                  "progress_as_of": None if _done(a) else a.get("progress_as_of"),
+                  "target": None if _done(a) else a.get("target"), "target_scope": a.get("target_scope"),
                   "target_project": a.get("target_project"), "sanctioned": [s.get("date") for s in a.get("sanctioned") or []]},
         "history": hist,
         "events": sorted(({"id": e["id"], "stage": e["stage"], "event_type": e["event_type"], "date": e.get("event_date"),
@@ -320,6 +332,7 @@ def card(r: dict, a: dict, hist: list, events: list, stations: list, cat: mc.Cat
                            "source_url": e.get("source_url"),
                            "extra": {k: v for k, v in (db.loads(e.get("data"), {}) or {}).items()
                                      if k in ("field", "old", "new", "delta_days", "delta_inr", "pct", "old_status",
+                                              "correction",
                                               "new_status", "observed_on", "source", "source_title")}}
                           for e in events), key=lambda e: (e["date"] or "9999", e["id"])),
         "geometry": g, "centroid": [r["centroid_lon"], r["centroid_lat"]] if r.get("centroid_lon") is not None else None,
@@ -352,10 +365,11 @@ def min_row(r: dict, a: dict, c: dict) -> dict:
         "id": r["public_id"], "agency": r["agency"], "system": a["system"], "city": a["city"], "state": a["state"],
         "cat": metro_category(r["agency"]),  # 2.7: map filter, "metro" | "fast" (Namo Bharat RRTS)
         "name": r.get("name"), "corp": a["corp"], "status": st["key"], "status_text": st["label_long"],
-        "open_km": a.get("open_km"), "length_km": a.get("length_km"), "stations": a.get("stations"),
-        "late_by_days": st["late_by_days"], "target": a.get("target"),
+        "open_km": a.get("open_km"), "open_basis": a.get("open_basis"),  # 2.32
+        "length_km": a.get("length_km"), "stations": a.get("stations"),
+        "late_by_days": st["late_by_days"], "target": None if _done(a) else a.get("target"),
         "cost_cr": (cst.get("latest") or {}).get("cost_cr"), "cost_scope": cst.get("scope"),
-        "progress_pct": a.get("progress_pct"), "lon": r.get("centroid_lon"), "lat": r.get("centroid_lat"),
+        "progress_pct": None if _done(a) else a.get("progress_pct"), "lon": r.get("centroid_lon"), "lat": r.get("centroid_lat"),
         "bbox": r.get("bbox"), "route": a.get("route"), "dq": c["data_quality"]["flagged"], "parent": a.get("parent"),
         "verified": a.get("status") != "not_confirmed",
         "target_passed": st.get("target_passed", False),  # 2.13: the target shown is in the past, line not fully open
@@ -606,11 +620,20 @@ def build_index(rows, cards, mins, cat, freshness, src_rows, doc_counts, fact_co
     by_city: dict[str, dict] = {}
     for m in mins:
         c = by_city.setdefault(m["city"], {"city": m["city"], "state": m["state"], "lines": 0, "by_status": Counter(),
-                                           "late": 0, "open_km": 0.0})
+                                           "late": 0, "open_km": 0.0, "open_km_approx": 0.0, "open_unknown": 0})
         c["lines"] += 1
         c["by_status"][m["status"]] += 1
         c["late"] += 1 if (m["late_by_days"] or 0) > 0 else 0
-        c["open_km"] += (m["length_km"] or 0) if m["status"] == "fully_open" else (m["open_km"] or 0)
+        # 2.32: the running length is each running line's open km (a fully open line counts its whole length, a
+        # partly open one the sections a source says opened: metro_registry.open_length); the part measured on
+        # OpenStreetMap (a fully open line with no sourced length) is counted and said ("about"); a running line with
+        # no length and no open figure anywhere adds nothing and is counted in open_unknown
+        if m["status"] in ("fully_open", "partly_open"):
+            c["open_km"] += m["open_km"] or 0
+            if m.get("open_basis") == "osm":
+                c["open_km_approx"] += m["open_km"] or 0
+            if not m["open_km"]:
+                c["open_unknown"] += 1
     late = [m["late_by_days"] for m in mins if (m["late_by_days"] or 0) > 0]
     attrs = [r.get("attrs") or {} for r in rows]
     cov = {
@@ -650,7 +673,8 @@ def build_index(rows, cards, mins, cat, freshness, src_rows, doc_counts, fact_co
                  "caveat_key": "metro.late.caveat", "caveat": plain.t("metro.late.caveat")},
         "coverage": cov,
         "statuses": [{"key": k, "label": plain.t(f"metro.status.{k}")} for k in mr.STATUS_KEYS],
-        "cities": [{**c, "by_status": dict(c["by_status"]), "open_km": round(c["open_km"], 2)}
+        "cities": [{**c, "by_status": dict(c["by_status"]), "open_km": round(c["open_km"], 2),
+                    "open_km_approx": round(c["open_km_approx"], 2)}
                    for c in sorted(by_city.values(), key=lambda c: c["city"])],
         "systems": systems, "sources": sources,
         "milestones": {"model": MS.MODEL_VERSION, "mode": mm.MODE, "steps": list(MS.MODES[mm.MODE]),

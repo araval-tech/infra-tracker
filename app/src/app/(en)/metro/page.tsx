@@ -56,7 +56,7 @@ export default async function MetroIndex({params}: {params: Promise<{lang?: stri
       name: c.city,
       href: hasPage('mc', c.slug) ? metroCityHref(c.slug) : null,
       bbox: box,
-      meta: [t('search.metro_city_meta', {n: c.lines}), c.open_km ? t('w2t.hub.running', {km: num(c.open_km, 0)}) : null].filter(Boolean).join(t('list.dot')),
+      meta: [t('search.metro_city_meta', {n: c.lines}), c.open_km ? t(c.open_km_approx ? 'w2t.hub.running_about' : 'w2t.hub.running', {km: num(c.open_km, 0)}) : null].filter(Boolean).join(t('list.dot')),
       late: c.late ? t('search.late_count', {n: c.late}) : null,
     };
   });

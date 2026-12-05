@@ -308,3 +308,24 @@ def test_event_tier_official_hosts_company_filings_and_news():
     es = [{"id": "p1", "type": "event", "event": "bid_l1", "date": "2026-11-17", "tier": "reported"},
           {"id": "p1", "type": "event", "event": "award", "date": "2026-11-20", "tier": "official"}]
     assert C.mark_headlines(es) == 1 and not es[0].get("headline") and es[1]["headline"]
+
+
+def test_a_target_changed_by_source_precedence_is_not_a_change():
+    """An official date now leads over a news one (metro_registry, RC4): nobody re-dated the work, so no "pushed back"
+    entry; a move to a news date the official one has since replaced is not reported either. Real re-dating stays."""
+    files = export()
+    card = files["metro/lines/metro-x-blue.json"]
+    card["raw"] = {"target_tier": "official"}
+    card["events"] = [
+        {"id": "p1", "event_type": "scheduled_completion_changed", "date": "2028-12", "source_url": "https://m.example/1",
+         "extra": {"old": "2027-03", "new": "2028-12", "observed_on": "2026-11-20", "source": "corp",
+                   "correction": "source_precedence"}},
+        {"id": "p2", "event_type": "scheduled_completion_changed", "date": "2026-12", "source_url": "https://m.example/6",
+         "extra": {"old": "2026-06", "new": "2026-12", "observed_on": "2026-11-21", "source": "news"}},
+        {"id": "p3", "event_type": "scheduled_completion_changed", "date": "2027-12", "source_url": "https://m.example/2",
+         "extra": {"old": "2026-06", "new": "2027-12", "observed_on": "2026-11-19", "source": "sansad"}},
+    ]
+    m = [e["text"] for e in entries(C.build_files(files, TODAY, ledger=None, site_url="https://site.example"))
+         if e["id"] == "metro-x-blue"]
+    assert "Due date pushed back to Dec-2027 from Jun-2026" in m  # an official re-dating
+    assert not any("Dec-2028" in t for t in m) and not any("Dec-2026 from Jun-2026" in t for t in m)

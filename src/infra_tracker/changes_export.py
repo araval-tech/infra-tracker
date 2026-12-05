@@ -418,6 +418,8 @@ def registry_change(kind: str, e: dict, scope_changed_on: set[str]) -> tuple[str
         o, n = _d10(x.get("old")), _d10(x.get("new"))
         if not o or not n or o == n:
             return None  # "set" or "removed" is not a move
+        if x.get("correction"):
+            return None  # another kind of source now leads (an official date over a news one): nobody re-dated the work
         return "schedule", _msg("changes.schedule.later" if n > o else "changes.schedule.earlier",
                                 old=plain.fmt_date(o), new=plain.fmt_date(n))
     if et == "registry_cost_changed":
@@ -626,7 +628,13 @@ def build_files(files: Mapping[str, object] | Files, today: date, *, ledger: dic
                   if x.get("url")}
         scope_days = {h.get("snapshot_date") for h in c.get("history") or []
                       if any(ch.get("field") == "cost_scope" for ch in h.get("changes") or [])}
+        # the page measures against an official (or MoSPI's) date: a move to a date only news gave, from before the
+        # official date led (metro_registry RC4), is no longer the line's target and is not a change to report
+        tier_now = (c.get("raw") or {}).get("target_tier")
         for e in c.get("events") or []:
+            if e.get("event_type") == "scheduled_completion_changed" and tier_now in ("official", "report") \
+                    and (e.get("extra") or {}).get("source") == "news":
+                continue
             r = registry_change("metro", e, scope_days)
             if r is None:
                 continue

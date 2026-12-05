@@ -2600,10 +2600,12 @@ async function auditAdPages(dir, base, support) {
   const plainPages = ['/', '/hi/', '/tenders/', firstPage(dir, 'tenders', /^[a-z]/), '/privacy/', '/hi/privacy/', '/about/', '/glossary/', '/support/', '/highways/', '/metro/', '/state/', '/rail/', '/highways/state-roads/'].filter(has);
   const ctx = await browser.newContext(VP[vp]);
   const google = [];
+  const adRefs = []; // the Referer header each request for the ad script carried
   await ctx.route((u) => !u.href.startsWith(base + '/'), async (r) => {
     const u = new URL(r.request().url());
     if (!GOOGLE_RE.test(u.hostname)) return r.abort('blockedbyclient');
     google.push(u.href);
+    if (ADS_JS.test(u.href)) adRefs.push((await r.request().allHeaders())['referer'] ?? '');
     if (ADS_JS.test(u.href)) return r.fulfill({status: 200, contentType: 'text/javascript', body: ADS_STUB});
     return r.fulfill({status: 204, body: ''});
   });
@@ -2650,6 +2652,23 @@ async function auditAdPages(dir, base, support) {
       must(google.length === g0, `requests to Google: ${google.slice(g0, g0 + 3).join(', ')}`);
       return `${plainPages.length + 2} pages (${plainPages.join(' ')}, two 404s at reading-page addresses): 0 requests to Google, no ad script${support ? '; footer support link, no support line' : ''}`;
     }, 300000);
+    await step(T, 'a search typed or a place picked never leaves as a referrer: the next page and the ad script see the site\'s origin only', async () => {
+      const out = [];
+      for (const from of ['/tenders/?q=secretword', `/?place=${encodeURIComponent('district:Ahmedabad')}&q=secretword`]) {
+        await visit(from);
+        must((await ev(pg, () => document.querySelector('meta[name="referrer"]')?.getAttribute('content'))) === 'strict-origin', `${from}: no <meta name="referrer" content="strict-origin">`);
+        must(await waitFor(pg, () => !!document.querySelector('a[href*="/p/"]'), null, 15000), `${from}: no link to a project page`);
+        const r0 = adRefs.length;
+        await Promise.all([pg.waitForNavigation({waitUntil: 'load', timeout: 30000}), ev(pg, () => document.querySelector('a[href*="/p/"]').click())]);
+        must(await waitFor(pg, () => !!window.__kchAd, null, 8000), `${from} -> ${pg.url()}: the ad script was not added`);
+        const ref = await ev(pg, () => document.referrer);
+        must(ref === base + '/', `${from} -> ${pg.url()}: document.referrer is "${ref}"`);
+        const sent = adRefs.slice(r0);
+        must(sent.length === 1 && sent[0] === base + '/', `${from}: the ad script request's Referer was "${sent.join(', ')}"`);
+        out.push(`${from} -> ${new URL(pg.url()).pathname}: document.referrer and the ad request's Referer "${ref}"`);
+      }
+      return out.join('; ');
+    }, 120000);
     await step(T, 'Accept on a reading page: later ad requests are personalised; the next reading page starts personalised', async () => {
       await visit(`/p/${PROJECTS[0]}/`);
       await waitFor(pg, () => !!window.__kchAd, null, 8000);
@@ -2678,7 +2697,10 @@ async function auditAdPages(dir, base, support) {
         must(!g.soon, 'the page still says "coming soon"');
         must(g.h >= 44, `the button is ${g.h}px tall`);
         must(!/<meta name="robots" content="[^"]*noindex/.test(fileText(dir, '/support/')), '/support/ is noindex with a payment page set');
-        return `button -> ${g.href} (new tab), ${g.h}px; "Who receives it" first`;
+        await visit('/privacy/');
+        must(await pg.locator('main h2#contributions').count(), 'the privacy page has no "Contributions (Razorpay)" section');
+        must(await pg.locator('[data-slot="contrib"] a[href="https://razorpay.com/privacy/"]').count(), "the contributions paragraph does not link Razorpay's privacy policy");
+        return `button -> ${g.href} (new tab), ${g.h}px; "Who receives it" first; /privacy/ has "Contributions (Razorpay)" with Razorpay's policy`;
       });
   } finally {
     await ctx.close();
@@ -2704,6 +2726,7 @@ async function auditAnalytics() {
       }
       must(await T.pg.locator('[data-slot="stats-off"]').count(), 'the privacy page does not say statistics are off');
       must(await T.pg.locator('[data-slot="ads-off"]').count(), 'the privacy page does not say ads are off');
+      must((await T.pg.locator('meta[name="referrer"][content="strict-origin"]').count()) === 1, 'no <meta name="referrer" content="strict-origin">');
       const g = seen.filter((u) => GOOGLE_RE.test(new URL(u).hostname));
       must(!g.length, `requests to Google: ${g.slice(0, 3).join(', ')}`);
       must(!(await ctx.cookies()).length, 'a cookie was set');
@@ -2715,6 +2738,8 @@ async function auditAnalytics() {
         must(await T.pg.locator('[data-slot="support-soon"]').count(), '/support/ does not say contributions open soon');
         must(!(await T.pg.locator('[data-slot="support-contribute"]').count()), '/support/ has a Contribute button');
         must(/<meta name="robots" content="[^"]*noindex/.test(fileText(EXPORT, '/support/')), '/support/ is not noindex while it only says "coming soon"');
+        await T.pg.goto(BASE + '/privacy/', {waitUntil: 'load'});
+        must(!(await T.pg.locator('[data-slot="contrib"]').count()), '/privacy/ has a contributions section with no payment page');
         for (const path of ['/', `/p/${PROJECTS[0]}/`]) {
           await T.pg.goto(BASE + path, {waitUntil: 'load'});
           must(!(await T.pg.locator('[data-slot="foot-support"], [data-slot="support-line"]').count()), `${path}: a support link is shown`);
@@ -3021,7 +3046,8 @@ async function auditAnalytics() {
         if (ads) {
           must(await pg.locator('main h2#ads').count(), 'the privacy page has no advertising section');
           must(!(await pg.locator('[data-slot="ads-off"]').count()), 'the privacy page says ads are off');
-          must((await pg.locator('main a[href="https://adssettings.google.com/"]').count()) === 1, "the privacy page does not link Google's ad settings");
+          must((await pg.locator('main a[href="https://www.google.com/settings/ads"]').count()) === 1, "the privacy page does not link Google's ad settings");
+          must(await pg.locator('[data-slot="ads-vendors"] a[href="https://www.aboutads.info/choices/"]').count(), 'the privacy page does not say other ad vendors may set cookies, with the aboutads.info opt-out');
         }
         must(!errs.length, errs[0]);
         if (shots) await pg.screenshot({path: join(shots, `privacy-${vp}.png`), fullPage: true});

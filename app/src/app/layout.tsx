@@ -48,6 +48,10 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
   return (
     <html lang="en-IN" dir="ltr" suppressHydrationWarning>
       <head>
+        {/* a page's address never travels further than the site's own origin: the next page, Google Analytics and the
+            ad script see "https://kaamchaluhai.in/" as the referrer, never "/tenders/?q=…" or "/?place=…" (the same
+            policy is in public/_headers; docs/analytics.md) */}
+        <meta name="referrer" content="strict-origin" />
         <script dangerouslySetInnerHTML={{__html: themeScript}} />
         <script dangerouslySetInnerHTML={{__html: vtScript}} />
         {/* the visitor's stored Accept / Reject, known before the first paint (see components/consent) */}

@@ -48,6 +48,15 @@ hit passes `gate()` in `analytics.ts`:
 
 To send a new event or detail, add it to `EVENTS` in `analytics.ts`, to `/privacy/`, and to the audit's list.
 
+## Referrer policy
+
+Every page has `<meta name="referrer" content="strict-origin">` (root layout) and every response
+`Referrer-Policy: strict-origin` (`app/public/_headers`). A page's address never goes further than
+`https://kaamchaluhai.in/` as a referrer: not to the next page on the site, not to an official source a reader opens,
+and not to Google. Without it, a search typed on `/tenders/?q=…` or a place picked on `/?place=…` reached Google in the
+ad request (`ref=`, from `document.referrer`) on the reading page that followed, before any choice (found in the
+review of PR #46). Don't loosen it: the ad script reads `document.referrer`, which the analytics gate cannot clean.
+
 ## Tests
 
 `ONLY=ga` in `app/scripts/ui-audit.mjs` (it runs with the full audit too). If the export under test has no id it
@@ -113,7 +122,11 @@ page type is added to `AD_PAGES` and to `privacy.ads_1` in the same pull request
 
 Non-personalised ads still use Google's cookies (some first-party on kaamchaluhai.in, such as `__gads` and `__gpi`)
 for delivery, frequency capping, measurement and fraud prevention, and Google receives the visitor's IP address and
-the page address with every ad request. `/privacy/` says all of this ("Advertising (Google AdSense)").
+the page address with every ad request (the referrer it gets is the site's origin only: "Referrer policy" above).
+`/privacy/` says all of this ("Advertising (Google AdSense)"), including AdSense's required content: third-party
+vendors, including Google, use cookies to serve ads based on earlier visits; other Google-certified ad networks may
+also serve ads and set cookies (`privacy.ads_7`, which says third-party ad serving is **not** turned off in AdSense,
+with links to Google's list of certified vendors and aboutads.info/choices); the opt-out at Google's Ads Settings.
 
 ### Tests
 
@@ -133,6 +146,8 @@ only after `load`; the footer's support link and the line at the end of reading 
    vignettes and anchor ads cover part of the screen on phones, so consider them off.
 3. Privacy & messaging: don't add Google's own consent message; the site has its own banner. Without one, Google
    serves visitors in the EEA, the UK and Switzerland limited ads or none.
+   Blocking controls → Ad serving → Ad networks: left as it is (other certified ad networks allowed), which is what
+   `/privacy/` says (`privacy.ads_7`). If they are blocked there, change that sentence first.
 4. Set the GitHub variable `NEXT_PUBLIC_ADSENSE_CLIENT` = `ca-pub-1206272920497963` in the `production`
    environment (`docs/deploy.md`, "One-time setup"); the next deploy switches ads on.
 
@@ -147,7 +162,9 @@ on `rzp.io`, `razorpay.me` or `*.razorpay.com`. Set: the button opens it, the fo
 `/support/`, and every reading page (`AD_PAGES`) ends with one line pointing there. Unset or anything else: the page
 says contributions are coming soon (and is `noindex`), and neither link is shown. No payment data passes through the
 site; Razorpay's page takes it. The site adds no tracker for it: a click on the button is an ordinary
-`outbound_click` (host only) after Accept.
+`outbound_click` (host only) after Accept. With the variable set, `/privacy/` gets a "Contributions (Razorpay)" section:
+Razorpay's page asks for name, e-mail and phone and takes the card, UPI or bank details; Araval Technologies receives
+name, e-mail, phone and the amount, never card or bank details; a link to Razorpay's privacy policy.
 
 Owner's steps in Razorpay: Payment Pages → Create → "Support Kaam Chalu Hai", amount **decided by the customer**,
 the same words as `/support/` (to Araval Technologies, not a charity donation, not tax-deductible), then set the

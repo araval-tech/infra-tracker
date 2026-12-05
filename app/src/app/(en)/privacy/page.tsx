@@ -6,6 +6,7 @@ import {pageMeta, pageLd, describe} from '@/lib/seo';
 import {PageFrame, PageHead, NextSteps} from '@/components/frame/frame';
 import {GA_ON, CONSENT_ON} from '@/lib/analytics';
 import {ADS_ON} from '@/lib/ads';
+import {SUPPORT_ON} from '@/lib/support';
 import {CookieSettings} from '@/components/consent/consent';
 import {pageT, pageLocale} from '@/i18n/page';
 import {here} from '@/lib/lang-links';
@@ -17,8 +18,18 @@ import '@/components/hubs/pages.css';
 const t = pageT;
 const UPDATED = '2026-12-05';
 const EMAIL = 'contact@araval.in';
-const ADS_SETTINGS = 'https://adssettings.google.com/';
+// the links AdSense's required privacy content names (support.google.com/adsense/answer/1348695), and Google's list of
+// the other ad companies AdSense lets serve ads (third-party ad serving is not turned off for this site: privacy.ads_7)
+const ADS_SETTINGS = 'https://www.google.com/settings/ads';
 const ADS_HOW = 'https://policies.google.com/technologies/partner-sites';
+const ADS_VENDORS = 'https://support.google.com/adsense/answer/94149';
+const ABOUTADS = 'https://www.aboutads.info/choices/';
+const RAZORPAY_PRIVACY = 'https://razorpay.com/privacy/';
+const ext = (href: string, key: string) => (
+  <a href={href} target="_blank" rel="noopener noreferrer">
+    {t(key)}
+  </a>
+);
 /** "no ads" stays the promise of a build without them */
 const LEAD = ADS_ON ? 'privacy.lead_ads' : 'privacy.lead';
 const description = () => describe(t(LEAD), [t('privacy.stats_2')]);
@@ -69,6 +80,16 @@ export default async function Privacy({params}: {params: Promise<{lang?: string}
         <p>{t('privacy.ads_2')}</p>
         <p>{t('privacy.ads_3')}</p>
         <p>{t('privacy.ads_4')}</p>
+        <p data-slot="ads-vendors">
+          {rich(t, 'privacy.ads_7', {
+            vendors: ext(ADS_VENDORS, 'privacy.ads_vendors'),
+            aboutads: (
+              <a href={ABOUTADS} target="_blank" rel="noopener noreferrer">
+                aboutads.info/choices
+              </a>
+            ),
+          })}
+        </p>
         <p>{t('privacy.ads_5')}</p>
         <p>
           {rich(t, 'privacy.ads_6', {
@@ -104,6 +125,14 @@ export default async function Privacy({params}: {params: Promise<{lang?: string}
 
         <h2 id="location">{t('privacy.location_title')}</h2>
         <p>{t('privacy.location_body')}</p>
+
+        {/* only once contributions are open (src/lib/support.ts) */}
+        {SUPPORT_ON ? (
+          <>
+            <h2 id="contributions">{t('privacy.contrib_title')}</h2>
+            <p data-slot="contrib">{rich(t, 'privacy.contrib_body', {razorpay: ext(RAZORPAY_PRIVACY, 'privacy.contrib_link')})}</p>
+          </>
+        ) : null}
 
         <h2 id="tell-us">{t('privacy.tellus_title')}</h2>
         <p>{t('privacy.tellus_body')}</p>

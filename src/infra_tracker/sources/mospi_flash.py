@@ -8,7 +8,9 @@ The report is generated from the PAIMANA portal (paimana-proj.mospi.gov.in) from
 the CRIP portal. Table 6 ("All Ongoing Projects") prints one row per project: name, implementing agency (NHAI / MoRTH
 / NHIDCL for roads), PAIMANA project code, state, approval and start month, original / revised date of commissioning,
 original / revised cost, cumulative expenditure and physical progress. Table 3 lists the projects completed in the
-month (with the actual month of completion). Only the road ministry's rows are read here.
+month (with the actual month of completion). Three ministries' rows are read: Road Transport & Highways (here),
+Railways, and Housing & Urban Affairs' urban public transport (metro / RRTS) (both linked in sources/mospi_transit.py).
+Every other ministry (power, coal, telecom ...) is skipped.
 
 Access. robots.txt on www.mospi.gov.in is the site's HTML shell (no rules). The list is one POST; a report PDF is read
 only when its URL is new; the list itself at most weekly. MoSPI's copyright policy (2026) allows reproduction and reuse
@@ -16,7 +18,7 @@ with prominent attribution, modified data marked as such and never presented as 
 report's rows are the ministries' own data as entered on CRIP, so the ministry is named too.
 
 Privacy. The tables carry no personal data (no names, phone numbers or e-mail addresses were found); the PDF itself is
-not kept: the raw store keeps the parsed road rows as JSON (with the PDF's sha256 and URL).
+not kept: the raw store keeps the parsed rows as JSON (with the PDF's sha256 and URL).
 
 Matching (link_rows). The NHIDCL scorer (state, NH, place names, km range, length, cost) against every NHAI, MoRTH and
 NHIDCL record we hold; only a clear 1:1 match is `accepted`. Records (materialise): a MoRTH row (state PWD NH wings)
@@ -55,6 +57,12 @@ CONFIDENT = 0.85
 PUBLISHER = "MoSPI Flash Report"  # + ", <Month YYYY>": the label a page shows beside the fact (the full title: TITLE)
 TITLE = "Flash Report on Central Sector Infrastructure Projects (Rs 150 crore and above)"
 ROAD_MINISTRY = re.compile(r"^Ministry of Road Transport\s*&\s*Highways$", re.I)
+RAIL_MINISTRY = re.compile(r"^Ministry of Railways$", re.I)
+URBAN_MINISTRY = re.compile(r"^Ministry of Housing\s*&\s*Urban Affairs$", re.I)
+URBAN_TRANSPORT = re.compile(r"urban public transport|\bmetro\b|\brrts\b|rapid transit", re.I)  # the MoHUA sector kept
+# 2: the railway and urban public transport rows are kept too (1: road rows only). An edition read by an older parser
+# is read again once (crawl), so the new rows appear without waiting for the next edition.
+PARSER = 2
 ROAD_AGENCIES = ("NHAI", "MoRTH", "NHIDCL")
 IST = ZoneInfo("Asia/Kolkata")
 _MONTHS = {m: i for i, m in enumerate(("january", "february", "march", "april", "may", "june", "july", "august",
@@ -73,12 +81,13 @@ mospi_reports = Table(
     Column("published", String(10)),  # the list's publication date
     Column("pdf_bytes", Integer),
     Column("pages", Integer),
-    Column("rows", Integer),  # road rows kept
-    Column("raw_path", Text),  # raw store path of the parsed road rows (JSON); the PDF is not kept
+    Column("rows", Integer),  # rows kept (the three ministries above)
+    Column("raw_path", Text),  # raw store path of the parsed rows (JSON); the PDF is not kept
     Column("text", Text),  # the kept rows, one per line, cells joined by " | " (quote verification)
     Column("stats", Text),
     Column("first_seen_at", String(40)),
     Column("last_checked_at", String(40)),
+    Column("parser", Integer),  # PARSER when the edition was read (None: 1)
 )
 
 mospi_rows = Table(
@@ -87,6 +96,8 @@ mospi_rows = Table(
     Column("report_id", String(64), nullable=False, index=True),
     Column("month", String(7)),
     Column("tbl", String(12)),  # ongoing | completed
+    Column("ministry", String(80)),  # as printed ("Ministry of Railways"); None: a road row read by parser 1
+    Column("sector", String(80)),  # the heading under the ministry ("Railways", "Urban Public Transport")
     Column("sl", Integer),
     Column("code", String(20), index=True),  # PAIMANA project code (stable across editions)
     Column("legacy_code", String(40)),
@@ -110,7 +121,7 @@ mospi_rows = Table(
     Column("quote", Text),  # the row as printed, cells joined by " | "
     Column("registry_id", String(160), index=True),
     Column("entity_id", String(160)),
-    Column("match", String(20)),  # accepted | part | weak | unlinked | record | skipped
+    Column("match", String(20)),  # accepted | part | weak | unlinked | record | skipped; rail / metro rows also: held
     Column("score", Float),
     Column("reasons", Text),  # JSON list
     Column("unlinked_reason", Text),
@@ -276,8 +287,23 @@ def _col(w: dict, cols: Columns) -> str:
     return c
 
 
-def parse_pages(pages: list[list[dict]], *, keep_ministry=ROAD_MINISTRY) -> dict:
-    """Pages of words -> {month, rows: [raw row dicts], stats}. Rows of table 6 and table 3 under the kept ministry."""
+def kept(ministry: str | None, sector: str | None) -> bool:
+    """The rows read: the road ministry's, the railway ministry's, and MoHUA's urban public transport (metro / RRTS)."""
+    if not ministry:
+        return False
+    if ROAD_MINISTRY.search(ministry) or RAIL_MINISTRY.search(ministry):
+        return True
+    return bool(URBAN_MINISTRY.search(ministry) and sector and URBAN_TRANSPORT.search(sector))
+
+
+def is_road(r: dict) -> bool:
+    """A road ministry row (rows read by parser 1 carry no ministry: they are all road rows)."""
+    return not r.get("ministry") or bool(ROAD_MINISTRY.search(r["ministry"]))
+
+
+def parse_pages(pages: list[list[dict]], *, keep=kept) -> dict:
+    """Pages of words -> {month, rows: [raw row dicts], stats}. Rows of table 6 and table 3 under the kept ministries
+    (keep(ministry, sector))."""
     rows: list[dict] = []
     stats: Counter = Counter()
     month = None
@@ -350,7 +376,7 @@ def parse_pages(pages: list[list[dict]], *, keep_ministry=ROAD_MINISTRY) -> dict
                 j += 1
             code_t = _text(lns[j]) if j < len(lns) else ""
             ids_t = _text(lns[j + 1]) if j + 1 < len(lns) else ""
-            if not ministry or not keep_ministry.search(ministry):
+            if not keep(ministry, sector):
                 stats["rows_other_ministry"] += 1
                 continue
             top = name_lines[0][0]["top"] if name_lines else lns[ai][0]["top"]
@@ -519,7 +545,8 @@ def normalise(raw: dict, month: str | None) -> dict:
         doc_revised = _ym(d_par[0]) if d_par else None
     ag = " ".join((raw.get("agency") or "").split())
     out = {
-        "tbl": raw["tbl"], "sl": int(raw["sl"]) if str(raw.get("sl") or "").isdigit() else None,
+        "tbl": raw["tbl"], "ministry": raw.get("ministry"), "sector": raw.get("sector"),
+        "sl": int(raw["sl"]) if str(raw.get("sl") or "").isdigit() else None,
         "code": raw.get("code"), "legacy_code": None if (raw.get("legacy_code") or "-") == "-" else raw["legacy_code"],
         "pmgid": None if (raw.get("pmgid") or "-") == "-" else raw["pmgid"],
         "agency": _AGENCY.get(ag.lower(), ag), "state": state, "states": states, "state_raw": state_raw or None,
@@ -578,18 +605,17 @@ def _age_days(iso: str | None) -> float | None:
 
 
 def ingest(eng, cl: PoliteClient | None, ed: dict, content: bytes, log=print) -> dict:
-    """One edition's PDF -> mospi_reports + mospi_rows (road ministry rows only). Idempotent per PDF hash."""
+    """One edition's PDF -> mospi_reports + mospi_rows (the kept ministries' rows). Idempotent per PDF hash."""
     sha = hashlib.sha256(content).hexdigest()
     parsed = parse_pdf(content)
     month = parsed.get("month") or ed.get("month")
-    rows = [normalise(r, month) for r in parsed["rows"]]  # the road ministry's rows (agencies outside ours: skipped)
+    rows = [normalise(r, month) for r in parsed["rows"]]  # the kept ministries' rows (other agencies: skipped later)
     text = "\n".join(r["quote"] for r in rows)
     raw_path = None
     if cl is not None:
         blob = json.dumps({"url": ed["url"], "pdf_sha256": sha, "month": month, "stats": parsed["stats"],
                            "rows": rows}, ensure_ascii=False, sort_keys=True).encode()
-        f = cl.store_content(ed["url"] + "#road-rows", blob, content_type="application/json", ext="json",
-                             compress=True)
+        f = cl.store_content(ed["url"] + "#rows", blob, content_type="application/json", ext="json", compress=True)
         raw_path = f.path
     now = db.now_iso()
     with eng.begin() as conn:
@@ -598,7 +624,7 @@ def ingest(eng, cl: PoliteClient | None, ed: dict, content: bytes, log=print) ->
         conn.execute(mospi_reports.insert().values(
             id=sha, url=ed["url"], month=month, title=ed.get("title"), published=ed.get("published"),
             pdf_bytes=len(content), pages=parsed.get("pages"), rows=len(rows), raw_path=raw_path, text=text,
-            stats=db.dumps(parsed["stats"]), first_seen_at=now, last_checked_at=now))
+            stats=db.dumps(parsed["stats"]), first_seen_at=now, last_checked_at=now, parser=PARSER))
         seen = set()
         for r in rows:
             rid = S.sid(sha, r["tbl"], r.get("code") or "", r.get("sl") or "", r["name"][:80])
@@ -607,11 +633,13 @@ def ingest(eng, cl: PoliteClient | None, ed: dict, content: bytes, log=print) ->
             seen.add(rid)
             conn.execute(mospi_rows.insert().values(
                 id=rid, report_id=sha, **{k: r.get(k) for k in (
-                    "month", "tbl", "sl", "code", "legacy_code", "pmgid", "agency", "state", "state_raw", "name",
+                    "month", "tbl", "ministry", "sector", "sl", "code", "legacy_code", "pmgid", "agency", "state", "state_raw", "name",
                     "length_km", "approval", "start", "doc_original", "doc_revised", "completed", "cost_original_cr",
                     "cost_revised_cr", "expenditure_cr", "progress_pct", "quote")},
                 nh=db.dumps(r["nh"]), states=db.dumps(r.get("states") or []), updated_at=now))
-    log(f"[mospi] {month}: {len(rows)} road rows ({parsed['stats']})")
+    by = Counter("road" if is_road(r) else "rail" if RAIL_MINISTRY.search(r["ministry"]) else "urban transport"
+                 for r in rows)
+    log(f"[mospi] {month}: {len(rows)} rows {dict(by)} ({parsed['stats']})")
     return {"month": month, "rows": len(rows), **parsed["stats"]}
 
 
@@ -625,7 +653,9 @@ def crawl(eng, *, force: bool = False, run_id: str | None = None, log=print) -> 
         known = {r.url: dict(r._mapping) for r in conn.execute(select(mospi_reports))}
     last = max((k["last_checked_at"] or "" for k in known.values()), default=None)
     age = _age_days(last)
-    if force or age is None or age >= REFRESH_DAYS:
+    newest = max(known.values(), key=lambda k: (k.get("month") or "", k.get("first_seen_at") or ""), default=None)
+    reread = newest is not None and (newest.get("parser") or 1) < PARSER
+    if force or age is None or age >= REFRESH_DAYS or reread:
         cl = client(eng, run_id)
         try:
             try:
@@ -638,7 +668,8 @@ def crawl(eng, *, force: bool = False, run_id: str | None = None, log=print) -> 
                 res = {"status": "unreachable", "error": str(exc)[:300]}
             res["editions"] = [e["month"] for e in eds[:3]]
             for ed in eds[:1]:  # the newest edition only; earlier ones are history we do not need
-                if ed["url"] in known and not force:
+                # read by an older parser: fetched once more, to keep the rows it did not read
+                if ed["url"] in known and not force and (known[ed["url"]].get("parser") or 1) >= PARSER:
                     with eng.begin() as conn:
                         conn.execute(mospi_reports.update().where(mospi_reports.c.url == ed["url"]).values(
                             last_checked_at=db.now_iso()))
@@ -826,7 +857,7 @@ def link_rows(eng, log=print) -> dict:
 
     with eng.connect() as conn:
         recs = build_records(conn)
-        rows = [dict(r) for r in conn.execute(select(mospi_rows)).mappings()]
+        rows = [dict(r) for r in conn.execute(select(mospi_rows)).mappings() if is_road(r)]  # rail / metro: mospi_transit
         own = own_by_code(conn)
         raw = record_fields(conn)
     by_id = {r.registry_id: r for r in recs}
@@ -1088,8 +1119,8 @@ def build_publication(rows: list[dict], rep: dict, history: dict[str, list[dict]
     now = db.now_iso()
     events, costs = [], []
     for r in rows:
-        if r.get("match") not in ("accepted", "attached", "record") or not r.get("entity_id"):
-            continue
+        if r.get("match") not in ("accepted", "attached", "record") or not r.get("entity_id") or not is_road(r):
+            continue  # rail / metro rows reach their pages through the rail and metro registries (mospi_transit)
         quote = r.get("quote") or ""
         qv = bool(quote) and _qnorm(quote) in text
         if not qv:
@@ -1150,13 +1181,16 @@ def build_publication(rows: list[dict], rep: dict, history: dict[str, list[dict]
 
 
 def link_and_publish(eng, log=print) -> dict:
-    """link_rows -> materialise -> link again (rows of new records) -> replace this source's events / costs."""
+    """link_rows -> materialise -> link again (rows of new records) -> replace this source's events / costs. Then the
+    railway and metro rows (mospi_transit.link: read by the rail and metro registries on their next snapshot)."""
     from .. import enrich_store as es
+    from . import mospi_transit
 
     ensure_tables(eng)
     out = link_rows(eng, log=log)
     out.update(materialise(eng, log=log))
     out.update(link_rows(eng, log=lambda *_: None))
+    out.update(mospi_transit.link(eng, log=log))
     with eng.connect() as conn:
         rep = latest_report(conn)
         if not rep:
@@ -1236,10 +1270,14 @@ def summary(eng) -> dict:
                 .mappings()]
         own = conn.execute(select(db.registry_projects.c.id, db.registry_projects.c.present, db.registry_projects.c.nh)
                            .where(db.registry_projects.c.layer == LAYER)).all()
+    from . import mospi_transit
+    transit = [r for r in rows if not is_road(r)]
+    rows = [r for r in rows if is_road(r)]
     by = Counter((r["tbl"], r["agency"], r["match"]) for r in rows)
     fills = {r["registry_id"] for r in rows if r.get("nh_fill")}
     return {"reports": 1, "month": rep["month"], "url": rep["url"], "road_rows": len(rows),
             "by_table_agency_match": {"/".join(map(str, k)): v for k, v in sorted(by.items())},
+            **mospi_transit.summary_of(transit),
             "records_own": sum(1 for r in own if r.present), "records_delisted": sum(1 for r in own if not r.present),
             "records_given_an_nh_number": len(fills),
             "rows_held_for_nh": dict(Counter(re.sub(r"\s*\(.*$", "", r["nh_note"]) for r in rows

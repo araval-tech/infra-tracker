@@ -401,7 +401,8 @@ lines = ["dmrc-red-line"]
 key = "dmrc-p4-priority"
 system = "delhi-metro"
 name = "Delhi Metro Phase IV (3 priority corridors)"
-match = ['^(?!.*(balance|remaining|rithala|kundli|\b02\b|two corridors|2 corridors|lajpat|inderlok|phase 5a)).*delhi .*phase 4\b']
+match = ['^(?!.*(balance|remaining|rithala|kundli|\b02\b|two corridors|2 corridors|lajpat|inderlok|phase 5a)).*delhi .*phase 4\b',
+         'dmrts phase 4 (3|three) priority corridors']  # MoSPI Flash Report: "DMRTS Phase - IV [3 Priority Corridors]"
 lines = ["dmrc-magenta-ext-p4", "dmrc-pink-ext-majlis-maujpur", "dmrc-golden-line"]
 
 [[project]]

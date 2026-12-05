@@ -45,6 +45,7 @@ STATUS_STAGE = {"awaiting_approval": "concept_dpr", "approved_not_started": "san
                 "on_hold": "construction", "not_confirmed": "concept_dpr"}
 OPEN_FULL_RATIO = 0.97
 SHOWN_TIERS = ("official", "news")
+MOSPI = "mospi"  # facts from MoSPI's Flash Report (sources/mospi_transit.py): read live, never stored in metro_facts
 
 TRACKED = ("name", "length_km", "stations", "status_key", "open_km", "scheduled_completion_date", "sanction_date",
            "cost_inr", "cost_scope", "physical_pct", "progress_as_of", "construction_type", "funding", "opened",
@@ -123,7 +124,8 @@ def source_label(f: dict | None) -> str:
     if not f:
         return ""
     key = {"pib": "metro.source.pib", "sansad": "metro.source.sansad", "corp": "metro.source.corp",
-           "news": "metro.source.news", "wikipedia": "metro.source.wikipedia", "osm": "metro.source.osm"}[f["source"]]
+           "news": "metro.source.news", "wikipedia": "metro.source.wikipedia", "osm": "metro.source.osm",
+           "mospi": "metro.source.mospi"}[f["source"]]
     return plain.t(key, date=plain.fmt_date((f.get("published_at") or "")[:10]) or "")
 
 
@@ -167,7 +169,11 @@ def _project_ctx(cat: mc.Catalogue, key: str, pfacts: list[dict]) -> dict:
     costs = sorted([f for f in pfacts if f["field"] == "cost" and shown(f)], key=lambda f: (_fdate(f), f["id"]))
     lineage = _cost_lineage(costs)
     prog = latest(pfacts, "progress_pct")
-    tgt_hist = _target_history([f for f in pfacts if f["field"] == "target_date" and shown(f)])
+    # MoSPI's Flash Report dates fill a gap only, as on the road pages (app/scripts/lead-rules.mjs reportTarget): a
+    # target another official source states stays; the report's (promise and revised date) are used when none does
+    tf = [f for f in pfacts if f["field"] == "target_date" and shown(f)]
+    own_t = [f for f in tf if f["source"] != MOSPI]
+    tgt_hist = _target_history(own_t or tf)
     period = best(pfacts, "completion_period_years")
     return {
         "key": key, "name": p.name, "lines": list(p.lines),
@@ -177,6 +183,7 @@ def _project_ctx(cat: mc.Catalogue, key: str, pfacts: list[dict]) -> dict:
         "stations": _num(consensus(pfacts, "stations")), "stations_source": src_ref(consensus(pfacts, "stations")),
         "cost_lineage": lineage, "progress_pct": _num(prog), "progress_as_of": _fdate(prog) if prog else None,
         "progress_source": src_ref(prog), "targets": tgt_hist,
+        "targets_from_report": bool(tf) and not own_t,
         "completion_period_years": _num(period), "completion_period_source": src_ref(period),
         "operational_km": _num(latest(pfacts, "operational_km")),
         "operational_source": src_ref(latest(pfacts, "operational_km")),
@@ -273,8 +280,11 @@ def resolve_line(cat: mc.Catalogue, line: mc.Line, facts_by_subject: dict[str, l
     own = sorted(projects, key=lambda p: (p["sanctioned"][-1]["date"] if p["sanctioned"] else "", ))
     current = own[-1] if own else None
     single = current is not None and len(current["lines"]) == 1
-    if line.only_if_sanctioned and not any(p["sanctioned"] for p in projects) and not \
-            any(f["field"] == "sanctioned" and shown(f) for f in lf):
+    # a line shown only once sanctioned: the sanction must come from a source of its own (MoSPI's Flash Report fills
+    # facts of lines we show; it never makes one appear)
+    if line.only_if_sanctioned and not any((s.get("source") or {}).get("source") != MOSPI
+                                           for p in projects for s in p["sanctioned"]) and not \
+            any(f["field"] == "sanctioned" and shown(f) and f["source"] != MOSPI for f in lf):
         return None
 
     sys_lines = [l for l in cat.lines.values() if l.system == line.system and not l.only_if_sanctioned]
@@ -447,8 +457,13 @@ def resolve_line(cat: mc.Catalogue, line: mc.Line, facts_by_subject: dict[str, l
         basis = {"source_ref": sanc[-1]["source"]}
     # target date: the line's own, else its current project's (the newest stated); derived from the sanction
     # period only when no date is published
-    t_line = _target_history([f for f in lf if f["field"] == "target_date" and shown(f)])
-    targets = t_line or ((current or {}).get("targets") or [])
+    lt = [f for f in lf if f["field"] == "target_date" and shown(f)]
+    lt_own = [f for f in lt if f["source"] != MOSPI]
+    p_targets = (current or {}).get("targets") or []
+    # the line's own target, else its project's; the report's line-level dates only where neither gives one
+    t_line = _target_history(lt_own) if lt_own else (
+        _target_history(lt) if lt and (not p_targets or (current or {}).get("targets_from_report")) else [])
+    targets = t_line or p_targets
     target, target_src, target_derived = (targets[-1]["date"], targets[-1]["source"], False) if targets else (None, None, False)
     if target is None and current and current.get("completion_period_years") and sanc and sanc[-1].get("date"):
         sd = to_date(sanc[-1]["date"])
@@ -800,11 +815,17 @@ def _prev_snapshot(conn, rid: str) -> dict | None:
 # snapshot
 # ---------------------------------------------------------------------------
 
-def load_inputs(conn) -> tuple[dict, dict, dict]:
+def load_inputs(conn, *, with_mospi: bool = True) -> tuple[dict, dict, dict]:
+    """Facts by subject (with the facts MoSPI's Flash Report gives the projects and lines its metro rows are linked
+    to: sources/mospi_transit.py), line geometries, stations."""
     facts = ms.load_facts(conn)
     by_subject: dict[str, list[dict]] = defaultdict(list)
     for f in facts:
         by_subject[f["subject"]].append(f)
+    if with_mospi:
+        from . import mospi_transit
+        for f in mospi_transit.metro_facts(conn, by_subject):
+            by_subject[f["subject"]].append(f)
     geoms = {}
     for g in conn.execute(select(ms.metro_line_geoms)).mappings().all():
         geoms[g["line_id"]] = {**dict(g), "geometry": json.loads(g["geometry"]) if g["geometry"] else None,

@@ -73,7 +73,7 @@ Every fact on the site links to the record it came from. The main sources:
 | [PIB](https://pib.gov.in) press releases | sanctions, Cabinet approvals, openings, costs |
 | Parliament answers ([Lok Sabha](https://sansad.in/ls), Rajya Sabha) | status, revised dates and costs, from the answers and their annexure tables |
 | NHAI MIS lists, the NHIDCL status register, IHMCL's fee-plaza list | contract awards, completions and openings, status of NHIDCL works |
-| [MoSPI's monthly Flash Report](https://www.mospi.gov.in/) (PAIMANA, projects of Rs 150 crore and above) | road works the state PWD NH wings build for MoRTH; approval month, original / revised target month and cost, progress for NHAI, MoRTH and NHIDCL works |
+| [MoSPI's monthly Flash Report](https://www.mospi.gov.in/) (PAIMANA, projects of Rs 150 crore and above) | road works the state PWD NH wings build for MoRTH; approval month, original / revised target month and cost, progress for NHAI, MoRTH and NHIDCL works, rail projects and metro phases / lines |
 | Metro corporations, NHSRCL / RVNL / IRCON / K-RIDE, state road and expressway agencies, data.gov.in | metro, rail, state expressway, state highway and city road records |
 | Contractors' stock-exchange filings, news reports | awards and events, each with its quoted words; which of them a page may state as fact is set by the evidence rules in `app/DESIGN.md` ("Evidence") |
 
@@ -208,7 +208,7 @@ uv run tracker sx show upeida-ganga-expressway   # one state expressway: fields,
 uv run tracker datagov run               # data.gov.in (OGD) project tables: catalogue (weekly) -> kept datasets (when `updated` changes) -> link -> publish
 uv run tracker datagov status            # datasets catalogued / kept / skipped, rows, facts published by domain, rows held (relink: offline)
 uv run tracker mospi run                 # MoSPI Flash Report: publications list (weekly), the newest PDF when new -> link -> MoRTH records -> publish
-uv run tracker mospi status --held       # road rows of the newest edition without a 1:1 record (and their plausible records); relink: offline
+uv run tracker mospi status --held       # road, railway and metro rows of the newest edition without a 1:1 record (and why); relink: offline
 uv run tracker mospi nh-network          # NHAI Data Lake NH network map (monthly) -> nh_network (approximate routes along the NH)
 uv run tracker metro daily               # metro / RRTS: crawl (rules only) -> facts -> registry snapshot (daily)
 uv run tracker metro crawl -s pib -s sansad   # some metro sources (pib sansad corp news osm wiki); --offline re-parses OSM
@@ -260,7 +260,7 @@ that tender falls back to the corrigendum number in its title (shown as "~n" and
 | 6 | BSE / NSE corporate announcements (contractor LoA disclosures) | **blocked** | `api.bseindia.com` (the API the BSE site uses) answers HTTP 403 (Akamai "Access Denied") to our client (re-checked 2026-11-25); recorded as blocked, never retried with other headers. NSE's API answers without cookies, but NSE's terms of use prohibit "any systematic or automated data collection activities (including scraping ...)", so it is not used. The same disclosures are read from the companies' own sites instead (6b). See docs/research/award-sources.md. |
 | 6a | **NHAI MIS award lists** (nhai.gov.in → Project Information → MIS) | **works** | `POST /nhai/api/rest_api` (nid=project-informations-mis; no captcha) returns the page linking monthly PDFs: awarded but not started, projects awarded in the FY, balance for award, under implementation, completed. robots.txt 404 (allowed); NHAI's copyright policy asks for acknowledgement, so the site shows extracted facts + a row quote + the link, never the PDFs. Page and latest-month PDFs re-read at most weekly, re-parsed only when the hash changes; every copy's rows kept. See "Contract awards" below. |
 | 6b | **Contractors' stock-exchange filings** (their own IR pages, `config/contractors.toml`) | **works for 11 of 17 (IRB: titles only)** | Ashoka, H.G. Infra, Ceigall, NCC, Welspun, RVNL, IRCON, Dilip Buildcon, KEC: listing + PDFs; G R Infra: listing + PDFs (some without a text layer: title only); IRB: titles only (robots.txt disallows its PDFs). Blocked / not usable: Sadbhav (robots Disallow: /), Afcons (bot challenge), J Kumar (API needs an Authorization header), HCC (session-cookie form + restrictive terms), PNC (no regulation-30 page), KNR (list stops at FY 2023-24). |
-| 6c | **MoSPI monthly Flash Report** (www.mospi.gov.in, PAIMANA) | **works** | `POST /api/publications-reports/get-web-publications-report-list` (the JSON the ministry's Publications page reads; anonymous, no captcha; robots.txt is the site's HTML shell, no rules) at most weekly; the newest edition's PDF (~6.5 MB, Reporting Services layout) only when its URL is new. Road ministry rows of Table 6 (all ongoing) and Table 3 (completed in the month). See "MoSPI monthly Flash Report" below. |
+| 6c | **MoSPI monthly Flash Report** (www.mospi.gov.in, PAIMANA) | **works** | `POST /api/publications-reports/get-web-publications-report-list` (the JSON the ministry's Publications page reads; anonymous, no captcha; robots.txt is the site's HTML shell, no rules) at most weekly; the newest edition's PDF (~6.5 MB, Reporting Services layout) only when its URL is new. Road and railway ministry rows and MoHUA's urban public transport (metro) rows of Table 6 (all ongoing) and Table 3 (completed in the month). See "MoSPI monthly Flash Report" below. |
 | 5d | **NHAI Data Lake NH network map** (`nh_network_of_india_new`) | **works** | Same GeoServer and rules as row 5; ~120 MB GeoJSON at most monthly (`tracker mospi nh-network`). Used only for approximate routes along the NH (below). |
 | 7 | CAG audit reports (cag.gov.in) | **skipped** | Reachable, no captcha on the audit-report listing; report discovery + PDF parsing (e.g. Bharatmala cost escalation) not built in the MVP. |
 
@@ -978,8 +978,10 @@ relink | status [--held]`, daily step `mospi` (before `enrich`). Survey: `docs/r
   fetched only when its URL is new. MoSPI's copyright policy (2026) allows reuse with prominent attribution.
 * **Parsing.** pdfplumber words with their positions and fonts: the column edges come from each page's header row; a
   row is its name lines, the agency line (bold italic), the PAIMANA project code and the "(legacy code) (PMGID)" line;
-  ministry / sector headings are told apart by the wider gap above the name. Only the road ministry's rows are kept
-  (October 2026: 972 ongoing, 21 completed). The PDF is not stored; the raw store keeps the parsed rows (JSON).
+  ministry / sector headings are told apart by the wider gap above the name. The road ministry's rows (October 2026:
+  972 ongoing, 21 completed), the railway ministry's and MoHUA's urban public transport rows are kept (below); every
+  other ministry is skipped. The PDF is not stored; the raw store keeps the parsed rows (JSON). `PARSER` (2) is stored
+  with each edition: an edition read by an older parser is fetched and read once more.
 * **Fields.** name, agency (NHAI / MoRTH / NHIDCL), project code, state(s), approval and start month, original /
   revised target month, original / revised cost, cumulative expenditure, physical progress %, (table 3) the month of
   completion; NH numbers ("NH-60 new NH-14" gives 14), length from the km ranges in the name.

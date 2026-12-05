@@ -64,6 +64,8 @@ def target_text(v: dict | None) -> str:
         return t("rail.when.target_fy", fy=v["fy"], date=fmt_date(v["date"]))
     if v.get("basis") == "years_from_approval" and v.get("years"):
         return t("rail.when.target_years", years=v["years"], date=fmt_date(v["date"]))
+    if v.get("basis") == "original":  # MoSPI's Flash Report: the original date of completion (sources/mospi_transit.py)
+        return t("rail.when.target_original", date=fmt_date(v["date"]))
     return t("rail.when.target", date=fmt_date(v["date"]))
 
 

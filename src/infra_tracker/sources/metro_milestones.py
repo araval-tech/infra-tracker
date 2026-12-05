@@ -46,7 +46,7 @@ NOT_BUILD = re.compile(
 AWARD_BEFORE_SANCTION_DAYS = 365
 BUILD_KINDS = ("works", "consultancy", "supply")
 SOURCE_SHORT = {"pib": "PIB", "sansad": "Parliament", "corp": "metro corporation", "corp_tenders": "metro corporation",
-                "news": "news", "tenders": "tender portal"}
+                "news": "news", "tenders": "tender portal", "mospi": "MoSPI Flash Report"}
 
 
 def _t(key: str, default: str, **params) -> str:

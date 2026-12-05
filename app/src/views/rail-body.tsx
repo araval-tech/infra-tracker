@@ -42,7 +42,7 @@ export default function RailBody({m, t}: {m: RailModel; t: T}) {
   // train is the railway symbol and rides its line once
   const fast = (r as RailView & {cat?: string}).cat === 'fast';
   const fx = railData(r, approx ? t('rail.approx_route') : r.name, fast);
-  const statusSrc = r.status.url ? [{label: r.status.url.includes('pib.gov.in') ? t('src.pib') : r.status.url.includes('sansad') ? t('src.rail_sansad') : t('project.source'), url: r.status.url, date: r.status.as_of}] : [];
+  const statusSrc = r.status.url ? [{label: r.status.url.includes('pib.gov.in') ? t('src.pib') : r.status.url.includes('sansad') ? t('src.rail_sansad') : r.status.url.includes('mospi.gov.in') ? t('src.mospi_flash') : t('project.source'), url: r.status.url, date: r.status.as_of}] : [];
   const fill = fx.fill;
   const kmN = (n: number) => num(n, n % 1 ? 1 : 0);
   // what the fill shows, with its source: the reported open km (the share of the length, not where on the line)

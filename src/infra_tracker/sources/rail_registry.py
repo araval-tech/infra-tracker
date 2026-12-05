@@ -38,8 +38,10 @@ IST = ZoneInfo("Asia/Kolkata")
 
 SOURCE_LABEL = {"rail_pib": "PIB", "rail_sansad": "Lok Sabha answer", "rail_nhsrcl": "NHSRCL", "rail_kride": "K-RIDE",
                 "rail_rvnl": "RVNL", "rail_ircon": "IRCON", "rail_news": "News", "rail_osm": "OpenStreetMap",
-                "config": "Tracker configuration"}
-OFFICIAL_SOURCES = {"rail_pib", "rail_sansad", "rail_nhsrcl", "rail_kride", "rail_rvnl", "rail_ircon"}
+                "mospi_flash": "MoSPI Flash Report", "config": "Tracker configuration"}
+# mospi_flash: the railway ministry's rows of MoSPI's monthly Flash Report, linked 1:1 to a project
+# (sources/mospi_transit.py); they only add to projects we hold, never make one
+OFFICIAL_SOURCES = {"rail_pib", "rail_sansad", "rail_nhsrcl", "rail_kride", "rail_rvnl", "rail_ircon", "mospi_flash"}
 STATUS_KEYS = ("announced", "dpr", "sanctioned", "sanctioned_not_started", "under_construction", "partly_commissioned",
                "commissioned", "not_published")
 # announced / dpr: a corridor the government has announced, or whose project report is being prepared, and that is
@@ -794,7 +796,12 @@ def resolve(existing: list[dict], observations: list[dict], cfg: dict) -> list[C
             by_flag[f["key"]] = c
     # official, dated observations first; Parliament before PIB so the zone-wise names (with lengths) seed clusters
     order = {"config": 0, "rail_sansad": 1, "rail_pib": 2}
-    for o in sorted((o for o in observations if not o.get("attach")), key=lambda o: (order.get(o["source"], 3), o.get("as_of") or "")):
+    by_rid = {c.rid: c for c in clusters if c.rid}
+    for o in observations:  # linked to a project by id (MoSPI's rows, sources/mospi_transit.py): no name, no alias
+        if o.get("rid") and o["rid"] in by_rid:
+            by_rid[o["rid"]].obs.append(o)
+    for o in sorted((o for o in observations if not o.get("attach") and not o.get("rid")),
+                    key=lambda o: (order.get(o["source"], 3), o.get("as_of") or "")):
         if not o.get("flagship"):
             hit = _flagship_alias_hit(o, flags)
             if hit:
@@ -820,7 +827,7 @@ def resolve(existing: list[dict], observations: list[dict], cfg: dict) -> list[C
             if best.kind in ("unknown", "multitracking") and o["kind"] not in ("unknown", "multitracking"):
                 best.kind = o["kind"]
     merge_bridged(clusters)
-    attach([c for c in clusters if c.obs], [o for o in observations if o.get("attach")], flags)
+    attach([c for c in clusters if c.obs], [o for o in observations if o.get("attach") and not o.get("rid")], flags)
     return [c for c in clusters if c.obs or c.rid]
 
 
@@ -928,8 +935,22 @@ def facts_for(c: Cluster) -> list[dict]:
     return out
 
 
+def report_costs_kept(facts: list[dict]) -> list[dict]:
+    """The facts without a MoSPI revised cost below the newest cost another official source reports: the report can
+    raise the cost a page shows (a revision), never lower it (a lower figure is another basis, or an entry not kept up
+    to date)."""
+    other = [f for f in facts if f["field"] in ("reported_cost_cr", "revised_cost_cr") and f["source"] in OFFICIAL_SOURCES
+             and f["source"] != "mospi_flash" and f.get("value")]
+    if not other:
+        return facts
+    ref = max(other, key=lambda f: (f.get("as_of") or "", f["field"] == "revised_cost_cr"))["value"]
+    return [f for f in facts if not (f["source"] == "mospi_flash" and f["field"] == "reported_cost_cr"
+                                     and (f["value"] or 0) < ref * 0.99)]
+
+
 def build_row(c: Cluster, facts: list[dict], today: date) -> dict:
     """Resolve one project's fields from its facts (official sources first, newest dated figure wins)."""
+    facts = report_costs_kept(facts)
     name = display_name(c, facts)
     kinds = [f["value"] for f in facts if f["field"] == "kind" and f["value"] not in (None, "unknown")]
     kind = c.kind if c.flagship else (_mode([k for k in kinds if k != "multitracking"]) or _mode(kinds) or c.kind or "unknown")
@@ -956,9 +977,16 @@ def build_row(c: Cluster, facts: list[dict], today: date) -> dict:
     combined = _latest(facts, "combined_sanctioned_cost_cr") or _latest(facts, "combined_reported_cost_cr")
     reported = [f for f in facts if f["field"] in ("reported_cost_cr", "revised_cost_cr") and f["source"] in OFFICIAL_SOURCES]
     latest_cost = max(reported, key=lambda f: (f.get("as_of") or "", f["field"] == "revised_cost_cr")) if reported else None
-    target = _latest(facts, "target_completion")
+    # MoSPI's Flash Report dates fill a gap only, as on the road pages (app/scripts/lead-rules.mjs reportTarget): a
+    # target an official source of the project's own states stays the target; the report's dates are events beside it
+    target = _latest([f for f in facts if not (f["field"] == "target_completion" and f["source"] == "mospi_flash")],
+                     "target_completion") or _latest(facts, "target_completion")
     # status
     lst = [f for f in facts if f["field"] == "list_status" and f["source"] in OFFICIAL_SOURCES]
+    if any(f["value"] == "completed" for f in lst):
+        # MoSPI's monthly list of ongoing projects keeps a work until its accounts close: its "ongoing" never undoes a
+        # completion an official source has stated
+        lst = [f for f in lst if not (f["source"] == "mospi_flash" and f["value"] == "taken_up")]
     sections = {}
     for f in _values(facts, "section"):
         sections[rc.name_key(f["value"]["name"])] = {**f["value"], "as_of": f.get("as_of"), "source": f["source"], "url": f.get("url")}
@@ -1118,10 +1146,10 @@ def _doc_text(conn, doc_id: str | None, cache: dict) -> str:
 
 
 def collect(conn, cfg: dict) -> list[dict]:
-    from . import rail_llm, rail_official
+    from . import mospi_transit, rail_llm, rail_official
     from . import rail_hsr
     return (pib_observations(conn) + sansad_observations(conn) + flagship_observations(conn, cfg) + rail_hsr.observations(conn, cfg)
-            + rail_official.observations(conn, cfg) + rail_llm.observations(conn))
+            + rail_official.observations(conn, cfg) + rail_llm.observations(conn) + mospi_transit.rail_observations(conn))
 
 
 def snapshot(engine, cfg: dict | None = None, *, today: date | None = None, run_id: str | None = None,
@@ -1157,8 +1185,9 @@ def snapshot(engine, cfg: dict | None = None, *, today: date | None = None, run_
             c.rid = rid
             for f in facts:
                 q = f.get("quote") or ""
-                hay = _doc_text(conn, f.get("doc_id"), text_cache)
-                f["quote_verified"] = rc.quote_in(q[:300], hay) if q and hay else (None if f["source"] == "config" else False)
+                if f.get("quote_verified") is None:  # MoSPI's rows come checked against the report's own rows
+                    hay = _doc_text(conn, f.get("doc_id"), text_cache)
+                    f["quote_verified"] = rc.quote_in(q[:300], hay) if q and hay else (None if f["source"] == "config" else False)
                 stats["quotes_verified" if f["quote_verified"] else "quotes_unverified"] += f["source"] != "config"
                 all_facts.append({**f, "project_key": rid})
             rows[rid] = row
@@ -1402,8 +1431,8 @@ def _source_events(conn, rid: str, row: dict, facts: list[dict]) -> int:
         elif f["field"] == "milestone":
             ev("rail_milestone", f"milestone|{hashlib.sha256(f['value']['title'].encode()).hexdigest()[:12]}", "construction",
                f.get("as_of"), "reported", f["value"]["title"][:240], f)
-    # Parliament-reported cost over time: first figure, then every change
-    rep = sorted((f for f in facts if f["field"] == "reported_cost_cr" and f["source"] in OFFICIAL_SOURCES and f.get("as_of")
+    # Parliament-reported cost over time: first figure, then every change (MoSPI's revised cost too, when kept)
+    rep = sorted((f for f in report_costs_kept(facts) if f["field"] == "reported_cost_cr" and f["source"] in OFFICIAL_SOURCES and f.get("as_of")
                   and (f["value"] or 0) > 0),
                  key=lambda f: f["as_of"])
     prev = None
@@ -1481,6 +1510,8 @@ def _write_costs(conn, rid: str, row: dict, facts: list[dict], emit_cost) -> int
         kind = {"sanctioned_cost_cr": "sanctioned", "combined_sanctioned_cost_cr": "sanctioned",
                 "revised_cost_cr": "revised", "original_cost_cr": "sanctioned", "completion_cost_cr": "anticipated",
                 "reported_cost_cr": "unspecified", "combined_reported_cost_cr": "unspecified"}[fld]
+        if f["source"] == "mospi_flash" and fld == "reported_cost_cr":
+            kind = "revised"  # the report's "Revised Cost" column (a reported figure, so its changes are events too)
         emit_cost(conn, None, item_type="registry", item_id=rid,
                   key=f"rail|{fld}|{cr}|{f.get('as_of')}|{f.get('doc_id') or f.get('url')}", cost_kind=kind,
                   amount_inr=_inr(cr), basis="total_project_cost", as_of_date=f.get("as_of"), source=f["source"],

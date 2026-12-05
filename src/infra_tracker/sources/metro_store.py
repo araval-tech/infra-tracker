@@ -32,7 +32,8 @@ BUSY_TIMEOUT_S = 60
 TIERS = ("official", "news", "wikipedia", "osm")
 TIER_RANK = {"official": 0, "news": 1, "wikipedia": 2, "osm": 3}
 SOURCE_TIER = {"pib": "official", "sansad": "official", "corp": "official", "news": "news", "wikipedia": "wikipedia",
-               "osm": "osm", "corp_tenders": "official"}  # corp_tenders: awards pages (sources/metro_corp_tenders.py)
+               "osm": "osm", "corp_tenders": "official",  # corp_tenders: awards pages (sources/metro_corp_tenders.py)
+               "mospi": "official"}  # MoSPI's Flash Report rows (sources/mospi_transit.py; not stored here, read live)
 
 metadata = MetaData()
 

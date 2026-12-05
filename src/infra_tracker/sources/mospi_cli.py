@@ -3,7 +3,8 @@
   tracker mospi run     [--force]       publications list (weekly) + the newest report PDF when new -> link -> records
                                         of our own (MoRTH works we hold nothing for) -> publish events / costs
   tracker mospi relink                  no network: re-link the stored rows, update the records, re-publish
-  tracker mospi status  [--held]        counts; rows held (no record of ours, or only a doubtful one)
+  tracker mospi status  [--held]        counts; rows held (no record of ours, or only a doubtful one): road rows, then
+                                        railway and metro rows (sources/mospi_transit.py) with the reason
   tracker mospi nh-network [--force]    NHAI Data Lake NH network map (monthly) -> nh_network (approximate routes)
 """
 
@@ -19,7 +20,8 @@ from sqlalchemy import select
 from .. import db
 
 app = typer.Typer(add_completion=False,
-                  help="MoSPI's monthly Flash Report (projects of Rs 150 crore and above): road works, status, cost.")
+                  help="MoSPI's monthly Flash Report (projects of Rs 150 crore and above): road, railway and metro "
+                       "works, status, cost.")
 console = Console()
 
 
@@ -82,6 +84,17 @@ def status(held: bool = typer.Option(False, help="List the newest report's road 
         t.add_row(str(r["sl"] or ""), r["agency"] or "", r["state"] or "", (r["name"] or "")[:70],
                   ",".join(db.loads(r["nh"], []) or []), f"{r['cost_original_cr']:g}" if r["cost_original_cr"] else "",
                   r["match"] or "", (plaus or r["unlinked_reason"] or "")[:60], (r["nh_note"] or "")[:70])
+    console.print(t)
+    from . import mospi_transit as T
+    with eng.connect() as conn:
+        held_t = T.held_rows(conn)
+    t = Table(title=f"Railway and metro rows held ({rep['month']})")
+    for c in ("sl", "kind", "agency", "state", "project", "cost cr", "why"):
+        t.add_column(c)
+    for r in held_t:
+        t.add_row(str(r["sl"] or ""), T.kind_of_row(r), (r["agency"] or "")[:28], ", ".join(db.loads(r["states"], []) or []),
+                  (r["name"] or "")[:70], f"{r['cost_original_cr']:g}" if r["cost_original_cr"] else "",
+                  (r["unlinked_reason"] or "")[:90])
     console.print(t)
 
 

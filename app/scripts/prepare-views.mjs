@@ -558,12 +558,13 @@ export function buildMetro(X, {dir, tendersFor}) {
             // the project a shared figure belongs to ("Bangalore Metro Rail Project Phase 2"), so the page can name it
             project_name: pl.cost.scope === 'project' || pl.cost.scope === 'part' ? pl.cost.params?.project ?? null : null,
             src: mSrc(pl.cost.source),
+            // the headline is the latest figure; revision (when the figure changed) holds the first one
             revision: pl.cost.revision ? {msg: bm(pl.cost.revision) ?? {text: ''}, cost_cr: pl.cost.revision.cost_cr, pct: pl.cost.revision.pct, src: mSrc(pl.cost.revision.source)} : null,
             lineage: (pl.cost.lineage ?? []).map((x) => ({cost_cr: x.cost_cr, kind: x.kind, basis: bm(x.basis_text, x.basis_text_i18n), as_of: x.as_of ?? null, src: mSrc(x.source), vs_first: x.vs_first ?? null, repeated: (x.repeated_in ?? []).length})),
           }
         : null,
       when: (pl.when?.lines ?? []).map((l) => ({msg: bm(l), src: mSrc(l.source)})).filter((l) => l.msg),
-      facts: {length_km: c.facts?.length_km ?? null, stations: c.facts?.stations ?? null, open_km: c.facts?.open_basis === 'osm' ? null : c.facts?.open_km ?? null, open_tier: c.facts?.open_tier ?? null, termini: c.facts?.termini ?? [], progress_pct: c.facts?.progress_pct ?? null, progress_as_of: c.facts?.progress_as_of ?? null, target: c.facts?.target ?? null, target_project: c.facts?.target_scope === 'project' ? c.facts?.target_project ?? null : null, construction: c.facts?.construction_type ?? null, sanctioned: c.facts?.sanctioned ?? []},
+      facts: {length_km: c.facts?.length_km ?? null, stations: c.facts?.stations ?? null, open_km: c.facts?.open_basis === 'osm' ? null : c.facts?.open_km ?? null, open_tier: c.facts?.open_tier ?? null, termini: c.facts?.termini ?? [], progress_pct: c.facts?.progress_pct ?? null, progress_as_of: c.facts?.progress_as_of ?? null, progress_part: c.facts?.progress_part ?? null, target: c.facts?.target ?? null, target_project: c.facts?.target_scope === 'project' ? c.facts?.target_project ?? null : null, construction: c.facts?.construction_type ?? null, sanctioned: c.facts?.sanctioned ?? []},
       sections: (m.sections ?? []).map((s) => ({date: s.date ?? null, fy: s.fy ?? null, from: s.from ?? null, to: s.to ?? null, km: s.km ?? null, src: mSrc(s.source)})),
       targets: (m.target_history ?? []).map((x) => ({date: x.date, text: x.text ?? null, basis: x.basis ?? null, stated_on: x.stated_on ?? null, moved: x.moved_by_days ?? null, src: mSrc(x.source), repeated: (x.repeated_in ?? []).length})),
       stations: (m.stations ?? []).map((s) => ({name: s.name, status: s.status})),

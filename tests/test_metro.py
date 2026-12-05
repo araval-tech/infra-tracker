@@ -1042,3 +1042,57 @@ def test_events_are_openings_a_source_reports_never_our_counting(meng, cat):
     mono = status["metro:mmrda-monorail"]
     assert (mono.event_date, mono.date_kind) == ("2025-09-20", "actual")
     assert not any("now" in e.title and "was" in e.title and e.event_type == "metro_section_opened" for e in ev)
+
+
+def test_a_phases_work_done_figure_names_the_phase(meng, cat):
+    from infra_tracker.sources import metro_milestones as mm
+    # RS 2023: 72.25 % for the line; LS Q.192 (2026): "97.25% (For Phase-I, Thane - Bhiwandi)", Phase I's figure only
+    with meng.begin() as conn:
+        _put(conn, "line:mmrda-line-5", "progress_pct", {"number": 72.25}, doc_id="rs23", published="2023-03-13")
+    mr.snapshot(meng, cat, today=date(2026, 12, 4), log=lambda *a: None)
+    with meng.begin() as conn:
+        _put(conn, "line:mmrda-line-5", "progress_pct", {"number": 97.25, "part": "Phase I (Thane–Bhiwandi)"},
+             doc_id="q192", published="2026-02-02")
+    mr.snapshot(meng, cat, today=date(2026, 12, 5), log=lambda *a: None)
+    with meng.connect() as conn:
+        a = json.loads(conn.execute(select(db.registry_projects.c.attrs).where(
+            db.registry_projects.c.id == "metro:mmrda-line-5")).scalar())
+        evs = [e.event_type for e in conn.execute(select(db.events).where(
+            db.events.c.item_id == "metro:mmrda-line-5")).fetchall()]
+        hist = mx_export._hist(conn, "metro:mmrda-line-5")
+    assert a["progress_pct"] == 97.25 and a["progress_part"] == "Phase I (Thane–Bhiwandi)"
+    line = next(x for x in mx_export.when(a)["lines"] if x["key"].startswith("metro.when.progress"))
+    assert line["key"] == "metro.when.progress_part"
+    assert line["text"].startswith("97.25% of Phase I (Thane–Bhiwandi) done as of") and line["source"]
+    # one phase's figure after the line's is no "jump": no event, and the history says the two do not compare
+    assert "progress_reported" not in evs
+    texts = [c["text"] for v in hist for c in v["changes"] if c["field"] == "physical_pct"]
+    assert texts and texts[-1].startswith("Work done 97.25% on Phase I (Thane–Bhiwandi); not comparable")
+    works = next(e for e in mm.evidence(a) if e["step"] == "works")
+    assert "Phase I (Thane–Bhiwandi) only" in str(works.get("note"))
+
+
+def test_the_cost_headline_is_the_latest_figure_and_the_first_is_said_beside_it(meng, cat):
+    with meng.begin() as conn:
+        _put(conn, "project:mmrcl-line-3", "cost", {"number": 23136, "kind": "sanctioned"}, doc_id="p13",
+             source="pib", published="2013-06-28")
+        _put(conn, "line:mmrcl-line-3", "cost", {"number": 37276, "kind": "revised"}, doc_id="q6416",
+             published="2025-03-24")
+    mr.snapshot(meng, cat, today=date(2026, 12, 5), log=lambda *a: None)
+    with meng.connect() as conn:
+        a = json.loads(conn.execute(select(db.registry_projects.c.attrs).where(
+            db.registry_projects.c.id == "metro:mmrcl-line-3")).scalar())
+    c = mx_export.cost(a)
+    assert c["cost_cr"] == 37276 and c["text"].startswith("₹37,276") and "(revised;" in c["text"]
+    assert c["revision"]["cost_cr"] == 23136 and c["revision"]["key"] == "metro.cost.first"
+    assert c["revision"]["text"].startswith("First figure ₹23,136") and "(approved;" in c["revision"]["text"] and "+61.1%" in c["revision"]["text"]
+    # a line whose cost never changed leads with its only figure and says nothing more
+    with meng.begin() as conn:
+        _put(conn, "project:surat-metro", "cost", {"number": 12020.32, "kind": "sanctioned"}, doc_id="p1",
+             source="pib", published="2019-03-07")
+    mr.snapshot(meng, cat, today=date(2026, 12, 6), log=lambda *a: None)
+    with meng.connect() as conn:
+        a = json.loads(conn.execute(select(db.registry_projects.c.attrs).where(
+            db.registry_projects.c.id == "metro:gmrc-surat-line-1")).scalar())
+    c = mx_export.cost(a)
+    assert c["revision"] is None and "12,020" in c["text"]

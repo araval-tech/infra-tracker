@@ -700,7 +700,9 @@ I end Kashigaon). A partly open line past its target is late even when the open 
 leads, then MoSPI's report, then news; a date only news gives is shown, never counted late (`target_tier`). A project
 marked `part = true` in the catalogue (an extension: Dilshad Garden - Ghaziabad, Washermanpet - Wimco Nagar, Kochi 1A/1B)
 is never the line's own: its cost is shown as that project's, its sanction is not the line's, and its first project's
-length is not the line's. A cost one document gives to two projects is held back where every other document's cost
+length is not the line's. A line's cost leads with the latest figure on record; when it changed, the first one (usually
+the approval's) is said beside it with the change. A work-done figure a source gives for one phase only names the phase
+(`part` on the curated value: Line 5's 97.25 % is Phase I, Thane - Bhiwandi). A cost one document gives to two projects is held back where every other document's cost
 for that project differs by more than 5 % (`repeated_costs`: LS Q.845 printing 6,230.99 for two Phase IV rows). A newer
 status `on_hold` (the operator's "suspended until further notice") takes a running line off the running length
 (`suspended_km`; the audit adds it back when comparing with an older official table). Rules: a stretch whose two ends

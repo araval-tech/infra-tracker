@@ -891,7 +891,7 @@ url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU192_92dinO
   [[doc.fact]]
   subject = "line:mmrda-line-5"
   field = "progress_pct"
-  value = { number = 97.25 }
+  value = { number = 97.25, part = "Phase I (Thane–Bhiwandi)" }
   quote = "10 Mumbai Metro Line 5: Thane – Bhiwandi – Kalyan 24.9 8,417 97.25% (For Phase-I, Thane - Bhiwandi)"
   as_of = "2025-12"
   note = "physical progress of civil work as on December, 2025, of Phase I (Thane - Bhiwandi)"

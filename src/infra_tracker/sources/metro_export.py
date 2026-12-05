@@ -175,26 +175,29 @@ def cost(a: dict) -> dict:
         return {**plain.item("metro.cost.none"), "cost_cr": None, "amount_inr": None, "basis": None, "scope": None,
                 "lineage": []}
     first, last = c["sanctioned"], c["latest"]
-    kind = plain.t(f"metro.kind.{first['kind']}") if f"metro.kind.{first['kind']}" in plain.strings() else first["kind"]
+    # 2.32: the latest figure leads (the one a reader needs); the first, usually the approval's, is said beside it
+    lead = last if c.get("revised") else first
+    kl = lambda o: plain.t(f"metro.kind.{o['kind']}") if f"metro.kind.{o['kind']}" in plain.strings() else o["kind"]
+    kind = kl(lead)
     if c["scope"] == "line":
-        main = plain.item("metro.cost.line", cost=plain.fmt_cr(first["cost_cr"]), kind=kind,
-                          source=_src_label(first["source"]))
+        main = plain.item("metro.cost.line", cost=plain.fmt_cr(lead["cost_cr"]), kind=kind,
+                          source=_src_label(lead["source"]))
     else:
         km_note = plain.t("metro.cost.shared_km", km=plain.fmt_km(c["project_km"])) if c.get("project_km") else ""
         # an extension's cost is that stretch's, the line is longer (2.32); a shared project's covers this line and others
         main = plain.item("metro.cost.part" if c["scope"] == "part" else "metro.cost.shared",
-                          cost=plain.fmt_cr(first["cost_cr"]), project=c["project_name"],
-                          km_note=km_note, kind=kind, source=_src_label(first["source"]))
-    out = {**main, "cost_cr": first["cost_cr"], "amount_inr": first["amount_inr"], "basis": first.get("basis_text"),
-           "scope": c["scope"], "project": c["project"], "source": first["source"], "revision": None,
+                          cost=plain.fmt_cr(lead["cost_cr"]), project=c["project_name"],
+                          km_note=km_note, kind=kind, source=_src_label(lead["source"]))
+    out = {**main, "cost_cr": lead["cost_cr"], "amount_inr": lead["amount_inr"], "basis": lead.get("basis_text"),
+           "scope": c["scope"], "project": c["project"], "source": lead["source"], "revision": None,
            "lineage": c.get("lineage") or (next((p["cost_lineage"] for p in a["projects"] if p["key"] == c["project"]), []))}
     if c.get("revised"):
-        lk = plain.t(f"metro.kind.{last['kind']}") if f"metro.kind.{last['kind']}" in plain.strings() else last["kind"]
         pct = (last.get("vs_first") or {}).get("pct")
-        out["revision"] = {**plain.item("metro.cost.revised", cost=plain.fmt_cr(last["cost_cr"]), kind=lk,
-                                        source=_src_label(last["source"]), pct=f"{pct:+.1f}" if pct is not None else "?",
-                                        first=plain.fmt_cr(first["cost_cr"])),
-                           "cost_cr": last["cost_cr"], "pct": pct, "source": last["source"]}
+        # "revision" now carries the first figure (the headline is the latest): what it was, and the change since
+        out["revision"] = {**plain.item("metro.cost.first", cost=plain.fmt_cr(first["cost_cr"]), kind=kl(first),
+                                        source=_src_label(first["source"]),
+                                        pct=f"{pct:+.1f}" if pct is not None else "?"),
+                           "cost_cr": first["cost_cr"], "pct": pct, "source": first["source"], "first": True}
     return out
 
 
@@ -250,7 +253,9 @@ def when(a: dict) -> dict:
             it = plain.item("metro.when.progress_project", project=proj or (a["projects"][-1]["name"] if a["projects"] else ""),
                             pct=plain.fmt_pct(a["progress_pct"]), date=plain.fmt_date(a.get("progress_as_of")))
         else:
-            it = plain.item("metro.when.progress", pct=plain.fmt_pct(a["progress_pct"]), date=plain.fmt_date(a.get("progress_as_of")))
+            it = plain.item("metro.when.progress_part", pct=plain.fmt_pct(a["progress_pct"]), part=a["progress_part"],
+                            date=plain.fmt_date(a.get("progress_as_of"))) if a.get("progress_part") else \
+                plain.item("metro.when.progress", pct=plain.fmt_pct(a["progress_pct"]), date=plain.fmt_date(a.get("progress_as_of")))
         lines.append(_with_src(it, a.get("progress_source")))
     return {"sanctioned": [s.get("date") for s in a.get("sanctioned") or []],
             "first_opened": (a.get("opened") or [{}])[0].get("date"), "scheduled_completion": a.get("target"),
@@ -279,8 +284,13 @@ def _hist(conn, rid: str) -> list[dict]:
         elif v.kind in ("listed", "delisted", "relisted"):
             head = plain.t(f"metro.hist.{v.kind}")
         scope_changed = any(c["field"] == "cost_scope" for c in changes)
+        part_changed = next((c for c in changes if c["field"] == "progress_part"), None)
 
         def text(c):
+            if c["field"] == "physical_pct" and part_changed and c["old"] is not None and c["new"] is not None:
+                # one phase's figure in place of the whole line's (or the other way): never a jump
+                return plain.t("metro.hist.progress_part", new=plain.fmt_pct(c["new"]), old=plain.fmt_pct(c["old"]),
+                               part=part_changed["new"] or plain.t("metro.hist.whole_line"))
             if c["field"] == "cost_inr" and scope_changed and c["old"] and c["new"]:
                 # a phase's cost in place of an extension's: two figures for different works, never a rise or a cut
                 return plain.t("changes.cost.not_comparable", old=plain.fmt_cr(c["old"] / 1e7),
@@ -334,6 +344,7 @@ def card(r: dict, a: dict, hist: list, events: list, stations: list, cat: mc.Cat
                   "system": a["system_name"], "corp": a["corp"], "parent": a.get("parent"), "termini": a.get("termini"),
                   # 2.32: a fully open line carries no works progress and no target (the history keeps them)
                   "progress_pct": None if _done(a) else a.get("progress_pct"),
+                  "progress_part": None if _done(a) else a.get("progress_part"),  # 2.32: a phase's figure, named
                   "progress_as_of": None if _done(a) else a.get("progress_as_of"),
                   "target": None if _done(a) else a.get("target"), "target_scope": a.get("target_scope"),
                   "target_project": a.get("target_project"), "sanctioned": [s.get("date") for s in a.get("sanctioned") or []]},

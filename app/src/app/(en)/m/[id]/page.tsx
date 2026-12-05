@@ -87,7 +87,10 @@ export default async function MetroPage({params}: {params: Promise<{id: string; 
   const late = l.status.late && !!l.status.late_text;
   const sk = metroStatusKey(l.status.key, l.status.late);
   // each fact once: target moves are listed under "Is it late?", progress is the bar under "Status now"
-  const when = l.when.filter((w) => !(l.targets.length > 1 && w.msg.key === 'metro.when.target_moved') && !(f.progress_pct !== null && w.msg.key === 'metro.when.progress'));
+  const when = l.when.filter((w) => !(l.targets.length > 1 && w.msg.key === 'metro.when.target_moved') && !(f.progress_pct !== null && (w.msg.key === 'metro.when.progress' || w.msg.key === 'metro.when.progress_part')));
+  // 97.25 stays 97.25 (a source's own precision), 60 stays 60
+  const pctText = f.progress_pct !== null ? String(Number(f.progress_pct.toFixed(2))) : '';
+  const progressSrc = l.when.find((w) => w.msg.key === 'metro.when.progress' || w.msg.key === 'metro.when.progress_part')?.src ?? null;
   // contracts on this line; the ones for its whole project / network are counted here and listed on the city page
   const awards = l.awards ?? [];
   // the line's contract packages; an award that is one of them is listed there only (prepare-views.mjs)
@@ -100,9 +103,9 @@ export default async function MetroPage({params}: {params: Promise<{id: string; 
     f.target
       ? {key: 'date', label: t(late || f.target < l.as_of ? 'frame.fact.was_due' : 'frame.fact.due'), value: date(t, f.target), note: [late ? statusLine(l) : null, f.target_project ? t('metro.target_scope_project', {project: f.target_project}) : null].filter(Boolean).join('. ') || null, tone: late ? 'late' : undefined, sources: S(l.targets[l.targets.length - 1]?.src ?? null)}
       : {key: 'date', label: t('frame.fact.finish'), value: null, note: t('frame.note.no_date')},
-    {key: 'cost', label: t('frame.fact.cost'), value: l.cost?.cost_cr ? money(t, l.cost.cost_cr * 1e7, true) : null, note: l.cost?.scope === 'project' ? (l.cost.project_name ? t('metro.cost_scope_named', {project: l.cost.project_name}) : t('metro.cost_scope_project')) : l.cost?.scope === 'part' && l.cost.project_name ? t('metro.cost_scope_part', {project: l.cost.project_name}) : null, sources: S(l.cost?.src ?? null)},
+    {key: 'cost', label: t('frame.fact.cost'), value: l.cost?.cost_cr ? money(t, l.cost.cost_cr * 1e7, true) : null, note: [l.cost?.scope === 'project' ? (l.cost.project_name ? t('metro.cost_scope_named', {project: l.cost.project_name}) : t('metro.cost_scope_project')) : l.cost?.scope === 'part' && l.cost.project_name ? t('metro.cost_scope_part', {project: l.cost.project_name}) : null, l.cost?.revision ? t('metro.cost_latest', {first: money(t, l.cost.revision.cost_cr * 1e7, true)}) : null].filter(Boolean).join('. ') || null, sources: S(l.cost?.src ?? null)},
     f.progress_pct !== null
-      ? {key: 'work', label: t('frame.fact.work'), value: (f.progress_pct % 1 ? f.progress_pct.toFixed(1) : f.progress_pct.toFixed(0)) + '%', bar: {pct: f.progress_pct, s: sk}, note: f.progress_as_of ? t('frame.note.as_of', {date: date(t, f.progress_as_of)}) : null}
+      ? {key: 'work', label: t('frame.fact.work'), value: pctText + '%', bar: {pct: f.progress_pct, s: sk}, note: f.progress_part ? t('metro.work_part', {part: f.progress_part, date: f.progress_as_of ? date(t, f.progress_as_of) : '—'}) : f.progress_as_of ? t('frame.note.as_of', {date: date(t, f.progress_as_of)}) : null, sources: S(progressSrc)}
       : {key: 'length', label: t('frame.list.col.length'), value: f.length_km ? kmOf(f.length_km) : null, note: f.stations ? t('metro.stations_n', {n: f.stations}) : null},
   ];
   // 4. dated lists
@@ -197,7 +200,7 @@ export default async function MetroPage({params}: {params: Promise<{id: string; 
                 {t.msg(l.status.long)} <SrcLinks sources={S(l.status.src)} t={t} />
               </p>
               {openKm ? <p className="f-about-sub">{openKm}</p> : null}
-              {f.progress_pct !== null ? <p className="f-about-sub">{t('metro.progress', {pct: f.progress_pct % 1 ? f.progress_pct.toFixed(1) : f.progress_pct.toFixed(0), date: f.progress_as_of ? date(t, f.progress_as_of) : '—'})}</p> : null}
+              {f.progress_pct !== null ? <p className="f-about-sub">{f.progress_part ? t('metro.progress_part', {pct: pctText, part: f.progress_part, date: f.progress_as_of ? date(t, f.progress_as_of) : '—'}) : t('metro.progress', {pct: pctText, date: f.progress_as_of ? date(t, f.progress_as_of) : '—'})}</p> : null}
               <Quote text={l.status.src?.quote} t={t} />
             </>
           ),

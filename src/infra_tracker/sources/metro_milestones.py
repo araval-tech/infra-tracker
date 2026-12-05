@@ -187,7 +187,8 @@ def evidence(a: dict, *, awards: list[dict] | None = None, tenders: list[dict] |
 
     # works
     prog, p_ref = a.get("progress_pct"), a.get("progress_source")
-    p_note = _t("ms.note.whole_project", "whole project") if a.get("progress_scope") == "project" else None
+    p_note = _t("ms.note.whole_project", "whole project") if a.get("progress_scope") == "project" else \
+        _t("ms.note.part_only", "{part} only", part=a["progress_part"]) if a.get("progress_part") else None
     if status == "fully_open":
         ref = st_ref or a.get("open_source")
         if ref and ref.get("url"):

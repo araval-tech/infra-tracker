@@ -57,7 +57,7 @@ MOSPI = "mospi"  # facts from MoSPI's Flash Report (sources/mospi_transit.py): r
 
 TRACKED = ("name", "length_km", "stations", "status_key", "open_km", "scheduled_completion_date", "sanction_date",
            "cost_inr", "cost_scope", "physical_pct", "progress_as_of", "construction_type", "funding", "opened",
-           "route")
+           "route", "progress_part")
 EVENT_FIELDS = ("status_key", "scheduled_completion_date", "cost_inr", "physical_pct", "open_km", "sanction_date")
 
 
@@ -460,6 +460,8 @@ def resolve_line(cat: mc.Catalogue, line: mc.Line, facts_by_subject: dict[str, l
     if f_prog is None and current and current.get("progress_pct") is not None:
         f_prog = latest(facts_by_subject.get(f"project:{current['key']}", []), "progress_pct")
     prog = _num(f_prog)
+    # the part of the line a work-done figure covers, as its source says ("97.25% (For Phase-I, Thane - Bhiwandi)")
+    prog_part = ((f_prog or {}).get("value") or {}).get("part")
     sanc = (current or {}).get("sanctioned") or [] if not (current or {}).get("part") else []
     if not sanc:
         sanc = [{"date": f["value"].get("date"), "body": f["value"].get("body"), "source": src_ref(f)}
@@ -668,6 +670,7 @@ def resolve_line(cat: mc.Catalogue, line: mc.Line, facts_by_subject: dict[str, l
         "status_since": status_since,
         "open_source": src_ref(f_opkm) if f_opkm else None, "opened": opened,
         "progress_pct": prog, "progress_as_of": _fdate(f_prog) if f_prog else None, "progress_source": src_ref(f_prog),
+        "progress_part": prog_part,
         "progress_scope": ("line" if (f_prog in lf or whole) else "project") if f_prog else None,
         "target": target, "target_source": target_src, "target_derived": target_derived,
         "target_scope": target_scope, "target_project": target_project,
@@ -747,6 +750,7 @@ def row_for(cat: mc.Catalogue, res: dict) -> dict:
         "stations": res["stations"], "open_km": res["open_km"],
         "sanction_date": (res["sanctioned"][-1]["date"] if res["sanctioned"] else None),
         "cost_scope": cost["scope"] if cost else None, "progress_as_of": res["progress_as_of"],
+        "progress_part": res.get("progress_part"),
         "construction_type": res["construction_type"], "funding": res["funding"]["lenders"],
         "opened": [o["date"] for o in res["opened"]], "route": res["route"],
     }
@@ -797,6 +801,7 @@ def card_attrs(res: dict) -> dict:
         "opened": res["opened"],
         "progress_pct": res["progress_pct"], "progress_as_of": res["progress_as_of"],
         "progress_scope": res["progress_scope"], "progress_source": res["progress_source"],
+        "progress_part": res.get("progress_part"),
         "target": res["target"], "target_source": res["target_source"], "target_derived": res["target_derived"],
         "target_scope": res.get("target_scope"), "target_project": res.get("target_project"),
         "target_history": res["target_history"], "sanctioned": res["sanctioned"], "cost": res["cost"],
@@ -897,14 +902,16 @@ def events_for_change(rid: str, ch: dict, snapshot_date: str, res: dict, changes
             return []
     # an event says a source reported something new in the world, never that our counting changed (the history keeps
     # every change): an opening is an event of its own, read from the sections a source says opened (opening_events);
-    # a changed open length, a work-done or cost figure that appears or disappears, and a cost whose scope changed
-    # (a phase's cost in place of an extension's) are not events
+    # a changed open length, a work-done or cost figure that appears or disappears, and a cost or work-done figure whose
+    # scope changed (a phase's cost in place of an extension's, one phase's progress in place of the line's) are not events
     if f == "open_km":
         return []
     if f in ("physical_pct", "cost_inr") and (old is None or new is None):
         return []
     if f == "cost_inr" and any(c["field"] == "cost_scope" for c in (changes or [])):
         return []
+    if f == "physical_pct" and any(c["field"] == "progress_part" for c in (changes or [])):
+        return []  # a phase's work-done figure in place of the line's (Line 5's Phase I 97.25 % after 72.25 %): not a jump
     src = {"status_key": res["status_source"], "scheduled_completion_date": res["target_source"],
            "cost_inr": ((res["cost"] or {}).get("latest") or {}).get("source"), "physical_pct": res["progress_source"],
            "open_km": res["open_source"] or ((res["opened"][-1]["source"]) if res["opened"] else None),

@@ -1594,6 +1594,7 @@
       "awards": "Contracts awarded"
     },
     "progress": "{pct}% done, as of {date}",
+    "progress_part": "{pct}% of {part} done, as of {date}",
     "no_route": "No route on OpenStreetMap yet, so not on the map.",
     "approx_route": "Route approximate: OpenStreetMap has only part of it, or only construction works.",
     "stations_n": {
@@ -1641,6 +1642,8 @@
     "cost_project_short": "whole project",
     "cost_scope_part": "for {project} only, a part of this line",
     "cost_part_short": "part of the line only",
+    "cost_latest": "latest figure; the first was {first}",
+    "work_part": "{part} only, as of {date}",
     "late_short": "Late = past the latest official target on record (may be outdated).",
     "awards_recent": {
       "one": "Recent contracts ({n})",

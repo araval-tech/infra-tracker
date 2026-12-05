@@ -139,6 +139,23 @@ def _window(text: str, start: int, end: int, before: int = 0, after: int = 0) ->
 
 _APPROVAL = re.compile(r"(union cabinet|cabinet committee|\bccea\b|\bcabinet\b).{0,160}?(approved|approves|has given (?:its )?approval|gave (?:its )?approval|accorded)", re.I)
 _KM = re.compile(r"(\d+(?:\.\d+)?)\s*(?:km|kms|kilomet(?:er|re)s?)\b", re.I)
+# a train dressed for an occasion (a festival, a campaign, a heritage run), not a stretch opened to passengers
+_SPECIAL_TRAIN = re.compile(r"\b(?:special(?:ly)?|decorated|themed|heritage|commemorat\w*|wrapped)\b[^.]{0,40}?\btrains?\b",
+                            re.I)
+# '8.60 km comprising of 4 Elevated & 4 Underground stations': one count of each kind, added up (RC11)
+_STN_SPLIT = re.compile(r"(\d+)\s+(?:elevated|underground|at[- ]grade)\s*(?:&|and|,|\+)\s*(\d+)\s+(?:elevated|underground|at[- ]grade)\s+"
+                        r"(?:metro\s+)?stations", re.I)
+
+
+def stations_in(s: str):
+    """(count, end) of the station count a sentence states: a split count added up, else the first count."""
+    sp = _STN_SPLIT.search(s)
+    if sp:
+        return float(int(sp.group(1)) + int(sp.group(2))), sp.end()
+    st = _STN.search(s)
+    return (float(st.group(1)), st.end()) if st else (None, None)
+
+
 _STN = re.compile(r"(\d+)\s*(?:nos?\.?\s*)?(?:metro\s+|elevated\s+|underground\s+|new\s+)?stations", re.I)
 _COST_CTX = re.compile(r"(completion|project|estimated|capital|total)\s+cost|outlay|at a cost of|cost of (?:rs|₹|inr)", re.I)
 _PERIOD = re.compile(r"(?:completed|completion|commissioned|implemented)\s+(?:with)?in\s+(?:a\s+period\s+of\s+)?(?:approximately\s+|about\s+|around\s+)?(\d+|one|two|three|four|five|six|seven)\s*(?:\(\s*\d\s*\)\s*)?years?", re.I)
@@ -228,8 +245,9 @@ def rule_pib(doc: dict, cat: mc.Catalogue) -> list[dict]:
             if not s or re.search(r"network will|operational stations|will have", s, re.I):
                 continue
             st = _STN.search(s)
+            n_st, st_end = stations_in(s)
             if st and (not multi or _TOTALISH.search(s[: st.start()])):
-                out.append(_fact(subj, "stations", {"number": float(st.group(1))}, s[: st.end() + 1][-400:],
+                out.append(_fact(subj, "stations", {"number": n_st}, s[: st_end + 1][-400:],
                                  mapping=mapping, confidence=0.75, as_of=pub))
                 break
         # cost
@@ -300,6 +318,8 @@ def rule_pib(doc: dict, cat: mc.Catalogue) -> list[dict]:
                 continue
             if not re.search(r"metro|rrts|namo bharat|rapid|corridor|line|section|stretch", s, re.I):
                 continue
+            if _SPECIAL_TRAIN.search(s):
+                continue  # 'a specially decorated Metro train was inaugurated ... on the Blue Line': no section opened
             sys_here = cat.systems_in_text(s) or systems
             cands = [l for l in cat.lines.values() if l.system in sys_here and mc.line_mentioned(cat, l.id, s)]
             if len(cands) != 1:
@@ -359,7 +379,8 @@ def _corridor_facts(text: str, lines: list, cat: mc.Catalogue, pub: str | None) 
             out.append(_fact(f"line:{l.id}", "length_km", {"number": float(km.group(1))}, seg[: km.end() + 1][:400],
                              mapping="pattern", confidence=0.6, as_of=pub))
         if st:
-            out.append(_fact(f"line:{l.id}", "stations", {"number": float(st.group(1))}, seg[: st.end() + 1][:400],
+            n_st, st_end = stations_in(seg)
+            out.append(_fact(f"line:{l.id}", "stations", {"number": n_st}, seg[: max(st_end, st.end()) + 1][:400],
                              mapping="pattern", confidence=0.6, as_of=pub))
     return out
 
@@ -380,7 +401,11 @@ def verify(fact: dict, text: str) -> bool:
         n = v.get("number")
         words = {v_: k for k, v_ in _WORDNUM.items()}
         return quote_has_number(q, n) or (n is not None and re.search(rf"\b{words.get(int(n), '@')}\b", q, re.I) is not None)
-    if f in ("length_km", "stations", "progress_pct", "operational_km"):
+    if f == "stations":
+        sp = _STN_SPLIT.search(q)
+        return quote_has_number(q, v.get("number")) or bool(
+            sp and v.get("number") is not None and int(sp.group(1)) + int(sp.group(2)) == v["number"])
+    if f in ("length_km", "progress_pct", "operational_km"):
         return quote_has_number(q, v.get("number"))
     if f == "cost":
         return quote_has_number(q, v.get("number")) or quote_has_number(q, (v.get("number") or 0) * 1e7) or \

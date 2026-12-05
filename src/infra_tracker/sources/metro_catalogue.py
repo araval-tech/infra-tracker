@@ -43,6 +43,9 @@ class Project:
     name: str
     match: list[str] = field(default_factory=list)
     lines: list[str] = field(default_factory=list)
+    # the project builds a part of a running line (an extension): its cost, sanction and progress are that part's,
+    # shown as the project's, never as the whole line's (metro_registry.resolve_line)
+    part: bool = False
 
 
 @dataclass

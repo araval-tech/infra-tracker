@@ -1564,6 +1564,7 @@
     },
     "late_by": "{duration} उशीर",
     "open_km": "{total} पैकी {open} किमी सेवेत",
+    "running_measured": "यापैकी {km} किमी नकाशावर (OpenStreetMap) मोजले: त्या मार्गांची अधिकृत लांबी आमच्याकडे नाही",
     "open_km_only": "किमान {open} किमी सेवेत",
     "cities_title": "शहरे",
     "city_title": "{city} मधील मेट्रो",
@@ -2254,6 +2255,7 @@
         "note": "टीप"
       },
       "km": "{km} किमी",
+      "km_about": "सुमारे {km} किमी",
       "show_no_status": "त्या दाखवा",
       "hidden_no_status": {
         "one": "आणखी {n} नोंदीची स्थिती दिलेली नाही",
@@ -3395,6 +3397,7 @@
       "hint_state": "नकाशावर तिथे जाण्यासाठी राज्यावर पॉइंटर ठेवा किंवा त्याची पिन दाबा.",
       "show_on_map": "{name} नकाशावर दाखवा",
       "running": "{km} किमी सेवेत",
+      "running_about": "सुमारे {km} किमी सुरू",
       "projects": {
         "one": "{count} प्रकल्प",
         "other": "{count} प्रकल्प"

@@ -673,6 +673,43 @@ route's length is treated as a section's); a project's sanction, cost, progress 
 project has only that line, else they are shown as the project's ("₹63,246 crore for the whole Chennai Metro Phase
 II"); status from openings (dated sections, operational km), then construction progress, then sanction; a running
 OSM route with no official opening record makes the status "not confirmed" rather than "under construction".
+
+**Open length** (`metro_registry.open_length`, contract 2.32): what a running line adds to its city's "N km running"
+(`metro/index.json` `cities[].open_km`, summed from the lines). A fully open line counts its whole length; without a
+sourced length, the open length a source states (an operational figure or the sections opened) when it covers at
+least 85 % of the line's OpenStreetMap route, else that route's measured length (`open_basis` "osm": the city figure
+then reads "about N km", with the measured part in `open_km_approx`; the line page shows no km for it). A partly open
+line counts the sections or operational length a source states, never more than its length. A line-level operational
+figure longer than the line (its length x 1.05, else its route x 1.5) is a network or city total filed under it and is
+not used ("280 kilometers ... operational in Delhi", read for the Green Line); a project's or system's figure goes to
+its only running line when it fits that line (its length, else its route x 1.3), also for a line stated running with
+no section of its own (Lucknow's 22.87 km). A running line with no length and no figure anywhere adds nothing and is
+counted in `open_unknown`. A change of open length that is the same openings counted another way (a line already fully
+open getting its length read or measured) writes a version, not a `metro_section_opened` event. Lengths and running
+status that no extractor reads are added to `config/metro_curated.toml` with their quotes (a document is listed once:
+its facts are replaced as a set). The audit's `metro_open_km` check compares each city's running length with the
+newest official city-wise operational length held (MoHUA's tables in answers to Parliament, as `system:`
+`operational_km` facts; "Delhi & NCR" and Mumbai rows cover several systems), allowing max(2 km, 5 %) plus the km
+our sources say opened after that figure's date, and lists running lines with no figure.
+
+**Status, targets and costs** (review of 2026-12-05): a line whose recorded openings (or its
+own operational figures with their two ends) reach both catalogued termini is fully open, whatever its length
+(`reaches_both_ends`; the termini must be the line's real ends: Line 9's is Subhash Chandra Bose Stadium, not the Phase
+I end Kashigaon). A partly open line past its target is late even when the open length is not known
+(`target_passed_extent_unknown` still says so). Targets: the newest official date (the line's, else its project's)
+leads, then MoSPI's report, then news; a date only news gives is shown, never counted late (`target_tier`). A project
+marked `part = true` in the catalogue (an extension: Dilshad Garden - Ghaziabad, Washermanpet - Wimco Nagar, Kochi 1A/1B)
+is never the line's own: its cost is shown as that project's, its sanction is not the line's, and its first project's
+length is not the line's. A cost one document gives to two projects is held back where every other document's cost
+for that project differs by more than 5 % (`repeated_costs`: LS Q.845 printing 6,230.99 for two Phase IV rows). A newer
+status `on_hold` (the operator's "suspended until further notice") takes a running line off the running length
+(`suspended_km`; the audit adds it back when comparing with an older official table). Rules: a stretch whose two ends
+both lie on another line of the system is that line's (`metro_openings.stretch_of_another_line`: the Blue Line's
+Baranagar - Dakshineswar under the Pink corridor's row); "4 Elevated & 4 Underground stations" counts 8; a decorated
+or special train inaugurated is not a section opened. When a rule changes, bumping `metro_run.RULES_VERSION` makes the next run
+read every stored document again once (no manual `extract --force`). A fully open line carries no works progress and no
+target on its card (the history keeps them).
+
 Target dates keep their history (the date in the sanction order, then each later document's expected date; a later
 date in a later document is a slip). Costs keep their lineage (first sanctioned figure, later figures with kind and
 Δ%) and go to the shared `costs` table as `item_type metro_project`. Each daily snapshot is diffed with the stored

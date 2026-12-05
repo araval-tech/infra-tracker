@@ -1564,6 +1564,7 @@
     },
     "late_by": "{duration} की देरी",
     "open_km": "{total} किमी में से {open} किमी चालू",
+    "running_measured": "इसमें से {km} किमी नक्शे (OpenStreetMap) पर मापा गया: उन लाइनों की कोई आधिकारिक लंबाई हमारे पास नहीं है",
     "open_km_only": "कम से कम {open} किमी चालू",
     "cities_title": "शहर",
     "city_title": "{city} की मेट्रो",
@@ -2254,6 +2255,7 @@
         "note": "टिप्पणी"
       },
       "km": "{km} किमी",
+      "km_about": "लगभग {km} किमी",
       "show_no_status": "इन्हें दिखाएँ",
       "hidden_no_status": {
         "one": "{n} और की स्थिति नहीं बताई गई",
@@ -3395,6 +3397,7 @@
       "hint_state": "नक्शे पर वहाँ जाने के लिए किसी राज्य पर पॉइंटर रखें या उसका पिन दबाएँ।",
       "show_on_map": "{name} नक्शे पर दिखाएँ",
       "running": "{km} किमी चालू",
+      "running_about": "लगभग {km} किमी चालू",
       "projects": {
         "one": "{count} प्रोजेक्ट",
         "other": "{count} प्रोजेक्ट"

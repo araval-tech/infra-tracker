@@ -1564,6 +1564,7 @@
     },
     "late_by": "{duration} দেরি",
     "open_km": "{total} কিমির মধ্যে {open} কিমি চালু",
+    "running_measured": "এর মধ্যে {km} কিমি মানচিত্রে (OpenStreetMap) মাপা: ওই লাইনগুলির কোনো সরকারি দৈর্ঘ্য আমাদের কাছে নেই",
     "open_km_only": "অন্তত {open} কিমি চালু",
     "cities_title": "শহর",
     "city_title": "{city} মেট্রো",
@@ -2254,6 +2255,7 @@
         "note": "মন্তব্য"
       },
       "km": "{km} কিমি",
+      "km_about": "প্রায় {km} কিমি",
       "show_no_status": "দেখান",
       "hidden_no_status": {
         "one": "আরও {n}টির অবস্থা জানানো হয়নি",
@@ -3395,6 +3397,7 @@
       "hint_state": "ম্যাপে সেখানে যেতে কোনো রাজ্যের ওপর পয়েন্টার রাখুন বা তার পিনে চাপুন।",
       "show_on_map": "{name} ম্যাপে দেখান",
       "running": "{km} কিমি চালু",
+      "running_about": "প্রায় {km} কিমি চালু",
       "projects": {
         "one": "{count}টি প্রকল্প",
         "other": "{count}টি প্রকল্প"

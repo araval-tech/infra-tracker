@@ -1564,6 +1564,7 @@
     },
     "late_by": "{duration} મોડું",
     "open_km": "{total} કિમીમાંથી {open} કિમી પર ટ્રેન ચાલે છે",
+    "running_measured": "તેમાંથી {km} કિમી નકશા (OpenStreetMap) પર માપેલ: તે લાઇનોની કોઈ સત્તાવાર લંબાઈ અમારી પાસે નથી",
     "open_km_only": "ઓછામાં ઓછા {open} કિમી પર ટ્રેન ચાલે છે",
     "cities_title": "શહેરો",
     "city_title": "{city} માં મેટ્રો",
@@ -2254,6 +2255,7 @@
         "note": "નોંધ"
       },
       "km": "{km} કિમી",
+      "km_about": "આશરે {km} કિમી",
       "show_no_status": "બતાવો",
       "hidden_no_status": {
         "one": "વધુ {n}ની સ્થિતિ જણાવી નથી",
@@ -3395,6 +3397,7 @@
       "hint_state": "નકશા પર ત્યાં જવા માટે રાજ્ય પર પોઇન્ટર રાખો અથવા તેની પિન દબાવો.",
       "show_on_map": "{name} નકશા પર બતાવો",
       "running": "{km} કિમી ચાલુ",
+      "running_about": "આશરે {km} કિમી ચાલુ",
       "projects": {
         "one": "{count} પ્રોજેક્ટ",
         "other": "{count} પ્રોજેક્ટ"

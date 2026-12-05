@@ -157,6 +157,8 @@ def evidence(a: dict, *, awards: list[dict] | None = None, tenders: list[dict] |
     st_ref = a.get("status_source")
     st_text = a.get("status_text")
     length, open_km = a.get("length_km"), a.get("open_km")
+    if a.get("open_basis") == "osm":
+        open_km = None  # measured on OpenStreetMap (metro_registry.open_length): not a sourced figure for a milestone
     building = status in ("under_construction", "partly_open", "fully_open", "on_hold")
 
     # sanction (central approval)

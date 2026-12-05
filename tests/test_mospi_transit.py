@@ -319,8 +319,10 @@ def test_rail_report_approval_adds_no_event_beside_an_official_one(engine):
 HATHUA_BHATNI = {"approval": "2006-04", "start": "2022-01", "doc_original": "2025-03", "doc_revised": "2015-03"}
 MUNIRABAD = {"approval": "2013-11", "start": "2015-03", "doc_original": "2022-12", "doc_revised": "2015-03"}
 ROWGHAT_JAGDALPUR = {"approval": "2025-05", "start": "2026-06", "doc_original": "2028-05", "doc_revised": "2025-06"}
-AHILYANAGAR_PARLI = {"approval": "1997-02", "start": "2013-04", "doc_original": "2026-12", "doc_revised": "2026-03"}
-RAJKOT_KANALUS = {"approval": "2021-10", "start": "2019-12", "doc_original": "2026-10", "doc_revised": "2026-06"}
+AHILYANAGAR_PARLI = {"approval": "1997-02", "start": "2013-04", "doc_original": "2026-12", "doc_revised": "2026-03",
+                     "progress_pct": 93.0}
+RAJKOT_KANALUS = {"approval": "2021-10", "start": "2019-12", "doc_original": "2026-10", "doc_revised": "2026-06",
+                  "progress_pct": 90.0}
 CHHOTA_UDEPUR = {"approval": "2007-02", "start": "2008-08", "doc_original": "2025-12", "doc_revised": "2025-12"}
 JAYNAGAR = {"approval": "2015-08", "start": "2012-11", "doc_original": "2022-03", "doc_revised": "2026-03"}
 

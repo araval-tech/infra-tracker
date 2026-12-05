@@ -2577,7 +2577,7 @@ def check_builder_value(d: AuditData) -> list[Finding]:
     seen: dict[tuple, list[str]] = defaultdict(list)
     for r in b.get("rows") or []:
         for i in r.get("items") or []:
-            own = i["cr_own"] if "cr_own" in i else i.get("cr")  # an export before 2.32 counts every JV in full
+            own = i["cr_own"] if "cr_own" in i else i.get("cr")  # an export before 2.35 counts every JV in full
             if i.get("jv") and i.get("cr") and own and own >= i["cr"] - 0.01:
                 seen[(i.get("agency"), i.get("project"), i.get("cr"), i.get("date"))].append(r["slug"])
     return [Finding("builder_value", "jv_value_counted_in_full", "|".join(v), "builder", k[1] or "", 80,

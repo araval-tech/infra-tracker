@@ -63,7 +63,7 @@ export default async function StateTendersPage({params}: {params: Promise<{state
           {t('list.dot') + (out ? t('tenders.outage.last_read', {date: date(t, out.read)}) : t('frame.note.as_of', {date: date(t, all.as_of)}))}
         </AsOf>
       </WithOutage>
-      {/* the state's own tender portal is not read (contract 2.32): the tenders here are the central portal's and the
+      {/* the state's own tender portal is not read (contract 2.35): the tenders here are the central portal's and the
           agencies' own sites we read, not all of the state's */}
       {s.own_portal_not_read ? (
         <p className="f-small" data-slot="own-portal">

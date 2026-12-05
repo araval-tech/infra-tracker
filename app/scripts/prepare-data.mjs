@@ -1486,7 +1486,7 @@ const summary = {
   late_caveat: BACKEND ? src.index.late?.caveat ?? null : null,
 };
 summary.state_count = new Set(national.flatMap((p) => p.states)).size;
-// contract 2.32: Parliament's state-wise count of national highway works under construction (index.official), shown
+// contract 2.35: Parliament's state-wise count of national highway works under construction (index.official), shown
 // beside ours on the home page, the state hubs and /highways/<state>/
 const officialUc = BACKEND ? src.index.official?.nh_under_construction ?? null : null;
 summary.official_uc = officialUc ? {n: officialUc.total.n, km: officialUc.total.km, source: officialUc.source} : null;

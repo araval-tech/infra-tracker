@@ -1035,7 +1035,7 @@ def augment(result: dict, db_path, today: date, contract_version: str) -> dict:
                                              cards_reg, today)["text"]}
                          for k in sorted(c.children, key=lambda k: sec_rank.get(k, 99))],
             "packages": pk_rows, "rollup": roll,
-            # 2.32: the corridor's length and status as MoRTH lists it (Lok Sabha Q.3258 Annexure-I, config/corridors.toml
+            # 2.35: the corridor's length and status as MoRTH lists it (Lok Sabha Q.3258 Annexure-I, config/corridors.toml
             # [[access_controlled]]); `length_km` stays the sum of the packages on record (05-Dec-2026: VRK 491 of 639 km)
             "official_length": official_length(cid, official),
             "length_km": roll["length_km"], "cost": {"cost_cr": roll["cost_cr"], "basis": roll["cost_basis"],

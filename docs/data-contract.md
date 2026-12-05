@@ -1,4 +1,4 @@
-# Citizen data contract v2.34
+# Citizen data contract v2.35
 
 Written by the backend (`uv run tracker citizen-export`, daily via `scripts/daily.sh`) into `app/public/data/`.
 This document is kept in git as `docs/data-contract.md`; every export copies it to `app/public/data/DATA_CONTRACT.md`
@@ -169,7 +169,9 @@ lineage with source `mospi_flash`, metro facts with source `mospi`, `metro.proje
 `survey` and `dropped`; the data-quality flag `report_date_set_aside`.
 2.33 (2026-12-06) (see "2.33: metro open length, status, targets, costs" under "Metro and RRTS"): metro `open_basis`,
 `open_tier`, city `open_km_approx` / `open_unknown`, `progress_part`, cost scope `part`, status `on_hold`.
-2.34 (2026-12-06) (see "2.34: Parliament's count, tenders, builders, corridor lengths"): `index.official`,
+2.34 (2026-12-06), additive only (see "2.34: readable tender titles"): tender rows, `most_extended`, project-card
+tender rows and `tenders/d/<id>.json` gain `title_plain` {en?, hi?}.
+2.35 (2026-12-06) (see "2.35: Parliament's count, tenders, builders, corridor lengths"): `index.official`,
 tender `extended_live` and `own_portal_not_read`, builder `share` / `cr_own` / `jv_n` / `jv_cr` (and `value.cr` is the
 builder's own value), corridor `official_length`, an agency row for MoRTH; changed meanings: an agency site's tender
 past its closing day is `closed`, a portal that refused us for two days is down, the index's `outage.reason` is voted
@@ -1002,7 +1004,7 @@ row = {
   parent            the parent corridor's id (sections only) | null;  children [id]
   states, nh        union over the packages (nh as NHAI publishes it, or the expressway number from config)
   packages          all member packages;  works_packages: construction packages (not O&M / study contracts; since
-                    2.34 a corridor holding only O&M contracts has none: no status, length or cost from them, rollup
+                    2.35 a corridor holding only O&M contracts has none: no status, length or cost from them, rollup
                     text `corridor.rollup.om_only`, never all_complete)
   by_status         {<status key>: n} over works packages;  late: under construction past NHAI's scheduled date
   all_complete      every works package `completed`;  rollup: the rollup sentence ("All 4 packages complete")
@@ -1502,8 +1504,8 @@ are one firm); `tests/test_builders_export.py` checks both.
 Plain status buckets (one vocabulary for highways, state roads, metro and rail): `building` (under construction),
 `not_started` (awarded / approved, work not started), `open` (open or partly open with work left, partly
 commissioned), `done` (completed, fully open, commissioned), `cancelled` (terminated), `planned` (approved, no
-contract yet; DPR; sanctioned; awaiting approval; since 2.34 also rail `survey`), `unknown` (no status given; since
-2.34 also rail `dropped`, a plan not taken forward, which is no cancelled contract), and for builders' contracts
+contract yet; DPR; sanctioned; awaiting approval; since 2.35 also rail `survey`), `unknown` (no status given; since
+2.35 also rail `dropped`, a plan not taken forward, which is no cancelled contract), and for builders' contracts
 `awarded` (on an award list, stage not given there).
 
 ```
@@ -1559,10 +1561,10 @@ rows [{      most contracts first
   by_status             {bucket: n}
   km                    {km, n}: main works only (EPC, HAM, BOT, TOT, state and NHIDCL and metro packages);
                         item-rate small works count as contracts without km
-  value                 {cr, n, jv_n, jv_cr} (2.34): cr = the builder's own value, the published amounts (EPC
+  value                 {cr, n, jv_n, jv_cr} (2.35): cr = the builder's own value, the published amounts (EPC
                         contract price, HAM / BOT bid project cost: not the same measure) at its share (`cr_own`);
                         a joint venture with no published share is never added (jv_n / jv_cr, shown apart).
-                        Before 2.34: every contract in full
+                        Before 2.35: every contract in full
   agencies, states      [{key | name, n}]
   jv                    contracts held as a partner of a joint venture
   small                 item-rate small works among the contracts
@@ -1808,7 +1810,7 @@ portals[]
   outage      null, or maintenance | unread: the portal is down
 ```
 
-A portal is down when its last run read no list (status maintenance, unreachable, unsupported or robots; since 2.34
+A portal is down when its last run read no list (status maintenance, unreachable, unsupported or robots; since 2.35
 also any other status but ok, blocked included, once its last good read is two days or more old) and
 - that run met its maintenance notice (status maintenance), or
 - more than half of the enabled GePNIC portals read no list on their last run (then a 503 or a timeout counts the same
@@ -1852,7 +1854,18 @@ and metro phases / lines (`sources/mospi_transit.py`; a row that is not clear is
   completion that cannot be one (before or on the start, or before the approval); the page does not use it.
 - A target with `basis` `original` reads "MoSPI's original date" in `plain`.
 
-## 2.34: Parliament's count, tenders, builders, corridor lengths
+## 2.34: readable tender titles
+
+Additive. Tender rows (`tenders/<state>.json`, `tenders/<state>/<district>.json`), `tenders/index.json`
+`most_extended`, the tender rows of project cards (the tender history) and the detail files `tenders/d/<id>.json`
+gain `title_plain` {en?, hi?}: a readable title per language beside the official `title` (absent when the official
+title is shown as it is). `title` keeps the official wording, with private people's names withheld under today's
+`title_mask` rules; the same names are withheld in `title` and in every `title_plain` language
+(`tender_titles.withhold`), and the export check fails when their counts of "[name withheld]" differ. A readable title
+is an LLM rewrite checked against the official title (`tender_titles.py`), else a rule-based cleanup; English rewrites
+of titles written in Hindi are not shown. Pages in Hindi show `hi`, falling back to `en`; the other languages show `en`.
+
+## 2.35: Parliament's count, tenders, builders, corridor lengths
 
 Additive, with four changed meanings marked "Changed".
 

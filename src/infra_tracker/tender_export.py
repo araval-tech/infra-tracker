@@ -336,7 +336,7 @@ def _agg(rows: list[dict]) -> dict:
         "by_sector": {s: sum(1 for r in transport if r["sector"] == s) for s in TRANSPORT_SECTORS},
         "by_kind": {k: sum(1 for r in transport if r["kind"] == k) for k in SIMPLE_KINDS},
         "extended": len(ext),
-        # 2.32: of the live ones only (the page's "N live" sits beside it; `extended` also counts those closed in the
+        # 2.35: of the live ones only (the page's "N live" sits beside it; `extended` also counts those closed in the
         # last CLOSED_DAYS days: 4,254 against 2,167 live on 05-Dec-2026)
         "extended_live": sum(1 for r in ext if r["status"] == "live"),
         "extensions_verified": sum(1 for r in transport if r["extensions_basis"] in ("history", "diff", "none_listed")),
@@ -387,7 +387,7 @@ def build(engine, today: date | None = None) -> dict:
         path = f"{DIR}/{s}.json"
         pub = [_public(r) for r in srows if r["sector"] != "non_transport"]
         rd = reading(srows, out, read_on, gep)
-        # 2.32: the state's own tender portal is not read (null when it is, or for no state)
+        # 2.35: the state's own tender portal is not read (null when it is, or for no state)
         cov = {"own_portal_not_read": coverage.get(name)} if name else {}
         head = {"contract_version": cv, "generated_at": generated, "today": today.isoformat(), "state": name,
                 "slug": s, "count": len(pub), **rd, **cov}

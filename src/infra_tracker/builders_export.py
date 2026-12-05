@@ -766,7 +766,7 @@ def _row(F, pages, cfg) -> dict:
         x = {k: i[k] for k in ITEM_KEYS if k in i and k not in ("partners", "share", "cr_own")}
         x["partners"] = partners
         x["partners_other"] = len(i["_partners"]) - len(partners) + i.get("_unnamed", 0)
-        # 2.32: what of the contract's value is this builder's own. A joint venture's contract is credited in full to
+        # 2.35: what of the contract's value is this builder's own. A joint venture's contract is credited in full to
         # every partner as a contract (it holds it), but its value counts for a partner only at a published share
         # (config [[jv_share]]); with none published it is not added to the builder's value (05-Dec-2026: 24 JV
         # contracts, Rs 11,928 crore, were counted twice)

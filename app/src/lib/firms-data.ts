@@ -60,7 +60,7 @@ export type BuilderItem = {
   as_of: string | null;
   late?: number | null;
   link: PageLink;
-  /** contract 2.32: the builder's share of a joint venture's contract (1 on its own; null: a joint venture with no
+  /** contract 2.35: the builder's share of a joint venture's contract (1 on its own; null: a joint venture with no
    *  published share) and the value that is its own (cr x share; null when not known) */
   share?: number | null;
   cr_own?: number | null;
@@ -74,7 +74,7 @@ export type Builder = {
   by_status: Partial<Record<Bucket, number>>;
   km: {km: number | null; n: number};
   /** its own value (joint ventures only at a published share); jv_n / jv_cr: its joint ventures with no published
-   *  share, at full contract value, never added (contract 2.32) */
+   *  share, at full contract value, never added (contract 2.35) */
   value: {cr: number | null; n: number; jv_n?: number; jv_cr?: number | null};
   agencies: {key: string; n: number}[];
   states: {name: string; n: number}[];

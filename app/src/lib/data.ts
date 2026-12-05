@@ -41,7 +41,7 @@ export type ChangeRow = {key: string; date: string; type: 'status' | 'schedule' 
 /** "What changed recently": the change feed's headline entries, newest first (scripts/prepare-data.mjs) */
 export const getChanges = () => readOpt<{as_of: string; since: string | null; window_days: number | null; total: number; home: string[]; rows: ChangeRow[]; /** contract 2.18: reported by a news outlet, not yet confirmed officially; shown only in their own list on /changes/ */ reported?: ChangeRow[]}>('changes.json', {as_of: '', since: null, window_days: null, total: 0, home: [], rows: [], reported: []});
 export const getTenders = () => readOpt<TenderSummary | null>('tenders.json', null);
-/** Parliament's count of national highway works under construction, all agencies (contract 2.32, index.official) */
+/** Parliament's count of national highway works under construction, all agencies (contract 2.35, index.official) */
 export type OfficialUc = {total: {n: number; km: number}; by_state: Record<string, {n: number; km: number}>; source: {title: string; url: string; date: string; label: string}};
 export const getOfficialUc = () => readOpt<OfficialUc | null>('official.json', null);
 export const getMetroCity = (slug: string) => JSON.parse(readFileSync(join(DIR, 'metro-city', slug + '.json'), 'utf8')) as MetroCity & {lines: (MetroLine & {page: boolean})[]};

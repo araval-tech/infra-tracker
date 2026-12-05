@@ -251,7 +251,7 @@ export type Summary = {
   with_status?: {n: number; uc_total: number; uc_late: number} | null;
   /** NHAI's own counts, before the verified events had their say */
   nhai_only?: {uc_total: number | null; uc_late: number | null} | null;
-  /** Parliament's count of national highway works under construction, all agencies (contract 2.32) */
+  /** Parliament's count of national highway works under construction, all agencies (contract 2.35) */
   official_uc?: {n: number; km: number; source: {title: string; url: string; date: string; label: string}} | null;
   late_median_days: number | null;
   late_over_year: number;

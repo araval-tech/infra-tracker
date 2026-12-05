@@ -196,7 +196,7 @@ def test_contract_document_matches_the_code(tmp_path):
     from infra_tracker import citizen_export as CE
     doc = CE.CONTRACT_DOC.read_text(encoding="utf-8")
     assert doc.splitlines()[0] == f"# Citizen data contract v{CE.CONTRACT_VERSION}"
-    for v in ("2.30", "2.31", "2.32", "2.33", CE.CONTRACT_VERSION):
+    for v in ("2.30", "2.31", "2.32", "2.33", "2.34", CE.CONTRACT_VERSION):
         assert f"\n{v} (2026-" in doc
     CE.write({"files": {"index.json": {"files": {"pmtiles": None}}}, "pmtiles": None}, tmp_path)
     assert (tmp_path / "DATA_CONTRACT.md").read_text(encoding="utf-8") == doc

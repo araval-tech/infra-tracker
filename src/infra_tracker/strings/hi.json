@@ -723,6 +723,8 @@
   "metro.hist.open_km": "खुली लंबाई अब {new} किमी, पहले {old} किमी",
   "metro.hist.whole_line": "पूरी लाइन",
   "metro.hist.progress_part": "{part} पर {new}% काम पूरा; पहले के {old}% से तुलना के लायक नहीं",
+  "metro.hist.progress_removed": "{old}% काम का आँकड़ा अब नहीं दिखाया जाता",
+  "metro.hist.target_source": "नियत तारीख अब आधिकारिक स्रोत से {new}, समाचार की {old} की जगह (तारीख बदली नहीं गई)",
   "metro.hist.sanctioned": "मंज़ूरी दर्ज: {date}",
   "metro.hist.sanction_removed": "मंज़ूरी की तारीख़ हटाई गई",
   "metro.hist.listed": "मेट्रो सूची में जोड़ा गया",

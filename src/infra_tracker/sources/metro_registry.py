@@ -835,13 +835,12 @@ def change_text(field: str, old, new) -> str:
                            delta=plain.human_delta(days_between(new, old) or 0))
         return plain.t("hist.scheduled_set", new=plain.fmt_date(new)) if new else \
             plain.t("hist.scheduled_removed", old=plain.fmt_date(old))
-    if field in ("cost_inr", "physical_pct"):
-        if old is not None and new is not None:
-            return registry.change_text(field, old, new)
-        f = (lambda v: plain.fmt_cr(v / 1e7)) if field == "cost_inr" else plain.fmt_pct
-        label = plain.t(f"field.{field}") if f"field.{field}" in plain.strings() else field
-        return plain.t("hist.field_set", label=label, new=f(new)) if new is not None else \
-            plain.t("hist.field_removed", label=label, old=f(old)) if old is not None else ""
+    if field == "cost_inr":
+        return registry.change_text(field, old, new)  # "Cost set to ₹3,064.00 crore", with its units
+    if field == "physical_pct":
+        if new is None:
+            return plain.t("metro.hist.progress_removed", old=plain.fmt_pct(old)) if old is not None else ""
+        return registry.change_text(field, old, new)
     if field == "open_km":
         return plain.t("metro.hist.open_km", old=plain.fmt_km(old) or "0", new=plain.fmt_km(new) or "0")
     if field == "sanction_date":
@@ -861,6 +860,15 @@ def _tier_of(ref: dict | None) -> str | None:
     if not ref:
         return None
     return "report" if ref.get("source") == MOSPI else ("official" if ref.get("tier") == "official" else ref.get("tier"))
+
+
+def target_correction(old, new, prev_attrs: dict | None, res: dict) -> dict | None:
+    """{correction, old_tier, new_tier} when the target shown changed because another kind of source now leads (an
+    official date over a news one, RC4), not because anyone re-dated the work; else None."""
+    old_tier, new_tier = _tier_of((prev_attrs or {}).get("target_source")), _tier_of(res.get("target_source"))
+    if old and new and old_tier and new_tier and old_tier != new_tier:
+        return {"correction": "source_precedence", "old_tier": old_tier, "new_tier": new_tier}
+    return None
 
 
 CORRECTION_AGE_DAYS = 60  # a status from a source older than this before the last snapshot: newly read, not news
@@ -929,12 +937,9 @@ def events_for_change(rid: str, ch: dict, snapshot_date: str, res: dict, changes
     if f == "scheduled_completion_date":
         if old and new:
             data["delta_days"] = days_between(new, old)
-        old_tier, new_tier = _tier_of((prev_attrs or {}).get("target_source")), _tier_of(res.get("target_source"))
-        if old and new and old_tier and new_tier and old_tier != new_tier:
-            # the date shown changed because another kind of source now leads (an official date over a news one,
-            # RC4), not because anyone re-dated the work: kept in the record's history, never a "pushed back" entry
-            data["correction"] = "source_precedence"
-            data["old_tier"], data["new_tier"] = old_tier, new_tier
+        # the date shown changed because another kind of source now leads: kept in the record's history (worded as
+        # a correction), never a "pushed back" entry in the feed or on the line page
+        data.update(target_correction(old, new, prev_attrs, res) or {})
         return [{**base, "event_type": "scheduled_completion_changed", "stage": "completion",
                  "event_date": new or snapshot_date, "date_kind": "planned" if new else "reported", "data": data}]
     if f == "cost_inr":
@@ -1066,6 +1071,9 @@ def apply(conn, ctx, rows: dict[str, dict], results: dict[str, dict], *, snapsho
             continue
         old_snap = _prev_snapshot(conn, rid) or {}
         changes = diff(old_snap, snap) if prev.get("fingerprint") != fp else []
+        for ch in changes:
+            if ch["field"] == "scheduled_completion_date":
+                ch.update(target_correction(ch["old"], ch["new"], prev.get("attrs") or {}, results[rid]) or {})
         relisted = not prev.get("present", True)
         version = prev.get("version") or 1
         if changes or relisted:

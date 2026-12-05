@@ -970,7 +970,25 @@ def test_an_official_date_overtaking_a_news_date_is_marked_a_correction(meng, ca
                and (d["old_tier"], d["new_tier"]) == ("news", "official") for d in data)
     files = mx_export.build(meng, today=date(2026, 12, 5), cat=cat)
     card = files[mx_export.CARD.format(id="metro-cmrl-line-5")]
-    assert any((e["extra"] or {}).get("correction") == "source_precedence" for e in card["events"])
+    # nobody re-dated the work: the line page lists no "due date moved" (like the feed), and the record's history says
+    # what happened
+    assert not [e for e in card["events"] if e["event_type"] == "scheduled_completion_changed"]
+    hist = [c["text"] for v in card["history"] for c in v["changes"] if c["field"] == "scheduled_completion_date"]
+    assert hist[-1].startswith("Due date now Dec-2028 from an official source, in place of Mar-2027 from news")
+
+
+def test_history_texts_keep_their_units():
+    assert mr.change_text("cost_inr", None, 3064e7) == "Cost set to ₹3,064.00 crore"
+    assert mr.change_text("physical_pct", None, 0.18) == "Work done recorded at 0.18%"
+    assert mr.change_text("physical_pct", 0.18, None) == "Work done 0.18% no longer shown"
+    assert "%" in mr.change_text("physical_pct", 42.0, 60.35) and "₹" in mr.change_text("cost_inr", 1e10, 2e10)
+
+
+def test_at_least_never_rounds_up_and_kochi_phase_1_is_not_its_extensions(cat):
+    a = {"status": "partly_open", "open_km": 12.7, "length_km": None}
+    assert mx_export.status_block(a, date(2026, 12, 6))["label_long"] == "Partly open, at least 12.7 km running"
+    name = next(p.name for p in cat.projects.values() if p.key == "kochi-phase-1")
+    assert "extension" not in name.lower() and "Thrippunithura" not in name
 
 
 def test_late_text_against_a_phase_date_and_a_news_date():
@@ -1096,3 +1114,15 @@ def test_the_cost_headline_is_the_latest_figure_and_the_first_is_said_beside_it(
             db.registry_projects.c.id == "metro:gmrc-surat-line-1")).scalar())
     c = mx_export.cost(a)
     assert c["revision"] is None and "12,020" in c["text"]
+
+
+def test_line_page_hides_date_swaps_and_news_moves_under_an_official_date():
+    off = {"target_tier": "official"}
+
+    def mv(**d):
+        return {"event_type": "scheduled_completion_changed", "data": json.dumps(d)}
+    assert not mx_export._event_shown(mv(source="news", old="2026-06", new="2026-12"), off)
+    assert not mx_export._event_shown(mv(source="sansad", old="2027-05", new="2025-03", correction="source_precedence"), off)
+    assert mx_export._event_shown(mv(source="sansad", old="2024-10", new="2026-06"), off)  # a real re-dating
+    assert mx_export._event_shown(mv(source="news", old="2026-06", new="2026-12"), {"target_tier": "news"})
+    assert mx_export._event_shown({"event_type": "metro_section_opened", "data": "{}"}, off)

@@ -95,7 +95,7 @@ def status_block(a: dict, today: date) -> dict:
     if key == "partly_open" and a.get("open_km"):
         long = (plain.t("metro.status.partly_open.km", open_km=plain.fmt_km(a["open_km"]),
                         total_km=plain.fmt_km(a["length_km"])) if a.get("length_km")
-                else plain.t("metro.status.partly_open.km_only", open_km=plain.fmt_km(a["open_km"])))
+                else plain.t("metro.status.partly_open.km_only", open_km=_km_floor(a["open_km"])))
     late, days = a.get("late"), a.get("late_by_days")
     out = {"key": key, "label": label, "label_long": long, "raw": a.get("status_text"), "late": late,
            "late_by_days": days if late else (0 if late is False else None), "late_text": None, "late_caveat": None,
@@ -273,6 +273,24 @@ def dq_block(a: dict) -> dict:
 # rows, cards, geo
 # ---------------------------------------------------------------------------
 
+def _km_floor(km: float) -> str:
+    """km for "at least N km": rounded down, never up (12.7 km is "at least 12.7", not "at least 13")."""
+    import math
+    return f"{math.floor(km * 10) / 10:.1f}".rstrip("0").rstrip(".") or "0"
+
+
+def _event_shown(e: dict, a: dict) -> bool:
+    """An event the line page lists. Not a target change made by source precedence (an official date in place of a news
+    one: nobody re-dated the work), nor a move between dates only news gave while an official date (or MoSPI's) leads:
+    the same rule as the change feed (changes_export)."""
+    if e.get("event_type") != "scheduled_completion_changed":
+        return True
+    data = db.loads(e.get("data"), {}) or {}
+    if data.get("correction"):
+        return False
+    return not (data.get("source") == "news" and a.get("target_tier") in ("official", "report"))
+
+
 def _hist(conn, rid: str) -> list[dict]:
     out = []
     for v in conn.execute(select(db.registry_project_versions).where(db.registry_project_versions.c.registry_id == rid)
@@ -287,6 +305,9 @@ def _hist(conn, rid: str) -> list[dict]:
         part_changed = next((c for c in changes if c["field"] == "progress_part"), None)
 
         def text(c):
+            if c["field"] == "scheduled_completion_date" and c.get("correction"):
+                # an official date in place of a news one: nobody re-dated the work
+                return plain.t("metro.hist.target_source", old=plain.fmt_date(c["old"]), new=plain.fmt_date(c["new"]))
             if c["field"] == "physical_pct" and part_changed and c["old"] is not None and c["new"] is not None:
                 # one phase's figure in place of the whole line's (or the other way): never a jump
                 return plain.t("metro.hist.progress_part", new=plain.fmt_pct(c["new"]), old=plain.fmt_pct(c["old"]),
@@ -356,7 +377,7 @@ def card(r: dict, a: dict, hist: list, events: list, stations: list, cat: mc.Cat
                                      if k in ("field", "old", "new", "delta_days", "delta_inr", "pct", "old_status",
                                               "correction", "opening", "section", "km",
                                               "new_status", "observed_on", "source", "source_title")}}
-                          for e in events), key=lambda e: (e["date"] or "9999", e["id"])),
+                          for e in events if _event_shown(e, a)), key=lambda e: (e["date"] or "9999", e["id"])),
         "geometry": g, "centroid": [r["centroid_lon"], r["centroid_lat"]] if r.get("centroid_lon") is not None else None,
         "bbox": r.get("bbox"),
         "raw": {k: v for k, v in a.items() if k not in ("projects",)},
@@ -392,6 +413,7 @@ def min_row(r: dict, a: dict, c: dict) -> dict:
         "late_by_days": st["late_by_days"], "target": None if _done(a) else a.get("target"),
         "cost_cr": (cst.get("latest") or {}).get("cost_cr"), "cost_scope": cst.get("scope"),
         "progress_pct": None if _done(a) else a.get("progress_pct"), "lon": r.get("centroid_lon"), "lat": r.get("centroid_lat"),
+        "progress_part": None if _done(a) else a.get("progress_part"),  # 2.32: the phase a work-done figure covers
         "bbox": r.get("bbox"), "route": a.get("route"), "dq": c["data_quality"]["flagged"], "parent": a.get("parent"),
         "verified": a.get("status") != "not_confirmed",
         "target_passed": st.get("target_passed", False),  # 2.13: the target shown is in the past, line not fully open

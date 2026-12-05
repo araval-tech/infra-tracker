@@ -723,6 +723,8 @@
   "metro.hist.open_km": "চালু দৈর্ঘ্য এখন {new} কিমি, আগে ছিল {old} কিমি",
   "metro.hist.whole_line": "গোটা লাইন",
   "metro.hist.progress_part": "{part}-এ {new}% কাজ হয়েছে; আগের {old}%-এর সঙ্গে তুলনা করা যায় না",
+  "metro.hist.progress_removed": "{old}% কাজের অঙ্ক আর দেখানো হয় না",
+  "metro.hist.target_source": "নির্ধারিত তারিখ এখন সরকারি সূত্র থেকে {new}, খবরের {old}-এর বদলে (তারিখ পিছোনো বা এগোনো হয়নি)",
   "metro.hist.sanctioned": "অনুমোদন নথিভুক্ত: {date}",
   "metro.hist.sanction_removed": "অনুমোদনের তারিখ সরানো হয়েছে",
   "metro.hist.listed": "মেট্রো তালিকায় যোগ হয়েছে",

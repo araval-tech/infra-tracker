@@ -721,6 +721,8 @@
   "metro.hist.open_km": "Open length now {new} km, was {old} km",
   "metro.hist.whole_line": "the whole line",
   "metro.hist.progress_part": "Work done {new}% on {part}; not comparable with the earlier {old}%",
+  "metro.hist.progress_removed": "Work done {old}% no longer shown",
+  "metro.hist.target_source": "Due date now {new} from an official source, in place of {old} from news (not a re-dating)",
   "metro.hist.sanctioned": "Approval recorded: {date}",
   "metro.hist.sanction_removed": "Approval date removed",
   "metro.hist.listed": "Added to the metro list",

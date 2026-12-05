@@ -723,6 +723,8 @@
   "metro.hist.open_km": "అందుబాటులో ఉన్న పొడవు ఇప్పుడు {new} కి.మీ., ఇంతకుముందు {old} కి.మీ.",
   "metro.hist.whole_line": "మొత్తం లైన్",
   "metro.hist.progress_part": "{part}లో {new}% పని పూర్తి; ఇంతకుముందు ఉన్న {old}%తో పోల్చదగినది కాదు",
+  "metro.hist.progress_removed": "{old}% పని అంకె ఇక చూపబడదు",
+  "metro.hist.target_source": "గడువు తేదీ ఇప్పుడు అధికారిక మూలం ప్రకారం {new}, వార్తల్లోని {old} స్థానంలో (తేదీ మార్చలేదు)",
   "metro.hist.sanctioned": "ఆమోదం నమోదైంది: {date}",
   "metro.hist.sanction_removed": "ఆమోదం తేదీ తొలగించారు",
   "metro.hist.listed": "మెట్రో జాబితాలో చేరింది",

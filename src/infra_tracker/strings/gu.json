@@ -723,6 +723,8 @@
   "metro.hist.open_km": "ખુલ્લી લંબાઈ હવે {new} કિમી, અગાઉ {old} કિમી",
   "metro.hist.whole_line": "આખી લાઇન",
   "metro.hist.progress_part": "{part} પર {new}% કામ થયું; અગાઉના {old}% સાથે સરખાવી શકાય નહીં",
+  "metro.hist.progress_removed": "{old}% કામનો આંકડો હવે બતાવાતો નથી",
+  "metro.hist.target_source": "નિયત તારીખ હવે સત્તાવાર સ્ત્રોત મુજબ {new}, સમાચારની {old} ને બદલે (તારીખ બદલાઈ નથી)",
   "metro.hist.sanctioned": "મંજૂરી નોંધાઈ: {date}",
   "metro.hist.sanction_removed": "મંજૂરીની તારીખ હટાવાઈ",
   "metro.hist.listed": "મેટ્રો યાદીમાં ઉમેરાયો",

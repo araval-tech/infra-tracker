@@ -702,7 +702,9 @@ marked `part = true` in the catalogue (an extension: Dilshad Garden - Ghaziabad,
 is never the line's own: its cost is shown as that project's, its sanction is not the line's, and its first project's
 length is not the line's. A line's cost leads with the latest figure on record; when it changed, the first one (usually
 the approval's) is said beside it with the change. A work-done figure a source gives for one phase only names the phase
-(`part` on the curated value: Line 5's 97.25 % is Phase I, Thane - Bhiwandi). A cost one document gives to two projects is held back where every other document's cost
+(`part` on the curated value: Line 5's 97.25 % is Phase I, Thane - Bhiwandi). A target that changed only because an
+official date now leads over a news one is no re-dating: the line page and the change feed leave it out, and the
+record's history says "Due date now X from an official source, in place of Y from news" (`target_correction`). A cost one document gives to two projects is held back where every other document's cost
 for that project differs by more than 5 % (`repeated_costs`: LS Q.845 printing 6,230.99 for two Phase IV rows). A newer
 status `on_hold` (the operator's "suspended until further notice") takes a running line off the running length
 (`suspended_km`; the audit adds it back when comparing with an older official table). Rules: a stretch whose two ends

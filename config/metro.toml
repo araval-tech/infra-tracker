@@ -689,7 +689,7 @@ lines = ["hmrl-phase-2-part-b"]
 [[project]]
 key = "kochi-phase-1"
 system = "kochi-metro"
-name = "Kochi Metro Rail Project Phase 1 (Aluva – Petta, with extensions to Thrippunithura)"
+name = "Kochi Metro Rail Project Phase 1 (Aluva – Petta)"  # 1A / 1B to Thrippunithura are kochi-phase-1ab
 match = ['kochi .*phase 1\b', 'kochi metro rail project(?!.*phase)']
 lines = ["kmrl-line-1"]
 

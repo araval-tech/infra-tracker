@@ -723,6 +723,8 @@
   "metro.hist.open_km": "திறக்கப்பட்ட நீளம் இப்போது {new} கி.மீ., முன்பு {old} கி.மீ.",
   "metro.hist.whole_line": "முழு வழித்தடம்",
   "metro.hist.progress_part": "{part} இல் {new}% பணி முடிந்தது; முந்தைய {old}% உடன் ஒப்பிட முடியாது",
+  "metro.hist.progress_removed": "{old}% பணி அளவு இனி காட்டப்படவில்லை",
+  "metro.hist.target_source": "இலக்குத் தேதி இப்போது அதிகாரப்பூர்வ ஆதாரப்படி {new}, செய்தியின் {old} க்குப் பதிலாக (தேதி மாற்றப்படவில்லை)",
   "metro.hist.sanctioned": "ஒப்புதல் பதிவானது: {date}",
   "metro.hist.sanction_removed": "ஒப்புதல் தேதி நீக்கப்பட்டது",
   "metro.hist.listed": "மெட்ரோ பட்டியலில் சேர்க்கப்பட்டது",

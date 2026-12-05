@@ -259,6 +259,8 @@
   "corridor.branch.spur": "Spur",
   "corridor.km_derived": "derived from NHAI's package lengths, {a} to {b}",
   "corridor.rollup.none": "No packages listed",
+  "corridor.rollup.om_only.one": "Only a maintenance contract on record, no works package",
+  "corridor.rollup.om_only.other": "Only {n} maintenance contracts on record, no works package",
   "corridor.rollup.all_complete.one": "Its only package is done",
   "corridor.rollup.all_complete.other": "All {n} packages done",
   "corridor.rollup.all_complete_mid.one": "its only package is done",

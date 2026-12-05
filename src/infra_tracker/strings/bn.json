@@ -261,6 +261,8 @@
   "corridor.branch.spur": "শাখা রাস্তা",
   "corridor.km_derived": "NHAI-এর দেওয়া প্যাকেজের দৈর্ঘ্য থেকে হিসাব করা, {a} ও {b}-এর মাঝখানে",
   "corridor.rollup.none": "কোনও প্যাকেজ তালিকায় নেই",
+  "corridor.rollup.om_only.one": "শুধু একটি রক্ষণাবেক্ষণ চুক্তি নথিতে, কোনো নির্মাণ প্যাকেজ নেই",
+  "corridor.rollup.om_only.other": "শুধু {n}টি রক্ষণাবেক্ষণ চুক্তি নথিতে, কোনো নির্মাণ প্যাকেজ নেই",
   "corridor.rollup.all_complete.one": "একমাত্র প্যাকেজটির কাজ শেষ",
   "corridor.rollup.all_complete.other": "সব {n}টি প্যাকেজের কাজ শেষ",
   "corridor.rollup.all_complete_mid.one": "একমাত্র প্যাকেজটির কাজ শেষ",

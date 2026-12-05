@@ -200,3 +200,53 @@ def test_contract_document_matches_the_code(tmp_path):
         assert f"\n{v} (2026-" in doc
     CE.write({"files": {"index.json": {"files": {"pmtiles": None}}}, "pmtiles": None}, tmp_path)
     assert (tmp_path / "DATA_CONTRACT.md").read_text(encoding="utf-8") == doc
+
+
+def test_recheck2_brownfield_on_an_existing_nh_stays_widening():
+    """06-Dec-2026 second re-check: in an expressway corridor, NHAI's Brown Field on a letterless NH stays "Widening";
+    a lettered (new-alignment) number, a name that says new / bypass / ring road, or the corridor entry's own name
+    pattern still make it a new road."""
+    from infra_tracker import map_category as MC
+    official = MC.load_official()
+    bf = lambda name, nh, **k: {"name": name, "nh": nh, "field_type": "Brown Field", **k}
+    dk = ["corridor-delhi-mumbai-national-corridor"]
+    assert MC.keeps_widening(bf("Access Controlled Highway of Delhi-Gurgaon section of NH-48 from km 14.30 to km 42.00",
+                                "48"), dk, official)
+    ak = ["corridor-ambala-kotputli-national-corridor"]
+    assert MC.keeps_widening(bf("4L Ismailabad to Ambala Section of NH-152 (Lot-4/Package-1)", "152"), ak, official)
+    assert not MC.keeps_widening(bf("Ismailabad - Narnaul (Pkg- 01) (Ch. 0+000 to Ch. 23+000)", "152D"), ak, official)
+    ct = ["corridor-chennai-tiruthani-tirupati"]
+    assert MC.keeps_widening(bf("Access Controlled Highway of 4 Lane with Paved Shoulders from Tiruvallur (Design "
+                                "Chainage Km 17+56) to TN/AP Broder (Design Chainage Km 61+51) of NH-716", "716"), ct, official)
+    ds = ["corridor-delhi-saharanpur-dehradun-economic-corridor"]
+    assert MC.keeps_widening(bf("6L with access control provision Saharanpur bypass to Ganeshpur section from 13.89 Km "
+                                "to 41.820 Km of Delhi- Dehradun Economic Corridor (package-2)", "344, 307"), ds, official)
+    assert not MC.keeps_widening(bf("Akshardham - DL/UP Border (Pkg-01)", "709B"), ds, official)
+    # a new alignment by its name, on a letterless number
+    assert not MC.keeps_widening(bf("Construction of new Six-lane Access Controlled Capital Region Ring Road from "
+                                    "Rameshwar (NH-16) to Bilipada", "16"), [], official)
+    assert not MC.keeps_widening(bf("Construction of 4 Lane Access Controlled Bypass for Dehradun on NH307", "7, 307"),
+                                 [], official)
+    # picked out by its corridor's MoRTH-list entry (Durg - Raipur - Arang)
+    mk = ["corridor-mumbai-kolkata-economic-corridor"]
+    assert not MC.keeps_widening(bf("Durg-Raipur-Arang Package - 2 from km. 44.50 to km. 92.23", "53"), mk, official)
+    # no type, or no NH number: not judged here
+    assert not MC.keeps_widening({"name": "Construction of 4-Lane access-controlled Highway", "nh": "15"}, [], official)
+
+
+def test_recheck2_maintenance_contracts_never_make_a_corridor_done():
+    mem = [{"registry_id": str(i), "role": "om"} for i in range(3)]
+    rows = {str(i): {"status_key": "completed", "length_km": 80.0, "cost_inr": 10**9} for i in range(3)}
+    r = C.rollup(mem, rows)
+    assert (r["works_packages"], r["other_packages"], r["all_complete"]) == (0, 3, False)
+    assert r["length_km"] is None and r["cost_cr"] is None
+    assert r["text"] == "Only 3 maintenance contracts on record, no works package"
+    # works packages with no role given still count as works
+    r = C.rollup([{"registry_id": "0"}], rows)
+    assert (r["works_packages"], r["all_complete"]) == (1, True)
+
+
+def test_recheck2_rail_dropped_is_no_cancelled_contract():
+    from infra_tracker import agencies_export as AE
+    assert AE.bucket("dropped") == "unknown" and AE.bucket("terminated") == "cancelled"
+    assert AE.bucket("survey") == "planned"

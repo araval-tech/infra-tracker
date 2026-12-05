@@ -135,6 +135,33 @@ def widens_listed_road(name: str | None, chain: list[str], official: list[dict])
     return any(p.search(name or "") for e in official if e["corridor"] in chain for p in e.get("widening", []))
 
 
+# a new alignment says so in its name: "Construction of new ...", a ring road, a bypass ("Bypass for Dehradun", "Durg -
+# Raipur Bypass Section"; not "Saharanpur bypass to Ganeshpur"), an elevated road, an expressway, greenfield
+NEW_ALIGNMENT = re.compile(r"\bnew\b|ring\s*road|\bbypass\b(?!\s+to\b)|elevated|expressway|green\s*-?\s*field", re.I)
+
+
+def keeps_widening(r: dict, chain: list[str], official: list[dict]) -> bool:
+    """A "Widening" package of an expressway corridor that stays "Widening" (never "New ... expressway"):
+    - its name says an existing road is widened (plain.says_widening), or its corridor's entry lists it as widening
+      (`widening_patterns`), or
+    - NHAI files it as Brown Field, every NH number it gives (field and name) has no letters, its name says nothing of a
+      new alignment, and no `name_patterns` of its corridor's entry picks it out: work on an existing highway
+      (06-Dec-2026 re-check: Delhi - Gurgaon on NH-48, Ismailabad - Ambala on NH-152, Chennai - Tirupati on NH-716).
+      A new alignment gets a lettered number (NH-130CD, 152D, 754K, 148NA), which a Brown Field type does not undo."""
+    from . import nh, plain
+    name = r.get("name") or ""
+    if plain.says_widening(name, (r.get("field_type") or "").lower().startswith("green")) \
+            or widens_listed_road(name, chain, official):
+        return True
+    if not (r.get("field_type") or "").lower().startswith("brown") or NEW_ALIGNMENT.search(name):
+        return False
+    if any(e["corridor"] in chain and any(p.search(name) for p in e["patterns"]) for e in official):
+        return False
+    i = nh.info(r.get("nh"), name, r.get("nh_old"))
+    nums = [*i["numbers"], *(x["nh"] for x in i["from_name"])]
+    return bool(nums) and all(n.isdigit() for n in nums)
+
+
 def classify(name: str | None, chain: list[str], kind_of: Callable[[str], str | None],
              official: list[dict]) -> tuple[str | None, str | None]:
     """(rule, corridor id that made it an expressway | None) for one highway package; (None, None) = a road.

@@ -615,7 +615,10 @@ def rollup(members: list[dict], rows: dict[str, dict], cards: dict[str, dict] | 
     """Status rollup, sums and dates over a corridor's packages. members: corridor_members rows; rows: registry rows
     by registry id (normalised); cards: plain.card() output by registry id (for late info)."""
     today = today or date.today()
-    works = [m for m in members if m.get("role") == "works"] or list(members)
+    # the works packages build the road; a maintenance (O&M) contract never stands in for them: a corridor holding only
+    # maintenance contracts is neither being built nor done, and has no works length or cost (06-Dec-2026:
+    # Mydukur - Kadapa - Nellore, its 3 NH-146B works moved to their own corridor, read "All 3 packages done, 239 km")
+    works = [m for m in members if m.get("role") in ("works", None)]
     other = [m for m in members if m not in works]
     st = Counter()
     late = 0
@@ -642,7 +645,7 @@ def rollup(members: list[dict], rows: dict[str, dict], cards: dict[str, dict] | 
         if m.get("km_from") is not None:
             ranges[(m.get("chain"), rows.get(m["registry_id"], {}).get("nh"))].append((m["km_from"], m["km_to"]))
     overlaps = any(_overlapping(v) for v in ranges.values())
-    parts = _status_parts(st, n, late)
+    parts = _status_parts(st, n, late, len(other))
     return {
         "packages": len(members), "works_packages": n, "other_packages": len(other),
         "by_status": dict(st), "late": late, "text": parts["text"], "parts": parts["parts"],
@@ -664,7 +667,10 @@ def _overlapping(rs: list[tuple[float, float]]) -> bool:
     return False
 
 
-def _status_parts(st: Counter, n: int, late: int) -> dict:
+def _status_parts(st: Counter, n: int, late: int, other: int = 0) -> dict:
+    if n == 0 and other:
+        item = plain.plural_item("corridor.rollup.om_only", other, n=other)
+        return {"text": item["text"], "parts": [item]}
     if n == 0:
         return {"text": plain.t("corridor.rollup.none"), "parts": [], "key": "corridor.rollup.none"}
     if st.get("completed", 0) == n:

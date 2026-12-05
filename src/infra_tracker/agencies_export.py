@@ -65,10 +65,12 @@ def bucket(status: str | None) -> str:
         return "open"
     if s in ("completed", "fully_open", "commissioned"):
         return "done"
-    if s in ("terminated", "dropped"):
+    if s == "terminated":
         return "cancelled"
     if s in ("approved_not_awarded", "dpr", "survey", "sanctioned", "awaiting_approval", "announced"):
         return "planned"
+    # rail "dropped" (Parliament: not taken forward) is no contract cancelled, nor planned: counted with the rest
+    # (06-Dec-2026 re-check: Ara - Bhabua Road was listed among terminated contracts)
     return "unknown"
 
 

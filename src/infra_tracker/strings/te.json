@@ -261,6 +261,8 @@
   "corridor.branch.spur": "అనుబంధ రోడ్డు",
   "corridor.km_derived": "NHAI ప్యాకేజీ పొడవుల ఆధారంగా లెక్కించినది, {a} నుంచి {b}",
   "corridor.rollup.none": "ప్యాకేజీలేవీ జాబితాలో లేవు",
+  "corridor.rollup.om_only.one": "ఒక నిర్వహణ కాంట్రాక్టు మాత్రమే నమోదైంది, నిర్మాణ ప్యాకేజీ లేదు",
+  "corridor.rollup.om_only.other": "{n} నిర్వహణ కాంట్రాక్టులు మాత్రమే నమోదయ్యాయి, నిర్మాణ ప్యాకేజీ లేదు",
   "corridor.rollup.all_complete.one": "దీనికున్న ఒక్క ప్యాకేజీ పూర్తయింది",
   "corridor.rollup.all_complete.other": "మొత్తం {n} ప్యాకేజీలూ పూర్తయ్యాయి",
   "corridor.rollup.all_complete_mid.one": "దీనికున్న ఒక్క ప్యాకేజీ పూర్తయింది",

@@ -261,6 +261,8 @@
   "corridor.branch.spur": "फाटा",
   "corridor.km_derived": "NHAI च्या पॅकेज लांबींवरून काढलेले: {a} ते {b}",
   "corridor.rollup.none": "एकही पॅकेज नोंदलेले नाही",
+  "corridor.rollup.om_only.one": "फक्त एक देखभाल कंत्राट नोंदीत, बांधकाम पॅकेज नाही",
+  "corridor.rollup.om_only.other": "फक्त {n} देखभाल कंत्राटे नोंदीत, बांधकाम पॅकेज नाही",
   "corridor.rollup.all_complete.one": "याचे एकमेव पॅकेज पूर्ण",
   "corridor.rollup.all_complete.other": "सर्व {n} पॅकेज पूर्ण",
   "corridor.rollup.all_complete_mid.one": "याचे एकमेव पॅकेज पूर्ण",

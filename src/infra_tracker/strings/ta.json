@@ -261,6 +261,8 @@
   "corridor.branch.spur": "கிளைச் சாலை",
   "corridor.km_derived": "NHAI பேக்கேஜ் நீளங்களிலிருந்து கணக்கிட்டது ({a}, {b} இடையே)",
   "corridor.rollup.none": "பேக்கேஜ்கள் எதுவும் பட்டியலில் இல்லை",
+  "corridor.rollup.om_only.one": "ஒரு பராமரிப்பு ஒப்பந்தம் மட்டுமே பதிவில் உள்ளது, கட்டுமானத் தொகுப்பு இல்லை",
+  "corridor.rollup.om_only.other": "{n} பராமரிப்பு ஒப்பந்தங்கள் மட்டுமே பதிவில் உள்ளன, கட்டுமானத் தொகுப்பு இல்லை",
   "corridor.rollup.all_complete.one": "இதன் ஒரே பேக்கேஜ் முடிந்தது",
   "corridor.rollup.all_complete.other": "அனைத்து {n} பேக்கேஜ்களும் முடிந்தன",
   "corridor.rollup.all_complete_mid.one": "இதன் ஒரே பேக்கேஜ் முடிந்தது",

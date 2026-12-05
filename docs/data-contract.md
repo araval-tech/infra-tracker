@@ -1001,7 +1001,9 @@ row = {
                     (labels: strings `corridor.kind.<kind>`)
   parent            the parent corridor's id (sections only) | null;  children [id]
   states, nh        union over the packages (nh as NHAI publishes it, or the expressway number from config)
-  packages          all member packages;  works_packages: construction packages (not O&M / study contracts)
+  packages          all member packages;  works_packages: construction packages (not O&M / study contracts; since
+                    2.34 a corridor holding only O&M contracts has none: no status, length or cost from them, rollup
+                    text `corridor.rollup.om_only`, never all_complete)
   by_status         {<status key>: n} over works packages;  late: under construction past NHAI's scheduled date
   all_complete      every works package `completed`;  rollup: the rollup sentence ("All 4 packages complete")
   length_km         sum of works packages' lengths (see the card's rollup.length_overlap);  cost_cr: sum of NHAI total
@@ -1500,8 +1502,9 @@ are one firm); `tests/test_builders_export.py` checks both.
 Plain status buckets (one vocabulary for highways, state roads, metro and rail): `building` (under construction),
 `not_started` (awarded / approved, work not started), `open` (open or partly open with work left, partly
 commissioned), `done` (completed, fully open, commissioned), `cancelled` (terminated), `planned` (approved, no
-contract yet; DPR; sanctioned; awaiting approval), `unknown` (no status given), and for builders' contracts `awarded`
-(on an award list, stage not given there).
+contract yet; DPR; sanctioned; awaiting approval; since 2.34 also rail `survey`), `unknown` (no status given; since
+2.34 also rail `dropped`, a plan not taken forward, which is no cancelled contract), and for builders' contracts
+`awarded` (on an award list, stage not given there).
 
 ```
 agencies/index.json
@@ -1556,8 +1559,10 @@ rows [{      most contracts first
   by_status             {bucket: n}
   km                    {km, n}: main works only (EPC, HAM, BOT, TOT, state and NHIDCL and metro packages);
                         item-rate small works count as contracts without km
-  value                 {cr, n}: the published amounts added as published (EPC contract price, HAM / BOT bid
-                        project cost: not the same measure)
+  value                 {cr, n, jv_n, jv_cr} (2.34): cr = the builder's own value, the published amounts (EPC
+                        contract price, HAM / BOT bid project cost: not the same measure) at its share (`cr_own`);
+                        a joint venture with no published share is never added (jv_n / jv_cr, shown apart).
+                        Before 2.34: every contract in full
   agencies, states      [{key | name, n}]
   jv                    contracts held as a partner of a joint venture
   small                 item-rate small works among the contracts
@@ -1890,3 +1895,11 @@ Changed:
 - `tenders/index.json` `outage.reason` is what most of the down portals met, one vote per portal; a state's or
   district's stays what the portals most of its tenders come from met.
 - `builders/index.json` `rows[].value.cr`, above.
+- Corridor rollups (`corridors.min.json`, corridor cards): O&M contracts never stand in for works packages; a corridor
+  holding only O&M contracts has `works_packages` 0, no `length_km` / `cost_cr` from them, `all_complete` false and the
+  rollup text `corridor.rollup.om_only`.
+- Agency buckets: rail `survey` counts as `planned`, rail `dropped` as `unknown` (never `cancelled`).
+- Highway cards' `plain.what`: in an expressway corridor a "Widening" package becomes `what.new_expressway` only when
+  nothing says it widens an existing highway (its name; its corridor entry's `widening_patterns`; NHAI's Brown Field
+  on an NH number without letters, unless its name says new / bypass / ring road / elevated / expressway / greenfield
+  or its corridor entry's `name_patterns` pick it out).

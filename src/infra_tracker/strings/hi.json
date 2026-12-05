@@ -261,6 +261,8 @@
   "corridor.branch.spur": "शाखा सड़क",
   "corridor.km_derived": "NHAI की बताई पैकेज लंबाइयों से निकाला गया, {a} से {b}",
   "corridor.rollup.none": "कोई पैकेज सूची में नहीं",
+  "corridor.rollup.om_only.one": "केवल एक रखरखाव ठेका दर्ज, कोई निर्माण पैकेज नहीं",
+  "corridor.rollup.om_only.other": "केवल {n} रखरखाव ठेके दर्ज, कोई निर्माण पैकेज नहीं",
   "corridor.rollup.all_complete.one": "इसका एकमात्र पैकेज पूरा",
   "corridor.rollup.all_complete.other": "सभी {n} पैकेज पूरे",
   "corridor.rollup.all_complete_mid.one": "इसका एकमात्र पैकेज पूरा",

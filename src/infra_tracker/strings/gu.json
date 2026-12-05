@@ -261,6 +261,8 @@
   "corridor.branch.spur": "ફાંટો",
   "corridor.km_derived": "NHAI ની પેકેજ લંબાઈ પરથી ગણેલું, {a} થી {b}",
   "corridor.rollup.none": "કોઈ પેકેજ નોંધાયેલું નથી",
+  "corridor.rollup.om_only.one": "ફક્ત એક જાળવણી કોન્ટ્રાક્ટ નોંધાયેલ છે, બાંધકામ પેકેજ નથી",
+  "corridor.rollup.om_only.other": "ફક્ત {n} જાળવણી કોન્ટ્રાક્ટ નોંધાયેલા છે, બાંધકામ પેકેજ નથી",
   "corridor.rollup.all_complete.one": "તેનું એકમાત્ર પેકેજ પૂર્ણ",
   "corridor.rollup.all_complete.other": "બધાં {n} પેકેજ પૂર્ણ",
   "corridor.rollup.all_complete_mid.one": "તેનું એકમાત્ર પેકેજ પૂર્ણ",

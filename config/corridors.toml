@@ -392,6 +392,9 @@ source_url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU325
 corridor = "delhi-saharanpur-dehradun-economic-corridor"
 listed_as = "12 | Delhi - Saharanpur - Dehradun | 264 km (Akshardham–EPE and the access-controlled packages; not NH-709B)"
 name_patterns = ['access', 'Akshardham', 'DL/UP Border\W+EPE']
+# Saharanpur bypass - Ganeshpur "6L with access control provision(s)": the existing road (NH-344 / NH-307) upgraded,
+# NHAI "Brown Field" (06-Dec-2026 re-check)
+widening_patterns = ['Saharanpur bypass to Ganeshpur']
 source = "MoRTH, Lok Sabha Unstarred Q.3258 (12-Mar-2026), Annexure-I"
 source_url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU3258_bcP5x0.pdf?source=lsapps"
 

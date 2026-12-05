@@ -11,6 +11,7 @@ import {useT} from '../i18n-client';
 import {date, money, num, daySpan} from '@/i18n';
 import {asset} from '@/lib/paths';
 import {showTitle} from '@/lib/names';
+import {officialIfRewritten, tenderTitle} from './title';
 import {projectLink} from './project-link';
 import {loadTenderDir} from './tender-list';
 import {Check, Chevron, External, Link as LinkIcon} from '../icons';
@@ -28,6 +29,8 @@ export type TenderDetail = {
   page: string | null;
   source: 'gepnic' | 'cppp' | 'metro' | 'site';
   title: string;
+  /** contract 2.33: the readable title per language (tender_titles.py); absent when the official title is shown */
+  title_plain?: {en?: string; hi?: string} | null;
   work: string | null;
   org: string | null;
   org_chain: string[];
@@ -224,9 +227,27 @@ export function TenderDetailView({d, t, estimate, share = true}: {d: TenderDetai
   const shareHref = `/tenders/t/?id=${d.id}`;
   // its portal is down (contract 2.29): when we last read it
   const read = readOn(useTenderOutage(), d.portal);
+  // the title as the portal published it, when the page shows a readable one (contract 2.33)
+  const official = officialIfRewritten(t, d.title, d.title_plain);
+  const sourceHref = d.page ?? d.url;
   return (
     <div className="td" data-slot="tender-detail">
       {read ? <OutageLine text={t('tenders.outage.detail', {date: date(t, read)})} /> : null}
+      {official ? (
+        <p className="official td-official" data-slot="tender-official">
+          <span>{t('tenders.detail.official_title')}</span> {official}
+          {sourceHref ? (
+            <>
+              {t('list.dot')}
+              <a className="src" href={sourceHref} target="_blank" rel="noopener noreferrer">
+                {t('tenders.open_on', {portal})}
+                <External />
+                <span className="sr-only">{t('a11y.external')}</span>
+              </a>
+            </>
+          ) : null}
+        </p>
+      ) : null}
       {d.work ? <p className="td-work">{showTitle(d.work, t('tenders.name_withheld'))}</p> : null}
       <section className="td-group" data-slot="tender-dates">
         <h4>{t('tenders.detail.dates_title')}</h4>
@@ -419,7 +440,7 @@ export function TenderShare({asOf}: {asOf: string}) {
       .catch(() => setState('error'));
   }, []);
   useEffect(() => {
-    if (d?.title) document.title = `${showTitle(d.title, t('tenders.name_withheld')).slice(0, 80)} · ${t('tenders.detail.share_title')}`;
+    if (d?.title) document.title = `${tenderTitle(t, d.title, d.title_plain).slice(0, 80)} · ${t('tenders.detail.share_title')}`;
   }, [d, t]);
   if (id === null) return <p role="status">{t('tenders.detail.loading')}</p>;
   if (!id) return <p data-slot="tender-share-none">{t('tenders.detail.share_none')}</p>;
@@ -432,7 +453,7 @@ export function TenderShare({asOf}: {asOf: string}) {
     <article className="td-page" data-slot="tender-share-page">
       <p className="tn-lead">{lead}</p>
       <h2 className="td-title" data-slot="tender-share-title">
-        {showTitle(d.title, t('tenders.name_withheld'))}
+        {tenderTitle(t, d.title, d.title_plain)}
       </h2>
       <TenderDetailView d={d} t={t} share={false} />
     </article>

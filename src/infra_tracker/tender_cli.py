@@ -137,6 +137,47 @@ def link():
 
 
 @app.command()
+def titles(
+    llm: bool = typer.Option(True, "--llm/--no-llm", help="Send titles without a readable form to the LLM (needs the key; "
+                             "cached per title, so each title is sent once)."),
+    llm_budget: float = typer.Option(0.25, help="Most USD to spend this run (estimated before sending)."),
+    batch: Optional[bool] = typer.Option(None, "--batch/--direct", help="Message Batches API (half price, slower) or "
+                                         "direct calls; default: a batch above 40 requests."),
+    limit: Optional[int] = typer.Option(None, help="At most this many titles this run."),
+    collect: Optional[str] = typer.Option(None, help="Store the results of an ended batch (its id) and stop."),
+    max_wait: float = typer.Option(3 * 3600, help="Seconds to wait for a batch before leaving it to --collect."),
+    report: bool = typer.Option(True, "--report/--no-report", help="Print how the readable titles came out."),
+    import_from: Optional[str] = typer.Option(None, "--import", help="Store the rewrites of a JSON-lines file written "
+                                              "by --dump (another copy of the database) and stop."),
+    dump_to: Optional[str] = typer.Option(None, "--dump", help="Write every stored rewrite to a JSON-lines file and stop."),
+):
+    """Readable tender titles (tender_titles.py): the LLM rewrite of new titles, then the check's counts."""
+    from pathlib import Path
+
+    from . import tender_titles as tt
+    from .llm import LLMUnavailable
+
+    engine = db.get_engine()
+    if import_from or dump_to:
+        if import_from:
+            console.print(f"imported {tt.import_file(engine, Path(import_from))} rewrites")
+        if dump_to:
+            console.print(f"wrote {tt.dump(engine, Path(dump_to))} rewrites to {dump_to}")
+        return
+    if collect:
+        console.print(tt.collect(engine, tt.client_from_env(), collect, log=_log))
+    elif llm:
+        try:
+            console.print(tt.rewrite_pending(engine, budget_usd=llm_budget, use_batch=batch, limit=limit,
+                                             max_wait_s=max_wait, log=_log))
+        except LLMUnavailable as exc:
+            _log(f"[titles] LLM step skipped: {exc}; titles get the rule-based cleanup")
+    if report:
+        with engine.connect() as conn:
+            console.print(tt.measure(conn))
+
+
+@app.command()
 def export(out: str = typer.Option(None, "--out", help="Directory (default app/public/data); writes tenders/ in it.")):
     """Write the citizen tender files (tenders/index.json + tenders/<state>.json) only."""
     from pathlib import Path

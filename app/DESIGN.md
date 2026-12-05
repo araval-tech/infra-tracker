@@ -309,6 +309,10 @@ The home headline counts under-construction projects after these rules: on 25-No
 - Reconciliation: one note line in the lead box, on a soft NH-yellow tint with a yellow rule, only for a real conflict
   (NHAI's record older than a verified source, or a verified source disagreeing with it), with both sources' markers.
   The longer note texts stay on their events in the event log.
+- Tender titles (contract 2.33, `components/tenders/title.ts`): rows, the details panel's share page and project
+  tender histories show the readable title in the page's language ("Special repair of the Duhauwa link road" for "SR
+  of Duhauwa Link Road"; Hindi pages the Hindi one); the official title as published is in the title's tooltip
+  ("Official title: …") and at the top of the details panel, in small type with the portal link. Search reads both.
 - Tender rows: kind tags, "Bid deadline pushed back 12 times (+350 days)" in `--late-text`, bids-due dates, the value
   (≈ when estimated from the bid security), the portal link and tender ID. Lists filter by kind of work, contract
   type and "deadline pushed back only", and sort by most extended, closing soonest, biggest, newest. Files load lazily

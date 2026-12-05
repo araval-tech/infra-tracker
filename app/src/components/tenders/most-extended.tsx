@@ -3,8 +3,9 @@ import Link from '@/components/link';
 import type {T} from '@/i18n';
 import {date, num, daySpan} from '@/i18n';
 import {projectLink} from './project-link';
+import {officialIfRewritten, tenderTitle, type TitlePlain} from './title';
 
-type Row = {id: string; portal: string; state: string | null; org: string; title: string; sector: string; ext: number; slip: number; due0: string; due: string; project: string | null};
+type Row = {id: string; portal: string; state: string | null; org: string; title: string; tp?: TitlePlain | null; sector: string; ext: number; slip: number; due0: string; due: string; project: string | null};
 
 const clipTo = (s: string, n?: number) => (n && s.length > n ? s.slice(0, n - 1).replace(/[\s,(-]+\S*$/, '') + '…' : s);
 
@@ -12,14 +13,18 @@ const clipTo = (s: string, n?: number) => (n && s.length > n ? s.slice(0, n - 1)
 export function MostExtended({rows, t, asOf, limit, clip}: {rows: Row[]; t: T; asOf: string; limit?: number; clip?: number}) {
   return (
     <ol className="tn-list most">
-      {rows.slice(0, limit ?? rows.length).map((r) => (
+      {rows.slice(0, limit ?? rows.length).map((r) => {
+        const title = tenderTitle(t, r.title, r.tp);
+        const official = officialIfRewritten(t, r.title, r.tp);
+        const tip = [clip && title.length > clip ? title : null, official ? t('tenders.official_tip', {title: official}) : null].filter(Boolean).join('\n');
+        return (
         <li key={r.id} className="tn" data-ext="true">
           <div className="tn-top">
             <span className="tag">{t('tenders.sector.' + r.sector)}</span>
             <span className="tn-moved is-moved">{t('tenders.pushed', {n: r.ext, span: daySpan(t, r.slip ?? 0)})}</span>
           </div>
-          <h3 className="tn-title" title={clip && r.title.length > clip ? r.title : undefined}>
-            {clipTo(r.title, clip)}
+          <h3 className="tn-title" title={tip || undefined}>
+            {clipTo(title, clip)}
           </h3>
           <p className="tn-meta">
             {r.org}
@@ -38,7 +43,8 @@ export function MostExtended({rows, t, asOf, limit, clip}: {rows: Row[]; t: T; a
             ) : null}
           </p>
         </li>
-      ))}
+        );
+      })}
     </ol>
   );
 }

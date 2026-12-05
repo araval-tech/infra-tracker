@@ -1,0 +1,22 @@
+// A tender's readable title (contract 2.33, `title_plain`): the backend rewrites each official title once per language
+// (tender_titles.py: names, numbers and the kinds of work checked against the official one) and the pages show it,
+// with the official title in the tooltip and on the details panel. Hindi pages show the Hindi one; the other languages
+// show the English one until theirs exist; a title with no readable form is shown as published.
+import {showTitle} from '@/lib/names';
+import type {T} from '@/i18n';
+
+export type TitlePlain = {en?: string; hi?: string};
+
+/** The title to show in a language: its own readable title, else the English one, else the official title. */
+export function readableTitle(title: string, tp: TitlePlain | null | undefined, locale: string): string {
+  return (locale === 'hi' ? tp?.hi : undefined) || tp?.en || title;
+}
+
+/** The title as a reader sees it in this page's language (the withheld-name marker in the locale's words). */
+export const tenderTitle = (t: T, title: string, tp?: TitlePlain | null) => showTitle(readableTitle(title, tp, t.locale), t('tenders.name_withheld'));
+
+/** The official title when the page shows another one (for the tooltip and the details panel), else null. */
+export function officialIfRewritten(t: T, title: string, tp?: TitlePlain | null): string | null {
+  const shown = readableTitle(title, tp, t.locale);
+  return shown !== title ? showTitle(title, t('tenders.name_withheld')) : null;
+}

@@ -462,6 +462,7 @@ export function createExtra({dir, AS_OF, simplify, bboxOf, statusIndex}) {
       tid: r.tender_id ?? null,
       ref: r.ref ?? null,
       title: r.title,
+      tp: r.title_plain ?? null, // contract 2.33: the readable title per language
       org: r.org ?? null,
       portal: r.portal ?? null,
       sector: r.sector ?? null,
@@ -537,7 +538,7 @@ export function createExtra({dir, AS_OF, simplify, bboxOf, statusIndex}) {
       closed_days: tIndex.closed_days,
       states: (tIndex.states ?? []).map((s) => ({name: s.name, slug: s.slug, split: !!s.split, tenders: s.tenders, live: s.live ?? 0, extended: s.extended, est_cr: s.est_cost_cr_total, by_sector: s.by_sector, linked: s.linked, districts: (s.districts ?? []).map((d) => ({name: d.name, slug: d.slug, n: d.tenders, live: d.live ?? 0})), ...outageOf(s)})),
       portals: (tIndex.portals ?? []).map((p) => ({key: p.key, name: p.name, state: p.state, url: p.url, status: p.status, reason: p.reason, tenders: p.tenders, enabled: p.enabled, ...(p.outage && p.last_read ? {last_read: p.last_read, outage: p.outage} : {})})),
-      most_extended: (tIndex.most_extended ?? []).map((r) => ({id: r.id, portal: r.portal, state: r.state, org: r.org, title: r.title, sector: r.sector, ext: r.extensions, slip: r.days_slipped, due0: r.closing_original, due: r.closing_current, project: linked(r.project)})),
+      most_extended: (tIndex.most_extended ?? []).map((r) => ({id: r.id, portal: r.portal, state: r.state, org: r.org, title: r.title, tp: r.title_plain ?? null, sector: r.sector, ext: r.extensions, slip: r.days_slipped, due0: r.closing_original, due: r.closing_current, project: linked(r.project)})),
       closing_soon: closingSoon(),
       biggest: biggestOpen(),
     };
@@ -580,7 +581,9 @@ export function createExtra({dir, AS_OF, simplify, bboxOf, statusIndex}) {
    * d/tsearch.json: one compact index of every exported tender for the /tenders/ search (lazy-loaded on first
    * focus / filter). rows: [id, tid, ref|0, title, org#, portal#, sector#, kind#, state#, district#|-1, published,
    * closing first, closing now, extensions|null, ext basis#, corrigenda seen|null, days slipped|null, value cr|null,
-   * estimate 1|0, live 1|0, project|0]; "#" = index into the dictionary of that column.
+   * estimate 1|0, live 1|0, project|0, readable English title|0 (contract 2.33)]; "#" = index into the dictionary of
+   * that column. `hi`: the readable Hindi titles in row order (0 where there is none), written to d/tsearch-hi.json
+   * for the Hindi pages only.
    */
   function tenderSearchIndex() {
     if (!tIndex) return null;
@@ -593,6 +596,7 @@ export function createExtra({dir, AS_OF, simplify, bboxOf, statusIndex}) {
       return i;
     };
     const rows = [];
+    const hi = [];
     for (const r of allTenderRows()) {
       const p = ix('portal', r.portal);
       if (p >= 0 && dicts.url[p] === undefined) dicts.url[p] = r.url ?? null;
@@ -603,9 +607,11 @@ export function createExtra({dir, AS_OF, simplify, bboxOf, statusIndex}) {
         ix('state', r.state), ix('district', r.district), (r.published ?? '').slice(0, 10) || 0, d0 === d1 ? 0 : d0, d1,
         r.extensions ?? null, ix('basis', r.extensions_basis), r.corrigenda_seen ?? null, r.days_slipped ?? null,
         costCr(r), r.est_cost_is_estimate ? 1 : 0, r.status === 'live' ? 1 : 0, linked(r.project) ?? 0,
+        r.title_plain?.en ?? 0,
       ]);
+      hi.push(r.title_plain?.hi ?? 0);
     }
-    return {as_of: tIndex.today, ...dicts, rows};
+    return {as_of: tIndex.today, ...dicts, rows, hi};
   }
   /** The 20 open tenders closing soonest: the /tenders/ list before its search index is loaded. */
   function closingSoon(n = 20) {

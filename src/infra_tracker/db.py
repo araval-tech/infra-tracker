@@ -376,6 +376,21 @@ tender_meta = Table(
     Column("updated_at", String(40)),
 )
 
+# Readable tender titles (tender_titles.py): the LLM's rewrite of one official title, per prompt version. Keyed by a
+# hash of the title, so a title is sent once; the check runs at export time on what is stored here.
+tender_title_rewrites = Table(
+    "tender_title_rewrites", metadata,
+    Column("title_hash", String(64), primary_key=True),  # sha256 of the official title as stored (tenders.title)
+    Column("prompt_version", String(20), primary_key=True),
+    Column("model", String(60), nullable=False),
+    Column("en", Text),
+    Column("hi", Text),
+    Column("created_at", String(40)),
+    Column("input_tokens", Integer),  # the request's tokens, shared out over its titles
+    Column("output_tokens", Integer),
+    Column("batch_id", String(80)),  # the Message Batches id when it came from a batch
+)
+
 tender_project_links = Table(
     "tender_project_links", metadata,
     Column("id", String(300), primary_key=True),  # linker#project_id#tender_id

@@ -1382,6 +1382,7 @@
     },
     "state_unknown": "રાજ્યની માહિતી નથી",
     "name_withheld": "(નામ બતાવ્યું નથી)",
+    "official_tip": "સત્તાવાર શીર્ષક: {title}",
     "portal_generic": "{portal} eProcurement",
     "open_on_portal": "પોર્ટલ પર ખોલો",
     "portal_word": "પોર્ટલ",
@@ -1390,6 +1391,7 @@
       "loading": "વિગતો લોડ થાય છે…",
       "failed": "વિગતો લોડ ન થઈ. થોડી વાર પછી ફરી પ્રયાસ કરો.",
       "none": "આ ટેન્ડરની વિગતો રાખી નથી.",
+      "official_title": "સત્તાવાર શીર્ષક",
       "at_time": ", {time}",
       "range": "{from} થી {to}",
       "state": {

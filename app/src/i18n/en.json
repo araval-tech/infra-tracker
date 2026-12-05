@@ -1382,6 +1382,7 @@
     },
     "state_unknown": "State not known",
     "name_withheld": "(name withheld)",
+    "official_tip": "Official title: {title}",
     "portal_generic": "{portal} eProcurement",
     "open_on_portal": "Open on the portal",
     "portal_word": "Portal",
@@ -1390,6 +1391,7 @@
       "loading": "Loading the details…",
       "failed": "The details could not be loaded. Try again later.",
       "none": "No details are kept for this tender.",
+      "official_title": "Official title",
       "at_time": ", {time}",
       "range": "{from} to {to}",
       "state": {

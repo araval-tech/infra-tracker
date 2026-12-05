@@ -384,9 +384,10 @@ def mask_tree(obj, keys=("title", "Title", "work_description", "Work Description
 
 
 def mask_export(obj, *, every_title: bool = False, stats: dict | None = None):
-    """The citizen export's gate for tender titles: a copy of `obj` with `mask` applied to the `title` of every
-    tender-like object (a dict with `tender_id`), or to every `title` / `name` when `every_title` (the tenders/
-    files, and the cards of records made from a tender). The store is masked already; this is the last line."""
+    """The citizen export's gate for tender titles: a copy of `obj` with `mask` applied to the `title` (and each
+    language of `title_plain`, contract 2.33) of every tender-like object (a dict with `tender_id`), or to every
+    `title` / `name` when `every_title` (the tenders/ files, and the cards of records made from a tender). The store
+    is masked already; this is the last line."""
     st = stats if stats is not None else {}
 
     def fix(v):
@@ -398,7 +399,9 @@ def mask_export(obj, *, every_title: bool = False, stats: dict | None = None):
     def walk(o, tender=False):
         if isinstance(o, dict):
             t = tender or every_title or "tender_id" in o
-            return {k: (fix(v) if t and k in ("title", "name") and isinstance(v, str) else walk(v, tender)) for k, v in o.items()}
+            return {k: (fix(v) if t and k in ("title", "name") and isinstance(v, str)
+                        else {lk: (fix(lv) if isinstance(lv, str) else lv) for lk, lv in v.items()}
+                        if t and k == "title_plain" and isinstance(v, dict) else walk(v, tender)) for k, v in o.items()}
         if isinstance(o, list):
             return [walk(x, tender) for x in o]
         return o

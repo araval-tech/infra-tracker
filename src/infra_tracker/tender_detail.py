@@ -252,6 +252,7 @@ def build_one(t, m, d: dict, row: dict, corrs: list) -> dict:
         "page": d.get("source_page") if (metro or site) and isinstance(d.get("source_page"), str) and d["source_page"].startswith("https://") else None,
         "source": "site" if site else "metro" if metro else ("cppp" if t.source == "cppp" else "gepnic"),
         "title": title,
+        "title_plain": row.get("title_plain"),  # contract 2.33: the readable title per language (tender_titles.py)
         "work": work,
         "org": row.get("org"),
         "org_chain": chain if len(chain) > 1 else [],

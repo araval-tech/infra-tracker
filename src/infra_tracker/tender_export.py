@@ -174,6 +174,11 @@ def build_rows(conn, today: date, keep: set[str] | None = None) -> tuple[list[di
             "_tid": t.tender_id,
             "_nhai": t.source == "cppp" and t.org == NHAI,
         })
+    # the readable title per language beside the official one (contract 2.33, tender_titles.py)
+    from .tender_titles import plain_field, readable_all
+    plain = readable_all(conn, [r["title"] or "" for r in rows])
+    for r in rows:
+        r["title_plain"] = plain_field(plain[r["title"] or ""])
     rows.sort(key=lambda r: (r["published"] or "", r["id"]), reverse=True)
     return rows, {"cfg": cfg}
 
@@ -256,7 +261,7 @@ def reading(rows: list[dict], out: dict[str, str], read_on: dict[str, str | None
         "others_read": min((read_on[r["portal"]] for r in rest if read_on.get(r["portal"])), default=None)}}
 
 
-ROW_KEYS = ("id", "tender_id", "ref", "portal", "org", "title", "sector", "kind", "mode", "state", "district",
+ROW_KEYS = ("id", "tender_id", "ref", "portal", "org", "title", "title_plain", "sector", "kind", "mode", "state", "district",
             "published", "closing_original", "closing_current", "extensions", "extensions_basis", "corrigenda_seen",
             "days_slipped", "est_cost_inr", "est_cost_cr", "est_cost_is_estimate", "est_cost_basis", "status",
             "project", "url")
@@ -290,7 +295,7 @@ def most_extended(rows: list[dict], limit: int = 20, exclude_nhai: bool = False)
     c = [r for r in rows if r["sector"] != "non_transport" and r["extensions_basis"] in ("history", "diff")
          and (r["extensions"] or 0) > 0 and (not exclude_nhai or not r["_nhai"])]
     c.sort(key=lambda r: (-(r["extensions"] or 0), -(r["days_slipped"] or 0), r["id"]))
-    return [{k: r[k] for k in ("id", "portal", "state", "org", "title", "sector", "extensions", "days_slipped",
+    return [{k: r[k] for k in ("id", "portal", "state", "org", "title", "title_plain", "sector", "extensions", "days_slipped",
                                "closing_original", "closing_current", "project")} for r in c[:limit]]
 
 
@@ -493,8 +498,12 @@ def _check_rows(rel: str, rows: list[dict], ids: set[str]) -> list[str]:
         ids.add(r["id"])
         if r["sector"] not in TRANSPORT_SECTORS or r["kind"] not in SIMPLE_KINDS:
             errs.append(f"{rel}[{r['id']}]: bad sector/kind")
-        if re.search(r"[\w.+-]+@[\w-]+\.[\w.-]+|(?<!\d)[6-9]\d{9}(?!\d)", r["title"] or ""):
+        texts = [r["title"] or ""] + list((r.get("title_plain") or {}).values())
+        if any(re.search(r"[\w.+-]+@[\w-]+\.[\w.-]+|(?<!\d)[6-9]\d{9}(?!\d)", x) for x in texts):
             errs.append(f"{rel}[{r['id']}]: contact details in the title")
+        tp = r.get("title_plain")
+        if tp is not None and (not isinstance(tp, dict) or set(tp) - {"en", "hi"} or not all(isinstance(v, str) and v for v in tp.values())):
+            errs.append(f"{rel}[{r['id']}]: bad title_plain")
     return errs
 
 

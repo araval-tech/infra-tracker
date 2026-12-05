@@ -3,7 +3,7 @@
 // closing soon, biggest, newest). Rows come inline (a project's linked tenders) or are fetched lazily from the
 // per-state / per-district files the first time the list nears the viewport.
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {showTitle} from '@/lib/names';
+import {officialIfRewritten, tenderTitle, type TitlePlain} from './title';
 import Link from '@/components/link';
 import type {TenderRow} from '@/lib/model-extra';
 import {useT} from '../i18n-client';
@@ -45,6 +45,7 @@ const toRow = (r: Raw): TenderRow => ({
   tid: (r.tender_id as string) ?? null,
   ref: (r.ref as string) ?? null,
   title: r.title,
+  tp: (r.title_plain as TitlePlain) ?? null,
   org: (r.org as string) ?? null,
   portal: (r.portal as string) ?? null,
   sector: (r.sector as string) ?? null,
@@ -137,11 +138,13 @@ const idHint = (t: ReturnType<typeof useT>, r: TenderRow) => (r.tid && !OWN_PAGE
 /** A portal's name: its own for the ones we know, else "<ID> eProcurement" */
 const portalName = (t: ReturnType<typeof useT>, id: string | null | undefined) => (id ? PORTAL_LABEL[id] ?? t('tenders.portal_generic', {portal: id.toUpperCase()}) : null);
 
-/** The official title, two lines at most (CSS); the whole title is in the page and, with the short forms it uses
- *  ("4L = 4-lane"), in the tooltip. */
-function TenderTitle({text, t, gloss}: {text: string; t: ReturnType<typeof useT>; gloss?: [string, string][]}) {
-  const g = gloss ?? [];
-  const tip = [text.length > 100 ? text : null, g.length ? dots(t, g.map(([shown, key]) => `${shown} = ${t('tenders.gloss.' + key)}`)) : null].filter(Boolean).join('\n');
+/** The readable title in the page's language (contract 2.33), two lines at most (CSS). The tooltip holds the whole
+ *  title, the official one as published when it differs, and the short forms the official one uses ("4L = 4-lane"). */
+function TenderTitle({r, t}: {r: TenderRow; t: ReturnType<typeof useT>}) {
+  const text = tenderTitle(t, r.title, r.tp);
+  const official = officialIfRewritten(t, r.title, r.tp);
+  const g = glossOf(r.title);
+  const tip = [text.length > 100 ? text : null, official ? t('tenders.official_tip', {title: official}) : null, g.length ? dots(t, g.map(([shown, key]) => `${shown} = ${t('tenders.gloss.' + key)}`)) : null].filter(Boolean).join('\n');
   return (
     <h3 className="tn-title tn-title-2" title={tip || undefined}>
       {text}
@@ -166,14 +169,13 @@ function TenderItemShort({r, t, asOf, names, timeline}: {r: TenderRow; t: Return
   const cost = r.cost !== null && r.cost !== undefined ? (r.est ? t('tenders.history.est', {amount: money(t, r.cost * 1e7, true)}) : money(t, r.cost * 1e7, true)) : null;
   const lead = dots(t, [place, roadNo(r.title), r.sector ? t('tenders.sector.' + r.sector) : null, cost]);
   const portal = portalName(t, r.portal);
-  const gloss = glossOf(r.title);
   // a deadline that passed after we last read its portal (now down) may have been extended: never "Closed"
   const down = useTenderOutage();
   const unseen = r.status === 'live' && passedUnseen(down, r.portal, due, asOf);
   return (
     <li className="tn tn-short" data-slot="tender-row" data-link={r.url ? 'true' : undefined} data-ext={r.ext && r.ext > 0 ? 'true' : undefined}>
       <p className="tn-lead">{lead}</p>
-      <TenderTitle text={showTitle(r.title, t('tenders.name_withheld'))} t={t} gloss={gloss} />
+      <TenderTitle r={r} t={t} />
       {/* one muted line: the deadline and how often it moved, who put it out, where to open it (the tender ID is in
           the link's tooltip), and the project page when there is one */}
       <p className="tn-meta tn-src">
@@ -242,7 +244,9 @@ export function TenderItem({r, t, asOf, names, short, timeline}: {r: TenderRow; 
         {r.kind ? <span className="tag">{t('tenders.kind.' + r.kind)}</span> : null}
         <span className={'tn-moved' + (r.ext && r.ext > 0 ? ' is-moved' : '')}>{moved}</span>
       </div>
-      <h3 className="tn-title">{showTitle(r.title, t('tenders.name_withheld'))}</h3>
+      <h3 className="tn-title" title={officialIfRewritten(t, r.title, r.tp) ? t('tenders.official_tip', {title: officialIfRewritten(t, r.title, r.tp)!}) : undefined}>
+        {tenderTitle(t, r.title, r.tp)}
+      </h3>
       <p className="tn-meta">
         {r.org}
         {r.district || r.state ? t('list.dot') + (r.district ? t('tenders.where', {district: r.district, state: r.state ?? ''}) : r.state) : ''}

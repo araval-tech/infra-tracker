@@ -1191,12 +1191,17 @@ if (BACKEND) {
   const fastLines = [...(rail?.fast.lines ?? []), ...(metro?.fast.lines ?? [])];
   if (fastLines.length) writeFileSync(join(PUB_OUT, 'fast.json'), JSON.stringify({attribution: metro?.summary.attribution ?? '© OpenStreetMap contributors', lines: fastLines, stations: metro?.fast.stations ?? []}));
   if (tenderDir) writeFileSync(join(PUB_OUT, 'tenders.json'), JSON.stringify(tenderDir));
-  // /tenders/ search: every tender in one lazily loaded file (kept under ~6 MB raw; one file for the 20k-file limit)
+  // /tenders/ search: every tender in one lazily loaded file (kept under ~9 MB raw, ~1.5 MB gzipped, since the readable
+  // English titles of contract 2.33 joined it; one file for the 20k-file limit)
   if (tenderSearch) {
-    const body = JSON.stringify(tenderSearch);
+    // the readable Hindi titles (contract 2.33) in their own file, fetched by the Hindi pages only
+    const {hi, ...ix} = tenderSearch;
+    const body = JSON.stringify(ix);
     writeFileSync(join(PUB_OUT, 'tsearch.json'), body);
-    console.log(`prepare-data: d/tsearch.json ${tenderSearch.rows.length} tenders, ${(body.length / 1e6).toFixed(2)} MB`);
-    if (body.length > 6e6) console.warn('prepare-data: d/tsearch.json is over 6 MB: shorten fields or split it by sector');
+    const hiBody = JSON.stringify({as_of: ix.as_of, n: ix.rows.length, hi: hi ?? []});
+    writeFileSync(join(PUB_OUT, 'tsearch-hi.json'), hiBody);
+    console.log(`prepare-data: d/tsearch.json ${tenderSearch.rows.length} tenders, ${(body.length / 1e6).toFixed(2)} MB; d/tsearch-hi.json ${(hiBody.length / 1e6).toFixed(2)} MB`);
+    if (body.length > 9e6) console.warn('prepare-data: d/tsearch.json is over 9 MB: shorten fields or split it by sector');
   }
 }
 

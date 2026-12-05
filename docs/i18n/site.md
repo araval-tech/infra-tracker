@@ -136,6 +136,17 @@ Measured counts are in the table at the end ("Measured, 29-Nov-2026").
 - the switcher, with each language's name in its own script (in the system font, so an English page downloads no
   Indic font for it).
 
+## Tender titles (05-Dec-2026, contract 2.33)
+
+Tender titles are data, not strings: each one is rewritten once per language by the backend
+(`src/infra_tracker/tender_titles.py`, `title_plain` in the tender files; docs/architecture.md "Readable tender
+titles"). Hindi pages show the Hindi title, in Devanagari with the place names in Devanagari too (an exception to
+glossary rule 1, which is about the site's own sentences: a Hindi tender title reads as one Hindi sentence); when the
+check refused the Hindi one they show the English one. Bengali, Marathi, Telugu, Tamil and Gujarati pages show the
+English title until titles in those languages are made. The official title stays in the row's tooltip and on the
+details panel (`tenders.official_tip`, `tenders.detail.official_title`). The /tenders/ search reads the official and
+the English titles; Hindi pages load the Hindi titles from `d/tsearch-hi.json` to show them.
+
 ## Search engines
 
 - `<html lang>` per language, a self-referencing canonical, hreflang alternates on every page that exists in more than

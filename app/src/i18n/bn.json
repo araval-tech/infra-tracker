@@ -1382,6 +1382,7 @@
     },
     "state_unknown": "রাজ্য জানা নেই",
     "name_withheld": "(নাম দেখানো হয়নি)",
+    "official_tip": "সরকারি শিরোনাম: {title}",
     "portal_generic": "{portal} eProcurement",
     "open_on_portal": "পোর্টালে খুলুন",
     "portal_word": "পোর্টাল",
@@ -1390,6 +1391,7 @@
       "loading": "বিস্তারিত লোড হচ্ছে…",
       "failed": "বিস্তারিত লোড করা গেল না। একটু পরে আবার চেষ্টা করুন।",
       "none": "এই টেন্ডারের বিস্তারিত রাখা হয়নি।",
+      "official_title": "সরকারি শিরোনাম",
       "at_time": ", {time}",
       "range": "{from} থেকে {to}",
       "state": {

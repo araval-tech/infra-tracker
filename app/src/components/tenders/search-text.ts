@@ -24,8 +24,9 @@ export function tokens(q: string): string[] {
 const ROAD_TOKEN = /^(?:nh|sh|ne)\d/;
 export const matches = (hay: string, toks: string[]) => toks.every((w) => (ROAD_TOKEN.test(w) ? hay.includes(' ' + w + ' ') : hay.includes(w)));
 
-/** What a tender row is searched by: title, tender ID / reference, organisation, district and state. */
-export const haystack = (r: TenderRow) => ' ' + norm([r.title, r.tid, r.ref, r.org, r.district, r.state].filter(Boolean).join(' ')) + ' ';
+/** What a tender row is searched by: the official title and the readable English one (contract 2.33), tender ID /
+ *  reference, organisation, district and state. */
+export const haystack = (r: TenderRow) => ' ' + norm([r.title, r.tp?.en, r.tid, r.ref, r.org, r.district, r.state].filter(Boolean).join(' ')) + ' ';
 
 /** The first road number a title names, for the row's lead ("NH 47", "SH 41", "NE 4"). */
 export function roadNo(title: string | null | undefined): string | null {

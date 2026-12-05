@@ -1382,6 +1382,7 @@
     },
     "state_unknown": "రాష్ట్రం తెలియదు",
     "name_withheld": "(పేరు చూపడం లేదు)",
+    "official_tip": "అధికారిక శీర్షిక: {title}",
     "portal_generic": "{portal} eProcurement",
     "open_on_portal": "పోర్టల్‌లో తెరవండి",
     "portal_word": "పోర్టల్",
@@ -1390,6 +1391,7 @@
       "loading": "వివరాలు లోడ్ అవుతున్నాయి…",
       "failed": "వివరాలు లోడ్ కాలేదు. కాసేపటి తర్వాత మళ్లీ ప్రయత్నించండి.",
       "none": "ఈ టెండర్ వివరాలు ఉంచలేదు.",
+      "official_title": "అధికారిక శీర్షిక",
       "at_time": ", {time}",
       "range": "{from} నుంచి {to} వరకు",
       "state": {

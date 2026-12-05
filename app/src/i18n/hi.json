@@ -1382,6 +1382,7 @@
     },
     "state_unknown": "राज्य पता नहीं",
     "name_withheld": "(नाम नहीं दिखाया गया)",
+    "official_tip": "आधिकारिक शीर्षक: {title}",
     "portal_generic": "{portal} eProcurement पोर्टल",
     "open_on_portal": "पोर्टल पर खोलें",
     "portal_word": "पोर्टल",
@@ -1390,6 +1391,7 @@
       "loading": "विवरण लोड हो रहा है…",
       "failed": "विवरण लोड नहीं हो सका। थोड़ी देर बाद फिर कोशिश करें।",
       "none": "इस टेंडर का विवरण नहीं रखा गया है।",
+      "official_title": "आधिकारिक शीर्षक",
       "at_time": ", {time}",
       "range": "{from} से {to} तक",
       "state": {

@@ -1382,6 +1382,7 @@
     },
     "state_unknown": "राज्य माहिती नाही",
     "name_withheld": "(नाव दाखवलेले नाही)",
+    "official_tip": "अधिकृत शीर्षक: {title}",
     "portal_generic": "{portal} eProcurement",
     "open_on_portal": "पोर्टलवर उघडा",
     "portal_word": "पोर्टल",
@@ -1390,6 +1391,7 @@
       "loading": "तपशील लोड होत आहे…",
       "failed": "तपशील लोड झाला नाही. थोड्या वेळाने पुन्हा प्रयत्न करा.",
       "none": "या टेंडरचा तपशील ठेवलेला नाही.",
+      "official_title": "अधिकृत शीर्षक",
       "at_time": ", {time}",
       "range": "{from} ते {to}",
       "state": {

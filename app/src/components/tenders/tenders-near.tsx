@@ -129,10 +129,10 @@ export function StateTenders({state, stateName, split, districts, asOf}: {state:
   const wide = split && !d && q.trim().length > 0;
   useEffect(() => {
     if (!wide || stateRows) return;
-    loadTenderIndex()
+    loadTenderIndex(t.locale)
       .then((rows) => setStateRows(rows.filter((r) => r.stateSlug === state || r.state === stateName)))
       .catch(() => setStateRows([]));
-  }, [wide, stateRows, state, stateName]);
+  }, [wide, stateRows, state, stateName, t.locale]);
   const cur = districts.find((x) => x.slug === d) ?? null;
   return (
     <>

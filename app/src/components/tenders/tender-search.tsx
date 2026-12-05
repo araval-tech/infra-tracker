@@ -13,27 +13,40 @@ import {haystack, matches, tokens} from './search-text';
 import {ListBar, latinless} from '../frame/list-bar';
 
 type Index = {as_of: string; org: string[]; portal: string[]; url: (string | null)[]; sector: string[]; kind: string[]; state: string[]; district: string[]; basis: string[]; rows: unknown[][]};
+/** d/tsearch-hi.json: the readable Hindi titles in the index's row order (contract 2.33) */
+type HiTitles = {as_of: string; n: number; hi: (string | 0)[]};
 type Row = TenderRow & {hay: string; stateSlug: string};
 
 const slugOf = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 let indexPromise: Promise<Row[]> | null = null;
-/** The decoded search index (fetched once per page). */
-export function loadTenderIndex(): Promise<Row[]> {
+/** The Hindi titles (Hindi pages only): null when the file is missing or does not match the index. */
+const loadHi = (locale: string, n: () => number): Promise<(string | 0)[] | null> =>
+  locale !== 'hi'
+    ? Promise.resolve(null)
+    : fetch(asset('d/tsearch-hi.json'))
+        .then((r) => (r.ok ? (r.json() as Promise<HiTitles>) : null))
+        .then((h) => (h && h.hi.length === n() ? h.hi : null))
+        .catch(() => null);
+/** The decoded search index (fetched once per page; on Hindi pages with the readable Hindi titles). */
+export function loadTenderIndex(locale = 'en'): Promise<Row[]> {
   if (!indexPromise)
     indexPromise = fetch(asset('d/tsearch.json'))
       .then((r) => {
         if (!r.ok) throw new Error('tsearch ' + r.status);
         return r.json() as Promise<Index>;
       })
-      .then((ix) => {
+      .then(async (ix) => [ix, await loadHi(locale, () => ix.rows.length)] as const)
+      .then(([ix, hiTitles]) => {
         const at = <X,>(a: X[], i: unknown) => (typeof i === 'number' && i >= 0 ? a[i] ?? null : null);
-        return ix.rows.map((x) => {
-          const [id, tid, ref, title, org, portal, sector, kind, state, district, published, due0, due, ext, basis, corr, slip, cost, est, live, project] = x as [string, string | 0, string | 0, string, number, number, number, number, number, number, string | 0, string | 0, string | 0, number | null, number, number | null, number | null, number | null, 0 | 1, 0 | 1, string | 0];
+        return ix.rows.map((x, i) => {
+          const [id, tid, ref, title, org, portal, sector, kind, state, district, published, due0, due, ext, basis, corr, slip, cost, est, live, project, en] = x as [string, string | 0, string | 0, string, number, number, number, number, number, number, string | 0, string | 0, string | 0, number | null, number, number | null, number | null, number | null, 0 | 1, 0 | 1, string | 0, string | 0 | undefined];
+          const hi = hiTitles?.[i];
           const row: TenderRow = {
             id,
             tid: tid || null,
             ref: ref || null,
             title,
+            tp: en || hi ? {...(en ? {en} : {}), ...(hi ? {hi} : {})} : null,
             org: at(ix.org, org),
             portal: at(ix.portal, portal),
             sector: at(ix.sector, sector),
@@ -110,13 +123,13 @@ export function TenderSearch({asOf, states, sectors, kinds, live, initial}: {asO
   const load = useCallback(() => {
     if (rows || state === 'loading') return;
     setState('loading');
-    loadTenderIndex()
+    loadTenderIndex(t.locale)
       .then((r) => {
         setRows(r);
         setState('idle');
       })
       .catch(() => setState('error'));
-  }, [rows, state]);
+  }, [rows, state, t.locale]);
 
   useEffect(() => {
     const u = readUrl();

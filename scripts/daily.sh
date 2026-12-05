@@ -13,6 +13,9 @@
 #                              most weekly), PIB title searches, Mahasamvad, a rotating share of news -> registry snapshot
 #                              (+ history, events, costs, OSM / approximate routes; Overpass responses cached 30 days)
 #   2b. tracker tenders link   tenders -> registry projects (NHAI / MoRTH / NHIDCL + configured providers)
+#   2b-t. tracker tenders titles  readable titles (English + Hindi) for new tender titles only: each title is sent to the
+#                              LLM once (cached by title; LLM <= $0.40, key file read by tender_titles.py); the check
+#                              against the official title runs in the export (tender_titles.py)
 #   2b'. tracker awards daily  contract awards: NHAI's MIS award lists (page + PDFs re-read at most weekly, re-parsed
 #                              only when their hash changes) and contractors' stock-exchange filings from their own IR
 #                              pages (config/contractors.toml; new filings only; LLM <= $0.50, key file read by llm.py)
@@ -139,6 +142,7 @@ step sx      "$UV" run --frozen tracker sx run
 step cr      "$UV" run --frozen tracker cr run
 step sh      "$UV" run --frozen tracker sh run
 step tenders-link "$UV" run --frozen tracker tenders link
+step tender-titles "$UV" run --frozen tracker tenders titles --llm-budget 0.4 --no-report
 step awards  "$UV" run --frozen tracker awards daily --llm-budget 0.5
 # 2b''. NHIDCL's monthly project status register (nhidcl.com/en/current-status, re-read weekly; a report PDF only when its
 #      URL is new; cleaned table only, no PDF on disk) -> NHIDCL record status overlay + events / costs (nhidcl_status)

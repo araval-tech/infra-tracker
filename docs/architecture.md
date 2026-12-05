@@ -184,6 +184,10 @@ uv run tracker tenders portals           # per portal: status, orgs total / sele
 uv run tracker tenders orgs -p hr        # every org seen with its tender count and include / exclude decision (review)
 uv run tracker tenders classify          # re-run sector / kind / mode / state / district rules over stored tenders (offline)
 uv run tracker tenders link              # tenders -> registry projects (NHAI / MoRTH / NHIDCL + configured providers)
+uv run tracker tenders titles            # readable titles: new titles to the LLM (cached per title; --llm-budget, default $0.25), counts
+uv run tracker tenders titles --no-llm --report   # only the counts: how many titles the check accepted, and why not
+uv run tracker tenders titles --batch --llm-budget 6   # a backfill through the Message Batches API (half price)
+uv run tracker tenders titles --dump F / --import F    # carry stored rewrites to another copy of the database (JSON lines)
 uv run tracker tenders export            # only the citizen tender files (also written by citizen-export)
 uv run tracker tenders stats             # totals by portal, sector, state; most-extended tenders outside NHAI
 uv run tracker nh-export                 # only nh/index.json: MoRTH's NH list + the live tenders naming each NH (also written by citizen-export)
@@ -409,6 +413,50 @@ config): BSRDCL (Bihar: an Angular site whose tender API answers with no rows), 
 scanned PDFs). First run 2026-12-04: CG PWD 14 rows (13 transport, all with the published estimate), APCRDA 9 notices
 (none transport) and 32 awarded works (none on a record of ours); `docs/research/new-sources-2026-12.md`, "From the
 Hisaab registry".
+
+### Readable tender titles (contract 2.33)
+
+`tender_titles.py`, word lists in `tender_title_words.py`, `tender_words.txt` (English) and `tender_words_hi.txt`
+(Hindi), `tracker tenders titles` (daily, after `tracker tenders link`). Portals publish titles as typed: ALL CAPS,
+short forms ("SR of", "Imp. By Pdg. Wdg. and Stg."), Hindi in Latin letters ("Gram Kheri me ... CC road nirman karya"),
+Devanagari mixed with English and typos ("जोबा मुख्य मार्ग रुद्रसेन से dongriguda karanjipani marg lenght 7.175 me DGPS
+सर्वे कार्य"). Every tender row, `most_extended` entry, project card tender row and detail file gains `title_plain`
+`{en?, hi?}`: a readable title per language. `title` stays the official title, verbatim, and the pages show it in the
+row's tooltip and on the details panel ("Official title: … · Open on <portal>"); search reads both. Pages in Hindi
+show `hi`, falling back to `en`; the other five languages show `en` for now (their own titles are not made yet).
+
+1. **The rewrite.** Each official title (a hash of it, per prompt version: table `tender_title_rewrites`) is sent once:
+   Claude Haiku 5.5 (thinking off, effort low, structured output) for titles written in English, Claude Sonnet 5.5 for
+   titles written in Hindi (Devanagari, or two Hindi words in Latin letters), where Haiku was seen misreading the
+   grammar ("[name] ke makan ki aur" = towards the house, not "and the house"). Twenty titles a request; the daily run
+   sends new titles only (direct calls, budget-capped), a backfill uses the Message Batches API (half price). The
+   prompt asks for a rewrite only: every number as written, every name kept (Latin spelling in English, Devanagari in
+   Hindi), Hindi words translated, typos in ordinary words fixed, sentence case, only the listed short forms spelled
+   out, labels like "Name of work:" dropped, "[name withheld]" kept, nothing added.
+2. **The check** (`problems`, run at export time on what is stored, so a rule change needs no new call): the same
+   numbers as written (a lane count in words and an ordinal count as their digit; nothing rounded, dropped or added);
+   every name of the official title (a word in none of the word lists) found again, compared by consonant skeleton
+   across scripts (Rudrasen = रुद्रसेन; a short name or one read as an ordinary word must match exactly); no name the
+   official title does not have; the same kinds of work (construction, repair, survey, widening, …), place words
+   (near, in front of, behind, beside) and schemes, in either language; abbreviations other than the listed ones kept
+   (in Hindi also in Devanagari letters: PWD = पीडब्ल्यूडी); the withheld-name marker as often; the right script; a
+   sane length. A rewrite in which `names.redact_people` took out a titled name fails too.
+3. **The fall-back.** English: the rule-based cleanup (`clean_en`: spacing, labels, listed short forms, listed typos,
+   ALL CAPS to sentence case with names capitalised and NH / SH / PWD kept), itself checked, else the official title.
+   Hindi: the English title, or for a Devanagari official title that title with its spacing tidied.
+
+First run (05-Dec-2026, on a copy of the database): 20,908 distinct transport titles (all stored transport tenders),
+1,046 batch requests (959 Haiku, 87 Sonnet), 3.8 M input / 2.7 M output tokens on Haiku and 0.36 M / 0.23 M on
+Sonnet: **$2.37** at batch prices (~$0.09 per 1,000 English titles and ~$1.75 per 1,000 Hindi ones at direct
+prices). The check accepted the English rewrite of 19,232 titles (92.0 %; 1,270 got the rule-based cleanup, 406 the
+official title) and the Hindi rewrite of 16,105 (77.0 %; the other 4,801 show the English title); 18,936 English
+titles (90.6 %) differ from the official one. Rejected rewrites, most often: a Hindi word the lists do not know, a
+name or number changed ("208 705" written 208.705, "2026 2027" as 2026-27), a short form guessed (R/R), a kind of work
+or a place word added ("near the gas agency"), and a few rewrites that answered for the neighbouring title of their
+request. The Hindi word list was learned from these rewrites (words in two titles or more that are no name of their
+official title, reviewed, places and people taken out), so new titles pass somewhat less often until it is refreshed
+(`scripts/build_tender_words.py` rebuilds the English one). Daily: 400–1,260 new transport titles on a crawl day
+(20–28 Nov 2026), about $0.09–0.29 a day.
 
 ## NHAI Data Lake registry
 
@@ -1105,6 +1153,7 @@ enrich_events / enrich_costs (extractor `tmrg`) for metro lines, RRTS, HSR and r
 own log `data/logs/tenders-YYYY-MM-DD.log`; waited for before linking), then `tracker tenders link` after
 `tracker link`. It runs `tracker crawl` (CPPP with auto corrigenda, the NHAI Data Lake snapshot and the other
 sources), `tracker link` (rule-based; the LLM step is never run by the job: `LLM_ENABLED` and the key are unset),
+`tracker tenders titles` (readable titles for new tender titles only, LLM <= $0.40, key file read),
 `tracker metro daily` (metro / RRTS crawl with rules only, then the registry snapshot), `tracker metro tenders-crawl`
 (metro corporations' own tender pages), `tracker awards daily` (NHAI's MIS award lists, re-read at most weekly, and
 new contractor filings; before `tracker enrich daily`), `tracker mospi run` (MoSPI's Flash Report, list weekly; right
@@ -1155,6 +1204,8 @@ loginctl show-user "$USER" -p Linger                        # Linger=yes: runs e
   `enrich_doc_links`, `enrich_events`, `enrich_costs` (the `events` / `costs` model per project or corridor, many to
   many: the link step re-assigns the shared `events` / `costs` to one tracker project per item), `enrich_news_plan`,
   `enrich_runs` (query counts, documents, events, LLM calls / tokens / $ per run). See "Corridors and enrichment".
+- `tender_title_rewrites` — the LLM's readable English and Hindi title per official title (hash) and prompt version
+  (`tender_titles.py`; checked at export time, never shown unchecked).
 - `llm_cache`, `runs` (per-source counts and short reason of each crawl in `stats`), `source_status` (last
   run). `pipeline.source_overview()` / `tracker sources` add the cumulative state: records held from each
   source and its last successful fetch, so a run that found nothing new does not read as "0 fetched".
@@ -1249,6 +1300,8 @@ src/infra_tracker/
   tender_class.py             tender kind and contract mode (consultancy vs the works it serves); sector, simple kind
   tender_geo.py               tender state (portal / pincode / text) and district (GeoNames + NHAI district names)
   tender_link.py              tenders -> registry projects (NHAI / MoRTH / NHIDCL linker + generic hook)
+  tender_titles.py            readable tender titles: LLM rewrite (cached per title), the check, the rule-based cleanup
+  tender_title_words.py       their word lists (+ tender_words.txt, tender_words_hi.txt)
   tender_export.py tender_cli.py   citizen tender files (tenders/), `tracker tenders ...`
   sources/gepnic.py           GePNIC multi-portal crawler (config/portals.toml); sources/cppp.py: its pure helpers
   sources/rail_*.py           rail registry (config/rail.toml): pib, sansad, official, registry, geo, plain, export,

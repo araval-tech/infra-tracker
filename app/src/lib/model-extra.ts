@@ -67,6 +67,8 @@ export type TenderRow = {
   tid: string | null;
   ref: string | null;
   title: string;
+  /** contract 2.33: the readable title per language (absent when the official title is shown as it is) */
+  tp?: {en?: string; hi?: string} | null;
   org: string | null;
   portal: string | null;
   sector: string | null;
@@ -487,7 +489,7 @@ export type TenderSummary = {
   states: TenderState[];
   /** last_read, outage: contract 2.29 (absent on older exports); outage set while the portal is down */
   portals: {key: string; name: string; state: string | null; url: string; status: string; reason: string | null; tenders: number; enabled: boolean; last_read?: string | null; outage?: 'maintenance' | 'unread' | null}[];
-  most_extended: {id: string; portal: string; state: string | null; org: string; title: string; sector: string; ext: number; slip: number; due0: string; due: string; project: string | null}[];
+  most_extended: {id: string; portal: string; state: string | null; org: string; title: string; tp?: {en?: string; hi?: string} | null; sector: string; ext: number; slip: number; due0: string; due: string; project: string | null}[];
   /** the 20 open tenders closing soonest (the /tenders/ list before its search index loads) */
   closing_soon?: TenderRow[];
   /** the 20 biggest open tenders: the /tenders/ list before its search index loads */

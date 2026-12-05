@@ -25,7 +25,7 @@ This project asks the two questions the sign never answers: since when, and unti
 
 **[kaamchaluhai.in](https://kaamchaluhai.in)** is a free map of India's highway, expressway, metro and rail projects and
 the tenders behind them: what is being built, what is late, what it costs, in plain words and in seven languages. Every
-fact links to the official record it came from. Run by Araval Technologies as a free public service; no ads, no account,
+fact links to the official record it came from. Run by Araval Technologies as a free public service; no account, no paywall,
 works on low-end phones.
 
 ## The numbers right now

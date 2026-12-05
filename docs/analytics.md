@@ -1,8 +1,8 @@
-# Visitor statistics (Google Analytics 4), consent first
+# Visitor statistics (Google Analytics 4) and ads (Google AdSense), consent first
 
 Property "kaamchaluhai.in", measurement id `G-J3M058BLHY`. Code: `app/src/lib/analytics.ts`,
 `app/src/components/consent/`, words under `consent` and `privacy` in `app/src/i18n/en.json`, the reader's page
-`/privacy/`.
+`/privacy/`. Ads: `app/src/lib/ads.ts` and the section "Ads (AdSense)" below; contributions: "Support" at the end.
 
 ## The switch
 
@@ -16,13 +16,17 @@ statistics are off.
 1. A new visitor gets a small banner fixed to the bottom of the window: Reject and Accept, same size and colours,
    and a link to `/privacy/`. It is first in the keyboard order (skip link, link, Reject, Accept), moves nothing on
    the page, and on phones steps aside while a search box has focus.
-2. Until Accept, and after Reject: gtag.js is not loaded, no cookie is set, nothing goes to Google.
+2. Until Accept, and after Reject: gtag.js is not loaded, no Analytics cookie is set, nothing goes to Google
+   Analytics. (With ads switched on, the reading pages load the AdSense script for everyone, non-personalised until
+   Accept: "Ads (AdSense)" below. Every other page loads nothing from Google before Accept.)
 3. Accept: gtag.js is loaded straight from googletagmanager.com (no Tag Manager). Settings: `send_page_view: false`
    (the page view is sent by hand with the cleaned address), `allow_google_signals: false`,
    `allow_ad_personalization_signals: false`, ad consent types denied, cookies kept 13 months, no user id.
-4. The choice is kept in `localStorage` (`kch-consent`). The footer's "Cookie settings" opens the banner again.
-   Reject after Accept: Google's own off switch (`ga-disable-<id>`) is set, `_ga*` cookies are removed, nothing more
-   is sent.
+4. The choice is kept in `localStorage` (`kch-consent`). The footer's "Cookie settings" ("Cookie and ad settings"
+   when ads are on) opens the banner again. Reject after Accept: Google's own off switch (`ga-disable-<id>`) is set,
+   `_ga*` cookies are removed, nothing more is sent.
+5. The banner's words follow the build: statistics only (`consent.text`), ads only (`consent.ads_text`) or both
+   (`consent.both_text`).
 
 ## The gate: what can leave the browser
 
@@ -37,7 +41,9 @@ hit passes `gate()` in `analytics.ts`:
 - event details: only the ones in braces above; user properties and user ids are removed;
 - page address and referrer: origin + path, never a query string or fragment;
 - one `page_view` per address per page load (picking a place or a filter is not a new page);
-- any other request gtag.js makes to a Google host is not sent;
+- any other request gtag.js makes to a Google host is not sent (on a reading page with ads, the AdSense script's own
+  requests to `*.googlesyndication.com`, `*.adtrafficquality.google` and `googleads.g.doubleclick.net` pass: gtag.js
+  sends nothing there);
 - a browser without `sendBeacon` and `fetch` gets no Google Analytics at all.
 
 To send a new event or detail, add it to `EVENTS` in `analytics.ts`, to `/privacy/`, and to the audit's list.
@@ -72,16 +78,77 @@ is never really sent in tests).
 
 If any of the above is changed in a way that collects more, change `/privacy/` (and its "last changed" date) first.
 
-## Ads (AdSense): verification only
+## Ads (AdSense)
 
-Applying to AdSense needs proof that Araval owns the site. Two files do that, and nothing else:
+Auto ads from the Araval AdSense account (publisher `ca-pub-1206272920497963`, the one runmail.in also uses), on
+reading pages only. Code: `app/src/lib/ads.ts`; the root layout puts its small loader in every page's `<head>`.
 
-- `app/public/ads.txt` names the publisher account (`pub-1206272920497963`, the Araval AdSense account that runmail.in also uses).
-- `layout.tsx` adds `<meta name="google-adsense-account" content="ca-pub-1206272920497963">` to every page.
+### The switch
 
-No AdSense script loads, no cookie is set and no ad shows, so the privacy page and the consent banner are unchanged.
-Showing ads is a separate change after AdSense approves the site: ad spaces on chosen pages, ad cookies in the
-consent banner, and the privacy page.
+`NEXT_PUBLIC_ADSENSE_CLIENT` at build time: the GitHub variable of the same name in the `production` environment,
+which the deploy workflow passes to the build (`docs/deploy.md`). Unset, empty or not `ca-pub-` + 16 digits: no ad
+script on any page, the banner keeps its statistics-only words and `/privacy/` says ads are off. Set it to
+`ca-pub-1206272920497963` (the id in `app/public/ads.txt`) only after AdSense has approved the site.
 
-Owner's steps in AdSense: Sites → Add site → `kaamchaluhai.in` → verify with the meta tag (already on every page)
-or ads.txt → Request review. The review takes days to a few weeks.
+### Which pages
+
+`AD_PAGES` in `app/src/lib/ads.ts`, the one list: a highway project `/p/…/`, a rail project `/r/…/`, a metro line
+`/m/…/`, a corridor `/c/…/`, a state or city road `/s/…/`, an NH (or NE) page `/highways/nh-…/`, a state's hub
+`/state/<state>/`, and stories `/stories/…` once that section exists, in every language (`/hi/c/…/`, `?lang=hi`).
+Never: the home page and the map, index and list pages, tenders (`/tenders/…`, a tool), search, `/privacy/`,
+`/about/`, `/glossary/`, `/support/`, the 404 page (it carries `data-slot="not-found"`, whatever its address). A new
+page type is added to `AD_PAGES` and to `privacy.ads_1` in the same pull request.
+
+### What happens in the browser
+
+1. In `<head>`, before anything else runs: on a page in `AD_PAGES`, `(adsbygoogle=window.adsbygoogle||[])
+   .requestNonPersonalizedAds` is set to `1` (non-personalised) unless the stored choice is Accept (`0`). Other pages
+   stop here: nothing is loaded.
+2. After the page's `load` event, when the main thread is idle (at most 3 s later), the loader adds
+   `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=<id>` (`async`, `crossorigin="anonymous"`).
+   No ad boxes are reserved in the layout: Auto ads decides placement and format.
+3. Accept or Reject on a reading page sets the flag again for the ad requests still to come; the next page starts
+   with the new choice.
+4. Google Analytics is untouched: nothing of it loads before Accept, on any page.
+
+Non-personalised ads still use Google's cookies (some first-party on kaamchaluhai.in, such as `__gads` and `__gpi`)
+for delivery, frequency capping, measurement and fraud prevention, and Google receives the visitor's IP address and
+the page address with every ad request. `/privacy/` says all of this ("Advertising (Google AdSense)").
+
+### Tests
+
+`ONLY=ga` in `app/scripts/ui-audit.mjs`, against `npm run build:ga-test` (`app/out-ga`: a test Analytics id, the
+test AdSense client `ca-pub-0000000000000000` and a test support address). The AdSense script is answered locally by
+a stub there, so no ad request leaves the machine; the stub records the non-personalised flag it was loaded with.
+Checked: no Google Analytics host before Accept anywhere; no Google host at all before Accept on the home page, the
+tender pages, `/privacy/`, `/about/`, `/support/`, the lists and a 404; the ad script on each reading page type
+(English and translated) with the flag at 1 before a choice and after Reject and at 0 after Accept; the script added
+only after `load`; the footer's support link and the line at the end of reading pages.
+
+### Owner's steps in AdSense
+
+1. Sites → Add site → `kaamchaluhai.in` → verify with the meta tag (already on every page) or `ads.txt` → Request
+   review. The review takes days to a few weeks.
+2. After approval: Ads → By site → `kaamchaluhai.in` → turn **Auto ads** on. Ad formats are the owner's call;
+   vignettes and anchor ads cover part of the screen on phones, so consider them off.
+3. Privacy & messaging: don't add Google's own consent message; the site has its own banner. Without one, Google
+   serves visitors in the EEA, the UK and Switzerland limited ads or none.
+4. Set the GitHub variable `NEXT_PUBLIC_ADSENSE_CLIENT` = `ca-pub-1206272920497963` in the `production`
+   environment (`docs/deploy.md`, "One-time setup"); the next deploy switches ads on.
+
+## Support (contributions)
+
+`/support/` in every language says why the site needs money, what contributions pay for, that they go to Araval
+Technologies (a company: not a charity donation, not tax-deductible), and has one "Contribute" button. Code:
+`app/src/lib/support.ts`, `app/src/app/(en)/support/page.tsx`, words under `support` in `app/src/i18n/en.json`.
+
+`NEXT_PUBLIC_SUPPORT_URL` at build time (the GitHub variable of the same name in `production`): an `https://` address
+on `rzp.io`, `razorpay.me` or `*.razorpay.com`. Set: the button opens it, the footer of every page links
+`/support/`, and every reading page (`AD_PAGES`) ends with one line pointing there. Unset or anything else: the page
+says contributions are coming soon (and is `noindex`), and neither link is shown. No payment data passes through the
+site; Razorpay's page takes it. The site adds no tracker for it: a click on the button is an ordinary
+`outbound_click` (host only) after Accept.
+
+Owner's steps in Razorpay: Payment Pages → Create → "Support Kaam Chalu Hai", amount **decided by the customer**,
+the same words as `/support/` (to Araval Technologies, not a charity donation, not tax-deductible), then set the
+GitHub variable `NEXT_PUBLIC_SUPPORT_URL` to the page's address (e.g. `https://rzp.io/rzp/…`).

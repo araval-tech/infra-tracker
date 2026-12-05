@@ -4,18 +4,24 @@ import {rich} from '@/components/rich';
 import {getSummary, getMeta} from '@/lib/data';
 import {pageMeta, pageLd, describe} from '@/lib/seo';
 import {PageFrame, PageHead, NextSteps} from '@/components/frame/frame';
-import {GA_ON} from '@/lib/analytics';
+import {GA_ON, CONSENT_ON} from '@/lib/analytics';
+import {ADS_ON} from '@/lib/ads';
 import {CookieSettings} from '@/components/consent/consent';
 import {pageT, pageLocale} from '@/i18n/page';
 import {here} from '@/lib/lang-links';
 import '@/components/hubs/pages.css';
 
-// What the site collects, in plain words (docs/analytics.md). The Google Analytics part matches src/lib/analytics.ts:
-// change one, change the other, and move UPDATED.
+// What the site collects, in plain words (docs/analytics.md). The Google Analytics part matches src/lib/analytics.ts
+// and the advertising part src/lib/ads.ts (which pages, when ads are personalised): change one, change the other, and
+// move UPDATED.
 const t = pageT;
-const UPDATED = '2026-11-29';
+const UPDATED = '2026-12-05';
 const EMAIL = 'contact@araval.in';
-const description = () => describe(t('privacy.lead'), [t('privacy.stats_2')]);
+const ADS_SETTINGS = 'https://adssettings.google.com/';
+const ADS_HOW = 'https://policies.google.com/technologies/partner-sites';
+/** "no ads" stays the promise of a build without them */
+const LEAD = ADS_ON ? 'privacy.lead_ads' : 'privacy.lead';
+const description = () => describe(t(LEAD), [t('privacy.stats_2')]);
 export async function generateMetadata({params}: {params: Promise<{lang?: string}>}): Promise<Metadata> {
   pageLocale((await params).lang);
   return pageMeta({titles: [t('privacy.seo_title'), t('privacy.title')], description: description(), path: '/privacy/'});
@@ -34,7 +40,7 @@ export default async function Privacy({params}: {params: Promise<{lang?: string}
     <PageFrame here={here('/privacy/')} t={t} asOf={s.as_of} fixture={meta.data_mode === 'fixture'} ld={pageLd({path: '/privacy/', name: t('privacy.title'), description: description()})}>
       <PageHead t={t} crumbs={[]} here={t('privacy.title')} title={t('privacy.title')} answer={[]} />
       <div className="f-prose" data-slot="privacy">
-        <p className="f-lead">{t('privacy.lead')}</p>
+        <p className="f-lead">{t(LEAD)}</p>
 
         <h2 id="statistics">{t('privacy.stats_title')}</h2>
         {GA_ON ? null : (
@@ -53,9 +59,42 @@ export default async function Privacy({params}: {params: Promise<{lang?: string}
         <p>{t('privacy.stats_4')}</p>
         <p>{t('privacy.stats_5')}</p>
 
+        <h2 id="ads">{t('privacy.ads_title')}</h2>
+        {ADS_ON ? null : (
+          <p data-slot="ads-off">
+            <b>{t('privacy.ads_off')}</b>
+          </p>
+        )}
+        <p>{t('privacy.ads_1')}</p>
+        <p>{t('privacy.ads_2')}</p>
+        <p>{t('privacy.ads_3')}</p>
+        <p>{t('privacy.ads_4')}</p>
+        <p>{t('privacy.ads_5')}</p>
+        <p>
+          {rich(t, 'privacy.ads_6', {
+            settings: (
+              <a href={ADS_SETTINGS} target="_blank" rel="noopener noreferrer">
+                {t('privacy.ads_settings')}
+              </a>
+            ),
+            how: (
+              <a href={ADS_HOW} target="_blank" rel="noopener noreferrer">
+                {t('privacy.ads_how')}
+              </a>
+            ),
+          })}
+        </p>
+
         <h2 id="withdraw">{t('privacy.withdraw_title')}</h2>
-        <p>{t('privacy.withdraw_body')}</p>
-        {GA_ON ? (
+        {ADS_ON ? (
+          <p>
+            {t('privacy.withdraw_ads')} {GA_ON ? t('privacy.withdraw_ads_ga') + ' ' : ''}
+            {t('privacy.withdraw_ads_2')}
+          </p>
+        ) : (
+          <p>{t('privacy.withdraw_body')}</p>
+        )}
+        {CONSENT_ON ? (
           <p>
             <CookieSettings className="btn" />
           </p>

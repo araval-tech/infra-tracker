@@ -11,7 +11,7 @@
     "dev": "node scripts/vendor.mjs && node scripts/prepare-data.mjs && node scripts/prepare-shell.mjs && node scripts/prepare-state-roads.mjs && node scripts/prepare-firms.mjs && node scripts/prepare-seo.mjs && node scripts/prepare-w2p.mjs && node scripts/prepare-i18n.mjs && next dev --hostname 127.0.0.1",
     "build": "node scripts/vendor.mjs && node scripts/prepare-data.mjs && node scripts/prepare-shell.mjs && node scripts/prepare-state-roads.mjs && node scripts/prepare-firms.mjs && node scripts/prepare-seo.mjs && node scripts/prepare-w2p.mjs && node scripts/og-images.mjs && node scripts/prepare-i18n.mjs && next build && node scripts/postbuild.mjs && node scripts/sitemap.mjs",
     "build:preview": "node scripts/vendor.mjs && node scripts/prepare-data.mjs --preview && node scripts/prepare-shell.mjs && node scripts/prepare-state-roads.mjs && node scripts/prepare-firms.mjs && node scripts/prepare-seo.mjs && node scripts/prepare-w2p.mjs && node scripts/og-images.mjs && node scripts/prepare-i18n.mjs && EXPORT_DIR=out-preview next build && node scripts/preview-report.mjs",
-    "build:ga-test": "EXPORT_DIR=out-ga NEXT_PUBLIC_GA_ID=G-KCHTEST0001 SITE_URL=http://localhost:4174 next build && node scripts/postbuild.mjs out-ga",
+    "build:ga-test": "EXPORT_DIR=out-ga NEXT_PUBLIC_GA_ID=G-KCHTEST0001 NEXT_PUBLIC_ADSENSE_CLIENT=ca-pub-0000000000000000 NEXT_PUBLIC_SUPPORT_URL=https://rzp.io/rzp/kch-test SITE_URL=http://localhost:4174 next build && node scripts/postbuild.mjs out-ga",
     "fixtures": "node scripts/build-fixtures.mjs",
     "typecheck": "tsc --noEmit",
     "seo:audit": "node scripts/seo-audit.mjs",

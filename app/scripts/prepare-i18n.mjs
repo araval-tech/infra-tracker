@@ -57,7 +57,7 @@ const HOME = {
   gu: ['gujarat', 'dadra-and-nagar-haveli-and-daman-and-diu'],
 };
 /** The national pages every language gets first. */
-const HUBS = ['/', '/highways/', '/state/', '/metro/', '/rail/', '/tenders/', '/changes/', '/glossary/', '/about/', '/privacy/'];
+const HUBS = ['/', '/highways/', '/state/', '/metro/', '/rail/', '/tenders/', '/changes/', '/glossary/', '/about/', '/privacy/', '/support/'];
 
 const slugify = (s) =>
   String(s ?? '')
@@ -130,7 +130,7 @@ export function plan(locales) {
   // a language that shows a whole page's strings in English (src/i18n/fallback.json, e.g. `privacy.`) does not get
   // that page: it would only repeat the English page under another address
   const fb = readOpt(join(ROOT, 'src', 'i18n', 'fallback.json'), {});
-  const PAGE_PREFIX = {'/privacy/': 'privacy.', '/about/': 'about.', '/glossary/': 'glossary.', '/changes/': 'changes.'};
+  const PAGE_PREFIX = {'/privacy/': 'privacy.', '/support/': 'support.', '/about/': 'about.', '/glossary/': 'glossary.', '/changes/': 'changes.'};
   const out = {};
   for (const l of others) {
     const english = new Set([...(fb['*'] ?? []), ...(fb[l] ?? [])]);

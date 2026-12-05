@@ -109,6 +109,9 @@ jobs:
           npm run build
         env:
           GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
+          # ads and the support link (docs/analytics.md): unset = off, the site as before
+          NEXT_PUBLIC_ADSENSE_CLIENT: ${{ vars.NEXT_PUBLIC_ADSENSE_CLIENT }}
+          NEXT_PUBLIC_SUPPORT_URL: ${{ vars.NEXT_PUBLIC_SUPPORT_URL }}
           SITE_INDEXABLE: "1"
           NEXT_PUBLIC_LOCALES: en,hi,bn,mr,te,ta,gu
           OG_CACHE_PRUNE: "1" # the saved cache keeps only the cards this build used

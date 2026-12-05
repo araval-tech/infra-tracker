@@ -23,7 +23,7 @@ export async function generateMetadata({params}: {params: Promise<{lang?: string
   pageLocale((await params).lang);
   return pageMeta({...seo(), path: '/rail/', image: 'og/rail.png'});
 }
-const ORDER = ['under_construction', 'partly_commissioned', 'commissioned', 'sanctioned', 'sanctioned_not_started', 'dpr', 'announced', 'not_published'];
+const ORDER = ['under_construction', 'partly_commissioned', 'commissioned', 'sanctioned', 'sanctioned_not_started', 'dpr', 'survey', 'announced', 'dropped', 'not_published'];
 
 export default async function RailIndex({params}: {params: Promise<{lang?: string}>}) {
   pageLocale((await params).lang);
@@ -48,6 +48,8 @@ export default async function RailIndex({params}: {params: Promise<{lang?: strin
   const approved = n('sanctioned') + n('sanctioned_not_started');
   // announced or at project-report stage: not approved yet
   const early = n('dpr') + n('announced');
+  // listed among the surveys taken up (status survey, 06-Dec-2026): not a work, not approved
+  const survey = n('survey');
   // one row per state (most projects first): what is being built and how much is late, the state's box for the camera
   // (public/geo/states.json, the same file the map's state labels use)
   const boxes = new Map<string, [number, number, number, number]>();
@@ -87,7 +89,7 @@ export default async function RailIndex({params}: {params: Promise<{lang?: strin
         facts={[
           {key: 'built', label: t('frame.rail.fact.built'), n: n('under_construction')},
           {key: 'open', label: t('frame.rail.fact.open'), n: n('commissioned'), note: n('partly_commissioned') ? t('frame.rail.note.partly', {n: num(n('partly_commissioned'))}) : null},
-          {key: 'approved', label: t('frame.rail.fact.approved'), n: approved, note: [early ? t('frame.rail.note.early', {n: num(early)}) : null, n('not_published') ? t('frame.rail.note.no_status', {n: num(n('not_published'))}) : null].filter(Boolean).join(t('list.stop') + t('summary.join')) || null},
+          {key: 'approved', label: t('frame.rail.fact.approved'), n: approved, note: [early ? t('frame.rail.note.early', {n: num(early)}) : null, survey ? t('frame.rail.note.survey', {n: num(survey)}) : null, n('not_published') ? t('frame.rail.note.no_status', {n: num(n('not_published'))}) : null].filter(Boolean).join(t('list.stop') + t('summary.join')) || null},
           {key: 'late', label: t('frame.rail.fact.late'), n: s.late, note: t('frame.rail.note.late', {n: num(s.with_target)}) + t('list.stop') + t('summary.join') + t('frame.rail.note.no_target', {n: num(s.projects - s.with_target)})},
         ]}
       />

@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 import re
+from calendar import monthrange
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
@@ -596,7 +597,10 @@ def late_info(status: str, scheduled_iso: str | None, today: date) -> tuple[bool
     d = to_date(scheduled_iso)
     if d is None:
         return None, None
-    days = (today - d).days
+    deadline = d
+    if d.precision == "month":
+        deadline = date(d.year, d.month, monthrange(d.year, d.month)[1])
+    days = (today - deadline).days
     return (True, days) if days > 0 else (False, 0)
 
 
@@ -622,7 +626,7 @@ def dq_flags(r: dict, today: date) -> list[dict]:
     if upd and (today - upd).days > STALE_AFTER_DAYS:
         out.append({"key": "stale_record", "params": {"date": fmt_date(r["source_updated_at"][:10])}})
     km, cr = r.get("length_km"), r.get("cost_cr")
-    if r.get("agency") != "NHAI" and km and cr and km >= MIN_KM_FOR_UNIT_CHECK and cr / km < MIN_PLAUSIBLE_CR_PER_KM:
+    if cost_implausible(r):
         out.append({"key": "cost_unit_unclear", "params": {"cost": fmt_cr(cr), "km": fmt_km(km)}})
     return out
 
@@ -642,6 +646,35 @@ def agency_key(agency: str | None) -> str:
     return (agency or "").lower()
 
 
+# a new road by its own name: NHAI's field_type says "Brown Field" on many greenfield works (05-Dec-2026: Kanpur - Kabrai
+# "(Green Field Alignment)", Kereya - Rourkela "Greenfield Highway", VRK "6 lane Greenfield ...": all "Widening")
+GREEN_NAME = re.compile(r"green\s*-?\s*field", re.I)
+# words that say an existing road is widened: these keep "Widening" whatever else is said
+WIDEN_NAME = re.compile(r"\bwiden|\bexisting\b|upgrad|strengthen|augment|\bfrom\s+\d+\s*[- ]?lanes?\s+to\b|"
+                        r"\b(?:2|3|4|6|8|10|12|14|two|four|six|eight)\s*[- ]?lan(?:e|ing)\s+of\s+(?:the\s+)?(?:nh|national\s+highway)", re.I)
+
+
+def is_greenfield(r: dict) -> bool:
+    """A new road: NHAI's field type says so, or its own name does, or NHAI files it under the Expressways phase; never
+    when the name says an existing road is widened."""
+    text = " ".join(filter(None, [r.get("name"), r.get("description")]))
+    if WIDEN_NAME.search(text):
+        return False
+    return ((r.get("field_type") or "").lower().startswith("green") or bool(GREEN_NAME.search(text))
+            or (r.get("phase") or "").strip().lower() == "expressways")
+
+
+def cost_implausible(r: dict) -> bool:
+    """A cost far too low for the length of a construction work: a unit problem, or (NHAI) a placeholder in the Data
+    Lake ("1.00" for 52 km of the six-lane VRK Package 14; 05-Dec-2026: 10 works of Rs 1-10 crore for 4-155 km).
+    Never added into a corridor's total (corridors.rollup). A maintenance contract may cost this little: not judged."""
+    km, cr = r.get("length_km"), r.get("cost_cr")
+    if not (km and cr and km >= MIN_KM_FOR_UNIT_CHECK and cr / km < MIN_PLAUSIBLE_CR_PER_KM):
+        return False
+    maint = re.search(r"maintenance", r.get("project_type") or "", re.I) or r.get("mode_key") in ("omt", "tot")
+    return r.get("agency") != "NHAI" or not maint
+
+
 def what(r: dict) -> dict:
     km = fmt_km(r.get("length_km"))
     lanes = r.get("lanes")
@@ -652,7 +685,7 @@ def what(r: dict) -> dict:
         return item("what.study", km=km)
     if re.search(r"maintenance", r.get("project_type") or "", re.I) or r.get("mode_key") in ("omt", "tot"):
         return item("what.maintenance", km=km)
-    if lanes and (r.get("field_type") or "").lower().startswith("green"):
+    if lanes and is_greenfield(r):
         if re.search(r"expressway", f"{r.get('phase') or ''} {text}", re.I):
             return item("what.new_expressway", km=km, lanes=lanes)
         return item("what.new_road", km=km, lanes=lanes)

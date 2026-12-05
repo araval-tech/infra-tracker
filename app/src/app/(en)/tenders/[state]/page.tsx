@@ -26,7 +26,7 @@ const seo = (state: string) => {
   const s = stateOf(state)!;
   return {
     titles: [t('seo.tenders_state_title', {state: s.name}), t('tenders.state_title', {state: s.name})],
-    description: describe(t('seo.tenders_state_description', {live: num(s.live ?? 0), state: s.name, n: s.live ?? 0}), [s.extended ? sentence(t('tenders.extended_count', {n: num(s.extended)})) : null, t('seo.tenders_state_more')]),
+    description: describe(t('seo.tenders_state_description', {live: num(s.live ?? 0), state: s.name, n: s.live ?? 0}), [(s.extended_live ?? s.extended) ? sentence(t('tenders.extended_count', {n: num(s.extended_live ?? s.extended)})) : null, t('seo.tenders_state_more')]),
   };
 };
 export async function generateMetadata({params}: {params: Promise<{state: string; lang?: string}>}): Promise<Metadata> {
@@ -49,7 +49,7 @@ export default async function StateTendersPage({params}: {params: Promise<{state
   // read in place of today's
   const o = s.outage?.read ? s.outage : null;
   const out = mostlyUnread(o) ? o : null;
-  const answer: AnswerPart[] = [{text: out ? t('tenders.count_read', {n: live, date: date(t, out.read)}) : t('tenders.count', {n: live})}, ...(closed ? [{text: t('frame.tenders.closed_recent', {n: num(closed), days: all.closed_days})}] : []), ...(s.extended ? [{text: t('tenders.extended_count', {n: num(s.extended)}), tone: 'late' as const}] : [])];
+  const answer: AnswerPart[] = [{text: out ? t('tenders.count_read', {n: live, date: date(t, out.read)}) : t('tenders.count', {n: live})}, ...(closed ? [{text: t('frame.tenders.closed_recent', {n: num(closed), days: all.closed_days})}] : []), ...((s.extended_live ?? s.extended) ? [{text: t('tenders.extended_count', {n: num(s.extended_live ?? s.extended)}), tone: 'late' as const}] : [])];
   return (
     <PageFrame here={here(tendersHref(state))} t={t} asOf={out ? out.read : all.as_of} fixture={meta.data_mode === 'fixture'} ld={pageLd({path: tendersHref(state), name: t('tenders.state_title', {state: s.name}), description: seo(state).description, crumbs: [{name: t('nav.tenders'), path: '/tenders/'}], type: 'CollectionPage'})}>
       <PageHead t={t} crumbs={[{slug: '', name: t('nav.tenders'), href: '/tenders/'}]} here={s.name} title={t('tenders.state_title', {state: s.name})} answer={answer} />
@@ -63,6 +63,13 @@ export default async function StateTendersPage({params}: {params: Promise<{state
           {t('list.dot') + (out ? t('tenders.outage.last_read', {date: date(t, out.read)}) : t('frame.note.as_of', {date: date(t, all.as_of)}))}
         </AsOf>
       </WithOutage>
+      {/* the state's own tender portal is not read (contract 2.32): the tenders here are the central portal's and the
+          agencies' own sites we read, not all of the state's */}
+      {s.own_portal_not_read ? (
+        <p className="f-small" data-slot="own-portal">
+          {t('tenders.coverage.line', {portal: s.own_portal_not_read.portal, why: t('tenders.coverage.why.' + s.own_portal_not_read.why)})}
+        </p>
+      ) : null}
       <section className="f-sec f-state-tenders" aria-label={t('tenders.search.label_state', {state: s.name})}>
         <StateTenders state={state} stateName={s.name} split={s.split} districts={s.districts} asOf={all.as_of} />
       </section>

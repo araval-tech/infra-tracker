@@ -50,8 +50,8 @@ from ..http import Blocked, FetchError, PoliteClient, RobotsDisallowed
 from ..money import parse_amounts
 from .base import BLOCKED, ROBOTS, UNREACHABLE, CrawlContext, SourceResult, emit_event
 from .gepnic import PortalCrawler, PortalsConfig, keep_row, load_portals, scrub
-from .metro_corp_tenders import CorpPortal, _cells, _norm, cell_text, clean_contractor, listing_events, own_rows, \
-    parse_dates
+from .metro_corp_tenders import CorpPortal, _cells, _norm, cell_text, clean_contractor, expired, listing_events, \
+    own_rows, parse_dates
 
 PAGES_FILE = Path(os.environ.get("TRACKER_STATE_TENDER_PAGES_FILE",
                                  config.REPO_ROOT / "config" / "state_tender_pages.toml"))
@@ -519,9 +519,10 @@ class SiteCrawler:
                 "period_text": r.get("period_text"), "tenderer_class": r.get("tenderer_class"), "corrigenda": [],
             }
             detail = {k: v for k, v in detail.items() if v is not None}
+            status = "closed" if expired(r.get("closing_at"), observed) else "live"  # an old notice still listed
             listing = {"title": r["title"], "ref_no": r["ref"], "published_at": r.get("published_at"),
                        "closing_at": r.get("closing_at"), "opening_at": r.get("opening_at"), "org_chain": chain,
-                       "status": "live"}
+                       "status": status}
             last_v = last.get(tid)
             snap = snapshot_of(listing, detail, last_v[1] if last_v else None)
             snap["sale_to"] = r.get("sale_to")
@@ -531,7 +532,7 @@ class SiteCrawler:
             with eng.begin() as conn:
                 values = dict(source=src, org=s.org, org_chain=chain, ref_no=r["ref"], title=r["title"],
                               published_at=r.get("published_at"), closing_at=r.get("closing_at"),
-                              opening_at=r.get("opening_at"), status="live", last_seen_at=observed,
+                              opening_at=r.get("opening_at"), status=status, last_seen_at=observed,
                               detail=db.dumps(detail))
                 if prow is None:
                     counts["new_tenders"] += 1

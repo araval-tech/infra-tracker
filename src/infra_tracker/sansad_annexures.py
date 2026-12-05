@@ -348,7 +348,8 @@ def _resolve(gaz: M.Gazetteer, f: dict, title: str, doc_states: set[str]) -> tup
     nh = f.get("nh") or ""
     text = name + (f" on NH-{nh}" if nh and not re.search(r"nh|ne-", nh, re.I) and "NH" not in name.upper() else
                    (f" {nh}" if nh else ""))
-    states = M.states_in(f.get("state") or "") or M.states_in(name) or doc_states
+    row_states = M.states_in(f.get("state") or "") or M.states_in(name)
+    states = row_states or doc_states
     res = M.resolve(gaz, gaz.find(text), text, states)
     if not res:  # the row names a package of the corridor the answer is about ("Package-2", "Vadodara to Padra")
         t2 = f"{text} ({title.split(':', 1)[-1].strip()})"
@@ -358,6 +359,10 @@ def _resolve(gaz: M.Gazetteer, f: dict, title: str, doc_states: set[str]) -> tup
         return None, "no project / corridor of ours matches the name"
     res.sort(key=lambda r: -r.score)
     best = res[0]
+    if best.kind == "project":
+        conflict = M.project_row_conflict(gaz.entities[best.entity], name, nh, f.get("state") or "")
+        if conflict:
+            return None, conflict
     if best.score < 0.7:
         return None, f"best match {best.entity} scored only {best.score:.2f}"
     if len(res) > 1 and res[1].score > best.score - 0.15:

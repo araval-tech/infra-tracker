@@ -2,7 +2,7 @@ import type {Metadata} from 'next';
 import {num, MULTI} from '@/i18n';
 import {getMeta} from '@/lib/data';
 import {pageMeta, pageLd, fixedDesc, inPageTitles} from '@/lib/seo';
-import {getBuilders, getAgencies, builderHref, latestDate, builderStats} from '@/lib/firms';
+import {getBuilders, getAgencies, builderHref, latestDate, builderStats, ownCr} from '@/lib/firms';
 import {pageT, pageLocale} from '@/i18n/page';
 import {here} from '@/lib/lang-links';
 import BuildersBody, {type BuildersModel} from '@/views/builders-body';
@@ -28,8 +28,9 @@ function raceData(asOf: string): BuildersModel['race'] {
     for (const i of r.items) {
       all++;
       const y = years.indexOf((i.date ?? '').slice(0, 4));
-      if (y < 0 || !i.cr) continue;
-      per[y] += i.cr;
+      const own = ownCr(i);
+      if (y < 0 || !own) continue;
+      per[y] += own;
       used++;
     }
     let acc = 0;

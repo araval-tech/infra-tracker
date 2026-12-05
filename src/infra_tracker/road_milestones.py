@@ -293,6 +293,17 @@ def tender_evidence(history: list[dict], status: str | None, loa: str | None, *,
                           source_label=_t("ms.src.tenders", "tender portal"), tier="derived", items=items, count=n)]
 
 
+BHARATMALA_APPROVED = "2017-10-24"
+
+
+def scheme_too_late(r: dict) -> bool:
+    """The record names Bharatmala but its contract was awarded or work began before the programme was approved."""
+    if not re.search(r"bharatmala", str(r.get("scheme") or ""), re.I):
+        return False
+    started = min((str(d)[:10] for d in (r.get("loa_date"), r.get("appointed_date")) if d), default=None)
+    return bool(started) and started < BHARATMALA_APPROVED
+
+
 def nh_evidence(r: dict, status: str | None, events: list[dict] | None, history: list[dict] | None, *,
                 snapshot: str | None, today: date, extra: list[dict] | None = None) -> list[dict]:
     """Evidence for one NHAI / MoRTH / NHIDCL record. `events`: its grouped enrich events (with corridor events it
@@ -306,8 +317,10 @@ def nh_evidence(r: dict, status: str | None, events: list[dict] | None, history:
     said = _t("ms.note.status_says", "status: “{raw}”", raw=raw) if raw else None
     asof = _t("ms.note.as_of", "as of {date}", date=_fd(as_of)) if as_of else None
 
-    # announced / in plan: the programme the record names
-    if r.get("scheme"):
+    # announced / in plan: the programme the record names. Bharatmala Pariyojana was approved on 24-Oct-2017 (PIB; Lok
+    # Sabha Q.752, 23-Jul-2026): a contract awarded or started before that is not one of its works, whatever NHAI's
+    # `scheme` field says (05-Dec-2026: 406 pages, 295 of them awarded 1995-2014, said "Announced: Bharatmala")
+    if r.get("scheme") and not scheme_too_late(r):
         out.append(ev("announced", "done", note=str(r["scheme"]).strip(), **ref))
 
     # sanction

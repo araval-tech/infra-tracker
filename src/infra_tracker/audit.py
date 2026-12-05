@@ -32,6 +32,10 @@ Checks (each `check_<id>(d: AuditData) -> list[Finding]`; the docstring of each 
                             project and says something was completed / commissioned / opened (a rule read nothing)
     rail_late_basis         rail: the target a page is late against is impossible (before approval, or a report date
                             set aside) or is not the newest official target (two bases in one late count)
+    rail_duplicates         rail: two pages for one work (same places, kind and length)
+    tender_status           tenders on agencies' own sites stored live after closing; stale portals shown as up
+    official_totals         national highway works being built per state against Parliament's count (Lok Sabha)
+    builder_value           a joint venture's contract value added in full to more than one partner
 
 Severity is 0-100: roughly 80+ = the site shows something a source in our own DB contradicts; 50-79 = a likely gap
 in what we hold; below 50 = coverage information. Several rules hitting one entity in one check are merged into one
@@ -130,6 +134,8 @@ class AuditData:
     metro_pages: list[dict] = field(default_factory=list)
     status_refs: dict[str, dict] = field(default_factory=dict)    # rail / metro registry id -> the status shown: date, names
     held_claims: list[dict] = field(default_factory=list)          # completion sentences in held official documents
+    official_uc: dict | None = None                                 # Parliament's state-wise NH works under construction
+    citizen: dict[str, dict] = field(default_factory=dict)          # citizen export files read (builders/index.json)
     metro_catalogue: object | None = None                          # sources.metro_catalogue.Catalogue (line names)
     nh_list: dict | None = None
     places: dict[str, list] = field(default_factory=dict)        # name key -> [(state, pop, (lon, lat))]
@@ -586,7 +592,7 @@ def load(db_path: str | Path, today: date | None = None, *, config_dir: Path = C
                 WHERE entity_id IS NULL OR link_status = 'unlinked'""", notes=n)
         d.tender_links = _q(conn, "SELECT linker, tender_id, project_id, registry_id, status, score "
                                   "FROM tender_project_links", notes=n)
-        for r in _q(conn, "SELECT t.tender_id, t.source, t.org, t.title, t.published_at, t.closing_at, t.status, "
+        for r in _q(conn, "SELECT t.tender_id, t.source, t.org, t.title, t.published_at, t.closing_at, t.status, t.last_seen_at, "
                           "t.first_seen_at, m.portal, m.org_unit, m.state, m.sector, m.kind "
                           "FROM tenders t LEFT JOIN tender_meta m ON m.tender_id = t.tender_id", notes=n):
             d.tenders[r["tender_id"]] = r
@@ -646,6 +652,22 @@ def load(db_path: str | Path, today: date | None = None, *, config_dir: Path = C
                     for row in commissioned_table_rows(r["body"]):
                         d.held_claims.append({"layer": layer, "doc_id": r["id"], "source": r["source"], "url": r["url"],
                                               "title": r["title"], "date": (r["published_at"] or "")[:10], **row})
+    from . import official_totals
+    with connect_ro(db_path) as conn:
+        for r in _q(conn, "SELECT title, url, published_at, body FROM documents WHERE source = 'sansad' AND body LIKE "
+                          "'%under-construction National Highway%' ORDER BY published_at DESC", notes=n):
+            t = official_totals.parse_uc_table(r["body"] or "")
+            if t:
+                d.official_uc = {**t, "source": {"title": r["title"], "url": r["url"],
+                                                 "date": (r["published_at"] or "")[:10], "label": "Lok Sabha"}}
+                break
+    for rel in ("builders/index.json",):
+        p = (geo_dir.parent if geo_dir else config.CITIZEN_OUT) / rel
+        if p.exists():
+            try:
+                d.citizen[rel] = json.loads(p.read_text(encoding="utf-8"))
+            except ValueError:
+                n.append(f"{rel} unreadable")
     try:
         from .sources import metro_catalogue
         d.metro_catalogue = metro_catalogue.cached()
@@ -2196,7 +2218,7 @@ def check_rail_late_basis(d: AuditData) -> list[Finding]:
         if f["field"] in ("target_completion", "report_date_set_aside"):
             by[f["project_key"]].append({**f, "v": _loads(f["value"], {}) or {}})
     for rid, r in d.registry.items():
-        if r.get("layer") != "rail_registry" or (r.get("status_key") or "") in ("commissioned", "announced", "dpr"):
+        if r.get("layer") != "rail_registry" or (r.get("status_key") or "") in ("commissioned", "announced", "survey", "dpr"):
             continue
         tgt = (r.get("scheduled_completion_date") or "")[:7]
         if not tgt:
@@ -2237,6 +2259,124 @@ def check_rail_late_basis(d: AuditData) -> list[Finding]:
     return out
 
 
+def check_rail_duplicates(d: AuditData) -> list[Finding]:
+    """Rail projects shown twice: two present projects naming the same places (rail_common.canon_places: one spelling
+    per place, order ignored), the same kind of work (or one not known), lengths within 10 % or 3 km. The reality check
+    of 05-Dec-2026 found 23 such groups, 12 with contradicting statuses ('Manmad - Jalgaon 3rd line' being built and
+    open); rail_registry.merge_duplicates now merges them, so any left here are new spellings it does not know."""
+    from .sources import rail_common as rc
+    groups: dict[frozenset, list[dict]] = defaultdict(list)
+    for r in d.registry.values():
+        if r.get("layer") != "rail_registry":
+            continue
+        key = rc.canon_places(r.get("name") or "")
+        if len(key) >= 2:
+            groups[key].append(r)
+    out = []
+    for key, rs in groups.items():
+        for i, a in enumerate(rs):
+            for b in rs[i + 1:]:
+                ka, kb = a.get("project_type") or "unknown", b.get("project_type") or "unknown"
+                if ka != kb and "unknown" not in (ka, kb):
+                    continue
+                la, lb = a.get("length_km"), b.get("length_km")
+                if la and lb and abs(la - lb) > max(3.0, 0.1 * max(la, lb)):
+                    continue
+                st = {a.get("status_key"), b.get("status_key")}
+                out.append(Finding("rail_duplicates", "same_work_two_pages", a.get("public_id") or a["id"],
+                                   "rail_project", disp_name(a), 85 if len(st) > 1 else 70,
+                                   f"same places and kind as {b.get('public_id')} ({disp_name(b)}); statuses "
+                                   f"{a.get('status_key')} / {b.get('status_key')}",
+                                   {"other": b.get("public_id"), "places": sorted(key), "km": [la, lb]},
+                                   "Add the spelling to rail_common.PLACE_SAME (or merge rule) and re-run the snapshot."))
+    return out
+
+
+def check_tender_status(d: AuditData) -> list[Finding]:
+    """Tenders shown open that are not, and portals shown up that are down.
+    - site_listed_after_close: a tender on an agency's own website (metro corporation, state department) stored live
+      though its closing day passed before the page was last read (05-Dec-2026: 123 of 142 GMRC / Pune Metro rows);
+    - stale_portal_shown_up: an enabled GePNIC portal last read STALE_AFTER or more before its last check that the
+      export does not treat as down (05-Dec-2026: Rajasthan, Uttarakhand, Ladakh, Arunachal 'blocked')."""
+    from . import tender_export as TE
+    from .sources.metro_corp_tenders import CorpPortal
+    out = []
+    try:
+        cfg = TE._portals()
+    except Exception:  # noqa: BLE001
+        return out
+    by_source = {p.source: p for p in cfg.portals.values()}
+    for t in d.tenders.values():
+        p = by_source.get(t.get("source"))
+        if t.get("status") == "live" and isinstance(p, CorpPortal) and \
+                TE.site_closed(p, t.get("closing_at"), t.get("last_seen_at") or t.get("first_seen_at")):
+            out.append(Finding("tender_status", "site_listed_after_close", t["tender_id"], "tender", t.get("title") or "",
+                               80, f"stored live; closing {t.get('closing_at')} before it was last read",
+                               {"portal": p.key, "closing": t.get("closing_at")},
+                               "Check metro_corp_tenders.expired / tender_export.site_closed."))
+    from types import SimpleNamespace
+    status = {s["portal"]: SimpleNamespace(**s) for s in d.portal_status}
+    down = TE.portals_out(cfg, status)
+    for k, st in status.items():
+        p = cfg.portals.get(k)
+        if not p or not p.enabled or k not in TE.gepnic_keys(cfg) or k in down:
+            continue
+        ok, seen = TE._when(getattr(st, "last_ok_at", None)), TE._when(getattr(st, "checked_at", None))
+        if ok and seen and seen - ok >= TE.STALE_AFTER:
+            out.append(Finding("tender_status", "stale_portal_shown_up", k, "portal", p.name, 85,
+                               f"last read {st.last_ok_at[:10]}, checked {st.checked_at[:10]}, status {st.status}",
+                               {"status": st.status}, "Check tender_export.portals_out."))
+    return out
+
+
+def check_official_totals(d: AuditData) -> list[Finding]:
+    """Our national highway works being built against Parliament's state-wise count of works under construction (the
+    newest stored Lok Sabha table, official_totals.py; Q.752 of 23-Jul-2026: 1,191). Our records hold NHAI in full but
+    MoRTH / state PWD works only where MoSPI's report or NHIDCL's register lists them, so ours is lower; the pages say
+    so and show Parliament's figure. A state far below it is listed (coverage, not an error), and ours above it is."""
+    off = d.official_uc
+    if not off:
+        return []
+    ours = Counter()
+    for r in d.registry.values():
+        if r.get("agency") in ROAD_AGENCIES and r.get("status_key") == "under_construction":
+            for s in r.get("states") or []:
+                ours[s] += 1
+    out = []
+    src = _sources(_src(off["source"]["url"], off["source"]["title"], off["source"]["date"]))
+    for state, v in sorted(off["by_state"].items()):
+        n = ours.get(state, 0)
+        if n > v["n"] * 1.2 + 2:
+            out.append(Finding("official_totals", "more_than_official", state, "state", state, 70,
+                               f"{n} being built in our records against {v['n']} under construction per Parliament",
+                               {"ours": n, "official": v["n"], "sources": src},
+                               "Look for duplicates or stale 'being built' records in this state."))
+        elif n < 0.5 * v["n"]:
+            out.append(Finding("official_totals", "below_half_of_official", state, "state", state, 45,
+                               f"{n} being built in our records against {v['n']} under construction per Parliament",
+                               {"ours": n, "official": v["n"], "sources": src},
+                               "Coverage gap (state PWD / NHIDCL works); the state pages show Parliament's figure."))
+    return out
+
+
+def check_builder_value(d: AuditData) -> list[Finding]:
+    """A builder's value counted twice: a joint venture's contract value added in full to more than one partner (05-Dec
+    2026: 24 contracts, Rs 11,928 crore). builders_export credits a JV's value only at a published share."""
+    b = d.citizen.get("builders/index.json")
+    if not b:
+        return []
+    seen: dict[tuple, list[str]] = defaultdict(list)
+    for r in b.get("rows") or []:
+        for i in r.get("items") or []:
+            own = i.get("cr_own", i.get("cr") if not i.get("jv") else None)
+            if i.get("jv") and i.get("cr") and own and own >= i["cr"] - 0.01:
+                seen[(i.get("agency"), i.get("project"), i.get("cr"), i.get("date"))].append(r["slug"])
+    return [Finding("builder_value", "jv_value_counted_in_full", "|".join(v), "builder", k[1] or "", 80,
+                    f"joint venture contract of Rs {k[2]} crore counted in full for {len(v)} partners",
+                    {"partners": v}, "Check builders_export._row (share / cr_own).")
+            for k, v in seen.items() if len(v) > 1]
+
+
 CHECKS: list[tuple[str, Callable[[AuditData], list[Finding]]]] = [
     ("corridor_completeness", check_corridor_completeness),
     ("big_no_packages", check_big_no_packages),
@@ -2251,6 +2391,10 @@ CHECKS: list[tuple[str, Callable[[AuditData], list[Finding]]]] = [
     ("nh_coverage", check_nh_coverage),
     ("held_doc_newer_than_status", check_held_doc_newer_than_status),
     ("rail_late_basis", check_rail_late_basis),
+    ("rail_duplicates", check_rail_duplicates),
+    ("tender_status", check_tender_status),
+    ("official_totals", check_official_totals),
+    ("builder_value", check_builder_value),
 ]
 
 

@@ -60,6 +60,10 @@ export type BuilderItem = {
   as_of: string | null;
   late?: number | null;
   link: PageLink;
+  /** contract 2.32: the builder's share of a joint venture's contract (1 on its own; null: a joint venture with no
+   *  published share) and the value that is its own (cr x share; null when not known) */
+  share?: number | null;
+  cr_own?: number | null;
 };
 export type Builder = {
   slug: string;
@@ -69,7 +73,9 @@ export type Builder = {
   contracts: number;
   by_status: Partial<Record<Bucket, number>>;
   km: {km: number | null; n: number};
-  value: {cr: number | null; n: number};
+  /** its own value (joint ventures only at a published share); jv_n / jv_cr: its joint ventures with no published
+   *  share, at full contract value, never added (contract 2.32) */
+  value: {cr: number | null; n: number; jv_n?: number; jv_cr?: number | null};
   agencies: {key: string; n: number}[];
   states: {name: string; n: number}[];
   jv: number;
@@ -114,10 +120,13 @@ export const asOfText = (t: T, d: string | null) => (d ? t('frame.note.as_of', {
 
 /** A builder's figures for the leaderboard: works being built, done, cancelled, and the published value of the
  *  works being built. */
+/** The value of a contract that is the builder's own: in full on its own, a joint venture's only at a published share
+ *  (05-Dec-2026: JV contracts were added in full to every partner, Rs 11,928 crore twice over). */
+export const ownCr = (i: {cr: number | null; jv: boolean; cr_own?: number | null}) => (i.cr_own !== undefined ? i.cr_own : i.jv ? null : i.cr);
 export function builderStats(b: Builder) {
   const building = b.items.filter((i) => i.status === 'building');
-  const cr = building.reduce((s, i) => s + (i.cr ?? 0), 0);
-  return {building: b.by_status.building ?? 0, done: b.by_status.done ?? 0, open: b.by_status.open ?? 0, cancelled: b.by_status.cancelled ?? 0, km: b.km.km, crBuilding: cr || null, crN: building.filter((i) => i.cr).length};
+  const cr = building.reduce((s, i) => s + (ownCr(i) ?? 0), 0);
+  return {building: b.by_status.building ?? 0, done: b.by_status.done ?? 0, open: b.by_status.open ?? 0, cancelled: b.by_status.cancelled ?? 0, km: b.km.km, crBuilding: cr || null, crN: building.filter((i) => ownCr(i)).length};
 }
 /** Contracts per year of award (a builder's own list). */
 export function perYear(items: {date: string | null; cr: number | null}[]) {

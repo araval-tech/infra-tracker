@@ -1138,6 +1138,11 @@ if (BACKEND) {
   if (nhList) writeFileSync(join(DATA_OUT, 'nh.json'), JSON.stringify(nhList));
   writeFileSync(join(DATA_OUT, 'corridors.json'), JSON.stringify(corridors.map((c) => ({slug: c.slug, name: c.name, kind: c.kind, kind_label: c.kind_label, parent: c.parent?.slug ?? null, states: c.states, packages: c.package_count, works: c.rollup.works, parts: c.rollup.parts, late: c.rollup.late, recon: c.recon.some((r) => r.severity === 'conflict'), aliases: c.aliases}))));
   writeFileSync(join(DATA_OUT, 'pages.json'), JSON.stringify({p: pageIds, ...pages}));
+  // records only a register lists (NHIDCL's status register, MoSPI's report: `list_only`, no page of their own): the
+  // state, NH and hub lists count them like every other record (prepare-seo.mjs browse rows `np`), so a state's
+  // "being built" and "late" are counted from the same set as the national ones (05-Dec-2026: 375 records, 219 being
+  // built, were in the national totals and in no state's)
+  writeFileSync(join(DATA_OUT, 'list-only.json'), JSON.stringify(projects.filter((p) => p.list_only && !hasPage.has(p.id)).map((p) => ({id: p.id, title: p.title ?? p.name, title_k: p.title_k ?? null, nh: p.nh ?? [], states: p.states ?? [], status: p.lead?.kind === 'opened' && p.lead.flip ? 'opened' : p.status, length_km: p.length_km ?? null, district: p.area?.district ?? null, older: !!p.older, late_days: p.late?.days ?? null, wc: p.wc ?? null}))));
   // "What changed recently" (home strip and /changes/): the change feed's headline entries (backend
   // changes_export.py: an official or verified source, one entry per event, dated by the event or its source, never
   // by the build), newest first. Read at build time: the list is in the page's HTML, no request from the browser.
@@ -1466,15 +1471,21 @@ const summary = {
   geometry: geoCount,
   agencies: BACKEND ? src.index.totals?.by_agency ?? null : {NHAI: projects.length},
   agency_freshness: BACKEND ? src.index.freshness?.agencies ?? null : null,
+  // the years the older records themselves were last updated (2016-18), not every agency's newest register (2026)
   older_years: BACKEND
     ? (() => {
-        const ys = Object.values(src.index.freshness?.agencies ?? {}).flatMap((a) => [a.records_updated_from, a.records_updated_to]).filter(Boolean).map((d) => Number(String(d).slice(0, 4)));
+        const ys = projects.filter((p) => p.older && p.record_updated).map((p) => Number(p.record_updated.slice(0, 4))).filter((y) => y > 1990);
         return ys.length ? [Math.min(...ys), Math.max(...ys)] : null;
       })()
     : null,
   late_caveat: BACKEND ? src.index.late?.caveat ?? null : null,
 };
 summary.state_count = new Set(national.flatMap((p) => p.states)).size;
+// contract 2.32: Parliament's state-wise count of national highway works under construction (index.official), shown
+// beside ours on the home page, the state hubs and /highways/<state>/
+const officialUc = BACKEND ? src.index.official?.nh_under_construction ?? null : null;
+summary.official_uc = officialUc ? {n: officialUc.total.n, km: officialUc.total.km, source: officialUc.source} : null;
+writeFileSync(join(DATA_OUT, 'official.json'), JSON.stringify(officialUc));
 if (BACKEND) {
   summary.metro = metro?.summary ?? null;
   summary.rail = rail ? {...rail.summary, states: undefined, sources: undefined} : null;

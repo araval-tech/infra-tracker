@@ -35,13 +35,24 @@ export function ProjectLinks({rows, t, place}: {rows: BrowseRow[]; t: T; place?:
     <ul className="b-list">
       {rows.map((r) => (
         <li key={r.id}>
-          <Link prefetch={false} className="b-row" href={projectHref(r.id)}>
-            <span className="b-name">{titleOf(t, r.t, r.tk)}</span>
-            <span className="b-meta">
-              <span className={r.s === 'uc_late' ? 'is-late' : undefined}>{t('status_short.' + r.s)}</span>
-              {[km(t, r.km), place === 'state' ? r.st.join(', ') : r.d, r.o ? t('browse.older_tag') : null].filter(Boolean).map((x) => t('list.dot') + x)}
+          {r.np ? (
+            // a record only a register lists: counted here, no page of its own to link to
+            <span className="b-row b-nolink">
+              <span className="b-name">{titleOf(t, r.t, r.tk)}</span>
+              <span className="b-meta">
+                <span className={r.s === 'uc_late' ? 'is-late' : undefined}>{t('status_short.' + r.s)}</span>
+                {[km(t, r.km), place === 'state' ? r.st.join(', ') : r.d, t('browse.register_only')].filter(Boolean).map((x) => t('list.dot') + x)}
+              </span>
             </span>
-          </Link>
+          ) : (
+            <Link prefetch={false} className="b-row" href={projectHref(r.id)}>
+              <span className="b-name">{titleOf(t, r.t, r.tk)}</span>
+              <span className="b-meta">
+                <span className={r.s === 'uc_late' ? 'is-late' : undefined}>{t('status_short.' + r.s)}</span>
+                {[km(t, r.km), place === 'state' ? r.st.join(', ') : r.d, r.o ? t('browse.older_tag') : null].filter(Boolean).map((x) => t('list.dot') + x)}
+              </span>
+            </Link>
+          )}
         </li>
       ))}
     </ul>

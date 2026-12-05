@@ -8,7 +8,7 @@ import {SrcLinks} from '@/components/evidence';
 import {External} from '@/components/icons';
 import {linkTitle} from '@/components/firms/firms';
 import {Tiles, StatusBar, segments, Columns, HBars, type Tile, type HRow, type Col} from '@/components/firms/viz';
-import {agencyHref, builderHref, latestDate, perYear, yearSeries, builderStats, BUCKETS, type Builder, type Builders, type BuilderItem} from '@/lib/firms-data';
+import {agencyHref, builderHref, latestDate, perYear, yearSeries, builderStats, ownCr, BUCKETS, type Builder, type Builders, type BuilderItem} from '@/lib/firms-data';
 import {HubMotion} from '@/components/hubs/hub-motion';
 import type {HereProps} from '@/components/chrome';
 import '@/components/hubs/hubs.css';
@@ -45,7 +45,9 @@ function Contract({m, i, t}: {m: BuilderModel; i: BuilderItem; t: T}) {
   const partners = i.partners.map((s) => m.names[s]).filter(Boolean);
   const jv = i.jv ? (partners.length ? t('firms.jv_with', {names: list(t, partners)}) : t('firms.jv')) : null;
   const name = linkTitle(t, i.link, i.project);
-  const meta = [agencyLabel(m, i.agency), i.states.length ? i.states.map((s) => t.place(s)).join(t('list.comma')) : null, i.km ? t('browse.km', {km: num(i.km, i.km % 1 ? 1 : 0)}) : null, i.cr ? money(t, Math.round(i.cr * 1e7), true) : null, i.date ? t('firms.awarded_on', {date: date(t, i.date)}) : null, i.work === 'small' ? t('firms.small') : null, jv];
+  // a joint venture's contract: its full value, and the builder's own share where the firm has published one
+  const share = i.jv && i.share && i.cr ? t('firms.jv_share', {pct: num(Math.round(i.share * 100)), amount: money(t, Math.round(i.cr * i.share * 1e7), true)}) : null;
+  const meta = [agencyLabel(m, i.agency), i.states.length ? i.states.map((s) => t.place(s)).join(t('list.comma')) : null, i.km ? t('browse.km', {km: num(i.km, i.km % 1 ? 1 : 0)}) : null, i.cr ? money(t, Math.round(i.cr * 1e7), true) : null, share, i.date ? t('firms.awarded_on', {date: date(t, i.date)}) : null, i.work === 'small' ? t('firms.small') : null, jv];
   const url = i.url ?? src?.url ?? null;
   const srcName = t('firms.v.src_link', {source: t('firms.src.' + i.src), date: i.as_of ? date(t, i.as_of) : '–'});
   return (
@@ -88,14 +90,14 @@ export default function BuilderBody({m, t}: {m: BuilderModel; t: T}) {
     {key: 'building', label: t('firms.v.t_building'), value: num(st.building)},
     {key: 'done', label: t('firms.v.t_done'), value: num(st.done)},
     ...(b.km.km ? [{key: 'km', label: t('firms.v.t_km'), value: t('browse.km', {km: num(Math.round(b.km.km))}), note: t('firms.v.t_km_note', {n: num(b.km.n), total: num(b.contracts)})}] : []),
-    ...(b.value.cr ? [{key: 'value', label: t('firms.v.t_value'), value: money(t, b.value.cr * 1e7, true), note: t('firms.v.t_value_note', {n: num(b.value.n), total: num(b.contracts)})}] : []),
+    ...(b.value.cr || b.value.jv_cr ? [{key: 'value', label: t('firms.v.t_value'), value: b.value.cr ? money(t, b.value.cr * 1e7, true) : null, note: [b.value.cr ? t('firms.v.t_value_note', {n: num(b.value.n), total: num(b.contracts)}) : null, b.value.jv_cr ? t('firms.v.jv_value_note', {n: num(b.value.jv_n ?? 0), amount: money(t, b.value.jv_cr * 1e7, true)}) : null].filter(Boolean).join(t('list.stop') + t('summary.join'))}] : []),
     ...(m.settings.builder_lateness && b.late && b.late.of ? [{key: 'late', label: t('firms.late_title'), value: num(b.late.late), note: t('firms.late_builder', {late: num(b.late.late), of: num(b.late.of)}), tone: 'late' as const}] : []),
   ];
   const agencyRows: HRow[] = b.agencies.slice(0, BARS).map((a) => ({key: a.key, label: agencyLabel(m, a.key), href: m.agencies[a.key] ? agencyHref(a.key) : null, value: a.n, text: num(a.n)}));
   const stateRows: HRow[] = b.states.slice(0, BARS).map((s) => ({key: s.name, label: t.place(s.name), href: m.states[s.name] ?? null, value: s.n, text: num(s.n)}));
   const restStates = b.states.slice(BARS).reduce((x, s) => x + s.n, 0);
   if (restStates) stateRows.push({key: '_other', label: t('firms.v.other_states'), value: restStates, text: num(restStates), tone: 'muted', total: true});
-  const y = yearSeries(perYear(b.items), m.asOf, YEARS);
+  const y = yearSeries(perYear(b.items.map((i) => ({date: i.date, cr: ownCr(i)}))), m.asOf, YEARS);
   const yearCols: Col[] = y.keys.map((k) => ({key: k, label: k, value: y.count(k)}));
   const valueCols: Col[] = y.keys.map((k) => ({key: k, label: k, value: Math.round(y.value(k)), text: num(Math.round(y.value(k)))}));
   // contracts by where they stand: being built open, the rest folded under their heading and count

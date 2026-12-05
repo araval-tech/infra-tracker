@@ -1564,7 +1564,7 @@
     },
     "late_by": "Late by {duration}",
     "open_km": "{open} of {total} km running",
-    "running_measured": "{km} km of it measured on the map (OpenStreetMap): no official length is held for those lines",
+    "running_measured": "{km} km of it measured on the map (OpenStreetMap) or reported only by news: no official length is held for those lines",
     "open_km_only": "at least {open} km running",
     "cities_title": "Cities",
     "city_title": "Metro in {city}",
@@ -1639,6 +1639,8 @@
     "when_target": "target {date}",
     "section_unnamed": "Unnamed section",
     "cost_project_short": "whole project",
+    "cost_scope_part": "for {project} only, a part of this line",
+    "cost_part_short": "part of the line only",
     "late_short": "Late = past the latest official target on record (may be outdated).",
     "awards_recent": {
       "one": "Recent contracts ({n})",

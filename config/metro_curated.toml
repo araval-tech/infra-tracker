@@ -293,9 +293,9 @@ url = "https://mmrda.maharashtra.gov.in/en/projects/transport/mumbai-monorail/ov
   [[doc.fact]]
   subject = "line:mmrda-monorail"
   field = "status"
-  value = { text = "on_hold" }
-  quote = "Monorail services in both directions between Chembur and Sant Gadge Maharaj Chowk will remain suspended until further notice."
-  note = "services suspended (the operator's page read 25-Nov-2026); the line is not counted as running while suspended"
+  value = { text = "on_hold", date = "2025-09-20" }
+  quote = "has announced the temporary suspension of Monorail services from 20th September 2025. This planned block will allow faster integration of new Rolling Stock, advanced CBTC signalling upgrades, and refurbishment of the existing fleet – ensuring safer, smoother, and more reliable operations for Mumbaikars. Monorail services in both directions between Chembur and Sant Gadge Maharaj Chowk will remain suspended until further notice."
+  note = "services suspended since 20-Sep-2025 (the operator's page, read 25-Nov-2026); the line is not counted as running while suspended"
 
 # --- Hyderabad Phase II: HMRL's estimate of proposals the Centre has not approved (not a sanctioned cost) ------------
 [[doc]]
@@ -887,6 +887,15 @@ url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU192_92dinO
   value = { number = 3064, kind = "unspecified", basis_text = "total cost" }
   quote = "Navi Mumbai Metro Line- 1 (Belapur-Pendhar) 11.10 ₹3,064"
 
+  # added 2026-12-06 (independent check): Line 5's row, Phase I progress
+  [[doc.fact]]
+  subject = "line:mmrda-line-5"
+  field = "progress_pct"
+  value = { number = 97.25 }
+  quote = "10 Mumbai Metro Line 5: Thane – Bhiwandi – Kalyan 24.9 8,417 97.25% (For Phase-I, Thane - Bhiwandi)"
+  as_of = "2025-12"
+  note = "physical progress of civil work as on December, 2025, of Phase I (Thane - Bhiwandi)"
+
 # --- Mumbai Lines 5, 9 and 7A: Rajya Sabha Unstarred Q.853, 2023-12-11 (MoHUA), original and revised completion -------
 [[doc]]
 url = "https://bucketapi.rajyasabha.digital/public-bucket/rsdebate/assetstore/13/51/75/135175441324901195746385500818126529092?response-content-type=application%2Fpdf&response-content-disposition=inline%3B+filename%3D%22135175441324901195746385500818126529092.pdf%22"
@@ -981,8 +990,51 @@ source = "pib"
 
   [[doc.fact]]
   subject = "line:dmrc-pink-ext-majlis-maujpur"
-  field = "operational_km"
-  value = { number = 12.3, section = true, from = "Majlis Park", to = "Maujpur Babarpur" }
+  field = "opened"
+  value = { date = "2026-03-08", from = "Majlis Park", to = "Maujpur Babarpur", km = 12.3, text = "section opened" }
   quote = "These include the Majlis Park-Maujpur Babarpur (Pink Line) corridor of around 12.3 km"
-  as_of = "2026-03-08"
-  note = "the release of 6 March 2026 announces the inauguration on 8 March 2026; the release of that day (PRID 2236572) records the inauguration of the projects"
+  note = "dated by the release of 8 March 2026 (PRID 2236572) that records the inauguration this release of 6 March announces"
+
+  [[doc.fact]]
+  subject = "line:dmrc-magenta-ext-p4"
+  field = "opened"
+  value = { date = "2026-03-08", from = "Deepali Chowk", to = "Majlis Park", km = 9.9, text = "section opened" }
+  quote = "the Deepali Chowk-Majlis Park (Magenta Line) corridor of around 9.9 km"
+  note = "dated by the release of 8 March 2026 (PRID 2236572) that records the inauguration this release of 6 March announces"
+
+# --- Delhi Magenta Line extension (Phase IV): the Prime Minister's release of 2025-01-05 (official) -------------------
+[[doc]]
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2090307"
+source = "pib"
+
+  [[doc.fact]]
+  subject = "line:dmrc-magenta-ext-p4"
+  field = "opened"
+  value = { date = "2025-01-05", from = "Krishna Park", to = "Janakpuri West", km = 2.8, text = "section opened" }
+  quote = "Prime Minister also inaugurated the 2.8 km stretch between Janakpuri and Krishna Park of Delhi Metro Phase-IV"
+  note = "dated by the release itself (inaugurated that day): the first stretch of Phase IV"
+
+# --- Patna Blue Line extension to Malahi Pakri, 2026-07-02: news only (no official text found) ------------------------
+[[doc]]
+url = "https://www.aninews.in/news/national/politics/bihar-cm-samrat-choudhary-inaugurates-extension-of-patna-metro-services-to-malahipakdi20260702141648/"
+
+  [[doc.fact]]
+  subject = "line:pmrcl-blue-line"
+  field = "opened"
+  value = { date = "2026-07-02", from = "Bhootnath", to = "Malahi Pakri", text = "section opened" }
+  quote = "July 2 (ANI): Bihar Chief Minister Samrat Choudhary on Thursday inaugurated the extension of Patna Metro services to Malahipakdi"
+  note = "dated by the report itself, released on 2 July 2026 (news: no PMRCL, PIB or Bihar government text on it is held)"
+
+[[doc]]
+url = "https://www.newkerala.com/news/a/patna-metro-expands-malahi-pakri-offering-faster-commute-310.htm"
+source = "news"
+title = "Patna Metro expands to Malahi Pakri, offering faster commute (newkerala.com)"
+published = "2026-07-02"
+
+  [[doc.fact]]
+  subject = "line:pmrcl-blue-line"
+  field = "operational_km"
+  value = { number = 6.2 }
+  quote = "The addition of the Malahi Pakri section has increased the operational length to 6.2 km."
+  as_of = "2026-07-02"
+  note = "news (IANS copy); the site says 'about' for a length only news gives"

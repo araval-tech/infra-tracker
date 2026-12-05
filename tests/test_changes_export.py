@@ -329,3 +329,16 @@ def test_a_target_changed_by_source_precedence_is_not_a_change():
          if e["id"] == "metro-x-blue"]
     assert "Due date pushed back to Dec-2027 from Jun-2026" in m  # an official re-dating
     assert not any("Dec-2028" in t for t in m) and not any("Dec-2026 from Jun-2026" in t for t in m)
+
+
+def test_a_metro_opening_is_reported_in_its_own_words():
+    files = export()
+    card = files["metro/lines/metro-x-blue.json"]
+    card["events"] = [{"id": "o1", "event_type": "metro_section_opened", "date": "2026-11-13", "date_kind": "actual",
+                       "source_url": "https://m.example/4",
+                       "extra": {"opening": True, "section": "Kalena Agrahara – Tavarekere", "km": 7.5,
+                                 "observed_on": "2026-11-20"}}]
+    m = {e["text"]: e for e in entries(C.build_files(files, TODAY, ledger=None, site_url="https://site.example"))
+         if e["id"] == "metro-x-blue"}
+    e = m["Kalena Agrahara – Tavarekere (7.5 km) opened on 13-Nov-2026"]
+    assert e["date"] == "2026-11-13" and e["type"] == "event"

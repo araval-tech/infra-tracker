@@ -677,6 +677,7 @@
   "metro.who.lenders": "கடன் வழங்குவோர்: {lenders}",
   "metro.cost.line": "₹{cost} கோடி ({kind}; {source})",
   "metro.cost.shared": "₹{cost} கோடி: முழு {project}{km_note} ({kind}; {source}); இந்தப் பாதை அதன் ஒரு பகுதி",
+  "metro.cost.part": "₹{cost} கோடி {project}{km_note} க்கு மட்டும், இது இந்த வழித்தடத்தின் ஒரு பகுதி ({kind}; {source})",
   "metro.cost.shared_km": ", {km} கி.மீ.",
   "metro.cost.revised": "பிந்தைய தொகை ₹{cost} கோடி ({kind}; {source}); முதல் தொகையான ₹{first} கோடியிலிருந்து {pct}% மாற்றம்",
   "metro.cost.none": "அதிகாரப்பூர்வச் செலவு இன்னும் வெளியிடப்படவில்லை",

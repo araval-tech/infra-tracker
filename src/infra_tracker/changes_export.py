@@ -436,6 +436,13 @@ def registry_change(kind: str, e: dict, scope_changed_on: set[str]) -> tuple[str
         if o is None or n is None or n - o < PROGRESS_JUMP:
             return None
         return "progress", _msg("changes.progress", old=plain.fmt_pct(o), new=plain.fmt_pct(n))
+    if et == "metro_section_opened" and x.get("opening"):
+        # a section a source says opened on a day (metro_registry.opening_events): its own words and km
+        d = _d10(e.get("date")) or e.get("date")
+        if x.get("km") is not None:
+            return "event", _msg("metro.when.opened_km", section=x.get("section") or "", km=plain.fmt_km(x["km"]),
+                                 date=plain.fmt_date(d))
+        return "event", _msg("metro.when.opened", section=x.get("section") or "", date=plain.fmt_date(d))
     if et == "metro_section_opened":
         o, n = _num(x.get("old")), _num(x.get("new"))
         if n is None or (o is not None and n <= o):
@@ -642,8 +649,9 @@ def build_files(files: Mapping[str, object] | Files, today: date, *, ledger: dic
             src_date, src_tier = src_of.get(e.get("source_url") or "", (None, None))
             # the date a reader sees is the fact's own: the day a section opened, else the day its source was
             # published (a Lok Sabha answer of March read in November is March's news), else the day we read it
-            if e.get("event_type") == "metro_section_opened" and e.get("date_kind") == "actual" and _d10(e.get("date")):
-                d = _d10(e.get("date"))
+            if e.get("event_type") in ("metro_section_opened", "registry_status_changed") and \
+                    e.get("date_kind") == "actual" and _d10(e.get("date")):
+                d = _d10(e.get("date"))  # the day it opened, or the day the source says the new state began
             else:
                 d = min(src_date, observed) if src_date and observed else (src_date or observed)
             add(ent, r[0], r[1], d, e.get("source_url"), _key(c["id"], e.get("id")), exact_seen=observed,

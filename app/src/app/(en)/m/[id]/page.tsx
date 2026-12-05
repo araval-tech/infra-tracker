@@ -100,7 +100,7 @@ export default async function MetroPage({params}: {params: Promise<{id: string; 
     f.target
       ? {key: 'date', label: t(late || f.target < l.as_of ? 'frame.fact.was_due' : 'frame.fact.due'), value: date(t, f.target), note: [late ? statusLine(l) : null, f.target_project ? t('metro.target_scope_project', {project: f.target_project}) : null].filter(Boolean).join('. ') || null, tone: late ? 'late' : undefined, sources: S(l.targets[l.targets.length - 1]?.src ?? null)}
       : {key: 'date', label: t('frame.fact.finish'), value: null, note: t('frame.note.no_date')},
-    {key: 'cost', label: t('frame.fact.cost'), value: l.cost?.cost_cr ? money(t, l.cost.cost_cr * 1e7, true) : null, note: l.cost?.scope === 'project' ? (l.cost.project_name ? t('metro.cost_scope_named', {project: l.cost.project_name}) : t('metro.cost_scope_project')) : null, sources: S(l.cost?.src ?? null)},
+    {key: 'cost', label: t('frame.fact.cost'), value: l.cost?.cost_cr ? money(t, l.cost.cost_cr * 1e7, true) : null, note: l.cost?.scope === 'project' ? (l.cost.project_name ? t('metro.cost_scope_named', {project: l.cost.project_name}) : t('metro.cost_scope_project')) : l.cost?.scope === 'part' && l.cost.project_name ? t('metro.cost_scope_part', {project: l.cost.project_name}) : null, sources: S(l.cost?.src ?? null)},
     f.progress_pct !== null
       ? {key: 'work', label: t('frame.fact.work'), value: (f.progress_pct % 1 ? f.progress_pct.toFixed(1) : f.progress_pct.toFixed(0)) + '%', bar: {pct: f.progress_pct, s: sk}, note: f.progress_as_of ? t('frame.note.as_of', {date: date(t, f.progress_as_of)}) : null}
       : {key: 'length', label: t('frame.list.col.length'), value: f.length_km ? kmOf(f.length_km) : null, note: f.stations ? t('metro.stations_n', {n: f.stations}) : null},

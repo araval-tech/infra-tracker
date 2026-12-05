@@ -448,6 +448,9 @@ def resolve_line(cat: mc.Catalogue, line: mc.Line, facts_by_subject: dict[str, l
                  and _fdate(f) > max(own_dates, default="") and wide_cap and _num(f) <= wide_cap]
         if wider:
             f_opkm = sorted(wider, key=_fdate)[-1]
+    if f_opkm is not None and f_opkm.get("tier") != "official" and km_sum and km_sum >= (_num(f_opkm) or 0) * 0.9 \
+            and all((o.get("source") or {}).get("tier") == "official" for o in opened if o.get("km")):
+        f_opkm = None  # the sections official text lists (2.8 + 9.9 km) over a news total for them ("13 kilometres")
     open_km = max([x for x in (_num(f_opkm), km_sum) if x], default=None)
     if open_km and length and open_km > length:
         open_km = length  # never more than the line's length (a section read twice, a rounded figure)
@@ -516,7 +519,21 @@ def resolve_line(cat: mc.Catalogue, line: mc.Line, facts_by_subject: dict[str, l
     if status == "approved_not_started" and basis is None and sanc:
         basis = {"source_ref": sanc[-1]["source"]}
     suspended_km = (length or open_km) if status == "on_hold" and suspended else None
+    # the day the source says this state began ('temporary suspension of Monorail services from 20th September 2025')
+    status_since = ((f_status or {}).get("value") or {}).get("date") if basis is f_status and f_status else None
     open_km, open_basis = open_length(status, length, open_km, f_opkm, km_sum, opened, g_len)
+    # who states the open length: an official source, news only, or the map (the site says "about" unless official)
+    if open_basis == "osm":
+        open_tier = "osm"
+    elif open_basis == "length":
+        open_tier = (f_len or {}).get("tier")
+    elif open_basis == "figure":
+        open_tier = (f_opkm or {}).get("tier")
+    elif open_basis == "sections":
+        open_tier = "news" if any(o.get("km") and (o.get("source") or {}).get("tier") == "news" for o in opened) \
+            else "official"
+    else:
+        open_tier = None
     # target date: the line's own, else its current project's (the newest stated); derived from the sanction
     # period only when no date is published
     lt = [f for f in lf if f["field"] == "target_date" and shown(f)]
@@ -587,9 +604,17 @@ def resolve_line(cat: mc.Catalogue, line: mc.Line, facts_by_subject: dict[str, l
                                         key=lambda f: (_fdate(f), f["id"])))
     if current and current["cost_lineage"]:
         lin = current["cost_lineage"]
+        if whole and line_lineage:
+            # the line is its project: a cost a source states for the line (Mumbai Line 3's revised ₹37,276 crore in LS
+            # Q.192) belongs to the same lineage, so a newer official figure leads instead of being ignored
+            lin = _cost_lineage(sorted([f for f in facts_by_subject.get(f"project:{current['key']}", []) + lf
+                                        if f["field"] == "cost" and shown(f)], key=lambda f: (_fdate(f), f["id"])))
         first = next((o for o in lin if o["kind"] in ("sanctioned", "completion")), lin[0])
         last = lin[-1]
-        cost = {"scope": "line" if whole else "project", "project": current["key"], "project_name": current["name"],
+        # line: the whole line's own project; part: an extension of the line (its cost is that stretch's, the line is
+        # longer); project: a project of several lines (this line is part of it)
+        scope = "line" if whole else "part" if (current.get("part") or len(current["lines"]) == 1) else "project"
+        cost = {"scope": scope, "project": current["key"], "project_name": current["name"],
                 "project_km": current.get("length_km"), "sanctioned": first, "latest": last,
                 "revised": last is not first and abs(last["cost_cr"] - first["cost_cr"]) > max(1.0, first["cost_cr"] * 0.001), "lineage": lin}
     elif line_lineage:  # a line built outside any catalogued project (e.g. the state-funded Mumbai lines)
@@ -638,7 +663,9 @@ def resolve_line(cat: mc.Catalogue, line: mc.Line, facts_by_subject: dict[str, l
         "single": single, "length_km": length, "length_source": src_ref(f_len), "stations": n_stations,
         "stations_source": src_ref(f_st), "status": status, "status_text": st_text,
         "status_source": basis.get("source_ref") if isinstance(basis, dict) and "source_ref" in basis else src_ref(basis),
-        "open_km": open_km, "open_basis": open_basis, "target_tier": target_tier, "suspended_km": suspended_km,
+        "open_km": open_km, "open_basis": open_basis, "open_tier": open_tier, "target_tier": target_tier,
+        "suspended_km": suspended_km,
+        "status_since": status_since,
         "open_source": src_ref(f_opkm) if f_opkm else None, "opened": opened,
         "progress_pct": prog, "progress_as_of": _fdate(f_prog) if f_prog else None, "progress_source": src_ref(f_prog),
         "progress_scope": ("line" if (f_prog in lf or whole) else "project") if f_prog else None,
@@ -763,8 +790,10 @@ def card_attrs(res: dict) -> dict:
         "termini": line.termini, "length_km": res["length_km"], "length_source": res["length_source"],
         "stations": res["stations"], "stations_source": res["stations_source"],
         "status": res["status"], "status_text": res["status_text"], "status_source": res["status_source"],
-        "open_km": res["open_km"], "open_basis": res.get("open_basis"), "open_source": res["open_source"],
+        "open_km": res["open_km"], "open_basis": res.get("open_basis"), "open_tier": res.get("open_tier"),
+        "open_source": res["open_source"],
         "target_tier": res.get("target_tier"), "suspended_km": res.get("suspended_km"),
+        "status_since": res.get("status_since"),
         "opened": res["opened"],
         "progress_pct": res["progress_pct"], "progress_as_of": res["progress_as_of"],
         "progress_scope": res["progress_scope"], "progress_source": res["progress_source"],
@@ -801,10 +830,13 @@ def change_text(field: str, old, new) -> str:
                            delta=plain.human_delta(days_between(new, old) or 0))
         return plain.t("hist.scheduled_set", new=plain.fmt_date(new)) if new else \
             plain.t("hist.scheduled_removed", old=plain.fmt_date(old))
-    if field == "cost_inr":
-        return registry.change_text("cost_inr", old, new)
-    if field == "physical_pct":
-        return registry.change_text("physical_pct", old, new)
+    if field in ("cost_inr", "physical_pct"):
+        if old is not None and new is not None:
+            return registry.change_text(field, old, new)
+        f = (lambda v: plain.fmt_cr(v / 1e7)) if field == "cost_inr" else plain.fmt_pct
+        label = plain.t(f"field.{field}") if f"field.{field}" in plain.strings() else field
+        return plain.t("hist.field_set", label=label, new=f(new)) if new is not None else \
+            plain.t("hist.field_removed", label=label, old=f(old)) if old is not None else ""
     if field == "open_km":
         return plain.t("metro.hist.open_km", old=plain.fmt_km(old) or "0", new=plain.fmt_km(new) or "0")
     if field == "sanction_date":
@@ -826,16 +858,52 @@ def _tier_of(ref: dict | None) -> str | None:
     return "report" if ref.get("source") == MOSPI else ("official" if ref.get("tier") == "official" else ref.get("tier"))
 
 
+CORRECTION_AGE_DAYS = 60  # a status from a source older than this before the last snapshot: newly read, not news
+
+
+def _ref_day(ref: dict | None) -> str:
+    return ((ref or {}).get("as_of") or (ref or {}).get("date") or "")[:10]
+
+
 def events_for_change(rid: str, ch: dict, snapshot_date: str, res: dict, changes: list[dict] | None = None,
-                      prev_attrs: dict | None = None) -> list[dict]:
+                      prev_attrs: dict | None = None, prev_seen: str | None = None) -> list[dict]:
     f, old, new = ch["field"], ch["old"], ch["new"]
     if f not in EVENT_FIELDS:
         return []
-    if f == "open_km" and (res.get("open_basis") == "osm" or (
-            res.get("open_basis") == "length" and changes is not None
-            and not any(c["field"] in ("status_key", "opened") for c in changes))):
-        # the same openings counted another way (the whole length of a line already fully open, a length newly read,
-        # a route measured on the map): the record's history says so, but no source says anything opened
+    if f == "scheduled_completion_date" and not new:
+        return []  # a date no longer shown (a phase's date in place of an extension's) is not a re-dating
+    if f == "cost_inr" and old and new:
+        prev_latest = ((prev_attrs or {}).get("cost") or {}).get("latest") or {}
+        new_latest = (res.get("cost") or {}).get("latest") or {}
+        if abs(new - old) <= max(1e7, abs(old) * 0.001):
+            return []  # the same figure rounded another way (₹12,020.32 / ₹12,020.35 crore)
+        if prev_latest and _ref_day(new_latest.get("source")) and \
+                _ref_day(new_latest.get("source")) <= _ref_day(prev_latest.get("source")):
+            # the figure shown changed to one stated no later than the old one (a copied figure set aside, RC9): a
+            # correction of ours, not a revision by a source
+            return []
+    if f == "status_key" and new in ("partly_open", "fully_open") and res.get("opened"):
+        from datetime import timedelta
+        last_open = max([(o.get("date") or "")[:10] for o in res["opened"] if o.get("date")], default="")
+        if last_open and (to_date(snapshot_date) - timedelta(days=CORRECTION_AGE_DAYS)).isoformat()[:10] > last_open:
+            return []  # nothing opened lately: an old opening newly counted (the opening events carry the dates)
+    if f == "status_key" and prev_seen:
+        from datetime import timedelta
+        day = _ref_day(res.get("status_source"))
+        if day and day < (to_date(prev_seen) - timedelta(days=CORRECTION_AGE_DAYS)).isoformat()[:10] \
+                and not res.get("status_since"):
+            # an older document newly read (a line running for years now recorded as fully open): a correction, the
+            # record's history keeps it
+            return []
+    # an event says a source reported something new in the world, never that our counting changed (the history keeps
+    # every change): an opening is an event of its own, read from the sections a source says opened (opening_events);
+    # a changed open length, a work-done or cost figure that appears or disappears, and a cost whose scope changed
+    # (a phase's cost in place of an extension's) are not events
+    if f == "open_km":
+        return []
+    if f in ("physical_pct", "cost_inr") and (old is None or new is None):
+        return []
+    if f == "cost_inr" and any(c["field"] == "cost_scope" for c in (changes or [])):
         return []
     src = {"status_key": res["status_source"], "scheduled_completion_date": res["target_source"],
            "cost_inr": ((res["cost"] or {}).get("latest") or {}).get("source"), "physical_pct": res["progress_source"],
@@ -848,8 +916,9 @@ def events_for_change(rid: str, ch: dict, snapshot_date: str, res: dict, changes
             "source_title": src.get("title")}
     if f == "status_key":
         data.update({"old_status": old, "new_status": new})
+        since = res.get("status_since")  # the day the source says the new state began ('suspended from 20th September 2025')
         return [{**base, "event_type": "registry_status_changed", "stage": STATUS_STAGE.get(new, "construction"),
-                 "event_date": snapshot_date, "date_kind": "reported", "data": data}]
+                 "event_date": since or snapshot_date, "date_kind": "actual" if since else "reported", "data": data}]
     if f == "scheduled_completion_date":
         if old and new:
             data["delta_days"] = days_between(new, old)
@@ -877,6 +946,74 @@ def events_for_change(rid: str, ch: dict, snapshot_date: str, res: dict, changes
         return [{**base, "event_type": "metro_sanctioned", "stage": "sanction", "event_date": new,
                  "date_kind": "actual", "data": data}]
     return []
+
+
+OPENING_EVENT_DAYS = 180  # an opening dated this close to the snapshot is news (an event); older ones are history only
+
+
+def opening_events(rid: str, res: dict, snapshot_date: str) -> tuple[list[dict], set[str]]:
+    """(events to write, keys of every dated opening): one event per section a source says opened on a date, dated that
+    day, with the section and its km as the source states them (never a total we computed)."""
+    from datetime import timedelta
+
+    cutoff = (to_date(snapshot_date) - timedelta(days=OPENING_EVENT_DAYS)).isoformat()
+    evs, keys = [], set()
+    for o in res.get("opened") or []:
+        d = o.get("date")
+        if not d:
+            continue
+        section = plain.t("metro.section", a=o["from"], b=o["to"]) if o.get("from") and o.get("to") else \
+            plain.t("metro.section.unnamed")
+        key = f"opening|{d}|{o.get('from') or ''}|{o.get('to') or ''}"
+        keys.add(key)
+        if d[:10] < cutoff[: len(d[:10])]:
+            continue
+        src = o.get("source") or {}
+        title = plain.t("metro.when.opened_km", section=section, km=plain.fmt_km(o["km"]), date=plain.fmt_date(d)) \
+            if o.get("km") else plain.t("metro.when.opened", section=section, date=plain.fmt_date(d))
+        evs.append({"item_type": "registry", "item_id": rid, "source": SOURCE, "source_url": src.get("url"),
+                    "confidence": 0.85, "extractor": "diff", "key": key, "evidence": (src.get("quote") or title)[:1500],
+                    "title": title, "event_type": "metro_section_opened", "stage": "completion", "event_date": d,
+                    "date_kind": "actual",
+                    "data": {"opening": True, "section": section, "km": o.get("km"), "from": o.get("from"),
+                             "to": o.get("to"), "observed_on": snapshot_date, "source": src.get("source"),
+                             "source_title": src.get("title")}})
+    return evs, keys
+
+
+def _sync_openings(conn, ctx, rid: str, res: dict, snapshot_date: str) -> int:
+    """Write the opening events of one line and drop every other section-opened event it has (written by an earlier
+    rule from a change in the counted length: '72 km now open, was 30', 'now 0 km, was 20'). Returns events written."""
+    from .base import emit_event, event_id
+
+    evs, keys = opening_events(rid, res, snapshot_date)
+    keep = {event_id("registry", rid, "metro_section_opened", k) for k in keys}
+    for r in conn.execute(select(db.events.c.id).where(db.events.c.item_type == "registry", db.events.c.item_id == rid,
+                                                       db.events.c.event_type == "metro_section_opened")).fetchall():
+        if r.id not in keep:
+            conn.execute(db.events.delete().where(db.events.c.id == r.id))
+    # a "now partly / fully open" written long after the line's newest recorded opening (a late recording of an old
+    # opening: the opening events carry the real dates) is not a change in the world
+    last_open = max([(o.get("date") or "")[:10] for o in res.get("opened") or [] if o.get("date")], default="")
+    if last_open:
+        from datetime import timedelta
+        for r in conn.execute(select(db.events.c.id, db.events.c.data, db.events.c.event_date).where(
+                db.events.c.item_type == "registry", db.events.c.item_id == rid,
+                db.events.c.event_type == "registry_status_changed")).fetchall():
+            d = db.loads(r.data, {}) or {}
+            if (d.get("new_status") or d.get("new")) in ("partly_open", "fully_open") and r.event_date and \
+                    (to_date(r.event_date[:10]) - timedelta(days=CORRECTION_AGE_DAYS)).isoformat()[:10] > last_open:
+                conn.execute(db.events.delete().where(db.events.c.id == r.id))
+    if res.get("status") not in ("partly_open", "fully_open", "on_hold") and not res.get("opened"):
+        # nothing of this line is recorded open: an earlier "now partly / fully open" (Kolkata's Pink Line credited with
+        # the Blue Line's stretch) said something no source says
+        for r in conn.execute(select(db.events.c.id, db.events.c.data).where(
+                db.events.c.item_type == "registry", db.events.c.item_id == rid,
+                db.events.c.event_type == "registry_status_changed")).fetchall():
+            d = db.loads(r.data, {}) or {}
+            if (d.get("new_status") or d.get("new")) in ("partly_open", "fully_open"):
+                conn.execute(db.events.delete().where(db.events.c.id == r.id))
+    return sum(emit_event(conn, ctx, **ev) == "new" for ev in evs)
 
 
 def _presence_event(rid: str, kind: str, row: dict, snapshot_date: str) -> dict:
@@ -934,11 +1071,13 @@ def apply(conn, ctx, rows: dict[str, dict], results: dict[str, dict], *, snapsho
                 emit_event(conn, ctx, **_presence_event(rid, "relisted", row, snapshot_date))
                 stats["events"] += 1
             for ch in changes:
-                for ev in events_for_change(rid, ch, snapshot_date, results[rid], changes, prev.get("attrs") or {}):
+                for ev in events_for_change(rid, ch, snapshot_date, results[rid], changes, prev.get("attrs") or {},
+                                            prev.get("last_seen")):
                     emit_event(conn, ctx, **ev)
                     stats["events"] += 1
         else:
             stats["unchanged"] += 1
+        stats["events"] += _sync_openings(conn, ctx, rid, results[rid], snapshot_date)
         upd = registry._db_row({**common, "version": version})
         upd.pop("id", None)
         conn.execute(db.registry_projects.update().where(db.registry_projects.c.id == rid).values(**upd))

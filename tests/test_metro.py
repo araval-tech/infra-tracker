@@ -896,8 +896,11 @@ def test_an_extension_project_is_never_the_whole_lines_cost_or_sanction(meng, ca
     with meng.connect() as conn:
         a = json.loads(conn.execute(select(db.registry_projects.c.attrs).where(
             db.registry_projects.c.id == "metro:dmrc-red-line")).scalar())
-    assert a["cost"]["scope"] == "project" and a["cost"]["project_name"].startswith("Delhi Metro: Dilshad Garden")
+    assert a["cost"]["scope"] == "part" and a["cost"]["project_name"].startswith("Delhi Metro: Dilshad Garden")
     assert a["sanctioned"] == []  # the extension's approval is not the 2002 line's
+    # the extension is part of the line, never the line part of the extension
+    text = mx_export.cost(a)["text"]
+    assert "a part of this line" in text and "for the whole" not in text and "this line is part of it" not in text
 
 
 def test_a_cost_copied_into_another_projects_row_is_not_a_revision(meng, cat):
@@ -982,3 +985,60 @@ def test_late_text_against_a_phase_date_and_a_news_date():
             "target_source": {"source": "news", "tier": "news", "date": "2025-06-01", "url": "https://example.com/n"}}
     st = mx_export.status_block(news, date(2026, 12, 5))
     assert not st["late"] and "only news reports is not counted as late" in st["late_text"]
+
+
+def _way(ref, *pts):
+    return {"type": "way", "ref": ref, "role": "", "geometry": [{"lon": x, "lat": y} for x, y in pts]}
+
+
+def test_osm_route_length_counts_a_branch_once_and_a_reverse_direction_never():
+    main = [_way(1, (77.00, 28.60), (77.10, 28.60)), _way(2, (77.10, 28.60), (77.20, 28.60))]
+    rels = [{"id": 1, "tags": {"name": "Blue Line (Dwarka Sector 21 → Noida Electronic City)"}, "members": main},
+            {"id": 2, "tags": {"name": "Blue Line (Noida Electronic City → Dwarka Sector 21)"}, "members": main[::-1]},
+            # the branch shares the junction way with the main line
+            {"id": 3, "tags": {"name": "Blue Line (Yamuna Bank → Vaishali)"},
+             "members": [main[1], _way(3, (77.20, 28.60), (77.20, 28.70))]},
+            # a short-turn service on the main line's track adds nothing
+            {"id": 4, "tags": {"name": "Blue Line: Dwarka Sector 21 → Yamuna Bank"}, "members": main[:1]}]
+    one = mo.km_of([mo._way_lines(w) for w in main])
+    branch = mo.km_of([mo._way_lines(_way(3, (77.20, 28.60), (77.20, 28.70)))])
+    assert abs(mo.route_km(rels) - (one + branch)) < 0.01
+    assert mo._ends("Purple Line (Whitefield (Kadugodi) → Challaghatta)") == frozenset({"whitefield", "challaghatta"})
+    assert mo._ends("Green Line (MGBS –-> JBS)") == frozenset({"mgbs", "jbs"})
+    assert mo._ends("Green Line (Salt Lake Sector V → Howrah Maidan)") == frozenset({"salt lake sector v", "howrah maidan"})
+
+
+def test_events_are_openings_a_source_reports_never_our_counting(meng, cat):
+    from infra_tracker.sources.base import emit_event
+
+    mr.snapshot(meng, cat, today=date(2026, 11, 1), log=lambda *a: None)  # baseline
+    with meng.begin() as conn:
+        # an event an earlier rule wrote from a counted length ("72 km now open, was 30"): not an opening
+        emit_event(conn, None, item_type="registry", item_id="metro:nmrc-aqua-line", event_type="metro_section_opened",
+                   key="open_km|30.0|71.878|2026-11-28", stage="completion", event_date="2026-11-28",
+                   date_kind="reported", title="Open length now 72 km, was 30 km", source="metro", source_url=None,
+                   extractor="diff", data={"field": "open_km", "old": 30.0, "new": 71.878})
+        # a section a source says opened last month, with its km
+        _put(conn, "line:bmrcl-pink-line", "opened", {"date": "2026-11-13", "km": 7.5, "from": "Kalena Agrahara",
+                                                      "to": "Tavarekere"}, doc_id="n1", source="news", tier="news",
+             url="https://example.com/pink", published="2026-11-13")
+        # a long-running line newly recorded as fully open from an old official statement: a correction
+        _put(conn, "line:dmrc-red-line", "status", {"text": "operational"}, doc_id="p24", source="pib",
+             published="2024-12-06", url="https://www.pib.gov.in/x")
+        # services suspended on a day the operator states
+        _put(conn, "line:mmrda-monorail", "opened", {"date": "2019-03-04", "km": 11.2, "from": "Sant Gadge Maharaj Chowk",
+                                                     "to": "Wadala"}, doc_id="q1")
+        _put(conn, "line:mmrda-monorail", "status", {"text": "on_hold", "date": "2025-09-20"}, doc_id="mm", source="corp",
+             url="https://mmrda.maharashtra.gov.in/x", published="2026-11-25")
+    mr.snapshot(meng, cat, today=date(2026, 12, 5), log=lambda *a: None)
+    with meng.connect() as conn:
+        ev = conn.execute(select(db.events.c.item_id, db.events.c.event_type, db.events.c.event_date,
+                                 db.events.c.date_kind, db.events.c.title).where(db.events.c.item_type == "registry")).fetchall()
+    opened = [e for e in ev if e.event_type == "metro_section_opened"]
+    assert [(e.item_id, e.event_date, e.title) for e in opened] == [
+        ("metro:bmrcl-pink-line", "2026-11-13", "Kalena Agrahara – Tavarekere (7.5 km) opened on 13-Nov-2026")]
+    status = {e.item_id: e for e in ev if e.event_type == "registry_status_changed"}
+    assert "metro:dmrc-red-line" not in status  # an old document newly read: the history keeps it
+    mono = status["metro:mmrda-monorail"]
+    assert (mono.event_date, mono.date_kind) == ("2025-09-20", "actual")
+    assert not any("now" in e.title and "was" in e.title and e.event_type == "metro_section_opened" for e in ev)

@@ -1564,7 +1564,7 @@
     },
     "late_by": "{duration} দেরি",
     "open_km": "{total} কিমির মধ্যে {open} কিমি চালু",
-    "running_measured": "এর মধ্যে {km} কিমি মানচিত্রে (OpenStreetMap) মাপা: ওই লাইনগুলির কোনো সরকারি দৈর্ঘ্য আমাদের কাছে নেই",
+    "running_measured": "এর মধ্যে {km} কিমি মানচিত্রে (OpenStreetMap) মাপা বা শুধু সংবাদে পাওয়া: ওই লাইনগুলির কোনো সরকারি দৈর্ঘ্য আমাদের কাছে নেই",
     "open_km_only": "অন্তত {open} কিমি চালু",
     "cities_title": "শহর",
     "city_title": "{city} মেট্রো",
@@ -1639,6 +1639,8 @@
     "when_target": "লক্ষ্য {date}",
     "section_unnamed": "নামহীন অংশ",
     "cost_project_short": "গোটা প্রকল্প",
+    "cost_scope_part": "শুধু {project}-এর জন্য, যা এই লাইনের একটি অংশ",
+    "cost_part_short": "লাইনের শুধু একটি অংশের",
     "late_short": "দেরিতে = নথিতে থাকা সবচেয়ে নতুন সরকারি লক্ষ্য পেরিয়ে গেছে (লক্ষ্য পুরনো হতে পারে)।",
     "awards_recent": {
       "one": "সাম্প্রতিক চুক্তি ({n})",

@@ -677,6 +677,7 @@
   "metro.who.lenders": "రుణదాతలు: {lenders}",
   "metro.cost.line": "₹{cost} కోట్లు ({kind}; {source})",
   "metro.cost.shared": "₹{cost} కోట్లు: మొత్తం {project}{km_note} కోసం ({kind}; {source}); ఈ మార్గం అందులో భాగం",
+  "metro.cost.part": "₹{cost} కోట్లు {project}{km_note}కి మాత్రమే, ఇది ఈ లైన్‌లో ఒక భాగం ({kind}; {source})",
   "metro.cost.shared_km": ", {km} కి.మీ.",
   "metro.cost.revised": "తర్వాతి అంకె ₹{cost} కోట్లు ({kind}; {source}), మొదటి అంకె ₹{first} కోట్లతో పోలిస్తే {pct}%",
   "metro.cost.none": "అధికారిక ఖర్చు ఇంకా వెల్లడించలేదు",

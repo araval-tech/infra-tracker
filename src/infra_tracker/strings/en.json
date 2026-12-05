@@ -675,6 +675,7 @@
   "metro.who.lenders": "Loans from {lenders}",
   "metro.cost.line": "₹{cost} crore ({kind}; {source})",
   "metro.cost.shared": "₹{cost} crore for the whole {project}{km_note} ({kind}; {source}); this line is part of it",
+  "metro.cost.part": "₹{cost} crore for {project}{km_note} only, a part of this line ({kind}; {source})",
   "metro.cost.shared_km": ", {km} km",
   "metro.cost.revised": "Later figure ₹{cost} crore ({kind}; {source}), {pct}% vs the first ₹{first} crore",
   "metro.cost.none": "No official cost published yet",

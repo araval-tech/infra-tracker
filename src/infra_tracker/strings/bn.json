@@ -677,6 +677,7 @@
   "metro.who.lenders": "ঋণদাতা: {lenders}",
   "metro.cost.line": "₹{cost} কোটি ({kind}; {source})",
   "metro.cost.shared": "গোটা {project}{km_note}: ₹{cost} কোটি ({kind}; {source}); এই লাইন তার একটি অংশ",
+  "metro.cost.part": "₹{cost} কোটি শুধু {project}{km_note}-এর জন্য, যা এই লাইনের একটি অংশ ({kind}; {source})",
   "metro.cost.shared_km": ", {km} কিমি",
   "metro.cost.revised": "পরের অঙ্ক ₹{cost} কোটি ({kind}; {source}), প্রথম অঙ্ক ₹{first} কোটির তুলনায় {pct}% বদল",
   "metro.cost.none": "এখনও কোনও সরকারি খরচ প্রকাশ করা হয়নি",

@@ -746,3 +746,24 @@ def test_metro_open_km_against_the_official_city_figure():
     assert ("metro-city-kolkata-metro", "above_official") in got
     assert ("metro-dmrc-blue-line", "open_length_unknown") in got
     assert not any(e.startswith("metro-city-delhi") or e.startswith("metro-city-namma") for e, _ in got)
+
+
+def test_metro_opening_reported_but_not_recorded():
+    from infra_tracker.sources import metro_catalogue as mc
+
+    lines = [_mline("pmrcl-blue-line", "patna-metro", "partly_open", 3.0, "figure",
+                    opened=[{"date": "2025-10-06", "km": 3.0}])]
+    docs = [{"id": "a", "source": "metro_news", "url": "https://www.aninews.in/a", "published_at": "2026-07-02T01:46",
+             "title": "Bihar CM Samrat Choudhary inaugurates extension of Patna Metro services to Malahipakdi"},
+            {"id": "b", "source": "metro_news", "url": "https://www.dailypioneer.com/b", "published_at": "2026-07-01T17:00",
+             "title": "Bihar CM Samrat Choudhary inaugurates Patna metro extension to Malahi Pakdi"}]
+    d = data(metro_lines={l["id"]: l for l in lines}, metro_open_docs=docs, metro_catalogue=mc.load())
+    assert ("metro-city-patna-metro", "opening_not_recorded") in rules(A.check_metro_open_km(d))
+    # once the opening is recorded, nothing to report
+    lines[0]["opened"].append({"date": "2026-07-02", "km": None})
+    d = data(metro_lines={l["id"]: l for l in lines}, metro_open_docs=docs, metro_catalogue=mc.load())
+    assert ("metro-city-patna-metro", "opening_not_recorded") not in rules(A.check_metro_open_km(d))
+    # plans, trials and follow-up stories are not openings
+    for t in ("Patna metro to open to Malahi Pakri by July", "Patna metro trial run on Malahi Pakri stretch",
+              "Patna Metro ridership doubles after extension opens"):
+        assert not (A.METRO_OPENING_TITLE.search(t) and not A.METRO_NOT_OPENING.search(t))

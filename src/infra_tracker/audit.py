@@ -126,6 +126,7 @@ class AuditData:
     metro_stations: list[dict] = field(default_factory=list)
     metro_geoms: dict[str, dict] = field(default_factory=dict)
     metro_lines: dict[str, dict] = field(default_factory=dict)     # metro registry id -> what the card shows (open km)
+    metro_open_docs: list[dict] = field(default_factory=list)      # held metro documents whose title reports an opening
     rail_facts: list[dict] = field(default_factory=list)
     sx_facts: list[dict] = field(default_factory=list)
     sx_lengths: dict[str, float] = field(default_factory=dict)     # sx registry id -> drawn line length (km)
@@ -624,10 +625,15 @@ def load(db_path: str | Path, today: date | None = None, *, config_dir: Path = C
             conn, "SELECT id, name, lines, status FROM metro_stations", notes=n)]
         d.metro_geoms = {r["line_id"]: r for r in _q(conn, "SELECT line_id, source, length_km FROM metro_line_geoms",
                                                      notes=n)}
+        d.metro_open_docs = [r for r in _q(conn, "SELECT id, source, url, title, published_at FROM metro_documents "
+                                                 "WHERE source IN ('metro_news', 'metro_pib', 'metro_sansad')", notes=n)
+                             if METRO_OPENING_TITLE.search(r.get("title") or "")
+                             and not METRO_NOT_OPENING.search(r.get("title") or "")]
         for r in _q(conn, """SELECT id, public_id, name, status_key, length_km, json_extract(attrs, '$.system') AS system,
                 json_extract(attrs, '$.city') AS city, json_extract(attrs, '$.open_km') AS open_km,
                 json_extract(attrs, '$.open_basis') AS open_basis, json_extract(attrs, '$.opened') AS opened,
-                json_extract(attrs, '$.suspended_km') AS suspended_km,
+                json_extract(attrs, '$.suspended_km') AS suspended_km, json_extract(attrs, '$.open_tier') AS open_tier,
+                json_extract(attrs, '$.status_source.date') AS status_date,
                 COALESCE(json_extract(attrs, '$.open_source.as_of'), json_extract(attrs, '$.open_source.date')) AS open_as_of
                 FROM registry_projects WHERE present = 1 AND layer = 'metro_catalogue'""", notes=n):
             r["opened"] = _loads(r["opened"], []) or []
@@ -2285,6 +2291,15 @@ METRO_OFFICIAL_COVERS = {"delhi-metro": ("noida-metro", "rapid-metro-gurugram", 
 METRO_OPEN_TOL_KM = 2.0     # a city's running length may differ from the official figure by this much
 METRO_OPEN_TOL_PCT = 0.05   # ... or by this share of it, whichever is larger (rounded figures, measured routes)
 METRO_RUNNING = ("fully_open", "partly_open")
+# a held document whose title reports an opening ('Bihar CM inaugurates Patna metro extension to Malahi Pakdi'), not a
+# plan, a trial, an approval or a foundation stone
+METRO_OPENING_TITLE = re.compile(r"\binaugurat|\bopen(?:s|ed)\b|\bthrown open\b|\bflag(?:s|ged)? off\b|\bextended to\b|"
+                                 r"\bexpands? to\b|\bservices? (?:begin|began|start|started|commence)", re.I)
+METRO_NOT_OPENING = re.compile(r"\bto (?:inaugurate|open|be opened|flag)|\bwill\b|\bset to\b|\bsoon\b|\bby (?:19|20)\d\d\b|"
+                               r"\btrial|\bfoundation\b|\bstone\b|\bapprov|\bcabinet\b|\bdpr\b|\btender|\bsurvey|"
+                               r"\bdeadline\b|\bdelay|\bawait|\bexpected\b|\blikely\b|\bplan|"
+                               r"ridership|\briders\b|footfall|passengers|commuters|\bcrowd|\brush\b|\bfares?\b", re.I)
+METRO_OPENING_GRACE_DAYS = 7
 
 
 def metro_official_km(d: AuditData) -> dict[str, dict]:
@@ -2316,6 +2331,9 @@ def _opened_after(line: dict, day: str) -> float:
     if not ops and (line.get("open_as_of") or "")[:10] > day:
         return float(line.get("open_km") or 0)  # its open figure is dated after the official one (no section listed)
     after = [o for o in ops if when(o) > day]
+    if after and any(not o.get("km") for o in after) and (line.get("open_as_of") or "")[:10] > day:
+        # a later opening with no km, covered by a later open figure: the figure less what ran before
+        return max(0.0, float(line.get("open_km") or 0) - sum(o.get("km") or 0 for o in ops if when(o) <= day))
     if ops and len(after) == len(ops) and not any(not when(o) for o in line.get("opened") or []):
         return float(line.get("open_km") or 0)
     return float(sum(o.get("km") or 0 for o in after))
@@ -2336,7 +2354,8 @@ def metro_open_table(d: AuditData) -> list[dict]:
         if not running and key not in official:
             continue
         ours = round(sum(r.get("open_km") or 0 for r in running), 2)
-        approx = round(sum(r.get("open_km") or 0 for r in running if r.get("open_basis") == "osm"), 2)
+        approx_l = [r for r in running if r.get("open_basis") == "osm" or r.get("open_tier") == "news"]
+        approx = round(sum(r.get("open_km") or 0 for r in approx_l), 2)
         # a line whose services are suspended (on hold, metro_registry: the operator's newer statement) is not running
         # on the site, but an official table of the time may still count it
         susp = round(sum(r.get("suspended_km") or 0 for r in lines if r.get("status_key") == "on_hold"), 2)
@@ -2345,7 +2364,7 @@ def metro_open_table(d: AuditData) -> list[dict]:
                "covers": sorted({r.get("system") for r in lines}), "ours_km": ours, "ours_approx_km": approx,
                "running_lines": len(running), "suspended_km": susp,
                "no_figure": [r.get("public_id") for r in running if not r.get("open_km")],
-               "approx_lines": [r.get("public_id") for r in running if r.get("open_basis") == "osm"]}
+               "approx_lines": [r.get("public_id") for r in approx_l]}
         off = official.get(key)
         if off:
             since = round(sum(_opened_after(r, off["date"]) for r in running), 2)
@@ -2358,6 +2377,50 @@ def metro_open_table(d: AuditData) -> list[dict]:
     return rows
 
 
+def _openings_not_recorded(d: AuditData) -> list[Finding]:
+    from urllib.parse import urlparse
+
+    cat = d.metro_catalogue
+    if cat is None:
+        return []
+    city_of = {k: s.city for k, s in cat.systems.items()}
+    known: dict[str, str] = defaultdict(str)  # city -> the newest opening, open figure or running status we record
+    for r in d.metro_lines.values():
+        if r.get("status_key") not in METRO_RUNNING:
+            continue
+        dates = [(o.get("date") or "")[:10] for o in r.get("opened") or []] + \
+            [(r.get("open_as_of") or "")[:10], (r.get("status_date") or "")[:10]]
+        c = city_of.get(r.get("system"), r.get("city"))
+        known[c] = max([known[c]] + dates)
+    by_city: dict[str, list[dict]] = defaultdict(list)
+    for doc in d.metro_open_docs:
+        for c in {city_of[s] for s in cat.systems_in_text(doc.get("title") or "") if s in city_of}:
+            by_city[c].append(doc)
+    out = []
+    for c, docs in sorted(by_city.items()):
+        s = next((k for k, v in city_of.items() if v == c), c)
+        k = known.get(c, "")
+        since = (to_date(k) + timedelta(days=METRO_OPENING_GRACE_DAYS)).isoformat() if k else ""
+        later = sorted((x for x in docs if (x.get("published_at") or "")[:10] > since),
+                       key=lambda x: x.get("published_at") or "", reverse=True)
+        hosts = {urlparse(x.get("url") or "").hostname for x in later}
+        if not later or not (any(x["source"] != "metro_news" for x in later) or len(hosts) >= 2):
+            continue
+        sysm = cat.systems.get(s)
+        out.append(Finding(
+            "metro_open_km", "opening_not_recorded", f"metro-city-{s}", "metro_city", c, 75,
+            f"{len(later)} held document(s) report an opening after the newest opening we record in "
+            f"{c} ({k or 'none'}); newest {(later[0].get('published_at') or '')[:10]}: "
+            f"{(later[0].get('title') or '')[:110]}",
+            {"known_until": k or None, "documents": [{"date": (x.get("published_at") or "")[:10], "source": x["source"],
+                                                       "title": (x.get("title") or "")[:160], "url": x.get("url")}
+                                                      for x in later[:6]],
+             "sources": _sources(*[_src(x.get("url"), x["source"], (x.get("published_at") or "")[:10]) for x in later[:4]])},
+            "Read the documents: if a section opened, add it (date, stretch, km) to config/metro_curated.toml with its "
+            "quote, an official source first."))
+    return out
+
+
 def check_metro_open_km(d: AuditData) -> list[Finding]:
     """A city's metro running length (what /metro/ shows: each running line's open km, a fully open line counting its
     whole length, metro_registry.open_length) against the newest official city-wise operational length we hold (MoHUA's
@@ -2368,9 +2431,14 @@ def check_metro_open_km(d: AuditData) -> list[Finding]:
     - above_official: ours is higher than the figure plus the openings since (a figure double counted, a section read
       as a line, a city total filed under one line);
     - open_length_unknown: a line shown open with no length and no open figure anywhere (it adds nothing to its city).
-    The site's figure for a line measured on OpenStreetMap (no sourced length) is approximate: such lines are listed in
-    the evidence; an official length for them closes the gap."""
+    The site's figure for a line measured on OpenStreetMap or stated only by news is approximate: such lines are listed
+    in the evidence; an official length for them closes the gap.
+    - opening_not_recorded: held documents whose titles report an opening in a city (an official one, or news from two
+      publishers) are newer than every opening, open figure and running status we record there (by
+      METRO_OPENING_GRACE_DAYS): an opening no fact records, so the city's running length misses it (the Patna
+      extension to Malahi Pakri of 02-Jul-2026)."""
     out: list[Finding] = []
+    out += _openings_not_recorded(d)
     for row in metro_open_table(d):
         for pid in row["no_figure"]:
             r = next((x for x in d.metro_lines.values() if x.get("public_id") == pid), {})
@@ -2390,7 +2458,7 @@ def check_metro_open_km(d: AuditData) -> list[Finding]:
             "metro_open_km", rule, f"metro-city-{row['system']}", "metro_city", row["city"], sev,
             f"{row['city']}: {row['ours_km']:g} km running on the site vs {row['official_km']:g} km official "
             f"({row['official_date']}), {row['diff_km']:+g} km; {row['opened_since_km']:g} km opened since by our "
-            f"sources; {row['ours_approx_km']:g} km measured on OpenStreetMap",
+            f"sources; {row['ours_approx_km']:g} km measured on OpenStreetMap or stated only by news",
             {k: row[k] for k in ("covers", "ours_km", "official_km", "official_date", "opened_since_km", "diff_km",
                                  "tolerance_km", "ours_approx_km", "suspended_km", "approx_lines", "no_figure")}
             | {"sources": _sources(_src(row.get("official_url"), "official city-wise length", row["official_date"]))},
@@ -2538,7 +2606,7 @@ def render_md(d: AuditData, findings, counts, rule_counts, errors, nh, top) -> s
         L += ["## Metro running length vs the official city-wise figure", "",
               f"Ours = the sum of the running lines' open km (what /metro/ shows); tolerance max({METRO_OPEN_TOL_KM:g} km, "
               f"{METRO_OPEN_TOL_PCT:.0%}) plus the km our sources say opened after the official date.", "",
-              "| city | ours km | of it measured on OSM | suspended | official km | as of | opened since | diff | ok |",
+              "| city | ours km | of it on the map or news only | suspended | official km | as of | opened since | diff | ok |",
               "|---|---:|---:|---:|---:|---|---:|---:|---|"]
         for r in mo:
             if "official_km" in r:

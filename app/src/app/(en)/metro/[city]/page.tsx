@@ -65,7 +65,7 @@ function LineRow({l, asOf}: {l: MetroLine & {page: boolean}; asOf: string}) {
       noteLate={late}
       notePrefix={t('frame.list.col.late')}
       cost={l.cost?.cost_cr ? money(t, l.cost.cost_cr * 1e7, true) : null}
-      costNote={l.cost?.cost_cr && l.cost.scope === 'project' ? (l.cost.project_name ? t('metro.cost_project_named', {project: l.cost.project_name}) : t('metro.cost_project_short')) : null}
+      costNote={l.cost?.cost_cr && l.cost.scope === 'project' ? (l.cost.project_name ? t('metro.cost_project_named', {project: l.cost.project_name}) : t('metro.cost_project_short')) : l.cost?.cost_cr && l.cost.scope === 'part' ? t('metro.cost_part_short') : null}
       len={f.length_km ? t('frame.list.km', {km: km(f.length_km)}) : null}
       notKnown={t('frame.not_known')}
     />
@@ -111,7 +111,7 @@ export default async function MetroCityPage({params}: {params: Promise<{city: st
       chip: {kind: 'metro', status: l.status.key, late: l.status.late},
       fact: l.status.late && l.status.late_days ? t('metro.late_by', {duration: duration(t, addDays(asOf, -l.status.late_days), asOf)}) : l.facts.target ? t('metro.when_target', {date: date(t, l.facts.target)}) : null,
       late: !!(l.status.late && l.status.late_days),
-      cost: l.cost?.cost_cr ? (l.cost.scope === 'project' ? t('list.paren', {text: money(t, l.cost.cost_cr * 1e7, true), note: t('metro.cost_project_short')}) : money(t, l.cost.cost_cr * 1e7, true)) : null,
+      cost: l.cost?.cost_cr ? (l.cost.scope === 'project' || l.cost.scope === 'part' ? t('list.paren', {text: money(t, l.cost.cost_cr * 1e7, true), note: t(l.cost.scope === 'part' ? 'metro.cost_part_short' : 'metro.cost_project_short')}) : money(t, l.cost.cost_cr * 1e7, true)) : null,
       href: l.page ? metroHref(l.id) : null,
     };
   const n = (k: string) => lines.filter((l) => l.status.key === k).length;

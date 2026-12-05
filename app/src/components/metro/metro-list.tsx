@@ -105,7 +105,7 @@ function MetroRowItem({r, t, asOf}: {r: MetroListRow; t: ReturnType<typeof useT>
       noteLate={late}
       notePrefix={t('frame.list.col.late')}
       cost={r.cost_cr ? money(t, r.cost_cr * 1e7, true) : null}
-      costNote={r.cost_cr && r.cost_scope === 'project' ? t('metro.cost_project_short') : null}
+      costNote={r.cost_cr && r.cost_scope === 'project' ? t('metro.cost_project_short') : r.cost_cr && r.cost_scope === 'part' ? t('metro.cost_part_short') : null}
       len={r.length_km ? t('frame.list.km', {km: km(r.length_km)}) : null}
       notKnown={t('frame.not_known')}
     />

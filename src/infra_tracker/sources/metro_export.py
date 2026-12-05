@@ -181,7 +181,9 @@ def cost(a: dict) -> dict:
                           source=_src_label(first["source"]))
     else:
         km_note = plain.t("metro.cost.shared_km", km=plain.fmt_km(c["project_km"])) if c.get("project_km") else ""
-        main = plain.item("metro.cost.shared", cost=plain.fmt_cr(first["cost_cr"]), project=c["project_name"],
+        # an extension's cost is that stretch's, the line is longer (2.32); a shared project's covers this line and others
+        main = plain.item("metro.cost.part" if c["scope"] == "part" else "metro.cost.shared",
+                          cost=plain.fmt_cr(first["cost_cr"]), project=c["project_name"],
                           km_note=km_note, kind=kind, source=_src_label(first["source"]))
     out = {**main, "cost_cr": first["cost_cr"], "amount_inr": first["amount_inr"], "basis": first.get("basis_text"),
            "scope": c["scope"], "project": c["project"], "source": first["source"], "revision": None,
@@ -276,9 +278,17 @@ def _hist(conn, rid: str) -> list[dict]:
             head = plain.t("hist.baseline")
         elif v.kind in ("listed", "delisted", "relisted"):
             head = plain.t(f"metro.hist.{v.kind}")
+        scope_changed = any(c["field"] == "cost_scope" for c in changes)
+
+        def text(c):
+            if c["field"] == "cost_inr" and scope_changed and c["old"] and c["new"]:
+                # a phase's cost in place of an extension's: two figures for different works, never a rise or a cut
+                return plain.t("changes.cost.not_comparable", old=plain.fmt_cr(c["old"] / 1e7),
+                               new=plain.fmt_cr(c["new"] / 1e7))
+            return mr.change_text(c["field"], c["old"], c["new"])
         out.append({"version": v.version, "kind": v.kind, "snapshot_date": v.snapshot_date, "text": head,
                     "changes": [{**c, "label": plain.t(f"field.{c['field']}") if f"field.{c['field']}" in plain.strings()
-                                 else c["field"], "text": mr.change_text(c["field"], c["old"], c["new"])} for c in changes]})
+                                 else c["field"], "text": text(c)} for c in changes]})
     return out
 
 
@@ -319,6 +329,7 @@ def card(r: dict, a: dict, hist: list, events: list, stations: list, cat: mc.Cat
         "plain": {"what": what(a, cat), "where": where(a), "who": who(a), "cost": cost(a), "when": when(a)},
         "facts": {"length_km": a.get("length_km"), "stations": a.get("stations"), "open_km": a.get("open_km"),
                   "open_basis": a.get("open_basis"),  # 2.32: length | sections | figure | osm (measured on the map)
+                  "open_tier": a.get("open_tier"),  # 2.32: official | news | osm: who states the open length
                   "construction_type": a.get("construction_type"), "city": a["city"], "state": a["state"],
                   "system": a["system_name"], "corp": a["corp"], "parent": a.get("parent"), "termini": a.get("termini"),
                   # 2.32: a fully open line carries no works progress and no target (the history keeps them)
@@ -332,7 +343,7 @@ def card(r: dict, a: dict, hist: list, events: list, stations: list, cat: mc.Cat
                            "source_url": e.get("source_url"),
                            "extra": {k: v for k, v in (db.loads(e.get("data"), {}) or {}).items()
                                      if k in ("field", "old", "new", "delta_days", "delta_inr", "pct", "old_status",
-                                              "correction",
+                                              "correction", "opening", "section", "km",
                                               "new_status", "observed_on", "source", "source_title")}}
                           for e in events), key=lambda e: (e["date"] or "9999", e["id"])),
         "geometry": g, "centroid": [r["centroid_lon"], r["centroid_lat"]] if r.get("centroid_lon") is not None else None,
@@ -365,7 +376,7 @@ def min_row(r: dict, a: dict, c: dict) -> dict:
         "id": r["public_id"], "agency": r["agency"], "system": a["system"], "city": a["city"], "state": a["state"],
         "cat": metro_category(r["agency"]),  # 2.7: map filter, "metro" | "fast" (Namo Bharat RRTS)
         "name": r.get("name"), "corp": a["corp"], "status": st["key"], "status_text": st["label_long"],
-        "open_km": a.get("open_km"), "open_basis": a.get("open_basis"),  # 2.32
+        "open_km": a.get("open_km"), "open_basis": a.get("open_basis"), "open_tier": a.get("open_tier"),  # 2.32
         "length_km": a.get("length_km"), "stations": a.get("stations"),
         "late_by_days": st["late_by_days"], "target": None if _done(a) else a.get("target"),
         "cost_cr": (cst.get("latest") or {}).get("cost_cr"), "cost_scope": cst.get("scope"),
@@ -626,11 +637,11 @@ def build_index(rows, cards, mins, cat, freshness, src_rows, doc_counts, fact_co
         c["late"] += 1 if (m["late_by_days"] or 0) > 0 else 0
         # 2.32: the running length is each running line's open km (a fully open line counts its whole length, a
         # partly open one the sections a source says opened: metro_registry.open_length); the part measured on
-        # OpenStreetMap (a fully open line with no sourced length) is counted and said ("about"); a running line with
-        # no length and no open figure anywhere adds nothing and is counted in open_unknown
+        # OpenStreetMap or stated only by news (no official figure held) is counted and said ("about"); a running line
+        # with no length and no open figure anywhere adds nothing and is counted in open_unknown
         if m["status"] in ("fully_open", "partly_open"):
             c["open_km"] += m["open_km"] or 0
-            if m.get("open_basis") == "osm":
+            if m.get("open_basis") == "osm" or m.get("open_tier") == "news":
                 c["open_km_approx"] += m["open_km"] or 0
             if not m["open_km"]:
                 c["open_unknown"] += 1

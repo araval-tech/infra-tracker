@@ -710,6 +710,24 @@ or special train inaugurated is not a section opened. When a rule changes, bumpi
 read every stored document again once (no manual `extract --force`). A fully open line carries no works progress and no
 target on its card (the history keeps them).
 
+**Events are what a source reports, never our counting** (review of 2026-12-06). A `metro_section_opened` event is one
+section a source says opened on a day (`opening_events`: its stretch and km as the source states them, dated that
+day; openings within 180 days of the snapshot); every other section-opened event of the line is dropped at each
+snapshot (an earlier rule wrote them from changes in the counted length: "72 km now open, was 30"). A changed open
+length is never an event; neither are a work-done or cost figure appearing or disappearing, a cost whose scope changed,
+a cost stated no later than the one it replaces (a copied figure set aside), a rounding change, a removed target, or a
+status from a document dated more than 60 days before the last snapshot (an old document newly read). A status the
+source dates ("suspension of Monorail services from 20th September 2025", status value `date`) is dated that day. An
+earlier "now partly / fully open" on a line nothing of which is recorded open is dropped. Who states the open length is
+kept (`open_tier`: official | news | osm); a city's running length says "about" when part of it is measured on the map
+or stated only by news. A line's OpenStreetMap route length counts one direction of each service its relations name
+(`metro_osm.route_km`: a branch adds its own track, a reverse direction or a short-turn nothing; until 06-Dec-2026 only
+the longest relation counted, so Delhi's Blue and Green lines lost their branches). An extension's cost (catalogue
+`part`, or a one-line project that is not the whole line) is shown as that stretch's: "for X only, a part of this line"
+(cost scope `part`). A line's own cost statements join its project's lineage when the project is the whole line, so a
+newer official figure leads. The audit's `metro_open_km` check also flags `opening_not_recorded`: held documents whose
+titles report an opening in a city (official, or news from two publishers) newer than every opening we record there.
+
 Target dates keep their history (the date in the sanction order, then each later document's expected date; a later
 date in a later document is a slip). Costs keep their lineage (first sanctioned figure, later figures with kind and
 Δ%) and go to the shared `costs` table as `item_type metro_project`. Each daily snapshot is diffed with the stored

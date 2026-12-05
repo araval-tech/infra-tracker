@@ -1416,8 +1416,10 @@ def _source_events(conn, rid: str, row: dict, facts: list[dict]) -> int:
                    replace=event_type.startswith("rail_reported_"))  # one per list: it follows the first list now read
         n += state != "same"
 
+    # MoSPI's approval month only fills a gap: beside an approval another official source dates, it adds no event
+    own_sanction = any(x["field"] == "sanction_date" and x["source"] != "mospi_flash" for x in facts)
     for f in facts:
-        if f["field"] == "sanction_date":
+        if f["field"] == "sanction_date" and not (f["source"] == "mospi_flash" and own_sanction):
             body = next((x["value"] for x in facts if x["field"] == "approving_body" and x.get("doc_id") == f.get("doc_id")), None)
             ev("rail_sanctioned", f"sanction|{f['value']}|{f.get('doc_id')}", "sanction", f["value"], "actual",
                rail_plain.t("rail.ev.sanctioned", body=rail_plain.body_label(body)), f)

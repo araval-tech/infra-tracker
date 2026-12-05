@@ -236,6 +236,147 @@ Re-measured on a copy of the 04-Dec database with the report's numbers (`tracker
 `report_nhs` also reads "NH-347 C", "NH 752 I" and "NH 131 A" as 347C, 752I and 131A, and no longer takes a road the
 work only meets as its NH; two more MoRTH works became records of our own (113).
 
+## Railway and metro rows (05-Dec-2026)
+
+The same report lists the Ministry of Railways' ongoing projects (288 rows in the October 2026 edition) and MoHUA's
+urban public transport projects (31 rows: metro phases and lines, two station precinct works). They are now read and
+linked 1:1 to our rail projects and metro phases / lines (`sources/mospi_transit.py`; rules in the architecture
+section "MoSPI monthly Flash Report"). No rail project or metro line is created from a row.
+
+| October 2026 edition | rows | linked | held | skipped |
+|---|---:|---:|---:|---:|
+| Ministry of Railways, rail works (the other 4 rows are Kolkata Metro lines) | 284 | **177** | 77 | 30 (signalling / TCAS, workshops and factories, stations, test tracks, electrification-only works) |
+| metro (MoHUA's 31 urban public transport rows, the railway ministry's 4 Kolkata Metro rows) | 35 | **31** (29 phases / projects, 2 Kolkata lines) | 2 | 2 (station precinct works) |
+
+Every MoHUA metro row names a catalogue project (one name pattern added: "DMRTS Phase - IV [3 Priority
+Corridors]"); 28 of them agree with the cost we hold, one (Jaipur Phase 1C) has no cost of ours. Phases of several lines
+(Bengaluru Phase 2: four lines; Chennai Phase II: three) keep their figures at the phase, as PIB's phase figures do.
+
+Measured on a copy of the 05-Dec database (rail and metro snapshots and the export run before and after; nothing else
+changed):
+
+| | rail | metro |
+|---|---:|---:|
+| pages that change | 177 of 993 | 48 of 106 |
+| status: sanctioned / not published -> being built (newer "ongoing" listing with a start month) | 10 | 5 (approved -> being built: progress above 0 %) |
+| a target where none was published | 145 | 11 |
+| a published date in place of one worked out from "completed in N years" | - | 6 |
+| a target replaced by the report's | 0 (the report's dates fill gaps only) | 0 |
+| newly late against the report's date | **40** (37 against its revised date, 3 against the original; median 248 days, 2 over five years) | 0 |
+| late count on the home and list pages | 12 -> 52 | 16 -> 16 |
+| approval month where none was published | 131 | 8 |
+| latest cost changed (63 up, 9 by rounding only, 4 new) | 76 | 14 |
+
+Held rows by reason:
+
+| kind | reason | rows |
+|---|---|---:|
+| rail | no rail project of ours has these places | 40 |
+| rail | the row names much more than the record (a larger or combined project) | 10 |
+| rail | cost differs from ours | 7 |
+| rail | another kind of work | 6 |
+| rail | length differs | 5 |
+| rail | the name gives fewer than two places | 4 |
+| rail | more than one record fits | 3 |
+| rail | no cost to compare and the names only partly agree | 2 |
+| metro | more than one record fits | 2 |
+
+| sl | kind | state | row (as printed, cut) | why held |
+|---:|---|---|---|---|
+| 816 | metro | West Bengal | Dum Dum Airport-New Garia via Rajerhat - Construction of Metro Railway 32 km | fits more than one line: kolkata-yellow-line, kolkata-orange-line |
+| 820 | metro | West Bengal | Baranagar-Barrackpore & Dakshineswar - Construction of Metro Railway 14.5 km | fits more than one line: kolkata-blue-line, kolkata-pink-line |
+| 535 | rail | Andhra Pradesh | South Central Railway - Rail road over double line between Guntakal West-Mallapa Gate 9.64 | no rail project of ours has these places |
+| 536 | rail | Andhra Pradesh | Flyover between Pendurthi-Simhachalam North to avoid surface crossing at Simhachalam 7.135 | no rail project of ours has these places |
+| 537 | rail | Andhra Pradesh | 3rd & 4 th line Vadlapudi-Gate Jn. incl. tie line between Gangavaram Port- Visakhapatnam S | no rail project of ours has these places |
+| 542 | rail | Assam | Agthori-Kamakhya section with construction of new Rail-cum-Road bridge at Saraighat 7.20 k | 'Agthori – Kamakhya Doubling with New Rail cum Road Bridge at Sarighat' is another kind of work (doubling); 'Agthori – Kamakhya with new Rai |
+| 546 | rail | Assam | Guwahati-Dibrugarh via Tinsukia & Simaluguri-Dibrugarh 656 rkm | no rail project of ours has these places |
+| 547 | rail | Assam | Mariani-Jorhat Town-Furkating & Tinsukia Jn -Makum-Tirap & Makum-Dangri single line 174 rk | only 29% of the row's places are in 'Furkating – Tinsukia Doubling' |
+| 548 | rail | Assam | Harmuty-Murkongselek incl branch line 230 rkm Northeast Frontier Railway PB135/2018-19/COR | no rail project of ours has these places |
+| 552 | rail | Bihar | East Central Railway - Construction of Bulb line at Nabinagar Ankorah 17.49Km PB45/ECoR/20 | the name gives fewer than two places |
+| 558 | rail | Bihar | Fatuah-Islampur incl. material modification for extension of new line from Neora to Daniaw | only 33% of the row's places are in 'Daniawan – Biharsharif new line' |
+| 563 | rail | Bihar | Rampur Dumra-Tal-Rajendrapul - Addl bridge and doubling 14 km | no cost to compare and not all places agree with 'Rampur Dumra – Tal – Rajendrapul Doubling including Ganga Bridge' |
+| 572 | rail | Chhattisgarh | Boridand-Ambikapur 118.81 km Umbrella work PB57/2019-20/NR | 'Boridand – Ambikapur Doubling' is 80 km, the row 118.81 km |
+| 574 | rail | Chhattisgarh | 3rd & 4th line - Saragbundia & Madwarani 12.2 km PB72/NR/2022-23 | no rail project of ours has these places |
+| 576 | rail | Delhi | Anand Vihar-Tilak Bridge - 3rd & 4th line 9.77 km | cost differs from 'Anand Vihar – Tilak Bridge 3rd & 4th line' (37%) |
+| 577 | rail | Goa | Chandorgaon-Cansaulim rail flyover 16 km Umbrella work PB57/2019-20/NR | no rail project of ours has these places |
+| 580 | rail | Gujarat | Bhildi-Viramgam 157 km with new material modification for Mehsana-Taranga Hill 57.4 km - g | cost differs from 'Bhildi – Viramgam Gauge Conversion' (65%) |
+| 582 | rail | Gujarat | Petlad-Bhadran 22.5 km | no rail project of ours has these places |
+| 583 | rail | Gujarat | Samlaya-Timba Road 53.53 km | no rail project of ours has these places |
+| 584 | rail | Gujarat | Samni-Jambusar 24.08 km | no rail project of ours has these places |
+| 594 | rail | Gujarat | Miyagam-Karjan-Dabhoi-Samlaya 96.46 km- Gauge conversion with electrification | no rail project of ours has these places |
+| 597 | rail | Gujarat | Nadiad-Petlad 37.26 km | no rail project of ours has these places |
+| 598 | rail | Gujarat | New BG line intersection 5 nos between Geratpur-Sanand & Botad-Ahmedabad 16.51 km PB29/NR/ | 'Ahmedabad – Botad Gauge Conversion' is another kind of work (gauge_conversion) |
+| 599 | rail | Haryana | Doubling between Bhiwani - Dobh Bahali PB73/2023-24/NR | no rail project of ours has these places |
+| 602 | rail | Jharkhand | Pradhankhunta Jn-Patherdih Bazar-Bhojudih 17.1 km Umbrella work PB57/2019- 20/NR | no rail project of ours has these places |
+| 604 | rail | Jharkhand | Koderma-Ranchi 189 km | no rail project of ours has these places |
+| 606 | rail | Jharkhand | Gomoh - Flyover for down trains 20 km | no rail project of ours has these places |
+| 609 | rail | Jharkhand | Permanent diversion of fire affected Dhanbad-Chandrapura line by Dhanbad- Ispatnagar line  | no rail project of ours has these places |
+| 611 | rail | Karnataka | Toranagallu-Ranjitpura doubling 23 Km | cost differs from 'Toranagallu – Ranjithpura Doubling' (68%) |
+| 612 | rail | Karnataka | Yeshvanthpur Channasandra 21.7 km | the name gives fewer than two places |
+| 616 | rail | Karnataka | Hubli-Ankola 167 km | no rail project of ours has these places |
+| 619 | rail | Karnataka | Bangalore-Whitefield-Bangalore City-Krishnarajapuram 23.08 km - Quadrupling | no rail project of ours has these places |
+| 625 | rail | Kerala | Kumbalam-Turavur - Patch doubling 15.59 km | cost differs from 'Kumbalam – Thuravur doubling' (32%) |
+| 626 | rail | Kerala | Ernakulam-Kumbalam - Patch doubling 7.71 km | cost differs from 'Ernakulam – Kumbalam doubling' (26%) |
+| 631 | rail | Madhya Pradesh | Katni-Singrauli (261 km) | more than one rail project fits: 'Katni – Singrauli Doubling', 'Katni – Singrauli 3rd and 4th line' |
+| 632 | rail | Madhya Pradesh | Katni - Grade separator / bypass 21.50 km | 'Katni – Grade separator / Bypass' is 35 km, the row 21.5 km |
+| 633 | rail | Madhya Pradesh | Indore - Jabalpur 342 km | 'Indore – Budni New Line' is 205 km, the row 342 km |
+| 644 | rail | Maharashtra | Central Railway - Double chord line between Nilaje and Kopar 4.495 km PB34/CR/2023-24 | no rail project of ours has these places |
+| 657 | rail | Maharashtra | Nagbhir - Nagpur 106.15 km | no rail project of ours has these places |
+| 658 | rail | Maharashtra | Mumbai Urban Transport Project Phase-III/A | no rail project of ours has these places |
+| 659 | rail | Maharashtra | Mumbai Urban Transport Project Phase-III | no rail project of ours has these places |
+| 661 | rail | Meghalaya | Byrnihat-Shillong 108.4 km | cost differs from 'Byrnihat – Shillong' (51%) |
+| 662 | rail | Andhra Pradesh, Karnataka | Cuddapah-Bangalore Bangarapet 255.4 km | no rail project of ours has these places |
+| 667 | rail | Andhra Pradesh, Maharashtra, Telangana | Akola-Dhone via Purna, Mudkhed, Secunderabad, Mehboobnagar excl. Purna- Mudkhed & Bolarum- | only 33% of the row's places are in 'Secunderabad – Mehboobnagar Doubling' |
+| 668 | rail | Andhra Pradesh, Odisha | Vizianagaram-SambalpurTitlagarh - 3rd line 264.60 km | no rail project of ours has these places |
+| 673 | rail | Andhra Pradesh, Tamil Nadu | Renigunta 9.60 km, Wadi 7.60 km & Gooty 3.8 km - Bypass | no rail project of ours has these places |
+| 676 | rail | Andhra Pradesh, Telangana | South Central Railway- Rail connectivity to Amaravati, Capital of Andhra Pradesh Errupalem | no rail project of ours has these places |
+| 679 | rail | Andhra Pradesh, Telangana | Vijayawada19.50 km & Kazipet10.65 km -Byepass line | 'Kazipet – Vijaywada 3rd line' is another kind of work (third_line) |
+| 683 | rail | Assam, Tripura | Badarpur-Jiribam, Katakhal-Bhairabi & Badarpur-Karimganj-Sabroom incl Karimganj- Maishasan | only 18% of the row's places are in 'Agartala – Sabroom New Line'; only 18% of the row's places are in 'Agartala – Akhaura New Line' |
+| 692 | rail | Bihar, Uttar Pradesh | Construction of surface traingle between Bhadaura and new crossing station Karma Dildarnag | no rail project of ours has these places |
+| 697 | rail | Chhattisgarh, Maharashtra | 4th line - Bhilai-Bhilai nagar 8.8 km PB72/NR/2022-23 | more than one rail project fits: '4th line – Bhilai – Durg link cabin', '4th line – Bhilai – Bhilainagar' |
+| 709 | rail | Gujarat, Rajasthan | Ahmedabad-Himmatnagar-Udaipur 299.2 km incl. Modasa-Shamlaji Road 22.53 km | no cost to compare and not all places agree with 'Ahmedabad – Himmatnagar – Udaipur gauge conversion' |
+| 719 | rail | Jharkhand, West Bengal | Dankuni-Chandanpur- 4th line25.41 km as 1st phase of Dankuni-Saktigarh 4th line with new m | only 40% of the row's places are in 'Saktigarh – Chandanpur 4th line' |
+| 730 | rail | Madhya Pradesh, Maharashtra | Ratlam-Mhow-Khandwa-Akola 472.64 km including material modification for Fatehabad-Chandraw | 'Ratlam – Akola Gauge Conversion' is another kind of work (gauge_conversion); only 25% of the row's places are in 'Ratlam – Khandwa Gauge Co |
+| 732 | rail | Madhya Pradesh, Maharashtra | Mumbai Urban Transport Project Phase-II | the name gives fewer than two places |
+| 745 | rail | Puducherry, Tamil Nadu | Tiruchchirappalli-Nagore-Karaikal with extension of Nagapattinam-Velankani- Tiruthiraipund | only 33% of the row's places are in 'Karaikal – Peralam new line' |
+| 748 | rail | Uttar Pradesh, West Bengal | Sainthia, Sitarampur, Mughalsarai, Allahabad & Etawah - Bypass 35 km | only 40% of the row's places are in 'Mughalsarai – Allahabad 3rd line' |
+| 749 | rail | Odisha | Bondamunda - Rourkela - 4th line 9.3 km | no rail project of ours has these places |
+| 750 | rail | Odisha | Brundamal - Jharsuguda - Fly-over connection for joining down line 6.6 km | no rail project of ours has these places |
+| 751 | rail | Odisha | 3rd & 4th line between Sarla - Sason 8 km PB73/2023-24/NR | no rail project of ours has these places |
+| 752 | rail | Odisha | Rourkela-Bondamunda A-Cabin 5th line 10 km Umbrella work PB57/2019-20/NR | no rail project of ours has these places |
+| 754 | rail | Odisha | Construction of Paradeep- Badabandha 3rd & 4th line 18.51 km PB34/ECOR/2023-24 | 'Cuttack – Paradeep (Badabandha) 3rd and 4th Line' is 72 km, the row 18.51 km |
+| 763 | rail | Odisha | Jarapaada-Budhapank with flyover at Talcher Road - 3rd & 4th line 47 44 km | 'Jarapada – Budhapank 3rd & 4th Line with flyover at Talcher' is 101 km, the row 44 km |
+| 767 | rail | Odisha | Talcher-Angul - New line with Y-connection at Talcher 14.475 km umbrella work PB23/2018-19 | no rail project of ours has these places |
+| 768 | rail | Odisha | Baghuapal-Fly-over 20 km | no rail project of ours has these places |
+| 770 | rail | Odisha | Gandhamardan iron ore mines to Goaldih railway Station 12.76 km PB29/NR/2022-23 | no rail project of ours has these places |
+| 774 | rail | Rajasthan | Ajmer-Chittaurgarh-Udaipur 300 km, incl. material modifications for extension from Udaipur | no rail project of ours has these places |
+| 776 | rail | Rajasthan | North Western Railway- New broad gauge line between Merta city- Ras 51.40 km & Bypass at M | 'Merta City – Ras & Bypass at Merta Road new line' is another kind of work (new_line) |
+| 780 | rail | Rajasthan | Dholpur-Sirmuttra with extension to Gangapur City 144.6 km | more than one rail project fits: 'Dholpur – Sirmuttra Gauge Conversion with new line extension upto Gangapur City', 'Dholpur – Sirmuttra Gau |
+| 784 | rail | Rajasthan | Sawaimadhopur - Bypass line 6.98 km Umbrella work PB57/2019-20/NR | the name gives fewer than two places |
+| 787 | rail | Tamil Nadu | Mayiladuturai-Tiruvarur-Karaikkudi & Tiruturaipundi-Agastiyampalli, incl restoration of Ne | only 22% of the row's places are in 'Mannargudi – Pattukkottai new line'; only 33% of the row's places are in 'Mayiladuturai – Karaikkudi ga |
+| 791 | rail | Tamil Nadu | Rameswaram-Dhanushkodi - New line 17.2 km umbrella work PB23/2018-19/NR | no rail project of ours has these places |
+| 804 | rail | Uttar Pradesh | Lalitpur - Birari with flyover at Lalitpur 15.80 km | 'Lalitpur – Birari Doubling' is another kind of work (doubling) |
+| 805 | rail | Uttar Pradesh | Allahabad-Bamhrauli - 4th line 10 km with fly-over at Subedarganj | no rail project of ours has these places |
+| 807 | rail | Uttar Pradesh | Aligarh-Daud Khan - 3rd line 6.9 km & construction of flyover at Daud Khan | cost differs from 'Aligarh – Daud Khan 3rd line' (40%) |
+| 808 | rail | Uttar Pradesh | Bhandai - Flyover for Etawah bound down trains 10 km | no rail project of ours has these places |
+| 812 | rail | Uttar Pradesh | Aligarh-Harduaganj flyover 22 km | no rail project of ours has these places |
+| 814 | rail | West Bengal | Kalinarayanpur-Krishnanagar with Krishnanagar-Shantipur-Nabadwipghat - GC, Krishnanagar-Ch | only 15% of the row's places are in 'Nabadwipghat – Nabadwipdham new line'; only 15% of the row's places are in 'Naihati – Ranaghat 3rd line |
+| 815 | rail | West Bengal | Tarakeswar-Bishnupur with extension upto Dhaniakhali, Arambagh-Irphala, Irphala- Ghatal 11 | only 27% of the row's places are in 'Tarakeshwar – Bishnupur New Line' |
+
+Not done, for a decision:
+
+* **Rail statuses and late counts follow the report.** Rail and metro pages have no agency record, so the report is
+  one more official source in their registries and its "ongoing" listing moves 10 rail and 5 metro statuses (chips,
+  counts and the map too) and 40 rail pages become late. On road pages the counts keep the agency's own status;
+  doing the same here would need the road pages' separate "reported" lead on the rail and metro pages.
+* **The report's dates replace no target.** Letting the newest official date win (the rail registry's own rule for
+  Parliament answers) would change 32 rail and 25 metro targets, some earlier than the one shown (Patna: Sep-2030 per
+  Parliament, Jun-2027 per the report), and end "late" on 6 rail and 10 metro pages; not done.
+* **Jaipur Metro Phase 1C** is in the report as approved; the catalogue shows that line only once a sanction is
+  published, and the report alone does not reveal it.
+* **Held rows with no rail project of ours (40)**: the rail registry makes projects from Parliament's and PIB's lists;
+  these rows could become rail projects the same way, not done without a decision.
+
 ## Next
 
 1. KPPP (row 3): a tender source of its own (not GePNIC), road departments only (PWD, KRDCL, KSHIP, BBMP, BMRCL,

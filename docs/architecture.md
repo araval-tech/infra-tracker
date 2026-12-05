@@ -1016,6 +1016,42 @@ relink | status [--held]`, daily step `mospi` (before `enrich`). Survey: `docs/r
   completion date the finish tile shows the report's target month, late once that month has passed (`reportTarget`);
   the home and list counts keep the record's own status. 35 pages on 04-Dec-2026 (29 MoRTH, 6 NHIDCL), all with a
   report target, 15 of them past it.
+* **Railway and metro rows** (`sources/mospi_transit.py`, added 05-Dec-2026). The Ministry of Railways' rows and
+  MoHUA's urban public transport rows (metro / RRTS) are kept beside the road ones (other MoHUA sectors and every
+  other ministry are skipped), and linked 1:1, never guessed:
+  * railway rows -> our rail projects (`rail_registry`): every place of the record's name (or an alias) in the row's
+    name and at least half of the row's places in the record's (references such as "Umbrella work PB57/2019-20/NR",
+    the zone's name, lengths and excluded sections taken out first), the same state, a compatible kind of work and
+    length, the same zone when both give one, and the cost agreeing within 25 % where the record holds one (or our
+    figure lying between the report's original and revised cost: projects are re-costed over the years). A record
+    without a cost needs all of the row's places or the length within 10 %. A candidate is ruled out only by a stated
+    disagreement; two left, the row is held. Signalling (TCAS, Kavach), workshops, factories, station redevelopment,
+    test tracks and electrification-only works (CORE) are skipped: no rail project of ours is one.
+  * metro rows -> the catalogue's project (phase) the name names (`metro_catalogue.match_projects` within the row's
+    state), else the one line whose name or two ends it names (Kolkata's lines, which the railway ministry builds);
+    the corporation must not be another city's and the cost must agree where we hold one. A phase of several lines
+    keeps its figures at the phase (scope "project", as for PIB's phase figures), never on one line or a package.
+  * no rail project or metro line is created from a row (the rail registry's projects come from Parliament's and
+    PIB's lists, the metro lines from the catalogue): unmatched rows are held, with the reason
+    (`tracker mospi status --held`).
+* **Into the rail and metro pages.** Nothing is stored in the rail or metro tables: the rail snapshot reads the linked
+  rows as observations routed to their project by id (`mospi_transit.rail_observations`, source `mospi_flash`,
+  official), the metro snapshot as facts on the phase or line (`metro_facts`, source `mospi`, official). Both
+  registries then apply their own rules, with the road pages' rules for a second-hand register (`app/DESIGN.md`):
+  a newer "ongoing" listing (with a start month) leads over an older sanctioned or unpublished status and never
+  undoes a completion; the original date of completion (the promise) and the revised one are the target only where
+  no other official source gives one, else they are listed beside it (rail events "by <date> (the date set at
+  approval)" / "by <date>"; metro target history); the original cost fills a missing sanctioned cost, a revised cost
+  is the latest cost when not below the newest figure another official source gives (the report can raise the cost
+  shown, never lower it); the approval month fills a missing sanction date; progress and (rail) expenditure are the
+  newest. A metro line the catalogue shows only once sanctioned is not revealed by the report alone.
+* **First run (05-Dec-2026, October 2026 edition, on a copy of the database):** railway rows 177 of 284 linked, 77 held,
+  30 skipped; metro rows 31 of 35 linked (29 MoHUA phases and projects, 2 Kolkata lines), 2 held, 2 skipped (station
+  precinct works). 177 rail pages and 48 metro line pages change. Rail: 145 projects get a target where none was
+  published (40 of them past it, so the rail late count goes 12 -> 52), 131 an approval month, 10 move from
+  sanctioned / not published to being built; metro: 11 lines get a target, 6 a published date in place of one worked
+  out from "completed in N years", 5 move from approved to being built; no metro line becomes late. Held rows and
+  the alternatives: `docs/research/new-sources-2026-12.md`.
 
 ## NH network map (approximate routes along the NH)
 

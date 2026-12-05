@@ -292,3 +292,23 @@ def test_metro_report_dates_fill_a_gap_and_hidden_lines_stay_hidden():
     assert mr.resolve_line(cat, hidden, {sanc["subject"]: [sanc]}, {}, {}, date(2026, 12, 5)) is None
     assert mr.resolve_line(cat, hidden, {sanc["subject"]: [{**sanc, "source": "pib", "id": "s2"}]}, {}, {},
                            date(2026, 12, 5)) is not None
+
+
+def test_rail_report_approval_adds_no_event_beside_an_official_one(engine):
+    doc = {"id": "d", "url": URL, "title": "Flash", "published_at": "2026-11-25"}
+    o = rr._obs("mospi_flash", doc, name="Alpha-Betapur", quote="q")
+    rr._fact(o, "sanction_date", "2019-08", as_of="2019-08", confidence=0.85)
+    pib = rr._obs("rail_pib", {**doc, "id": "p", "published_at": "2019-07-17"}, name="Alpha – Betapur", quote="q")
+    rr._fact(pib, "sanction_date", "2019-07-17", confidence=0.9)
+    facts = [{**f, "source": ob["source"], "doc_id": ob["doc_id"], "url": ob["url"], "quote_verified": True}
+             for ob in (o, pib) for f in ob["facts"]]
+    with engine.begin() as conn:
+        rr._source_events(conn, "rail:ir-a-b", {"status_key": "sanctioned", "flagship": None}, facts)
+        dates = sorted(e.event_date for e in conn.execute(select(db.events).where(
+            db.events.c.event_type == "rail_sanctioned")))
+    assert dates == ["2019-07-17"]
+    with engine.begin() as conn:  # alone, the report's month is the approval
+        rr._source_events(conn, "rail:ir-c-d", {"status_key": "sanctioned", "flagship": None}, facts[:1])
+        assert conn.execute(select(db.events.c.event_date).where(db.events.c.item_id == "rail:ir-c-d",
+                                                                db.events.c.event_type == "rail_sanctioned")).scalar() \
+            == "2019-08"

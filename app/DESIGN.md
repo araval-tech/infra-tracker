@@ -224,6 +224,12 @@ map colour and the national counts:
   When the agency publishes no completion date, the finish tile shows the register's target month ("Target Aug-2026 ·
   3 mo past the report's target", `reportTarget`); an agency date stays the promise and the register's revision shows
   in the promise replay. The home and list late counts keep the record's own status and date (unchanged).
+  Rail and metro pages (added 2026-12-05): there is no agency record there, every fact is a document, so the Flash
+  Report's railway and metro rows are one more official source in the rail and metro registries
+  (`sources/mospi_transit.py`), under the same rules: a newer "ongoing" listing leads over an older sanctioned or
+  unpublished status (never over a completion); the report's dates are the target only where no other official source
+  gives one (they are listed beside it otherwise); its revised cost can raise the cost shown, never lower it. The
+  status the registry resolves is the page's, so chips, counts and the map follow it.
 - **Work done, awaiting sign-off**: under construction at 99–100% work done in NHAI's own numbers. Its own status
   (`work_done`, drawn in the completed grey, a little heavier); "Was due …", no running "late by" counter (we don't
   know when the work finished).

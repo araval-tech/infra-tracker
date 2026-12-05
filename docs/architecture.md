@@ -554,6 +554,17 @@ progress percentage per project found), DFCCIL (robots.txt `Disallow: /`), NHSRC
 (docs/research/award-sources.md), zonal railway sites (documents' reuse terms not stated on the page read: a decision
 for the owner, like the Pink Book).
 
+**Reality check of 05-Dec-2026 (rail).** Duplicates: `rail_registry.merge_duplicates` merges projects that are one
+work under two ids (the same places by `rail_common.canon_places`: one spelling per place, fused words split, order
+ignored; the same kind, or one not known; lengths within 10 % or 3 km); the kept id has no length suffix or spelling
+artefact, a zone's own id before `ir`; the other is delisted with `attrs.merged_into`, exported as `rail/index.json`
+`merged` and redirected by `app/scripts/postbuild.mjs`. Lengths far apart (Ramganjmandi - Bhopal 189 / 277 km) stay
+apart. Statuses: `survey` (listed among surveys taken up), a "delayed due to land acquisition" list -> `sanctioned`,
+a status cell that says only "Under land acquisition" -> `sanctioned_not_started` until a source reports work, and
+`dropped` when the newest answer says "not taken forward" (never late). Prose: "the section from A to B (N km) has
+been commissioned" after a sentence naming the project gives its open km. Money: a column in hectares ("Balance Land
+to be acquired (in ha)") is never an outlay. Audit: `rail_late_basis`, `rail_duplicates`.
+
 **History.** Each `tracker rail run` rebuilds every project from the stored documents and diffs it field by field
 with the stored row (`attrs.tracked`): status, target date, sanctioned / latest cost and km commissioned changes
 become `registry_project_versions` rows and events (`registry_status_changed`, `scheduled_completion_changed`,
@@ -1044,11 +1055,11 @@ relink | status [--held]`, daily step `mospi` (before `enrich`). Survey: `docs/r
   every project is late or not against one basis, the newest official statement of its completion date
   (`rail_registry.current_target`): the report's current date (revised, else original) is dated by the report's month,
   so where the report lists a work it is the target and an older Cabinet "completed in N years" promise stays beside
-  it as an event ("by <date> (the date set at approval)"). A date the report prints that cannot be one (a revised
-  date before the original, at or before the start of work or before the approval; October 2026: 10 railway rows, e.g.
-  Hathua - Bhatni start 01/2022, revised 03/2015) is never a target (`mospi_transit.current_doc`): the original date is
-  used and the card carries a data-quality note; the audit's `rail_late_basis` check flags any page measured against
-  an impossible or an older target. The original cost fills a missing sanctioned cost, a revised cost
+  it as an event ("by <date> (MoSPI's original date)"). A date the report prints that cannot be one (at or before
+  the month work started, or before the approval; October 2026: Hathua - Bhatni start 01/2022, revised 03/2015) is
+  never a target (`mospi_transit.current_doc`): the original date is used and the card carries a data-quality note. A
+  revised date earlier than the original one is possible (a work brought forward) and is used. The audit's
+  `rail_late_basis` check flags any page measured against an impossible or an older target. The original cost fills a missing sanctioned cost, a revised cost
   is the latest cost when not below the newest figure another official source gives (the report can raise the cost
   shown, never lower it); the approval month fills a missing sanction date; progress and (rail) expenditure are the
   newest. A metro line the catalogue shows only once sanctioned is not revealed by the report alone.

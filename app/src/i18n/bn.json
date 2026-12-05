@@ -1699,21 +1699,25 @@
     "status": {
       "sanctioned": "অনুমোদিত, কাজের খবর এখনও নেই",
       "announced": "ঘোষণা হয়েছে, অনুমোদন হয়নি",
+      "survey": "সমীক্ষা চলছে, অনুমোদন হয়নি",
       "dpr": "প্রকল্প রিপোর্ট তৈরি হচ্ছে",
       "sanctioned_not_started": "অনুমোদিত, কাজ শুরু হয়নি",
       "under_construction": "কাজ চলছে",
       "partly_commissioned": "আংশিক চালু",
       "commissioned": "চালু",
+      "dropped": "আর এগোনো হয়নি",
       "not_published": "অবস্থা জানানো হয়নি"
     },
     "status_short": {
       "sanctioned": "অনুমোদিত",
       "announced": "ঘোষণা",
+      "survey": "সমীক্ষা",
       "dpr": "DPR ধাপে",
       "sanctioned_not_started": "শুরু হয়নি",
       "under_construction": "কাজ চলছে",
       "partly_commissioned": "আংশিক চালু",
       "commissioned": "চালু",
+      "dropped": "বাদ",
       "not_published": "অবস্থা জানানো হয়নি"
     },
     "s": {
@@ -2286,6 +2290,10 @@
         "early": {
           "one": "আরও {n}টি এখনও প্রকল্প রিপোর্টের স্তরে",
           "other": "আরও {n}টি এখনও প্রকল্প রিপোর্টের স্তরে"
+        },
+        "survey": {
+          "one": "আরও {n}টি এখনও সমীক্ষার স্তরে",
+          "other": "আরও {n}টি এখনও সমীক্ষার স্তরে"
         }
       },
       "sources": "মন্ত্রিসভার বিজ্ঞপ্তি ও লোকসভায় দেওয়া উত্তর থেকে নেওয়া।"

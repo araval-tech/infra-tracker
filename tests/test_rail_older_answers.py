@@ -306,8 +306,9 @@ def test_no_record_without_works_says_taken_up(engine):
     rail_registry.snapshot(engine, CFG, today=date(2026, 4, 2), run_id="t2", geometry={})
     st, taken, surv = statuses(), events("rail_reported_taken_up"), events("rail_reported_survey")
     assert {r.split("-")[1]: s for r, s in st.items()} == {
-        "aaa": "under_construction", "hhh": "dpr", "kkk": "not_published", "mmm": "dpr", "ooo": "under_construction",
-        "qqq": "not_published", "sss": "not_published", "uuu": "under_construction"}
+        # kkk: a list of surveys taken up; qqq: its own cell says "FLS sanctioned" (a survey): status survey (06-Dec-2026)
+        "aaa": "under_construction", "hhh": "dpr", "kkk": "survey", "mmm": "dpr", "ooo": "under_construction",
+        "qqq": "survey", "sss": "not_published", "uuu": "under_construction"}
     assert {r.split("-")[1] for r in taken} == {"aaa", "ooo", "uuu"}
     assert not [r for r in taken if st[r] in ("dpr", "not_published", "announced")]
     # the survey event: the project's own row, its source and date, before any approval

@@ -670,15 +670,30 @@ def test_rail_late_basis():
                 "source_url": "https://x"}
     reg = {r["id"]: r for r in (rail("rail:a", "2015-03", "2006-04"), rail("rail:b", "2022-03", "2018-02"),
                                 rail("rail:c", "2033-07", "2018-02"), rail("rail:d", "2021-01", "2022-05"),
-                                rail("rail:e", "2015-03", "2013-11"))}
+                                rail("rail:e", "2015-03", "2016-04"))}
     facts = [fact("rail:a", "report_date_set_aside", {"revised": "2015-03", "why": "before_start"}),
              fact("rail:b", "target_completion", {"date": "2022-03", "basis": "fy_end"}, "rail_pib", "2018-02-20"),
              fact("rail:b", "target_completion", {"date": "2033-07", "basis": "report"}),
              fact("rail:c", "target_completion", {"date": "2022-03", "basis": "fy_end"}, "rail_pib", "2018-02-20"),
              fact("rail:c", "target_completion", {"date": "2033-07", "basis": "report"}),
-             # the code before 06-Dec-2026: no set-aside fact, the report's revised date before its original one
+             # the code before 06-Dec-2026: no set-aside fact; a target before the approval
              fact("rail:e", "target_completion", {"date": "2022-12", "basis": "original"}, as_of="2013-11"),
              fact("rail:e", "target_completion", {"date": "2015-03", "basis": "report"})]
     got = rules(A.check_rail_late_basis(data(registry=reg, rail_facts=facts)))
     assert got == {("rail-a", "impossible_target"), ("rail-b", "target_not_newest"), ("rail-d", "impossible_target"),
                    ("rail-e", "impossible_target")}
+
+
+def test_rail_duplicates():
+    def rail(rid, name, kind, km, st):
+        return {"id": rid, "public_id": rid.replace(":", "-"), "layer": "rail_registry", "agency": "rail", "name": name,
+                "project_type": kind, "length_km": km, "status_key": st, "states": []}
+    reg = {r["id"]: r for r in (
+        rail("rail:ir-trivandrum-kanyakumari-doubling", "Trivandrum – Kanyakumari Doubling", "doubling", 87, "under_construction"),
+        rail("rail:ir-thiruvananthapuram-kanyakumari-doubling", "Thiruvananthapuram – Kanyakumari doubling", "doubling", 86.6,
+             "under_construction"),
+        rail("rail:ir-ramganjmandi-bhopal-new-line", "Ramganjmandi – Bhopal New Line", "new_line", 189, "under_construction"),
+        rail("rail:ir-ramganjmandi-bhopal-new-line-277km", "Ramganjmandi – Bhopal New Line", "new_line", 277,
+             "partly_commissioned"))}
+    got = rules(A.check_rail_duplicates(data(registry=reg)))
+    assert got == {("rail-ir-trivandrum-kanyakumari-doubling", "same_work_two_pages")}

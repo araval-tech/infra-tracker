@@ -131,7 +131,7 @@ export function railData(r: RailView, tip: string, fast: boolean): TransitData {
   // the open share: the reported commissioned km over the length; a commissioned project is open end to end
   const open = r.facts.commissioned_km ?? (st === 'commissioned' ? total : null);
   const frac = st === 'commissioned' ? 1 : open !== null && total ? Math.max(0, Math.min(1, open / total)) : 0;
-  const k: FxKind = approx ? 'approx' : st === 'not_published' ? 'unk' : st === 'announced' || st === 'dpr' || st === 'sanctioned' || st === 'sanctioned_not_started' ? 'plan' : r.late ? 'late' : 'build';
+  const k: FxKind = approx ? 'approx' : st === 'not_published' || st === 'dropped' ? 'unk' : st === 'announced' || st === 'survey' || st === 'dpr' || st === 'sanctioned' || st === 'sanctioned_not_started' ? 'plan' : r.late ? 'late' : 'build';
   const c = fast ? '--fast' : r.late ? '--late' : st === 'not_published' || k === 'plan' ? '--notstarted-2' : '--rail';
   return {
     fam: fast ? 'fast' : 'rail',

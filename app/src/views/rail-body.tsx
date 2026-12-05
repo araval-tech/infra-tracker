@@ -28,7 +28,7 @@ export type RailModel = {id: string; r: RailView; meta: {as_of: string; data_mod
 
 export const crore = (t: T, cr: number) => money(t, cr * 1e7, true);
 // announced / DPR stage: not approved, so no target and nothing to be late against
-const NOT_APPROVED = new Set(['announced', 'dpr']);
+const NOT_APPROVED = new Set(['announced', 'survey', 'dpr']);
 // how late, from the count of days ("Late by 1 year and 5 months"; the late text's own part is r.late.late_by, with
 // the days in brackets): never cut out of the English sentence
 export const lateShort = (r: RailView, t: T) => (r.late ? t('metro.late_by', {duration: movedBy(t, r.late.days)}) : null);

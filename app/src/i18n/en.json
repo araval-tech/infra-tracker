@@ -1699,21 +1699,25 @@
     "status": {
       "sanctioned": "Approved, no work reported yet",
       "announced": "Announced, not approved",
+      "survey": "Survey under way, not approved",
       "dpr": "Project report being prepared",
       "sanctioned_not_started": "Approved, not started",
       "under_construction": "Being built",
       "partly_commissioned": "Partly open",
       "commissioned": "Open",
+      "dropped": "Not taken forward",
       "not_published": "No status given"
     },
     "status_short": {
       "sanctioned": "Approved",
       "announced": "Announced",
+      "survey": "Survey",
       "dpr": "DPR stage",
       "sanctioned_not_started": "Not started",
       "under_construction": "Being built",
       "partly_commissioned": "Partly open",
       "commissioned": "Open",
+      "dropped": "Dropped",
       "not_published": "No status given"
     },
     "s": {
@@ -2286,6 +2290,10 @@
         "early": {
           "one": "{n} more is at project-report stage",
           "other": "{n} more are at project-report stage"
+        },
+        "survey": {
+          "one": "{n} more is at survey stage",
+          "other": "{n} more are at survey stage"
         }
       },
       "sources": "From Cabinet releases and Lok Sabha answers."

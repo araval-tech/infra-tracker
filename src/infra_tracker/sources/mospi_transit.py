@@ -182,8 +182,12 @@ def match_rail(r: dict, recs: list[dict]) -> dict:
     name = clean_rail_name(r["name"])
     kind, km, states = fine_kind(name), km_of(r["name"]), set(_states(r))
     toks = place_tokens(name)
+    if len(toks) == 1 and len(toks[0].split()) == 2:
+        toks = toks[0].split()  # 'Yeshvanthpur Channasandra 21.7 km': two places with no dash between them
     if len(toks) < 2:
         return {"status": "held", "why": "the name gives fewer than two places"}
+    m_via = re.search(r"(?i)\bvia\s+([A-Za-z][A-Za-z .]+?)(?:\s+\d|,|$)", name)
+    via = [w for w in place_tokens(m_via.group(1))] if m_via else []
     near, fits = [], []
     for c in recs:
         fwd = max((name_match(toks, t) for t in c["tokens"]), default=0.0)
@@ -198,6 +202,11 @@ def match_rail(r: dict, recs: list[dict]) -> dict:
             continue
         if not kinds_compatible(c["kind"], kind):
             near.append((c, f"{c['name']!r} is another kind of work ({c['kind']})"))
+            continue
+        if via and c["kind"] not in ("new_line", "unknown", None) and not any(
+                name_match([v], t) or any(v in x or x in v for x in t) for v in via for t in c["tokens"]):
+            # "Madurai-Tuticorin via Aruppukkottai" is the new line through Aruppukkottai, not the doubling of the line
+            near.append((c, f"the row runs via {', '.join(via)}, {c['name']!r} ({c['kind']}) does not"))
             continue
         if not km_compatible(c["km"], km):
             near.append((c, f"{c['name']!r} is {c['km']:g} km, the row {km:g} km"))
@@ -421,8 +430,10 @@ def doc_problem(d: str | None, r: dict) -> str | None:
     completion 03/2015). None when the date is possible (or absent)."""
     if not d:
         return None
-    if r.get("start") and d <= r["start"]:
+    if r.get("start") and d < r["start"]:
         return "before_start"
+    if r.get("start") and d == r["start"]:
+        return "at_start"
     if r.get("approval") and d < r["approval"]:
         return "before_approval"
     return None
@@ -430,13 +441,14 @@ def doc_problem(d: str | None, r: dict) -> str | None:
 
 def current_doc(r: dict) -> tuple[str | None, dict | None]:
     """The report's current date of completion of a row: the revised date when it is a possible one, else the original
-    date when that is possible. A revised date before the original one, at or before the start of work or before the
-    approval is the report's own error (October 2026: 10 railway rows): it is never a target, and the second value
-    says what was set aside and why ({"revised": "2015-03", "why": "before_start"})."""
+    date when that is possible. A date at or before the month work started, or before the approval, is the report's own
+    error (October 2026: Hathua - Bhatni, Munirabad - Mahabubnagar, Rowghat - Jagdalpur): it is never a target, and the
+    second value says what was set aside and why ({"revised": "2015-03", "why": "before_start"}). A revised date earlier
+    than the original one is possible (a work brought forward; Rajkot - Kanalus 10/2026 -> 06/2026): it is used."""
     orig, rev = r.get("doc_original"), r.get("doc_revised")
     orig_ok = orig if orig and not doc_problem(orig, r) else None
     if rev:
-        why = doc_problem(rev, r) or ("before_original" if orig and rev < orig else None)
+        why = doc_problem(rev, r)
         if not why:
             return rev, None
         return orig_ok, {"revised": rev, "why": why}

@@ -84,6 +84,15 @@ NH in MoRTH's lists) and the state & city roads hub and its state lists have tra
 
 Measured counts are in the table at the end ("Measured, 29-Nov-2026").
 
+**Server builds** (`SITE_HOSTING=server`, `app/scripts/hosting.mjs`; for our own server, [../deploy-server.md](../deploy-server.md),
+not live yet): there is no budget. Every language gets every English page in the order above, then the tender detail
+page, the builders' hub and pages, and the highway, rail and state/city road projects
+(`app/src/app/[lang]/{p,r,s,builder,builders,tenders/t}/`). Nothing is re-rendered in place: the long-tail pages get
+the plain body (`src/generated/long-tail.ts`), no page bodies go to the browser, `inPageTitles` is empty, a
+language's page list in the browser is `["*"]` (every site page), and the switcher links each language's own copy
+(`lib/lang-links.ts`), so "Not in <language> yet" never shows. The server redirects an old `?lang=hi` address of a
+long-tail page to `/hi/...`.
+
 ## Strings
 
 - Site strings: `app/src/i18n/<lang>.json` (English `en.json`; the six translations are maintained by the translation

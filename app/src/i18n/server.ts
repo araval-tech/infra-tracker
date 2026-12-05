@@ -27,6 +27,9 @@ const PAGES = (plan as {locales?: Record<string, {pages: string[]}>}).locales ??
 for (const l of Object.keys(UI) as Exclude<Locale, 'en'>[]) registerLocale(l, UI[l], BE[l], beEn as Be, OTHER_LOCALES.includes(l) ? PAGES[l]?.pages ?? [] : []);
 
 const HAS = new Map(OTHER_LOCALES.map((l) => [l, new Set(PAGES[l]?.pages ?? [])]));
+/** Every page is in every language of this build (SITE_HOSTING=server, our own server: no file budget), so nothing is
+ *  re-rendered in place (scripts/prepare-i18n.mjs). */
+export const EVERY_PAGE = (plan as {everyPage?: boolean}).everyPage === true && OTHER_LOCALES.length > 0;
 
 /** The English paths a language has its own page for, in the order prepare-i18n chose them. */
 export const translatedPages = (l: Locale): string[] => (l === 'en' ? [] : PAGES[l]?.pages ?? []);

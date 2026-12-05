@@ -13,6 +13,7 @@ import {fileURLToPath} from 'node:url';
 import {LOCALE_INFO} from '../src/i18n/locales.ts';
 import {stabilizeDir} from './stable-cards.mjs';
 import {offloadedIn} from './offload.mjs';
+import {ON_SERVER, PAGES_FILE_LIMIT} from './hosting.mjs';
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', process.argv[2] ?? process.env.EXPORT_DIR ?? 'out');
 // A page a language does not have (a static route like /hi/privacy/ when that language shows its strings in English,
 // src/i18n/fallback.json) is rendered by Next as a 404 at that address: removed too, so only the pages
@@ -58,9 +59,14 @@ const walk = (d, prune) => {
   }
 };
 walk(OUT, true);
-const inR2 = offloadedIn(OUT); // served from R2, not deployed to Pages (scripts/offload.mjs)
-console.log(`postbuild: removed ${removed} navigation payload files; ${files} files (${files - inR2} for Pages, ${inR2} for R2), ${(bytes / 1024 / 1024).toFixed(0)} MB in ${OUT}`);
-if (files - inR2 > 20000) console.warn('postbuild: over Cloudflare Pages\' 20,000-file limit');
+if (ON_SERVER) {
+  // our own server (SITE_HOSTING=server, docs/deploy-server.md) serves the whole export: no file limit, no R2
+  console.log(`postbuild: removed ${removed} navigation payload files; ${files} files, ${(bytes / 1024 / 1024).toFixed(0)} MB in ${OUT} (for our own server)`);
+} else {
+  const inR2 = offloadedIn(OUT); // served from R2, not deployed to Pages (scripts/offload.mjs)
+  console.log(`postbuild: removed ${removed} navigation payload files; ${files} files (${files - inR2} for Pages, ${inR2} for R2), ${(bytes / 1024 / 1024).toFixed(0)} MB in ${OUT}`);
+  if (files - inR2 > PAGES_FILE_LIMIT) console.warn('postbuild: over Cloudflare Pages\' 20,000-file limit');
+}
 
 // The per-project files as served (R2): without the day-stamped parts, so a daily push uploads only the projects that
 // changed (scripts/stable-cards.mjs; the pages were rendered from the full cards above)

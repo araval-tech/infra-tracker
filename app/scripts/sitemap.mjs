@@ -14,6 +14,7 @@ import {readFileSync, writeFileSync, readdirSync, statSync, mkdirSync, rmSync, e
 import {join, dirname, relative, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {offloadedIn} from './offload.mjs';
+import {ON_SERVER, PAGES_FILE_LIMIT} from './hosting.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, process.argv[2] ?? process.env.EXPORT_DIR ?? 'out');
@@ -102,10 +103,12 @@ let total = 0;
 (function count(dir) {
   for (const f of readdirSync(dir)) statSync(join(dir, f)).isDirectory() ? count(join(dir, f)) : total++;
 })(OUT);
-// the per-project and per-tender files are served from R2 (scripts/offload.mjs): only the rest goes to Pages
-const inR2 = offloadedIn(OUT);
-console.log(`sitemap: ${files.reduce((a, f) => a + f.n, 0)} URLs in ${files.length} files (${files.map((f) => `${f.file.replace('sitemaps/', '')} ${f.n}`).join(', ')}); ${skipped} pages left out (alias or noindex); robots.txt ${INDEXABLE ? 'OPEN, names the sitemap' : 'closed (SITE_INDEXABLE is off)'}; ${total} files in the export (${total - inR2} for Pages, ${inR2} for R2)`);
-if (total - inR2 > 20000) {
+// the per-project and per-tender files are served from R2 (scripts/offload.mjs): only the rest goes to Pages; our own
+// server (SITE_HOSTING=server) serves the whole export and has no file limit
+const inR2 = ON_SERVER ? 0 : offloadedIn(OUT);
+const where = ON_SERVER ? 'for our own server' : `${total - inR2} for Pages, ${inR2} for R2`;
+console.log(`sitemap: ${files.reduce((a, f) => a + f.n, 0)} URLs in ${files.length} files (${files.map((f) => `${f.file.replace('sitemaps/', '')} ${f.n}`).join(', ')}); ${skipped} pages left out (alias or noindex); robots.txt ${INDEXABLE ? 'OPEN, names the sitemap' : 'closed (SITE_INDEXABLE is off)'}; ${total} files in the export (${where})`);
+if (!ON_SERVER && total - inR2 > PAGES_FILE_LIMIT) {
   console.error("sitemap: the export is over Cloudflare Pages' 20,000-file limit");
   process.exitCode = 1;
 }

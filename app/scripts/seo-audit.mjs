@@ -11,6 +11,7 @@ import {readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdirSyn
 import {join, dirname, relative, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {offloadedIn} from './offload.mjs';
+import {ON_SERVER} from './hosting.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, process.argv[2] ?? process.env.EXPORT_DIR ?? 'out');
@@ -214,10 +215,14 @@ for (const path of paths) {
   if (!alternates.has(path)) fail('translated page without hreflang alternates', path);
 }
 for (const [path, alt] of alternates) {
-  const en = enPath(path);
+  // an alias (a project page whose canonical is another record's, in a build where projects have their language
+  // copies: SITE_HOSTING=server) carries its canonical page's language versions, not its own address
+  const me = info.get(path);
+  const self = me?.alias ? me.canonical.slice(SITE.length) : path;
+  const en = enPath(self);
   if (alt['x-default'] !== SITE + en) fail('hreflang x-default is not the English page', path, alt['x-default']);
   const own = alt[langOf(path) === 'en' ? 'en-IN' : LANG_TAG[langOf(path)]];
-  if (own !== SITE + path) fail('hreflang does not name the page itself', path, own);
+  if (own !== SITE + self) fail('hreflang does not name the page itself', path, own);
   for (const [tag, url] of Object.entries(alt)) {
     const p = url.replace(SITE, '');
     if (!pageSet.has(p)) {
@@ -292,9 +297,10 @@ else {
 // FILE_BUDGET leaves room for the data to grow before anyone has to think about it again: the same number as
 // FILE_GUARD in scripts/prepare-i18n.mjs, which fits the translated pages under it (17,500 since 01-Dec-2026, when the
 // NH pages and the state & city roads lists got their translated copies; 16,500 before).
-const FILE_BUDGET = Number(process.env.FILE_BUDGET ?? 17500);
+// Our own server (SITE_HOSTING=server, docs/deploy-server.md) has no file limit and serves the whole export.
+const FILE_BUDGET = ON_SERVER ? Infinity : Number(process.env.FILE_BUDGET ?? 17500);
 // the per-project files in scripts/offload.mjs go to R2, not Pages (docs/r2.md)
-const inR2 = offloadedIn(OUT);
+const inR2 = ON_SERVER ? 0 : offloadedIn(OUT);
 files -= inR2;
 if (files > FILE_BUDGET) fail(`the export has more than ${FILE_BUDGET} files (Cloudflare Pages stops at 20,000)`, '/', `${files} files`);
 let payloads = 0;
@@ -332,7 +338,11 @@ const headerNoindex = /^\s*X-Robots-Tag:.*noindex/im.test(headers.split(/\n\s*\n
 // ---- report
 const L = [];
 L.push(`SEO audit of ${relative(ROOT, OUT)}/ for ${SITE}`);
-L.push(`${paths.length} pages (${own.length} stand for themselves, ${paths.length - own.length} alias); ${files} files for Pages, ${inR2} in R2 (Cloudflare Pages limit 20,000; this audit fails above ${FILE_BUDGET})`);
+L.push(
+  ON_SERVER
+    ? `${paths.length} pages (${own.length} stand for themselves, ${paths.length - own.length} alias); ${files} files for our own server (SITE_HOSTING=server: no file limit)`
+    : `${paths.length} pages (${own.length} stand for themselves, ${paths.length - own.length} alias); ${files} files for Pages, ${inR2} in R2 (Cloudflare Pages limit 20,000; this audit fails above ${FILE_BUDGET})`,
+);
 if (langs.length) L.push(`languages: English ${paths.filter((p) => langOf(p) === 'en').length} pages; ${langs.map((l) => `${l} ${paths.filter((p) => langOf(p) === l).length}`).join(', ')}; ${alternates.size} pages carry hreflang alternates`);
 L.push('');
 L.push('page type            pages  title>60  desc>160  JSON-LD');

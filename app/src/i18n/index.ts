@@ -112,8 +112,14 @@ export function inEnglish(locale: Locale, key: string): boolean {
 const tCache = new Map<Locale, T>();
 type Loaded = {ui: Dict; be: BeDict | null; beEn: BeDict | null; pages: Set<string>};
 const REG = new Map<Locale, Loaded>([['en', {ui: en as Dict, be: null, beEn: null, pages: new Set()}]]);
+/** A site page's path (not a data, map or script file): "/", "/c/x/", "/tenders/t/". */
+const SITE_PAGE = /^\/(?!(?:_next|api|d|data|geo|og|sitemaps|vendor)\/)(?:[^?#.]*\/)?$/;
+/** Whether a language has its own page for an English path. A page list of ["*"] (a build with every page in every
+ *  language, SITE_HOSTING=server: scripts/prepare-i18n.mjs) has every site page. */
+const hasOwn = (pages: Set<string>, path: string) => pages.has(path) || (pages.has('*') && SITE_PAGE.test(path));
 /** Make a language's files known (server: '@/i18n/server'; browser: the LocaleProvider once they have loaded).
- *  `pages`: the English paths this language has its own page for (.data/i18n.json, scripts/prepare-i18n.mjs). */
+ *  `pages`: the English paths this language has its own page for (.data/i18n.json, scripts/prepare-i18n.mjs), or
+ *  ["*"] for all of them. */
 export function registerLocale(locale: Locale, ui: Dict, be: BeDict | null, beEn: BeDict | null, pages: string[] = []) {
   REG.set(locale, {ui, be, beEn, pages: new Set(pages)});
   tCache.delete(locale);
@@ -193,7 +199,7 @@ function makeT(locale: Locale, L: Loaded): T {
     return fill(resolve(k), k, params);
   };
   fn.msg = (m) => renderMsg(fn, L, m);
-  fn.hasPage = (path) => locale === 'en' || L.pages.has(path);
+  fn.hasPage = (path) => locale === 'en' || hasOwn(L.pages, path);
   fn.place = (name) => (name ? placeIn(names, name) : '');
   fn.href = (path) => localizeHref(locale, L.pages, path);
   return fn;
@@ -205,7 +211,7 @@ function localizeHref(locale: Locale, pages: Set<string>, href: string): string 
   const path = m?.[1] ?? href;
   const query = m?.[2] ?? '';
   const hash = m?.[3] ?? '';
-  if (pages.has(path)) return `/${locale}${path}${query}${hash}`;
+  if (hasOwn(pages, path)) return `/${locale}${path}${query}${hash}`;
   if (IN_PAGE.test(path) && !/[?&]lang=/.test(query)) return `${path}${query ? query + '&' : '?'}lang=${locale}${hash}`;
   return href;
 }

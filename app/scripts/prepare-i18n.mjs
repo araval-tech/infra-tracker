@@ -23,13 +23,23 @@
 // corridors and metro lines elsewhere; then the NH pages (its own states' first, the ones with projects before the
 // ones from MoRTH's lists alone). Project, rail-project and state/city-road pages and the builder pages are never
 // copied: their in-page language choice renders them in the browser from the same data.
+//
+// SITE_HOSTING=server (our own server, docs/deploy-server.md; scripts/hosting.mjs): there is no file budget. Every
+// language gets every English page, in the same order, then the long-tail pages too (the tender detail page, the
+// builders, the highway, rail and state/city road projects), so the switcher always leads to the same page and never
+// says "Not in <language> yet". The in-page re-render is then not needed: the long-tail pages get the plain body
+// (src/generated/long-tail.ts as in an English-only build) and the browser loads no page bodies or page lists
+// (a language's list is ["*"]: every site page).
 import {readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync} from 'node:fs';
 import {join, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {parseLocales, ALL_LOCALES} from '../src/i18n/locales.ts';
 import {offloadedIn} from './offload.mjs';
+import {BUILD_HOSTING as HOSTING} from './hosting.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+// SITE_HOSTING alone, never the previous build's mode (scripts/hosting.mjs)
+const ON_SERVER = HOSTING === 'server';
 const DATA = join(ROOT, '.data');
 const PUB = join(ROOT, 'public');
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
@@ -88,6 +98,7 @@ export function plan(locales) {
   // agency pages are translated, builder pages are English only (scripts/prepare-firms.mjs, contract 2.21)
   const agencies = readOpt(join(DATA, 'agencies.json'), {rows: []}).rows ?? [];
   const builders = readOpt(join(DATA, 'builders.json'), {rows: []}).rows ?? [];
+  const projectIds = readOpt(join(DATA, 'ids.json'), pages.p); // the /p/ pages that are built (lib/data.ts getPageIds)
   const tPages = new Set(pages.t);
   // the state hubs that are built (src/lib/hub.ts getHubs: a hub with nothing to count is not built)
   const hubs = (browse.hubs ?? []).filter((h) => {
@@ -120,12 +131,14 @@ export function plan(locales) {
     pages.p.length + pages.c.length + pages.m.length + pages.mc.length + pages.r.length + (roads.rows.length || 1) + pages.t.length +
     browse.states.length + browse.nhs.length + hubs.length + browse.rail.states.length + (roads.states.length || 1) +
     (agencies.length ? 1 + agencies.length : 0) + (builders.length ? 1 + builders.length : 0);
-  const publicFiles = countFiles(PUB) - offloadedIn(PUB); // the per-project files are served from R2 (docs/r2.md)
+  // the per-project files are served from R2 on Pages (docs/r2.md); a server build serves them itself
+  const publicFiles = countFiles(PUB) - (ON_SERVER ? 0 : offloadedIn(PUB));
   const others = locales.filter((l) => l !== 'en');
   const sitemaps = 7 + others.length; // sitemap.xml + 6 children, + one per language
   const englishFiles = english + publicFiles + NEXT_FILES + 2 + 6; // + robots.txt, sitemap.xml, 6 child sitemaps
   const room = FILE_GUARD - MARGIN - englishFiles - (others.length ? SHARED_EXTRA : 0) - others.length * PER_LOCALE_EXTRA;
-  const budget = Math.max(0, room);
+  // our own server: no file limit, so no budget
+  const budget = ON_SERVER ? Infinity : Math.max(0, room);
 
   // a language that shows a whole page's strings in English (src/i18n/fallback.json, e.g. `privacy.`) does not get
   // that page: it would only repeat the English page under another address
@@ -172,13 +185,24 @@ export function plan(locales) {
     // before the ones from MoRTH's lists alone
     const nhRank = (x) => (nhStates.get(x.slug).some((s) => home.has(slugify(s))) ? 0 : 1);
     for (const x of [...browse.nhs].sort((a, b) => nhRank(a) - nhRank(b) || (b.n > 0) - (a.n > 0) || b.n - a.n || nhOrder(a, b))) add(`/highways/${x.slug}/`);
+    // our own server: the long-tail pages as well, so that every English page has its copy in every language
+    if (ON_SERVER) {
+      add('/tenders/t/');
+      if (builders.length) {
+        add('/builders/');
+        for (const b of builders) add(`/builder/${b.slug}/`);
+      }
+      for (const id of projectIds) add(`/p/${id}/`);
+      for (const id of pages.r) add(`/r/${id}/`);
+      for (const r of roads.rows) add(`/s/${r.id}/`);
+    }
     const kept = order.filter((p) => !skip.has(p));
     out[l] = {candidates: kept.length, kept, english: [...skip]};
   }
   // share the room by readers (SPEAKERS): a language that needs less than its share takes what it needs and the rest
   // goes back to the others, again by readers, until every share is used or every language has all its pages
-  const caps = Object.fromEntries(others.map((l) => [l, 0]));
-  let left = budget;
+  const caps = Object.fromEntries(others.map((l) => [l, ON_SERVER ? out[l].kept.length : 0]));
+  let left = ON_SERVER ? 0 : budget;
   let open = others.filter((l) => out[l].kept.length > 0);
   while (left > 0 && open.length) {
     const w = open.reduce((a, l) => a + (SPEAKERS[l] ?? 1), 0);
@@ -198,7 +222,9 @@ export function plan(locales) {
     out[l] = {candidates: out[l].candidates, pages: out[l].kept.slice(0, caps[l]), english: out[l].english};
   }
   const cap = others.length ? Math.min(...others.map((l) => caps[l])) : 0;
-  return {englishFiles, english, publicFiles, guard: FILE_GUARD, margin: MARGIN, cap, caps, sitemaps, locales: out};
+  // everyPage: every language has every English page (a server build with nothing shown in English, fallback.json)
+  const everyPage = ON_SERVER && others.every((l) => !out[l].english.length);
+  return {hosting: HOSTING, everyPage, englishFiles, english, publicFiles, guard: ON_SERVER ? null : FILE_GUARD, margin: MARGIN, cap, caps, sitemaps, locales: out};
 }
 
 function main() {
@@ -215,7 +241,8 @@ function main() {
   writeFileSync(join(DATA, 'site-facts.json'), JSON.stringify({roads: (roads.total ?? 0) > 0}));
   const p = plan(locales);
   writeFileSync(join(DATA, "i18n.json"), JSON.stringify({enabled: locales, ...p}, null, 1));
-  for (const l of Object.keys(p.locales)) writeFileSync(join(DATA, 'strings', `pages.${l}.json`), JSON.stringify(p.locales[l].pages));
+  // the browser's copy of a language's page list (t.href, t.hasPage); ["*"] when the language has every page
+  for (const l of Object.keys(p.locales)) writeFileSync(join(DATA, 'strings', `pages.${l}.json`), JSON.stringify(p.everyPage ? ['*'] : p.locales[l].pages));
 
   const others = locales.filter((l) => l !== 'en');
   const loaders = others
@@ -224,7 +251,9 @@ function main() {
   // the page bodies the in-page language choice renders (src/views/), for the kinds that have one: the long-tail pages
   // and the builder pages (lib/lang-links.ts, IN_PAGE in src/i18n/index.ts)
   const VIEWS = {p: 'project-body', r: 'rail-body', s: 'road-body', builder: 'builder-body', builders: 'builders-body'};
-  const bodies = others.length
+  // (none when every page has its copy in every language: nothing is re-rendered in place)
+  const inPage = others.length > 0 && !p.everyPage;
+  const bodies = inPage
     ? Object.entries(VIEWS)
         .filter(([, f]) => existsSync(join(ROOT, 'src', 'views', f + '.tsx')))
         .map(([k, f]) => `  ${k}: () => import('@/views/${f}'),\n`)
@@ -244,13 +273,14 @@ export const BODIES: Partial<Record<InPageKind, () => Promise<unknown>>> = {${bo
 `;
   const gen = join(ROOT, 'src', 'generated', 'i18n-loaders.ts');
   if (!existsSync(gen) || readFileSync(gen, 'utf8') !== ts) writeFileSync(gen, ts);
-  const lt = others.length
+  const lt = inPage
     ? `// Generated by scripts/prepare-i18n.mjs for NEXT_PUBLIC_LOCALES=${locales.join(',')}: the in-page language choice of long-tail and builder pages.\nexport {LongTail} from '@/components/lang/long-tail';\n`
-    : `// Generated by scripts/prepare-i18n.mjs for an English-only build: no in-page language choice, the page body as it is.\nimport type {InPageKind} from '@/components/lang/in-page';\n\nexport const LongTail = ({children}: {kind: InPageKind; model: unknown; titles?: unknown; children: React.ReactNode}) => children;\n`;
+    : `// Generated by scripts/prepare-i18n.mjs for ${others.length ? 'a build with every page in every language (SITE_HOSTING=server)' : 'an English-only build'}: no in-page language choice, the page body as it is.\nimport type {InPageKind} from '@/components/lang/in-page';\n\nexport const LongTail = ({children}: {kind: InPageKind; model: unknown; titles?: unknown; children: React.ReactNode}) => children;\n`;
   const ltFile = join(ROOT, 'src', 'generated', 'long-tail.ts');
   if (!existsSync(ltFile) || readFileSync(ltFile, 'utf8') !== lt) writeFileSync(ltFile, lt);
   const line = Object.entries(p.locales).map(([l, x]) => `${l} ${x.pages.length}/${x.candidates}`).join(', ');
-  console.log(`prepare-i18n: ${locales.join(',')}; English export ~${p.englishFiles} files; ${others.length ? `translated pages by readers (${line})` : 'English only'}`);
+  const how = ON_SERVER ? 'every page in every language, no file budget (SITE_HOSTING=server)' : 'translated pages by readers';
+  console.log(`prepare-i18n: ${locales.join(',')}; English export ~${p.englishFiles} files; ${others.length ? `${how} (${line})` : 'English only'}`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main();

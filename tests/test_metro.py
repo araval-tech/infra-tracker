@@ -947,3 +947,38 @@ def test_services_suspended_take_a_line_off_the_running_length(meng, cat):
     assert r["status_key"] == "on_hold" and a["open_km"] is None and a["suspended_km"] == 19.54
     files = mx_export.build(meng, today=date(2026, 12, 5), cat=cat)
     assert {c["city"]: c for c in files[mx_export.INDEX]["cities"]}["Mumbai"]["open_km"] == 0
+
+
+def test_an_official_date_overtaking_a_news_date_is_marked_a_correction(meng, cat):
+    with meng.begin() as conn:
+        _put(conn, "line:cmrl-line-5", "progress_pct", {"number": 50.0}, doc_id="q1943", published="2026-07-30")
+        _put(conn, "line:cmrl-line-5", "target_date", {"date": "2027-03", "text": "March 2027"}, doc_id="n1",
+             source="news", tier="news", url="https://example.com/cmrl", published="2026-11-23")
+    mr.snapshot(meng, cat, today=date(2026, 12, 1), log=lambda *a: None)
+    with meng.begin() as conn:  # the corporation's own date: official, so it leads (RC4)
+        _put(conn, "line:cmrl-line-5", "target_date", {"date": "2028-12", "text": "end of 2028"}, doc_id="c1",
+             source="corp", url="https://chennaimetrorail.org/project-status-2/", published="2026-11-11")
+    mr.snapshot(meng, cat, today=date(2026, 12, 5), log=lambda *a: None)
+    with meng.connect() as conn:
+        ev = conn.execute(select(db.events).where(db.events.c.item_id == "metro:cmrl-line-5",
+                                                  db.events.c.event_type == "scheduled_completion_changed")).fetchall()
+    data = [db.loads(e.data) for e in ev]
+    assert any(d.get("new") == "2028-12" and d.get("correction") == "source_precedence"
+               and (d["old_tier"], d["new_tier"]) == ("news", "official") for d in data)
+    files = mx_export.build(meng, today=date(2026, 12, 5), cat=cat)
+    card = files[mx_export.CARD.format(id="metro-cmrl-line-5")]
+    assert any((e["extra"] or {}).get("correction") == "source_precedence" for e in card["events"])
+
+
+def test_late_text_against_a_phase_date_and_a_news_date():
+    base = {"status": "partly_open", "target": "2025-03", "target_scope": "project",
+            "target_project": "Bangalore Metro Rail Project Phase 2", "target_passed": True, "target_passed_extent_unknown": True,
+            "target_source": {"source": "sansad", "tier": "official", "date": "2023-12-21", "url": "https://sansad.in/x"}}
+    st = mx_export.status_block({**base, "late": True, "late_by_days": 614}, date(2026, 12, 5))
+    # late against the phase's official date, and said to be the phase's
+    assert st["late"] and "for the whole Bangalore Metro Rail Project Phase 2" in st["late_text"]
+    assert "not called late" not in st["late_text"]
+    news = {**base, "target_scope": "line", "target_project": None, "late": None, "late_by_days": None, "target_tier": "news",
+            "target_source": {"source": "news", "tier": "news", "date": "2025-06-01", "url": "https://example.com/n"}}
+    st = mx_export.status_block(news, date(2026, 12, 5))
+    assert not st["late"] and "only news reports is not counted as late" in st["late_text"]

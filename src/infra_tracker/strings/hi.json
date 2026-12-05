@@ -651,6 +651,7 @@
   "metro.late.extent_unknown": "लक्ष्य की तारीख़ {target} ({source}) बीत चुकी है; कितनी लंबाई खुली है, इसकी पुष्टि नहीं, इसलिए देरी नहीं मानी गई",
   "metro.late.no_date": "लक्ष्य की कोई आधिकारिक तारीख़ जारी नहीं की गई",
   "metro.late.passed": "लक्ष्य की तारीख़ {target} ({source}) बीत चुकी है; खुलने या नई तारीख़ का कोई आधिकारिक रिकॉर्ड नहीं",
+  "metro.late.news_only": "लक्ष्य की तारीख़ {target} ({source}) बीत चुकी है; केवल समाचारों में बताई गई तारीख़ को देरी में नहीं गिना जाता",
   "metro.package.kind.civil": "सिविल काम (वायाडक्ट, स्टेशन, सुरंगें)",
   "metro.package.kind.depot": "डिपो",
   "metro.package.kind.track": "पटरी",

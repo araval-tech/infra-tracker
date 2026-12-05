@@ -649,6 +649,7 @@
   "metro.late.extent_unknown": "Target {target} ({source}) has passed; open length unconfirmed, so not called late",
   "metro.late.no_date": "No official target published",
   "metro.late.passed": "Target {target} ({source}) has passed; no official record of an opening or a new date",
+  "metro.late.news_only": "Target {target} ({source}) has passed; a date only news reports is not counted as late",
   "metro.package.kind.civil": "Civil works (viaduct, stations, tunnels)",
   "metro.package.kind.depot": "Depot",
   "metro.package.kind.track": "Track",

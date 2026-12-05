@@ -819,7 +819,15 @@ def change_text(field: str, old, new) -> str:
     return plain.t("hist.field", label=label, old=fmt(old), new=fmt(new))
 
 
-def events_for_change(rid: str, ch: dict, snapshot_date: str, res: dict, changes: list[dict] | None = None) -> list[dict]:
+def _tier_of(ref: dict | None) -> str | None:
+    """'official' | 'report' | 'news' for a target's source reference (MoSPI's report apart from other official text)."""
+    if not ref:
+        return None
+    return "report" if ref.get("source") == MOSPI else ("official" if ref.get("tier") == "official" else ref.get("tier"))
+
+
+def events_for_change(rid: str, ch: dict, snapshot_date: str, res: dict, changes: list[dict] | None = None,
+                      prev_attrs: dict | None = None) -> list[dict]:
     f, old, new = ch["field"], ch["old"], ch["new"]
     if f not in EVENT_FIELDS:
         return []
@@ -845,6 +853,12 @@ def events_for_change(rid: str, ch: dict, snapshot_date: str, res: dict, changes
     if f == "scheduled_completion_date":
         if old and new:
             data["delta_days"] = days_between(new, old)
+        old_tier, new_tier = _tier_of((prev_attrs or {}).get("target_source")), _tier_of(res.get("target_source"))
+        if old and new and old_tier and new_tier and old_tier != new_tier:
+            # the date shown changed because another kind of source now leads (an official date over a news one,
+            # RC4), not because anyone re-dated the work: kept in the record's history, never a "pushed back" entry
+            data["correction"] = "source_precedence"
+            data["old_tier"], data["new_tier"] = old_tier, new_tier
         return [{**base, "event_type": "scheduled_completion_changed", "stage": "completion",
                  "event_date": new or snapshot_date, "date_kind": "planned" if new else "reported", "data": data}]
     if f == "cost_inr":
@@ -920,7 +934,7 @@ def apply(conn, ctx, rows: dict[str, dict], results: dict[str, dict], *, snapsho
                 emit_event(conn, ctx, **_presence_event(rid, "relisted", row, snapshot_date))
                 stats["events"] += 1
             for ch in changes:
-                for ev in events_for_change(rid, ch, snapshot_date, results[rid], changes):
+                for ev in events_for_change(rid, ch, snapshot_date, results[rid], changes, prev.get("attrs") or {}):
                     emit_event(conn, ctx, **ev)
                     stats["events"] += 1
         else:

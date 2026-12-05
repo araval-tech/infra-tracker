@@ -11,8 +11,16 @@
 //   - outbound_click {link_host}: the host of an outside link (the official source), never its path;
 //   - share {method}, follow {action, kind}, tellus_submit: a count each, no text;
 //   - no user id, no Google signals, no ad signals, no coordinates.
+//
+// The same Accept / Reject also decides whether the ads on reading pages may be personalised (src/lib/ads.ts): the
+// banner is there when either is switched on (CONSENT_ON). Google Analytics itself is unchanged by ads: nothing of it
+// loads before Accept.
+import {ADS_ON, isAdHost, isAdPage, setAdConsent} from './ads';
+
 export const GA_ID = (process.env.NEXT_PUBLIC_GA_ID ?? '').trim();
 export const GA_ON = /^G-[A-Z0-9]{4,20}$/.test(GA_ID);
+/** a choice to ask for: visitor statistics, ads, or both */
+export const CONSENT_ON = GA_ON || ADS_ON;
 
 const KEY = 'kch-consent';
 /** inline, in <head>: put a stored choice on <html data-consent> before anything is painted */
@@ -28,7 +36,7 @@ type Win = Window & {dataLayer?: unknown[]; gtag?: (...a: unknown[]) => void} & 
 let loaded = false;
 
 export function getConsent(): Consent | null {
-  if (!GA_ON || typeof window === 'undefined') return null;
+  if (!CONSENT_ON || typeof window === 'undefined') return null;
   try {
     const v = window.localStorage.getItem(KEY);
     return v === 'granted' || v === 'denied' ? v : null;
@@ -71,6 +79,8 @@ export function clearGaCookies() {
 //   - addresses (page, referrer): origin + path, never a "?query" or "#fragment";
 //   - one page_view per page address per page load (a filter or place picked on the page is not a new page);
 //   - anything else gtag.js tries to send to a Google host (ads, audiences, signals) is not sent at all.
+// The one exception: on a page that carries ads (src/lib/ads.ts), the ad script's own requests to AdSense's hosts pass
+// untouched (gtag.js sends nothing there).
 const EVENTS: Record<string, string[]> = {
   page_view: [],
   user_engagement: [],
@@ -166,9 +176,11 @@ function installGate(): boolean {
   if (gated) return true;
   const nav = window.navigator;
   if (typeof nav.sendBeacon !== 'function' || typeof window.fetch !== 'function') return false;
+  const adPage = ADS_ON && isAdPage(window.location.pathname);
   const isGoogle = (href: string) => {
     try {
-      return GOOGLE_HOST.test(new URL(href, window.location.href).hostname);
+      const host = new URL(href, window.location.href).hostname;
+      return GOOGLE_HOST.test(host) && !(adPage && isAdHost(host));
     } catch {
       return false;
     }
@@ -246,7 +258,7 @@ function stop() {
 
 /** Remember the choice (this browser only) and act on it at once. */
 export function setConsent(v: Consent) {
-  if (!GA_ON || typeof window === 'undefined') return;
+  if (!CONSENT_ON || typeof window === 'undefined') return;
   try {
     window.localStorage.setItem(KEY, v);
   } catch {
@@ -254,6 +266,7 @@ export function setConsent(v: Consent) {
   }
   if (v === 'granted') start();
   else stop();
+  setAdConsent(v);
   window.dispatchEvent(new CustomEvent(CONSENT_CHANGE, {detail: v}));
 }
 

@@ -2,13 +2,16 @@
 
 Status (rail.status.<key>):
   sanctioned              approved (Cabinet / CCEA); no source reports work on the ground yet
-  sanctioned_not_started  a source says work has not started
+  sanctioned_not_started  a source says work has not started: the newest status cell says it is under land
+                          acquisition, and nothing reports work (progress, a section under way or open)
   under_construction      Parliament lists it among projects "taken up"; with sections commissioned it is partly
                           commissioned instead
   partly_commissioned     some sections reported commissioned: "X of Y km open"
   commissioned            listed as completed / fully commissioned by an official source
+  dropped                 the newest official answer says it is not taken forward; never late
   not_published           no status in any source
   announced               announced by the government (Budget speech / PIB / Parliament); not sanctioned
+  survey                  Parliament lists it among the surveys taken up; no project report or sanction yet
   dpr                     the detailed project report is being prepared (an official source says so); not sanctioned
   Announced and DPR-stage projects have no completion date and are never late.
 Late: a project that is not commissioned is late when its current official target has passed: the newest official
@@ -103,7 +106,7 @@ def change_text(field: str, old, new) -> str:
 # card fields
 # ---------------------------------------------------------------------------
 
-NOT_APPROVED = ("announced", "dpr")
+NOT_APPROVED = ("announced", "survey", "dpr")
 
 
 def what(r: dict) -> dict:
@@ -248,9 +251,19 @@ def status_block(r: dict, today: date) -> dict:
         story = item("rail.story.partly", done=fmt_km(done) or "?", total=fmt_km(total) or "?")
     elif key == "commissioned":
         story = item("rail.story.commissioned", source=source_label(sf.get("source")), date=fmt_date(as_of) or "—")
+    elif key == "sanctioned" and not r.get("sanction_date"):
+        # approved by a list of the Railways (land-delayed works), no approval date published
+        story = item("rail.story.sanctioned_listed", source=source_label(sf.get("source")), date=fmt_date(as_of) or "—")
     elif key == "sanctioned":
         story = item("rail.story.sanctioned", body=body_label(r.get("approving_body")),
                      date=fmt_date(r.get("sanction_date")) or "—")
+    elif key == "sanctioned_not_started":
+        # the cell said "Under land acquisition", or only "Recently sanctioned" (no land claimed then)
+        recent = (sf.get("value") if isinstance(sf, dict) else None) == "recent"
+        story = item("rail.story.recently_sanctioned" if recent else "rail.story.land_stage",
+                     source=source_label(sf.get("source")), date=fmt_date(as_of) or "—")
+    elif key == "dropped":
+        story = item("rail.story.dropped", source=source_label(sf.get("source")), date=fmt_date(as_of) or "—")
     elif key in NOT_APPROVED:
         story = item(f"rail.story.{key}", source=source_label(sf.get("source")), date=fmt_date(as_of) or "—")
     late, days = r.get("late"), r.get("late_by_days")
@@ -261,6 +274,8 @@ def status_block(r: dict, today: date) -> dict:
     if key in NOT_APPROVED:
         out["late"], out["late_by_days"] = None, None
         out["late_text"] = t("rail.late.not_approved")
+    elif key == "dropped":
+        out["late"], out["late_by_days"] = None, None
     elif key not in ("commissioned", "not_published"):
         if late is None:
             out["late_text"] = t("rail.late.no_target")

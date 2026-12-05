@@ -83,11 +83,13 @@ export, without `--force`). The deploy runs it with `--max-age-days=3`. Contribu
 - **One at a time**: concurrency group `deploy-production`, never cancelled in progress. A run that arrives while
   another deploys waits; a newer one replaces a waiting one, so the newest `master` wins.
 - **Environment** `production` (deployment branches: `master` only): secrets `CLOUDFLARE_API_TOKEN` and
-  `CLOUDFLARE_ACCOUNT_ID`, variable `GA_MEASUREMENT_ID`. The token is visible only to that job, never to pull requests
+  `CLOUDFLARE_ACCOUNT_ID`, variable `GA_MEASUREMENT_ID`, and the optional variables `NEXT_PUBLIC_ADSENSE_CLIENT` and
+  `NEXT_PUBLIC_SUPPORT_URL` (below, "Ads and the support link"). The token is visible only to that job, never to pull requests
   (forks or not), and `permissions: contents: read` is all the run's GitHub token gets.
 - **Steps**: checkout -> Node from `.nvmrc` -> `npm ci` -> data bundle (fails if missing or over 3 days old) ->
   share-card cache -> `npm run build` with the daily job's settings (`SITE_URL=https://kaamchaluhai.in`,
-  `SITE_INDEXABLE=1`, `NEXT_PUBLIC_GA_ID` from the variable, all seven languages) -> save the share-card cache ->
+  `SITE_INDEXABLE=1`, `NEXT_PUBLIC_GA_ID` from the variable, `NEXT_PUBLIC_ADSENSE_CLIENT` and
+  `NEXT_PUBLIC_SUPPORT_URL` from theirs, all seven languages) -> save the share-card cache ->
   `scripts/deploy-site.sh app/out`.
 - **`scripts/deploy-site.sh`**: in GitHub Actions it logs in with `CLOUDFLARE_API_TOKEN` and refuses any account but
   the Araval one; on this machine it uses the Araval wrangler login exactly as before. In order: the checks below ->
@@ -159,6 +161,25 @@ export, without `--force`). The deploy runs it with `--max-age-days=3`. Contribu
    mkdir -p ~/.config/araval-gh && (umask 077; cat > ~/.config/araval-gh/infra-tracker.token)   # paste, Enter, Ctrl-D
    ```
 7. **Optional**: make **Site build** a required status check on `master` once it has run green for a while.
+
+### Ads and the support link
+
+Two optional variables of the `production` environment, passed to the build under the same names. Unset (the
+default) = off: no ad script anywhere, no support link, `/support/` says "coming soon". Setting or clearing one takes
+effect at the next deploy (push to `master`, the daily run, or Run workflow).
+
+| Variable | Value | Set it when |
+| --- | --- | --- |
+| `NEXT_PUBLIC_ADSENSE_CLIENT` | `ca-pub-1206272920497963` (the id in `app/public/ads.txt`) | AdSense has approved `kaamchaluhai.in` and Auto ads is on for it (`docs/analytics.md`, "Owner's steps in AdSense") |
+| `NEXT_PUBLIC_SUPPORT_URL` | the Razorpay Payment Page's address, `https://rzp.io/…` or `https://pages.razorpay.com/…` | the Payment Page "Support Kaam Chalu Hai" (amount decided by the customer) is live (`docs/analytics.md`, "Support") |
+
+```bash
+gh variable set NEXT_PUBLIC_ADSENSE_CLIENT --env production -R araval-tech/infra-tracker --body ca-pub-1206272920497963
+gh variable set NEXT_PUBLIC_SUPPORT_URL --env production -R araval-tech/infra-tracker --body 'https://rzp.io/rzp/…'
+gh variable delete NEXT_PUBLIC_ADSENSE_CLIENT --env production -R araval-tech/infra-tracker   # ads off again
+```
+
+A value that does not look right (not `ca-pub-` + 16 digits; not an `https://` Razorpay address) is treated as unset.
 
 ## Functions and the daily request limit
 

@@ -134,7 +134,7 @@ def recompute_late(r: dict, today: date) -> None:
     """Late against today's date (the snapshot stored it against the snapshot date)."""
     from ..dates import to_date
     t = to_date(r.get("target_completion"))
-    if t is None or r.get("status_key") in ("commissioned", "not_published", *rp.NOT_APPROVED):
+    if t is None or r.get("status_key") in ("commissioned", "not_published", "dropped", *rp.NOT_APPROVED):
         r["late"], r["late_by_days"] = None, None
         return
     end = date(t.year + (t.month == 12), (t.month % 12) + 1, 1) if t.precision == "month" else t
@@ -169,8 +169,8 @@ def dq_flags(r: dict, facts: list[dict], today: date) -> list[dict]:
             continue
         v = f["value"]
         bad = v.get("revised") or v.get("original")
-        ref = {"before_start": v.get("start"), "before_approval": v.get("approval"),
-               "before_original": v.get("original")}.get(v.get("why"))
+        ref = {"before_start": v.get("start"), "at_start": v.get("start"),
+               "before_approval": v.get("approval")}.get(v.get("why"))
         if bad and ref:
             out.append({"flag": "report_date_set_aside",
                         **rp.item(f"rail.dq.report_date_{v['why']}", date=rp.fmt_date(bad), ref=rp.fmt_date(ref))})
@@ -384,6 +384,7 @@ def build_files(eng, today: date, contract_version: str) -> dict:
             if e["item_id"] in ids:
                 ev[e["item_id"]].append(dict(e))
         snaps = conn.execute(select(rc.rail_snapshots).order_by(rc.rail_snapshots.c.taken_at)).fetchall()
+        merged = merged_pages(conn)
         hist = {r["id"]: history(conn, r["id"]) for r in rows}
         lineage = {r["id"]: cost_lineage(conn, r["id"]) for r in rows}
         # data.gov.in (OGD) facts linked 1:1 to rail projects (sources/datagov.py): events + cost figures, each with
@@ -428,10 +429,26 @@ def build_files(eng, today: date, contract_version: str) -> dict:
                  "approximate": n_approx, **params, "attribution": attribution(rows)}
     index = build_index(rows, cards, mins, today, contract_version, snaps, doc_counts, last_fetch, geo_entry)
     index["milestones"] = milestone_totals(blocks.values())
+    # 2.32: pages of projects found to be the same work as another (rail_registry.merge_duplicates): old id -> kept id,
+    # for the site's redirects (app/scripts/postbuild.mjs)
+    index["merged"] = {k: v for k, v in merged.items() if v in {r["public_id"] for r in rows}}
     files[f"{DIR}/index.json"] = index
     files["_index_entry"] = {"index": f"{DIR}/index.json", "projects_min": f"{DIR}/projects.min.json",
                              "project": f"{DIR}/projects/{{id}}.json", "geo": geo_entry, "projects": len(rows)}
     return files
+
+
+def merged_pages(conn) -> dict[str, str]:
+    """{public id of a delisted duplicate: public id of the project it was merged into}."""
+    rows = conn.execute(select(db.registry_projects.c.id, db.registry_projects.c.public_id, db.registry_projects.c.attrs)
+                        .where(db.registry_projects.c.agency.in_(rc.AGENCIES))).fetchall()
+    pub = {r.id: r.public_id for r in rows}
+    out = {}
+    for r in rows:
+        into = (db.loads(r.attrs, {}) or {}).get("merged_into")
+        if into and pub.get(into) and r.public_id:
+            out[r.public_id] = pub[into]
+    return dict(sorted(out.items()))
 
 
 def build_index(rows, cards, mins, today, contract_version, snaps, doc_counts, last_fetch, geo_entry) -> dict:

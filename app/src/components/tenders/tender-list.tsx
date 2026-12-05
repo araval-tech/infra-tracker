@@ -139,7 +139,7 @@ const idHint = (t: ReturnType<typeof useT>, r: TenderRow) => (r.tid && !OWN_PAGE
 /** A portal's name: its own for the ones we know, else "<ID> eProcurement" */
 const portalName = (t: ReturnType<typeof useT>, id: string | null | undefined) => (id ? PORTAL_LABEL[id] ?? t('tenders.portal_generic', {portal: id.toUpperCase()}) : null);
 
-/** The readable title in the page's language (contract 2.33), two lines at most (CSS). The tooltip holds the whole
+/** The readable title in the page's language (contract 2.34), two lines at most (CSS). The tooltip holds the whole
  *  title, the official one as published when it differs, and the short forms the official one uses ("4L = 4-lane"). */
 function TenderTitle({r, t}: {r: TenderRow; t: ReturnType<typeof useT>}) {
   const text = tenderTitle(t, r.title, r.tp);

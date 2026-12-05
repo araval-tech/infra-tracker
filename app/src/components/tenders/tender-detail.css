@@ -9,7 +9,7 @@
 .td-panel[hidden] { display: none; }
 .td { display: grid; gap: 14px; min-width: 0; font-size: 15px; }
 .td-work { margin: 0; color: var(--ink-2); }
-/* the official title as published, when the row shows a readable one (contract 2.33); .official gives the small type */
+/* the official title as published, when the row shows a readable one (contract 2.34); .official gives the small type */
 .td .td-official { margin: 0; }
 .td-group { min-width: 0; }
 .td-group h4 { margin: 0 0 6px; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); }

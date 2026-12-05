@@ -21,7 +21,7 @@ Department", "field of Government School"), "guest house of ...", and public fig
 schemes or institutions (Sardar Patel Ring Road, Dr. Ambedkar Chowk, Rajiv Gandhi ..., Atal Setu): those carry no
 possession phrase and "Dr." / "Sardar" are not honorifics here.
 
-Since 2026-12-06 (readable titles, contract 2.33) also, all checked on the stored titles against public figures and
+Since 2026-12-06 (readable titles, contract 2.34) also, all checked on the stored titles against public figures and
 places named after people (three samples of 50; "Gandhi Marg", "Patel Nagar", "Prem Singh Ka Pura", "Nizam Chaudhary
 Deeh", "Vivek Sharma Street", "Kishore Pathak Balika Vidyalaya" stay):
 
@@ -616,7 +616,7 @@ def mask_tree(obj, keys=("title", "Title", "work_description", "Work Description
 def mask_export(obj, *, every_title: bool = False, stats: dict | None = None):
     """The citizen export's gate for tender titles: a copy of `obj` with `mask` applied to the `title` of every
     tender-like object (a dict with `tender_id`), or to every `title` / `name` when `every_title` (the tenders/ files,
-    and the cards of records made from a tender). A title with readable forms (`title_plain`, contract 2.33) goes
+    and the cards of records made from a tender). A title with readable forms (`title_plain`, contract 2.34) goes
     through `tender_titles.withhold` instead: the names are withheld alike in the official and the readable titles.
     The store is masked already; this is the last line."""
     st = stats if stats is not None else {}

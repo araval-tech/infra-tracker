@@ -198,6 +198,59 @@ url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU1054_J10HG
   value = { text = "operational" }
   quote = "Ahmedabad Metro Rail Project (Phase I is fully operational from December, 2024)"
 
+  # added 2026-12-05 (open length review): Annexure I, the city-wise operational length, for the rows the table
+  # reader does not file under a system (merged rows, a state name before the city); the audit compares each city's
+  # running length with these (audit.check_metro_open_km)
+  [[doc.fact]]
+  subject = "system:delhi-metro"
+  field = "operational_km"
+  value = { number = 395.81 }
+  quote = "1. Delhi & NCR Delhi 395.81 157.75"
+  note = "one row for Delhi & NCR: Delhi, Noida, Ghaziabad, Faridabad, Ballabgarh, Bahadurgarh, Greater Noida, Gurugram and Sonipat (DMRC, NMRC and Rapid Metro)"
+
+  [[doc.fact]]
+  subject = "system:ncrtc-rrts"
+  field = "operational_km"
+  value = { number = 55 }
+  quote = "10. Delhi-Ghaziabad-Meerut RRTS 55 27.15"
+
+  [[doc.fact]]
+  subject = "system:kanpur-metro"
+  field = "operational_km"
+  value = { number = 15.12 }
+  quote = "18. Kanpur 15.12 17.25"
+
+  [[doc.fact]]
+  subject = "system:agra-metro"
+  field = "operational_km"
+  value = { number = 6 }
+  quote = "19. Agra 6 24.1"
+
+  [[doc.fact]]
+  subject = "system:mumbai-metro"
+  field = "operational_km"
+  value = { number = 110.6 }
+  quote = "20. Maharashtra Mumbai 110.6 141.4"
+  note = "Mumbai's row: the four metro lines, the Monorail and Navi Mumbai Metro Line 1 (80 + 19.54 + 11.1 km)"
+
+  [[doc.fact]]
+  subject = "system:bhopal-metro"
+  field = "operational_km"
+  value = { number = 6.94 }
+  quote = "Bhopal 6.94 20.92"
+
+  [[doc.fact]]
+  subject = "system:indore-metro"
+  field = "operational_km"
+  value = { number = 6.2 }
+  quote = "28. Indore 6.2 25.35"
+
+  [[doc.fact]]
+  subject = "system:patna-metro"
+  field = "operational_km"
+  value = { number = 2.7 }
+  quote = "29. Bihar Patna 2.7 29.80"
+
 # --- Jaipur Phase 1: the cost the Central Government's answer to Parliament states -------------------------------
 [[doc]]
 url = "https://bucketapi.rajyasabha.digital/public-bucket/rsdebate/assetstore/13/76/45/137645122387903914136178710025044215170?response-content-type=application%2Fpdf&response-content-disposition=inline%3B+filename%3D%22137645122387903914136178710025044215170.pdf%22"
@@ -208,6 +261,13 @@ url = "https://bucketapi.rajyasabha.digital/public-bucket/rsdebate/assetstore/13
   value = { number = 3149, kind = "sanctioned" }
   quote = "Jaipur Metro Rail Project Phase-1 in 2013 for a route length of 12.067 km. at an estimated cost of ` 3,149 crore"
   note = "estimated cost at approval, as the Minister told the Rajya Sabha on 18 March 2020"
+
+  # added 2026-12-05 (open length review): the route length in the same answer
+  [[doc.fact]]
+  subject = "line:jmrc-pink-line"
+  field = "length_km"
+  value = { number = 12.067 }
+  quote = "The Central Government approved Jaipur Metro Rail Project Phase-1 in 2013 for a route length of 12.067 km."
 
 # --- Pune: the Katraj extension's completion date (Cabinet approval release) --------------------------------------
 [[doc]]
@@ -228,6 +288,14 @@ url = "https://mmrda.maharashtra.gov.in/en/projects/transport/mumbai-monorail/ov
   field = "cost"
   value = { number = 2460, kind = "unspecified", basis_text = "project cost excluding taxes" }
   quote = "Project cost excluding taxes - Rs. 2460 crore"
+
+  # added 2026-12-05 (open length review): services suspended until further notice
+  [[doc.fact]]
+  subject = "line:mmrda-monorail"
+  field = "status"
+  value = { text = "on_hold", date = "2025-09-20" }
+  quote = "has announced the temporary suspension of Monorail services from 20th September 2025. This planned block will allow faster integration of new Rolling Stock, advanced CBTC signalling upgrades, and refurbishment of the existing fleet – ensuring safer, smoother, and more reliable operations for Mumbaikars. Monorail services in both directions between Chembur and Sant Gadge Maharaj Chowk will remain suspended until further notice."
+  note = "services suspended since 20-Sep-2025 (the operator's page, read 25-Nov-2026); the line is not counted as running while suspended"
 
 # --- Hyderabad Phase II: HMRL's estimate of proposals the Centre has not approved (not a sanctioned cost) ------------
 [[doc]]
@@ -272,6 +340,15 @@ url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/173/AU4160.pdf?s
 
   [[doc.fact]]
   subject = "line:cmrl-green-line"
+  field = "status"
+  value = { text = "operational" }
+  quote = "Chennai Metro Rail Project Phase I As per Sanction Order, the project was to be completed by December 2015. The project has been made fully operational since February 2019."
+  note = "Phase I = Corridor 1 (Blue, Washermanpet - Airport) and Corridor 2 (Green, Chennai Central - St. Thomas Mount)"
+
+  # added 2026-12-05 (open length review): the Blue Line is Phase I's Corridor 1 (its Wimco Nagar extension opened in
+  # FY 2020-21 and is recorded as a section)
+  [[doc.fact]]
+  subject = "line:cmrl-blue-line"
   field = "status"
   value = { text = "operational" }
   quote = "Chennai Metro Rail Project Phase I As per Sanction Order, the project was to be completed by December 2015. The project has been made fully operational since February 2019."
@@ -358,6 +435,13 @@ source = "pib"
   value = { date = "2015-11", from = "Jehangirpuri", to = "Samaypur Badli", text = "section opened" }
   quote = "Jehangirpuri to Samaypur Badli | Nov 2015"
 
+  # added 2026-12-05 (open length review): the same note's Yellow Line route length
+  [[doc.fact]]
+  subject = "line:dmrc-yellow-line"
+  field = "length_km"
+  value = { number = 49.019 }
+  quote = "Route length- 49.019 km (Samaypur Badli- HUDA City Centre; 37 Stations)"
+
 # --- Mumbai Metro Line 9: MMRDA's own page (Phase I section) -------------------------------------------------------
 [[doc]]
 url = "https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-9/overview"
@@ -391,3 +475,566 @@ source = "news"
   value = { date = "2026-10-11", from = "Poonamallee", to = "Vadapalani", text = "section opened" }
   quote = "New Poonamallee–Vadapalani stretch opens with 11 stations"
   note = "dated by the report itself, released on 11 October 2026, the day the stretch was inaugurated"
+
+# ===================================================================================================================
+# Open length review of 2026-12-05 (check metro_open_km): fully open lines with no length of their own added nothing
+# to their city's running length, and some lines with only a recent extension on record were "partly open" at a few
+# km. Lengths and running status from official text first (the corporation's own page, PIB, Parliament); news only
+# where no official text is held. A line still without a sourced length is measured on its OpenStreetMap route
+# (labelled "about"; metro_registry.open_length).
+# ===================================================================================================================
+
+# --- Hyderabad Phase I: HMRL's own "About HMRL" page (official) ----------------------------------------------------
+[[doc]]
+url = "https://hmrl.co.in/about-hmrl/"
+source = "corp"
+title = "About HMRL – Hyderabad Metro Rail Limited (Phase I corridors)"
+
+  [[doc.fact]]
+  subject = "line:hmrl-red-line"
+  field = "length_km"
+  value = { number = 29 }
+  quote = "Corridor-I (Red Line) : Miyapur to LB Nagar (29 kms; 27 stations)"
+
+  [[doc.fact]]
+  subject = "line:hmrl-red-line"
+  field = "status"
+  value = { text = "operational" }
+  quote = "The 16-km long Ameerpet – LB Nagar Metro rail stretch was opened for commercial operations from September 24, 2018, making the entire Corridor-I from LB Nagar to Miyapur operational."
+
+  [[doc.fact]]
+  subject = "line:hmrl-green-line"
+  field = "length_km"
+  value = { number = 11.2 }
+  quote = "Corridor-II (Green Line) : JBS to MGBS (11.2 kms; 10 stations)"
+
+  [[doc.fact]]
+  subject = "line:hmrl-green-line"
+  field = "opened"
+  value = { date = "2020-02-07", from = "JBS", to = "MGBS", km = 11, text = "section opened" }
+  quote = "Corridor-II was opened on 07.02.2020 from JBS to MGBS (11 KM)"
+
+  [[doc.fact]]
+  subject = "line:hmrl-blue-line"
+  field = "length_km"
+  value = { number = 29 }
+  quote = "Corridor-III (Blue Line) : Nagole to Raidurg (29 kms; 23 stations)"
+
+  [[doc.fact]]
+  subject = "line:hmrl-blue-line"
+  field = "status"
+  value = { text = "operational" }
+  quote = "The Corridor has been further extended upto Raidurg station, 1.5 km from Hi-Tec city station in November, 2019 completing Corridor-3"
+
+# --- Jaipur Phase 1 (Pink Line): JMRC's own page (official), its two sections ---------------------------------------
+[[doc]]
+url = "https://transport.rajasthan.gov.in/jmrc"
+source = "corp"
+title = "Jaipur Metro Rail Corporation (JMRC): home page"
+
+  [[doc.fact]]
+  subject = "line:jmrc-pink-line"
+  field = "opened"
+  value = { date = "2015-06-03", from = "Mansarovar", to = "Chandpole", km = 9.63, text = "section opened" }
+  quote = "Construction on the mostly elevated part of the first line, called Phase 1A, comprising 9.63 kilometres (5.98 mi) of route from Mansarovar to Chandpole Bazaar, started on 13 November 2010. After receiving safety clearance from Commissioner of Metro Rail Safety (CMRS) in May 2015, Jaipur Metro began commercial service between Chandpole and Mansarovar on 3 June 2015."
+
+  [[doc.fact]]
+  subject = "line:jmrc-pink-line"
+  field = "opened"
+  value = { date = "2020-09-23", from = "Chandpole", to = "Badi Chaupar", km = 2.4, text = "section opened" }
+  quote = "Phase 1B of JMRC, comprising 2.4 kilometers (1.49 mi) of underground route from Chandpole to Badi Chaupar comprising of two underground Metro stations at Chhoti Chaupar and Badi Chaupar Metro Stations began its commercial service on 23 September 2020."
+
+# --- Delhi Metro: line lengths and running status in official text we hold -----------------------------------------
+[[doc]]
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1774960"
+
+  [[doc.fact]]
+  subject = "line:dmrc-pink-line"
+  field = "length_km"
+  value = { number = 59 }
+  quote = "59 kilometre long Pink Line (Majlis Park to Shiv Vihar) of Delhi Metro"
+  note = "the line as built in Phase III; the Majlis Park - Maujpur extension of Phase IV is a line of its own here"
+
+[[doc]]
+url = "https://bucketapi.rajyasabha.digital/public-bucket/rsdebate/assetstore/27/83/42/27834227008791330141140828413719924108?response-content-type=application%2Fpdf&response-content-disposition=inline%3B+filename%3D%2227834227008791330141140828413719924108.pdf%22"
+
+  [[doc.fact]]
+  subject = "line:dmrc-magenta-line"
+  field = "length_km"
+  value = { number = 37 }
+  quote = "37 kilometre long Magenta Line (Line 8 - from Janakpuri West to Botanical Garden)"
+
+  [[doc.fact]]
+  subject = "line:dmrc-magenta-line"
+  field = "status"
+  value = { text = "operational" }
+  quote = "37 kilometre long Magenta Line (Line 8 - from Janakpuri West to Botanical Garden) on 28th December, 2020"
+  note = "Rajya Sabha Unstarred Q.2475, 2021-03-17: driverless service runs on the whole line, Janakpuri West to Botanical Garden"
+
+[[doc]]
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2081693"
+
+  [[doc.fact]]
+  subject = "line:dmrc-red-line"
+  field = "status"
+  value = { text = "operational" }
+  quote = "presently operational Shaheed Sthal (New Bus Adda) - Rithala (Red Line) corridor"
+
+# TRAI's drive test of April 2026 (official release): trains were ridden end to end on each of these routes. It is the
+# newest official text we hold naming each line's whole route in service; it gives no lengths, so these lines are
+# measured on their OpenStreetMap routes until an official length is read.
+[[doc]]
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2272941"
+source = "pib"
+
+  [[doc.fact]]
+  subject = "line:dmrc-blue-line"
+  field = "status"
+  value = { text = "operational" }
+  quote = "Dwarka Sector-21 to Noida Electronic City (Blue Line 1), Vaishali to Yamuna Bank (Blue Line 2)"
+  note = "routes of TRAI's drive test, 1-4 and 14 April 2026, run on the line end to end"
+
+  [[doc.fact]]
+  subject = "line:dmrc-green-line"
+  field = "status"
+  value = { text = "operational" }
+  quote = "Kirti Nagar to Brigadier Hoshiyar Singh (Green Line)"
+  note = "routes of TRAI's drive test, 1-4 and 14 April 2026, run on the line end to end"
+
+  [[doc.fact]]
+  subject = "line:dmrc-violet-line"
+  field = "status"
+  value = { text = "operational" }
+  quote = "Raja Nahar Singh (Ballabhgarh) to Kashmere Gate (Violet Line)"
+  note = "routes of TRAI's drive test, 1-4 and 14 April 2026, run on the line end to end"
+
+  [[doc.fact]]
+  subject = "line:dmrc-grey-line"
+  field = "status"
+  value = { text = "operational" }
+  quote = "Dwarka to Dhansa Bus Stand (Grey Line)"
+  note = "routes of TRAI's drive test, 1-4 and 14 April 2026, run on the line end to end"
+
+  [[doc.fact]]
+  subject = "line:dmrc-airport-express"
+  field = "status"
+  value = { text = "operational" }
+  quote = "New Delhi to Yashobhoomi Dwarka Sector-25 (Orange Line)"
+  note = "routes of TRAI's drive test, 1-4 and 14 April 2026, run on the line end to end"
+
+# --- Bengaluru: the Yellow Line (official inauguration; length from news), Purple / Green lengths and the Pink Line's
+# first section (news: no official text on them is held) -------------------------------------------------------------
+[[doc]]
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2154848"
+
+  [[doc.fact]]
+  subject = "line:bmrcl-yellow-line"
+  field = "status"
+  value = { text = "operational" }
+  quote = "inaugurated the Yellow line from RV Road (Ragigudda) to Bommasandra of Bangalore Metro Phase-2 project"
+
+[[doc]]
+url = "https://www.thehindu.com/news/national/karnataka/bengaluru-metros-pink-yellow-line-trains-to-go-fully-driverless-by-2028/article71765849.ece"
+
+  [[doc.fact]]
+  subject = "line:bmrcl-yellow-line"
+  field = "length_km"
+  value = { number = 19.15 }
+  quote = "The Yellow Line, spanning 19.15 km between R.V. Road and Bommasandra with 16 elevated stations"
+
+[[doc]]
+url = "https://urbanacres.in/bengaluru-metro-crosses-100-km-but-expansion-still-has-gaps/"
+
+  [[doc.fact]]
+  subject = "line:bmrcl-purple-line"
+  field = "length_km"
+  value = { number = 43.49 }
+  quote = "The Purple Line now runs 43.49 km between Whitefield and Challaghatta"
+
+  [[doc.fact]]
+  subject = "line:bmrcl-green-line"
+  field = "length_km"
+  value = { number = 33.46 }
+  quote = "The Green Line covers 33.46 km between Madavara and Silk Board"
+
+  [[doc.fact]]
+  subject = "line:bmrcl-pink-line"
+  field = "status"
+  value = { text = "partly_operational" }
+  quote = "crossed the 100-km mark with the partial opening of the Pink Line"
+
+  [[doc.fact]]
+  subject = "line:bmrcl-pink-line"
+  field = "opened"
+  value = { date = "2026-11-13", from = "Kalena Agrahara", to = "Tavarekere", text = "section opened" }
+  quote = "The Pink Line connects the southern corridor from Kalena Agrahara towards Tavarekere in its currently operating section"
+  note = "dated by the report itself, released on 13 November 2026, the day the section was inaugurated"
+
+[[doc]]
+url = "https://www.moneycontrol.com/news/india/from-6-7-km-in-2011-to-103-km-in-2026-bengaluru-metro-reclaims-second-spot-after-delhi-14078991.html"
+
+  [[doc.fact]]
+  subject = "line:bmrcl-pink-line"
+  field = "operational_km"
+  value = { number = 7.5, section = true, from = "Kalena Agrahara", to = "Tavarekere" }
+  quote = "inaugurates the 7.5-km elevated section of the Pink Line between Kalena Agrahara and Tavarekere on November 13"
+  as_of = "2026-11-13"
+  note = "the section's length, in the report of the day before its inauguration (13 November 2026); the opening itself: urbanacres.in, 13-Nov-2026"
+
+# --- Nagpur Aqua Line: Rajya Sabha Unstarred Q.229, 2024-02-05 (MoHUA), the stretches opened year by year: the
+# table reader files the 2022-23 row "Prajapati Square to Sitabuldi" under no line ("Square" for the station "Nagar")
+[[doc]]
+url = "https://bucketapi.rajyasabha.digital/public-bucket/rsdebate/assetstore/61/87/49/61874914092546302776907177199867791115?response-content-type=application%2Fpdf&response-content-disposition=inline%3B+filename%3D%2261874914092546302776907177199867791115.pdf%22"
+
+  [[doc.fact]]
+  subject = "line:nagpur-aqua-line"
+  field = "opened"
+  value = { fy = "2022-23", from = "Prajapati Nagar", to = "Sitabuldi", km = 7.41, text = "opened in FY 2022-23" }
+  quote = "39. 2022-23 Mumbai Metro Line 2A Dahisar (E) to Dahanukarwadi (Phase 1) 9.828 40. Valnai to Andheri(W) 8.8 41. Mumbai Metro Line 7 Aarey to Gundavali(E) 5.8 42. Ovaripada/Dahisar (E) to Aarey Colony (Phase 1) 10.7 43. Kochi Metro Petta to SN Junction (Phase 1A) 2 44. Ahmedabad Metro Apparel Park to Thaltej 13.2 45. APMC to Motera Stadium 18.87 46. Nagpur Metro Automotive Square to Sitabuldi 6.31 47. Prajapati Square to Sitabuldi 7.41"
+  note = "row 47 of the year 2022-23 (rows 39 to 51); Prajapati Square is the Prajapati Nagar terminus of the Aqua Line"
+
+# --- Kolkata: Lok Sabha Unstarred Q.6118, 2026-04-01 (Railways), the corridors commissioned ------------------------
+[[doc]]
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU6118_nVe1vc.pdf?source=lsapps"
+
+  [[doc.fact]]
+  subject = "line:kolkata-blue-line"
+  field = "opened"
+  value = { from = "Kavi Subash", to = "Noapara", km = 28, text = "commissioned before 2014" }
+  quote = "Kavi Subash – Noapara (28 Km) (Blue Line) This Corridor commissioned before year 2014"
+
+  [[doc.fact]]
+  subject = "line:kolkata-green-line"
+  field = "length_km"
+  value = { number = 16.55 }
+  quote = "Howrah Maidan – Salt Lake Sec. V (16.55 Km) (Green Line)"
+
+  [[doc.fact]]
+  subject = "line:kolkata-green-line"
+  field = "status"
+  value = { text = "operational" }
+  quote = "Howrah Maidan – Salt Lake Sec. V (16.55 Km) (Green Line) This Corridor commissioned in stages from 2019-25."
+
+  # added 2026-12-05 (open length review): the Blue Line's two parts both commissioned; corridor lengths
+  [[doc.fact]]
+  subject = "line:kolkata-blue-line"
+  field = "status"
+  value = { text = "operational" }
+  quote = "1 Kavi Subash – Noapara (28 Km) (Blue Line) This Corridor commissioned before year 2014 (This required about 42 years to complete) 2 Noapara – Dakshineswar (4.14 Km) (Extension of Blue Line) This Corridor commissioned in 2020- 21"
+  note = "both parts of the Blue Line commissioned: Kavi Subhash - Noapara and the Dakshineswar extension"
+
+  [[doc.fact]]
+  subject = "line:kolkata-purple-line"
+  field = "length_km"
+  value = { number = 14 }
+  quote = "Joka – Majerhat - Esplanade (14 Km) (Purple Line)"
+
+  [[doc.fact]]
+  subject = "line:kolkata-orange-line"
+  field = "length_km"
+  value = { number = 32 }
+  quote = "New Garia - Belaghata - Dumdum Airport (32 Km) (Orange Line)"
+
+  [[doc.fact]]
+  subject = "line:kolkata-yellow-line"
+  field = "length_km"
+  value = { number = 18 }
+  quote = "Noapara – Jaihind Airport - Barasat (18 Km) (Yellow Line)"
+
+  [[doc.fact]]
+  subject = "line:kolkata-pink-line"
+  field = "length_km"
+  value = { number = 14.5 }
+  quote = "Baranagar - Barrackpore - Dakshineshwar (14.5 km)"
+  note = "the corridor's length; its Baranagar - Dakshineshwar stretch is the Blue Line's extension, not counted as this line's opening"
+
+# --- Chennai Phase II Corridor 4: the first section's length (news; no official text on it is held) -------------
+[[doc]]
+url = "https://www.thehindu.com/news/cities/chennai/chennai-metro-rail-trims-travel-time-between-poonamallee-vadapalani-stretch-to-about-half-hour/article71652593.ece"
+
+  [[doc.fact]]
+  subject = "line:cmrl-line-4"
+  field = "operational_km"
+  value = { number = 14.6, section = true, from = "Poonamallee", to = "Vadapalani" }
+  quote = "to cover the 14.6-km stretch from Poonamallee to Vadapalani"
+
+# --- Pune: the Aqua Line's length (the inauguration release of Phase I) and Line 3 running end to end (news) --------
+[[doc]]
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1803341"
+
+  [[doc.fact]]
+  subject = "line:pune-aqua-line"
+  field = "length_km"
+  value = { number = 15.7 }
+  quote = "East – West Corridor (From Vanaz to Ramwadi) | Length | Elevated – 15.7 km"
+
+[[doc]]
+url = "https://swarajyamag.com/news-brief/punes-hinjewadi-shivajinagar-metro-line-opens-for-passengers-today-after-pm-modis-inauguration"
+
+  [[doc.fact]]
+  subject = "line:pmrda-pune-line-3"
+  field = "status"
+  value = { text = "operational" }
+  quote = "23.2 km Hinjewadi-Shivajinagar Metro Line 3 opens for passengers on Wednesday (4 November)"
+  note = "news; the official release (PIB, 3 November 2026) records the inauguration of the whole corridor"
+
+# --- Namo Bharat (Delhi - Ghaziabad - Meerut RRTS): Lok Sabha Unstarred Q.3000, 2026-08-06 (MoHUA), newer than the
+# city-wise table of February (55 km): the whole corridor runs since February 2026 ----------------------------------
+[[doc]]
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU3000_xDlvcO.pdf?source=lsapps"
+
+  [[doc.fact]]
+  subject = "system:ncrtc-rrts"
+  field = "operational_km"
+  value = { number = 82.15 }
+  quote = "The 82.15 Km long India’s first Namo Bharat Regional Rapid Transit System (RRTS) corridor namely, Delhi -Ghaziabad-Meerut RRTS corridor (which includes 23 km of Meerut metro network on same infrastructure) has become fully operational since February, 2026."
+  note = "the Meerut Metro's 23 km run on the same tracks: the site shows them on the Meerut page too"
+
+  [[doc.fact]]
+  subject = "line:ncrtc-meerut-metro"
+  field = "status"
+  value = { text = "operational" }
+  quote = "Delhi -Ghaziabad-Meerut RRTS corridor (which includes 23 km of Meerut metro network on same infrastructure) has become fully operational since February, 2026."
+  note = "the Meerut Metro runs on the RRTS corridor's tracks"
+
+# --- Mumbai: Lok Sabha Unstarred Q.192, 2026-01-29 (MoHUA), the MMR lines' status as on December 2025 -----------------
+[[doc]]
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU192_92dinO.pdf?source=lsapps"
+
+  [[doc.fact]]
+  subject = "line:mmrda-line-2b"
+  field = "progress_pct"
+  value = { number = 91.9 }
+  quote = "Mumbai Metr o Line 2B: D.N. Nagar – Mandale 23.6 10,986 91.90 %"
+  as_of = "2025-12"
+  note = "physical progress of civil work as on December, 2025"
+
+  [[doc.fact]]
+  subject = "line:mmrda-line-4"
+  field = "progress_pct"
+  value = { number = 89.02 }
+  quote = "Mumbai Metro Line 4: Wadala - Kasarvadavali 32.3 14,549 89.02%"
+  as_of = "2025-12"
+  note = "physical progress of civil work as on December, 2025"
+
+  [[doc.fact]]
+  subject = "line:mmrda-line-4a"
+  field = "progress_pct"
+  value = { number = 96.36 }
+  quote = "Mumbai Metro Line 4A: Kasarvadavali – Gaimukh 2.7 949 96.36%"
+  as_of = "2025-12"
+  note = "physical progress of civil work as on December, 2025"
+
+  [[doc.fact]]
+  subject = "line:mmrda-line-6"
+  field = "progress_pct"
+  value = { number = 84.58 }
+  quote = "Mumbai Metro Line 6: Swami Samarthnagar – Vikhroli 14.5 6,716 84.58%"
+  as_of = "2025-12"
+  note = "physical progress of civil work as on December, 2025"
+
+  [[doc.fact]]
+  subject = "line:mmrda-line-9"
+  field = "progress_pct"
+  value = { number = 98.96 }
+  quote = "Mumbai Metro Line 9 & 7A: Dahisar (E) – Mira Bhayander &Andheri (E) – CSMIA 13.5 6,607 Line 9: 98.96%"
+  as_of = "2025-12"
+  note = "physical progress of civil work as on December, 2025"
+
+  [[doc.fact]]
+  subject = "line:mmrda-line-7a"
+  field = "progress_pct"
+  value = { number = 67.13 }
+  quote = "Mumbai Metro Line 9 & 7A: Dahisar (E) – Mira Bhayander &Andheri (E) – CSMIA 13.5 6,607 Line 9: 98.96% Line 7A: 67.13%"
+  as_of = "2025-12"
+  note = "physical progress of civil work as on December, 2025"
+
+  [[doc.fact]]
+  subject = "line:mmrda-line-12"
+  field = "progress_pct"
+  value = { number = 17.5 }
+  quote = "Mumbai Metro Line 12: Kalyan – Taloja 20.7 5,865 17.5%"
+  as_of = "2025-12"
+  note = "physical progress of civil work as on December, 2025"
+
+  [[doc.fact]]
+  subject = "line:mmrda-line-10"
+  field = "status"
+  value = { text = "approved_not_started" }
+  quote = "Mumbai Metro Line 10: Gaimukh – Shivaji Chowk (Mira Road) 9.2 8,536.25 Construction work has not started."
+
+  [[doc.fact]]
+  subject = "line:mmrda-line-10"
+  field = "length_km"
+  value = { number = 9.2 }
+  quote = "Mumbai Metro Line 10: Gaimukh – Shivaji Chowk (Mira Road) 9.2 8,536.25"
+
+  [[doc.fact]]
+  subject = "line:mmrda-line-10"
+  field = "cost"
+  value = { number = 8536.25, kind = "unspecified", basis_text = "total cost" }
+  quote = "Mumbai Metro Line 10: Gaimukh – Shivaji Chowk (Mira Road) 9.2 8,536.25"
+
+  [[doc.fact]]
+  subject = "line:mmrcl-line-3"
+  field = "cost"
+  value = { number = 37276, kind = "revised", basis_text = "total cost (revised)" }
+  quote = "Mumbai Metro Line-3 (Aqua Line) Aarey Colony – Cuffe Parade 33.5 37,276 (Revised)"
+
+  [[doc.fact]]
+  subject = "line:cidco-navi-mumbai-line-1"
+  field = "cost"
+  value = { number = 3064, kind = "unspecified", basis_text = "total cost" }
+  quote = "Navi Mumbai Metro Line- 1 (Belapur-Pendhar) 11.10 ₹3,064"
+
+  # added 2026-12-06 (independent check): Line 5's row, Phase I progress
+  [[doc.fact]]
+  subject = "line:mmrda-line-5"
+  field = "progress_pct"
+  value = { number = 97.25, part = "Phase I (Thane–Bhiwandi)" }
+  quote = "10 Mumbai Metro Line 5: Thane – Bhiwandi – Kalyan 24.9 8,417 97.25% (For Phase-I, Thane - Bhiwandi)"
+  as_of = "2025-12"
+  note = "physical progress of civil work as on December, 2025, of Phase I (Thane - Bhiwandi)"
+
+# --- Mumbai Lines 5, 9 and 7A: Rajya Sabha Unstarred Q.853, 2023-12-11 (MoHUA), original and revised completion -------
+[[doc]]
+url = "https://bucketapi.rajyasabha.digital/public-bucket/rsdebate/assetstore/13/51/75/135175441324901195746385500818126529092?response-content-type=application%2Fpdf&response-content-disposition=inline%3B+filename%3D%22135175441324901195746385500818126529092.pdf%22"
+
+  [[doc.fact]]
+  subject = "line:mmrda-line-5"
+  field = "target_date"
+  value = { date = "2026-06", text = "June, 2026" }
+  quote = "Mumbai Metro Line 5 - Thane- Bhiwandi-Kalyan (State initiative) March, 2021 June, 2026"
+  note = "original March 2021, revised June 2026"
+
+  [[doc.fact]]
+  subject = "line:mmrda-line-9"
+  field = "target_date"
+  value = { date = "2025-12", text = "December, 2025" }
+  quote = "Mumbai Metro Line 9/7A - Dahisar to Mira Bhayander/ Andheri to CSIA (State initiative) March, 2022 December, 2025"
+  note = "original March 2022, revised December 2025 (Lines 9 and 7A together)"
+
+  [[doc.fact]]
+  subject = "line:mmrda-line-7a"
+  field = "target_date"
+  value = { date = "2025-12", text = "December, 2025" }
+  quote = "Mumbai Metro Line 9/7A - Dahisar to Mira Bhayander/ Andheri to CSIA (State initiative) March, 2022 December, 2025"
+  note = "original March 2022, revised December 2025 (Lines 9 and 7A together)"
+
+# --- Hyderabad Phase II: Lok Sabha Unstarred Q.6416, 2026-04-02 (MoHUA), proposals received, under appraisal ----------
+[[doc]]
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU6416_trhbCa.pdf?source=lsapps"
+
+  [[doc.fact]]
+  subject = "line:hmrl-phase-2-part-a"
+  field = "status"
+  value = { text = "awaiting_approval" }
+  quote = "The proposals of Hyderabad Metro Rail Phase- II (76.4 km comprising five corridors ) and Hyderabad Metro Phase- II (B) (86.1 km comprising three corridors) were received in this Ministry from Government of Telangana (GoTG)."
+  note = "received by the Ministry, under appraisal: not approved"
+
+  [[doc.fact]]
+  subject = "line:hmrl-phase-2-part-b"
+  field = "status"
+  value = { text = "awaiting_approval" }
+  quote = "The proposals of Hyderabad Metro Rail Phase- II (76.4 km comprising five corridors ) and Hyderabad Metro Phase- II (B) (86.1 km comprising three corridors) were received in this Ministry from Government of Telangana (GoTG)."
+  note = "received by the Ministry, under appraisal: not approved"
+
+# --- Indore: the Reach-II inauguration release, 2026-09-05 (official; the rules read one km figure per sentence) ------
+[[doc]]
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2307042"
+source = "pib"
+
+  [[doc.fact]]
+  subject = "line:mpmrcl-indore-yellow-line"
+  field = "operational_km"
+  value = { number = 17 }
+  quote = "With this expansion, the Indore Metro network now comprises 16 operational stations covering approximately 17 km"
+  as_of = "2026-09-05"
+  note = "Indore's whole running network, all on the Yellow Line"
+
+  [[doc.fact]]
+  subject = "line:mpmrcl-indore-yellow-line"
+  field = "opened"
+  value = { date = "2026-09-05", from = "Super Corridor-3", to = "Malviya Nagar Chauraha", km = 11, text = "section opened" }
+  quote = "The newly inaugurated phase-I (Reach-II) of approx 11 km comprising 11-stations starting from Super Corridor-3 to Malviya Nagar Chauraha"
+  note = "dated by the release itself (inaugurated that day)"
+
+# --- Bengaluru Pink Line: the Prime Minister's release of 2026-11-13 (official; not found by the metro title search) ---
+[[doc]]
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2335840"
+source = "pib"
+
+  [[doc.fact]]
+  subject = "line:bmrcl-pink-line"
+  field = "opened"
+  value = { date = "2026-11-13", text = "section opened" }
+  quote = "Highlighting the dedication of the Bengaluru Metro's new Pink Line a short while earlier"
+  note = "dated by the release itself (dedicated that day); a multi-project release PIB's metro title search does not return"
+
+# --- Kochi Line 1 (Phase IB) and others: the Prime Minister's release of 2024-03-06 (official) ------------------------
+[[doc]]
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2011855"
+source = "pib"
+
+  [[doc.fact]]
+  subject = "line:kmrl-line-1"
+  field = "opened"
+  value = { date = "2024-03-06", from = "SN Junction", to = "Tripunithura", text = "section opened" }
+  quote = "Kochi Metro Rail Phase I Extension project (Phase IB) from SN Junction Metro station to Tripunithura Metro station"
+  note = "dated by the release itself (inaugurated that day); a multi-project release PIB's metro title search does not return"
+
+# --- Delhi Pink Line extension Majlis Park - Maujpur: the Prime Minister's releases of 6 and 8 March 2026 (official) ---
+[[doc]]
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2236008"
+source = "pib"
+
+  [[doc.fact]]
+  subject = "line:dmrc-pink-ext-majlis-maujpur"
+  field = "opened"
+  value = { date = "2026-03-08", from = "Majlis Park", to = "Maujpur Babarpur", km = 12.3, text = "section opened" }
+  quote = "These include the Majlis Park-Maujpur Babarpur (Pink Line) corridor of around 12.3 km"
+  note = "dated by the release of 8 March 2026 (PRID 2236572) that records the inauguration this release of 6 March announces"
+
+  [[doc.fact]]
+  subject = "line:dmrc-magenta-ext-p4"
+  field = "opened"
+  value = { date = "2026-03-08", from = "Deepali Chowk", to = "Majlis Park", km = 9.9, text = "section opened" }
+  quote = "the Deepali Chowk-Majlis Park (Magenta Line) corridor of around 9.9 km"
+  note = "dated by the release of 8 March 2026 (PRID 2236572) that records the inauguration this release of 6 March announces"
+
+# --- Delhi Magenta Line extension (Phase IV): the Prime Minister's release of 2025-01-05 (official) -------------------
+[[doc]]
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2090307"
+source = "pib"
+
+  [[doc.fact]]
+  subject = "line:dmrc-magenta-ext-p4"
+  field = "opened"
+  value = { date = "2025-01-05", from = "Krishna Park", to = "Janakpuri West", km = 2.8, text = "section opened" }
+  quote = "Prime Minister also inaugurated the 2.8 km stretch between Janakpuri and Krishna Park of Delhi Metro Phase-IV"
+  note = "dated by the release itself (inaugurated that day): the first stretch of Phase IV"
+
+# --- Patna Blue Line extension to Malahi Pakri, 2026-07-02: news only (no official text found) ------------------------
+[[doc]]
+url = "https://www.aninews.in/news/national/politics/bihar-cm-samrat-choudhary-inaugurates-extension-of-patna-metro-services-to-malahipakdi20260702141648/"
+
+  [[doc.fact]]
+  subject = "line:pmrcl-blue-line"
+  field = "opened"
+  value = { date = "2026-07-02", from = "Bhootnath", to = "Malahi Pakri", text = "section opened" }
+  quote = "July 2 (ANI): Bihar Chief Minister Samrat Choudhary on Thursday inaugurated the extension of Patna Metro services to Malahipakdi"
+  note = "dated by the report itself, released on 2 July 2026 (news: no PMRCL, PIB or Bihar government text on it is held)"
+
+[[doc]]
+url = "https://www.newkerala.com/news/a/patna-metro-expands-malahi-pakri-offering-faster-commute-310.htm"
+source = "news"
+title = "Patna Metro expands to Malahi Pakri, offering faster commute (newkerala.com)"
+published = "2026-07-02"
+
+  [[doc.fact]]
+  subject = "line:pmrcl-blue-line"
+  field = "operational_km"
+  value = { number = 6.2 }
+  quote = "The addition of the Malahi Pakri section has increased the operational length to 6.2 km."
+  as_of = "2026-07-02"
+  note = "news (IANS copy); the site says 'about' for a length only news gives"

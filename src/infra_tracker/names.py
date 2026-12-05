@@ -555,7 +555,7 @@ def sanitize_tree(obj, sweep: re.Pattern | None = None, *, text: str = PUBLIC_TE
             tender = tender_titles or "tender_id" in o or o.get("from_tender") is True or o.get("type") == "tender" \
                 or (tender and key in ("params", "status", "plain", "title_plain"))
             for k, v in o.items():
-                # a tender's readable title per language (contract 2.33) keeps the marker like its official title
+                # a tender's readable title per language (contract 2.34) keeps the marker like its official title
                 if tender and (k in TITLE_KEYS or key == "title_plain") and isinstance(v, str):
                     out[k] = fix_text(v, keep_marker=True)
                     continue

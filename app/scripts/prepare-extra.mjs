@@ -462,7 +462,7 @@ export function createExtra({dir, AS_OF, simplify, bboxOf, statusIndex}) {
       tid: r.tender_id ?? null,
       ref: r.ref ?? null,
       title: r.title,
-      tp: r.title_plain ?? null, // contract 2.33: the readable title per language
+      tp: r.title_plain ?? null, // contract 2.34: the readable title per language
       org: r.org ?? null,
       portal: r.portal ?? null,
       sector: r.sector ?? null,
@@ -581,7 +581,7 @@ export function createExtra({dir, AS_OF, simplify, bboxOf, statusIndex}) {
    * d/tsearch.json: one compact index of every exported tender for the /tenders/ search (lazy-loaded on first
    * focus / filter). rows: [id, tid, ref|0, title, org#, portal#, sector#, kind#, state#, district#|-1, published,
    * closing first, closing now, extensions|null, ext basis#, corrigenda seen|null, days slipped|null, value cr|null,
-   * estimate 1|0, live 1|0, project|0, readable English title|0 (contract 2.33)]; "#" = index into the dictionary of
+   * estimate 1|0, live 1|0, project|0, readable English title|0 (contract 2.34)]; "#" = index into the dictionary of
    * that column. `hi`: the readable Hindi titles in row order (0 where there is none), written to d/tsearch-hi.json
    * for the Hindi pages only.
    */

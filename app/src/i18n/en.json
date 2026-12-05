@@ -1566,6 +1566,7 @@
     },
     "late_by": "Late by {duration}",
     "open_km": "{open} of {total} km running",
+    "running_measured": "{km} km of it measured on the map (OpenStreetMap) or reported only by news: no official length is held for those lines",
     "open_km_only": "at least {open} km running",
     "cities_title": "Cities",
     "city_title": "Metro in {city}",
@@ -1595,6 +1596,7 @@
       "awards": "Contracts awarded"
     },
     "progress": "{pct}% done, as of {date}",
+    "progress_part": "{pct}% of {part} done, as of {date}",
     "no_route": "No route on OpenStreetMap yet, so not on the map.",
     "approx_route": "Route approximate: OpenStreetMap has only part of it, or only construction works.",
     "stations_n": {
@@ -1640,6 +1642,10 @@
     "when_target": "target {date}",
     "section_unnamed": "Unnamed section",
     "cost_project_short": "whole project",
+    "cost_scope_part": "for {project} only, a part of this line",
+    "cost_part_short": "part of the line only",
+    "cost_latest": "Latest figure; the first was {first}",
+    "work_part": "{part} only, as of {date}",
     "late_short": "Late = past the latest official target on record (may be outdated).",
     "awards_recent": {
       "one": "Recent contracts ({n})",
@@ -1701,21 +1707,25 @@
     "status": {
       "sanctioned": "Approved, no work reported yet",
       "announced": "Announced, not approved",
+      "survey": "Survey under way, not approved",
       "dpr": "Project report being prepared",
       "sanctioned_not_started": "Approved, not started",
       "under_construction": "Being built",
       "partly_commissioned": "Partly open",
       "commissioned": "Open",
+      "dropped": "Not taken forward",
       "not_published": "No status given"
     },
     "status_short": {
       "sanctioned": "Approved",
       "announced": "Announced",
+      "survey": "Survey",
       "dpr": "DPR stage",
       "sanctioned_not_started": "Not started",
       "under_construction": "Being built",
       "partly_commissioned": "Partly open",
       "commissioned": "Open",
+      "dropped": "Dropped",
       "not_published": "No status given"
     },
     "s": {
@@ -2252,6 +2262,7 @@
         "note": "Note"
       },
       "km": "{km} km",
+      "km_about": "about {km} km",
       "show_no_status": "Show them",
       "hidden_no_status": {
         "one": "{n} more has no status",
@@ -2288,6 +2299,10 @@
         "early": {
           "one": "{n} more is at project-report stage",
           "other": "{n} more are at project-report stage"
+        },
+        "survey": {
+          "one": "{n} more is at survey stage",
+          "other": "{n} more are at survey stage"
         }
       },
       "sources": "From Cabinet releases and Lok Sabha answers."
@@ -2786,17 +2801,27 @@
     "reject": "Reject",
     "settings": "Cookie settings",
     "now_granted": "Accepted. Reject stops it and removes the cookies.",
-    "now_denied": "Rejected. Nothing is collected."
+    "now_denied": "Rejected. Nothing is collected.",
+    "both_label": "Statistics and ads: your choice",
+    "both_text": "Allow Google cookies to count visits and personalise ads?",
+    "both_granted": "Accepted. Reject stops the statistics at once and removes their cookies; ads are not personalised from the next page.",
+    "both_denied": "Rejected. Visits are not counted, and ads are not personalised.",
+    "ads_label": "Ads: your choice",
+    "ads_text": "Allow Google to personalise the ads on this site?",
+    "ads_granted": "Accepted. Reject means ads are not personalised from the next page.",
+    "ads_denied": "Rejected. Ads are not personalised.",
+    "settings_ads": "Cookie and ad settings"
   },
   "privacy": {
     "link": "Privacy",
     "title": "Privacy",
     "seo_title": "Privacy: what Kaam Chalu Hai collects, and when",
     "lead": "No accounts, no ads, nothing sold. Visits are counted only if you accept.",
+    "lead_ads": "No accounts, nothing sold. Some pages show Google ads; visits are counted only if you accept.",
     "stats_title": "Visitor statistics (Google Analytics)",
     "stats_off": "Off at present: no visitor statistics load. If switched on, they work as described below.",
     "stats_1": "Google Analytics 4 counts visits and pages used, to learn which pages help.",
-    "stats_2": "Nothing loads until you tap Accept. Before that, or after Reject, no Google script loads, no Google cookie is set and nothing reaches Google.",
+    "stats_2": "Google Analytics loads only after you tap Accept. Before that, or after Reject, its script does not load, it sets no cookie and nothing reaches Google Analytics.",
     "stats_3": "After Accept, Google Analytics sets cookies in your browser (names start with “_ga”; they last up to 13 months) and receives:",
     "stats_items": [
       "each page address here, minus anything after a “?” (so places and filters you pick are not sent), and the page title;",
@@ -2806,13 +2831,31 @@
     ],
     "stats_4": "Google's ad features (Google signals, ad personalisation) are off. No user ID or location coordinates are sent, and nothing is combined with other data.",
     "stats_5": "Google keeps visit-level records for 2 months (the shortest setting), then totals only, on servers that may be outside India.",
+    "ads_title": "Advertising (Google AdSense)",
+    "ads_off": "Off at present: no ads and no ad script load. If switched on, they work as described below.",
+    "ads_1": "To help pay for running the site, the pages about one project, metro line, rail project, corridor, road, NH or state show ads from Google AdSense. The home page and its map, the lists, the tender pages, search, About, the glossary, Support and this page have none.",
+    "ads_2": "On those pages Google's ad script loads for every visitor, whatever you choose, after the page itself has loaded. Google, not this site, decides where ads go and which ads are shown. Loading it sends Google your IP address, browser details and the page's address.",
+    "ads_3": "Google sets and reads cookies for these ads even when they are not personalised: to deliver them, to limit how often you see the same ad, to measure them and to detect fraud. Some are stored under this site's address (names such as “__gads” and “__gpi”), others under Google's own.",
+    "ads_4": "Before you choose, and after Reject, Google is asked for non-personalised ads only: chosen from the page and your rough location (such as the city), not from a profile of you. After Accept, Google may personalise ads using what it knows of your activity elsewhere. A new choice applies from the next page you open.",
+    "ads_5": "This site tells Google nothing more about you: no name, e-mail, position or search words.",
+    "ads_6": "To turn off personalised ads from Google everywhere, use {settings}. How Google uses information from sites that show its ads: {how}.",
+    "ads_settings": "Google's ad settings",
+    "ads_how": "Google's explanation",
+    "ads_7": "Third-party vendors, including Google, use cookies to serve ads based on a person's earlier visits to this and other websites; on this site that happens only after Accept. Google also lets other ad companies it has certified serve ads through AdSense ({vendors}), and they may set and read their own cookies too; this site has not turned that off in its AdSense settings. Many of them let you opt out of personalised ads at {aboutads}.",
+    "ads_vendors": "Google's list of certified vendors",
     "withdraw_title": "Change your mind",
     "withdraw_body": "Tap “Cookie settings” at the foot of any page and choose Reject. Sending stops at once and this site's Google Analytics cookies are deleted.",
     "withdraw_off": "Nothing to withdraw: no statistics are collected.",
+    "withdraw_ads": "Tap “Cookie and ad settings” at the foot of any page and choose Reject.",
+    "withdraw_ads_ga": "Google Analytics stops at once and its cookies on this site are deleted.",
+    "withdraw_ads_2": "Ads are not personalised from the next page you open. Google's ad cookies stay, because non-personalised ads use them too; your browser's settings can delete them.",
     "location_title": "“Use my location”",
     "location_body": "Your browser asks first, then gives this page your position to find nearby projects. The position stays in your browser: it is never sent anywhere and never saved.",
     "tellus_title": "The “Tell us” form",
     "tellus_body": "The form asks for no name, phone or e-mail. A report stores the page, the kind of report, any month and link you add, your words (up to 500 characters), the data date shown and the hour it arrived; no IP address, browser details or cookie. To stop misuse, a one-way scrambled form of the sender's IP address is kept briefly to allow five reports a minute at most, then deleted.",
+    "contrib_title": "Contributions (Razorpay)",
+    "contrib_body": "Contributions are paid on Razorpay's payment page, not on this site. That page asks for your name, e-mail address and phone number, and Razorpay collects the card, UPI or bank details. Araval Technologies, which receives the payment, gets your name, e-mail address, phone number and the amount, never your card or bank details. How Razorpay handles your data: {razorpay}.",
+    "contrib_link": "Razorpay's privacy policy",
     "browser_title": "Kept in your browser",
     "browser_body": "Followed pages, your last visit date, your theme and your cookie choice are kept in your browser's storage only; clearing the site's data removes them.",
     "host_title": "Hosting",
@@ -2824,6 +2867,28 @@
     "contact_title": "Questions",
     "contact_body": "Araval Technologies runs Kaam Chalu Hai. Write to {email} with questions or removal requests.",
     "updated": "Last changed {date}."
+  },
+  "support": {
+    "link": "Support this site",
+    "title": "Support Kaam Chalu Hai",
+    "seo_title": "Support Kaam Chalu Hai: what contributions pay for",
+    "lead": "Kaam Chalu Hai is free to read, with no paywall and no account. Keeping it running costs money every month.",
+    "pays_title": "What contributions pay for",
+    "pays_items": [
+      "Servers and storage that serve the site and its data every day.",
+      "Reading official records every day, checking what they say and fixing reported mistakes.",
+      "Translating the site into seven languages and checking the translations."
+    ],
+    "who_title": "Who receives it",
+    "who_body": "Contributions go to Araval Technologies, the company that runs Kaam Chalu Hai. They are payments to a company: not donations to a charity, and not tax-deductible.",
+    "pay_body": "You choose the amount. Razorpay's payment page takes the payment and asks for your name, e-mail and phone; Araval Technologies receives those and the amount, never your card or bank details.",
+    "button": "Contribute",
+    "button_note": "Opens Razorpay's payment page.",
+    "soon": "Contributions are not open yet. A link will appear here when they are.",
+    "same": "The site is the same for everyone, whether or not they contribute.",
+    "other_title": "Other ways to help",
+    "other_body": "Report a mistake with its official source, using the form on any project page, or help with code and translations on {github}.",
+    "line": "Kaam Chalu Hai is free to read and independently run. {link}"
   },
   "summary": {
     "label": "Summary",
@@ -3389,6 +3454,7 @@
       "hint_state": "Point at a state, or tap its pin, to fly there on the map.",
       "show_on_map": "Show {name} on the map",
       "running": "{km} km running",
+      "running_about": "about {km} km running",
       "projects": {
         "one": "{count} project",
         "other": "{count} projects"

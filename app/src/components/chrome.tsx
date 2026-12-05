@@ -13,7 +13,8 @@ import Link from '@/components/link';
 import type {T} from '@/i18n';
 import {date} from '@/i18n';
 import {REPO_URL} from '@/lib/paths';
-import {GA_ON} from '@/lib/analytics';
+import {CONSENT_ON} from '@/lib/analytics';
+import {SUPPORT_ON} from '@/lib/support';
 import {SECTIONS, sectionOf, type Sec} from '@/lib/sections';
 import {CookieSettings} from './consent/consent';
 import type {MenuItem} from './lang/lang-menu';
@@ -154,8 +155,14 @@ export function SiteFooter({t, asOf, fixture}: {t: T; asOf: string; fixture: boo
             {t('about.report_title')}
           </ReportLink>
           <a href={REPO_URL} target="_blank" rel="noopener noreferrer" data-slot="foot-github">{t('site.github')}</a>
+          {/* contributions (src/lib/support.ts): only once the build has a payment page to send them to */}
+          {SUPPORT_ON ? (
+            <Link prefetch={false} href="/support/" data-slot="foot-support">
+              {t('support.link')}
+            </Link>
+          ) : null}
           <Link prefetch={false} href="/privacy/">{t('privacy.link')}</Link>
-          {GA_ON ? <CookieSettings /> : null}
+          {CONSENT_ON ? <CookieSettings /> : null}
         </p>
       </nav>
     </footer>

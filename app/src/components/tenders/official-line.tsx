@@ -1,4 +1,4 @@
-// The official title as published, in small type under a readable one (contract 2.33): on the rows that have no
+// The official title as published, in small type under a readable one (contract 2.34): on the rows that have no
 // Details panel (project tender histories, the long rows of metro / rail / corridor pages, the most-extended list), so
 // it can be read on a phone too. Nothing when the row shows the official title itself.
 import type {T} from '@/i18n';

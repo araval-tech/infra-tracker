@@ -13,7 +13,7 @@ import {haystack, matches, tokens} from './search-text';
 import {ListBar, latinless} from '../frame/list-bar';
 
 type Index = {as_of: string; org: string[]; portal: string[]; url: (string | null)[]; sector: string[]; kind: string[]; state: string[]; district: string[]; basis: string[]; rows: unknown[][]};
-/** d/tsearch-hi.json: the readable Hindi titles in the index's row order (contract 2.33) */
+/** d/tsearch-hi.json: the readable Hindi titles in the index's row order (contract 2.34) */
 type HiTitles = {as_of: string; n: number; hi: (string | 0)[]};
 type Row = TenderRow & {hay: string; stateSlug: string};
 

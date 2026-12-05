@@ -26,6 +26,9 @@ import {Term} from '../term';
 import Link from '../link';
 import {ArrowRight} from '../icons';
 import {FactsCount} from './facts-count';
+import {rich} from '../rich';
+import {isAdPage} from '@/lib/ads';
+import {SUPPORT_ON} from '@/lib/support';
 
 /** `ld`: the page's structured data (src/lib/seo.ts, pageLd). `here`: the page's English path and its language
  *  links (lib/lang-links.ts), for the language switcher and, in another language, the machine-translation notice. */
@@ -36,6 +39,18 @@ export function PageFrame({t, asOf, fixture, ld, here, children}: {t: T; asOf: s
       <SiteTop t={t} here={here} />
       <main id="main" className="f-main">
         {children}
+        {/* reading pages (the same list as the ads, src/lib/ads.ts) end with one line about supporting the site */}
+        {SUPPORT_ON && here && isAdPage(here.path) ? (
+          <p className="f-support" data-slot="support-line">
+            {rich(t, 'support.line', {
+              link: (
+                <Link prefetch={false} href="/support/">
+                  {t('support.link')}
+                </Link>
+              ),
+            })}
+          </p>
+        ) : null}
       </main>
       <SiteFooter t={t} asOf={asOf} fixture={fixture} />
     </div>

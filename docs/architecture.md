@@ -414,7 +414,7 @@ scanned PDFs). First run 2026-12-04: CG PWD 14 rows (13 transport, all with the 
 (none transport) and 32 awarded works (none on a record of ours); `docs/research/new-sources-2026-12.md`, "From the
 Hisaab registry".
 
-### Readable tender titles (contract 2.33)
+### Readable tender titles (contract 2.34)
 
 `tender_titles.py`, word lists in `tender_title_words.py`, `tender_words.txt` (English) and `tender_words_hi.txt`
 (Hindi), `tracker tenders titles` (daily, after `tracker tenders link`). Portals publish titles as typed: ALL CAPS,
@@ -626,6 +626,17 @@ progress percentage per project found), DFCCIL (robots.txt `Disallow: /`), NHSRC
 (docs/research/award-sources.md), zonal railway sites (documents' reuse terms not stated on the page read: a decision
 for the owner, like the Pink Book).
 
+**Reality check of 05-Dec-2026 (rail).** Duplicates: `rail_registry.merge_duplicates` merges projects that are one
+work under two ids (the same places by `rail_common.canon_places`: one spelling per place, fused words split, order
+ignored; the same kind, or one not known; lengths within 10 % or 3 km); the kept id has no length suffix or spelling
+artefact, a zone's own id before `ir`; the other is delisted with `attrs.merged_into`, exported as `rail/index.json`
+`merged` and redirected by `app/scripts/postbuild.mjs`. Lengths far apart (Ramganjmandi - Bhopal 189 / 277 km) stay
+apart. Statuses: `survey` (listed among surveys taken up), a "delayed due to land acquisition" list -> `sanctioned`,
+a status cell that says only "Under land acquisition" -> `sanctioned_not_started` until a source reports work, and
+`dropped` when the newest answer says "not taken forward" (never late). Prose: "the section from A to B (N km) has
+been commissioned" after a sentence naming the project gives its open km. Money: a column in hectares ("Balance Land
+to be acquired (in ha)") is never an outlay. Audit: `rail_late_basis`, `rail_duplicates`.
+
 **History.** Each `tracker rail run` rebuilds every project from the stored documents and diffs it field by field
 with the stored row (`attrs.tracked`): status, target date, sanctioned / latest cost and km commissioned changes
 become `registry_project_versions` rows and events (`registry_status_changed`, `scheduled_completion_changed`,
@@ -734,6 +745,65 @@ route's length is treated as a section's); a project's sanction, cost, progress 
 project has only that line, else they are shown as the project's ("₹63,246 crore for the whole Chennai Metro Phase
 II"); status from openings (dated sections, operational km), then construction progress, then sanction; a running
 OSM route with no official opening record makes the status "not confirmed" rather than "under construction".
+
+**Open length** (`metro_registry.open_length`, contract 2.33): what a running line adds to its city's "N km running"
+(`metro/index.json` `cities[].open_km`, summed from the lines). A fully open line counts its whole length; without a
+sourced length, the open length a source states (an operational figure or the sections opened) when it covers at
+least 85 % of the line's OpenStreetMap route, else that route's measured length (`open_basis` "osm": the city figure
+then reads "about N km", with the measured part in `open_km_approx`; the line page shows no km for it). A partly open
+line counts the sections or operational length a source states, never more than its length. A line-level operational
+figure longer than the line (its length x 1.05, else its route x 1.5) is a network or city total filed under it and is
+not used ("280 kilometers ... operational in Delhi", read for the Green Line); a project's or system's figure goes to
+its only running line when it fits that line (its length, else its route x 1.3), also for a line stated running with
+no section of its own (Lucknow's 22.87 km). A running line with no length and no figure anywhere adds nothing and is
+counted in `open_unknown`. A change of open length that is the same openings counted another way (a line already fully
+open getting its length read or measured) writes a version, not a `metro_section_opened` event. Lengths and running
+status that no extractor reads are added to `config/metro_curated.toml` with their quotes (a document is listed once:
+its facts are replaced as a set). The audit's `metro_open_km` check compares each city's running length with the
+newest official city-wise operational length held (MoHUA's tables in answers to Parliament, as `system:`
+`operational_km` facts; "Delhi & NCR" and Mumbai rows cover several systems), allowing max(2 km, 5 %) plus the km
+our sources say opened after that figure's date, and lists running lines with no figure.
+
+**Status, targets and costs** (review of 2026-12-05): a line whose recorded openings (or its
+own operational figures with their two ends) reach both catalogued termini is fully open, whatever its length
+(`reaches_both_ends`; the termini must be the line's real ends: Line 9's is Subhash Chandra Bose Stadium, not the Phase
+I end Kashigaon). A partly open line past its target is late even when the open length is not known
+(`target_passed_extent_unknown` still says so). Targets: the newest official date (the line's, else its project's)
+leads, then MoSPI's report, then news; a date only news gives is shown, never counted late (`target_tier`). A project
+marked `part = true` in the catalogue (an extension: Dilshad Garden - Ghaziabad, Washermanpet - Wimco Nagar, Kochi 1A/1B)
+is never the line's own: its cost is shown as that project's, its sanction is not the line's, and its first project's
+length is not the line's. A line's cost leads with the latest figure on record; when it changed, the first one (usually
+the approval's) is said beside it with the change. A work-done figure a source gives for one phase only names the phase
+(`part` on the curated value: Line 5's 97.25 % is Phase I, Thane - Bhiwandi). A target that changed only because an
+official date now leads over a news one is no re-dating: the line page and the change feed leave it out, and the
+record's history says "Due date now X from an official source, in place of Y from news" (`target_correction`). A cost one document gives to two projects is held back where every other document's cost
+for that project differs by more than 5 % (`repeated_costs`: LS Q.845 printing 6,230.99 for two Phase IV rows). A newer
+status `on_hold` (the operator's "suspended until further notice") takes a running line off the running length
+(`suspended_km`; the audit adds it back when comparing with an older official table). Rules: a stretch whose two ends
+both lie on another line of the system is that line's (`metro_openings.stretch_of_another_line`: the Blue Line's
+Baranagar - Dakshineswar under the Pink corridor's row); "4 Elevated & 4 Underground stations" counts 8; a decorated
+or special train inaugurated is not a section opened. When a rule changes, bumping `metro_run.RULES_VERSION` makes the next run
+read every stored document again once (no manual `extract --force`). A fully open line carries no works progress and no
+target on its card (the history keeps them).
+
+**Events are what a source reports, never our counting** (review of 2026-12-06). A `metro_section_opened` event is one
+section a source says opened on a day (`opening_events`: its stretch and km as the source states them, dated that
+day; openings within 180 days of the snapshot); every other section-opened event of the line is dropped at each
+snapshot (an earlier rule wrote them from changes in the counted length: "72 km now open, was 30"). A changed open
+length is never an event; neither are a work-done or cost figure appearing or disappearing, a cost whose scope changed,
+a cost stated no later than the one it replaces (a copied figure set aside), a rounding change, a removed target, or a
+status from a document dated more than 60 days before the last snapshot (an old document newly read). A status the
+source dates ("suspension of Monorail services from 20th September 2025", status value `date`) is dated that day. An
+earlier "now partly / fully open" on a line nothing of which is recorded open is dropped. Who states the open length is
+kept (`open_tier`: official | news | osm); a city's running length says "about" when part of it is measured on the map
+or stated only by news. A line's OpenStreetMap route length counts one direction of each service its relations name
+(`metro_osm.route_km`: a branch adds its own track, a reverse direction or a short-turn nothing; until 06-Dec-2026 only
+the longest relation counted, so Delhi's Blue and Green lines lost their branches). An extension's cost (catalogue
+`part`, or a one-line project that is not the whole line) is shown as that stretch's: "for X only, a part of this line"
+(cost scope `part`). A line's own cost statements join its project's lineage when the project is the whole line, so a
+newer official figure leads. The audit's `metro_open_km` check also flags `opening_not_recorded`: held documents whose
+titles report an opening in a city (official, or news from two publishers) newer than every opening we record there.
+
 Target dates keep their history (the date in the sanction order, then each later document's expected date; a later
 date in a later document is a slip). Costs keep their lineage (first sanctioned figure, later figures with kind and
 Δ%) and go to the shared `costs` table as `item_type metro_project`. Each daily snapshot is diffed with the stored
@@ -1116,11 +1186,11 @@ relink | status [--held]`, daily step `mospi` (before `enrich`). Survey: `docs/r
   every project is late or not against one basis, the newest official statement of its completion date
   (`rail_registry.current_target`): the report's current date (revised, else original) is dated by the report's month,
   so where the report lists a work it is the target and an older Cabinet "completed in N years" promise stays beside
-  it as an event ("by <date> (the date set at approval)"). A date the report prints that cannot be one (a revised
-  date before the original, at or before the start of work or before the approval; October 2026: 10 railway rows, e.g.
-  Hathua - Bhatni start 01/2022, revised 03/2015) is never a target (`mospi_transit.current_doc`): the original date is
-  used and the card carries a data-quality note; the audit's `rail_late_basis` check flags any page measured against
-  an impossible or an older target. The original cost fills a missing sanctioned cost, a revised cost
+  it as an event ("by <date> (MoSPI's original date)"). A date the report prints that cannot be one (at or before
+  the month work started, or before the approval; October 2026: Hathua - Bhatni start 01/2022, revised 03/2015) is
+  never a target (`mospi_transit.current_doc`): the original date is used and the card carries a data-quality note. A
+  revised date earlier than the original one is possible (a work brought forward) and is used. The audit's
+  `rail_late_basis` check flags any page measured against an impossible or an older target. The original cost fills a missing sanctioned cost, a revised cost
   is the latest cost when not below the newest figure another official source gives (the report can raise the cost
   shown, never lower it); the approval month fills a missing sanction date; progress and (rail) expenditure are the
   newest. A metro line the catalogue shows only once sanctioned is not revealed by the report alone.

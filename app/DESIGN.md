@@ -309,7 +309,7 @@ The home headline counts under-construction projects after these rules: on 25-No
 - Reconciliation: one note line in the lead box, on a soft NH-yellow tint with a yellow rule, only for a real conflict
   (NHAI's record older than a verified source, or a verified source disagreeing with it), with both sources' markers.
   The longer note texts stay on their events in the event log.
-- Tender titles (contract 2.33, `components/tenders/title.ts`): rows, the details panel's share page and project
+- Tender titles (contract 2.34, `components/tenders/title.ts`): rows, the details panel's share page and project
   tender histories show the readable title in the page's language ("Special repair of the Duhauwa link road" for "SR
   of Duhauwa Link Road"; Hindi pages the Hindi one). The official title as published is at the top of the details
   panel (small type, with the portal link), under the title on rows without a panel (`official-line.tsx`: project

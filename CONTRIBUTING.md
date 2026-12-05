@@ -137,11 +137,13 @@ Actual Control is drawn. The Survey of India notice allows website use and no co
 
 ### Analytics are consent-first
 
-Nothing from Google loads and no cookie is set until the reader presses Accept, and Reject stays as easy as Accept.
-Every hit passes the gate in `app/src/lib/analytics.ts`: only the listed events and details, page addresses without
-query strings, no search words or places. A new event or detail must be added to `EVENTS` in `analytics.ts`, to the
-privacy page and to the audit's list in the same pull request. Don't add any other tracker, pixel or third-party
-script. Details: `docs/analytics.md`.
+Nothing of Google Analytics loads and no Analytics cookie is set until the reader presses Accept, and Reject stays as
+easy as Accept. Every hit passes the gate in `app/src/lib/analytics.ts`: only the listed events and details, page
+addresses without query strings, no search words or places. A new event or detail must be added to `EVENTS` in
+`analytics.ts`, to the privacy page and to the audit's list in the same pull request. Ads (Google AdSense, when the
+build switches them on) load only on the reading pages listed in `AD_PAGES` in `app/src/lib/ads.ts`, non-personalised
+until Accept; a page type added there is added to the privacy page in the same pull request. Don't add any other
+tracker, pixel, ad or third-party script. Details: `docs/analytics.md`.
 
 ### Seven languages: en, hi, bn, mr, te, ta, gu
 

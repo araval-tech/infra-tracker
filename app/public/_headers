@@ -11,6 +11,12 @@
 #   the browser's copy while it checks for a new one in the background
 #   HTML pages: no rule, so always revalidated (a reader never sees yesterday's status)
 
+# Every response: a page's address never goes further than the site's origin as a referrer, so a search typed on
+# /tenders/?q=… or a place picked on /?place=… is not handed to the next page or to Google (the root layout has the
+# same policy as a <meta> tag; docs/analytics.md).
+/*
+  Referrer-Policy: strict-origin
+
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
 

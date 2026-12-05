@@ -54,7 +54,7 @@ less than its share takes what it needs and the rest goes back to the others. Ea
 pages in this order until its share is used:
 
 1. the national pages: home, `/highways/`, `/state/`, `/metro/`, `/rail/`, `/tenders/`, `/changes/`, `/glossary/`,
-   `/about/`, `/privacy/`, and the state & city roads hub `/highways/state-roads/`;
+   `/about/`, `/privacy/`, `/support/`, and the state & city roads hub `/highways/state-roads/`;
 2. its own states' hub, highway list, state & city roads list, rail list and tender list (Hindi: Uttar Pradesh, Madhya Pradesh, Rajasthan,
    Bihar, Haryana, Delhi, Uttarakhand, Himachal Pradesh, Jharkhand, Chhattisgarh, Chandigarh; Bengali: West Bengal,
    Tripura; Marathi: Maharashtra, Goa; Telugu: Andhra Pradesh, Telangana; Tamil: Tamil Nadu, Puducherry; Gujarati:
@@ -136,7 +136,7 @@ Measured counts are in the table at the end ("Measured, 29-Nov-2026").
 - the switcher, with each language's name in its own script (in the system font, so an English page downloads no
   Indic font for it).
 
-## Tender titles (05-Dec-2026, contract 2.33)
+## Tender titles (05-Dec-2026, contract 2.34)
 
 Tender titles are data, not strings: each one is rewritten once per language by the backend
 (`src/infra_tracker/tender_titles.py`, `title_plain` in the tender files; docs/architecture.md "Readable tender

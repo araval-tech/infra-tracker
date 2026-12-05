@@ -215,6 +215,58 @@ def _is_construction_way(t: dict) -> bool:
     return t.get("railway") in ("construction", "proposed") or "construction:railway" in t
 
 
+_ARROW = re.compile(r"\s*(?:→|⇒|[-–—]+>|=+>)\s*|\s+(?:to|[-–—])\s+", re.I)
+
+
+def _ends(name: str | None) -> frozenset | None:
+    """The two ends a route relation's name gives: 'Purple Line (Whitefield (Kadugodi) → Challaghatta)' -> {whitefield,
+    challaghatta}; None when the name gives no two ends."""
+    n = name or ""
+    if "(" not in n or not n.rstrip().endswith(")"):
+        return None
+    inner = n[n.index("(") + 1: n.rstrip().rindex(")")]
+    parts = [p for p in _ARROW.split(inner) if p.strip()]
+    if len(parts) != 2:
+        return None
+    ends = frozenset(_norm(re.sub(r"\([^()]*\)", " ", p)) for p in parts)
+    return ends if len(ends) == 2 and all(ends) else None
+
+
+def _rel_ways(r: dict) -> list[dict]:
+    return [m for m in r.get("members", []) if m.get("type") == "way" and m.get("role", "") in ROUTE_ROLES
+            and len(_way_lines(m)) >= 2]
+
+
+def route_km(rels: list[dict]) -> float | None:
+    """A line's route length from its OSM route relations: one direction of each service, a branch adding only its own
+    track. Relations are grouped by the two ends their names give ('Blue Line (Noida Electronic City → Dwarka Sector 21)'
+    and its reverse are one service, 'Blue Line (Yamuna Bank → Vaishali)' another); each group's longest relation
+    counts, less the ways an already counted group runs on. Names without two ends: the longest relation (one service).
+    (Until 06-Dec-2026 only the longest relation counted: Delhi's Blue Line lost its Vaishali branch, the Green Line
+    its Kirti Nagar branch.)"""
+    groups: dict[object, list[dict]] = {}
+    for r in rels:
+        groups.setdefault(_ends((r.get("tags") or {}).get("name")), []).append(r)
+    # a name written another way ('Green Line: Chennai Central → St. Thomas Mount' beside 'Green Line (St. Thomas Mount
+    # → Chennai Central)') joins the service whose two ends it names
+    for r in list(groups.get(None, [])):
+        n = _norm((r.get("tags") or {}).get("name"))
+        key = next((k for k in groups if k is not None and all(e in n for e in k)), None)
+        if key is not None:
+            groups[key].append(r)
+            groups[None].remove(r)
+    best = sorted(((max(((km_of([_way_lines(w) for w in _rel_ways(r)]), r) for r in g), key=lambda t: t[0]), g)
+                   for g in groups.values() if g), key=lambda x: -x[0][0])
+    if not best:
+        return None
+    total, counted = 0.0, set()
+    for (km, r), g in best:
+        own = [w for w in _rel_ways(r) if w["ref"] not in counted]
+        total += km_of([_way_lines(w) for w in own])
+        counted |= {w["ref"] for rr in g for w in _rel_ways(rr)}
+    return total
+
+
 def build(cat: mc.Catalogue, payload: dict) -> dict:
     """Parse one Overpass response: {geoms {line_id: {...}}, stations [...], stats}."""
     els = payload.get("elements", [])
@@ -234,10 +286,8 @@ def build(cat: mc.Catalogue, payload: dict) -> dict:
                 if len(pl) >= 2:
                     parts.append(pl)
         if parts:
-            # length: the longest single route relation (one direction), not the merged ways of both directions
-            rel_km = max((km_of([_way_lines(m) for m in r.get("members", []) if m.get("type") == "way"
-                                 and m.get("role", "") in ROUTE_ROLES and len(_way_lines(m)) >= 2]) for r in rels),
-                         default=None)
+            # length: one direction of each service the line runs (route_km), never both directions of one
+            rel_km = route_km(rels)
             uc = all(re.search(r"\bu/?c\b|under construction|proposed", (r.get("tags") or {}).get("name", ""), re.I)
                      or (r.get("tags") or {}).get("state") in ("construction", "proposed") for r in rels)
             geoms[lid] = {"source": "osm_construction" if uc else "osm_route", "osm_ids": sorted(r["id"] for r in rels),

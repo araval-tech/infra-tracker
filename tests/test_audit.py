@@ -670,15 +670,100 @@ def test_rail_late_basis():
                 "source_url": "https://x"}
     reg = {r["id"]: r for r in (rail("rail:a", "2015-03", "2006-04"), rail("rail:b", "2022-03", "2018-02"),
                                 rail("rail:c", "2033-07", "2018-02"), rail("rail:d", "2021-01", "2022-05"),
-                                rail("rail:e", "2015-03", "2013-11"))}
+                                rail("rail:e", "2015-03", "2016-04"))}
     facts = [fact("rail:a", "report_date_set_aside", {"revised": "2015-03", "why": "before_start"}),
              fact("rail:b", "target_completion", {"date": "2022-03", "basis": "fy_end"}, "rail_pib", "2018-02-20"),
              fact("rail:b", "target_completion", {"date": "2033-07", "basis": "report"}),
              fact("rail:c", "target_completion", {"date": "2022-03", "basis": "fy_end"}, "rail_pib", "2018-02-20"),
              fact("rail:c", "target_completion", {"date": "2033-07", "basis": "report"}),
-             # the code before 06-Dec-2026: no set-aside fact, the report's revised date before its original one
+             # the code before 06-Dec-2026: no set-aside fact; a target before the approval
              fact("rail:e", "target_completion", {"date": "2022-12", "basis": "original"}, as_of="2013-11"),
              fact("rail:e", "target_completion", {"date": "2015-03", "basis": "report"})]
     got = rules(A.check_rail_late_basis(data(registry=reg, rail_facts=facts)))
     assert got == {("rail-a", "impossible_target"), ("rail-b", "target_not_newest"), ("rail-d", "impossible_target"),
                    ("rail-e", "impossible_target")}
+
+
+def test_rail_duplicates():
+    def rail(rid, name, kind, km, st):
+        return {"id": rid, "public_id": rid.replace(":", "-"), "layer": "rail_registry", "agency": "rail", "name": name,
+                "project_type": kind, "length_km": km, "status_key": st, "states": []}
+    reg = {r["id"]: r for r in (
+        rail("rail:ir-trivandrum-kanyakumari-doubling", "Trivandrum – Kanyakumari Doubling", "doubling", 87, "under_construction"),
+        rail("rail:ir-thiruvananthapuram-kanyakumari-doubling", "Thiruvananthapuram – Kanyakumari doubling", "doubling", 86.6,
+             "under_construction"),
+        rail("rail:ir-ramganjmandi-bhopal-new-line", "Ramganjmandi – Bhopal New Line", "new_line", 189, "under_construction"),
+        rail("rail:ir-ramganjmandi-bhopal-new-line-277km", "Ramganjmandi – Bhopal New Line", "new_line", 277,
+             "partly_commissioned"))}
+    got = rules(A.check_rail_duplicates(data(registry=reg)))
+    assert got == {("rail-ir-trivandrum-kanyakumari-doubling", "same_work_two_pages")}
+
+
+# ---------------------------------------------------------------------------
+# metro running length vs the official city-wise figure
+# ---------------------------------------------------------------------------
+
+def _mline(rid, system, status, open_km, basis="length", opened=None):
+    return {"id": f"metro:{rid}", "public_id": f"metro-{rid}", "name": rid, "status_key": status, "length_km": None,
+            "system": system, "city": system, "open_km": open_km, "open_basis": basis, "opened": opened or []}
+
+
+def _official(system, km, day, url="https://sansad.in/q1054.pdf"):
+    return {"subject": f"system:{system}", "field": "operational_km", "value": json.dumps({"number": km}),
+            "as_of": day, "source": "sansad", "tier": "official", "source_url": url, "verified": 1}
+
+
+def test_metro_open_km_against_the_official_city_figure():
+    lines = [
+        # Hyderabad: three running lines, one counted short -> below the official 69 km
+        _mline("hmrl-red-line", "hyderabad-metro", "partly_open", 16.0, "sections"),
+        _mline("hmrl-blue-line", "hyderabad-metro", "fully_open", 29.0),
+        _mline("hmrl-green-line", "hyderabad-metro", "fully_open", 11.2),
+        # Delhi & NCR is one official row: Noida and Rapid Metro count in it; a line with no figure is listed
+        _mline("dmrc-yellow-line", "delhi-metro", "fully_open", 380.0),
+        _mline("nmrc-aqua-line", "noida-metro", "fully_open", 30.0),
+        _mline("dmrc-blue-line", "delhi-metro", "partly_open", None, None),
+        # Bengaluru: 7.5 km opened after the official figure's date: within, not above
+        _mline("bmrcl-purple-line", "namma-metro", "fully_open", 96.1),
+        _mline("bmrcl-pink-line", "namma-metro", "partly_open", 7.5, "sections",
+               opened=[{"date": "2026-11-13", "km": None}]),
+        # Kolkata: a city total filed under one line, far above the official figure
+        _mline("kolkata-purple-line", "kolkata-metro", "partly_open", 120.0, "figure"),
+    ]
+    facts = [_official("hyderabad-metro", 69, "2026-02-05"), _official("hyderabad-metro", 30, "2017-11-28"),
+             _official("delhi-metro", 395.81, "2026-02-05"), _official("namma-metro", 96.1, "2026-02-05"),
+             _official("kolkata-metro", 72.98, "2026-02-05"),
+             {**_official("chennai-metro", 54.24, "2026-02-05"), "verified": 0}]  # an unverified figure is not used
+    d = data(metro_lines={l["id"]: l for l in lines}, metro_facts=facts)
+    table = {r["system"]: r for r in A.metro_open_table(d)}
+    assert table["hyderabad-metro"]["official_km"] == 69 and table["hyderabad-metro"]["within"] is False
+    assert table["delhi-metro"]["ours_km"] == 410.0 and table["delhi-metro"]["within"] is True
+    assert set(table["delhi-metro"]["covers"]) == {"delhi-metro", "noida-metro"}
+    assert table["namma-metro"]["opened_since_km"] == 7.5 and table["namma-metro"]["within"] is True
+    assert "chennai-metro" not in table
+    got = rules(A.check_metro_open_km(d))
+    assert ("metro-city-hyderabad-metro", "below_official") in got
+    assert ("metro-city-kolkata-metro", "above_official") in got
+    assert ("metro-dmrc-blue-line", "open_length_unknown") in got
+    assert not any(e.startswith("metro-city-delhi") or e.startswith("metro-city-namma") for e, _ in got)
+
+
+def test_metro_opening_reported_but_not_recorded():
+    from infra_tracker.sources import metro_catalogue as mc
+
+    lines = [_mline("pmrcl-blue-line", "patna-metro", "partly_open", 3.0, "figure",
+                    opened=[{"date": "2025-10-06", "km": 3.0}])]
+    docs = [{"id": "a", "source": "metro_news", "url": "https://www.aninews.in/a", "published_at": "2026-07-02T01:46",
+             "title": "Bihar CM Samrat Choudhary inaugurates extension of Patna Metro services to Malahipakdi"},
+            {"id": "b", "source": "metro_news", "url": "https://www.dailypioneer.com/b", "published_at": "2026-07-01T17:00",
+             "title": "Bihar CM Samrat Choudhary inaugurates Patna metro extension to Malahi Pakdi"}]
+    d = data(metro_lines={l["id"]: l for l in lines}, metro_open_docs=docs, metro_catalogue=mc.load())
+    assert ("metro-city-patna-metro", "opening_not_recorded") in rules(A.check_metro_open_km(d))
+    # once the opening is recorded, nothing to report
+    lines[0]["opened"].append({"date": "2026-07-02", "km": None})
+    d = data(metro_lines={l["id"]: l for l in lines}, metro_open_docs=docs, metro_catalogue=mc.load())
+    assert ("metro-city-patna-metro", "opening_not_recorded") not in rules(A.check_metro_open_km(d))
+    # plans, trials and follow-up stories are not openings
+    for t in ("Patna metro to open to Malahi Pakri by July", "Patna metro trial run on Malahi Pakri stretch",
+              "Patna Metro ridership doubles after extension opens"):
+        assert not (A.METRO_OPENING_TITLE.search(t) and not A.METRO_NOT_OPENING.search(t))

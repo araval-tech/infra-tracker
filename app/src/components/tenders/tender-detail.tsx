@@ -29,7 +29,7 @@ export type TenderDetail = {
   page: string | null;
   source: 'gepnic' | 'cppp' | 'metro' | 'site';
   title: string;
-  /** contract 2.33: the readable title per language (tender_titles.py); absent when the official title is shown */
+  /** contract 2.34: the readable title per language (tender_titles.py); absent when the official title is shown */
   title_plain?: {en?: string; hi?: string} | null;
   work: string | null;
   org: string | null;
@@ -227,7 +227,7 @@ export function TenderDetailView({d, t, estimate, share = true}: {d: TenderDetai
   const shareHref = `/tenders/t/?id=${d.id}`;
   // its portal is down (contract 2.29): when we last read it
   const read = readOn(useTenderOutage(), d.portal);
-  // the title as the portal published it, when the page shows a readable one (contract 2.33)
+  // the title as the portal published it, when the page shows a readable one (contract 2.34)
   const official = officialIfRewritten(t, d.title, d.title_plain);
   const sourceHref = d.page ?? d.url;
   return (

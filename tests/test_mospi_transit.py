@@ -234,7 +234,7 @@ def test_rail_registry_takes_the_rows_by_id():
 def test_rail_target_text_original():
     from infra_tracker.sources import rail_plain
     assert str(rail_plain.target_text({"date": "2027-05", "basis": "original"})) == \
-        "by May-2027 (the date set at approval)"
+        "by May-2027 (MoSPI's original date)"
 
 
 def test_registries_read_nothing_before_the_new_columns(engine):
@@ -319,7 +319,10 @@ def test_rail_report_approval_adds_no_event_beside_an_official_one(engine):
 HATHUA_BHATNI = {"approval": "2006-04", "start": "2022-01", "doc_original": "2025-03", "doc_revised": "2015-03"}
 MUNIRABAD = {"approval": "2013-11", "start": "2015-03", "doc_original": "2022-12", "doc_revised": "2015-03"}
 ROWGHAT_JAGDALPUR = {"approval": "2025-05", "start": "2026-06", "doc_original": "2028-05", "doc_revised": "2025-06"}
-AHILYANAGAR_PARLI = {"approval": "1997-02", "start": "2013-04", "doc_original": "2026-12", "doc_revised": "2026-03"}
+AHILYANAGAR_PARLI = {"approval": "1997-02", "start": "2013-04", "doc_original": "2026-12", "doc_revised": "2026-03",
+                     "progress_pct": 93.0}
+RAJKOT_KANALUS = {"approval": "2021-10", "start": "2019-12", "doc_original": "2026-10", "doc_revised": "2026-06",
+                  "progress_pct": 90.0}
 CHHOTA_UDEPUR = {"approval": "2007-02", "start": "2008-08", "doc_original": "2025-12", "doc_revised": "2025-12"}
 JAYNAGAR = {"approval": "2015-08", "start": "2012-11", "doc_original": "2022-03", "doc_revised": "2026-03"}
 
@@ -327,9 +330,11 @@ JAYNAGAR = {"approval": "2015-08", "start": "2012-11", "doc_original": "2022-03"
 def test_report_dates_that_cannot_be_one_are_set_aside():
     # a revised date before the start of work / at the start month / before the original date is the report's error
     assert T.current_doc(HATHUA_BHATNI) == ("2025-03", {"revised": "2015-03", "why": "before_start"})
-    assert T.current_doc(MUNIRABAD) == ("2022-12", {"revised": "2015-03", "why": "before_start"})
+    assert T.current_doc(MUNIRABAD) == ("2022-12", {"revised": "2015-03", "why": "at_start"})
     assert T.current_doc(ROWGHAT_JAGDALPUR) == ("2028-05", {"revised": "2025-06", "why": "before_start"})
-    assert T.current_doc(AHILYANAGAR_PARLI) == ("2026-12", {"revised": "2026-03", "why": "before_original"})
+    # a revised date earlier than the original one is possible (re-check of 05-Dec-2026): used
+    assert T.current_doc(AHILYANAGAR_PARLI) == ("2026-03", None)
+    assert T.current_doc(RAJKOT_KANALUS) == ("2026-06", None)
     # possible dates are kept: equal to the original; a start printed before the approval says nothing of the date
     assert T.current_doc(CHHOTA_UDEPUR) == ("2025-12", None)
     assert T.current_doc(JAYNAGAR) == ("2026-03", None)
@@ -372,11 +377,11 @@ def test_no_late_from_an_impossible_report_date():
     row = _row_for(rid, [_report_obs(rid, HATHUA_BHATNI, progress=39.0)])
     assert row["target_completion"] == "2025-03" and row["late_by_days"] == 613  # the original date, not 2015-03
     from infra_tracker.sources import rail_plain
-    assert str(rail_plain.target_text(row["target_fact"]["value"])) == "by Mar-2025 (the date set at approval)"
+    assert str(rail_plain.target_text(row["target_fact"]["value"])) == "by Mar-2025 (MoSPI's original date)"
     row = _row_for(rid, [_report_obs(rid, ROWGHAT_JAGDALPUR, progress=1.0)])
     assert row["target_completion"] == "2028-05" and row["late"] is False
     row = _row_for(rid, [_report_obs(rid, AHILYANAGAR_PARLI, progress=93.0)])
-    assert row["target_completion"] == "2026-12" and row["late"] is False
+    assert row["target_completion"] == "2026-03" and row["late_by_days"] == 248  # its revised date, earlier: possible
     # never a target below the start, whatever else is there
     for r in (HATHUA_BHATNI, MUNIRABAD, ROWGHAT_JAGDALPUR):
         assert _row_for(rid, [_report_obs(rid, r)])["target_completion"] != r["doc_revised"]

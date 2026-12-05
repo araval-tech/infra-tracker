@@ -3,7 +3,7 @@ import {getT, DEFAULT_LOCALE} from '@/i18n/server';
 import {SiteHeader} from '@/components/chrome';
 import {NotFoundSearch} from '@/components/notfound/not-found-search';
 import {LocaleProvider} from '@/components/i18n-client';
-import {GA_ON} from '@/lib/analytics';
+import {CONSENT_ON} from '@/lib/analytics';
 import {ConsentBanner} from '@/components/consent/consent';
 import '@/components/frame/frame.css';
 import '@/components/hubs/pages.css';
@@ -30,7 +30,7 @@ export default function NotFound() {
         {t('site.skip')}
       </a>
       <LocaleProvider locale="en">
-      {GA_ON ? <ConsentBanner /> : null}
+      {CONSENT_ON ? <ConsentBanner /> : null}
       <div className="frame nf-frame">
       <SiteHeader t={t} />
       {/* old corridor ids (/p/corridor-<slug>/) moved to /c/<slug>/: hosts without public/_redirects land here */}

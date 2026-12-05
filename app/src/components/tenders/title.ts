@@ -1,4 +1,4 @@
-// A tender's readable title (contract 2.33, `title_plain`): the backend rewrites each official title once per language
+// A tender's readable title (contract 2.34, `title_plain`): the backend rewrites each official title once per language
 // (tender_titles.py: names, numbers and the kinds of work checked against the official one) and the pages show it,
 // with the official title in the tooltip and on the details panel. Hindi pages show the Hindi one; the other languages
 // show the English one until theirs exist; a title with no readable form is shown as published.

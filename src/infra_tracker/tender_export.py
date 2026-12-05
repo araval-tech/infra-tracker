@@ -177,7 +177,7 @@ def build_rows(conn, today: date, keep: set[str] | None = None) -> tuple[list[di
             "_tid": t.tender_id,
             "_nhai": t.source == "cppp" and t.org == NHAI,
         })
-    # the readable title per language beside the official one (contract 2.33, tender_titles.py)
+    # the readable title per language beside the official one (contract 2.34, tender_titles.py)
     # and the same private names withheld in all of them (tender_titles.withhold: the rules may read the English one
     # better than the official one)
     from .tender_titles import plain_field, readable_all, withhold

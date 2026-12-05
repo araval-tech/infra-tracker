@@ -1,5 +1,5 @@
 // Short forms that tender titles use, in plain words. The stored title is never changed: the row shows the readable
-// title (contract 2.33, ./title.ts) and its tooltip the official one with the short forms found in it ("A/R = annual
+// title (contract 2.34, ./title.ts) and its tooltip the official one with the short forms found in it ("A/R = annual
 // repair").
 // [key (the words are tenders.gloss.<key> in the strings), how it is written in the row, what to look for]
 const GLOSS: [key: string, shown: string, find: RegExp][] = [

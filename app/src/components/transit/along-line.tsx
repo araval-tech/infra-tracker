@@ -11,7 +11,7 @@ import {StatusIcon} from '@/components/icons';
 import {MetroChip} from '@/components/ui';
 import {Reveal} from './reveal';
 
-const kmText = (t: T, n: number) => t('frame.list.km', {km: num(n, n % 1 ? 1 : 0)});
+const kmText = (t: T, n: number, about = false) => t(about ? 'frame.list.km_about' : 'frame.list.km', {km: num(n, n % 1 ? 1 : 0)});
 
 export function AlongLine({l, t, fast = false}: {l: MetroLine; t: T; fast?: boolean}) {
   const f = l.facts;
@@ -34,11 +34,11 @@ export function AlongLine({l, t, fast = false}: {l: MetroLine; t: T; fast?: bool
   const openLabel =
     mode === 'scale' || mode === 'partial'
       ? open !== null
-        ? t('w2t.along.open_km', {km: kmText(t, open)})
+        ? t('w2t.along.open_km', {km: kmText(t, open, f.open_tier === 'news')})
         : t('w2t.along.open_some')
       : mode === 'full'
         ? open !== null || total
-          ? t('w2t.along.open_all_km', {km: kmText(t, (open ?? total)!)})
+          ? t('w2t.along.open_all_km', {km: kmText(t, (open ?? total)!, open !== null && f.open_tier === 'news')})
           : t('w2t.along.open_all')
         : null;
   const restLabel =

@@ -26,7 +26,7 @@ export function tokens(q: string): string[] {
 const ROAD_TOKEN = /^(?:nh|sh|ne)\d/;
 export const matches = (hay: string, toks: string[]) => toks.every((w) => (ROAD_TOKEN.test(w) ? hay.includes(' ' + w + ' ') : hay.includes(w)));
 
-/** What a tender row is searched by: the official title and the readable English and Hindi ones (contract 2.33),
+/** What a tender row is searched by: the official title and the readable English and Hindi ones (contract 2.34),
  *  tender ID / reference, organisation, district and state. */
 export const haystack = (r: TenderRow) => ' ' + norm([r.title, r.tp?.en, r.tp?.hi, r.tid, r.ref, r.org, r.district, r.state].filter(Boolean).join(' ')) + ' ';
 

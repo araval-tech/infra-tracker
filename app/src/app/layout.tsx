@@ -6,7 +6,8 @@ import {getT, DEFAULT_LOCALE} from '@/i18n/server';
 import {themeScript} from '@/lib/theme-script';
 import {vtScript} from '@/lib/vt-script';
 import {SITE_URL} from '@/lib/paths';
-import {GA_ON, CONSENT_SCRIPT} from '@/lib/analytics';
+import {CONSENT_ON, CONSENT_SCRIPT} from '@/lib/analytics';
+import {ADS_ON, ADS_SCRIPT} from '@/lib/ads';
 
 const t = getT(DEFAULT_LOCALE);
 
@@ -47,10 +48,17 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
   return (
     <html lang="en-IN" dir="ltr" suppressHydrationWarning>
       <head>
+        {/* a page's address never travels further than the site's own origin: the next page, Google Analytics and the
+            ad script see "https://kaamchaluhai.in/" as the referrer, never "/tenders/?q=…" or "/?place=…" (the same
+            policy is in public/_headers; docs/analytics.md) */}
+        <meta name="referrer" content="strict-origin" />
         <script dangerouslySetInnerHTML={{__html: themeScript}} />
         <script dangerouslySetInnerHTML={{__html: vtScript}} />
         {/* the visitor's stored Accept / Reject, known before the first paint (see components/consent) */}
-        {GA_ON ? <script dangerouslySetInnerHTML={{__html: CONSENT_SCRIPT}} /> : null}
+        {CONSENT_ON ? <script dangerouslySetInnerHTML={{__html: CONSENT_SCRIPT}} /> : null}
+        {/* ads (src/lib/ads.ts): on the reading pages in AD_PAGES only, non-personalised unless the stored choice is
+            Accept, and the ad script itself added after the page has loaded */}
+        {ADS_ON ? <script dangerouslySetInnerHTML={{__html: ADS_SCRIPT}} /> : null}
       </head>
       <body>{children}</body>
     </html>

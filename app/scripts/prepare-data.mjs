@@ -1192,9 +1192,9 @@ if (BACKEND) {
   if (fastLines.length) writeFileSync(join(PUB_OUT, 'fast.json'), JSON.stringify({attribution: metro?.summary.attribution ?? '© OpenStreetMap contributors', lines: fastLines, stations: metro?.fast.stations ?? []}));
   if (tenderDir) writeFileSync(join(PUB_OUT, 'tenders.json'), JSON.stringify(tenderDir));
   // /tenders/ search: every tender in one lazily loaded file (kept under ~9 MB raw, ~1.5 MB gzipped, since the readable
-  // English titles of contract 2.33 joined it; one file for the 20k-file limit)
+  // English titles of contract 2.34 joined it; one file for the 20k-file limit)
   if (tenderSearch) {
-    // the readable Hindi titles (contract 2.33) in their own file, fetched by the Hindi pages only
+    // the readable Hindi titles (contract 2.34) in their own file, fetched by the Hindi pages only
     const {hi, ...ix} = tenderSearch;
     const body = JSON.stringify(ix);
     writeFileSync(join(PUB_OUT, 'tsearch.json'), body);

@@ -1,4 +1,4 @@
-"""Readable tender titles (contract 2.33): a display title per language beside the official one, which stays as published.
+"""Readable tender titles (contract 2.34): a display title per language beside the official one, which stays as published.
 
 Portals publish titles as their clerks type them: ALL CAPS, short forms ("SR of Rehi link road", "Imp. By Pdg. Wdg. and
 Stg."), Hindi in Latin letters ("Gram Rathgoun me ... CC road ka Nirman Karya"), Devanagari mixed with English and
@@ -913,7 +913,7 @@ def _withhold(official: str, en: str | None, hi: str | None) -> tuple[str, str |
 
 def withhold(official: str | None, plain: dict | None) -> tuple[str | None, dict | None]:
     """(official title, title_plain) with the same private names withheld in the official title and in each readable
-    title, and the same count of "[name withheld]" in all of them (contract 2.33). Idempotent."""
+    title, and the same count of "[name withheld]" in all of them (contract 2.34). Idempotent."""
     if not official:
         return official, plain
     title, en, hi = _withhold(official, (plain or {}).get("en"), (plain or {}).get("hi"))

@@ -6,7 +6,7 @@ import type {Metadata} from 'next';
 import '../indic.css';
 import {getT, OTHER_LOCALES, LOCALE_INFO, isLocale, type Locale} from '@/i18n/server';
 import {LocaleProvider} from '@/components/i18n-client';
-import {GA_ON} from '@/lib/analytics';
+import {CONSENT_ON} from '@/lib/analytics';
 import {ConsentBanner} from '@/components/consent/consent';
 import {MapShell} from '@/components/shell/map-shell';
 import {TenderOutageProvider} from '@/components/tenders/outage';
@@ -40,7 +40,7 @@ export default async function LanguageLayout({children, params}: {children: Reac
         {t('site.skip')}
       </a>
       <LocaleProvider locale={locale}>
-        {GA_ON ? <ConsentBanner /> : null}
+        {CONSENT_ON ? <ConsentBanner /> : null}
         {/* the living map: one map per page, owned here; pages ask for it with <MapSlot/> + useMapIntent */}
         {/* while tender portals are down (contract 2.29): which ones, and when each was last read */}
         {outage ? (

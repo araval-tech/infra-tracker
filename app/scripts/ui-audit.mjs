@@ -2537,40 +2537,217 @@ async function auditWithheldTitles() {
 // ------------------------------------------------------------------------------------------------ analytics (ONLY=ga)
 // Google Analytics is consent-first (src/lib/analytics.ts, docs/analytics.md). Two cases:
 //   the export under test has no GA id   no banner, no "Cookie settings", no request to Google: checked on BASE_URL;
+//   and no AdSense client
 //   a build made with NEXT_PUBLIC_GA_ID  (`npm run build:ga-test` -> out-ga, served here on GA_PORT, or the main export
-//                                        once the owner has set the id): nothing goes to Google before Accept or after
-//                                        Reject; Accept loads gtag.js and sends a page_view whose address has no query
-//                                        string; no typed text or place leaves the browser; withdrawing clears cookies.
-// Hits to Google's collection hosts are read and answered here (204): nothing is really sent. gtag.js itself is fetched.
+//                                        once the owner has set the id): nothing goes to Google Analytics before Accept
+//                                        or after Reject; Accept loads gtag.js and sends a page_view whose address has no
+//                                        query string; no typed text or place leaves the browser; withdrawing clears
+//                                        cookies.
+//   ... and NEXT_PUBLIC_ADSENSE_CLIENT   (build:ga-test has a test client) the AdSense script on the reading pages of
+//                                        AD_PAGES (src/lib/ads.ts) only, added after the page's load, non-personalised
+//                                        (requestNonPersonalizedAds = 1) before a choice and after Reject, personalised
+//                                        after Accept; no Google host at all on the home page, tenders, privacy and the
+//                                        other pages before Accept. With NEXT_PUBLIC_SUPPORT_URL: the footer's support
+//                                        link, the line at the end of reading pages only, the button on /support/.
+// Hits to Google's collection hosts are read and answered here (204): nothing is really sent. gtag.js itself is fetched;
+// the AdSense script is answered by a stub (ADS_STUB) that records the flag it found, so no ad request is ever made.
 //   GA_EXPORT   the build made with an id (default app/out-ga, used when it exists)      GA_PORT (default 4174)
 //   SEO2_SHOTS  folder for screenshots of the banner and the privacy page
-const GOOGLE_RE = /(^|\.)(google-analytics\.com|googletagmanager\.com|analytics\.google\.com|doubleclick\.net|googleadservices\.com|googlesyndication\.com)$/;
+const GOOGLE_RE = /(^|\.)(google-analytics\.com|googletagmanager\.com|analytics\.google\.com|doubleclick\.net|googleadservices\.com|googlesyndication\.com|adtrafficquality\.google|google\.[a-z.]{2,6})$/;
+// Google Analytics' own hosts: nothing reaches them before Accept, on any page
+const GA_RE = /(^|\.)(google-analytics\.com|googletagmanager\.com|analytics\.google\.com)$/;
+// the AdSense script as src/lib/ads.ts adds it
+const ADS_JS = /^https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-\d{16}$/;
+const ADS_STUB = 'window.__kchAd={npa:(window.adsbygoogle||{}).requestNonPersonalizedAds,at:performance.now(),load:(performance.getEntriesByType("navigation")[0]||{}).loadEventStart||0,src:(document.currentScript||{}).src||""};';
+const fileText = (dir, path) => {
+  const f = join(dir, path.replace(/^\//, ''), 'index.html');
+  return existsSync(f) ? readFileSync(f, 'utf8') : '';
+};
+/** the AdSense client a build was made with (the loader is in every page's <head>), or null */
+const adsClient = (dir) => /adsbygoogle\.js\?client=(ca-pub-\d{16})/.exec(fileText(dir, '/'))?.[1] ?? null;
+/** the support address a build was made with (the button on /support/), or null */
+const supportUrl = (dir) => /<a [^>]*href="([^"]+)"[^>]*data-slot="support-contribute"/.exec(fileText(dir, '/support/'))?.[1]?.replace(/&amp;/g, '&') ?? null;
+/** the first page under `sub` whose name matches `re` in an export */
+const firstPage = (dir, sub, re = /./) => {
+  const d = join(dir, sub);
+  const x = existsSync(d) ? readdirSync(d).filter((f) => re.test(f) && !f.includes('.') && existsSync(join(d, f, 'index.html'))).sort()[0] : null;
+  return x ? `/${sub}/${x}/` : null;
+};
 const hasGa = (dir) => {
   const d = join(dir, '_next/static/chunks');
   return existsSync(d) && readdirSync(d).some((f) => f.endsWith('.js') && /googletagmanager\.com\/gtag\/js/.test(readFileSync(join(d, f), 'utf8')) && /G-[A-Z0-9]{4,20}/.test(readFileSync(join(d, f), 'utf8')));
 };
+/** Ads on a build with an AdSense client (`dir`, served at `base`): which pages load the script, with which flag, and
+ *  when; nothing from Google anywhere else before a choice. With a support address: where the support links show. */
+async function auditAdPages(dir, base, support) {
+  const vp = VIEWPORTS[0];
+  const T = {page: 'ads', vp, path: '(reading pages)'};
+  const has = (p) => p && existsSync(join(dir, p.split('?')[0].replace(/^\//, ''), 'index.html'));
+  // the pages of AD_PAGES (src/lib/ads.ts), one of each kind, in English and in another language
+  const adPages = [
+    `/p/${PROJECTS[0]}/`,
+    `/p/${PROJECTS[0]}/?lang=hi`,
+    RAILS[0] && `/r/${RAILS[0]}/`,
+    METRO_LINE && `/m/${METRO_LINE}/`,
+    CORRIDOR && `/c/${CORRIDOR}/`,
+    CORRIDOR && `/hi/c/${CORRIDOR}/`,
+    firstPage(dir, 's'),
+    firstPage(dir, 'highways', /^nh-/),
+    firstPage(dir, 'state', /^[a-z]/),
+    firstPage(join(dir, 'ta'), 'state', /^[a-z]/)?.replace(/^/, '/ta'),
+  ].filter(has);
+  // and pages that must stay free of anything from Google before Accept
+  const plainPages = ['/', '/hi/', '/tenders/', firstPage(dir, 'tenders', /^[a-z]/), '/privacy/', '/hi/privacy/', '/about/', '/glossary/', '/support/', '/highways/', '/metro/', '/state/', '/rail/', '/highways/state-roads/'].filter(has);
+  const ctx = await browser.newContext(VP[vp]);
+  const google = [];
+  const adRefs = []; // the Referer header each request for the ad script carried
+  await ctx.route((u) => !u.href.startsWith(base + '/'), async (r) => {
+    const u = new URL(r.request().url());
+    if (!GOOGLE_RE.test(u.hostname)) return r.abort('blockedbyclient');
+    google.push(u.href);
+    if (ADS_JS.test(u.href)) adRefs.push((await r.request().allHeaders())['referer'] ?? '');
+    if (ADS_JS.test(u.href)) return r.fulfill({status: 200, contentType: 'text/javascript', body: ADS_STUB});
+    return r.fulfill({status: 204, body: ''});
+  });
+  await ctx.route(/\/api\/tellus/, (r) => r.abort('blockedbyclient'));
+  const pg = (T.pg = await ctx.newPage());
+  const errs = [];
+  pg.on('pageerror', (e) => errs.push(String(e.message)));
+  const visit = async (path) => {
+    const g0 = google.length;
+    await pg.goto(base + path, {waitUntil: 'load'});
+    return g0;
+  };
+  try {
+    await step(T, 'before a choice: the ad script on each reading page, after load, non-personalised; no Google Analytics', async () => {
+      const seen = [];
+      for (const path of adPages) {
+        const g0 = await visit(path);
+        must(await waitFor(pg, () => !!window.__kchAd, null, 8000), `${path}: the ad script was not added`);
+        const a = await ev(pg, () => ({...window.__kchAd, tags: document.querySelectorAll('script[data-kch="ads"]').length, cross: document.querySelector('script[data-kch="ads"]')?.crossOrigin, async: document.querySelector('script[data-kch="ads"]')?.async}));
+        const got = google.slice(g0);
+        must(a.npa === 1, `${path}: requestNonPersonalizedAds = ${a.npa} before a choice`);
+        must(a.at >= a.load && a.load > 0, `${path}: the ad script ran before the page's load event (${Math.round(a.at)} < ${Math.round(a.load)} ms)`);
+        must(a.tags === 1 && a.cross === 'anonymous' && a.async, `${path}: ${a.tags} ad script tag(s), crossorigin ${a.cross}, async ${a.async}`);
+        must(got.filter((u) => ADS_JS.test(u)).length === 1, `${path}: the ad script was asked for ${got.filter((u) => ADS_JS.test(u)).length} times`);
+        must(!got.some((u) => GA_RE.test(new URL(u).hostname)), `${path}: a Google Analytics request before a choice`);
+        must(!got.some((u) => !ADS_JS.test(u)), `${path}: other Google requests: ${got.filter((u) => !ADS_JS.test(u))[0]}`);
+        if (support) must(await pg.locator('main [data-slot="support-line"] a[href$="/support/"]').count(), `${path}: no support line at the end of the page`);
+        seen.push(path);
+      }
+      must(!(await ctx.cookies()).length, `cookies before a choice: ${(await ctx.cookies()).map((c) => c.name).join(', ')}`);
+      return `${seen.length} reading pages (${seen.join(' ')}): one ad script each, added after load, requestNonPersonalizedAds = 1, 0 Google Analytics requests${support ? ', support line at the end' : ''}`;
+    }, 300000);
+    await step(T, 'before a choice: nothing from Google on the home page, tenders, privacy, support, the lists and a 404', async () => {
+      const g0 = google.length;
+      for (const path of [...plainPages, '/p/no-such-project/', '/c/no-such-corridor/']) {
+        await visit(path);
+        await sleep(3500); // past the ad loader's idle wait (at most 3 s after load)
+        must(!(await pg.locator('script[data-kch="ads"], script[src*="adsbygoogle"]').count()), `${path}: an ad script is on the page`);
+        if (support) {
+          must(!(await pg.locator('[data-slot="support-line"]').count()), `${path}: the support line is on a page that is not a reading page`);
+          if (!path.includes('no-such')) must(await pg.locator('.site-foot [data-slot="foot-support"]').count(), `${path}: no "Support this site" link in the footer`);
+        }
+      }
+      must(google.length === g0, `requests to Google: ${google.slice(g0, g0 + 3).join(', ')}`);
+      return `${plainPages.length + 2} pages (${plainPages.join(' ')}, two 404s at reading-page addresses): 0 requests to Google, no ad script${support ? '; footer support link, no support line' : ''}`;
+    }, 300000);
+    await step(T, 'a search typed or a place picked never leaves as a referrer: the next page and the ad script see the site\'s origin only', async () => {
+      const out = [];
+      // (the search must match something, so the filtered list still links a project page)
+      for (const from of ['/tenders/?q=bridge', `/?place=${encodeURIComponent('district:Ahmedabad')}&q=secretword`]) {
+        await visit(from);
+        await sleep(3000); // the list settles on the address's filter first
+        must((await ev(pg, () => document.querySelector('meta[name="referrer"]')?.getAttribute('content'))) === 'strict-origin', `${from}: no <meta name="referrer" content="strict-origin">`);
+        must(await waitFor(pg, () => !!document.querySelector('a[href*="/p/"]'), null, 15000), `${from}: no link to a project page`);
+        const r0 = adRefs.length;
+        await Promise.all([pg.waitForNavigation({waitUntil: 'load', timeout: 30000}), ev(pg, () => document.querySelector('a[href*="/p/"]').click())]);
+        must(await waitFor(pg, () => !!window.__kchAd, null, 8000), `${from} -> ${pg.url()}: the ad script was not added`);
+        const ref = await ev(pg, () => document.referrer);
+        must(ref === base + '/', `${from} -> ${pg.url()}: document.referrer is "${ref}"`);
+        const sent = adRefs.slice(r0);
+        must(sent.length === 1 && sent[0] === base + '/', `${from}: the ad script request's Referer was "${sent.join(', ')}"`);
+        out.push(`${from} -> ${new URL(pg.url()).pathname}: document.referrer and the ad request's Referer "${ref}"`);
+      }
+      return out.join('; ');
+    }, 120000);
+    await step(T, 'Accept on a reading page: later ad requests are personalised; the next reading page starts personalised', async () => {
+      await visit(`/p/${PROJECTS[0]}/`);
+      await waitFor(pg, () => !!window.__kchAd, null, 8000);
+      await pg.locator('[data-consent-btn="accept"]').click();
+      must((await ev(pg, () => window.adsbygoogle?.requestNonPersonalizedAds)) === 0, 'requestNonPersonalizedAds is not 0 after Accept');
+      await visit(adPages.find((p) => p.startsWith('/c/')) ?? `/p/${PROJECTS[0]}/`);
+      must(await waitFor(pg, () => !!window.__kchAd, null, 8000), 'the ad script was not added on the next page');
+      must((await ev(pg, () => window.__kchAd.npa)) === 0, 'the next page asked for non-personalised ads after Accept');
+      await pg.locator('.site-foot [data-consent-open]').click();
+      await pg.locator('[data-consent-btn="reject"]').click();
+      must((await ev(pg, () => window.adsbygoogle?.requestNonPersonalizedAds)) === 1, 'requestNonPersonalizedAds is not 1 after Reject');
+      must(!errs.length, `page errors: ${errs[0]}`);
+      return 'Accept: flag 0 on the page and 0 on the next page; Reject: flag 1 again';
+    });
+    if (support)
+      await step(T, '/support/: the Contribute button opens the payment page; who receives it is said before it', async () => {
+        await visit('/support/');
+        const g = await ev(pg, () => {
+          const a = document.querySelector('[data-slot="support-contribute"]');
+          const who = document.querySelector('[data-slot="support"] #who');
+          return {href: a?.getAttribute('href'), target: a?.target, rel: a?.rel, before: !!(a && who && who.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING), soon: !!document.querySelector('[data-slot="support-soon"]'), h: a ? Math.round(a.getBoundingClientRect().height) : 0};
+        });
+        must(g.href === support, `the button goes to ${g.href}`);
+        must(g.target === '_blank' && /noopener/.test(g.rel), `target ${g.target}, rel ${g.rel}`);
+        must(g.before, '"Who receives it" does not come before the button');
+        must(!g.soon, 'the page still says "coming soon"');
+        must(g.h >= 44, `the button is ${g.h}px tall`);
+        must(!/<meta name="robots" content="[^"]*noindex/.test(fileText(dir, '/support/')), '/support/ is noindex with a payment page set');
+        await visit('/privacy/');
+        must(await pg.locator('main h2#contributions').count(), 'the privacy page has no "Contributions (Razorpay)" section');
+        must(await pg.locator('[data-slot="contrib"] a[href="https://razorpay.com/privacy/"]').count(), "the contributions paragraph does not link Razorpay's privacy policy");
+        return `button -> ${g.href} (new tab), ${g.h}px; "Who receives it" first; /privacy/ has "Contributions (Razorpay)" with Razorpay's policy`;
+      });
+  } finally {
+    await ctx.close();
+  }
+}
+
 async function auditAnalytics() {
   const shots = env.SEO2_SHOTS ? resolve(env.SEO2_SHOTS) : null;
   if (shots) mkdirSync(shots, {recursive: true});
-  // 1. the export under test, when it has no id: nothing at all
-  if (!hasGa(EXPORT)) {
+  // 1. the export under test, when it has no id and no ads: nothing at all
+  if (!hasGa(EXPORT) && !adsClient(EXPORT)) {
     const T = {page: 'analytics-off', vp: 'phone', path: '/'};
     const ctx = await browser.newContext(VP.phone);
     const seen = [];
     await ctx.route((u) => !u.href.startsWith(BASE + '/'), (r) => (seen.push(r.request().url()), r.abort('blockedbyclient')));
-    await step(T, 'no Google Analytics id in this build: no banner, no "Cookie settings", no request to Google', async () => {
+    await step(T, 'no Google Analytics id and no AdSense client in this build: no banner, no "Cookie settings", no ad script, no request to Google', async () => {
       T.pg = await ctx.newPage();
-      for (const path of ['/', `/p/${PROJECTS[0]}/`, '/privacy/']) {
+      for (const path of ['/', `/p/${PROJECTS[0]}/`, `/c/${CORRIDOR}/`, '/privacy/']) {
         await T.pg.goto(BASE + path, {waitUntil: 'load'});
-        await sleep(1500);
+        await sleep(path === '/' || path === '/privacy/' ? 1500 : 3500); // reading pages: past the ad loader's 3 s
         must((await T.pg.locator('.consent, [data-consent-open]').count()) === 0, `${path}: a consent control is on the page`);
+        must(!(await T.pg.locator('script[data-kch="ads"], script[src*="adsbygoogle"]').count()), `${path}: an ad script is on the page`);
       }
       must(await T.pg.locator('[data-slot="stats-off"]').count(), 'the privacy page does not say statistics are off');
+      must(await T.pg.locator('[data-slot="ads-off"]').count(), 'the privacy page does not say ads are off');
+      must((await T.pg.locator('meta[name="referrer"][content="strict-origin"]').count()) === 1, 'no <meta name="referrer" content="strict-origin">');
       const g = seen.filter((u) => GOOGLE_RE.test(new URL(u).hostname));
       must(!g.length, `requests to Google: ${g.slice(0, 3).join(', ')}`);
       must(!(await ctx.cookies()).length, 'a cookie was set');
-      return `3 pages, 0 requests to Google, 0 cookies; the privacy page says statistics are not switched on`;
+      return `4 pages, 0 requests to Google, no ad script, 0 cookies; the privacy page says statistics and ads are not switched on`;
     });
+    if (!supportUrl(EXPORT))
+      await step(T, 'no support address in this build: /support/ says "coming soon", no support link in the footer or on reading pages', async () => {
+        await T.pg.goto(BASE + '/support/', {waitUntil: 'load'});
+        must(await T.pg.locator('[data-slot="support-soon"]').count(), '/support/ does not say contributions open soon');
+        must(!(await T.pg.locator('[data-slot="support-contribute"]').count()), '/support/ has a Contribute button');
+        must(/<meta name="robots" content="[^"]*noindex/.test(fileText(EXPORT, '/support/')), '/support/ is not noindex while it only says "coming soon"');
+        await T.pg.goto(BASE + '/privacy/', {waitUntil: 'load'});
+        must(!(await T.pg.locator('[data-slot="contrib"]').count()), '/privacy/ has a contributions section with no payment page');
+        for (const path of ['/', `/p/${PROJECTS[0]}/`]) {
+          await T.pg.goto(BASE + path, {waitUntil: 'load'});
+          must(!(await T.pg.locator('[data-slot="foot-support"], [data-slot="support-line"]').count()), `${path}: a support link is shown`);
+        }
+        return '/support/ says "coming soon" (noindex); no support link on the home or a project page';
+      });
     await ctx.close();
   }
   // 2. a build with an id
@@ -2589,7 +2766,10 @@ async function auditAnalytics() {
     }
   }
   const id = /G-[A-Z0-9]{4,20}/.exec(readdirSync(join(gaDir, '_next/static/chunks')).map((f) => (f.endsWith('.js') ? readFileSync(join(gaDir, '_next/static/chunks', f), 'utf8') : '')).find((x) => /googletagmanager\.com\/gtag\/js/.test(x)) ?? '')?.[0];
+  const ads = adsClient(gaDir);
+  const support = supportUrl(gaDir);
   try {
+    if (ads) await auditAdPages(gaDir, GB, support);
     for (const vp of VIEWPORTS) {
       const T = {page: 'analytics', vp, path: '/?place=…'};
       const ctx = await browser.newContext(VP[vp]);
@@ -2600,10 +2780,18 @@ async function auditAnalytics() {
         if (!GOOGLE_RE.test(u.hostname)) return r.abort('blockedbyclient');
         const rec = {url: u.href, body: r.request().postData() ?? ''};
         google.push(rec);
+        if (ADS_JS.test(u.href)) return r.fulfill({status: 200, contentType: 'text/javascript', body: ADS_STUB});
         if (u.hostname.endsWith('googletagmanager.com') && u.pathname === '/gtag/js') return r.continue();
         hits.push(rec);
         return r.fulfill({status: 204, body: ''});
       });
+      /** requests to Google since `from` that are not the ad script */
+      const notAds = (from = 0) => google.slice(from).filter((g) => !ADS_JS.test(g.url));
+      /** on a reading page: the ad script ran (the stub), and what it found */
+      const adRan = async (label) => {
+        must(await waitFor(pg, () => !!window.__kchAd, null, 8000), `${label}: the ad script was not added`);
+        return ev(pg, () => window.__kchAd);
+      };
       await ctx.route(/\/api\/tellus/, (r) => r.abort('blockedbyclient'));
       const pg = (T.pg = await ctx.newPage());
       const gaCookies = async () => (await ctx.cookies()).filter((c) => /^_g/.test(c.name)).map((c) => c.name);
@@ -2628,6 +2816,11 @@ async function auditAnalytics() {
         must(b.h < b.vh * 0.4, `the banner covers ${b.h}px of ${b.vh}px`);
         must(!b.tag && !google.length, `requests to Google before a choice: ${google.slice(0, 2).map((g) => g.url.slice(0, 80)).join(', ')}`);
         must(!(await gaCookies()).length, 'a Google cookie before a choice');
+        if (ads) {
+          const words = await ev(pg, () => document.querySelector('.consent-text')?.textContent ?? '');
+          must(words.includes(EN.consent.both_text), `the banner does not mention ads: "${words.slice(0, 90)}"`);
+          must((await pg.locator('.site-foot [data-consent-open]').innerText()).trim() === EN.consent.settings_ads, 'the footer button is not "Cookie and ad settings"');
+        }
         if (shots) await pg.screenshot({path: join(shots, `consent-banner-${vp}.png`)});
         return `Accept = Reject (${b.look.split('|').slice(0, 2).join('x')} px, same colours and weight); banner ${b.h}px of ${b.vh}px; 0 requests to Google; 0 cookies`;
       });
@@ -2699,9 +2892,15 @@ async function auditAnalytics() {
         await pg.goto(`${GB}/p/${PROJECTS[0]}/`, {waitUntil: 'load'});
         await sleep(2500);
         must(!(await pg.locator('.consent').count()), 'the banner came back on the next page');
-        must(!google.length, `requests to Google after Reject: ${google[0]?.url.slice(0, 80)}`);
+        let npa = '';
+        if (ads) {
+          const a = await adRan('a project page after Reject');
+          must(a.npa === 1, `after Reject the ad script found requestNonPersonalizedAds = ${a.npa}`);
+          npa = '; the project page loaded the ad script, non-personalised (requestNonPersonalizedAds = 1)';
+        }
+        must(!notAds().length, `requests to Google after Reject: ${notAds()[0]?.url.slice(0, 80)}`);
         must(!(await gaCookies()).length, 'a Google cookie after Reject');
-        return '2 pages, 0 requests to Google, 0 cookies; choice kept in localStorage';
+        return `2 pages, 0 requests to Google Analytics or any other Google host but the ad script, 0 cookies; choice kept in localStorage${npa}`;
       });
       await step(T, '"Cookie settings" in the footer opens the banner again; Accept loads gtag.js and sends one page_view without a query string', async () => {
         await pg.goto(`${GB}/?place=${encodeURIComponent('district:' + PLACE)}&q=secretword`, {waitUntil: 'load'});
@@ -2766,6 +2965,10 @@ async function auditAnalytics() {
         must(await want('site_search'), 'no site_search event');
         await pg.goto(`${GB}/p/${PROJECTS[0]}/`, {waitUntil: 'load'});
         await sleep(800);
+        if (ads) {
+          const a = await adRan('a project page after Accept');
+          must(a.npa === 0, `after Accept the ad script found requestNonPersonalizedAds = ${a.npa}`);
+        }
         const host = await ev(pg, () => {
           const a = [...document.querySelectorAll('main a[href^="http"]')].find((x) => x.host !== location.host && x.offsetParent);
           if (!a) return null;
@@ -2824,10 +3027,16 @@ async function auditAnalytics() {
         const g0 = google.length;
         await pg.goto(`${GB}/c/${CORRIDOR}/`, {waitUntil: 'load'});
         await sleep(2500);
-        must(google.length === g0, `requests to Google on the next page: ${google[g0]?.url.slice(0, 80)}`);
+        let npa = '';
+        if (ads) {
+          const a = await adRan('a corridor page after withdrawing');
+          must(a.npa === 1, `after withdrawing the ad script found requestNonPersonalizedAds = ${a.npa}`);
+          npa = ' but the ad script, non-personalised again';
+        }
+        must(!notAds(g0).length, `requests to Google on the next page: ${notAds(g0)[0]?.url.slice(0, 80)}`);
         must(afterSame === 0, `${afterSame} hit(s) left after withdrawing`);
         must(!(await gaCookies()).length, 'cookies came back');
-        return `cookies removed; 0 hits after withdrawing on the same page; 0 requests to Google on the next page`;
+        return `cookies removed; 0 hits after withdrawing on the same page; 0 requests to Google on the next page${npa}`;
       });
       await step(T, 'no console errors', async () => {
         const errs = [];
@@ -2836,9 +3045,15 @@ async function auditAnalytics() {
         await sleep(500);
         must(await pg.locator('main [data-consent-open]').count(), 'the privacy page has no "Cookie settings" button');
         must(!(await pg.locator('[data-slot="stats-off"]').count()), 'the privacy page says statistics are off');
+        if (ads) {
+          must(await pg.locator('main h2#ads').count(), 'the privacy page has no advertising section');
+          must(!(await pg.locator('[data-slot="ads-off"]').count()), 'the privacy page says ads are off');
+          must((await pg.locator('main a[href="https://www.google.com/settings/ads"]').count()) === 1, "the privacy page does not link Google's ad settings");
+          must(await pg.locator('[data-slot="ads-vendors"] a[href="https://www.aboutads.info/choices/"]').count(), 'the privacy page does not say other ad vendors may set cookies, with the aboutads.info opt-out');
+        }
         must(!errs.length, errs[0]);
         if (shots) await pg.screenshot({path: join(shots, `privacy-${vp}.png`), fullPage: true});
-        return 'privacy page: "Cookie settings" button present';
+        return `privacy page: "Cookie settings" button present${ads ? '; the advertising section, ads on' : ''}`;
       });
       await ctx.close();
     }

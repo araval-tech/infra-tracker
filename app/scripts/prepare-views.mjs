@@ -603,7 +603,7 @@ export function buildMetro(X, {dir, tendersFor}) {
     by_status: ct.by_status,
     late: ct.late,
     open_km: ct.open_km,
-    // 2.32: the part of open_km measured on OpenStreetMap (fully open lines with no sourced length): said "about"
+    // 2.33: the part of open_km measured on OpenStreetMap (fully open lines with no sourced length): said "about"
     open_km_approx: ct.open_km_approx ?? 0,
     ids: lines.filter((l) => l.city === ct.city).map((l) => l.id),
     systems: [...new Set(lines.filter((l) => l.city === ct.city).map((l) => l.system))],

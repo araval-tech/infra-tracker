@@ -175,7 +175,7 @@ def cost(a: dict) -> dict:
         return {**plain.item("metro.cost.none"), "cost_cr": None, "amount_inr": None, "basis": None, "scope": None,
                 "lineage": []}
     first, last = c["sanctioned"], c["latest"]
-    # 2.32: the latest figure leads (the one a reader needs); the first, usually the approval's, is said beside it
+    # 2.33: the latest figure leads (the one a reader needs); the first, usually the approval's, is said beside it
     lead = last if c.get("revised") else first
     kl = lambda o: plain.t(f"metro.kind.{o['kind']}") if f"metro.kind.{o['kind']}" in plain.strings() else o["kind"]
     kind = kl(lead)
@@ -184,7 +184,7 @@ def cost(a: dict) -> dict:
                           source=_src_label(lead["source"]))
     else:
         km_note = plain.t("metro.cost.shared_km", km=plain.fmt_km(c["project_km"])) if c.get("project_km") else ""
-        # an extension's cost is that stretch's, the line is longer (2.32); a shared project's covers this line and others
+        # an extension's cost is that stretch's, the line is longer (2.33); a shared project's covers this line and others
         main = plain.item("metro.cost.part" if c["scope"] == "part" else "metro.cost.shared",
                           cost=plain.fmt_cr(lead["cost_cr"]), project=c["project_name"],
                           km_note=km_note, kind=kind, source=_src_label(lead["source"]))
@@ -359,13 +359,13 @@ def card(r: dict, a: dict, hist: list, events: list, stations: list, cat: mc.Cat
         "status": st, "data_quality": dq_block(a),
         "plain": {"what": what(a, cat), "where": where(a), "who": who(a), "cost": cost(a), "when": when(a)},
         "facts": {"length_km": a.get("length_km"), "stations": a.get("stations"), "open_km": a.get("open_km"),
-                  "open_basis": a.get("open_basis"),  # 2.32: length | sections | figure | osm (measured on the map)
-                  "open_tier": a.get("open_tier"),  # 2.32: official | news | osm: who states the open length
+                  "open_basis": a.get("open_basis"),  # 2.33: length | sections | figure | osm (measured on the map)
+                  "open_tier": a.get("open_tier"),  # 2.33: official | news | osm: who states the open length
                   "construction_type": a.get("construction_type"), "city": a["city"], "state": a["state"],
                   "system": a["system_name"], "corp": a["corp"], "parent": a.get("parent"), "termini": a.get("termini"),
-                  # 2.32: a fully open line carries no works progress and no target (the history keeps them)
+                  # 2.33: a fully open line carries no works progress and no target (the history keeps them)
                   "progress_pct": None if _done(a) else a.get("progress_pct"),
-                  "progress_part": None if _done(a) else a.get("progress_part"),  # 2.32: a phase's figure, named
+                  "progress_part": None if _done(a) else a.get("progress_part"),  # 2.33: a phase's figure, named
                   "progress_as_of": None if _done(a) else a.get("progress_as_of"),
                   "target": None if _done(a) else a.get("target"), "target_scope": a.get("target_scope"),
                   "target_project": a.get("target_project"), "sanctioned": [s.get("date") for s in a.get("sanctioned") or []]},
@@ -408,12 +408,12 @@ def min_row(r: dict, a: dict, c: dict) -> dict:
         "id": r["public_id"], "agency": r["agency"], "system": a["system"], "city": a["city"], "state": a["state"],
         "cat": metro_category(r["agency"]),  # 2.7: map filter, "metro" | "fast" (Namo Bharat RRTS)
         "name": r.get("name"), "corp": a["corp"], "status": st["key"], "status_text": st["label_long"],
-        "open_km": a.get("open_km"), "open_basis": a.get("open_basis"), "open_tier": a.get("open_tier"),  # 2.32
+        "open_km": a.get("open_km"), "open_basis": a.get("open_basis"), "open_tier": a.get("open_tier"),  # 2.33
         "length_km": a.get("length_km"), "stations": a.get("stations"),
         "late_by_days": st["late_by_days"], "target": None if _done(a) else a.get("target"),
         "cost_cr": (cst.get("latest") or {}).get("cost_cr"), "cost_scope": cst.get("scope"),
         "progress_pct": None if _done(a) else a.get("progress_pct"), "lon": r.get("centroid_lon"), "lat": r.get("centroid_lat"),
-        "progress_part": None if _done(a) else a.get("progress_part"),  # 2.32: the phase a work-done figure covers
+        "progress_part": None if _done(a) else a.get("progress_part"),  # 2.33: the phase a work-done figure covers
         "bbox": r.get("bbox"), "route": a.get("route"), "dq": c["data_quality"]["flagged"], "parent": a.get("parent"),
         "verified": a.get("status") != "not_confirmed",
         "target_passed": st.get("target_passed", False),  # 2.13: the target shown is in the past, line not fully open
@@ -668,7 +668,7 @@ def build_index(rows, cards, mins, cat, freshness, src_rows, doc_counts, fact_co
         c["lines"] += 1
         c["by_status"][m["status"]] += 1
         c["late"] += 1 if (m["late_by_days"] or 0) > 0 else 0
-        # 2.32: the running length is each running line's open km (a fully open line counts its whole length, a
+        # 2.33: the running length is each running line's open km (a fully open line counts its whole length, a
         # partly open one the sections a source says opened: metro_registry.open_length); the part measured on
         # OpenStreetMap or stated only by news (no official figure held) is counted and said ("about"); a running line
         # with no length and no open figure anywhere adds nothing and is counted in open_unknown

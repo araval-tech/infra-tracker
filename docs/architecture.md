@@ -674,7 +674,7 @@ project has only that line, else they are shown as the project's ("₹63,246 cro
 II"); status from openings (dated sections, operational km), then construction progress, then sanction; a running
 OSM route with no official opening record makes the status "not confirmed" rather than "under construction".
 
-**Open length** (`metro_registry.open_length`, contract 2.32): what a running line adds to its city's "N km running"
+**Open length** (`metro_registry.open_length`, contract 2.33): what a running line adds to its city's "N km running"
 (`metro/index.json` `cities[].open_km`, summed from the lines). A fully open line counts its whole length; without a
 sourced length, the open length a source states (an operational figure or the sections opened) when it covers at
 least 85 % of the line's OpenStreetMap route, else that route's measured length (`open_basis` "osm": the city figure

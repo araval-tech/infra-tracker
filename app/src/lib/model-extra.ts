@@ -261,7 +261,7 @@ export type MetroLine = {
   funding: string[];
   cost: {msg: Msg; cost_cr: number | null; scope: string | null; project_name?: string | null; src: MSrc; revision: {msg: Msg; cost_cr: number; pct: number; src: MSrc} | null; lineage: {cost_cr: number; kind: string; basis: Msg | null; as_of: string | null; src: MSrc; vs_first: {delta_cr: number; pct: number} | null; repeated: number}[]} | null;
   when: {msg: Msg; src: MSrc}[];
-  facts: {length_km: number | null; stations: number | null; open_km: number | null; /** 2.32: official | news (the page says "about") */ open_tier?: string | null; termini: string[]; progress_pct: number | null; progress_as_of: string | null; /** 2.32: the part a work-done figure covers ("Phase I (Thane–Bhiwandi)"), when it is not the whole line */ progress_part?: string | null; target: string | null; /** set when the target date is a whole project's (a phase of several lines), not this line's own */ target_project?: string | null; construction: string | null; sanctioned: unknown[]};
+  facts: {length_km: number | null; stations: number | null; open_km: number | null; /** 2.33: official | news (the page says "about") */ open_tier?: string | null; termini: string[]; progress_pct: number | null; progress_as_of: string | null; /** 2.33: the part a work-done figure covers ("Phase I (Thane–Bhiwandi)"), when it is not the whole line */ progress_part?: string | null; target: string | null; /** set when the target date is a whole project's (a phase of several lines), not this line's own */ target_project?: string | null; construction: string | null; sanctioned: unknown[]};
   sections: {date: string | null; fy: string | null; from: string | null; to: string | null; km: number | null; src: MSrc}[];
   targets: {date: string; text: string | null; basis: string | null; stated_on: string | null; moved: number | null; src: MSrc; repeated: number}[];
   stations: {name: string; status: string}[];
@@ -353,7 +353,7 @@ export type MetroRow = {
   parent: string | null;
   tenders: number;
 };
-export type MetroCity = {city: string; slug: string; state: string; lines: number; by_status: Record<string, number>; late: number; open_km: number; /** 2.32: km of open_km measured on OpenStreetMap (no sourced length): shown as "about" */ open_km_approx?: number; ids: string[]; systems: string[]; awards?: {count: number; with_value: number; corps: string[]; rows: MetroAward[]} | null};
+export type MetroCity = {city: string; slug: string; state: string; lines: number; by_status: Record<string, number>; late: number; open_km: number; /** 2.33: km of open_km measured on OpenStreetMap (no sourced length): shown as "about" */ open_km_approx?: number; ids: string[]; systems: string[]; awards?: {count: number; with_value: number; corps: string[]; rows: MetroAward[]} | null};
 export type MetroSummary = {
   as_of: string;
   lines: number;

@@ -103,9 +103,6 @@ def status_block(a: dict, today: date) -> dict:
     if key in ("approved_not_started", "under_construction", "partly_open"):
         if not a.get("target"):
             out["late_text"] = plain.t("metro.late.no_date")
-        elif a.get("target_passed_extent_unknown"):
-            out["late_text"] = plain.t("metro.late.extent_unknown", target=_target_label(a),
-                                       source=_src_label(a.get("target_source")))
         elif late:
             by = plain.t("late.by_human", human=plain.human_days(days), days=days) if days >= 30 else \
                 plain.plural("late.by_days", days, days=days)
@@ -118,6 +115,13 @@ def status_block(a: dict, today: date) -> dict:
                 out["late_text"] = plain.t("metro.late.full", late_by=by, target=_target_label(a),
                                            source=_src_label(src))
             out["late_caveat"] = plain.t("metro.late.caveat")
+        elif a.get("target_tier") == "news" and a.get("target_passed"):
+            # a date only news gives is shown, never counted late (metro_registry, RC4)
+            out["late_text"] = plain.t("metro.late.news_only", target=_target_label(a),
+                                       source=_src_label(a.get("target_source")))
+        elif a.get("target_passed_extent_unknown"):
+            out["late_text"] = plain.t("metro.late.extent_unknown", target=_target_label(a),
+                                       source=_src_label(a.get("target_source")))
         else:
             out["late_text"] = plain.t("metro.late.on_time")
     elif key != "fully_open" and a.get("target") and a.get("target_passed"):
@@ -328,6 +332,7 @@ def card(r: dict, a: dict, hist: list, events: list, stations: list, cat: mc.Cat
                            "source_url": e.get("source_url"),
                            "extra": {k: v for k, v in (db.loads(e.get("data"), {}) or {}).items()
                                      if k in ("field", "old", "new", "delta_days", "delta_inr", "pct", "old_status",
+                                              "correction",
                                               "new_status", "observed_on", "source", "source_title")}}
                           for e in events), key=lambda e: (e["date"] or "9999", e["id"])),
         "geometry": g, "centroid": [r["centroid_lon"], r["centroid_lat"]] if r.get("centroid_lon") is not None else None,

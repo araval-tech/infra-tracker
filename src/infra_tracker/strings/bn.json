@@ -655,6 +655,7 @@
   "metro.late.extent_unknown": "লক্ষ্যের তারিখ {target} ({source}) পেরিয়ে গেছে; কতটা চালু তা নিশ্চিত নয়, তাই দেরি বলা হচ্ছে না",
   "metro.late.no_date": "কোনও সরকারি লক্ষ্য প্রকাশ করা হয়নি",
   "metro.late.passed": "লক্ষ্যের তারিখ {target} ({source}) পেরিয়ে গেছে; চালু হওয়ার বা নতুন তারিখের কোনও সরকারি নথি নেই",
+  "metro.late.news_only": "লক্ষ্যের তারিখ {target} ({source}) পেরিয়ে গেছে; শুধু সংবাদে পাওয়া তারিখ দেরি হিসেবে গোনা হয় না",
   "metro.package.kind.civil": "নির্মাণকাজ (উড়ালপথ, স্টেশন, সুড়ঙ্গ)",
   "metro.package.kind.depot": "ডিপো",
   "metro.package.kind.track": "লাইন পাতা",

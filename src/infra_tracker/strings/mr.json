@@ -655,6 +655,7 @@
   "metro.late.extent_unknown": "लक्ष्याची तारीख {target} ({source}) उलटली; खुली लांबी निश्चित नाही, म्हणून उशीर म्हटलेले नाही",
   "metro.late.no_date": "अधिकृत लक्ष्य जाहीर केलेले नाही",
   "metro.late.passed": "लक्ष्याची तारीख {target} ({source}) उलटली; खुला झाल्याची किंवा नव्या तारखेची अधिकृत नोंद नाही",
+  "metro.late.news_only": "लक्ष्याची तारीख {target} ({source}) उलटली; केवळ बातम्यांमध्ये आलेली तारीख उशिरात मोजली जात नाही",
   "metro.package.kind.civil": "बांधकाम (उन्नत मार्ग, स्थानके, बोगदे)",
   "metro.package.kind.depot": "डेपो",
   "metro.package.kind.track": "रूळ",

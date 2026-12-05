@@ -655,6 +655,7 @@
   "metro.late.extent_unknown": "લક્ષ્યની તારીખ {target} ({source}) વીતી ગઈ છે; કેટલી લંબાઈ ખુલ્લી છે તેની ખાતરી નથી, એટલે તેને મોડું ગણ્યું નથી",
   "metro.late.no_date": "સત્તાવાર લક્ષ્ય જાહેર કરાયું નથી",
   "metro.late.passed": "લક્ષ્યની તારીખ {target} ({source}) વીતી ગઈ છે; ખૂલ્યાનો કે નવી તારીખનો કોઈ સત્તાવાર રેકોર્ડ નથી",
+  "metro.late.news_only": "લક્ષ્યની તારીખ {target} ({source}) વીતી ગઈ છે; ફક્ત સમાચારમાં આવેલી તારીખ વિલંબમાં ગણાતી નથી",
   "metro.package.kind.civil": "સિવિલ કામ (વાયડક્ટ, સ્ટેશન, ટનલ)",
   "metro.package.kind.depot": "ડેપો",
   "metro.package.kind.track": "પાટા",

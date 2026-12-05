@@ -655,6 +655,7 @@
   "metro.late.extent_unknown": "లక్ష్యం {target} ({source}) దాటింది; అందుబాటులో ఉన్న పొడవు నిర్ధారణ కాలేదు, కాబట్టి ఆలస్యంగా పరిగణించలేదు",
   "metro.late.no_date": "అధికారిక లక్ష్యం వెల్లడించలేదు",
   "metro.late.passed": "లక్ష్యం {target} ({source}) దాటింది; అందుబాటులోకి వచ్చినట్లు గానీ, కొత్త తేదీ గానీ అధికారిక రికార్డు లేదు",
+  "metro.late.news_only": "లక్ష్యం {target} ({source}) దాటింది; వార్తల్లో మాత్రమే ఉన్న తేదీని ఆలస్యంగా లెక్కించరు",
   "metro.package.kind.civil": "సివిల్ పనులు (వయాడక్ట్, స్టేషన్లు, సొరంగాలు)",
   "metro.package.kind.depot": "డిపో",
   "metro.package.kind.track": "ట్రాక్",

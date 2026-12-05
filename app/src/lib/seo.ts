@@ -6,7 +6,7 @@
 // language, same address) list none.
 import type {Metadata} from 'next';
 import {pageT as t} from '@/i18n/page';
-import {pageLocales} from '@/i18n/server';
+import {pageLocales, EVERY_PAGE} from '@/i18n/server';
 import {LOCALE_INFO, LOCALES, OTHER_LOCALES, MULTI, localePath, type Locale} from '@/i18n';
 import {SITE_URL} from './paths';
 import {getSeo} from './data';
@@ -59,7 +59,8 @@ export function docTitle(candidates: Maybe[]): string {
  *  (components/lang/long-tail.tsx). `titles` is the page's own candidate list, called once per language with the
  *  page's helpers in that language. */
 export function inPageTitles(titles: () => Maybe[]): Partial<Record<Locale, string>> {
-  if (!MULTI) return {};
+  // a build with every page in every language re-renders nothing in place (the page has its own copies)
+  if (!MULTI || EVERY_PAGE) return {};
   const was = requestLocale();
   const out: Partial<Record<Locale, string>> = {};
   try {

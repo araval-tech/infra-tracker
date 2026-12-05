@@ -1,0 +1,38 @@
+# kaamchaluhai.in on our own server (docs/deploy-server.md). One container: nginx serving the live release of the static
+# export, behind Cloudflare. Copy this folder to /opt/kaamchaluhai on the server, put the Origin CA certificate in
+# /etc/kaamchaluhai/tls/ (origin.pem, origin.key), then:  docker compose up -d --build
+# Overridable in /opt/kaamchaluhai/.env: SITE_ROOT (the deploy path: current + releases/), TLS_DIR.
+name: kaamchaluhai
+
+services:
+  web:
+    build: .
+    image: kaamchaluhai-nginx:local
+    container_name: kaamchaluhai-web
+    # host networking: nginx sees Cloudflare's addresses (and so the visitor's, from CF-Connecting-IP), and the host
+    # firewall (ufw: Cloudflare's ranges only on 80/443) applies; ports published by Docker would bypass ufw
+    network_mode: host
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /run/nginx
+      - /var/lib/nginx/tmp
+      - /var/log/nginx
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/kch:/etc/nginx/kch:ro
+      - ${SITE_ROOT:-/srv/kaamchaluhai}:/srv/site:ro
+      - ${TLS_DIR:-/etc/kaamchaluhai/tls}:/etc/nginx/tls:ro
+    # the access log (nginx/kch/site.conf: network not address, no query string) goes to Docker's log, kept to about
+    # 200 MB (10 x 20 MB, the oldest dropped first: a week or two at December 2026 traffic)
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: "10"
+    # nginx answers at all (any status): liveness only; the deploy checks the pages themselves
+    healthcheck:
+      test: ["CMD", "curl", "-sk", "-o", "/dev/null", "--max-time", "5", "https://127.0.0.1/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3

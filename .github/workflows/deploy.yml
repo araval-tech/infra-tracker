@@ -1,5 +1,7 @@
 # Builds master with the newest data bundle and deploys it to https://kaamchaluhai.in (Cloudflare Pages + the R2 files).
-# docs/deploy.md has the whole picture, the one-time setup and rollback. Runs on:
+# docs/deploy.md has the whole picture, the one-time setup and rollback. Where it deploys is the repository variable
+# HOSTING: unset or "pages" (today) -> Cloudflare Pages only; "both" -> Pages and our own server (testing the server,
+# then the week after the DNS switch); "server" -> our own server only (docs/deploy-server.md). Runs on:
 #   - every push to master (a merged pull request);
 #   - the maintainer's daily job, after it publishes a new data bundle (scripts/daily.sh: gh workflow run deploy.yml);
 #   - by hand: Actions -> Deploy -> Run workflow, with the overrides below when one is needed.
@@ -52,6 +54,8 @@ jobs:
   deploy:
     name: Build and deploy
     needs: ci
+    # Cloudflare Pages: the default until the cutover to our own server is complete (docs/deploy-server.md)
+    if: ${{ vars.HOSTING != 'server' }}
     runs-on: ubuntu-latest
     # a normal day is about 20 minutes; uploads are paced to the Cloudflare API limit (docs/r2.md), and a run that
     # stops part-way loses nothing: the R2 manifest is saved after every batch
@@ -133,5 +137,136 @@ jobs:
           {
             echo "### Deploy of ${GITHUB_SHA:0:7} (${{ job.status }})"
             [ -f .cache/site-data.json ] && node -e 'const b = require("./.cache/site-data.json"); console.log(`Data: ${b.asset}, export of ${b.exported_at}, contract ${b.contract_version}, ${b.files} files`)'
+            echo "Site: https://kaamchaluhai.in"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # Our own server behind Cloudflare (docs/deploy-server.md): every page in every language (SITE_HOSTING=server: no
+  # Pages file budget, nothing offloaded to R2), uploaded over SSH into a new release folder, switched live atomically,
+  # checked through the server's nginx and rolled back if a check fails. Does nothing until the repository variable
+  # HOSTING is "server" or "both".
+  deploy-server:
+    name: Build and deploy (own server)
+    needs: ci
+    if: ${{ vars.HOSTING == 'server' || vars.HOSTING == 'both' }}
+    runs-on: ubuntu-latest
+    # about 25 to 30 minutes: the build 18 to 20 on a 4-core runner (49,422 pages; docs/deploy-server.md), the upload a
+    # few minutes once the first release is on the server
+    timeout-minutes: 120
+    environment:
+      name: production-server
+      url: https://kaamchaluhai.in
+    defaults:
+      run:
+        working-directory: app
+    env:
+      SITE_URL: https://kaamchaluhai.in
+      SITE_HOSTING: server
+      MAX_DATA_AGE_DAYS: ${{ inputs.max_data_age_days || 3 }}
+      ALLOW_OLDER_DATA: ${{ inputs.allow_older_data && '1' || '' }}
+      ALLOW_SHRINK: ${{ inputs.allow_shrink && '1' || '' }}
+    steps:
+      - name: Check the server secrets are set
+        working-directory: .
+        run: |
+          for v in DEPLOY_HOST DEPLOY_USER DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS DEPLOY_PATH; do
+            [ -n "${!v}" ] || { echo "::error::Set the secret $v in the production-server environment (docs/deploy-server.md)"; exit 1; }
+          done
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+      # A build of every page in every language peaks at about 40 GB (Next's .next 19.5 GB while it writes the export,
+      # 19 GB until scripts/postbuild.mjs drops Next's navigation files; 7.4 GB after): far more than the runner's root
+      # disk has free (about 14 GB). The workspace goes onto the runner's second disk (/mnt) before the
+      # checkout; without enough room there, the root disk is cleared of toolchains this job does not use.
+      - name: Make room for the build
+        working-directory: /
+        run: |
+          df -h / /mnt || true
+          free_mnt="$(df -BG --output=avail /mnt 2>/dev/null | tail -1 | tr -dc 0-9)"
+          if [ "${free_mnt:-0}" -ge 50 ]; then
+            sudo mkdir -p /mnt/kch-work
+            sudo chown "$(id -u):$(id -g)" /mnt/kch-work
+            sudo mount --bind /mnt/kch-work "$GITHUB_WORKSPACE"
+          else
+            echo "::warning::/mnt has ${free_mnt:-0} GB free; clearing toolchains off the root disk instead"
+            sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          fi
+          df -h "$GITHUB_WORKSPACE"
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install (package-lock.json)
+        run: npm ci --no-audit --no-fund
+      - name: Download the data bundle (release data-latest; refuses one over MAX_DATA_AGE_DAYS)
+        run: node scripts/fetch-data.mjs --max-age-days="$MAX_DATA_AGE_DAYS"
+      - name: Restore the share-card cache
+        uses: actions/cache/restore@v6
+        with:
+          path: app/.cache/og
+          key: og-v1-${{ github.run_id }}
+          restore-keys: og-v1-
+      - name: Production build, every page in every language (SITE_HOSTING=server)
+        id: build
+        run: |
+          case "$GA_MEASUREMENT_ID" in
+            G-*) export NEXT_PUBLIC_GA_ID="$GA_MEASUREMENT_ID" ;;
+            off) export NEXT_PUBLIC_GA_ID="" ;;
+            *) echo "::error::Set the variable GA_MEASUREMENT_ID (G-...; or 'off' for no analytics) in the production-server environment (docs/deploy-server.md)"; exit 1 ;;
+          esac
+          npm run build
+          df -h / /mnt
+        env:
+          GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
+          SITE_INDEXABLE: "1"
+          NEXT_PUBLIC_LOCALES: en,hi,bn,mr,te,ta,gu
+          OG_CACHE_PRUNE: "1"
+      # the Pages job saves the cache while it runs (HOSTING "both"); this one only once it is the only deploy
+      - name: Save the share-card cache
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && vars.HOSTING == 'server' }}
+        uses: actions/cache/save@v6
+        with:
+          path: app/.cache/og
+          key: og-v1-${{ hashFiles('app/.cache/og/*.png') }}
+      - name: SSH key and the server's host keys (from the secrets; removed when the job ends)
+        working-directory: .
+        run: |
+          install -d -m 700 "$RUNNER_TEMP/ssh"
+          (umask 077; printf '%s\n' "$DEPLOY_SSH_KEY" > "$RUNNER_TEMP/ssh/key"; printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$RUNNER_TEMP/ssh/known_hosts")
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      # checks -> upload into releases/<name>/ (unchanged files hard-linked from the live release) -> switch -> checks
+      # through the server's nginx -> rollback on failure -> keep the newest 5
+      - name: Deploy (scripts/deploy-server.sh)
+        working-directory: .
+        run: scripts/deploy-server.sh app/out
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
+          KEEP_RELEASES: ${{ vars.KEEP_RELEASES || '5' }}
+          SSH_KEY_FILE: ${{ runner.temp }}/ssh/key
+          KNOWN_HOSTS_FILE: ${{ runner.temp }}/ssh/known_hosts
+      - name: Remove the SSH key
+        if: ${{ always() }}
+        working-directory: .
+        run: rm -rf "$RUNNER_TEMP/ssh"
+      - name: Summary
+        if: ${{ always() }}
+        run: |
+          # shellcheck disable=SC2016 # a JavaScript template literal, not a shell expansion
+          {
+            echo "### Server deploy of ${GITHUB_SHA:0:7} (${{ job.status }})"
+            [ -f .cache/site-data.json ] && node -e 'const b = require("./.cache/site-data.json"); console.log(`Data: ${b.asset}, export of ${b.exported_at}, contract ${b.contract_version}, ${b.files} files`)'
+            [ -f out/_release.txt ] && echo "Release: $(head -1 out/_release.txt)"
             echo "Site: https://kaamchaluhai.in"
           } >> "$GITHUB_STEP_SUMMARY"

@@ -27,3 +27,6 @@ web/screenshots/
 # Local backups and scratch output
 *.bak-*
 /pib_*.json
+
+# wrangler's local state for the Tell-us Worker (deploy/worker)
+deploy/worker/.wrangler/

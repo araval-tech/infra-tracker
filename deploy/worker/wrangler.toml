@@ -1,0 +1,23 @@
+# The Tell-us API as a Worker, for when the site is served by our own server (docs/deploy-server.md, "The Tell-us
+# Worker"). Same code as the Pages Function (app/functions/api/tellus.js, imported by src/index.js), same D1 database,
+# so reports keep arriving in D1 and `tracker reports pull` does not change. Not deployed by any workflow: the
+# maintainer deploys it once, by hand, from this folder, with the Araval login:
+#   XDG_CONFIG_HOME=$HOME/.config/araval-cf CLOUDFLARE_ACCOUNT_ID=f9fcd80ec9fe59254877a684452eb5ee npx --yes wrangler@4.168.0 deploy
+#   ... wrangler@4.168.0 secret put RATE_SALT_KEY      (a new random key: it only salts the rate-limit counter)
+# Free plan: its requests count against the account's 100,000 Workers requests a day (a few a day here).
+name = "kaam-chalu-hai-api"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+# only on the site's own address: no *.workers.dev copy, no preview URLs
+workers_dev = false
+preview_urls = false
+routes = [{pattern = "kaamchaluhai.in/api/*", zone_name = "kaamchaluhai.in"}]
+
+[[d1_databases]]
+binding = "REPORTS"
+database_name = "kaam-chalu-hai-reports"
+database_id = "4522cdb3-1c87-4bb3-9a29-ed77437ae33e"
+migrations_dir = "../../app/migrations"
+
+[observability]
+enabled = false

@@ -1,7 +1,9 @@
 # Deploying kaamchaluhai.in
 
 Whatever is merged to `master` goes live on its own: GitHub Actions builds `master` with the newest data and deploys
-it to Cloudflare Pages (the site) and R2 (the per-project files, `docs/r2.md`). The data still comes from the
+it to Cloudflare Pages (the site) and R2 (the per-project files, `docs/r2.md`). A move to our own server behind
+Cloudflare, with every page in every language, is prepared but not live: [deploy-server.md](deploy-server.md) (the
+repository variable `HOSTING` chooses: unset = Pages, as below). The data still comes from the
 maintainer's machine, because crawling needs it: government portals often block cloud addresses, and the crawl needs
 Docker, an LLM key and the 3.8 GB `data/` store.
 
@@ -97,7 +99,9 @@ export, without `--force`). The deploy runs it with `--max-age-days=3`. Contribu
 - **Checks** (`app/scripts/deploy-check.mjs`; each refuses the deploy): `index.html` / `404.html` present; at most
   20,000 files for Pages and none over 25 MiB; robots.txt open and the sitemap on `https://kaamchaluhai.in`; data
   exported at most 3 days ago; data **not older than the live site's** (`/data/index.json`), so a deploy never rolls
-  the data back; the sitemap lists at least 90% of the live sitemap's URLs. If the live site does not answer, the two
+  the data back; the sitemap lists at least 90% of the live sitemap's English URLs (English only, since 05-Dec-2026:
+  a server build has every page in every language, a Pages build far fewer, and either may be live while the other
+  deploys). If the live site does not answer, the two
   comparisons with it are skipped with a warning (a broken site can still be fixed by a deploy). The Site build job
   on pull requests runs the same checks and only warns on the data and live-site ones.
 - **Overrides** (Run workflow, by hand): `max_data_age_days`, `allow_older_data`, `allow_shrink`, `full_r2_upload`.
@@ -253,5 +257,6 @@ they are deleted) -> release the lease. So the manifest in R2 only ever names ob
 | `scripts/publish-data.sh` | the data bundle -> release `data-latest` |
 | `app/scripts/fetch-data.mjs` | release `data-latest` -> `app/public/data` (`npm run data:fetch`) |
 | `scripts/deploy-site.sh` | checks, R2, Pages, check, prune (`DRY_RUN=1`, `SKIP_R2=1`) |
+| `scripts/deploy-server.sh` | the same for our own server, not live yet ([deploy-server.md](deploy-server.md)) |
 | `app/scripts/deploy-check.mjs` | the checks before a deploy |
 | `app/scripts/r2-sync.mjs` | R2 push / check / prune, the shared manifest, the deploy lease, `seed`, `verify` (`docs/r2.md`) |

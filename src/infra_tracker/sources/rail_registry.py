@@ -1612,7 +1612,10 @@ def _unsaid_status_changes(conn, rid: str, status: str, facts: list[dict]) -> li
     return out
 
 
-CORRECTABLE = ("rail_section_commissioned", "rail_reported_taken_up", "rail_reported_completed", "rail_reported_survey")
+# rail_target too (06-Dec-2026): a target read from a report row that is no longer linked to the project (Madurai -
+# Tuticorin doubling had the new line's "by May-2024") goes with the row
+CORRECTABLE = ("rail_section_commissioned", "rail_reported_taken_up", "rail_reported_completed", "rail_reported_survey",
+               "rail_target")
 
 
 def _source_events(conn, rid: str, row: dict, facts: list[dict]) -> int:
@@ -1632,7 +1635,9 @@ def _source_events(conn, rid: str, row: dict, facts: list[dict]) -> int:
                    evidence=f.get("quote"), confidence=f["confidence"] * (1.0 if f.get("quote_verified") else 0.7),
                    extractor="rule", data={**(data or {}), "quote_verified": f.get("quote_verified"),
                                            "source_title": f.get("doc_title")},
-                   replace=event_type.startswith("rail_reported_"))  # one per list: it follows the first list now read
+                   # one per list: it follows the first list now read; a target's wording follows the code (06-Dec-2026:
+                   # 173 pages kept "(the date set at approval)" written by an earlier run)
+                   replace=event_type.startswith("rail_reported_") or event_type == "rail_target")
         n += state != "same"
 
     # MoSPI's approval month only fills a gap: beside an approval another official source dates, it adds no event

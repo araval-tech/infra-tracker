@@ -419,3 +419,31 @@ def test_set_aside_date_is_a_data_quality_note():
     flags = rx.dq_flags({"status_key": "under_construction"}, facts, date(2026, 12, 5))
     assert [f["flag"] for f in flags] == ["report_date_set_aside"]
     assert "Mar-2015" in flags[0]["text"] and "Jan-2022" in flags[0]["text"] and "not used" in flags[0]["text"]
+
+
+def test_target_event_wording_follows_the_code(engine):
+    """An earlier run wrote 'by Mar-2025 (the date set at approval)'; the next snapshot rewrites the event's title."""
+    from infra_tracker.sources.base import emit_event, event_id
+    doc = {"id": "d", "url": URL, "title": "Flash", "published_at": "2026-11-25"}
+    o = rr._obs("mospi_flash", doc, name="Alpha-Betapur", quote="q")
+    rr._fact(o, "target_completion", {"date": "2025-03", "basis": "original"}, as_of="2006-04", confidence=0.85)
+    facts = [{**f, "source": o["source"], "doc_id": o["doc_id"], "url": o["url"], "quote_verified": True} for f in o["facts"]]
+    with engine.begin() as conn:
+        emit_event(conn, None, item_type="registry", item_id="rail:ir-a-b", event_type="rail_target",
+                   key="target|2025-03|d", stage="completion", event_date="2025-03", date_kind="planned",
+                   title="by Mar-2025 (the date set at approval)", source="mospi_flash", source_url=URL)
+        rr._source_events(conn, "rail:ir-a-b", {"status_key": "under_construction", "flagship": None}, facts)
+        t = conn.execute(select(db.events.c.title).where(
+            db.events.c.id == event_id("registry", "rail:ir-a-b", "rail_target", "target|2025-03|d"))).scalar()
+    assert t == "by Mar-2025 (MoSPI's original date)"
+
+
+def test_target_event_of_a_row_no_longer_linked_goes(engine):
+    from infra_tracker.sources.base import emit_event, event_id
+    with engine.begin() as conn:
+        emit_event(conn, None, item_type="registry", item_id="rail:ir-m-t", event_type="rail_target",
+                   key="target|2024-05|old", stage="completion", event_date="2024-05", date_kind="planned",
+                   title="by May-2024 (MoSPI's original date)", source="mospi_flash", source_url=URL)
+        rr._source_events(conn, "rail:ir-m-t", {"status_key": "commissioned", "flagship": None}, [])
+        assert conn.execute(select(db.events.c.id).where(
+            db.events.c.id == event_id("registry", "rail:ir-m-t", "rail_target", "target|2024-05|old"))).first() is None

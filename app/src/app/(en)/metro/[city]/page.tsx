@@ -138,7 +138,7 @@ export default async function MetroCityPage({params}: {params: Promise<{city: st
         facts={[
           // being built / open: the status count beside the map says them
           {key: 'lines', label: t('metro.lines_title'), value: num(c.ids.length)},
-          {key: 'running', label: t('frame.metro.fact.running'), value: c.open_km ? t('frame.list.km', {km: num(c.open_km, c.open_km % 1 ? 1 : 0)}) : null},
+          {key: 'running', label: t('frame.metro.fact.running'), value: c.open_km ? t(c.open_km_approx ? 'frame.list.km_about' : 'frame.list.km', {km: num(c.open_km, c.open_km_approx ? 0 : c.open_km % 1 ? 1 : 0)}) : null, note: c.open_km_approx ? t('metro.running_measured', {km: num(c.open_km_approx, 0)}) : null},
           {key: 'late', label: t('frame.rail.fact.late'), value: num(lateN), note: [lateN ? t('metro.late_short') : null, pastN ? t('metro.past_not_counted', {n: pastN}) : null].filter(Boolean).join(t('summary.join')) || null},
         ]}
       />

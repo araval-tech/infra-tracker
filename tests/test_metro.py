@@ -623,8 +623,9 @@ def test_completion_date_and_sections_in_a_wrapped_parliament_answer(cat):
         title="Lok Sabha 18 Unstarred Q.3042: Progress of Kolkata Metro Yellow Line", published="2026-03-11")
     facts = mt.doc_facts(kolkata, cat)
     km = {(f["subject"], f["value"]["number"]) for f in by(facts, field="operational_km") if f["verified"]}
-    # each section's own length for the line its sentence names: not the corridor's 32 / 14.5 km, not the title's line
-    assert km == {("line:kolkata-orange-line", 9.8), ("line:kolkata-pink-line", 2.0)}
+    # each section's own length for the line its sentence names: not the corridor's 32 / 14.5 km, not the title's line;
+    # 'Baranagar - Dakshineshwar' is the Blue Line's Dakshineswar extension, never the Pink Line's opening (RC7)
+    assert km == {("line:kolkata-orange-line", 9.8)}
     assert not by(facts, field="status")
 
 
@@ -703,7 +704,7 @@ def test_two_stretches_commissioned_the_same_day_and_a_phase_target_date(meng, c
     with meng.begin() as conn:
         for i, (a, b, d, km) in enumerate([("KR Pura", "Whitefield", "2023-03-25", 13.71),
                                            ("Krishnarajapura", "Baiyappanahalli", "2023-10-09", 2.1),
-                                           ("Kengeri", "Challaghatta", "2023-10-09", 2.05)]):
+                                           ("Kengeri", "Mysore Road", "2023-10-09", 2.05)]):
             _put(conn, "line:bmrcl-purple-line", "opened", {"date": d, "km": km, "from": a, "to": b}, doc_id=f"q496-{i}",
                  published="2024-11-28")
         # the same day again in a release that names no stretch: still one opening
@@ -716,7 +717,8 @@ def test_two_stretches_commissioned_the_same_day_and_a_phase_target_date(meng, c
         r = conn.execute(select(db.registry_projects).where(db.registry_projects.c.id == "metro:bmrcl-purple-line")).mappings().one()
     a = json.loads(r["attrs"])
     assert [(o["from"], o["km"]) for o in a["opened"]] == [("KR Pura", 13.71), ("Krishnarajapura", 2.1), ("Kengeri", 2.05)]
-    # both ends reached, no official length of the line, no statement naming the whole line: not called fully open
+    # one end (Challaghatta) not reached, no official length of the line, no statement naming the whole line: partly
+    # open (test_openings_reaching_both_ends_make_the_line_fully_open has the other case)
     assert r["status_key"] == "partly_open" and a["open_km"] == 17.86 and a["status_source"]["date"] == "2024-11-28"
     # Phase 2 is four lines: its date is shown as the phase's, never as this line's own
     assert (a["target"], a["target_scope"], a["target_project"]) == ("2025-03", "project", "Bangalore Metro Rail Project Phase 2")
@@ -724,3 +726,224 @@ def test_two_stretches_commissioned_the_same_day_and_a_phase_target_date(meng, c
     assert "Mar-2025 for the whole Bangalore Metro Rail Project Phase 2" in card["late_text"]
     when = [l["text"] for l in mx_export.when(a)["lines"]]
     assert any(t.startswith("Whole Bangalore Metro Rail Project Phase 2 targeted for Mar-2025") for t in when)
+
+
+# --- open length: what each running line adds to its city (metro_registry.open_length) ---------------------------------
+
+def test_open_length_rule():
+    f = {"value": {"number": 59.0}}
+    # fully open: the whole length when it is known, whatever the sections add up to
+    assert mr.open_length("fully_open", 29.0, 16.0, None, 16.0, [{"km": 16.0}], 28.0) == (29.0, "length")
+    # no length: a stated open figure / the sections when they cover the line's route on OpenStreetMap
+    assert mr.open_length("fully_open", None, 59.0, f, None, [], 62.0) == (59.0, "figure")
+    assert mr.open_length("fully_open", None, 19.81, None, 19.81, [{"km": 13.5}, {"km": 6.31}], 18.98) == (19.81, "sections")
+    # ... else the route measured on the map (labelled), never the short sections (only an extension on record)
+    assert mr.open_length("fully_open", None, 9.6, None, 9.6, [{"km": 9.6}], 33.38) == (33.38, "osm")
+    assert mr.open_length("fully_open", None, None, None, None, [], 47.7) == (47.7, "osm")
+    # no route either: the sourced figure, or nothing (reported, not guessed)
+    assert mr.open_length("fully_open", None, 19.54, f, None, [], None) == (19.54, "figure")
+    assert mr.open_length("fully_open", None, None, None, None, [], None) == (None, None)
+    # partly open: what a source says opened; never a measured route
+    assert mr.open_length("partly_open", None, 7.5, None, 7.5, [{"km": 7.5}], 30.0) == (7.5, "sections")
+    assert mr.open_length("partly_open", None, None, None, None, [{"km": None}], 30.0) == (None, None)
+    assert mr.open_length("under_construction", 12.0, None, None, None, [], None) == (None, None)
+
+
+def _geom(conn, line_id, km, source="osm_route"):
+    conn.execute(ms.metro_line_geoms.insert().values(
+        line_id=line_id, source=source, osm_ids="[]", length_km=km, points=2,
+        geometry=json.dumps({"type": "MultiLineString", "coordinates": [[[77.0, 28.0], [77.1, 28.1]]]})))
+
+
+def test_city_running_length_counts_fully_open_lines_and_never_a_city_total_on_one_line(meng, cat, tmp_path):
+    with meng.begin() as conn:
+        # Hyderabad: three lines stated fully running; two with a length, one only measured on its route
+        for lid, km, route in (("hmrl-red-line", 29, 28.02), ("hmrl-blue-line", 29, 26.94), ("hmrl-green-line", None, 9.7)):
+            _geom(conn, lid, route)
+            _put(conn, f"line:{lid}", "status", {"text": "operational"}, doc_id="hm", source="corp",
+                 url="https://hmrl.co.in/about-hmrl/", published="2026-12-05")
+            if km:
+                _put(conn, f"line:{lid}", "length_km", {"number": km}, doc_id="hm2", source="corp",
+                     url="https://hmrl.co.in/about-hmrl/", published="2026-12-05")
+        # the Red Line's only opening on record is a section: it no longer holds the line at 16 km
+        _put(conn, "line:hmrl-red-line", "opened", {"fy": "2018-19", "km": 16.0, "from": "Ameerpet", "to": "LB Nagar"},
+             doc_id="rs229", published="2024-02-05")
+        # Delhi: a network total read for one line ("280 kilometers ... operational in Delhi") is not its open length
+        _geom(conn, "dmrc-green-line", 24.83)
+        _put(conn, "line:dmrc-green-line", "operational_km", {"number": 280.0}, doc_id="p18", source="pib",
+             published="2018-06-24")
+        _put(conn, "line:dmrc-green-line", "opened", {"fy": "2018-19", "km": 11.18, "from": "Mundka",
+                                                      "to": "Brigadier Hoshiyar Singh"}, doc_id="rs229",
+             published="2024-02-05")
+        # Lucknow: the Red Line is stated running and is the city's only running line: the city figure is its length open
+        _geom(conn, "upmrc-lucknow-red-line", 23.39)
+        _put(conn, "line:upmrc-lucknow-red-line", "status", {"text": "operational"}, doc_id="q24", published="2024-08-01")
+        _put(conn, "system:lucknow-metro", "operational_km", {"number": 22.87}, doc_id="q1054", published="2026-02-05")
+    mr.snapshot(meng, cat, today=date(2026, 12, 5), log=lambda *a: None)
+    with meng.connect() as conn:
+        rows = {r.native_id: (r.status_key, json.loads(r.attrs)) for r in conn.execute(select(
+            db.registry_projects.c.native_id, db.registry_projects.c.status_key, db.registry_projects.c.attrs)).fetchall()}
+    st, a = rows["hmrl-red-line"]
+    assert st == "fully_open" and a["open_km"] == 29 and a["open_basis"] == "length"
+    st, a = rows["hmrl-green-line"]
+    assert st == "fully_open" and a["open_km"] == 9.7 and a["open_basis"] == "osm" and a["length_km"] is None
+    st, a = rows["dmrc-green-line"]
+    assert st == "partly_open" and a["open_km"] == 11.18 and a["open_basis"] == "sections"  # 280 km is not used
+    st, a = rows["upmrc-lucknow-red-line"]
+    assert st == "fully_open" and a["open_km"] == 22.87 and a["open_basis"] == "figure"
+    assert a["open_source"]["date"] == "2026-02-05"
+    files = mx_export.build(meng, today=date(2026, 12, 5), cat=cat)
+    idx = files[mx_export.INDEX]
+    city = {c["city"]: c for c in idx["cities"]}
+    assert city["Hyderabad"]["open_km"] == 67.7 and city["Hyderabad"]["open_km_approx"] == 9.7
+    assert city["Hyderabad"]["open_unknown"] == 0
+    assert city["Lucknow"]["open_km"] == 22.87 and city["Lucknow"]["open_km_approx"] == 0
+    assert city["Delhi"]["open_km"] == 11.18
+    mins = {r["id"]: r for r in files[mx_export.LINES_MIN]["rows"]}
+    assert mins["metro-hmrl-green-line"]["open_basis"] == "osm"
+
+
+def test_a_running_line_counted_at_its_whole_length_is_not_a_section_opening(meng, cat):
+    with meng.begin() as conn:
+        _geom(conn, "hmrl-blue-line", 26.94)
+        _put(conn, "line:hmrl-blue-line", "status", {"text": "operational"}, doc_id="hm", source="corp",
+             url="https://hmrl.co.in/phase-ii/", published="2026-11-08")
+    mr.snapshot(meng, cat, today=date(2026, 12, 1), log=lambda *a: None)  # baseline: measured on the map
+    with meng.begin() as conn:
+        _put(conn, "line:hmrl-blue-line", "length_km", {"number": 29}, doc_id="hm2", source="corp",
+             url="https://hmrl.co.in/about-hmrl/", published="2026-12-05")
+    s = mr.snapshot(meng, cat, today=date(2026, 12, 5), log=lambda *a: None)
+    with meng.connect() as conn:
+        evs = [e.event_type for e in conn.execute(select(db.events).where(
+            db.events.c.item_id == "metro:hmrl-blue-line")).fetchall()]
+        a = json.loads(conn.execute(select(db.registry_projects.c.attrs).where(
+            db.registry_projects.c.id == "metro:hmrl-blue-line")).scalar())
+    assert a["open_km"] == 29 and s["changed"] >= 1
+    assert "metro_section_opened" not in evs  # the line was already running: nothing opened
+
+
+def test_curated_file_lists_each_document_once(cat):
+    from infra_tracker.sources import metro_curated as cur
+
+    one = {"url": "https://x.gov.in/a", "fact": [{"subject": "line:hmrl-red-line", "field": "status",
+                                                    "value": {"text": "operational"}, "quote": "fully operational now"}]}
+    assert cur.validate([one], cat) == []
+    assert any("listed twice" in e for e in cur.validate([one, dict(one)], cat))
+    assert cur.validate(cur.load(), cat) == []  # the real file
+
+
+def test_openings_reaching_both_ends_make_the_line_fully_open(meng, cat):
+    # Kolkata Blue Line, Dakshineswar - Shahid Khudiram (New Garia): LS Q.6118 lists both stretches, no line length
+    with meng.begin() as conn:
+        _put(conn, "line:kolkata-blue-line", "opened", {"km": 28, "from": "Kavi Subash", "to": "Noapara"}, doc_id="q6118")
+        _put(conn, "line:kolkata-blue-line", "opened", {"date": "2021-02-22", "km": 4.1, "from": "Noapara",
+                                                        "to": "Dakshineswar"}, doc_id="p21", source="pib",
+             published="2021-02-22")
+    mr.snapshot(meng, cat, today=date(2026, 12, 5), log=lambda *a: None)
+    with meng.connect() as conn:
+        r = conn.execute(select(db.registry_projects).where(db.registry_projects.c.id == "metro:kolkata-blue-line")).mappings().one()
+    a = json.loads(r["attrs"])
+    # 'Kavi Subash' is not a catalogued end ('Shahid Khudiram (New Garia)'): one end only, still partly open
+    assert r["status_key"] == "partly_open" and a["open_km"] == 32.1
+    assert mr.reaches_both_ends(cat.lines["kolkata-blue-line"], [("Kavi Subash", "Noapara"), ("Noapara", "Dakshineswar")]) is False
+    line = cat.lines["dmrc-grey-line"]  # Dwarka - Dhansa Bus Stand
+    assert mr.reaches_both_ends(line, [("Dwarka", "Najafgarh"), ("Najafgarh Ext.", "Dhansa Bus Stand")])
+    assert mr.reaches_both_ends(cat.lines["kmrl-line-1"], [("Aluva", "Petta"), ("SN Junction", "Tripunithura")])
+    assert mr.reaches_both_ends(cat.lines["hmrl-red-line"], [("Ameerpet", "LB Nagar"), ("Miyapur", "Ameerpet")])
+    assert not mr.reaches_both_ends(cat.lines["hmrl-red-line"], [("Ameerpet", "LB Nagar")])
+    with meng.begin() as conn:  # Grey Line: both stretches to both ends -> fully open, whatever its length
+        _put(conn, "line:dmrc-grey-line", "opened", {"fy": "2019-20", "km": 4.3, "from": "Dwarka", "to": "Najafgarh"},
+             doc_id="rs229")
+        _put(conn, "line:dmrc-grey-line", "opened", {"fy": "2021-22", "km": 1.18, "from": "Najafgarh Ext.",
+                                                     "to": "Dhansa Bus Stand"}, doc_id="rs229b")
+    mr.snapshot(meng, cat, today=date(2026, 12, 6), log=lambda *a: None)
+    with meng.connect() as conn:
+        r = conn.execute(select(db.registry_projects).where(db.registry_projects.c.id == "metro:dmrc-grey-line")).mappings().one()
+    a = json.loads(r["attrs"])
+    assert r["status_key"] == "fully_open" and a["open_km"] == 5.48 and a["open_basis"] == "sections"
+
+
+def test_official_target_outranks_news_and_news_is_never_late(meng, cat):
+    with meng.begin() as conn:
+        _put(conn, "project:bhopal-metro", "target_date", {"date": "2026-12", "text": "December, 2026"}, doc_id="q270",
+             published="2023-12-21")
+        _put(conn, "line:mpmrcl-bhopal-blue-line", "progress_pct", {"number": 59.9}, doc_id="q1943", published="2026-07-30")
+        # a newer news sentence about one stretch must not move the official date
+        _put(conn, "line:mpmrcl-bhopal-blue-line", "target_date", {"date": "2026-11", "text": "November 2026"},
+             doc_id="n1", source="news", tier="news", url="https://example.com/bhopal", published="2026-11-20")
+        # a line with only a news date: shown, never late
+        _put(conn, "line:jmrc-phase-2", "target_date", {"date": "2026-01", "text": "January 2026"}, doc_id="n2",
+             source="news", tier="news", url="https://example.com/jaipur", published="2025-06-01")
+        _put(conn, "line:jmrc-phase-2", "progress_pct", {"number": 5.0}, doc_id="q1943", published="2026-07-30")
+    mr.snapshot(meng, cat, today=date(2026, 12, 5), log=lambda *a: None)
+    with meng.connect() as conn:
+        rows = {r.native_id: (r.late_by_days, json.loads(r.attrs)) for r in conn.execute(select(
+            db.registry_projects.c.native_id, db.registry_projects.c.late_by_days, db.registry_projects.c.attrs)).fetchall()}
+    late, a = rows["mpmrcl-bhopal-blue-line"]
+    assert a["target"] == "2026-12" and a["target_tier"] == "official" and a["late"] is False
+    late, a = rows["jmrc-phase-2"]
+    assert a["target"] == "2026-01" and a["target_tier"] == "news" and a["late"] is None and late is None
+    assert a["target_passed"] is True
+
+
+def test_an_extension_project_is_never_the_whole_lines_cost_or_sanction(meng, cat):
+    with meng.begin() as conn:
+        _put(conn, "project:dmrc-red-dilshad-ghaziabad", "sanctioned", {"date": "2019-01-23", "body": "Union Cabinet"},
+             doc_id="p19", source="pib", published="2019-01-23")
+        _put(conn, "project:dmrc-red-dilshad-ghaziabad", "cost", {"number": 1781.21, "kind": "sanctioned"},
+             doc_id="p19", source="pib", published="2019-01-23")
+    mr.snapshot(meng, cat, today=date(2026, 12, 5), log=lambda *a: None)
+    with meng.connect() as conn:
+        a = json.loads(conn.execute(select(db.registry_projects.c.attrs).where(
+            db.registry_projects.c.id == "metro:dmrc-red-line")).scalar())
+    assert a["cost"]["scope"] == "project" and a["cost"]["project_name"].startswith("Delhi Metro: Dilshad Garden")
+    assert a["sanctioned"] == []  # the extension's approval is not the 2002 line's
+
+
+def test_a_cost_copied_into_another_projects_row_is_not_a_revision(meng, cat):
+    with meng.begin() as conn:
+        _put(conn, "project:dmrc-p4-balance", "cost", {"number": 8399.0, "kind": "sanctioned"}, doc_id="p24",
+             source="pib", published="2024-03-13")
+        _put(conn, "project:dmrc-p4-rithala-kundli", "cost", {"number": 6230.0, "kind": "sanctioned"}, doc_id="p25",
+             source="pib", published="2024-12-06")
+        # one table gives 6,230.99 to both: the balance corridors' row repeats the Rithala - Kundli figure
+        _put(conn, "project:dmrc-p4-balance", "cost", {"number": 6230.99}, doc_id="q845", published="2026-07-23")
+        _put(conn, "project:dmrc-p4-rithala-kundli", "cost", {"number": 6230.99}, doc_id="q845", published="2026-07-23")
+    mr.snapshot(meng, cat, today=date(2026, 12, 5), log=lambda *a: None)
+    with meng.connect() as conn:
+        a = json.loads(conn.execute(select(db.registry_projects.c.attrs).where(
+            db.registry_projects.c.id == "metro:dmrc-p4-lajpat-nagar-saket")).scalar())
+        k = json.loads(conn.execute(select(db.registry_projects.c.attrs).where(
+            db.registry_projects.c.id == "metro:dmrc-red-ext-rithala-kundli")).scalar())
+    assert a["cost"]["latest"]["cost_cr"] == 8399.0 and not a["cost"]["revised"]
+    assert k["cost"]["latest"]["cost_cr"] == 6230.0  # the same figure, rounding: no revision either
+
+
+def test_split_station_count_and_a_decorated_train(cat):
+    n, end = mx.stations_in("8.60 km comprising of 4 Elevated & 4 Underground stations")
+    assert n == 8.0 and end > 0
+    assert mx.verify({"field": "stations", "value": {"number": 8.0},
+                      "quote": "8.60 km comprising of 4 Elevated & 4 Underground stations"},
+                     "Kanpur Line 2: 8.60 km comprising of 4 Elevated & 4 Underground stations.")
+    assert mx.stations_in("a length of 32.15 Km with 22 stations")[0] == 22.0
+    d = _pib("A Special Delhi Metro Train to Commemorate 'Azadi Ka Amrit Mahotsav' Inaugurated",
+             "As part of the ongoing celebrations, a specially decorated Metro train was inaugurated at Yamuna Bank Metro "
+             "Station on the Blue Line today morning.", published="2022-01-25")
+    assert not [f for f in mx.rule_pib(d, cat) if f["field"] == "opened"]
+
+
+def test_services_suspended_take_a_line_off_the_running_length(meng, cat):
+    with meng.begin() as conn:
+        _put(conn, "line:mmrda-monorail", "opened", {"date": "2019-03-04", "km": 11.2, "from": "Sant Gadge Maharaja Chowk",
+                                                     "to": "Wadala"}, doc_id="q1")
+        _put(conn, "line:mmrda-monorail", "operational_km", {"number": 19.54}, doc_id="q192", published="2026-01-29")
+        _put(conn, "line:mmrda-monorail", "status", {"text": "operational"}, doc_id="q192", published="2026-01-29")
+        _put(conn, "line:mmrda-monorail", "status", {"text": "on_hold"}, doc_id="mmrda", source="corp",
+             url="https://mmrda.maharashtra.gov.in/en/projects/transport/mumbai-monorail/overview", published="2026-11-25")
+    mr.snapshot(meng, cat, today=date(2026, 12, 5), log=lambda *a: None)
+    with meng.connect() as conn:
+        r = conn.execute(select(db.registry_projects).where(db.registry_projects.c.id == "metro:mmrda-monorail")).mappings().one()
+    a = json.loads(r["attrs"])
+    assert r["status_key"] == "on_hold" and a["open_km"] is None and a["suspended_km"] == 19.54
+    files = mx_export.build(meng, today=date(2026, 12, 5), cat=cat)
+    assert {c["city"]: c for c in files[mx_export.INDEX]["cities"]}["Mumbai"]["open_km"] == 0

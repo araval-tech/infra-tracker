@@ -532,6 +532,12 @@ def sentence_facts(doc: dict, cat: mc.Catalogue) -> list[dict]:
                 subj, mapping = title_subj, "title"
             if subj is None:
                 continue
+            if field == "operational_km" and subj.startswith("line:") and subj[5:] in cat.lines:
+                from . import metro_openings as mop
+                st = re.search(r"([A-Z][\w.'’/]*(?:\s+[A-Z][\w.'’/]*){0,4})\s*[-–]\s*([A-Z][\w.'’/]*(?:\s+[A-Z][\w.'’/]*){0,4})"
+                               r"\s*\(\s*$", before)
+                if st and mop.stretch_of_another_line(cat, cat.lines[subj[5:]], st.group(1), st.group(2)):
+                    continue  # another line's stretch named in this line's row (RC7)
             as_of = pub
             if field == "progress_pct":
                 ma = re.search(rf"(?:as\s+(?:on|of)|till|upto|up\s+to)\s+({_DATE_EXPR}|\d{{1,2}}[./-]\d{{1,2}}[./-]20\d\d)", s, re.I)

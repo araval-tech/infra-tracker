@@ -682,3 +682,50 @@ def test_rail_late_basis():
     got = rules(A.check_rail_late_basis(data(registry=reg, rail_facts=facts)))
     assert got == {("rail-a", "impossible_target"), ("rail-b", "target_not_newest"), ("rail-d", "impossible_target"),
                    ("rail-e", "impossible_target")}
+# ---------------------------------------------------------------------------
+# metro running length vs the official city-wise figure
+# ---------------------------------------------------------------------------
+
+def _mline(rid, system, status, open_km, basis="length", opened=None):
+    return {"id": f"metro:{rid}", "public_id": f"metro-{rid}", "name": rid, "status_key": status, "length_km": None,
+            "system": system, "city": system, "open_km": open_km, "open_basis": basis, "opened": opened or []}
+
+
+def _official(system, km, day, url="https://sansad.in/q1054.pdf"):
+    return {"subject": f"system:{system}", "field": "operational_km", "value": json.dumps({"number": km}),
+            "as_of": day, "source": "sansad", "tier": "official", "source_url": url, "verified": 1}
+
+
+def test_metro_open_km_against_the_official_city_figure():
+    lines = [
+        # Hyderabad: three running lines, one counted short -> below the official 69 km
+        _mline("hmrl-red-line", "hyderabad-metro", "partly_open", 16.0, "sections"),
+        _mline("hmrl-blue-line", "hyderabad-metro", "fully_open", 29.0),
+        _mline("hmrl-green-line", "hyderabad-metro", "fully_open", 11.2),
+        # Delhi & NCR is one official row: Noida and Rapid Metro count in it; a line with no figure is listed
+        _mline("dmrc-yellow-line", "delhi-metro", "fully_open", 380.0),
+        _mline("nmrc-aqua-line", "noida-metro", "fully_open", 30.0),
+        _mline("dmrc-blue-line", "delhi-metro", "partly_open", None, None),
+        # Bengaluru: 7.5 km opened after the official figure's date: within, not above
+        _mline("bmrcl-purple-line", "namma-metro", "fully_open", 96.1),
+        _mline("bmrcl-pink-line", "namma-metro", "partly_open", 7.5, "sections",
+               opened=[{"date": "2026-11-13", "km": None}]),
+        # Kolkata: a city total filed under one line, far above the official figure
+        _mline("kolkata-purple-line", "kolkata-metro", "partly_open", 120.0, "figure"),
+    ]
+    facts = [_official("hyderabad-metro", 69, "2026-02-05"), _official("hyderabad-metro", 30, "2017-11-28"),
+             _official("delhi-metro", 395.81, "2026-02-05"), _official("namma-metro", 96.1, "2026-02-05"),
+             _official("kolkata-metro", 72.98, "2026-02-05"),
+             {**_official("chennai-metro", 54.24, "2026-02-05"), "verified": 0}]  # an unverified figure is not used
+    d = data(metro_lines={l["id"]: l for l in lines}, metro_facts=facts)
+    table = {r["system"]: r for r in A.metro_open_table(d)}
+    assert table["hyderabad-metro"]["official_km"] == 69 and table["hyderabad-metro"]["within"] is False
+    assert table["delhi-metro"]["ours_km"] == 410.0 and table["delhi-metro"]["within"] is True
+    assert set(table["delhi-metro"]["covers"]) == {"delhi-metro", "noida-metro"}
+    assert table["namma-metro"]["opened_since_km"] == 7.5 and table["namma-metro"]["within"] is True
+    assert "chennai-metro" not in table
+    got = rules(A.check_metro_open_km(d))
+    assert ("metro-city-hyderabad-metro", "below_official") in got
+    assert ("metro-city-kolkata-metro", "above_official") in got
+    assert ("metro-dmrc-blue-line", "open_length_unknown") in got
+    assert not any(e.startswith("metro-city-delhi") or e.startswith("metro-city-namma") for e, _ in got)

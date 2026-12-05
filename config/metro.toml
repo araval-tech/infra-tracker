@@ -396,6 +396,7 @@ system = "delhi-metro"
 name = "Delhi Metro: Dilshad Garden – New Bus Adda (Ghaziabad)"
 match = ['dilshad garden .*(new bus adda|ghaziabad)']
 lines = ["dmrc-red-line"]
+part = true  # an extension of a running line
 
 [[project]]
 key = "dmrc-p4-priority"
@@ -655,6 +656,7 @@ system = "chennai-metro"
 name = "Chennai Metro Phase 1 extension: Washermanpet – Wimco Nagar"
 match = ['chennai .*phase 1 extension', 'washermanpet .*wimco']
 lines = ["cmrl-blue-line"]
+part = true  # an extension of a running line
 
 [[project]]
 key = "cmrl-phase-2"
@@ -697,6 +699,7 @@ system = "kochi-metro"
 name = "Kochi Metro Phase 1A (Petta – SN Junction) and 1B (SN Junction – Thrippunithura)"
 match = ['kochi .*phase 1a\b', 'kochi .*phase 1b\b', 'petta .*sn junction', 'sn junction .*thrippunithura']
 lines = ["kmrl-line-1"]
+part = true  # an extension of a running line
 
 [[project]]
 key = "kochi-phase-2"
@@ -1140,8 +1143,10 @@ aliases = ['line 7a\b', 'csmia']
 [[line]]
 id = "mmrda-line-9"
 system = "mumbai-metro"
-name = "Line 9 (Red): Dahisar East – Mira Bhayandar (Kashigaon)"
-termini = ["Dahisar East", "Kashigaon (Mira Bhayandar)"]
+name = "Line 9 (Red): Dahisar East – Mira Bhayandar"
+# MMRDA's Line 9 page: "Dahisar (E) to Mira-Bhayander ... 8. Subhash Chandra Bose Stadium"; Kashigaon (station 4) is
+# the end of Phase I only ("Phase I of Line 9 (Dahisar (E) to Kashigaon, 4.7 km with 4 stations)")
+termini = ["Dahisar East", "Subhash Chandra Bose Stadium (Mira Bhayandar)"]
 osm = ["Mumbai Metro|9"]
 aliases = ['line 9\b', 'mira bhayand(a|e)r', 'kashigaon']
 
@@ -1624,8 +1629,10 @@ osm = ["Kolkata Metro|Blue"]
 osm_ids = [8033916]
 aliases = ['blue line', 'line 1\b', 'north south', 'dakshineswar', 'kavi subhash .*dakshineswar']
 # station names as the Ministry's table of projects operationalised writes them (Rajya Sabha Q.229 of 05.02.2024,
-# row 30 "Metro Railway Kolkata Noapara to Dakshineswar 4.1"); Noapara is also the Yellow Line's end
-stations = ['noapara']
+# row 30 "Metro Railway Kolkata Noapara to Dakshineswar 4.1"); Noapara is also the Yellow Line's end. Baranagar is a
+# station of the Dakshineswar extension (LS Q.6118 of 01.04.2026 lists "Baranagar - Dakshineshwar (2 km) has been
+# commissioned" under the Pink corridor's row: the Blue Line's stretch); Kavi Subhash is its old southern end
+stations = ['noapara', 'baranagar', 'dakshines?h?war', 'kavi subh?ash']
 
 [[line]]
 id = "kolkata-green-line"

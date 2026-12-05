@@ -418,3 +418,38 @@ listed_as = "34 | Sasaram - Arrah – Patna | 121 km | Awarded, not appointed | 
 name_patterns = ['sasaram']
 source = "MoRTH, Lok Sabha Unstarred Q.3258 (12-Mar-2026), Annexure-I"
 source_url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU3258_bcP5x0.pdf?source=lsapps"
+
+# [[new_alignment]]: corridors, or their packages by name_patterns, that an outside source calls a new road on a new
+# alignment. NHAI files most of their packages as "Brown Field" and their names do not say so. In an expressway corridor
+# a "Widening" package reads "New ... expressway" only by NHAI's Green Field type or Expressways phase, its own name
+# (new / greenfield / bypass / ring road / expressway), or an entry here (map_category.keeps_widening). Being on
+# MoRTH's access-controlled list, or a lettered NH number, is not enough: existing roads carry them too (06-Dec-2026
+# re-checks: NH-753L Shahpur - Muktainagar, NH-365BB Suryapet - Khammam, NH-347BG Indore - Edlabad, Delhi - Dehradun's
+# NH-709B / NH-72A packages are existing roads widened or upgraded). Sources fetched 06-Dec-2026.
+[[new_alignment]]
+corridor = "amritsar-jamnagar-expressway"
+source = "Wikipedia, Amritsar–Jamnagar Expressway: 'The NHAI awarded the construction work of the greenfield expressway in 30 packages'"
+source_url = "https://en.wikipedia.org/wiki/Amritsar%E2%80%93Jamnagar_Expressway"
+
+[[new_alignment]]
+corridor = "ambala-kotputli-national-corridor"
+name_patterns = ['Ismailabad\W+Narnaul']
+source = "Wikipedia, Trans-Haryana Expressway: 'the Ambala–Narnaul Expressway (NH-152D) is a 227-km long, 6-lane wide greenfield access-controlled expressway'"
+source_url = "https://en.wikipedia.org/wiki/Trans-Haryana_Expressway"
+
+[[new_alignment]]
+corridor = "kharagpur-siliguri-till-morgam-economic-corridor"
+name_patterns = ['\b116\W{0,3}A\b']
+source = "Wikipedia, Kharagpur–Morgram Expressway: '(officially NH 116A) is an under construction greenfield expressway'"
+source_url = "https://en.wikipedia.org/wiki/Kharagpur%E2%80%93Morgram_Expressway"
+
+[[new_alignment]]
+corridor = "raipur-visakhapatnam-economic-corridor"
+name_patterns = ['\b130\W{0,3}C\W{0,3}D\b']
+source = "Wikipedia, Raipur–Visakhapatnam Expressway (NH-130CD): 'The expressway will be fully six-lane, access-controlled and a greenfield project'"
+source_url = "https://en.wikipedia.org/wiki/Raipur%E2%80%93Visakhapatnam_Expressway"
+
+[[new_alignment]]
+corridor = "delhi-mumbai-national-corridor--uer-ii"
+source = "Wikipedia, Urban Extension Road-II (NH-344M): 'The access-controlled UER-II expressway project', a new road through Delhi's outer villages; MoRTH, Lok Sabha Unstarred Q.3258 (12-Mar-2026), Annexure-I row 6"
+source_url = "https://en.wikipedia.org/wiki/Urban_Extension_Road-II"

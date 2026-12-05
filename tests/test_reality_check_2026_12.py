@@ -221,17 +221,18 @@ def test_recheck2_brownfield_on_an_existing_nh_stays_widening():
     ds = ["corridor-delhi-saharanpur-dehradun-economic-corridor"]
     assert MC.keeps_widening(bf("6L with access control provision Saharanpur bypass to Ganeshpur section from 13.89 Km "
                                 "to 41.820 Km of Delhi- Dehradun Economic Corridor (package-2)", "344, 307"), ds, official)
-    assert not MC.keeps_widening(bf("Akshardham - DL/UP Border (Pkg-01)", "709B"), ds, official)
+    assert MC.keeps_widening(bf("Akshardham - DL/UP Border (Pkg-01)", "709B"), ds, official)  # elevated over the road
     # a new alignment by its name, on a letterless number
     assert not MC.keeps_widening(bf("Construction of new Six-lane Access Controlled Capital Region Ring Road from "
                                     "Rameshwar (NH-16) to Bilipada", "16"), [], official)
     assert not MC.keeps_widening(bf("Construction of 4 Lane Access Controlled Bypass for Dehradun on NH307", "7, 307"),
                                  [], official)
-    # picked out by its corridor's MoRTH-list entry (Durg - Raipur - Arang)
+    # a corridor entry's name pattern alone does not make it new (Durg - Raipur - Arang Pkg 2: nothing says so)
     mk = ["corridor-mumbai-kolkata-economic-corridor"]
-    assert not MC.keeps_widening(bf("Durg-Raipur-Arang Package - 2 from km. 44.50 to km. 92.23", "53"), mk, official)
-    # no type, or no NH number: not judged here
-    assert not MC.keeps_widening({"name": "Construction of 4-Lane access-controlled Highway", "nh": "15"}, [], official)
+    assert MC.keeps_widening(bf("Durg-Raipur-Arang Package - 2 from km. 44.50 to km. 92.23", "53"), mk, official)
+    # no type and nothing in its name: Baihata Chariali - Mission Chariali mostly widens NH-15
+    assert MC.keeps_widening({"name": "Construction of 4-Lane access-controlled Highway from Baihata Chariali",
+                              "nh": "15"}, [], official)
 
 
 def test_recheck2_maintenance_contracts_never_make_a_corridor_done():
@@ -250,3 +251,32 @@ def test_recheck2_rail_dropped_is_no_cancelled_contract():
     from infra_tracker import agencies_export as AE
     assert AE.bucket("dropped") == "unknown" and AE.bucket("terminated") == "cancelled"
     assert AE.bucket("survey") == "planned"
+
+
+def test_recheck3_a_lettered_nh_alone_is_no_new_road():
+    """06-Dec-2026 third re-check: existing roads carry lettered numbers too (NH-753L, 365BB); a new road needs NHAI's
+    Green Field type or Expressways phase, its own name, or a [[new_alignment]] entry (an outside source)."""
+    from infra_tracker import map_category as MC
+    official = MC.load_official()
+    bf = lambda name, nh: {"name": name, "nh": nh, "field_type": "Brown Field"}
+    ih = ["corridor-indore-hyderabad-economic-corridor"]
+    assert MC.keeps_widening(bf("4L Shahpur to Muktainagar from Km. 186.000 to km 216.278 of NH 753L (Pkg II of Boregaon "
+                                "Buzurg to Muktainagar)", "753L"), ih, official)
+    assert MC.keeps_widening(bf("Indore - Edlabad (Pkg-II) [Tejajinagar to Balwara]", "347BG"), ih, official)
+    hv = ["corridor-hyderabad-visakhapatnam-corridor"]
+    assert MC.keeps_widening(bf("4L of Suryapet to Khamam from Km. 0.420 to Km.59.046 of NH 365BB", "365BB"), hv, official)
+    # an outside source in config/corridors.toml [[new_alignment]]
+    rv = ["corridor-raipur-visakhapatnam-economic-corridor"]
+    assert not MC.keeps_widening(bf("6L Aluru - Jakkuva Section of NH-130CD Road from km 365.033 to km 396.800 (Pkg. 1)",
+                                    "130CD"), rv, official)
+    aj = ["corridor-amritsar-jamnagar-expressway--rasisar-deogarh", "corridor-amritsar-jamnagar-expressway"]
+    assert not MC.keeps_widening(bf("Rasisar (near Bikaner)-Deogarh (near Dhandhaniya) (Phase-I) (AJ/RD-Package-1)",
+                                    "754K"), aj, official)
+    # its own name; a road named only as a junction does not count
+    assert not MC.keeps_widening(bf("6L Elevated Kona Expressway from Km. 0.145 to Km. 7.337 of NH-117", "117"), [], official)
+    assert MC.keeps_widening(bf("6L Access Controlled Highway from Jn. with Sector 62/65 dividing road on Faridabad - "
+                                "Ballabhgarh Bypass to Jn. with KMP Expressway with NH-148NA", "148NA"), [], official)
+    # an expressway open since 2004, improved in 2013: neither new nor widened
+    av = {"name": "Four Laning of Ahmedabad-Vadodara Expressway from km.0.000 to km 93.302", "length_km": 93.3,
+          "lanes": 4, "field_type": "Brown Field", "phase": "Expressways"}
+    assert plain.what(av)["key"] == "what.upgrade"

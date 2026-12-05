@@ -851,6 +851,7 @@ def augment(result: dict, db_path, today: date, contract_version: str) -> dict:
     kind_of = lambda k: cors[k].kind if k in cors else None
     parent_of = lambda k: cors[k].parent_id if k in cors else None
     official = MC.load_official()
+    new_alignment = MC.load_new_alignment()
     xw: dict[str, tuple[str, str]] = {}
     for r in rows:
         ch = MC.chain_of(direct.get(r["id"], (None, None))[0], parent_of)
@@ -889,7 +890,8 @@ def augment(result: dict, db_path, today: date, contract_version: str) -> dict:
         # from NHAI's "Brown Field" alone (05-Dec-2026: 70 such packages, e.g. Bengaluru - Chennai Pkg IV)
         what = (card.get("plain") or {}).get("what") or {}
         if r["public_id"] in xw_pids and what.get("key") == "what.widen" and r.get("lanes") and r.get("length_km") \
-                and not MC.keeps_widening(r, MC.chain_of(direct.get(r["id"], (None, None))[0], parent_of), official):
+                and not MC.keeps_widening(r, MC.chain_of(direct.get(r["id"], (None, None))[0], parent_of), official,
+                                          new_alignment):
             card["plain"]["what"] = plain.item("what.new_expressway", km=plain.fmt_km(r["length_km"]), lanes=r["lanes"])
         evs = group_events(ev_by.get(r["public_id"], []))
         inherited = []

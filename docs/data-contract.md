@@ -1913,6 +1913,8 @@ Changed:
   rollup text `corridor.rollup.om_only`.
 - Agency buckets: rail `survey` counts as `planned`, rail `dropped` as `unknown` (never `cancelled`).
 - Highway cards' `plain.what`: in an expressway corridor a "Widening" package becomes `what.new_expressway` only when
-  nothing says it widens an existing highway (its name; its corridor entry's `widening_patterns`; NHAI's Brown Field
-  on an NH number without letters, unless its name says new / bypass / ring road / elevated / expressway / greenfield
-  or its corridor entry's `name_patterns` pick it out).
+  something says it is a new road: NHAI's Green Field type, its own name (new / greenfield / bypass / ring road /
+  expressway, not a road named as a junction), or a `[[new_alignment]]` entry of config/corridors.toml (an outside
+  source); never when its name, or its corridor entry's `widening_patterns`, says an existing road is widened. Being on
+  MoRTH's access-controlled list or carrying a lettered NH number is not enough. NHAI's Expressways phase still makes a
+  record a new expressway, except "N laning of <an existing> Expressway", which is `what.upgrade`.

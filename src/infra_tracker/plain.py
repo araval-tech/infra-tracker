@@ -694,6 +694,12 @@ def cost_implausible(r: dict) -> bool:
     return r.get("agency") != "NHAI" or not maint
 
 
+# "Four Laning of Ahmedabad-Vadodara Expressway from km 0.000 to km 93.302": the 2013 improvement of an expressway open
+# since 2004 (four lanes to four lanes), neither a new road nor a widening (06-Dec-2026 re-check)
+IMPROVE_EXPRESSWAY = re.compile(r"^\s*(?:\d+|two|four|six|eight)\s*[- ]?lan(?:e|ing)\s+of\s+(?:the\s+)?[^,()]{0,40}?"
+                                r"\bexpressway\b", re.I)
+
+
 def what(r: dict) -> dict:
     km = fmt_km(r.get("length_km"))
     lanes = r.get("lanes")
@@ -704,6 +710,8 @@ def what(r: dict) -> dict:
         return item("what.study", km=km)
     if re.search(r"maintenance", r.get("project_type") or "", re.I) or r.get("mode_key") in ("omt", "tot"):
         return item("what.maintenance", km=km)
+    if lanes and IMPROVE_EXPRESSWAY.search(r.get("name") or "") and not says_widening(text):
+        return item("what.upgrade", km=km, lanes=lanes)
     if lanes and is_greenfield(r):
         if re.search(r"expressway", f"{r.get('phase') or ''} {text}", re.I):
             return item("what.new_expressway", km=km, lanes=lanes)

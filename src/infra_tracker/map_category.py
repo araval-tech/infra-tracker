@@ -136,30 +136,53 @@ def widens_listed_road(name: str | None, chain: list[str], official: list[dict])
 
 
 # a new alignment says so in its name: "Construction of new ...", a ring road, a bypass ("Bypass for Dehradun", "Durg -
-# Raipur Bypass Section"; not "Saharanpur bypass to Ganeshpur"), an elevated road, an expressway, greenfield
-NEW_ALIGNMENT = re.compile(r"\bnew\b|ring\s*road|\bbypass\b(?!\s+to\b)|elevated|expressway|green\s*-?\s*field", re.I)
+# Raipur Bypass Section"; not "Saharanpur bypass to Ganeshpur"), an expressway, greenfield. Not "elevated": an elevated
+# road over an existing one is an upgrade (Delhi - Dehradun's Akshardham - EPE packages)
+NEW_ALIGNMENT = re.compile(r"\bnew\b|ring\s*road|\bbypass\b(?!\s+to\b)|expressway|green\s*-?\s*field", re.I)
+# ... but not a road named as a place the work starts or ends at ("Jn. with KMP Expressway", "dividing road on
+# Faridabad - Ballabhgarh Bypass": Delhi - Faridabad - Sohna)
+_PLACE_REF = re.compile(r"\b(?:jn\.?|junction)\s+with\b|\bdividing\s+road\s+on\b", re.I)
 
 
-def keeps_widening(r: dict, chain: list[str], official: list[dict]) -> bool:
-    """A "Widening" package of an expressway corridor that stays "Widening" (never "New ... expressway"):
-    - its name says an existing road is widened (plain.says_widening), or its corridor's entry lists it as widening
-      (`widening_patterns`), or
-    - NHAI files it as Brown Field, every NH number it gives (field and name) has no letters, its name says nothing of a
-      new alignment, and no `name_patterns` of its corridor's entry picks it out: work on an existing highway
-      (06-Dec-2026 re-check: Delhi - Gurgaon on NH-48, Ismailabad - Ambala on NH-152, Chennai - Tirupati on NH-716).
-      A new alignment gets a lettered number (NH-130CD, 152D, 754K, 148NA), which a Brown Field type does not undo."""
-    from . import nh, plain
+def new_alignment_word(name: str | None) -> str | None:
+    """The word in a package's own name that says it is a new road, or None."""
+    for m in NEW_ALIGNMENT.finditer(name or ""):
+        if not _PLACE_REF.search((name or "")[max(0, m.start() - 45):m.start()]):
+            return m.group(0)
+    return None
+
+
+def load_new_alignment(path: Path | None = None) -> list[dict]:
+    """`[[new_alignment]]` entries of config/corridors.toml: corridors (or their packages, by name_patterns) that an
+    outside source calls a new road on a new alignment: {corridor (citizen id), patterns, source, source_url}."""
+    from .corridors import CONFIG_FILE, ID_PREFIX
+    p = path or CONFIG_FILE
+    if not p.exists():
+        return []
+    with open(p, "rb") as fh:
+        raw = tomllib.load(fh)
+    return [{**e, "corridor": e["corridor"] if e["corridor"].startswith(ID_PREFIX) else ID_PREFIX + e["corridor"],
+             "patterns": [re.compile(x, re.IGNORECASE) for x in e.get("name_patterns", [])]}
+            for e in raw.get("new_alignment", [])]
+
+
+def keeps_widening(r: dict, chain: list[str], official: list[dict], new_alignment: list[dict] | None = None) -> bool:
+    """A "Widening" package of an expressway corridor stays "Widening" unless something says it is a new road: NHAI's
+    Green Field type, its own name (new / greenfield / bypass / ring road / expressway), or a `[[new_alignment]]` entry
+    of its corridor (an outside source). Never when its name says an existing road is widened, or its corridor's
+    MoRTH-list entry lists it as widening (`widening_patterns`). 06-Dec-2026 re-checks: being on MoRTH's
+    access-controlled list, a corridor entry's name pattern or a lettered NH number (existing roads carry them too:
+    NH-753L, 365BB, 347BG, 709B, 72A) does not make a road new; NHAI's Expressways phase does (plain.is_greenfield)."""
+    from . import plain
     name = r.get("name") or ""
-    if plain.says_widening(name, (r.get("field_type") or "").lower().startswith("green")) \
-            or widens_listed_road(name, chain, official):
+    green = (r.get("field_type") or "").lower().startswith("green")
+    if plain.says_widening(name, green) or widens_listed_road(name, chain, official):
         return True
-    if not (r.get("field_type") or "").lower().startswith("brown") or NEW_ALIGNMENT.search(name):
+    if green or new_alignment_word(name):
         return False
-    if any(e["corridor"] in chain and any(p.search(name) for p in e["patterns"]) for e in official):
-        return False
-    i = nh.info(r.get("nh"), name, r.get("nh_old"))
-    nums = [*i["numbers"], *(x["nh"] for x in i["from_name"])]
-    return bool(nums) and all(n.isdigit() for n in nums)
+    na = load_new_alignment() if new_alignment is None else new_alignment
+    return not any(e["corridor"] in chain and (not e["patterns"] or any(p.search(name) for p in e["patterns"]))
+                   for e in na)
 
 
 def classify(name: str | None, chain: list[str], kind_of: Callable[[str], str | None],

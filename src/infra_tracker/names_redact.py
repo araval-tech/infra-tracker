@@ -295,6 +295,16 @@ def mask_tender_titles(db_path: Path, *, dry_run: bool = False, log=print) -> di
             if ch:
                 conn.execute("update tender_versions set snapshot=? where id=?", (_dumps(obj), vid))
                 st["version_snapshots"] += 1
+    if "tender_title_rewrites" in have and "tender_meta" in have:
+        # readable titles (tender_titles.py) are keyed by the masked title: a rewrite of a title before it was masked
+        # (it may spell the name out) is deleted
+        import hashlib
+        keep = {hashlib.sha256((mask(t) or "").encode("utf-8")).hexdigest() for (t,) in conn.execute(
+            "select t.title from tenders t join tender_meta m using(tender_id) where m.sector != 'non_transport'") if t}
+        if keep:
+            gone = [h for (h,) in conn.execute("select title_hash from tender_title_rewrites") if h not in keep]
+            conn.executemany("delete from tender_title_rewrites where title_hash = ?", [(h,) for h in gone])
+            st["title_rewrites_deleted"] = len(gone)
     if dry_run:
         conn.rollback()
     else:

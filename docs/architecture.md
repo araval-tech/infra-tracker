@@ -421,42 +421,52 @@ Hisaab registry".
 short forms ("SR of", "Imp. By Pdg. Wdg. and Stg."), Hindi in Latin letters ("Gram Kheri me ... CC road nirman karya"),
 Devanagari mixed with English and typos ("जोबा मुख्य मार्ग रुद्रसेन से dongriguda karanjipani marg lenght 7.175 me DGPS
 सर्वे कार्य"). Every tender row, `most_extended` entry, project card tender row and detail file gains `title_plain`
-`{en?, hi?}`: a readable title per language. `title` stays the official title, verbatim, and the pages show it in the
-row's tooltip and on the details panel ("Official title: … · Open on <portal>"); search reads both. Pages in Hindi
-show `hi`, falling back to `en`; the other five languages show `en` for now (their own titles are not made yet).
+`{en?, hi?}`: a readable title per language. `title` stays the official title (private people's names withheld,
+below) and the pages show it: on the details panel ("Official title: … · Open on <portal>"), in small type under the
+title on rows without a panel (project tender histories, metro / rail / corridor tender lists, the most-extended
+list), in the row's tooltip; the change feed and RSS keep the official title. Search reads the official, English and
+Hindi titles. Pages in Hindi show `hi`, falling back to `en`; the other five languages show `en` for now.
 
 1. **The rewrite.** Each official title (a hash of it, per prompt version: table `tender_title_rewrites`) is sent once:
    Claude Haiku 5.5 (thinking off, effort low, structured output) for titles written in English, Claude Sonnet 5.5 for
-   titles written in Hindi (Devanagari, or two Hindi words in Latin letters), where Haiku was seen misreading the
-   grammar ("[name] ke makan ki aur" = towards the house, not "and the house"). Twenty titles a request; the daily run
+   titles written in Hindi (Devanagari, or two Hindi words in Latin letters). Twenty titles a request; the daily run
    sends new titles only (direct calls, budget-capped), a backfill uses the Message Batches API (half price). The
-   prompt asks for a rewrite only: every number as written, every name kept (Latin spelling in English, Devanagari in
-   Hindi), Hindi words translated, typos in ordinary words fixed, sentence case, only the listed short forms spelled
-   out, labels like "Name of work:" dropped, "[name withheld]" kept, nothing added.
+   prompt asks for a rewrite only: every number as written, every name kept, Hindi words translated, typos in
+   ordinary words fixed, sentence case, only the listed short forms spelled out, "[name withheld]" kept, nothing added.
 2. **The check** (`problems`, run at export time on what is stored, so a rule change needs no new call): the same
-   numbers as written (a lane count in words and an ordinal count as their digit; nothing rounded, dropped or added);
-   every name of the official title (a word in none of the word lists) found again, compared by consonant skeleton
-   across scripts (Rudrasen = रुद्रसेन; a short name or one read as an ordinary word must match exactly); no name the
-   official title does not have; the same kinds of work (construction, repair, survey, widening, …), place words
-   (near, in front of, behind, beside) and schemes, in either language; abbreviations other than the listed ones kept
-   (in Hindi also in Devanagari letters: PWD = पीडब्ल्यूडी); the withheld-name marker as often; the right script; a
-   sane length. A rewrite in which `names.redact_people` took out a titled name fails too.
-3. **The fall-back.** English: the rule-based cleanup (`clean_en`: spacing, labels, listed short forms, listed typos,
-   ALL CAPS to sentence case with names capitalised and NH / SH / PWD kept), itself checked, else the official title.
-   Hindi: the English title, or for a Devanagari official title that title with its spacing tidied.
+   numbers as written; every name of the official title (a word in none of the word lists; *purva / purwa*, a hamlet,
+   is a name, never "east") found again, compared by consonant skeleton across scripts (Rudrasen = रुद्रसेन; a short
+   name or one read as an ordinary word must match exactly); no name the official title does not have; the same kinds
+   of work, place words (near, in front of, behind, beside), directions and schemes; **relations** (`_relations`): no
+   "to" / "from" / "via" (तक / होते हुए) where the official title has no route word, none lost where it has one; the
+   two ends of "A to B" / "A se B" on their own side; the place before *hote hue* (or after "via") is the via place
+   ("A se B hote hue C tak" is "from A via B to C", never "A to B via C"); "X marg ke km N se Y" never becomes "X road
+   from km N to Y"; abbreviations other than the listed ones kept; the withheld-name marker as often; the right
+   script; a sane length.
+3. **What is shown.** English: the checked rewrite for titles written in English; for titles written in Hindi the
+   rule-based cleanup (`clean_en`: spacing, labels, listed short forms and typos, case; codes such as OR2407 and A2
+   and letter-spaced capitals kept as written), itself checked, else the official title. **English rewrites of titles
+   written in Hindi are not shown** (`EN_FROM_HINDI`): an independent check on 06-Dec-2026 found 7 of 50 wrong
+   (mostly the "hote hue" swap), and after the relation checks a fresh sample of 100 (seed 20261207) still had 4
+   wrong (4 %, 95 % CI 1.6–9.8 %: a stretch made a point, a work moved onto the main road, an end read as the via,
+   *abadi bhag* read as "remaining part"). Hindi: the checked Hindi rewrite, else the English title (a Devanagari
+   official title: itself, spacing tidied).
+4. **Private names.** `title_mask` withholds more private people's names (06-Dec-2026: a bare name before house /
+   tubewell after "by / in / road / or", Hindi possessions such as *ghota, gonda, gher*, "X wali gali", two or three
+   words ending in a surname at the ends of "to / se / tak", and names listed next to a withheld one). The export
+   masks every official title with today's rules before its readable titles are made, so a rewrite never repeats a
+   name; `tracker tenders titles` (and `tracker redact-names`) delete stored rewrites of titles no tender has any more.
 
-First run (05-Dec-2026, on a copy of the database): 20,908 distinct transport titles (all stored transport tenders),
-1,046 batch requests (959 Haiku, 87 Sonnet), 3.8 M input / 2.7 M output tokens on Haiku and 0.36 M / 0.23 M on
-Sonnet: **$2.37** at batch prices (~$0.09 per 1,000 English titles and ~$1.75 per 1,000 Hindi ones at direct
-prices). The check accepted the English rewrite of 19,232 titles (92.0 %; 1,270 got the rule-based cleanup, 406 the
-official title) and the Hindi rewrite of 16,105 (77.0 %; the other 4,801 show the English title); 18,936 English
-titles (90.6 %) differ from the official one. Rejected rewrites, most often: a Hindi word the lists do not know, a
-name or number changed ("208 705" written 208.705, "2026 2027" as 2026-27), a short form guessed (R/R), a kind of work
-or a place word added ("near the gas agency"), and a few rewrites that answered for the neighbouring title of their
-request. The Hindi word list was learned from these rewrites (words in two titles or more that are no name of their
-official title, reviewed, places and people taken out), so new titles pass somewhat less often until it is refreshed
-(`scripts/build_tender_words.py` rebuilds the English one). Daily: 400–1,260 new transport titles on a crawl day
-(20–28 Nov 2026), about $0.09–0.29 a day.
+First run (05-Dec-2026, on a copy of the database): 20,908 distinct transport titles, 1,046 batch requests (959
+Haiku, 87 Sonnet), **$2.37** at batch prices (~$0.09 per 1,000 English titles and ~$1.75 per 1,000 Hindi ones at
+direct prices); the 328 titles the new name rules changed were sent again for $0.13. With the checks of 06-Dec-2026
+(20,906 titles): English shows 17,649 checked rewrites (84.4 %), 2,095 rule-based cleanups (10.0 %) and 1,162
+official titles (5.6 %); 18,194 (87.0 %) differ from the official title. Hindi shows 15,260 checked rewrites (73.0 %);
+the other 5,646 show the English title. The new name rules withhold names in 302 more transport titles (341 of all
+27,347 stored titles; three samples of 50 read for places named after people, which stay). The Hindi word list was
+learned from the rewrites (words in two titles or more that are no name of their official title, reviewed), so new
+titles pass somewhat less often until it is refreshed (`scripts/build_tender_words.py` rebuilds the English one).
+Daily: 400–1,260 new transport titles on a crawl day (20–28 Nov 2026), about $0.09–0.29 a day.
 
 ## NHAI Data Lake registry
 

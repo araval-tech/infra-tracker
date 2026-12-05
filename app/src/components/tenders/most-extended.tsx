@@ -3,7 +3,8 @@ import Link from '@/components/link';
 import type {T} from '@/i18n';
 import {date, num, daySpan} from '@/i18n';
 import {projectLink} from './project-link';
-import {officialIfRewritten, tenderTitle, type TitlePlain} from './title';
+import {tenderTitle, type TitlePlain} from './title';
+import {OfficialLine} from './official-line';
 
 type Row = {id: string; portal: string; state: string | null; org: string; title: string; tp?: TitlePlain | null; sector: string; ext: number; slip: number; due0: string; due: string; project: string | null};
 
@@ -15,8 +16,7 @@ export function MostExtended({rows, t, asOf, limit, clip}: {rows: Row[]; t: T; a
     <ol className="tn-list most">
       {rows.slice(0, limit ?? rows.length).map((r) => {
         const title = tenderTitle(t, r.title, r.tp);
-        const official = officialIfRewritten(t, r.title, r.tp);
-        const tip = [clip && title.length > clip ? title : null, official ? t('tenders.official_tip', {title: official}) : null].filter(Boolean).join('\n');
+        const tip = clip && title.length > clip ? title : null;
         return (
         <li key={r.id} className="tn" data-ext="true">
           <div className="tn-top">
@@ -26,6 +26,7 @@ export function MostExtended({rows, t, asOf, limit, clip}: {rows: Row[]; t: T; a
           <h3 className="tn-title" title={tip || undefined}>
             {clipTo(title, clip)}
           </h3>
+          <OfficialLine t={t} title={r.title} tp={r.tp} />
           <p className="tn-meta">
             {r.org}
             {r.state ? t('list.dot') + r.state : ''}

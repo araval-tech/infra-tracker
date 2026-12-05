@@ -37,6 +37,7 @@ from . import config, db, export, plain
 from .costs import calibrate_emd, calibration_org, rupees
 from .tender_class import RULES_VERSION, SECTORS, SIMPLE_KINDS, TRANSPORT_SECTORS
 from .tender_geo import canon_district, official_districts, slug
+from .title_mask import mask
 
 IST = ZoneInfo("Asia/Kolkata")
 CLOSED_DAYS = 60
@@ -150,7 +151,8 @@ def build_rows(conn, today: date, keep: set[str] | None = None) -> tuple[list[di
             "ref": t.ref_no,
             "portal": m.portal,
             "org": m.org_unit or t.org,
-            "title": t.title,
+            # private people's names withheld with today's rules (title_mask), whatever the rules were at ingest
+            "title": mask(t.title) if t.title else t.title,
             "sector": m.sector,
             "kind": m.kind,
             "mode": m.mode,

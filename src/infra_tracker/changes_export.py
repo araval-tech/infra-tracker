@@ -690,8 +690,7 @@ def build_files(files: Mapping[str, object] | Files, today: date, *, ledger: dic
                 continue
             d = _d10(t.get("published"))
             due = _d10(t.get("closing_current"))
-            # the readable English title when there is one (contract 2.33), else the official one
-            title = _clip((t.get("title_plain") or {}).get("en") or t.get("title"), TENDER_TITLE_MAX)
+            title = _clip(t.get("title"), TENDER_TITLE_MAX)
             msg = _msg("changes.tender.due", due=plain.fmt_date(due), title=title) if due and due >= today_s \
                 else _msg("changes.tender", title=title)
             add(ent, "tender", msg, d, t.get("url"), key, extra={"tender": tid})

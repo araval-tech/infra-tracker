@@ -143,9 +143,11 @@ Tender titles are data, not strings: each one is rewritten once per language by 
 titles"). Hindi pages show the Hindi title, in Devanagari with the place names in Devanagari too (an exception to
 glossary rule 1, which is about the site's own sentences: a Hindi tender title reads as one Hindi sentence); when the
 check refused the Hindi one they show the English one. Bengali, Marathi, Telugu, Tamil and Gujarati pages show the
-English title until titles in those languages are made. The official title stays in the row's tooltip and on the
-details panel (`tenders.official_tip`, `tenders.detail.official_title`). The /tenders/ search reads the official and
-the English titles; Hindi pages load the Hindi titles from `d/tsearch-hi.json` to show them.
+English title until titles in those languages are made; titles written in Hindi show the rule-based English
+cleanup on English pages (no English rewrite of them is shown). The official title stays on the details panel, under
+the title on rows without one, and in the row's tooltip (`tenders.official_tip`, `tenders.detail.official_title`).
+The tender searches read the official, English and Hindi titles: Devanagari queries match the Hindi titles (Hindi
+pages load them from `d/tsearch-hi.json`).
 
 ## Search engines
 
@@ -165,7 +167,8 @@ sizes, and lets long words wrap (Tamil) for those languages only.
 
 ## Search
 
-Native-script search is not built yet: the index holds English names. On a translated page the search boxes say
+Native-script search is not built yet: the index holds English names (except the tender searches, which match the
+Hindi tender titles too since 06-Dec-2026). On a translated page the search boxes say
 "search in English letters for now" (`i18n.search_latin`), English names still work, and native-script input finds
 nothing rather than everything.
 

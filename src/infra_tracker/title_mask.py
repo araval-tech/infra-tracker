@@ -21,14 +21,29 @@ Department", "field of Government School"), "guest house of ...", and public fig
 schemes or institutions (Sardar Patel Ring Road, Dr. Ambedkar Chowk, Rajiv Gandhi ..., Atal Setu): those carry no
 possession phrase and "Dr." / "Sardar" are not honorifics here.
 
-Known misses (kept narrow on purpose): a bare "X house" with no "of" / "'s" / honorific, a second name after "to"
-("house of A to B"), and "A ke B ke ghar" (only B is masked).
+Since 2026-12-06 (readable titles, contract 2.33) also, all checked on the stored titles against public figures and
+places named after people (three samples of 50; "Gandhi Marg", "Patel Nagar", "Prem Singh Ka Pura", "Nizam Chaudhary
+Deeh", "Vivek Sharma Street", "Kishore Pathak Balika Vidyalaya" stay):
+
+  bare + house          "passing by Gulab Patels house", "Road Ramsumer house", "Siyaram tubewell" (after a connecting
+                        word, "by", "in", "road", "or": not after an office, "AEE Machhrouli Residence")
+  Hindi possessions     "Ramdhani ke Ghota", "Hori lal ke Gonda" (ghota, gonda, goadha, gher, nohra ...)
+  "X wali gali"         the lane where X lives ("Monu Joshi Wali Gali"); never "X wala road / marg"
+  route ends            two or three words ending in a surname (or a name word after a name) right before or after
+                        "to / se / from / tak": "From Vikky Jain to Narmada Bansal in ward no 01"; not when a place or
+                        settlement word follows ("Garhi Rathore link road", "Jaiswal Dairy")
+  listed neighbours     names in a list next to a withheld one ("se Shiv Prasad Pandey, Nand Kumar, [X] ke ghar")
+
+Known misses (kept narrow on purpose): a single given name ("to Guddu"), a surname the lists do not know ("Dharmaraj
+Davande to Sukhdev Masodkar"), and words run together by the portal ("SEWARAMHOUSEAND").
 """
 from __future__ import annotations
 
 import re
+from functools import lru_cache
+from pathlib import Path
 
-from .names import MARKER
+from .names import _NAMEISH, MARKER
 
 _TOKEN = re.compile(r"[A-Za-z][A-Za-z.']*|\d+|[^\sA-Za-z\d]")
 
@@ -45,7 +60,8 @@ distt district dist left right link pitch pwd pmgsy cc rcc pcc interlocking khar
 sampark construction repair repairing wall bund culvert km chainage rd phase sector lot part house ghar makan
 khet shop dukan residence field land plot farm transformer tubewell handpump hand pump tank talab pokhar pond chak
 both each all various different other others new old existing main tri junction mor mod more turn point crossing
-section division subdivision circle zone behind opposite opp during
+section division subdivision circle zone behind opposite opp during connected connecting joining adjoining
+nikalkar jakar milakar
 """.split())
 
 # a person described by office, not by name: never masked on its own, and cut from the front of a masked name
@@ -55,6 +71,7 @@ councillor councilor parshad parshid sabhasad member mla mp minister mantri vidh
 commissioner president secretary adhyaksh adhyaksha pramukh upsarpanch up subedar subadar hawaldar havildar
 purv bhutpurv ex former retired retd rtd master masterji teacher doctor vaid pujari pandit maulvi imam mahant
 thekedar contractor dealer kotedar kotdar owner landlord zamindar jamindar kisan farmer
+aee ae je jen xen ee se sdo sde sdm ce cmo ssp asp dsp si ase aen dfo rfo engineer officer inspector ranger
 """.split())
 
 # a group, an institution or a thing after "house of / land of": not a person
@@ -65,7 +82,7 @@ police thana station railway railways pwd nhai university sangh club committee b
 anganwadi community people villagers farmers public private sc st obc beneficiaries owners residents families
 tribe tribes caste castes muslims hindus mahadalit dalit dalits harijan harijans adivasi island colony basti
 mohalla tola village gram nagar ward sabha mandal parishad palika nigam authority mission scheme yojana
-god lord representatives parliament commons assembly worship prayer
+god lord representatives parliament commons assembly worship prayer dairy agency store stores
 """.split())
 
 # a place, road, scheme or institution word in or right after an honorific's name: it is a named place, not a person
@@ -113,23 +130,26 @@ _SOFT_HON = frozenset("shri shree sri sree".split())  # Shri Ram Mandir: the dei
 _POSS_NOUN = (r"houses?|homes?|residences?|resi|shops?|fields?|land|plots?|farm|farm\s?house|tube\s?well|bore\s?well|"
               r"kothi|bungalow|dera|khet|makan|makaan|ghar|orchard|flour\s+mill|atta\s+chakki")
 # "house of X" (never "guest house of ...")
-_OF = re.compile(rf"(?i)(?<![A-Za-z])(?:(?:{_POSS_NOUN})\s+(?:of|off)|h\s?/\s?o)(?![A-Za-z])\s*(?:the\s+)?")
+_OF = re.compile(rf"(?i)(?<![A-Za-z])(?:(?:{_POSS_NOUN})\s+(?:of|off)|h\s?[/.]\s?o\.?)(?![A-Za-z])\s*(?:the\s+)?")
 _OF_GUARD = re.compile(r"(?i)(?:guest|rest|power|pump|ware|store|circuit|club|court|light|customs?|dak|inspection|"
                        r"staff|toll|green|boat|slaughter|meter|switch|control|generator|engine|play|sports|cricket|"
                        r"paddy|football|helipad|parade|oil|gas|coal|air|nursing|shelter|officers?|old\s+age|children|"
                        r"funeral|transit|quarantine|remand|observation|night)\s*$")
 _HI_NOUN = (r"ghar|ghr|makan|makaan|khet|dukan|dukaan|bag|bagh|bagiya|bageecha|bagicha|kothi|plot|darwaje|darwaza|"
             r"darvaje|nalkoop|nalkup|tubewell|tubel|awas|aawas|niwas|nivas|house|shop|chakki|kuan|kua|kuaan|"
-            r"boring|ahata|hata|bada|baithak|khalihan|jameen|zameen|jamin|tal|bore|field|trolley|chabutra|sahan")
+            r"boring|ahata|hata|bada|baithak|khalihan|jameen|zameen|jamin|tal|bore|field|trolley|chabutra|sahan|"
+            r"ghota|gonda|goadha|godha|gher|nohra|nauhra|kothar")
 _KE = re.compile(rf"(?i)(?<![A-Za-z])(?:ke|ki|kee|kay|k|ka)\s+(?:{_HI_NOUN})(?![A-Za-z])")
 _POSS = re.compile(rf"(?i)['’]\s?s\s+(?:{_POSS_NOUN})(?![A-Za-z])")
 _HON_RE = re.compile(rf"(?<![A-Za-z])(?:{_HON})(?![A-Za-z])\s*")
 _HON_BEFORE = re.compile(r"(?i)(?:\bpm|school|college|vidyalaya|vidyalay|hospital|mandir|temple|institute|university|"
                          r"trust|ashram|stadium|park)\s*$")
 # "from Abhinandan Singh house to Sushil Singh house": a bare name + house, only between connecting words
-_BARE = re.compile(r"(?i)(?<![A-Za-z])(?:house|home|ghar|makan|makaan|residence)(?![A-Za-z])"
-                   r"(?!\s*(?:building|bldg|no\b|number|complex|hold|tax|keeping|wise|type|\d))")
-_BARE_BEFORE = frozenset("from to via and towards toward near upto up till se tak va v evam aur of".split())
+_BARE = re.compile(r"(?i)(?<![A-Za-z])(?:house|home|ghar|makan|makaan|residence|tube\s?well|nalkoop|nalkup|bore\s?well)"
+                   r"(?![A-Za-z])(?!\s*(?:building|bldg|no\b|number|complex|hold|tax|keeping|wise|type|\d))")
+# the word before a bare "X house": a connecting word, or a road / place the house is on ("Road Ramsumer house")
+_BARE_BEFORE = frozenset("""from to via and towards toward near upto up till se tak va v evam aur of by at in behind
+opposite beside passing through road rd marg colony street gali lane or""".split())
 _HOUSE_MOD = frozenset("""
 guest rest power pump pumping ware store circuit club court light custom customs dak inspection staff toll green
 boat slaughter meter switch control generator engine play sports farm animal excise nursing shelter officers officer
@@ -141,6 +161,7 @@ bijli barat baraat dak pani tanki chungi murda shav kanji jal vishram atithi sam
 vidyut panchayat pashu dharam dharm shamshan kabristan railway station thana chowki school college hospital
 correctional children child care rescue nari bal vridh vriddha juvenile destitute beggar beggars after welfare
 senior citizen citizens orphan widow working women girls boys students nurses doctors teachers model sample
+govt government sarkari nagar nigam palika private
 publishing fashion steak ale public private own his her their every pucca kutcha kaccha kachha pakka mud damaged
 burnt each single double first second last same said above existing type quarter quarters cm pm dm sp dc sdm ro
 """.split())
@@ -148,6 +169,140 @@ _KIN = frozenset("kin putra putri pita patni pati".split())  # "kin" stands for 
 _KIN_RE = re.compile(r"(?i)(?<![A-Za-z])[swd]/o(?![A-Za-z])")
 _PLACE_END = re.compile(r"(?i)(?:pur|pura|puram|puri|nagar|garh|ganj|gunj|abad|kot|patnam|palli|pally|pet|peta|giri|"
                         r"sahib|dham|wara|wada|khera|kheda|gaon|city|rangam|sailam|kakulam|perumbudur)$")
+
+
+# surnames the lists of residents in urban tender titles carry (besides names._NAMEISH): a run of words ending in one
+# of these, between "from / to / se / tak", is a person ("Devendra Jain to Ramlakhan Bhadoria")
+_SURNAMES = frozenset("""
+bhadoria bhadouria bhadauria bhadauriya ahirwar kushwah kushwaha rajawat tripathi tiwari tiwary dwivedi chaturvedi
+trivedi pandey pande mishra shukla dubey dube awasthi bajpai shrivastava srivastava shrivastav srivastav saxena rathore
+rathour chauhan tomar sikarwar gurjar gujjar jatav lodhi kurmi kuril prajapati maurya kashyap nishad rajput verma varma
+soni sahu jaiswal agrawal agarwal aggarwal goyal goel mittal singhal garg jindal khandelwal maheshwari ojha upadhyay
+upadhyaya vishwakarma raikwar dohare khare kori kewat dhakad dangi meena jadon jadaun parihar baghel chandel bundela
+yadav patel sharma gupta jain bansal shivhare rawat negi bisht chaudhary choudhary chaudhari katiyar sachan gangwar
+rajak dixit dikshit bhargava kushwah sengar bhatnagar nigam purohit vyas joshi bhadouriya narwariya mehra chouhan
+bhat dar lone mir wani malik ganie
+""".split())
+_NAME_END = re.compile(r"(?i)(?:lal|chand|ram|nath|endra|indra|kumar|prakash|shankar|deen|dayal|devi|bai|wati|vati|"
+                       r"veer|vir|pal|das|dutt|raj|esh|ender|inder|preet|jeet|jit)$")
+_PUBLIC_W = re.compile(rf"(?<![a-z])(?:{_PUBLIC.pattern})(?![a-z])", re.I)  # whole words ("n tr" is not NTR)
+# "X wali gali" (the lane where X lives) and "X wale ghar"; never "X wala road / marg", a road's own name
+_WALI = re.compile(r"(?i)(?<![A-Za-z])(?:(?:wali|vali)\s+(?:gali|galli|lane)|(?:wala|wale|vala|vale)\s+(?:ghar|makan|baithak|"
+                   r"dukan|khet))(?![A-Za-z])")
+# a settlement or plot named after its founder follows the name: "Nizam Chaudhary Deeh", "Bhagwan Das Chak"
+_SETTLEMENT = frozenset("""deeh dih chak purwa purva tola nagla majra dera basti khera kheda gaon pura patti garhi garh
+link sampark""".split())
+_ROUTE = re.compile(r"(?i)(?<![A-Za-z])(?:to|se|from|tak|upto|till)(?![A-Za-z])")
+
+
+@lru_cache(maxsize=1)
+def _words() -> frozenset[str]:
+    """Ordinary English words (tender_words.txt, the readable-title check's list), less the name words."""
+    path = Path(__file__).with_name("tender_words.txt")
+    try:
+        ws = {w.strip() for w in path.read_text(encoding="utf-8").splitlines() if w.strip() and not w.startswith("#")}
+    except OSError:
+        ws = set()
+    return frozenset(ws - _NAMEISH - _SURNAMES)
+
+
+def _surname_run(tokens: list[str]) -> bool:
+    """Words that read as a private person's name: two or three words, the last a known surname or name word, none
+    a place, institution, role or connecting word, and not a public figure."""
+    low = [_low(t) for t in tokens]
+    if not 2 <= len(low) <= 3 or not all(t.isalpha() and len(t) >= 2 for t in low):
+        return False
+    if any(t in _STOP or t in _ROLE or t in _PLACE or t in _NOT_PERSON or t in _HOUSE_MOD or t in _SETTLEMENT
+           or t in _words() for t in low):
+        return False
+    if all(t in _DEITY for t in low) or _PUBLIC_W.search(" ".join(low)) or any(_PLACE_END.search(t) for t in low):
+        return False
+    return low[-1] in _SURNAMES or (low[-1] in _NAMEISH and (low[0] in _NAMEISH or _NAME_END.search(low[0]) is not None))
+
+
+def _route_names(s: str) -> list[tuple[int, int]]:
+    """Private people named as the ends of a stretch with no house word: "From Vikky Jain to Narmada Bansal in ward
+    no 01", "DEVENDRA JAIN TO RAMLAKHAN BHADORIA ...". The words before and after "to" / "se" / "tak" are read; a
+    run followed by a place word is a place named after someone ("Patel Nagar", "Gandhi Marg") and stays."""
+    out = []
+    toks = [(m.group(0), m.start(), m.end()) for m in _TOKEN.finditer(s)]
+    words = [i for i, t in enumerate(toks) if _is_word(t[0])]
+
+    def place_after(j: int) -> bool:
+        words_after = [toks[k][0] for k in range(j, len(toks)) if _is_word(toks[k][0])]
+        while words_after and _low(words_after[0]) in ("ji", "jee", "sahab", "saheb"):  # "Ghanshyam Verma Ji Lane"
+            words_after = words_after[1:]
+        if len(words_after) >= 2 and _low(words_after[0]) in ("ka", "ki", "ke") and _low(words_after[1]) in _SETTLEMENT:
+            return True  # "Prem Singh Ka Pura": a hamlet named after its founder
+        nxt = words_after[0] if words_after else ""
+        return _low(nxt) in _PLACE or _low(nxt) in _NOT_PERSON or _low(nxt) in _HOUSE_MOD or \
+            _low(nxt) in _SETTLEMENT or _low(nxt) in ("house", "ghar", "makan", "residence", "gali", "galli", "lane",
+                                                      "dairy", "street")
+
+    for m in _ROUTE.finditer(s):
+        k = next((i for i, t in enumerate(toks) if t[1] == m.start()), None)
+        if k is None:
+            continue
+        # the run before the connector: back to the previous stop word or non-word
+        run, j = [], k - 1
+        while j >= 0 and _is_word(toks[j][0]) and _low(toks[j][0]) not in _STOP and len(run) < 3:
+            run.insert(0, j)
+            j -= 1
+        while len(run) > 2 and not _surname_run([toks[i][0] for i in run]):
+            run = run[1:]  # "Agency Chandan Katiyar to": the name is the last two words
+        if run and _surname_run([toks[i][0] for i in run]):
+            out.append((toks[run[0]][1], toks[run[-1]][2]))
+        # the run after it: up to the first surname ("RAMLAKHAN BHADORIA | VIRENDRA SHIVHARE GALI")
+        run, j = [], k + 1
+        while j < len(toks) and _is_word(toks[j][0]) and _low(toks[j][0]) not in _STOP and len(run) < 3:
+            run.append(j)
+            if _low(toks[j][0]) in _SURNAMES and len(run) >= 2:
+                break
+            j += 1
+        if run and _surname_run([toks[i][0] for i in run]) and not place_after(run[-1] + 1):
+            out.append((toks[run[0]][1], toks[run[-1]][2]))
+    return out
+
+
+def _namey(tokens: list[str]) -> bool:
+    """Words with a name in them (a known name or surname, or a name ending: -lal, -chand, -endra ...)."""
+    low = [_low(t) for t in tokens]
+    if not low or any(t in _PLACE or t in _NOT_PERSON or t in _HOUSE_MOD or t in _SETTLEMENT for t in low):
+        return False
+    return any(t in _NAMEISH or t in _SURNAMES or (len(t) >= 5 and _NAME_END.search(t)) for t in low)
+
+
+_LIST_SEP_BEFORE = re.compile(r"(?i)(?:,|\band|&|\bva|\bv|\baur|\bevam)\s*$")
+_LIST_SEP_AFTER = re.compile(r"(?i)^\s*(?:,|and\b|&|va\b|v\b|aur\b|evam\b)\s*")
+
+
+def _neighbours(s: str, found: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """Names listed next to a withheld one ("se Shiv Prasad Pandey, Nand Kumar, [X] ke ghar"): each neighbour across a
+    comma / and / va that reads as a name is withheld too."""
+    out = []
+    for a, b in list(found):
+        pos = a
+        for _ in range(4):  # backwards
+            sep = _LIST_SEP_BEFORE.search(s[max(0, pos - 8):pos])
+            if not sep:
+                break
+            end = pos - (len(s[max(0, pos - 8):pos]) - sep.start())
+            prev = _backward(s, end, limit=3)
+            if not prev or not _person(prev[2]) or not _namey(prev[2]):
+                break
+            out.append((prev[0], prev[1]))
+            pos = prev[0]
+        pos = b
+        for _ in range(4):  # forwards
+            sep = _LIST_SEP_AFTER.match(s[pos:pos + 8])
+            if not sep:
+                break
+            nxt = _forward(s, pos + sep.end(), limit=3)
+            if not nxt or not _person(nxt[2]) or not _namey(nxt[2]) or s.startswith(MARKER, pos + sep.end()):
+                break
+            out.append((nxt[0], nxt[1]))
+            pos = nxt[1]
+    return out
 
 
 def _low(t: str) -> str:
@@ -253,6 +408,8 @@ def _person(tokens: list[str]) -> bool:
     low = [_low(t) for t in tokens]
     if any(t in _NOT_PERSON or t in _PLACE for t in low):
         return False
+    if any(t.endswith("s") and t[:-1] in _ROLE for t in low):  # "Pradhans house": the office, not a name
+        return False
     if all(len(t) <= 1 for t in low):
         return False
     if all(t.isupper() and len(t) <= 5 for t in tokens) and not all(c.isupper() or not c.isalpha() for c in "".join(tokens)):
@@ -274,7 +431,9 @@ def spans(title: str) -> list[tuple[int, int]]:
     if not s or MARKER in s and not re.search(r"(?i)house|ghar|shri|sri|smt|makan|khet", s.replace(MARKER, "")):
         return []
     out: list[tuple[int, int]] = []
-    mixed = not (s.isupper() or s.islower())
+    letters = [c for c in s.replace(MARKER, " ") if c.isalpha()]  # the marker's own letters do not count
+    up = sum(c.isupper() for c in letters) / max(1, len(letters))
+    mixed = 0.15 < up < 0.85  # in an ALL CAPS (or all lower case) title an all-capitals word is not an acronym
 
     def acronym(tokens: list[str]) -> bool:  # "land of NHAI", "nursing home of GMCH Jammu" in a mixed-case title
         return mixed and tokens[0].isupper() and len(tokens[0].strip(".")) >= 3
@@ -286,6 +445,9 @@ def spans(title: str) -> list[tuple[int, int]]:
         # "land of NHAI", "field of PWD Division": an acronym after land / field / plot is a body; after house /
         # residence / shop it is a person's initials ("house of CSP Chaudhary")
         body = bool(re.match(r"(?i)land|fields?|plots?|farm", m.group(0).strip())) and f and acronym(f[2])
+        dotted = "." in m.group(0) and m.group(0).strip()[:1].lower() == "h"  # "H.O": also "Head Office"
+        if dotted and not (f and _namey(f[2])):
+            continue
         if f and _person(f[2]) and not body and not _office_holder(s, f[0], f[1]):
             out.append((f[0], f[1]))
             plural = bool(re.match(r"(?i)(?:houses|homes|residences|shops|fields|plots)\b", m.group(0).strip()))
@@ -315,7 +477,21 @@ def spans(title: str) -> list[tuple[int, int]]:
         if not before or _low(before[-1]) not in _BARE_BEFORE and before[-1] not in (",", "&") \
                 and not before[-1].isdigit():
             continue  # only "from / to / via / and X house" or after a house number: else a building's own name
+        if _low(before[-1]) in _ROLE:
+            continue  # "AEE Machhrouli Residence": an office's residence at a place
         out.append((b[0], b[1]))
+    for m in _WALI.finditer(s):  # "SHRIKRISHAN TRIPATHI WALI GALI": the lane of a resident
+        b = _backward(s, m.start(), limit=3)
+        if b and _person(b[2]) and not acronym(b[2]) and _namey(b[2]) and not any(_low(t) in _words() for t in b[2]):
+            out.append((b[0], b[1]))
+            for _ in range(3):  # a list of residents before it: "DHARMENDRA SINGH RAJAWAT SHRIKRISHAN TRIPATHI WALI"
+                more = _backward(s, b[0], limit=3)
+                if not more or not _surname_run(more[2]):
+                    break
+                out.append((more[0], more[1]))
+                b = more
+    out.extend(_route_names(s))
+    out.extend(_neighbours(s, out))
     for m in _HON_RE.finditer(s):
         if any(a <= m.start() < b for a, b in out):
             continue

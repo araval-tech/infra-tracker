@@ -155,10 +155,10 @@ marg maarg sadak sarak sadaka rasta raste gali galli path pul pulia puliya nali 
 nirman nirmaan nirmad karya kary karye kaarya kaary kaam marammat maramat marmmat maramamt vishesh visesh
 samanya samany anurakshan sanchalan navinikaran navnirman navinikaran chaudikaran chodikaran chaudeekaran
 sudridhikaran sudrudhikaran sudradikaran pakki pakka kachchi kacchi kharanja khadanja khadanza interlocking
-gram gaon gaun graam majra purwa purva tola basti mohalla muhalla abadi bazar bajar chauraha tiraha chowk chouk
+gram gaon gaun graam majra tola basti mohalla muhalla abadi bazar bajar chauraha tiraha chowk chouk
 janpad jila jilla vikaskhand vikas khand block nagar nagr panchayat sabha kshetra kshetriya kshetra kshetr
 sampark sampark mukhya mukhy pradhan antargat sthit sthal sthalo sthalon vibhinn varsho varsh varshik
-evam purv purva nirmit nirmanadhin naya nai naye puraana purana anya jila zila
+evam nirmit nirmanadhin naya nai naye puraana purana anya jila zila
 ghar makan dukan khet bagh baag talab talaab pokhar kuan mandir masjid vidyalaya vidyalay prathmik prathamik
 uchch madhyamik inter college bhawan bhavan kendra sthan shamshan kabristan
 ke liye liya kiye kiya karne karane kraya krit dwara bhag
@@ -249,6 +249,11 @@ WORK_CONCEPTS: dict[str, tuple[str, ...]] = {
               _D + "सामने"),
     "behind": (_W + r"behind\b", _W + r"p[ie]{1,2}chh?e\b", _W + r"back\s*side\b", _W + r"rear\b", _D + "पीछे"),
     "beside": (_W + r"beside\b", _W + r"bagal\b", _D + "बगल"),
+    # directions (a hamlet "purva / purwa" is a name, never "east")
+    "east": (_W + r"east", _W + r"purab\b", _W + r"purbi\b", _D + "पूर्व", _D + "पूरब"),
+    "west": (_W + r"west", _W + r"pashchim", _W + r"paschim", _D + "पश्चिम"),
+    "north": (_W + r"north", _W + r"uttari\b", _D + "उत्तरी"),
+    "south": (_W + r"south", _W + r"dakshin", _D + "दक्षिण"),
     # a scheme or programme the work is under ("under PMGSY", "State Plan", "Mukhyamantri ... Yojana")
     "scheme": (_W + r"scheme", _W + r"yoj[a]?na", _W + r"yojnaantargat", _W + r"programme", _W + r"program\b",
                _W + r"plan\b", _W + r"mission\b", _W + r"abhiyan", _D + "योजना", _D + "अभियान", _D + "मिशन",

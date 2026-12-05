@@ -311,8 +311,10 @@ The home headline counts under-construction projects after these rules: on 25-No
   The longer note texts stay on their events in the event log.
 - Tender titles (contract 2.33, `components/tenders/title.ts`): rows, the details panel's share page and project
   tender histories show the readable title in the page's language ("Special repair of the Duhauwa link road" for "SR
-  of Duhauwa Link Road"; Hindi pages the Hindi one); the official title as published is in the title's tooltip
-  ("Official title: …") and at the top of the details panel, in small type with the portal link. Search reads both.
+  of Duhauwa Link Road"; Hindi pages the Hindi one). The official title as published is at the top of the details
+  panel (small type, with the portal link), under the title on rows without a panel (`official-line.tsx`: project
+  tender histories, metro / rail / corridor tender lists, most extended), and in the row's tooltip. The change feed
+  keeps the official title. Search reads the official, English and Hindi titles.
 - Tender rows: kind tags, "Bid deadline pushed back 12 times (+350 days)" in `--late-text`, bids-due dates, the value
   (≈ when estimated from the bid security), the portal link and tender ID. Lists filter by kind of work, contract
   type and "deadline pushed back only", and sort by most extended, closing soonest, biggest, newest. Files load lazily

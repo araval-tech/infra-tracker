@@ -4,6 +4,7 @@
 // per-state / per-district files the first time the list nears the viewport.
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {officialIfRewritten, tenderTitle, type TitlePlain} from './title';
+import {OfficialLine} from './official-line';
 import Link from '@/components/link';
 import type {TenderRow} from '@/lib/model-extra';
 import {useT} from '../i18n-client';
@@ -244,9 +245,9 @@ export function TenderItem({r, t, asOf, names, short, timeline}: {r: TenderRow; 
         {r.kind ? <span className="tag">{t('tenders.kind.' + r.kind)}</span> : null}
         <span className={'tn-moved' + (r.ext && r.ext > 0 ? ' is-moved' : '')}>{moved}</span>
       </div>
-      <h3 className="tn-title" title={officialIfRewritten(t, r.title, r.tp) ? t('tenders.official_tip', {title: officialIfRewritten(t, r.title, r.tp)!}) : undefined}>
-        {tenderTitle(t, r.title, r.tp)}
-      </h3>
+      <h3 className="tn-title">{tenderTitle(t, r.title, r.tp)}</h3>
+      {/* no Details panel on these rows: the official title is on the row itself (phones have no tooltip) */}
+      <OfficialLine t={t} title={r.title} tp={r.tp} />
       <p className="tn-meta">
         {r.org}
         {r.district || r.state ? t('list.dot') + (r.district ? t('tenders.where', {district: r.district, state: r.state ?? ''}) : r.state) : ''}

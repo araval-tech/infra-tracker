@@ -4,7 +4,8 @@
 // Each row: date · kind of work · stretch · value, then the outcome in plain words and its sources.
 import {useState} from 'react';
 import type {TenderRow} from '@/lib/model-extra';
-import {officialIfRewritten, tenderTitle} from './title';
+import {tenderTitle} from './title';
+import {OfficialLine} from './official-line';
 import {useT} from '../i18n-client';
 import {date, money} from '@/i18n';
 import {External} from '../icons';
@@ -80,7 +81,8 @@ function Row({r, t, down}: {r: TenderRow; t: T; down: TenderOutage | null}) {
           </a>
         ))}
       </p>
-      {r.title ? <p className="th-title" title={officialIfRewritten(t, r.title, r.tp) ? t('tenders.official_tip', {title: officialIfRewritten(t, r.title, r.tp)!}) : undefined}>{tenderTitle(t, r.title, r.tp)}</p> : null}
+      {r.title ? <p className="th-title">{tenderTitle(t, r.title, r.tp)}</p> : null}
+      {r.title ? <OfficialLine t={t} title={r.title} tp={r.tp} /> : null}
     </li>
   );
 }

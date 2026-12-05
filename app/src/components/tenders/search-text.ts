@@ -7,9 +7,11 @@ const ROAD_NO = /\b(n\.?\s?h|s\.?\s?h|n\.?\s?e)\.?\s*(?:no\.?\s*)?[-–.:]?\s*(\
 
 export function norm(s: string | null | undefined): string {
   return (s ?? '')
+    .normalize('NFC')
     .toLowerCase()
     .replace(ROAD_NO, (_m, p: string, n: string) => ' ' + p.replace(/[^a-z]/g, '') + n + ' ')
-    .replace(/[^a-z0-9.+/]+/g, ' ')
+    // Latin letters, digits and . + /, and Devanagari letters (the Hindi titles; the danda । ends a word)
+    .replace(/[^a-z0-9.+/\u0900-\u0963\u0966-\u097f]+/g, ' ')
     .trim();
 }
 
@@ -24,9 +26,9 @@ export function tokens(q: string): string[] {
 const ROAD_TOKEN = /^(?:nh|sh|ne)\d/;
 export const matches = (hay: string, toks: string[]) => toks.every((w) => (ROAD_TOKEN.test(w) ? hay.includes(' ' + w + ' ') : hay.includes(w)));
 
-/** What a tender row is searched by: the official title and the readable English one (contract 2.33), tender ID /
- *  reference, organisation, district and state. */
-export const haystack = (r: TenderRow) => ' ' + norm([r.title, r.tp?.en, r.tid, r.ref, r.org, r.district, r.state].filter(Boolean).join(' ')) + ' ';
+/** What a tender row is searched by: the official title and the readable English and Hindi ones (contract 2.33),
+ *  tender ID / reference, organisation, district and state. */
+export const haystack = (r: TenderRow) => ' ' + norm([r.title, r.tp?.en, r.tp?.hi, r.tid, r.ref, r.org, r.district, r.state].filter(Boolean).join(' ')) + ' ';
 
 /** The first road number a title names, for the row's lead ("NH 47", "SH 41", "NE 4"). */
 export function roadNo(title: string | null | undefined): string | null {

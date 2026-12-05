@@ -164,6 +164,9 @@ def titles(
         if dump_to:
             console.print(f"wrote {tt.dump(engine, Path(dump_to))} rewrites to {dump_to}")
         return
+    pruned = tt.prune(engine)
+    if pruned:
+        _log(f"[titles] {pruned} stored rewrites of titles no tender has any more deleted")
     if collect:
         console.print(tt.collect(engine, tt.client_from_env(), collect, log=_log))
     elif llm:

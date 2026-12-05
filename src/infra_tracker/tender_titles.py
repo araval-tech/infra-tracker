@@ -456,10 +456,111 @@ def problems(official: str, display: str | None, lang: str) -> list[str]:
         out.append(f"work added {sorted(cd - allowed)}")
     if co - cd:
         out.append(f"work lost {sorted(co - cd)}")
+    # relations: "A se B hote hue C tak", "X marg ke km N se Y", and no "to" the official title does not have
+    out += _relations(official, d, lang)
     # length
     lo, ld = len(official), len(d)
     if ld > 2.2 * lo + 40 or ld < 0.35 * lo:
         out.append("length")
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ relations
+# A Hindi title says "A se B hote hue C tak" (from A, via B, to C); a rewrite that keeps the word order writes "A to B
+# via C" and swaps the via and the end. "X marg ke km N se Y sampark marg" is the link road Y that starts at km N of X;
+# "repair of X road from km N to Y" moves the work onto X. These checks read where the names stand around such words.
+_ROUTE_OFFICIAL = re.compile(r"(?i)(?<![a-z])(?:to|from|upto|till|se|tak|tk|towards?|via|hote|hokar|or|aur)(?![a-z])|"
+                             r"(?<![\u0900-\u097F])(?:से|तक|होते|होकर|ओर)(?![\u0900-\u097F])")
+# (the rule-based cleanup keeps Hindi in Latin letters: "se ... tak", "hote hue" count in an English title too)
+_ROUTE_EN = re.compile(r"(?i)(?<![a-z])(?:to|from|via|towards|upto|till|se|tak|hote|hokar)(?![a-z])")
+_ROUTE_HI = re.compile(r"(?<![\u0900-\u097F])(?:तक|होते|होकर)(?![\u0900-\u097F])")
+_VIA_OFFICIAL = re.compile(r"(?i)(?<![a-z])(?:hote?\s+h[uw]+[ae]?y?e?|hokar|via|passing\s+(?:by|through))(?![a-z])")
+_VIA_EN = re.compile(r"(?i)(?<![a-z])(?:via|through|passing\s+by|hote?\s+h[uw]+[ae]?y?e?|hokar)(?![a-z])")
+_VIA_HI = re.compile(r"(?<![\u0900-\u097F])(?:होते\s+हुए|होते\s+हुये|होकर)(?![\u0900-\u097F])")
+_CONNECT = re.compile(r"(?i)^(?:to|from|se|tak|tk|upto|till|via|and|aur|evam|avam|va|ke|ka|ki|me|mein|in|of|on|at|hote|"
+                      r"hokar|marg|road|link|sampark)$|^(?:से|तक|और|एवं|के|का|की|में|होते|हुए|होकर|मार्ग|सड़क|संपर्क)$")
+_KM_SE = re.compile(r"(?i)(?<![a-z])ke\s+km\.?\s*-?\s*(\d[\d./+]*)\s+se(?![a-z])")
+
+
+def _names_near(text: str, start: int, end: int, forward: bool) -> list[str]:
+    """The names (words that are no ordinary word) next to a span of `text`: after it (`forward`) or before it, up to
+    the next connecting word or punctuation."""
+    if forward:
+        toks = [(m.group(0), m.start()) for m in _TOKEN.finditer(text, end)]
+        seq = toks
+    else:
+        toks = [(m.group(0), m.start()) for m in _TOKEN.finditer(text[:start])]
+        seq = list(reversed(toks))
+    out = []
+    pos = end if forward else start
+    for w, a in seq:
+        between = text[pos:a] if forward else text[a + len(w):pos]
+        if re.search(r"[,;()|\[\]]", between) or _CONNECT.match(w):
+            break
+        if not _common(w) and len(skeleton(w)) >= 2:
+            out.append(w)
+        if len(out) >= 3:
+            break
+        pos = a + len(w) if forward else a
+    return out
+
+
+def _in(words: list[str], pool_words: list[str]) -> bool:
+    pool = _windows(pool_words)
+    return any(_found_any(w, pool) for w in words)
+
+
+def _relations(official: str, d: str, lang: str) -> list[str]:
+    out = []
+    o = official.replace(MARK, " ")
+    dd = d.replace(MARK, " ")
+    # no route word the official title does not have ("acharya colony road X house" is not "road to X house")
+    if not _ROUTE_OFFICIAL.search(o) and (_ROUTE_EN if lang == "en" else _ROUTE_HI).search(dd):
+        out.append("relation added")
+    # via: the place before "hote hue" (or after "via") is the one after "via" / before "होते हुए" in the rewrite
+    vo = list(_VIA_OFFICIAL.finditer(o))
+    via: list[str] = []
+    if len(vo) == 1:
+        m = vo[0]
+        hindi = not m.group(0).lower().startswith(("via", "passing"))
+        via = _names_near(o, m.start(), m.end(), forward=not hindi)
+        end = _names_near(o, m.start(), m.end(), forward=hindi) if hindi else []
+        vd = list((_VIA_EN if lang == "en" else _VIA_HI).finditer(dd))
+        if (via or end) and len(vd) == 1:
+            n = vd[0]
+            english_via = lang == "en" and n.group(0).lower().startswith(("via", "through", "passing"))
+            got = _names_near(dd, n.start(), n.end(), forward=english_via)
+            if got and via and not _in(got, via):
+                out.append("via changed")
+            elif got and end and _in(got, end) and not (via and _in(got, via)):
+                out.append("via changed")  # the end of the route written as the via ("A house to B house hote hue C")
+        elif via and not vd:
+            out.append("via lost")
+    # "X marg ke km N se Y": in English never "X road from km N to Y" (Hindi keeps "किमी N से")
+    km = _KM_SE.search(o)
+    if km:
+        n = re.escape(km.group(1))
+        if lang == "en" and re.search(rf"(?i)km\s*-?\s*{n}\s+(?:to|till|upto)\b", dd):
+            out.append("km relation changed")
+        if lang == "hi" and not re.search(rf"(?:किमी|km)\.?\s*-?\s*{n}\s*(?:से|पर)", dd, re.I):
+            out.append("km relation changed")
+    # the two ends of "A to B" / "A se B" stay on their side, and a stretch stays a stretch ("Basti Mahason Road to
+    # Mahason Tiraha par" is not "at Mahason Tiraha on Basti Mahason Road")
+    so = [m for m in re.finditer(r"(?i)(?<![a-z])(?:to|se|upto|till)(?![a-z])", o)]
+    if so and not (_ROUTE_EN.search(dd) if lang == "en" else re.search(r"(?<![\u0900-\u097F])(?:से|तक)(?![\u0900-\u097F])", dd)):
+        out.append("relation lost")
+    sd = [m for m in re.finditer(r"(?i)(?<![a-z])(?:to|se|upto|till)(?![a-z])" if lang == "en"
+                                 else r"(?<![\u0900-\u097F])से(?![\u0900-\u097F])", dd)]
+    if len(so) == 1 and len(sd) == 1:
+        # (a via place moves across "to" in a good rewrite: "A to B hote hue C" = "from A via B to C")
+        before = [w for w in _names_near(o, so[0].start(), so[0].end(), forward=False) if w not in via]
+        after = [w for w in _names_near(o, so[0].start(), so[0].end(), forward=True) if w not in via]
+        d_before = _tokens(dd[:sd[0].start()])
+        d_after = _tokens(dd[sd[0].end():])
+        wrong = [w for w in before if _in([w], d_after) and not _in([w], d_before)] + \
+                [w for w in after if _in([w], d_before) and not _in([w], d_after)]
+        if wrong:
+            out.append(f"side changed {wrong[:3]}")
     return out
 
 
@@ -478,7 +579,7 @@ _RULES = [
     (r"Constt?n?\.", "construction"), (r"Maint\.|Mtc\.", "maintenance"), (r"Distt?\.?(?=\s|$)", "district"),
     (r"Vill\.(?=\s)", "village"), (r"Govt\.?(?=\s|$)", "government"), (r"Pkg\.?(?=\s|-|\d|$)", "package"),
     (r"Qtrs?\.(?=\s|$)", "quarters"), (r"Resi\.", "residential"),
-    (r"Km\.?|Kms\.?", "km "), (r"Mtrs?\.?", "m "), (r"Ch\.(?=\s*\d)", "chainage "),
+    (r"Kms?\.?\s*-\s*(?=\d)", "km "), (r"Km\.?|Kms\.?", "km "), (r"Mtrs?\.?", "m "), (r"Ch\.(?=\s*\d)", "chainage "),
 ]
 _RULES_RX = [(re.compile(rf"(?<![A-Za-z0-9/&])(?:{p})(?![A-Za-z/&])", re.I), r) for p, r in _RULES]
 
@@ -506,7 +607,8 @@ def clean_en(official: str) -> str:
     if _DEVA.search(s):
         return _tidy(s).replace(_PH, MARK)
     mode = _case_mode(s)
-    # dotted capitals: "P.W.D." -> "PWD", "C.C." -> "CC"
+    # dotted capitals: "P.W.D." -> "PWD", "C.C." -> "CC", "B.T.I." -> "BTI" (kept in capitals)
+    dotted = {m.group(1).replace(".", "") for m in _DOTTED.finditer(s)}
     s = _undot(s)
     # lane counts: "4L", "4-Laning"
     s = re.sub(r"(?<![A-Za-z0-9])([2468])\s?-?\s?(L)(?![A-Za-z])", lambda m: _LANE_DIGIT[m.group(1)] + "-lane", s)
@@ -515,7 +617,7 @@ def clean_en(official: str) -> str:
     for rx, rep in _RULES_RX:
         s = rx.sub(rep, s)
     s = re.sub(r"[A-Za-z]+", lambda m: _fix_typo(m.group(0)), s)
-    s = _recase(s, mode)
+    s = _recase(s, mode, dotted)
     return _tidy(s).replace(_PH, MARK)
 
 
@@ -545,18 +647,22 @@ def _case_mode(s: str) -> str:
     return "mixed"
 
 
-def _recase(s: str, mode: str) -> str:
+def _recase(s: str, mode: str, keep: set[str] | None = None) -> str:
     first = True
     out = []
-    for part in re.split(r"([A-Za-z][A-Za-z']*)", s):
-        if not part or not re.match(r"[A-Za-z]", part):
-            out.append(part)
-            if part and re.search(r"[:(\[]\s*$", part):
-                first = True
-            continue
-        w = part
+    last = 0
+    for m in re.finditer(r"[A-Za-z][A-Za-z']*", s):
+        gap = s[last:m.start()]
+        out.append(gap)
+        if re.search(r"[:(\[]\s*$", gap):
+            first = True
+        last = m.end()
+        w = m.group(0)
         lw = w.lower()
-        if mode == "caps":
+        code = (m.start() > 0 and s[m.start() - 1].isdigit()) or (m.end() < len(s) and s[m.end()].isdigit())
+        if code or len(w) == 1 or w in (keep or ()):
+            pass  # a code ("OR2407", "A2 Block", "NH44") or a letter ("M A I N T E N A N C E") stays as written
+        elif mode == "caps":
             if w in ACRONYMS or _ROMAN.match(w):
                 pass
             elif lw in _SMALL or lw in _HI_SMALL or _common_latin(w):
@@ -574,17 +680,27 @@ def _recase(s: str, mode: str) -> str:
         else:
             if (lw in _SMALL) and w[0].isupper() and not w.isupper() and not first:
                 w = lw
-            elif w.islower() and len(w) >= 4 and not _common_latin(w):
-                w = w.capitalize()  # a name typed in lower case ("bijahipul")
         if first:
             w = w[0].upper() + w[1:]
             first = False
         out.append(w)
+    out.append(s[last:])
     return "".join(out)
 
 
 # ------------------------------------------------------------------------------------------------ choosing
-def readable(official: str, rec: dict | None) -> dict:
+# English rewrites of titles written in Hindi are not shown (an independent check on 06-Dec-2026 found 7 of 50 wrong,
+# mostly "A se B hote hue C" read as "A to B via C"; see docs/architecture.md): those titles show the rule-based
+# cleanup on English pages and their checked Hindi rewrite on Hindi pages.
+EN_FROM_HINDI = False
+
+
+def hindi_origin(official: str) -> bool:
+    """A title written in Hindi: Devanagari, or two Hindi words or more in Latin letters (the titles Sonnet rewrites)."""
+    return bool(_DEVA.search(official or "")) or len(_HINDI_GRAMMAR.findall(official or "")) >= 2
+
+
+def readable(official: str, rec: dict | None, en_from_hindi: bool | None = None) -> dict:
     """{"en": text | None, "hi": text | None, "by": {lang: "llm" | "rules" | None}, "why": {lang: [problems]}} for an
     official title and its stored rewrite (`rec`: {"en", "hi"} or None). "en" is None when the readable English title
     would be the official title itself; "hi" None when there is no Hindi one (the page shows the English title)."""
@@ -593,7 +709,8 @@ def readable(official: str, rec: dict | None) -> dict:
     deva = bool(_DEVA.search(official))
     # English
     en = None
-    if rec and rec.get("en"):
+    use_en = EN_FROM_HINDI if en_from_hindi is None else en_from_hindi
+    if rec and rec.get("en") and (use_en or not hindi_origin(official)):
         cand = _finish(rec["en"])
         p = problems(official, cand, "en")
         if not p:
@@ -677,8 +794,10 @@ def wanted_titles(conn) -> list[str]:
     from sqlalchemy import select
     rows = conn.execute(select(db.tenders.c.title).join(db.tender_meta, db.tender_meta.c.tender_id == db.tenders.c.tender_id)
                         .where(db.tender_meta.c.sector != "non_transport")).fetchall()
+    from .title_mask import mask
     seen, out = set(), []
     for (t,) in rows:
+        t = mask(t) if t else t  # as exported: today's rules for private names (tender_export.build_rows)
         if t and t not in seen:
             seen.add(t)
             out.append(t)
@@ -1025,6 +1144,22 @@ def collect(engine, client, batch_id: str, stats: dict | None = None, state_dir:
         else:
             stats["failed_requests"] += 1
     return stats
+
+
+def prune(engine) -> int:
+    """Delete the stored rewrites of titles no tender has any more (a title masked again with newer rules, a tender
+    removed): a rewrite of a title that named a private person must not stay in the store. Returns how many."""
+    from sqlalchemy import delete, select
+    with engine.connect() as conn:
+        keep = {title_hash(t) for t in wanted_titles(conn)}
+        if not keep:
+            return 0  # no tenders (a fresh database): nothing to compare with
+        have = {r[0] for r in conn.execute(select(db.tender_title_rewrites.c.title_hash))}
+    gone = sorted(have - keep)
+    with engine.begin() as conn:
+        for i in range(0, len(gone), 500):
+            conn.execute(delete(db.tender_title_rewrites).where(db.tender_title_rewrites.c.title_hash.in_(gone[i:i + 500])))
+    return len(gone)
 
 
 def dump(engine, path: Path) -> int:

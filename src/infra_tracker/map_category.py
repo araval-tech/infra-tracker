@@ -113,7 +113,8 @@ def chain_of(cid: str | None, parent_of: Callable[[str], str | None]) -> list[st
 
 def load_official(path: Path | None = None) -> list[dict]:
     """`[[access_controlled]]` entries of config/corridors.toml: {corridor (citizen id), name_patterns [regex],
-    listed_as, source, source_url}. Corridor ids are given without the "corridor-" prefix in the file."""
+    widening_patterns [regex], part_of_listed, listed_as, source, source_url}. Corridor ids are given without the
+    "corridor-" prefix in the file."""
     from .corridors import CONFIG_FILE, ID_PREFIX
     p = path or CONFIG_FILE
     if not p.exists():
@@ -123,8 +124,15 @@ def load_official(path: Path | None = None) -> list[dict]:
     out = []
     for e in raw.get("access_controlled", []):
         cid = e["corridor"] if e["corridor"].startswith(ID_PREFIX) else ID_PREFIX + e["corridor"]
-        out.append({**e, "corridor": cid, "patterns": [re.compile(x, re.IGNORECASE) for x in e.get("name_patterns", [])]})
+        out.append({**e, "corridor": cid, "patterns": [re.compile(x, re.IGNORECASE) for x in e.get("name_patterns", [])],
+                    "widening": [re.compile(x, re.IGNORECASE) for x in e.get("widening_patterns", [])]})
     return out
+
+
+def widens_listed_road(name: str | None, chain: list[str], official: list[dict]) -> bool:
+    """A package of a listed corridor that widens an existing highway (`widening_patterns` of its entry): on MoRTH's
+    list, but its own work is widening, never "New ... expressway" (Indore - Hyderabad's NH-161 packages)."""
+    return any(p.search(name or "") for e in official if e["corridor"] in chain for p in e.get("widening", []))
 
 
 def classify(name: str | None, chain: list[str], kind_of: Callable[[str], str | None],

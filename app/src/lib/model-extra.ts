@@ -201,7 +201,7 @@ export type CorridorView = {
   children: {slug: string; name: string; packages: number; rollup: RollupPart[] | null; page?: boolean}[];
   rollup: {parts: RollupPart[]; other: number; works: number; all_complete: boolean; late: number; text: string | null};
   /** MoRTH's listed length and status (contract 2.32; Lok Sabha Q.3258 Annexure-I) */
-  official_length?: {km: number; status: string | null; note: string | null; listed_as: string; source: string | null; url: string | null; partial: boolean} | null;
+  official_length?: {km: number; status: string | null; note: string | null; listed_as: string; source: string | null; url: string | null} | null;
   length_km: number | null;
   length_overlap: boolean;
   cost: {cost_cr: number | null; basis: string | null; packages: number; missing: number; mixed_bases: boolean; packages_of: number | null} | null;

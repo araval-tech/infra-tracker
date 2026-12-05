@@ -298,9 +298,13 @@ listed_as = "9 | Bengaluru - Chennai EXP | 262 km | Partially completed, partial
 source = "MoRTH, Lok Sabha Unstarred Q.3258 (12-Mar-2026), Annexure-I"
 source_url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU3258_bcP5x0.pdf?source=lsapps"
 
+# the listed 401 km is the NH-163G access-controlled greenfield road (Mancherial - Warangal - Khammam - Vijayawada); the
+# corridor's NH-363 and NH-30 packages widen existing roads (06-Dec-2026 re-check: 4L of NH-363 had become "New 4-lane
+# expressway")
 [[access_controlled]]
 corridor = "nagpur-vijayawada"
 listed_as = "25 | Nagpur - Vijayawada | 401 km | Under Implementation | Telangana, Andhra Pradesh"
+name_patterns = ['access\W{0,3}controlled', '\b163\W{0,3}G\b']
 source = "MoRTH, Lok Sabha Unstarred Q.3258 (12-Mar-2026), Annexure-I"
 source_url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU3258_bcP5x0.pdf?source=lsapps"
 
@@ -340,9 +344,11 @@ listed_as = "6 | UER II | 75 km | Completed | Delhi, Haryana"
 source = "MoRTH, Lok Sabha Unstarred Q.3258 (12-Mar-2026), Annexure-I"
 source_url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU3258_bcP5x0.pdf?source=lsapps"
 
+# part_of_listed: this corridor is only the Ludhiana - Rupnagar part of the listed road, so its page shows no listed length
 [[access_controlled]]
 corridor = "doraha-ludhiana-rupnagar-hp-feeder-route"
 listed_as = "29 | Bhatinda - Ludhiana - Rupnagar | 229 km (its Ludhiana–Rupnagar greenfield highway)"
+part_of_listed = true
 source = "MoRTH, Lok Sabha Unstarred Q.3258 (12-Mar-2026), Annexure-I"
 source_url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU3258_bcP5x0.pdf?source=lsapps"
 
@@ -358,9 +364,13 @@ listed_as = "16 | Amritsar - Bhatinda - Jamnagar | 1070 km (the greenfield Amrit
 source = "MoRTH, Lok Sabha Unstarred Q.3258 (12-Mar-2026), Annexure-I"
 source_url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU3258_bcP5x0.pdf?source=lsapps"
 
+# widening_patterns: the listed 527 km takes in NH-161 (Akola - Nanded - Sangareddy), an existing highway four-laned
+# (NHAI: "Brown Field"; "4L of Akola - Medshi ... of NH-161 including bypasses"): those packages widen a road, they are
+# not a new expressway (06-Dec-2026 re-check)
 [[access_controlled]]
 corridor = "indore-hyderabad-economic-corridor"
 listed_as = "13 | Indore – Hyderabad | 527 km | Partially completed, partial length under implementation"
+widening_patterns = ['\bNH\W{0,3}161\b', 'Sangareddy\W+Nanded', '\bMangloor\b']
 source = "MoRTH, Lok Sabha Unstarred Q.3258 (12-Mar-2026), Annexure-I"
 source_url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU3258_bcP5x0.pdf?source=lsapps"
 

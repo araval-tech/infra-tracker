@@ -664,15 +664,16 @@ def official_length(cid: str, official: list[dict]) -> dict | None:
     '31 | Varanasi - Ranchi - Kolkata | 639 km | Partially under implementation'."""
     import re
     e = next((x for x in official if x.get("corridor") == cid), None)
-    if e and e.get("patterns"):
-        return None  # the listed length is of a part of this corridor (name patterns), not the whole road
+    if e and (e.get("patterns") or e.get("part_of_listed")):
+        # the listed length is of a part of this corridor (name patterns), or this corridor is a part of the listed road
+        # (06-Dec-2026 re-check: Doraha - Ludhiana - Rupnagar showed all 229 km of Bathinda - Ludhiana - Rupnagar)
+        return None
     m = re.search(r"\|\s*([\d,]+(?:\.\d+)?)\s*km\b([^|]*)(?:\|\s*([^|]+))?", (e or {}).get("listed_as") or "")
     if not e or not m:
         return None
     status = (m.group(3) or "").strip() or None
     return {"km": float(m.group(1).replace(",", "")), "status": status, "note": m.group(2).strip(" ()") or None,
-            "listed_as": e.get("listed_as"), "source": e.get("source"), "url": e.get("source_url"),
-            "partial": bool(e.get("patterns"))}
+            "listed_as": e.get("listed_as"), "source": e.get("source"), "url": e.get("source_url")}
 
 
 def corridor_story(c, roll: dict, events: list[dict], costs_: dict, tenders: list[dict], recon: list[dict],
@@ -888,7 +889,9 @@ def augment(result: dict, db_path, today: date, contract_version: str) -> dict:
         # from NHAI's "Brown Field" alone (05-Dec-2026: 70 such packages, e.g. Bengaluru - Chennai Pkg IV)
         what = (card.get("plain") or {}).get("what") or {}
         if r["public_id"] in xw_pids and what.get("key") == "what.widen" and r.get("lanes") and r.get("length_km") \
-                and not plain.WIDEN_NAME.search(r.get("name") or ""):
+                and not plain.says_widening(r.get("name"), (r.get("field_type") or "").lower().startswith("green")) \
+                and not MC.widens_listed_road(r.get("name"), MC.chain_of(direct.get(r["id"], (None, None))[0], parent_of),
+                                              official):
             card["plain"]["what"] = plain.item("what.new_expressway", km=plain.fmt_km(r["length_km"]), lanes=r["lanes"])
         evs = group_events(ev_by.get(r["public_id"], []))
         inherited = []

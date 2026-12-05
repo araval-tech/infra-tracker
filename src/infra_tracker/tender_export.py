@@ -290,7 +290,8 @@ def reading(rows: list[dict], out: dict[str, str], read_on: dict[str, str | None
 
     last_read  the day most of its GePNIC-portal tenders were last read (null when it has none)
     outage     null, or, when some of its tenders come from portals that are down (`out`; for the whole index: at
-               least half of them), {reason: maintenance | unread (what most of those portals' last run met),
+               least half of them), {reason: maintenance | unread (what most of those portals' last run met: one vote
+               per portal for the whole index, per tender for a state or district),
                read: the day most of those tenders were last read, tenders: how many, others: the other tenders
                (metro corporations' own sites, portals that are up), others_read: the earliest day those were read}"""
     rows = [r for r in rows if r["sector"] != "non_transport"]
@@ -300,9 +301,16 @@ def reading(rows: list[dict], out: dict[str, str], read_on: dict[str, str | None
     if not hit or (whole and 2 * len(hit) < len(rows)):
         return {"last_read": last, "outage": None}
     rest = [r for r in rows if not (r["portal"] in out and read_on.get(r["portal"]))]
-    said = sum(1 for r in hit if out[r["portal"]] == "maintenance")
+    if whole:
+        # the national headline: what most of the down portals met, one vote each (06-Dec-2026: CPPP and 20 portals
+        # showed their maintenance notice, 7 refused us; by tenders the refusals of Rajasthan, Tamil Nadu, West Bengal
+        # and Uttarakhand outweighed them and the headline read "could not be read")
+        down = {r["portal"] for r in hit}
+        said, n = sum(1 for k in down if out[k] == "maintenance"), len(down)
+    else:  # a state's or district's tenders: what the portals most of them come from met
+        said, n = sum(1 for r in hit if out[r["portal"]] == "maintenance"), len(hit)
     return {"last_read": last, "outage": {
-        "reason": "maintenance" if 2 * said >= len(hit) else "unread",
+        "reason": "maintenance" if 2 * said >= n else "unread",
         "read": _mode_day([read_on[r["portal"]] for r in hit]), "tenders": len(hit), "others": len(rest),
         "others_read": min((read_on[r["portal"]] for r in rest if read_on.get(r["portal"])), default=None)}}
 

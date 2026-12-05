@@ -864,7 +864,8 @@ date 47 lines, cost 72 (revised 2), target date 56, progress 61, length 40, stat
 
 ## Citizen export (contract v2)
 
-`tracker citizen-export` → `app/public/data/` (documented in `app/public/data/DATA_CONTRACT.md`): `index.json`
+`tracker citizen-export` → `app/public/data/` (documented in `docs/data-contract.md`, which every export copies to
+`app/public/data/DATA_CONTRACT.md`): `index.json`
 (freshness, counts by plain status and agency, late count + median days late, data-quality counts, states,
 constituencies, districts), `projects.min.json` (one compact row per project), `projects/<id>.json` (full card:
 plain fields, change history, events, raw NHAI fields minus contacts; for linked projects the whole tracker

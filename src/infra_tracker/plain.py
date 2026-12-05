@@ -650,18 +650,37 @@ def agency_key(agency: str | None) -> str:
 # "(Green Field Alignment)", Kereya - Rourkela "Greenfield Highway", VRK "6 lane Greenfield ...": all "Widening")
 GREEN_NAME = re.compile(r"green\s*-?\s*field", re.I)
 # words that say an existing road is widened: these keep "Widening" whatever else is said
-WIDEN_NAME = re.compile(r"\bwiden|\bexisting\b|upgrad|strengthen|augment|\bfrom\s+\d+\s*[- ]?lanes?\s+to\b|"
+WIDEN_NAME = re.compile(r"\bwiden|upgrad|strengthen|augment|\bfrom\s+\d+\s*[- ]?lanes?\s+to\b|"
                         r"\b(?:2|3|4|6|8|10|12|14|two|four|six|eight)\s*[- ]?lan(?:e|ing)\s+of\s+(?:the\s+)?(?:nh|national\s+highway)", re.I)
+# "6L of Maduravoyal to Sriperumbudur Section ... of NH-4", "4L of Akola - Medshi ... of NH-161": laning of a section of a
+# numbered national highway; a new alignment's number carries letters (NH-130CD, NH-163G, NH-754K, NH 365BB), so those
+# stay new roads (06-Dec-2026 re-check: 10 such packages had become "New 4-lane expressway")
+LANE_OF_NH = re.compile(r"(?i:\b\d{1,2}\s*-?\s*L(?:ane|aning)?\s+of\b(?:.*?\bof)?\s+NH)\W{0,3}\d+(?![A-Z0-9]|\W?[A-Z]{1,2}\b)")
+# "existing" says the same ("6/8 L from existing Km. 8.36 to existing Km. 27.5"), except beside the word greenfield or
+# against the record's own Green Field type ("Greenfield Udaipur Bypass [... at Existing Km. 118.500 ...]", "realignment
+# (Greenfield alignment) of existing stretch": new roads)
+EXISTING = re.compile(r"\bexisting\b", re.I)
+
+
+def says_widening(text: str | None, green_type: bool = False) -> bool:
+    """The name or description says an existing road is widened. Against a record's own "Green Field" type only the
+    plain widening words count ("Widening/Improvement ... on existing"): not "4L of ... of NH-21" nor "existing"."""
+    text = text or ""
+    if WIDEN_NAME.search(text):
+        return True
+    if green_type:
+        return False
+    return not GREEN_NAME.search(text) and bool(LANE_OF_NH.search(text) or EXISTING.search(text))
 
 
 def is_greenfield(r: dict) -> bool:
     """A new road: NHAI's field type says so, or its own name does, or NHAI files it under the Expressways phase; never
     when the name says an existing road is widened."""
     text = " ".join(filter(None, [r.get("name"), r.get("description")]))
-    if WIDEN_NAME.search(text):
+    green_type = (r.get("field_type") or "").lower().startswith("green")
+    if says_widening(text, green_type):
         return False
-    return ((r.get("field_type") or "").lower().startswith("green") or bool(GREEN_NAME.search(text))
-            or (r.get("phase") or "").strip().lower() == "expressways")
+    return green_type or bool(GREEN_NAME.search(text)) or (r.get("phase") or "").strip().lower() == "expressways"
 
 
 def cost_implausible(r: dict) -> bool:

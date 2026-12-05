@@ -40,6 +40,16 @@ function raceData(asOf: string): BuildersModel['race'] {
   years.forEach((_, y) => [...rows.keys()].sort((a, b) => rows[b].v[y] - rows[a].v[y]).slice(0, RACE_TOP).forEach((k) => rows[k].v[y] > 0 && top.add(k)));
   return {years, rows: [...top].map((k) => rows[k]), used, all, from: years[0]};
 }
+/** Joint-venture contracts being built with no published share: never in a builder's "being built" value, so the
+ *  ranking says how much is left out (each contract once, though every partner lists it; 06-Dec-2026: Rs 39,663 crore). */
+function jvApart(): BuildersModel['jvApart'] {
+  const seen = new Map<string, number>();
+  for (const r of getBuilders().rows)
+    for (const i of r.items)
+      if (i.status === 'building' && i.jv && i.cr && ownCr(i) == null) seen.set([i.agency, i.id ?? i.project, i.cr, i.date].join('|'), i.cr);
+  const cr = [...seen.values()].reduce((a, b) => a + b, 0);
+  return cr ? {n: seen.size, cr: Math.round(cr * 100) / 100} : null;
+}
 const description = () => {
   const B = getBuilders();
   return fixedDesc(t('firms.builders_desc', {n: num(B.rows.length), min: num(B.settings.min_contracts)}));
@@ -68,6 +78,7 @@ function buildersModel(): BuildersModel {
     minContracts: B.settings.min_contracts,
     contracts: B.totals.contracts,
     race: raceData(B.as_of || meta.as_of),
+    jvApart: jvApart(),
     meta: {as_of: meta.as_of, data_mode: meta.data_mode},
     ld: pageLd({path: builderHref(), name: t('firms.builders_h1'), description: description(), type: 'CollectionPage'}),
     here: here(builderHref()),

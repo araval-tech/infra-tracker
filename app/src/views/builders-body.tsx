@@ -3,7 +3,7 @@
 // needs into the model. Firm and agency names are the lists' own and stay as written.
 import {Fragment} from 'react';
 import Link, {withBase} from '@/components/link';
-import {num, date, type T} from '@/i18n';
+import {num, date, money, type T} from '@/i18n';
 import {PageFrame, PageHead, AsOf, NextSteps} from '@/components/frame/frame';
 import {SrcLinks} from '@/components/evidence';
 import {HBars, InlineBar} from '@/components/firms/viz';
@@ -36,6 +36,8 @@ export type BuildersModel = {
   contracts: number;
   /** the race's frames (the page's raceData) */
   race: {years: string[]; rows: {slug: string; name: string; v: number[]}[]; used: number; all: number; from: string};
+  /** joint-venture contracts being built with no published share (each once): left out of "being built" values */
+  jvApart: {n: number; cr: number} | null;
   meta: {as_of: string; data_mode: string};
   ld: unknown;
   here: HereProps;
@@ -92,7 +94,7 @@ export default function BuildersBody({m, t}: {m: BuildersModel; t: T}) {
           id="c-top-value"
           title={t('firms.v.top_value')}
           rows={byValue.map((r) => ({key: r.slug, label: r.name, href: builderHref(r.slug), value: r.s.crBuilding ?? 0, text: num(Math.round(r.s.crBuilding ?? 0))}))}
-          note={t('firms.v.top_value_note')}
+          note={[t('firms.v.top_value_note'), m.jvApart ? t('firms.v.top_value_jv', {n: num(m.jvApart.n), amount: money(t, m.jvApart.cr * 1e7, true)}) : null].filter(Boolean).join(' ')}
         />
       </div>
       <section className="f-sec" aria-labelledby="s-builders" data-slot="builders">
@@ -175,6 +177,7 @@ export default function BuildersBody({m, t}: {m: BuildersModel; t: T}) {
         ) : null}
         <p className="fv-note" data-slot="builders-rule">
           {t('firms.builders_rule', {min: num(m.minContracts)})} {t('firms.v.top_value_note')}
+          {m.jvApart ? <> {t('firms.v.top_value_jv', {n: num(m.jvApart.n), amount: money(t, m.jvApart.cr * 1e7, true)})}</> : null}
         </p>
       </section>
       <NextSteps t={t} items={[Object.keys(m.agencies).length ? {href: agencyHref(), label: t('firms.next_agencies')} : null, {href: '/highways/', label: t('browse.footer_link')}, {href: '/metro/', label: t('nav.metro')}]} />

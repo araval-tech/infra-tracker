@@ -116,3 +116,87 @@ def test_corridor_length_as_morth_lists_it():
     # a listed length of a part of the corridor (name patterns: Bangalore Ring Road in Bengaluru - Chennai) is not its length
     part = [{**official[0], "corridor": "corridor-bengaluru-chennai-national-corridor", "patterns": ["Bangalore Ring Road"]}]
     assert EE.official_length("corridor-bengaluru-chennai-national-corridor", part) is None
+
+
+def test_recheck_widening_words_and_green_field_type():
+    """06-Dec-2026 re-check of #42: laning of a numbered NH is widening; 'existing' does not undo a Green Field record."""
+    def w(name, ft="Brown Field", phase=None, lanes=6):
+        return plain.what({"name": name, "length_km": 23.2, "lanes": lanes, "field_type": ft, "phase": phase})["key"]
+    # filed under NHAI's Expressways phase, but it six-lanes NH-4
+    assert w("6L of Maduravoyal to Sriperumbudur Section from Km. 13.800 to Km. 37.000 of NH-4 through State Highways "
+             "Department", phase="Expressways") == "what.widen"
+    assert w("Bangalore Chennai Expressway (Phase-II Pkg-I) from km.71.000 to Km 96.000", phase="Expressways") \
+        == "what.new_expressway"
+    # a new alignment's NH number carries letters: still a new road
+    assert w("6L of Badakumari - Karki Section from Km 179.000 to km 226.500 of NH-130-CD (Package - OD-6)",
+             phase="Expressways") == "what.new_expressway"
+    assert not plain.says_widening("4L of Suryapet to Khamam from Km. 0.420 to Km.59.046 of NH 365BB")
+    assert plain.says_widening("4L of NH-363 from Repallewada from Km.288.510 to TL/MH Border Km.342.00")
+    assert not plain.says_widening("4L of Patna-Arrah-sasaram corridor Package 2 Section 2 :- Greenfield from Sadisopur "
+                                   "(NH-131G) to Asani (at NH-319), of NH-119A")
+    # the record's own Green Field type (and the word greenfield) beat "existing" and "Existing Km."
+    assert w("Six Lane Greenfield Udaipur Bypass [Connection between NH- 76 at Existing Km. 118.500 at Debari to NH-8]",
+             ft="Green Field") == "what.new_road"
+    assert w("Construction of 2-lane road with paved shoulder (Greenfield alignment) of existing stretch between Legship "
+             "- Gyalshing", ft="Green Field", lanes=2) == "what.new_road"
+    # ... but plain widening words still win, and "existing" counts on a Brown Field record
+    assert w("Widening/Improvement to 2-Lane with paved shoulder from km 27+150 (Golai Gaon) to km 47+682 (Ledo) on "
+             "existing alignment", ft="Green Field", lanes=2) != "what.new_road"
+    assert plain.says_widening("Package-II of Delhi-Meerut Expressway - 6L from Km 0.000 to Km 27.740 and 6/8 L from "
+                               "existing Km. 8.36 to existing Km. 27.5 of NH-24")
+
+
+def test_recheck_listed_corridor_parts():
+    """Doraha - Ludhiana - Rupnagar is a part of the listed 229 km road; Indore - Hyderabad's NH-161 packages widen a road."""
+    from infra_tracker import map_category as MC
+    official = MC.load_official()
+    by = {e["corridor"]: e for e in official}
+    assert EE.official_length("corridor-doraha-ludhiana-rupnagar-hp-feeder-route", official) is None
+    assert EE.official_length("corridor-nagpur-vijayawada", official) is None  # the listed 401 km is NH-163G only
+    assert EE.official_length("corridor-indore-hyderabad-economic-corridor", official)["km"] == 527.0
+    nv = ["corridor-nagpur-vijayawada"]
+    kind_of = lambda k: None
+    assert MC.classify("4L of NH-363 from Repallewada from Km.288.510 to TL/MH Border Km.342.00", nv, kind_of,
+                       official) == (None, None)
+    assert MC.classify("Mangalwarpet to Mallampalli Section", nv, kind_of, official) == (None, None)
+    assert MC.classify("4L Access Controlled Greenfield Highway section on NH-163G (Warangal-Khammam)", nv, kind_of,
+                       official)[0] == "official_list"
+    ih = ["corridor-indore-hyderabad-economic-corridor"]
+    assert MC.widens_listed_road("Washim(km 92.200) to Pangare(134.500) of NH-161 in Maharashtra", ih, official)
+    assert MC.widens_listed_road("Sangareddy - Nanded (Pkg. II) Ramsanpalle to Mangloor", ih, official)
+    assert not MC.widens_listed_road("Indore - Edlabad (Pkg-II) [Tejajinagar to Balwara]", ih, official)
+    assert by["corridor-indore-hyderabad-economic-corridor"]["widening"]
+
+
+def test_national_outage_reason_by_portal():
+    """The national headline says what most down portals met, one vote each; a state's page goes by its tenders."""
+    rows = ([{"sector": "highway", "status": "live", "portal": "rj"}] * 30
+            + [{"sector": "highway", "status": "live", "portal": k} for k in ("cppp", "dl", "hr")])
+    out = {"rj": "unread", "cppp": "maintenance", "dl": "maintenance", "hr": "maintenance"}
+    read_on = {k: "2026-11-28" for k in out}
+    gep = set(out)
+    assert TE.reading(rows, out, read_on, gep, whole=True)["outage"]["reason"] == "maintenance"
+    assert TE.reading(rows, out, read_on, gep)["outage"]["reason"] == "unread"
+
+
+def test_morth_older_years_are_the_layers_own():
+    import sqlite3
+    from infra_tracker import agencies_export as AE
+    conn = sqlite3.connect(":memory:")
+    conn.execute("create table registry_projects (agency, layer, source_updated_at)")
+    conn.executemany("insert into registry_projects values (?, ?, ?)",
+                     [("MoRTH", "morth_link_projects", f"{y}-05-01") for y in (2016, 2016, 2016, 2018, 2018, 2018)]
+                     + [("MoRTH", "mospi_flash_register", "2026-10-31")] * 5)
+    assert AE.morth_older(conn) == {"records": 6, "from": "2016", "to": "2018"}
+
+
+def test_contract_document_matches_the_code(tmp_path):
+    """docs/data-contract.md is the contract the export writes: its heading names CONTRACT_VERSION, every version is in
+    its list, and write() copies it into the export as DATA_CONTRACT.md."""
+    from infra_tracker import citizen_export as CE
+    doc = CE.CONTRACT_DOC.read_text(encoding="utf-8")
+    assert doc.splitlines()[0] == f"# Citizen data contract v{CE.CONTRACT_VERSION}"
+    for v in ("2.30", "2.31", "2.32", "2.33", CE.CONTRACT_VERSION):
+        assert f"\n{v} (2026-" in doc
+    CE.write({"files": {"index.json": {"files": {"pmtiles": None}}}, "pmtiles": None}, tmp_path)
+    assert (tmp_path / "DATA_CONTRACT.md").read_text(encoding="utf-8") == doc

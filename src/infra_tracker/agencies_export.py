@@ -223,9 +223,11 @@ def morth_older(conn: sqlite3.Connection) -> dict | None:
                      "where agency = 'MoRTH' and layer = 'morth_link_projects'").fetchone()
     if not r or not r[0]:
         return None
-    # the GeoServer layer's own update stamps: most are 2016-18 (a few later dates are the layer's re-saves)
+    # the GeoServer layer's own update stamps: most are 2016-18 (a few later dates are the layer's re-saves); only that
+    # layer's (06-Dec-2026: MoSPI's register of MoRTH works, dated 2026, made it read "2016-2026")
     years = Counter(str(x[0])[:4] for x in conn.execute(
-        "select source_updated_at from registry_projects where agency = 'MoRTH' and source_updated_at is not null"))
+        "select source_updated_at from registry_projects where agency = 'MoRTH' and layer = 'morth_link_projects' "
+        "and source_updated_at is not null"))
     main = [y for y, n in years.items() if n >= 3]
     return {"records": r[0], "from": min(main) if main else (r[1] or "")[:4], "to": max(main) if main else (r[2] or "")[:4]}
 

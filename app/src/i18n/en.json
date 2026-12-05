@@ -3369,6 +3369,7 @@
       "top_contracts": "Most contracts",
       "top_value": "Most work being built, ₹ crore",
       "top_value_note": "Published contract values of works being built: EPC prices and HAM / BOT project costs are added as published and are not the same measure.",
+      "top_value_jv": "Left out: {amount} in {n} joint-venture contracts being built with no published share for each partner (each contract counted once).",
       "t_contracts": "Contracts",
       "t_done": "Done",
       "t_value": "Value published",

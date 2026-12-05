@@ -26,7 +26,7 @@ import {TimeMachine} from './time-machine';
 import {currentTier, type Tier} from '@/lib/tier';
 
 type Props = {
-  summary: Pick<Summary, 'as_of' | 'total' | 'counts' | 'uc_total' | 'uc_late' | 'late_median_days' | 'cue_examples' | 'cue_states' | 'sources' | 'data_mode' | 'geometry' | 'agencies' | 'older' | 'older_years' | 'late_caveat' | 'excluded' | 'with_status' | 'other_work'> & {
+  summary: Pick<Summary, 'as_of' | 'total' | 'counts' | 'uc_total' | 'uc_late' | 'late_median_days' | 'cue_examples' | 'cue_states' | 'sources' | 'data_mode' | 'geometry' | 'agencies' | 'older' | 'older_years' | 'late_caveat' | 'excluded' | 'with_status' | 'other_work' | 'official_uc'> & {
     metro?: {building: number; building_late: number; drawn: number; lines: number; caveat: string | null; by_status?: Record<string, number>; not_drawn?: number; as_of?: string} | null;
     rail?: {projects: number; late: number; with_target: number; drawn: number; by_status?: Record<string, number>; approx?: number; exact?: number; none?: number; as_of?: string} | null;
     /** map filters: projects per category and how many are drawn (prepare-data.mjs) */
@@ -40,7 +40,7 @@ type Props = {
   /** state highways and city roads: how many records, how many have a mapped line (the map filter, off by default) */
   stateRoads?: {n: number; drawn: number} | null;
   /** browse by state: every state hub with what is being built there and how much of it is late */
-  states?: {name: string; slug: string; built: number; late: number}[];
+  states?: {name: string; slug: string; built: number; late: number; official?: number | null}[];
 };
 
 const PAGE = 20;
@@ -621,6 +621,15 @@ export function HomeView({summary, silhouette, header, footer, changes, stateRoa
                 })}
               </p>
             ) : null}
+            {/* what Parliament counts, every agency and size: the set above is smaller (05-Dec-2026: 543 against 1,191) */}
+            {!place && summary.official_uc ? (
+              <p className="key-hint key-basis" data-slot="official-uc">
+                {t('home.official_uc', {n: num(summary.official_uc.n), ours: num(summary.counts.uc_late + summary.counts.uc_on_time), date: date(t, summary.official_uc.source.date)})}{' '}
+                <a href={summary.official_uc.source.url} target="_blank" rel="noopener noreferrer">
+                  {t('home.official_uc_src')}
+                </a>
+              </p>
+            ) : null}
               </div>
             ) : null}
             {(mode === 'metro' || mode === 'all') && summary.metro ? <ModeKey t={t} kind="metro" summary={summary} heading={mode === 'all'} hint={mode === 'metro' && !place ? t('home.mode.metro_hint') : null} /> : null}
@@ -716,13 +725,15 @@ export function HomeView({summary, silhouette, header, footer, changes, stateRoa
 }
 
 /** Browse by state: no search and no location needed. Each state's page has its highways, rail, metro and tenders. */
-function BrowseStates({t, states}: {t: ReturnType<typeof useT>; states: {name: string; slug: string; built: number; late: number}[]}) {
+function BrowseStates({t, states}: {t: ReturnType<typeof useT>; states: {name: string; slug: string; built: number; late: number; official?: number | null}[]}) {
   return (
     <details className="lm-states">
       <summary>
         {t('home.browse_states')}
         <span className="count">{num(states.length)}</span>
       </summary>
+      {/* what the tiles count, and what Parliament's figure beside them counts (05-Dec-2026: Assam 2 against 52) */}
+      {states.some((s) => s.official) ? <p className="key-hint" data-slot="states-basis">{t('home.states_basis')}</p> : null}
       <ul className="lm-state-list">
         {states.map((s) => (
           <li key={s.slug}>
@@ -734,6 +745,12 @@ function BrowseStates({t, states}: {t: ReturnType<typeof useT>; states: {name: s
                   <>
                     {s.built ? t('list.dot') : null}
                     <span className="late">{t('home.state_late', {n: s.late, late: num(s.late)})}</span>
+                  </>
+                ) : null}
+                {s.official ? (
+                  <>
+                    {s.built || s.late ? t('list.dot') : null}
+                    {t('home.state_official', {n: num(s.official)})}
                   </>
                 ) : null}
               </span>

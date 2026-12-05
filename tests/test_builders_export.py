@@ -302,9 +302,16 @@ def test_agency_buckets_lateness_and_tenders():
     assert r["sources"][0]["as_of"] == "2026-11-30"
 
 
-def test_agencies_config_has_no_morth_page_and_unique_keys():
+def test_agencies_config_morth_counts_sourced_records_only_and_unique_keys():
+    """MoRTH has a row (06-Dec-2026: the home page counted its works being built while /agencies/ left it out), with
+    only the records that carry a published status: its 2016-18 records stay in the "older records" note."""
     ags = A.load()
-    assert all(a["slug"] != "morth" for a in ags)
+    morth = next(a for a in ags if a["slug"] == "morth")
+    assert morth.get("sourced_only") is True
+    files = {"projects.min.json": {"rows": [
+        {"id": "morth-paimana-1", "agency": "MoRTH", "status": "under_construction", "late_by_days": 10, "length_km": 5},
+        {"id": "morth-52355", "agency": "MoRTH", "status": "not_published", "late_by_days": None, "length_km": 3}]}}
+    assert [r["id"] for r in A._records(morth, files)] == ["morth-paimana-1"]
     keys = [(a["kind"], k) for a in ags for k in a["match"]]
     assert len(keys) == len(set(keys))
     assert len({a["slug"] for a in ags}) == len(ags)
@@ -315,3 +322,42 @@ def test_person_in_brackets_dropped_by_the_export_gate():
                            "quote": "Contractor: SRM (Shri Ram Mehta) Contractors Pvt. Ltd, Assam"})
     assert out == {"contractor": "SRM Contractors Pvt. Ltd", "quote": "Contractor: SRM Contractors Pvt. Ltd, Assam"}
     assert N.drop_paren_people("VRC Construction (India) Pvt Ltd") == "VRC Construction (India) Pvt Ltd"
+
+
+def test_joint_venture_value_counts_once():
+    """05-Dec-2026: 24 JV contracts (Rs 11,928 crore) were added in full to every partner's value. A JV's value counts
+    for a partner only at its published share (config [[jv_share]]); otherwise it is shown apart, never added."""
+    cs = [contract("Abhinav Roadbuild Pvt Ltd", cr=100.0) for _ in range(3)]
+    cs += [contract("Bhoomi Infratech Pvt Ltd", cr=50.0) for _ in range(2)]
+    cs += [contract("Abhinav Roadbuild Pvt Ltd - Bhoomi Infratech Pvt Ltd (JV)", cr=1000.0)]
+    rows = {r["slug"]: r for r in build(cs)["rows"]}
+    a, b = rows["abhinav-roadbuild"], rows["bhoomi-infratech"]
+    assert (a["value"]["cr"], a["value"]["jv_cr"], a["value"]["jv_n"]) == (300.0, 1000.0, 1)
+    assert (b["value"]["cr"], b["value"]["jv_cr"]) == (100.0, 1000.0)
+    shares = [{"firm": "abhinav-roadbuild", "project": "four-laning", "share": 0.26, "source": "https://x"}]
+    rows = {r["slug"]: r for r in build(cs, jv_shares=shares)["rows"]}
+    a = rows["abhinav-roadbuild"]
+    jv = next(i for i in a["items"] if i["jv"])
+    assert (jv["share"], jv["cr_own"]) == (0.26, 260.0) and a["value"]["cr"] == 560.0 and a["value"]["jv_cr"] is None
+    # the partner with no published share still does not add it
+    assert rows["bhoomi-infratech"]["value"]["cr"] == 100.0
+
+
+def test_hcc_share_is_configured_from_its_own_statement():
+    c = B.load_config()
+    hcc = [j for j in c["jv_shares"] if j["firm"] == "hindustan-construction"]
+    assert hcc and hcc[0]["share"] == 0.26 and "hccindia.com" in hcc[0]["source"]
+
+
+def test_metro_package_listed_twice_counts_once():
+    """CMRL lists CP08 (Rs 1,143.52 crore) twice, its reference punctuated two ways: one contract for L&T."""
+    pk = {"rows": [{"award_id": "a1", "ref": None, "title": "CONSTRUCTION OF ELEVATED VIADUCT (APPROXIMATE LENGTH -10KM)",
+                    "value_cr": 1143.52, "award_date": None, "contractor": "M/S LARSEN AND TOUBRO LIMITED", "corp": "CMRL",
+                    "lines": ["metro-cmrl-line-3"], "source": {"tier": "official", "url": "https://x"}},
+                   {"award_id": "a2", "ref": None, "title": "CONSTRUCTION OF ELEVATED VIADUCT (APPROXIMATE LENGTH -10KM)",
+                    "value_cr": 1143.52, "award_date": None, "contractor": "M/s Larsen & Toubro Limited", "corp": "CMRL",
+                    "lines": ["metro-cmrl-line-3"], "source": {"tier": "official", "url": "https://x"}}]}
+    from collections import Counter
+    left = Counter()
+    out = B._metro({"metro/packages.json": pk}, [], left)
+    assert len(out) == 1 and left["duplicate_listing"] == 1

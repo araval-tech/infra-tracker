@@ -28,6 +28,22 @@ places = ["Ahmedabad", "Dholera", "Sardar Patel Ring Road", "Adhelai", "Sindhrej
 tender_terms = ['ahmedabad\W{1,6}dholera', '\bNE[\s-]*0?8\b(?!\d)']
 news_queries = ["Ahmedabad Dholera Expressway", "Ahmedabad Dholera expressway opened", "Dholera expressway inauguration"]
 
+# NHAI's corridor code N/09095 holds Mydukur (Kadapa)-Nellore works in Andhra Pradesh and, with NHAI's own corridor
+# name "Sandalpur - Nasrullaganj - Badi", three NH-146B packages in Madhya Pradesh (05-Dec-2026: /highways/ listed them
+# as "Mydukur(Kadapa)-Nellore Package III / IV - Madhya Pradesh"). Two corridors; the code corridor keeps its address.
+[[corridor]]
+id = "mydukur-kadapa-nellore"
+name = "Mydukur(Kadapa)–Nellore"
+upc_codes = ["N/09095"]
+exclude = ["nhai:N/09095/01004/MP", "nhai:N/09095/01006/MP", "nhai:N/09095/01007/MP"]
+
+[[corridor]]
+id = "sandalpur-nasrullaganj-badi"
+name = "Sandalpur–Nasrullaganj–Badi (NH-146B)"
+include = ["nhai:N/09095/01004/MP", "nhai:N/09095/01006/MP", "nhai:N/09095/01007/MP"]
+nh = ["NH-146B"]
+aliases = ["Sandalpur - Nasrullaganj - Badi", "Sandalpur Nasrullaganj Badi"]
+
 [[corridor]]
 id = "delhi-mumbai-expressway"
 name = "Delhi–Mumbai Expressway"
@@ -261,6 +277,32 @@ aliases = ["Akkalkot–KN/TS Border", "Akkalkot KN/TS Border", "MH/KN Border to 
 # (Garoth–Ujjain), Solapur–Kurnool–Chennai, Chandigarh–Ambala–Shamli, Chittoor–Thatchur, Raipur–Ranchi,
 # Kurnool–Kadapa–Tirupati, Paniyala–Barodameo, Bengaluru–Mysuru, Sahebganj–Areraj–Bettiah, Agra–Gwalior and the
 # Ludhiana–Bathinda part of Bhatinda–Ludhiana–Rupnagar (their packages named "access controlled" count by name).
+
+# added 06-Dec-2026 (reality check: these corridor pages showed only the sum of the packages held, e.g. Kanpur -
+# Lucknow 18 km "open" against 63 km under implementation)
+[[access_controlled]]
+corridor = "kanpur-lucknow-expressway"
+listed_as = "23 | Kanpur - Lucknow EXP | 63 km | Under Implementation | Uttar Pradesh"
+source = "MoRTH, Lok Sabha Unstarred Q.3258 (12-Mar-2026), Annexure-I"
+source_url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU3258_bcP5x0.pdf?source=lsapps"
+
+[[access_controlled]]
+corridor = "delhi-meerut-expressway"
+listed_as = "3 | Delhi Meerut Expressway | 97 km | Completed | Delhi, Uttar Pradesh"
+source = "MoRTH, Lok Sabha Unstarred Q.3258 (12-Mar-2026), Annexure-I"
+source_url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU3258_bcP5x0.pdf?source=lsapps"
+
+[[access_controlled]]
+corridor = "bengaluru-chennai-expressway"
+listed_as = "9 | Bengaluru - Chennai EXP | 262 km | Partially completed, partial length under implementation | Andhra Pradesh, Karnataka, Tamil Nadu"
+source = "MoRTH, Lok Sabha Unstarred Q.3258 (12-Mar-2026), Annexure-I"
+source_url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU3258_bcP5x0.pdf?source=lsapps"
+
+[[access_controlled]]
+corridor = "nagpur-vijayawada"
+listed_as = "25 | Nagpur - Vijayawada | 401 km | Under Implementation | Telangana, Andhra Pradesh"
+source = "MoRTH, Lok Sabha Unstarred Q.3258 (12-Mar-2026), Annexure-I"
+source_url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU3258_bcP5x0.pdf?source=lsapps"
 
 [[access_controlled]]
 corridor = "dwarka-expressway"

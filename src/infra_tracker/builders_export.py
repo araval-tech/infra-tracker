@@ -57,7 +57,7 @@ CONFIG = config.REPO_ROOT / "config" / "builders.toml"
 ROW_KEYS = ("slug", "name", "also_written", "contracts", "by_status", "km", "value", "agencies", "states", "jv",
             "orders", "items", "terminated")
 ITEM_KEYS = ("agency", "project", "id", "page", "status", "km", "cr", "mode", "work", "date", "states", "jv",
-             "partners", "src", "url", "as_of")
+             "partners", "src", "url", "as_of", "share", "cr_own")
 STATUSES = ("building", "not_started", "open", "done", "cancelled", "awarded", "unknown")
 
 SOURCES = {
@@ -83,6 +83,9 @@ def load_config(path: Path | None = None) -> dict:
         "common_words": set(w.lower() for w in (cfg.get("guard") or {}).get("common_words", [])),
         "firms": [],
     }
+    # [[jv_share]]: a partner's published share of a joint venture's contract (the firm's own statement)
+    out["jv_shares"] = [{"firm": j["firm"], "project": j["project"].lower(), "share": float(j["share"]),
+                         "source": j.get("source")} for j in cfg.get("jv_share") or []]
     for f in cfg.get("firm") or []:
         out["firms"].append({"name": f["name"], "slug": f.get("slug") or slugify(strip_legal(f["name"])),
                              "match": {firm_key(m) for m in f.get("match", [])} | {firm_key(f["name"])},
@@ -525,12 +528,21 @@ def _metro(files: dict[str, dict], out: list[dict], left: Counter) -> list[dict]
     """Metro: contract packages (construction); the corporations' other awards counted apart."""
     pk = (files.get("metro/packages.json") or {}).get("rows") or []
     award_ids = set()
+    seen: set[tuple] = set()
     for r in pk:
         if not r.get("contractor") and not r.get("contractor_withheld"):
             continue
         if (r.get("source") or {}).get("tier") not in (None, "official"):
             continue  # 2.28: a filing's or a specialist site's package is not on the corporations' award pages
         award_ids.add(r.get("award_id"))
+        # one contract listed twice by its corporation with its reference punctuated two ways (CMRL's CP08, Rs
+        # 1,143.52 crore, "CP08/EV-01/RT-01/2021" and "CP08-EV01/RT01/2021"): the same work, value, date and builder
+        key = (r.get("corp"), re.sub(r"\W+", " ", (r.get("title") or "").lower()).strip()[:160], r.get("value_cr"),
+               r.get("award_date"), firm_key(r.get("contractor") or ""))
+        if key[1] and key[2] and key in seen:
+            left["duplicate_listing"] += 1
+            continue
+        seen.add(key)
         if r.get("contractor_withheld") or not r.get("contractor"):
             left["withheld_at_source"] += 1
             continue
@@ -748,13 +760,22 @@ def _row(F, pages, cfg) -> dict:
     orders = [i for i in items if i["work"] in ("maintenance", "order")]
     by_status = Counter(i["status"] for i in works)
     km = [i["km"] for i in works if i["km"]]
-    val = [i["cr"] for i in works if i["cr"]]
     out_items = []
     for i in works:
         partners = [pages[o]["slug"] for o in i["_partners"] if o in pages]
-        x = {k: i[k] for k in ITEM_KEYS if k in i and k not in ("partners",)}
+        x = {k: i[k] for k in ITEM_KEYS if k in i and k not in ("partners", "share", "cr_own")}
         x["partners"] = partners
         x["partners_other"] = len(i["_partners"]) - len(partners) + i.get("_unnamed", 0)
+        # 2.32: what of the contract's value is this builder's own. A joint venture's contract is credited in full to
+        # every partner as a contract (it holds it), but its value counts for a partner only at a published share
+        # (config [[jv_share]]); with none published it is not added to the builder's value (05-Dec-2026: 24 JV
+        # contracts, Rs 11,928 crore, were counted twice)
+        sh = next((j for j in cfg.get("jv_shares", []) if j["firm"] == F["slug"] and j["project"] in (i["project"] or "").lower()),
+                  None) if i["jv"] else None
+        x["share"] = sh["share"] if sh else (None if i["jv"] else 1.0)
+        x["cr_own"] = round(i["cr"] * x["share"], 2) if i["cr"] and x["share"] is not None else None
+        if sh:
+            x["share_source"] = sh["source"]
         if not cfg["builder_lateness"]:
             x.pop("late", None)
         else:
@@ -768,7 +789,12 @@ def _row(F, pages, cfg) -> dict:
         "contracts": len(works),
         "by_status": {s: by_status[s] for s in STATUSES if by_status[s]},
         "km": {"km": round(sum(km), 1) if km else None, "n": len(km)},
-        "value": {"cr": round(sum(val), 2) if val else None, "n": len(val)},
+        # the builder's own value: contracts on its own in full, joint ventures at a published share; the full value
+        # of its joint ventures with no published share apart (jv_cr), never added to it
+        "value": {"cr": round(sum(x["cr_own"] for x in out_items if x["cr_own"]), 2) or None,
+                  "n": sum(1 for x in out_items if x["cr_own"]),
+                  "jv_n": sum(1 for x in out_items if x["jv"] and x["cr"] and x["cr_own"] is None),
+                  "jv_cr": round(sum(x["cr"] for x in out_items if x["jv"] and x["cr"] and x["cr_own"] is None), 2) or None},
         "agencies": [{"key": k, "n": n} for k, n in Counter(i["agency"] for i in works).most_common()],
         "states": [{"name": k, "n": n} for k, n in Counter(s for i in works for s in i["states"]).most_common()],
         "jv": sum(1 for i in works if i["jv"]),

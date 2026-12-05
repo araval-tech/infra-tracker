@@ -109,3 +109,9 @@ def test_every_string_key_used_in_code_exists():
     # placeholders are well-formed
     for k, v in plain.strings().items():
         v.format(**{p: "x" for p in re.findall(r"{(\w+)}", v)})
+
+
+def test_month_only_target_is_late_after_end_of_month():
+    assert plain.late_info("under_construction", "2026-12", date(2026, 12, 5)) == (False, 0)
+    assert plain.late_info("under_construction", "2026-12", date(2026, 12, 31)) == (False, 0)
+    assert plain.late_info("under_construction", "2026-12", date(2027, 1, 1)) == (True, 1)

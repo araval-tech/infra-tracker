@@ -31,6 +31,13 @@ def fx(name: str) -> str:
     return (FIX / name).read_text(encoding="utf-8")
 
 
+@pytest.fixture(autouse=True)
+def crawl_day(monkeypatch):
+    """The fixtures are the pages as read on 25-Nov-2026: a crawl 'reads' them that day, so a listing whose closing day
+    has passed (stored closed, metro_corp_tenders.expired) is judged against the fixture's day, not the clock's."""
+    monkeypatch.setattr(db, "now_iso", lambda: "2026-11-25T05:00:00+00:00")
+
+
 @pytest.fixture(scope="module")
 def cat():
     return mc.load()
@@ -311,7 +318,10 @@ def test_tender_export_sees_corp_pages(meng, cat, tmp_path):
     with meng.connect() as conn:
         rows, _ = tender_export.build_rows(conn, date(2026, 11, 25))
     g = [r for r in rows if r["portal"] == "gmrc"]
-    assert len(g) == 6 and all(r["url"] == GMRC_LIVE and r["sector"] == "metro" for r in g)
+    # 7 listed, 6 kept; the GeM order that closed on 26-Mar-2026 is still on the page but is not an open tender, and
+    # closed more than CLOSED_DAYS before the day: not listed
+    assert len(g) == 5 and all(r["url"] == GMRC_LIVE and r["sector"] == "metro" for r in g)
+    assert not any("gem-2026-b-7168418" in r["id"] for r in g) and all(r["status"] == "live" for r in g)
     assert next(r for r in g if r["id"] == "gmrc-gmrc-ddc-ug-ses-amd-ph-2a-2026")["state"] == "Gujarat"
 
 
@@ -382,3 +392,34 @@ def test_metro_export_carries_awards(meng, cat, tmp_path):
     out = tmp_path / "data"
     mx.write(files, out)
     assert mx.check(out) == []
+
+
+def test_listing_past_its_closing_day_is_closed(meng, cat, tmp_path, monkeypatch):
+    """GMRC's and Pune Metro's pages keep old notices (05-Dec-2026: 123 of 142 'live' rows had closed): a listing whose
+    closing day is before the day the page is read is stored closed, and the export counts it closed."""
+    from infra_tracker import tender_export
+    assert m.expired("2026-12-11T15:00", "2026-12-12T00:30:00+00:00")
+    assert not m.expired("2026-12-11T15:00", "2026-12-11T12:00:00+00:00")  # the closing day itself: still open
+    assert not m.expired("2026-12-11T15:00", "2026-12-10T20:00:00+00:00")  # 11-Dec 01:30 IST: the closing day
+    assert not m.expired(None, "2026-12-12T00:30:00+00:00")
+    monkeypatch.setattr(db, "now_iso", lambda: "2026-12-12T05:00:00+00:00")
+    pages = {GMRC_LIVE: fx("corp_gmrc_tenders.html"), GMRC_AWARDED: fx("corp_gmrc_awarded.html")}
+    _crawl(meng, cat, tmp_path, pages)
+    with meng.connect() as conn:
+        t = conn.execute(select(db.tenders).where(db.tenders.c.tender_id == "gmrc:gmrc-ddc-ug-ses-amd-ph-2a-2026")).first()
+        assert (t.status, t.closing_at) == ("closed", "2026-12-11T15:00")
+        rows, _ = tender_export.build_rows(conn, date(2026, 12, 12))
+    g = {r["id"]: r for r in rows if r["portal"] == "gmrc"}
+    assert g["gmrc-gmrc-ddc-ug-ses-amd-ph-2a-2026"]["status"] == "closed"
+    assert all(r["status"] == "closed" for r in g.values() if (r["closing_current"] or "9")[:10] < "2026-12-12")
+
+
+def test_export_closes_a_site_listing_read_after_its_closing_day():
+    """The export applies the same rule to rows stored before the crawler did (a GePNIC portal's live list is not
+    judged this way: it drops a tender when bidding closes)."""
+    from infra_tracker import tender_export
+    corp = next(p for p in m.with_corp_pages(load_portals()).portals.values() if isinstance(p, m.CorpPortal))
+    gep = load_portals().portals["cppp"]
+    assert tender_export.site_closed(corp, "2024-03-21T18:00", "2026-12-05T04:43:51+00:00")
+    assert not tender_export.site_closed(corp, "2026-12-05T18:00", "2026-12-05T04:43:51+00:00")
+    assert not tender_export.site_closed(gep, "2024-03-21T18:00", "2026-12-05T04:43:51+00:00")

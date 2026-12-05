@@ -18,7 +18,7 @@ const t = pageT;
 const TOP = 12; // states drawn as bars; the rest are links under the chart
 const seo = () => {
   const s = getTenders();
-  return {titles: [t('seo.tenders_title'), t('tenders.title')], description: s ? describe(t('seo.tenders_description', {live: num(s.totals.live)}), [sentence(t('tenders.extended_count', {n: num(s.totals.extended)}))]) : t('tenders.title')};
+  return {titles: [t('seo.tenders_title'), t('tenders.title')], description: s ? describe(t('seo.tenders_description', {live: num(s.totals.live)}), [sentence(t('tenders.extended_count', {n: num(s.totals.extended_live ?? s.totals.extended)}))]) : t('tenders.title')};
 };
 export async function generateMetadata({params}: {params: Promise<{lang?: string}>}): Promise<Metadata> {
   pageLocale((await params).lang);
@@ -43,7 +43,7 @@ export default async function TendersIndex({params}: {params: Promise<{lang?: st
   const out = mostlyUnread(s.outage) ? s.outage : null;
   return (
     <PageFrame here={here('/tenders/')} t={t} asOf={out ? out.read : s.as_of} fixture={meta.data_mode === 'fixture'} ld={pageLd({path: '/tenders/', name: t('tenders.title'), description: seo().description, type: 'CollectionPage'})}>
-      <PageHead t={t} crumbs={[]} here={t('nav.tenders')} title={t('tenders.title')} answer={[{text: out ? t('tenders.count_read', {n: s.totals.live, date: date(t, out.read)}) : t('tenders.count', {n: s.totals.live})}, {text: t('tenders.extended_count', {n: num(s.totals.extended)}), tone: s.totals.extended ? 'late' : undefined}]} />
+      <PageHead t={t} crumbs={[]} here={t('nav.tenders')} title={t('tenders.title')} answer={[{text: out ? t('tenders.count_read', {n: s.totals.live, date: date(t, out.read)}) : t('tenders.count', {n: s.totals.live})}, {text: t('tenders.extended_count', {n: num(s.totals.extended_live ?? s.totals.extended)}), tone: (s.totals.extended_live ?? s.totals.extended) ? 'late' : undefined}]} />
       <HubMotion count="main .f-answer > span > span > span" />
       <WithOutage t={t} info={out}>
         <AsOf>
@@ -106,7 +106,8 @@ export default async function TendersIndex({params}: {params: Promise<{lang?: st
                     </td>
                     <td>
                       {t.has('tenders.portal_status.' + p.status) ? t('tenders.portal_status.' + p.status) : p.status}
-                      {p.outage && p.last_read ? t('list.dot') + t('tenders.outage.last_read', {date: date(t, p.last_read)}) : null}
+                      {/* when it was last really read, for every portal: a portal that refuses us stays "blocked" with its date */}
+                      {p.last_read ? t('list.dot') + t('tenders.outage.last_read', {date: date(t, p.last_read)}) : null}
                     </td>
                     <td className="tnum">{num(p.tenders ?? 0)}</td>
                   </tr>

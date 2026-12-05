@@ -65,9 +65,9 @@ def bucket(status: str | None) -> str:
         return "open"
     if s in ("completed", "fully_open", "commissioned"):
         return "done"
-    if s == "terminated":
+    if s in ("terminated", "dropped"):
         return "cancelled"
-    if s in ("approved_not_awarded", "dpr", "sanctioned", "awaiting_approval", "announced"):
+    if s in ("approved_not_awarded", "dpr", "survey", "sanctioned", "awaiting_approval", "announced"):
         return "planned"
     return "unknown"
 
@@ -92,6 +92,8 @@ def _records(a: dict, files: dict[str, dict]) -> list[dict]:
                 out.append({"id": None, "page": None, "name": None, "status": None, "bucket": None, "late": None,
                             "km": r.get("length_km"), "cost": None, "states": [], "_km_only": True})
                 continue
+            if a.get("sourced_only") and bucket(r.get("status")) == "unknown":
+                continue  # an older record with no published status (MoRTH 2016-18): in the "older records" note only
             unit = r.get("expressway_unit")
             add(r, "p", km=not (a["kind"] == "state" and unit and unit != r["id"]))
     if a["kind"] == "state":

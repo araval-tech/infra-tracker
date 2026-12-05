@@ -413,6 +413,43 @@ note = "the org-list URL redirects to UnauthorisedAccessPage (2026-11-07 and the
 # Not GePNIC (custom platforms; not crawled): Andhra Pradesh, Telangana (login-first), Bihar (EPSV2), Chhattisgarh,
 # Gujarat (nProcure), Karnataka (KPPP). Also Maharashtra (robots.txt) and Manipur (above). Some of their departments'
 # own list pages are read instead: config/state_tender_pages.toml (Chhattisgarh PWD, APCRDA).
+# Their tender pages say so (tender_export.state_coverage; a disabled [[portal]] above says the same for its state):
+#   why = "custom" (a platform we do not read yet) | "login" (no list without a login)
+[[state_portal_not_read]]
+state = "Andhra Pradesh"
+name = "APeProcurement"
+url = "https://tender.apeprocurement.gov.in/"
+why = "custom"
+
+[[state_portal_not_read]]
+state = "Telangana"
+name = "Telangana eProcurement"
+url = "https://tender.telangana.gov.in/"
+why = "login"
+
+[[state_portal_not_read]]
+state = "Bihar"
+name = "eProc Bihar"
+url = "https://eproc2.bihar.gov.in/"
+why = "custom"
+
+[[state_portal_not_read]]
+state = "Chhattisgarh"
+name = "eProcurement Chhattisgarh"
+url = "https://eproc.cgstate.gov.in/"
+why = "custom"
+
+[[state_portal_not_read]]
+state = "Gujarat"
+name = "nProcure (Gujarat)"
+url = "https://www.nprocure.com/"
+why = "custom"
+
+[[state_portal_not_read]]
+state = "Karnataka"
+name = "Karnataka Public Procurement Portal (KPPP)"
+url = "https://kppp.karnataka.gov.in/"
+why = "custom"
 
 # ---------------------------------------------------------------------------------------------------------------
 # tender -> project linking providers run by `tracker tenders link` besides the built-in NHAI / MoRTH / NHIDCL

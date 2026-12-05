@@ -16,6 +16,7 @@ function index() {
   byDistrict = new Map();
   byNhState = new Map();
   for (const r of getBrowse().rows) {
+    if (r.np) continue; // no page of its own: never a related link
     if (r.d && r.st[0]) byDistrict.set(r.st[0] + '|' + r.d, [...(byDistrict.get(r.st[0] + '|' + r.d) ?? []), r]);
     for (const n of r.nh) for (const s of r.st) byNhState.set(n + '|' + s, [...(byNhState.get(n + '|' + s) ?? []), r]);
   }

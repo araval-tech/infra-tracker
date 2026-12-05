@@ -72,6 +72,24 @@ def _portals():
     return with_site_pages(with_corp_pages(load_portals()))
 
 
+def state_coverage(cfg, path: Path | None = None) -> dict[str, dict]:
+    """{state: {portal, url, why}} for the states whose own tender portal we do not read (05-Dec-2026: Karnataka,
+    Andhra Pradesh, Telangana, Bihar, Gujarat, Chhattisgarh, Maharashtra, Manipur): their tender pages hold only what
+    the central portal (CPPP) and the agencies' own sites we read list, and say so. why: custom | login | robots |
+    unsupported (config/portals.toml [[state_portal_not_read]], and the disabled [[portal]] entries)."""
+    import tomllib
+    from .sources.gepnic import PORTALS_FILE
+    out: dict[str, dict] = {}
+    for k, p in cfg.portals.items():
+        if not p.enabled and p.state and k in gepnic_keys(cfg):
+            out[p.state] = {"portal": p.name, "url": p.app, "why": p.status if p.status in ("robots", "unsupported")
+                            else "custom"}
+    with open(path or PORTALS_FILE, "rb") as fh:
+        for e in tomllib.load(fh).get("state_portal_not_read", []):
+            out[e["state"]] = {"portal": e["name"], "url": e.get("url"), "why": e.get("why") or "custom"}
+    return out
+
+
 def tender_slug(tender_id: str) -> str:
     """URL-safe id: "rj:2026_CEPWD_605686_1" -> "rj-2026-cepwd-605686-1"; CPPP ids get a "cppp-" prefix."""
     tid = tender_id if ":" in tender_id else f"cppp:{tender_id}"
@@ -111,6 +129,18 @@ def extension_view(t, detail: dict, corrs: list, diffs: list[dict]) -> dict:
             "corrigenda_seen": seen, "steps": steps}
 
 
+def site_closed(p, closing: str | None, last_seen: str | None) -> bool:
+    """A tender on an agency's own website (a metro corporation's or a state department's page: CorpPortal) whose
+    closing day had passed on the day the page was last read. Those pages keep old notices (GMRC's from 2024, Pune
+    Metro's from 2022: 123 of 142 "live" rows on 05-Dec-2026), so a listing there is not an open tender; a GePNIC
+    portal's live list is (it drops a tender when bidding closes)."""
+    from .sources.metro_corp_tenders import CorpPortal
+    if not isinstance(p, CorpPortal) or not closing:
+        return False
+    read = _ist_day(last_seen)
+    return bool(read) and closing[:10] < read
+
+
 def build_rows(conn, today: date, keep: set[str] | None = None) -> tuple[list[dict], dict]:
     """(rows of every exported tender incl. non-transport, context) from a DB connection. `keep`: tender ids to
     return whatever their age (a project's tender history, contract 2.11), not only the live ones and those closed in
@@ -142,7 +172,10 @@ def build_rows(conn, today: date, keep: set[str] | None = None) -> tuple[list[di
             continue  # the org's decision changed to exclude since it was crawled
         d = db.loads(t.detail, {}) or {}
         ext = extension_view(t, d, corr.get(t.tender_id, []), diffs.get(t.tender_id, []))
-        if t.status != "live" and (ext["current"] or "") < cutoff and t.tender_id not in (keep or ()):
+        status = "live" if t.status == "live" else "closed"
+        if status == "live" and site_closed(p, ext["current"], t.last_seen_at):
+            status = "closed"
+        if status != "live" and (ext["current"] or "") < cutoff and t.tender_id not in (keep or ()):
             continue
         cost = export.est_cost(d, costs.get(t.tender_id, []), cal, calibration_org(t.source, t.org), t.title)
         lk = links.get(t.tender_id) or []
@@ -170,7 +203,7 @@ def build_rows(conn, today: date, keep: set[str] | None = None) -> tuple[list[di
             "est_cost_cr": round(cost["amount_inr"] / 1e7, 2) if cost["amount_inr"] else None,
             "est_cost_is_estimate": cost["is_estimate"],
             "est_cost_basis": cost["basis"],
-            "status": "live" if t.status == "live" else "closed",
+            "status": status,
             "project": lk[0]["project_id"] if lk else None,
             "url": p.org_page,
             "_steps": ext["steps"],
@@ -219,20 +252,28 @@ def gepnic_keys(cfg) -> set[str]:
 
 def portals_out(cfg, status: dict) -> dict[str, str]:
     """{portal key: "maintenance" | "unread"}: the enabled GePNIC portals that are down, from their stored
-    portal_status alone (no date is configured). A portal whose last run read no list (NOT_READ) is down when
+    portal_status alone (no date is configured). A portal whose last run read no list (NOT_READ, or any status but
+    "ok" once its last good read is STALE_AFTER old) is down when
       - that run met its maintenance notice, or
       - more than half of the enabled portals read no list on their last run (then a 503 or a timeout counts the
         same as the notice), or
-      - its last good read is STALE_AFTER or more before that run.
+      - its last good read is STALE_AFTER or more before that run (also a portal that refused us: "blocked").
     A single portal that fails once is not down."""
     keys = gepnic_keys(cfg)
     ran = {k: status[k] for k, p in cfg.portals.items() if p.enabled and k in keys and k in status}
-    unread = {k: st for k, st in ran.items() if st.status in NOT_READ}
+
+    def stale(st) -> bool:
+        ok, seen = _when(st.last_ok_at), _when(st.checked_at)
+        return bool(ok and seen and seen - ok >= STALE_AFTER)
+
+    # a portal that refused us ("blocked") long enough is down too: its tenders were last read on that day, whatever
+    # the reason (05-Dec-2026: Rajasthan's and Uttarakhand's portals answered with their maintenance page and an expired
+    # session; their 343 open tenders, last read on 28-Nov, were dated "as of" today)
+    unread = {k: st for k, st in ran.items() if st.status in NOT_READ or (st.status != "ok" and stale(st))}
     wide = 2 * len(unread) > len(ran)
     out = {}
     for k, st in unread.items():
-        ok, seen = _when(st.last_ok_at), _when(st.checked_at)
-        if st.status == "maintenance" or wide or (ok and seen and seen - ok >= STALE_AFTER):
+        if st.status == "maintenance" or wide or stale(st):
             out[k] = "maintenance" if st.status == "maintenance" else "unread"
     return out
 
@@ -287,6 +328,9 @@ def _agg(rows: list[dict]) -> dict:
         "by_sector": {s: sum(1 for r in transport if r["sector"] == s) for s in TRANSPORT_SECTORS},
         "by_kind": {k: sum(1 for r in transport if r["kind"] == k) for k in SIMPLE_KINDS},
         "extended": len(ext),
+        # 2.32: of the live ones only (the page's "N live" sits beside it; `extended` also counts those closed in the
+        # last CLOSED_DAYS days: 4,254 against 2,167 live on 05-Dec-2026)
+        "extended_live": sum(1 for r in ext if r["status"] == "live"),
         "extensions_verified": sum(1 for r in transport if r["extensions_basis"] in ("history", "diff", "none_listed")),
         "days_slipped_median": statistics.median(slips) if slips else None,
         "with_est_cost": sum(1 for r in transport if r["est_cost_inr"]),
@@ -318,6 +362,7 @@ def build(engine, today: date | None = None) -> dict:
             .group_by(db.tender_meta.c.portal)).all())
     cfg = ctx["cfg"]
     out = portals_out(cfg, status)
+    coverage = state_coverage(cfg)
     read_on = {k: _ist_day(st.last_ok_at) for k, st in status.items()}
     gep = gepnic_keys(cfg)
     cv = contract_version()
@@ -334,8 +379,10 @@ def build(engine, today: date | None = None) -> dict:
         path = f"{DIR}/{s}.json"
         pub = [_public(r) for r in srows if r["sector"] != "non_transport"]
         rd = reading(srows, out, read_on, gep)
+        # 2.32: the state's own tender portal is not read (null when it is, or for no state)
+        cov = {"own_portal_not_read": coverage.get(name)} if name else {}
         head = {"contract_version": cv, "generated_at": generated, "today": today.isoformat(), "state": name,
-                "slug": s, "count": len(pub), **rd}
+                "slug": s, "count": len(pub), **rd, **cov}
         by_d: dict[str | None, list[dict]] = defaultdict(list)
         for r in pub:
             by_d[r["district"]].append(r)
@@ -346,7 +393,9 @@ def build(engine, today: date | None = None) -> dict:
             ds = slug(d) if d else UNKNOWN_DISTRICT
             entry = {"name": d, "slug": ds, "tenders": len(drows), "live": sum(1 for r in drows if r["status"] == "live"),
                      "extended": sum(1 for r in drows if r["extensions_basis"] in ("history", "diff")
-                                     and (r["extensions"] or 0) > 0)}
+                                     and (r["extensions"] or 0) > 0),
+                     "extended_live": sum(1 for r in drows if r["status"] == "live"
+                                          and r["extensions_basis"] in ("history", "diff") and (r["extensions"] or 0) > 0)}
             if split:
                 dpath = f"{DIR}/{s}/{ds}.json"
                 files[dpath] = {**head, "state_slug": s, "district": d, "slug": ds, "count": len(drows), "rows": drows}
@@ -354,7 +403,7 @@ def build(engine, today: date | None = None) -> dict:
             districts.append(entry)
         files[path] = {**head, "split": split, "districts": districts, "rows": [] if split else pub}
         states.append({"name": name, "slug": s, "file": path, "bytes": len(_encode(files[path])), "split": split,
-                       **rd, **_agg(srows),
+                       **rd, **cov, **_agg(srows),
                        "districts": [{"name": d["name"], "slug": d["slug"], "tenders": d["tenders"], "live": d["live"]}
                                      for d in districts]})
     portals = []

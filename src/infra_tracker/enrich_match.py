@@ -24,6 +24,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 
 from . import corridors as C
+from . import nh
 
 STATE_WORDS = {"andhra", "pradesh", "arunachal", "assam", "bihar", "chhattisgarh", "goa", "gujarat", "haryana",
                "himachal", "jharkhand", "karnataka", "kerala", "madhya", "maharashtra", "manipur", "meghalaya",
@@ -42,6 +43,7 @@ STATES = ["Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh
           "Puducherry", "Chandigarh"]
 _STATE_RE = re.compile(r"\b(" + "|".join(re.escape(s) for s in sorted(STATES, key=len, reverse=True)) +
                        r"|Orissa|J&K|Jammu & Kashmir)\b", re.I)
+_ROW_STATE_RE = re.compile(r"\bstate of\s+" + _STATE_RE.pattern, re.I)
 
 
 def states_in(text: str) -> set[str]:
@@ -91,6 +93,21 @@ class Entity:
     agency: str | None = None
     status_key: str | None = None
     ends: tuple[str, str] | None = None
+    old_nh: set[str] = field(default_factory=set)
+
+
+def project_row_conflict(entity: Entity, text: str, road_field: str = "", state_field: str = "") -> str | None:
+    """Check explicit identifiers in a project row, independent of the document title."""
+    states = states_in(state_field) or states_in(" | ".join(_ROW_STATE_RE.findall(text)))
+    if states and entity.states and states.isdisjoint(entity.states):
+        return f"row state conflicts with {entity.id}"
+    row_nhs = set(nh.numbers(road_field)) | {ref["nh"] for ref in nh.from_name(text)}
+    project_nhs = {nh.norm(n) for n in entity.nh if nh.norm(n)} | entity.old_nh | {
+        ref["nh"] for ref in nh.from_name(entity.name)
+    }
+    if row_nhs and project_nhs and row_nhs.isdisjoint(project_nhs):
+        return f"row highway conflicts with {entity.id}"
+    return None
 
 
 @dataclass
@@ -221,6 +238,7 @@ def build(conn) -> Gazetteer:
         pm = C.package_marker(r.get("name"))
         e = Entity(id=r["public_id"], kind="project", name=r.get("name") or "", states=set(r.get("states") or []),
                    nh={n for n in re.split(r"[/,& ]+", (r.get("nh") or "").upper().replace("NH", "")) if n},
+                   old_nh=set(nh.numbers(r.get("nh_old"))),
                    corridor=cid, corridors=chain(cid), package_no=pm["number"], km=C.km_range(r.get("name")),
                    registry_id=r["id"], agency=r["agency"], status_key=r.get("status_key"), ends=(a, b))
         e.patterns = [(both[0], 0.6, f"places {a} – {b}"), (both[1], 0.6, f"places {b} – {a}")]

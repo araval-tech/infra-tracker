@@ -295,6 +295,8 @@ export function buildCorridors(X, {dir, views, hasProjectPage}) {
       children: (card.children ?? []).map((c) => ({slug: corridorSlug(c.id), name: c.name, packages: c.packages, rollup: minById.get(c.id) ? rollupParts(minById.get(c.id)) : null})),
       rollup: appRollup(pkgs, ru),
       length_km: card.length_km ?? null,
+      // contract 2.32: MoRTH's listed length and status for the corridor (Lok Sabha Q.3258), beside the package sum
+      official_length: card.official_length ?? null,
       length_overlap: !!ru.length_overlap,
       cost: card.cost ? {...card.cost, packages_of: ru.works_packages ?? null} : null,
       // the backend's range spans its works packages; when one of them is a maintenance, safety or other contract

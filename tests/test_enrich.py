@@ -355,3 +355,17 @@ def test_document_subject_carries_unnamed_passages(engine):
     assert ("corridor-ahmedabad-dholera", "opened_trial", "2026-02-27", "actual") in evs
     assert ("corridor-ahmedabad-dholera", "opened", "2026-02-27", "actual") not in evs
     assert ("corridor-ahmedabad-dholera", 58_000_000_000, "total_project_cost") in costs
+
+
+def test_parliament_rule_extraction_rejects_conflicting_road_in_table():
+    name = "Maharajganj to Thuthibari"
+    entity = M.Entity("tracked", "project", name, {"Uttar Pradesh"}, nh={"730S"})
+    entity.patterns = [(M.phrase_re(name), 0.9, "name")]
+    entity.need = [{"maharajganj", "thuthibari"}]
+    gazetteer = M.Gazetteer([entity])
+    doc = {"id": "answer", "title": "Highway works", "source": "sansad", "kind": "parliament_question",
+           "published_at": "2026-10-01", "url": "https://example.org/answer", "meta": {},
+           "body": f"| Rehabilitation of {name} section of NH-752G | Completed on 01.09.2026 |"}
+    assert not X.extract_doc(gazetteer, doc)["events"]
+    doc["body"] = doc["body"].replace("752G", "730S")
+    assert X.extract_doc(gazetteer, doc)["events"]

@@ -4,7 +4,7 @@ import Link from '@/components/link';
 import {OpenOnHash} from '@/components/open-on-hash';
 import {notFound} from 'next/navigation';
 import {num, date, list} from '@/i18n';
-import {getBrowse, getCorridorRows, getMetro, getRail, getMeta, getRoads, getNhList, hasPage, type BrowseRow, type NhRow} from '@/lib/data';
+import {getBrowse, getCorridorRows, getMetro, getRail, getMeta, getRoads, getNhList, getOfficialUc, hasPage, type BrowseRow, type NhRow} from '@/lib/data';
 import {pageMeta, pageLd, describe} from '@/lib/seo';
 import {corridorHref, metroCityHref, tendersHref, placeHref, stateRoadsHref, stateHref, slugOf} from '@/lib/paths';
 import {PageFrame, PageHead, Section, NextSteps, About, AsOf, type AnswerPart, type AboutRow} from '@/components/frame/frame';
@@ -180,6 +180,7 @@ export default async function HighwaysList({params}: {params: Promise<{slug: str
   if (!v) notFound();
   const b = getBrowse();
   const meta = getMeta();
+  const official = getOfficialUc();
   const {h1, description} = seo(v);
   if (v.kind === 'nh' && !v.rows.length) return <NhOnly v={v} h1={h1} description={description} />;
   const c = countRows(v.rows);
@@ -229,8 +230,17 @@ export default async function HighwaysList({params}: {params: Promise<{slug: str
           <>
             <PageHead t={t} crumbs={[{slug: '', name: t('browse.crumb'), href: highwaysHref()}]} here={v.name} title={h1} answer={answer} />
             <p className="f-small">{t('browse.list_note', {date: date(t, b.as_of || meta.as_of)})}</p>
-            {/* the counts cover every agency on these lists, construction contracts only (lib/status.ts isBuilding) */}
+            {/* what the counts cover (lib/status.ts isBuilding: construction contracts only), and Parliament's count for
+                the state beside it: our records are not every work (05-Dec-2026 reality check) */}
             <p className="f-small" data-slot="counts-basis">{t('browse.counts_basis')}</p>
+            {v.kind === 'state' && official?.by_state[v.name] ? (
+              <p className="f-small" data-slot="official-uc">
+                {t('browse.official_uc', {state: t.place(v.name), n: num(official.by_state[v.name].n), date: date(t, official.source.date)})}{' '}
+                <a href={official.source.url} target="_blank" rel="noopener noreferrer">
+                  {t('home.official_uc_src')}
+                </a>
+              </p>
+            ) : null}
           </>
         }
         map={live?.ids.length ? <NhLive ids={live.ids} bbox={live.bbox ?? null} name={v.name} tally={tally} tallyLabel={t('w2p.tally.label', {name: v.name})} /> : null}

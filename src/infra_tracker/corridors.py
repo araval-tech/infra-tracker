@@ -126,7 +126,11 @@ def package_marker(name: str | None) -> dict:
     """{'label', 'number', 'phase', 'chain'} from a package name; number is an int (Roman numerals converted)."""
     n = name or ""
     out = {"label": None, "number": None, "phase": None, "chain": "spur" if _SPUR.search(n) else "main"}
-    m = _PKG.search(n) or _SEC.search(n)
+    # a package named by reference to another ("Km 50.000 of Pkg IV ... (Pkg-5)", Delhi - Meerut's connector) is the
+    # one in its own label: a mention after "of" is skipped, a bracketed "(Pkg-5)" preferred
+    pk = [x for x in _PKG.finditer(n) if not re.search(r"\bof\s*$", n[:x.start()], re.I)]
+    m = next((x for x in pk if x.start() > 0 and n[x.start() - 1] == "("), None) or (pk[0] if pk else None) \
+        or _SEC.search(n)
     if m:
         raw = m.group(1).upper()
         num = roman_to_int(raw.rstrip("AB")) if re.fullmatch(r"[IVXLC]+[AB]?", raw) else int(re.match(r"\d+", raw).group(0))
@@ -625,7 +629,8 @@ def rollup(members: list[dict], rows: dict[str, dict], cards: dict[str, dict] | 
     n = len(works)
     lengths = [rows[m["registry_id"]].get("length_km") for m in works if rows.get(m["registry_id"], {}).get("length_km")]
     cost_rows = [rows[m["registry_id"]] for m in works if rows.get(m["registry_id"], {}).get("cost_inr")
-                 and "cost_unit_unclear" not in (rows[m["registry_id"]].get("dq_flags") or [])]
+                 and "cost_unit_unclear" not in (rows[m["registry_id"]].get("dq_flags") or [])
+                 and not plain.cost_implausible(rows[m["registry_id"]])]
     bases = Counter(r.get("cost_basis") or "unknown" for r in cost_rows)
     basis = bases.most_common(1)[0][0] if bases else None
     same = [r for r in cost_rows if (r.get("cost_basis") or "unknown") == basis]

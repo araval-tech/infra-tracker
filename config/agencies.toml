@@ -16,9 +16,11 @@
 #   tenders    the organisations whose tenders are this agency's: {portal, org} where org is a regular expression
 #              matched against the tender row's `org` (portal = the row's `portal`)
 #
-# Not here on purpose: MoRTH. Its 1,584 records in the NHAI GeoServer were last updated in 2016-18 and carry no
-# status; /agencies/ names them in a separate "older records" note, outside every count and figure. State bodies with
-# fewer than 20 records have no page of their own yet (their records stay on the state highway and city road pages).
+#   sourced_only  count only the records with a published status (MoRTH: its 1,584 records in the NHAI GeoServer were
+#              last updated in 2016-18 and carry no status; /agencies/ names them in a separate "older records" note,
+#              outside every count and figure)
+# State bodies with fewer than 20 records have no page of their own yet (their records stay on the state highway and
+# city road pages).
 
 # ---------------------------------------------------------------------------------------------------- national roads
 [[agency]]
@@ -36,6 +38,17 @@ long = "National Highways and Infrastructure Development Corporation"
 kind = "road"
 match = ["NHIDCL"]
 tenders = [{portal = "eprocure", org = '(?i)^national highways and infrastructure development corporation'}]
+
+# MoRTH (works the state PWDs' NH wings build for it): the records with a published status, almost all from MoSPI's
+# monthly Flash Report (Rs 150 crore and above). The home page counts them ("MoRTH and NHIDCL add ..."); until
+# 06-Dec-2026 /agencies/ left MoRTH out.
+[[agency]]
+slug = "morth"
+label = "MoRTH"
+long = "Ministry of Road Transport and Highways"
+kind = "road"
+match = ["MoRTH"]
+sourced_only = true
 
 # ---------------------------------------------------------------------------------------------------- state bodies
 [[agency]]

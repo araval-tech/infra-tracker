@@ -15,6 +15,19 @@
 #   reviewed      YYYY-MM-DD (required)
 # At least one of url / urls / event / match; an item is rejected when every field given matches it.
 
+[[reject]]
+id = "morth-paimana-618163-unrelated-nh-completions"
+entity = "morth-paimana-618163"
+source = "sansad"
+urls = [
+  "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU2058_pQ5Rmf.pdf?source=lsapps",
+  "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/184/AU2388_uMq3f0.pdf?source=lsapps",
+  "https://bucketapi.rajyasabha.digital/public-bucket/rsdebate/assetstore/14/35/37/143537244785295173188046491848033111417?response-content-type=application%2Fpdf&response-content-disposition=inline%3B+filename%3D%22143537244785295173188046491848033111417.pdf%22",
+]
+event_types = ["completion"]
+reason = "The completion rows cover NH-752G in Maharashtra and NH-216 in Andhra Pradesh. PAIMANA 618163 covers km 0 to 40.390 of NH-730S in Uttar Pradesh."
+reviewed = "2026-12-05"
+
 # --- Status review of the data audit of 2026-12-03 (status_freshness), PR #34 ----------------------------------------
 # MoRTH records (last updated 2017-18) that picked up rows about smaller or other works on the same road.
 
@@ -193,3 +206,35 @@ url = "https://themetrorailguy.com/delhi-igi-airport-status-update-news-plan-des
 match = "Terminal 1 (T1) was inaugurated"
 reason = "The sentence is the inauguration of the airport's new Terminal 1 (March 2024), not the metro extension to it, which is being built."
 reviewed = "2026-12-03"
+
+[[reject]]
+id = "vme-11002-gj-delhi-vadodara-package"
+entity = "nhai-n-01001-11002-gj"
+source = "sansad"
+event = "2c90d34e7e4736776d05afe693511d00"
+reason = "The Parliament row covers Delhi–Vadodara Package 6 at km 151.84 to 183. The tracked contract covers Vadodara–Mumbai Ena–Kim at km 217.50 to 254.43."
+reviewed = "2026-12-05"
+
+[[reject]]
+id = "vme-11003-gj-delhi-vadodara-package"
+entity = "nhai-n-01001-11003-gj"
+source = "sansad"
+event = "d7862c114ea7a70b0e43995cee081dd7"
+reason = "The Parliament row covers Delhi–Vadodara Package 7 at km 183 to 214.26. The tracked contract covers Vadodara–Mumbai Gandeva–Ena at km 190 to 217.50."
+reviewed = "2026-12-05"
+
+[[reject]]
+id = "vme-12004-mh-delhi-vadodara-package"
+entity = "nhai-n-01001-12004-mh"
+source = "sansad"
+event = "65c12f4e8594a123bf394bae0f36a010"
+reason = "The Parliament row covers Delhi–Vadodara Package 13 at km 359.17 to 388.42. The tracked contract covers Vadodara–Mumbai Shirsad–Masvan at km 26.582 to 50.700."
+reviewed = "2026-12-05"
+
+[[reject]]
+id = "vme-12007-mh-delhi-vadodara-package"
+entity = "nhai-n-01001-12007-mh"
+source = "sansad"
+event = "9906e857688d62e82313bc7ada643ab1"
+reason = "The Parliament row covers Delhi–Vadodara Package 16 at km 427.3 to 452.425. The tracked contract covers Vadodara–Mumbai Amne–Bhoj spur at km 43 to 69.8."
+reviewed = "2026-12-05"

@@ -659,6 +659,22 @@ def _dedupe_sources(srcs: list[dict]) -> list[dict]:
     return out
 
 
+def official_length(cid: str, official: list[dict]) -> dict | None:
+    """{km, status, listed_as, source, url} from MoRTH's access-controlled list for this corridor (None when not listed):
+    '31 | Varanasi - Ranchi - Kolkata | 639 km | Partially under implementation'."""
+    import re
+    e = next((x for x in official if x.get("corridor") == cid), None)
+    if e and e.get("patterns"):
+        return None  # the listed length is of a part of this corridor (name patterns), not the whole road
+    m = re.search(r"\|\s*([\d,]+(?:\.\d+)?)\s*km\b([^|]*)(?:\|\s*([^|]+))?", (e or {}).get("listed_as") or "")
+    if not e or not m:
+        return None
+    status = (m.group(3) or "").strip() or None
+    return {"km": float(m.group(1).replace(",", "")), "status": status, "note": m.group(2).strip(" ()") or None,
+            "listed_as": e.get("listed_as"), "source": e.get("source"), "url": e.get("source_url"),
+            "partial": bool(e.get("patterns"))}
+
+
 def corridor_story(c, roll: dict, events: list[dict], costs_: dict, tenders: list[dict], recon: list[dict],
                    snapshot: str | None, today: date, parent_name: str | None) -> tuple[list[dict], dict]:
     rs = _reg_src(snapshot)
@@ -867,6 +883,13 @@ def augment(result: dict, db_path, today: date, contract_version: str) -> dict:
         if card is None:
             continue
         reg_card = cards_reg[r["id"]]
+        # a package of an expressway (its corridor's kind, MoRTH's access-controlled list, its own name) is a new road
+        # unless its name says an existing road is widened (Delhi - Meerut's NH-24 package): never "Widening ..."
+        # from NHAI's "Brown Field" alone (05-Dec-2026: 70 such packages, e.g. Bengaluru - Chennai Pkg IV)
+        what = (card.get("plain") or {}).get("what") or {}
+        if r["public_id"] in xw_pids and what.get("key") == "what.widen" and r.get("lanes") and r.get("length_km") \
+                and not plain.WIDEN_NAME.search(r.get("name") or ""):
+            card["plain"]["what"] = plain.item("what.new_expressway", km=plain.fmt_km(r["length_km"]), lanes=r["lanes"])
         evs = group_events(ev_by.get(r["public_id"], []))
         inherited = []
         cid, mem = direct.get(r["id"], (None, None))
@@ -1011,6 +1034,9 @@ def augment(result: dict, db_path, today: date, contract_version: str) -> dict:
                                              cards_reg, today)["text"]}
                          for k in sorted(c.children, key=lambda k: sec_rank.get(k, 99))],
             "packages": pk_rows, "rollup": roll,
+            # 2.32: the corridor's length and status as MoRTH lists it (Lok Sabha Q.3258 Annexure-I, config/corridors.toml
+            # [[access_controlled]]); `length_km` stays the sum of the packages on record (05-Dec-2026: VRK 491 of 639 km)
+            "official_length": official_length(cid, official),
             "length_km": roll["length_km"], "cost": {"cost_cr": roll["cost_cr"], "basis": roll["cost_basis"],
                                                      "packages": roll["cost_packages"],
                                                      "missing": roll["cost_packages_missing"],

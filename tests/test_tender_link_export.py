@@ -311,9 +311,15 @@ def test_one_portal_down_is_its_states_outage_only(engine):
         conn.execute(db.portal_status.update().where(db.portal_status.c.portal == "up").values(last_ok_at=OK_28))
         status = {r.portal: r for r in conn.execute(select(db.portal_status))}
     assert tender_export.portals_out(cfg, status) == {"rj": "maintenance", "up": "unread"}
-    # a portal that refused us (blocked) is not down, nor is a disabled one
+    # a portal that refused us (blocked) for two days or more is down too (05-Dec-2026: Rajasthan, Uttarakhand, Ladakh,
+    # Arunachal were shown as read today); refused only on its last check, it is not; a disabled one never is
     with engine.begin() as conn:
         conn.execute(db.portal_status.update().where(db.portal_status.c.portal == "rj").values(status="blocked"))
         _portal_status(conn, "mh", "robots", None)
+        status = {r.portal: r for r in conn.execute(select(db.portal_status))}
+    assert tender_export.portals_out(cfg, status) == {"rj": "unread", "up": "unread"}
+    with engine.begin() as conn:
+        conn.execute(db.portal_status.update().where(db.portal_status.c.portal == "rj").values(
+            last_ok_at=status["rj"].checked_at))
         status = {r.portal: r for r in conn.execute(select(db.portal_status))}
     assert tender_export.portals_out(cfg, status) == {"up": "unread"}

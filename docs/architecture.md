@@ -482,6 +482,13 @@ learned from the rewrites (words in two titles or more that are no name of their
 titles pass somewhat less often until it is refreshed (`scripts/build_tender_words.py` rebuilds the English one).
 Daily: 400–1,260 new transport titles on a crawl day (20–28 Nov 2026), about $0.09–0.29 a day.
 
+**Reality check of 05-Dec-2026 (tenders).** An agency's own page keeps old notices: a listing whose closing day had
+passed when the page was read is stored and exported `closed` (`metro_corp_tenders.expired`,
+`tender_export.site_closed`). A GePNIC portal whose last good read is `STALE_AFTER` old counts as down whatever its
+status ("blocked" included), so its tenders show the day they were last read. `totals.extended_live` (pushed back,
+live only) sits beside the live count. States whose own portal is not read (`[[state_portal_not_read]]` in
+config/portals.toml, and disabled portals) carry `own_portal_not_read`; their pages say so. Audit: `tender_status`.
+
 ## NHAI Data Lake registry
 
 `sources/nhai_datalake.py` fetches, `registry.py` normalises and diffs, `plain.py` turns rows into plain language.
@@ -896,6 +903,15 @@ a joint venture checked) and it holds at least 3 works contracts; joint ventures
 split into partners only where every side is a whole firm name (a legal word, a known firm, a curated name). Every other
 contract is counted in aggregate, never named. 30-Nov-2026: 38 agency pages, 213 builder pages; 1,675 of 3,563
 works contracts credit a builder with a page; 177 firms (334 contracts) held back as named after a person.
+
+**Reality check of 05-Dec-2026 (builders, agencies, counts).** A joint venture's contract counts as a contract for
+every partner, but its value only at a published share (config/builders.toml `[[jv_share]]`, the firm's own
+statement); otherwise it is shown apart (`value.jv_cr`) and never added. A metro package listed twice by its
+corporation counts once. MoRTH has an agency row with its records that carry a published status. The home tiles, the
+state hubs and /highways/<state>/ count every record with a published status, also those only a register lists
+(browse rows `np`, no page), and show Parliament's state-wise count of works under construction beside them
+(`official_totals.py`, `index.official`; audit `official_totals`); "Most late in" is counted from the same rows as the
+tiles. Audit: `builder_value`.
 
 ## Hosting (Cloudflare Pages) and "Tell us" reports
 

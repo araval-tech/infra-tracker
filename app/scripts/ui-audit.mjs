@@ -2654,8 +2654,10 @@ async function auditAdPages(dir, base, support) {
     }, 300000);
     await step(T, 'a search typed or a place picked never leaves as a referrer: the next page and the ad script see the site\'s origin only', async () => {
       const out = [];
-      for (const from of ['/tenders/?q=secretword', `/?place=${encodeURIComponent('district:Ahmedabad')}&q=secretword`]) {
+      // (the search must match something, so the filtered list still links a project page)
+      for (const from of ['/tenders/?q=bridge', `/?place=${encodeURIComponent('district:Ahmedabad')}&q=secretword`]) {
         await visit(from);
+        await sleep(3000); // the list settles on the address's filter first
         must((await ev(pg, () => document.querySelector('meta[name="referrer"]')?.getAttribute('content'))) === 'strict-origin', `${from}: no <meta name="referrer" content="strict-origin">`);
         must(await waitFor(pg, () => !!document.querySelector('a[href*="/p/"]'), null, 15000), `${from}: no link to a project page`);
         const r0 = adRefs.length;

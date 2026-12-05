@@ -136,7 +136,9 @@ a stub there, so no ad request leaves the machine; the stub records the non-pers
 Checked: no Google Analytics host before Accept anywhere; no Google host at all before Accept on the home page, the
 tender pages, `/privacy/`, `/about/`, `/support/`, the lists and a 404; the ad script on each reading page type
 (English and translated) with the flag at 1 before a choice and after Reject and at 0 after Accept; the script added
-only after `load`; the footer's support link and the line at the end of reading pages.
+only after `load`; a search typed on `/tenders/?q=…` or a place picked on `/?place=…` reaches neither the next page's
+`document.referrer` nor the ad script's request (the site's origin only); the footer's support link, the line at the
+end of reading pages, and `/privacy/`'s "Contributions (Razorpay)" section.
 
 ### Owner's steps in AdSense
 

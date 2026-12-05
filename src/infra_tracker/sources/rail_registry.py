@@ -1643,7 +1643,7 @@ def _source_events(conn, rid: str, row: dict, facts: list[dict]) -> int:
         db.events.c.event_type.in_(CORRECTABLE))).fetchall() if r.id not in current]
     if not row.get("flagship"):  # a high-speed or freight corridor's status is read from milestone facts (rail_hsr)
         stale += _unsaid_status_changes(conn, rid, row["status_key"], facts)
-    if row["status_key"] in ("announced", "dpr", "not_published"):
+    if row["status_key"] in ("announced", "survey", "dpr", "not_published"):
         # 'first found' carries the stage of the status it was found with: corrected with it
         conn.execute(db.events.update().where(
             db.events.c.item_type == "registry", db.events.c.item_id == rid, db.events.c.event_type == "registry_listed",

@@ -1642,7 +1642,7 @@
     "cost_project_short": "whole project",
     "cost_scope_part": "for {project} only, a part of this line",
     "cost_part_short": "part of the line only",
-    "cost_latest": "latest figure; the first was {first}",
+    "cost_latest": "Latest figure; the first was {first}",
     "work_part": "{part} only, as of {date}",
     "late_short": "Late = past the latest official target on record (may be outdated).",
     "awards_recent": {

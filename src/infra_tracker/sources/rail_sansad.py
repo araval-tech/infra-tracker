@@ -247,9 +247,13 @@ def _cells(line: str) -> list[str]:
 _HDR_NAME = re.compile(r"\b(?:name of (?:the )?(?:project|work)|project(?:s)?(?: name)?|name of work|work|section|route)\b", re.I)
 _HDR_COST = re.compile(r"\bcost\b", re.I)
 _HDR_NOT_COST = re.compile(r"paid|deposit|land|compensation|expend|outlay|allot|released|utili[sz]", re.I)
+_HDR_NOT_MONEY = re.compile(r"\(\s*(?:in\s+)?(?:ha|hectares?|acres?)\s*\)|\bhectares?\b|\bacres?\b|\bin ha\b", re.I)
 _HDR = {
     "km": re.compile(r"length|\bkm\b", re.I), "exp": re.compile(r"expend|\bexp\b", re.I),
-    "outlay": re.compile(r"outlay|allocation|allotment|\bbe\b", re.I), "status": re.compile(r"status|progress", re.I),
+    # 'BE 2026-27', 'B.E.' (budget estimate); never 'Balance Land to be acquired (in ha)' (05-Dec-2026: 278 hectare
+    # figures were read as Rs crore outlays)
+    "outlay": re.compile(r"outlay|allocation|allotment|\bB\.?E\.?\s*(?:\(|20\d\d|for\b|$)", re.I),
+    "status": re.compile(r"status|progress", re.I),
     "target": re.compile(r"target|completion", re.I), "year": re.compile(r"year of sanction|sanction(?:ed)? (?:year|in)", re.I),
     "orig_cost": re.compile(r"original|sanctioned cost", re.I), "rev_cost": re.compile(r"revised|anticipated|latest", re.I),
     "zone": re.compile(r"\bzone\b|railway$", re.I), "state": re.compile(r"\bstate", re.I),
@@ -293,8 +297,16 @@ _SURVEY_CTX = re.compile(r"\bsurveys?\b", re.I)
 _WORKS_AND_SURVEYS = re.compile(r"\b(?:works?|projects?)\s*(?:/|and|&)\s*surveys?\b|\bsurveys?\s*(?:/|and|&)\s*(?:works?|projects?)\b", re.I)
 
 
+_LAND_DELAYED_CTX = re.compile(r"delayed\s+(?:mainly\s+)?(?:due\s+to|on\s+account\s+of)\s+(?:\w+\s+){0,3}land\s+acquisition",
+                               re.I)
+
+
 def list_kind(ctx: str) -> str:
-    """What a table's heading says about its rows: completed | taken_up | survey | mixed | table (nothing)."""
+    """What a table's heading says about its rows: completed | taken_up | survey | mixed | land_delayed (sanctioned
+    works delayed by land acquisition) | table (nothing)."""
+    last = [x for x in re.split(r"(?<=[.;])\s+", ctx) if x.strip()]
+    if _LAND_DELAYED_CTX.search(last[-1] if last else ctx):
+        return "land_delayed"
     if _SURVEY_CTX.search(ctx):
         last = [x for x in re.split(r"(?<=[.;])\s+", ctx) if x.strip()]
         ctx_last = last[-1] if last else ctx
@@ -416,6 +428,8 @@ def parse_answer(text: str, *, subject: str = "", answered_on: str | None = None
                     continue
                 if _HDR["budget_year"].search(c):
                     cols.setdefault("budget_year", i)
+                elif _HDR_NOT_MONEY.search(c):
+                    cols.setdefault("other", i)  # hectares, acres: never money
                 elif _HDR_NOT_COST.search(c) and not _HDR["exp"].search(c) and not _HDR["outlay"].search(c):
                     cols.setdefault("other_money", i)  # e.g. 'Amount Paid to State (in Cr.)': never a project cost
                 elif _HDR["rev_cost"].search(c) and _HDR_COST.search(c):
@@ -574,6 +588,61 @@ def single_project_progress(text: str, *, answered_on: str | None = None) -> dic
             return None
     return {"name": name, "kind": kind_of(name), "km": km, "done_km": done, "quote": " ".join(m.group(0).split()),
             "name_quote": " ".join(head.group(0).split())}
+
+
+# --- a project the answer says is not taken forward; a section of a named project commissioned (06-Dec-2026) ---------
+#   'Ara-Bhabua Road (122 km) new line not taken forward due to sanctioned work of Ara-Sasaram new line work.'
+#   'Vijaywada – Gudur 3rd line (287 Km) has been sanctioned. The section from Gudur to Peddavadlapudi (280 Km) has
+#    been commissioned.'
+_NOT_FORWARD = re.compile(r"(?P<name>[A-Z][^.:;|()\n]{3,90}?)\s*\(\s*(?P<km>\d{1,4}(?:\.\d+)?)\s*kms?\.?\s*\)\s*"
+                          r"(?P<kind>[A-Za-z &]{0,40}?)\s*(?:project\s+)?(?:(?:has|have|had|was|is)\s+)?(?:been\s+)?"
+                          r"not\s+(?:been\s+)?taken\s+forward\b[^.|\n]{0,160}", re.I)
+_PROJECT_SAID = re.compile(r"(?P<name>[A-Z][^.:;|()\n]{3,90}?)\s*\(\s*(?P<km>\d{1,4}(?:\.\d+)?)\s*kms?\.?\s*\)\s*"
+                           r"(?P<kind>[A-Za-z &]{0,40}?)\s*(?:project\s+)?(?:has|have)\s+been\s+(?:sanctioned|taken\s+up)\b", re.I)
+_SECTION_FROM = re.compile(r"\b(?:the\s+)?section\s+from\s+(?P<a>[A-Z][A-Za-z .]{2,40}?)\s+to\s+(?P<b>[A-Z][A-Za-z .]{2,40}?)\s*"
+                           r"\(\s*(?P<km>\d{1,4}(?:\.\d+)?)\s*kms?\.?\s*\)\s*(?:has|have)\s+been\s+commissioned\b", re.I)
+
+
+def not_taken_forward(text: str) -> list[dict]:
+    """Projects an answer says are not taken forward, by name and length: [{name, kind, km, quote}]. A row of a
+    question's own words is not an answer: only text after the answer starts is read."""
+    m0 = re.search(r"\bANSWER\b", text or "")
+    body = (text or "")[m0.start():] if m0 else (text or "")
+    out = []
+    for m in _NOT_FORWARD.finditer(body):
+        name = rc.clean_name(m.group("name").split(", ")[-1] + " " + (m.group("kind") or ""))
+        name = re.sub(r"(?i)^(?:the\s+)?(?:work\s+(?:of|between)\s+)", "", name)
+        if len(rc.place_tokens(name)) < 2:
+            continue
+        out.append({"name": name, "kind": kind_of(name), "km": float(m.group("km")),
+                    "quote": " ".join(m.group(0).split())})
+    return out
+
+
+def sections_commissioned(text: str) -> list[dict]:
+    """'The section from A to B (N km) has been commissioned' right after a sentence that names one project with its
+    length ('X - Y 3rd line (287 Km) has been sanctioned'), in the same paragraph: N km of that project open, when A or
+    B is one of its places and N is less than its length. [{name, kind, km, done_km, quote, name_quote}]."""
+    m0 = re.search(r"\bANSWER\b", text or "")
+    body = (text or "")[m0.start():] if m0 else (text or "")
+    out = []
+    for para in body.splitlines():
+        heads = list(_PROJECT_SAID.finditer(para))
+        for sm in _SECTION_FROM.finditer(para):
+            prev = [h for h in heads if h.end() <= sm.start()]
+            if not prev:
+                continue
+            h = prev[-1]
+            # 'To improve connectivity of Ongole, Vijaywada – Gudur 3rd line (287 Km)': the name is after the clause
+            name = rc.clean_name(h.group("name").split(", ")[-1] + " " + (h.group("kind") or ""))
+            km, done = float(h.group("km")), float(sm.group("km"))
+            places = set(rc.canon_places(name))
+            ends = set(rc.canon_places(f"{sm.group('a')} - {sm.group('b')}"))
+            if kind_of(name) == "unknown" or not 0 < done < km or not places & ends:
+                continue
+            out.append({"name": name, "kind": kind_of(name), "km": km, "done_km": done,
+                        "quote": " ".join(sm.group(0).split()), "name_quote": " ".join(h.group(0).split())})
+    return out
 
 
 # --- when one named project was sanctioned / put in the Budget, in a sentence ---------------------------------------

@@ -41,10 +41,13 @@ export type ChangeRow = {key: string; date: string; type: 'status' | 'schedule' 
 /** "What changed recently": the change feed's headline entries, newest first (scripts/prepare-data.mjs) */
 export const getChanges = () => readOpt<{as_of: string; since: string | null; window_days: number | null; total: number; home: string[]; rows: ChangeRow[]; /** contract 2.18: reported by a news outlet, not yet confirmed officially; shown only in their own list on /changes/ */ reported?: ChangeRow[]}>('changes.json', {as_of: '', since: null, window_days: null, total: 0, home: [], rows: [], reported: []});
 export const getTenders = () => readOpt<TenderSummary | null>('tenders.json', null);
+/** Parliament's count of national highway works under construction, all agencies (contract 2.32, index.official) */
+export type OfficialUc = {total: {n: number; km: number}; by_state: Record<string, {n: number; km: number}>; source: {title: string; url: string; date: string; label: string}};
+export const getOfficialUc = () => readOpt<OfficialUc | null>('official.json', null);
 export const getMetroCity = (slug: string) => JSON.parse(readFileSync(join(DIR, 'metro-city', slug + '.json'), 'utf8')) as MetroCity & {lines: (MetroLine & {page: boolean})[]};
 
 // ---- search-engine build files (scripts/prepare-seo.mjs; docs/seo.md) ----
-export type BrowseRow = {id: string; t: string; nh: string[]; st: string[]; s: string; km: number | null; d: string | null; o: 0 | 1; /** days late, for a project being built past its date */ ld?: number | null; /** the short title's parts (lib/titles.ts) */ tk?: TitleParts; /** not a construction contract: m maintenance, s safety, o other (lib/status.ts isBuilding) */ w?: 'm' | 's' | 'o'};
+export type BrowseRow = {id: string; t: string; nh: string[]; st: string[]; s: string; km: number | null; d: string | null; o: 0 | 1; /** days late, for a project being built past its date */ ld?: number | null; /** the short title's parts (lib/titles.ts) */ tk?: TitleParts; /** not a construction contract: m maintenance, s safety, o other (lib/status.ts isBuilding) */ w?: 'm' | 's' | 'o'; /** a record only a register lists (NHIDCL's register, MoSPI's report): counted, no page of its own */ np?: 1};
 /** k: the kind's label, a backend sentence (rendered with t.msg) */
 export type BrowseRailRow = {id: string; t: string; st: string[]; s: string; k: Msg | null; km: number | null; late: 0 | 1};
 export type Browse = {

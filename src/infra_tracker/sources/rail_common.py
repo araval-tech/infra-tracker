@@ -219,6 +219,45 @@ def place_tokens(name: str) -> list[str]:
     return out
 
 
+# One spelling per place, only for telling whether two projects are the same work (canon_places); never in ids or names
+PLACE_SAME = {"bellary": "ballari", "hospet": "hosapete", "chickmagalur": "chikmagalur", "chikkamagaluru": "chikmagalur",
+              "baiyyapanahalli": "baiyapannahalli", "baiyappanahalli": "baiyapannahalli", "chennasadra": "channasandra",
+              "kamkhya": "kamakhya", "cstm": "csmt", "mughalsarai": "ddu", "pt deen dayal upadhyaya": "ddu",
+              "pt deendayal upadhyaya": "ddu", "deen dayal upadhyaya": "ddu", "deen dayal upadhyay": "ddu",
+              "allahabad": "prayagraj", "bargad": "bargarh", "shaktigarh": "saktigarh", "new prithala": "pirthala",
+              "prithala": "pirthala", "sarighat": "saraighat", "ahmednagar": "ahilyanagar", "vijaywada": "vijayawada",
+              "ballarshah": "balharshah", "yesvantpur": "yeshwanthpur", "yeshwantpur": "yeshwanthpur"}
+_FUSED = ((re.compile(r"\bto(?=[A-Z][a-z]{2})"), "to "),  # 'Baiyyapanahalli toHosur', 'Yeshwanthpur toChannasandra'
+          (re.compile(r"(?i)(?<=[a-z]{4})doubling\b"), " doubling"),  # 'Chennasadradoubling'
+          (re.compile(r"(?<=[a-z]{6})new\b"), " new"))  # 'Tiruvannamalainew line'
+
+
+_NOT_A_PLACE = {"new", "double", "from", "ext", "extension", "upto"}
+
+
+def unfuse(name: str) -> str:
+    """Words a source printed without the space between them: 'Baiyyapanahalli toHosur doubling' -> '... to Hosur ...'."""
+    for rx, rep in _FUSED:
+        name = rx.sub(rep, name or "")
+    return name
+
+
+def canon_places(name: str) -> frozenset[str]:
+    """The set of places a project name joins, one spelling each, order ignored, what follows 'with' / 'including' (a
+    bridge, an extension's detail) left out: 'Hosapete – Ballari' = 'Bellary – Hosapete'; 'Baiyyapanahalli toHosur' =
+    'Baiyapannahalli to Hosur'; 'Mughalsarai – Allahabad' = 'Pt. Deen Dayal Upadhyaya – Prayagraj'."""
+    s = re.split(r"(?i)\s(?:with|including|incl\.?)\s", unfuse(name), maxsplit=1)[0]
+    out = set()
+    for t in place_tokens(s):
+        t = PLACE_SAME.get(t, PLACE_SAME.get(t.replace(" ", ""), t))
+        # a name printed without a dash between its places ('Manmad Jalgaon 3rd line') is one token: compare words
+        for w in t.split():
+            w = PLACE_SAME.get(w, w)
+            if w not in _NOT_A_PLACE and len(w) >= 3:
+                out.add(w)
+    return frozenset(out)
+
+
 def name_key(name: str, kind: str | None = None) -> str:
     """Matching key for a project: sorted place tokens + coarse kind. Two spellings of one project match."""
     toks = place_tokens(name)

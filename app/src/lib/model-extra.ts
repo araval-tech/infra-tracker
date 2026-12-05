@@ -198,6 +198,8 @@ export type CorridorView = {
   parent: (Crumb & {page?: boolean}) | null;
   children: {slug: string; name: string; packages: number; rollup: RollupPart[] | null; page?: boolean}[];
   rollup: {parts: RollupPart[]; other: number; works: number; all_complete: boolean; late: number; text: string | null};
+  /** MoRTH's listed length and status (contract 2.32; Lok Sabha Q.3258 Annexure-I) */
+  official_length?: {km: number; status: string | null; note: string | null; listed_as: string; source: string | null; url: string | null; partial: boolean} | null;
   length_km: number | null;
   length_overlap: boolean;
   cost: {cost_cr: number | null; basis: string | null; packages: number; missing: number; mixed_bases: boolean; packages_of: number | null} | null;
@@ -475,12 +477,12 @@ export type RailSummary = {
  *  exports. read: the day most of those tenders were last read; others: the other tenders in the list (metro
  *  corporations' own sites, portals that are up), read on others_read or later. */
 export type TenderOutageInfo = {reason: 'maintenance' | 'unread'; read: string; tenders: number; others: number; others_read: string | null};
-export type TenderState = {name: string; slug: string; split: boolean; tenders: number; live: number; extended: number; est_cr: number; by_sector: Record<string, number>; linked: number; districts: {name: string | null; slug: string; n: number; live: number}[]; outage?: TenderOutageInfo | null};
+export type TenderState = {name: string; slug: string; split: boolean; tenders: number; live: number; extended: number; /** pushed back, live ones only (contract 2.32) */ extended_live?: number; /** the state's own tender portal, not read (contract 2.32) */ own_portal_not_read?: {portal: string; url: string | null; why: string} | null; est_cr: number; by_sector: Record<string, number>; linked: number; districts: {name: string | null; slug: string; n: number; live: number}[]; outage?: TenderOutageInfo | null};
 export type TenderSummary = {
   as_of: string;
   /** contract 2.29: whether the portals are down for most of the open tenders (absent on older exports) */
   outage?: TenderOutageInfo | null;
-  totals: {tenders: number; live: number; non_transport: number; by_sector: Record<string, number>; by_kind: Record<string, number>; extended: number; extensions_verified: number; days_slipped_median: number; with_est_cost: number; est_cost_estimated: number; est_cost_cr_total: number; linked: number};
+  totals: {tenders: number; live: number; non_transport: number; by_sector: Record<string, number>; by_kind: Record<string, number>; extended: number; extended_live?: number; extensions_verified: number; days_slipped_median: number; with_est_cost: number; est_cost_estimated: number; est_cost_cr_total: number; linked: number};
   sectors: {key: string; label: string}[];
   kinds: {key: string; label: string}[];
   closed_days: number;

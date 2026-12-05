@@ -535,8 +535,10 @@ export function createExtra({dir, AS_OF, simplify, bboxOf, statusIndex}) {
       sectors: tIndex.sectors,
       kinds: tIndex.kinds,
       closed_days: tIndex.closed_days,
-      states: (tIndex.states ?? []).map((s) => ({name: s.name, slug: s.slug, split: !!s.split, tenders: s.tenders, live: s.live ?? 0, extended: s.extended, est_cr: s.est_cost_cr_total, by_sector: s.by_sector, linked: s.linked, districts: (s.districts ?? []).map((d) => ({name: d.name, slug: d.slug, n: d.tenders, live: d.live ?? 0})), ...outageOf(s)})),
-      portals: (tIndex.portals ?? []).map((p) => ({key: p.key, name: p.name, state: p.state, url: p.url, status: p.status, reason: p.reason, tenders: p.tenders, enabled: p.enabled, ...(p.outage && p.last_read ? {last_read: p.last_read, outage: p.outage} : {})})),
+      // contract 2.32: extended_live (pushed back among the live ones, the count beside "N live"), own_portal_not_read
+      // (the state's own tender portal is not read); every portal's last good read, not only a down one's
+      states: (tIndex.states ?? []).map((s) => ({name: s.name, slug: s.slug, split: !!s.split, tenders: s.tenders, live: s.live ?? 0, extended: s.extended, extended_live: s.extended_live ?? s.extended, est_cr: s.est_cost_cr_total, by_sector: s.by_sector, linked: s.linked, districts: (s.districts ?? []).map((d) => ({name: d.name, slug: d.slug, n: d.tenders, live: d.live ?? 0})), ...outageOf(s), ...(s.own_portal_not_read ? {own_portal_not_read: s.own_portal_not_read} : {})})),
+      portals: (tIndex.portals ?? []).map((p) => ({key: p.key, name: p.name, state: p.state, url: p.url, status: p.status, reason: p.reason, tenders: p.tenders, enabled: p.enabled, ...(p.last_read ? {last_read: p.last_read} : {}), ...(p.outage && p.last_read ? {outage: p.outage} : {})})),
       most_extended: (tIndex.most_extended ?? []).map((r) => ({id: r.id, portal: r.portal, state: r.state, org: r.org, title: r.title, sector: r.sector, ext: r.extensions, slip: r.days_slipped, due0: r.closing_original, due: r.closing_current, project: linked(r.project)})),
       closing_soon: closingSoon(),
       biggest: biggestOpen(),

@@ -118,6 +118,12 @@ for (const id of pages.p) {
   names.push({id, name: title, a: p.subtitle ?? null, b: [p.area?.district, p.area?.state].filter(Boolean).join(', ') || null, c: p.upc ? String(p.upc) : id});
 }
 tellApart('p', names, readOpt(join(DATA, 'corridors.json'), []).map((c) => c.name));
+// records only a register lists (prepare-data.mjs list-only.json): in the lists and counts, not linked (`np`)
+for (const p of readOpt(join(DATA, 'list-only.json'), [])) {
+  const title = p.title ?? p.id;
+  const km = p.length_km ? Math.round(p.length_km * 10) / 10 : null;
+  rows.push({id: p.id, t: title.length > 140 ? title.slice(0, 137).replace(/\s+\S*$/, '') + '…' : title, nh: [...new Set((p.nh ?? []).map(cleanNh).filter(Boolean))], st: p.states ?? [], s: p.status, km, d: p.district ?? null, o: p.older ? 1 : 0, ld: p.status === 'uc_late' ? p.late_days ?? null : null, np: 1, ...(p.title_k ? {tk: p.title_k} : {}), ...(p.wc && p.wc !== 'construction' ? {w: p.wc[0]} : {})});
+}
 
 const stateMap = new Map();
 const nhMap = new Map();

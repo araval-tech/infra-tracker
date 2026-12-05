@@ -1,7 +1,7 @@
 import {existsSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import type {Metadata} from 'next';
-import {getSummary, getMeta, getChanges, getRoads} from '@/lib/data';
+import {getSummary, getMeta, getChanges, getRoads, getOfficialUc} from '@/lib/data';
 import {ChangeList} from '@/components/changes/change-list';
 import {HomeView} from '@/components/home/home-view';
 import {SiteTop, SiteFooter} from '@/components/chrome';
@@ -45,7 +45,8 @@ export default async function Home({params}: {params: Promise<{lang?: string}>})
           uc_late: s.uc_late,
           late_median_days: s.late_median_days,
           cue_examples: s.cue_examples,
-          cue_states: s.cue_states,
+          // "Most late in": counted from the same rows as the state tiles below (lib/hub.ts), so the two agree
+          cue_states: {...s.cue_states, late: getHubs().filter((h) => h.late.length).sort((a, x) => x.late.length - a.late.length || a.name.localeCompare(x.name)).slice(0, 5).map((h) => ({state: h.name, n: h.late.length}))},
           sources: s.sources,
           data_mode: s.data_mode,
           geometry: s.geometry,
@@ -56,6 +57,7 @@ export default async function Home({params}: {params: Promise<{lang?: string}>})
           excluded: s.excluded ?? null,
           with_status: s.with_status ?? null,
           other_work: s.other_work ?? null,
+          official_uc: s.official_uc ?? null,
           metro: s.metro ? {building: s.metro.building, building_late: s.metro.building_late, drawn: s.metro.drawn, lines: s.metro.lines, caveat: s.metro.caveat, by_status: s.metro.by_status, not_drawn: s.metro.not_drawn, as_of: s.metro.as_of} : null,
           rail: s.rail ? {projects: s.rail.projects, late: s.rail.late, with_target: s.rail.with_target, drawn: (s.rail.geometry?.exact ?? 0) + (s.rail.geometry?.approximate ?? 0), by_status: s.rail.by_status, approx: s.rail.geometry?.approximate ?? 0, exact: s.rail.geometry?.exact ?? 0, none: s.rail.geometry?.none ?? 0, as_of: s.rail.as_of} : null,
           map: s.map ?? null,
@@ -73,7 +75,7 @@ export default async function Home({params}: {params: Promise<{lang?: string}>})
           ) : null
         }
         stateRoads={roads.total ? {n: roads.total, drawn: roads.mapped} : null}
-        states={getHubs().map((h) => ({name: h.name, slug: h.slug, built: h.built.length, late: h.late.length}))}
+        states={getHubs().map((h) => ({name: h.name, slug: h.slug, built: h.built.length, late: h.late.length, official: getOfficialUc()?.by_state[h.name]?.n ?? null}))}
         silhouette={silhouette()}
         header={<SiteTop t={t} here={here('/')} />}
         footer={<SiteFooter t={t} asOf={s.as_of} fixture={meta.data_mode === 'fixture'} noRoute={s.geometry.none} />}

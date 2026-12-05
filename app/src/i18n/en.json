@@ -131,6 +131,10 @@
     "sentence_caveat_label": "How this is counted",
     "sentence_basis": "NHAI's list only. MoRTH and NHIDCL have {o_total} more under construction, {o_late} of them late; the map and colour key include them.",
     "key_basis": "All agencies: {late} late, {on_time} on time. The headline counts NHAI only ({h_late} of {h_total}); MoRTH and NHIDCL add {o_late} late, {o_on_time} on time.",
+    "official_uc": "Parliament counts {n} national highway works under construction, every agency and size ({date}); we hold {ours} with a published status.",
+    "official_uc_src": "Lok Sabha answer",
+    "states_basis": "Being built and late: the records we hold with a published status. Parliament: national highway works under construction in the state, every agency.",
+    "state_official": "Parliament: {n}",
     "sentence_caveat": "Deadline means the scheduled completion date in NHAI's list ({date}). Extensions are often granted without a new date being published.",
     "half_late": "Half of them are over {duration} late.",
     "source_line": "From {source}, {date}.",
@@ -1512,6 +1516,15 @@
       "list": "Tender portals are down: we last read them on {date}, so deadlines may have been extended since. Check the portal.",
       "detail": "We last read this tender on {date}, and its portal has been down since. Its dates may have been extended.",
       "last_read": "last read {date}"
+    },
+    "coverage": {
+      "line": "This state's own tender portal ({portal}) is not read ({why}). The tenders here are the central portal's (CPPP) and those of the agencies' own sites we read, not all of the state's.",
+      "why": {
+        "custom": "a platform we do not read yet",
+        "login": "it shows no list without a login",
+        "robots": "its robots.txt asks crawlers not to",
+        "unsupported": "it has no open list we can read"
+      }
     }
   },
   "src": {
@@ -1699,21 +1712,25 @@
     "status": {
       "sanctioned": "Approved, no work reported yet",
       "announced": "Announced, not approved",
+      "survey": "Survey under way, not approved",
       "dpr": "Project report being prepared",
       "sanctioned_not_started": "Approved, not started",
       "under_construction": "Being built",
       "partly_commissioned": "Partly open",
       "commissioned": "Open",
+      "dropped": "Not taken forward",
       "not_published": "No status given"
     },
     "status_short": {
       "sanctioned": "Approved",
       "announced": "Announced",
+      "survey": "Survey",
       "dpr": "DPR stage",
       "sanctioned_not_started": "Not started",
       "under_construction": "Being built",
       "partly_commissioned": "Partly open",
       "commissioned": "Open",
+      "dropped": "Dropped",
       "not_published": "No status given"
     },
     "s": {
@@ -1875,6 +1892,7 @@
     "foundation_stone": "Foundation stone laid",
     "sanction": "Approved",
     "completion": "Signed off as done",
+    "on_completed_list": "On NHAI's completed list",
     "appointed_date": "Work began",
     "completion_planned": "Due to finish",
     "cost_revision": "Cost revised",
@@ -2286,6 +2304,10 @@
         "early": {
           "one": "{n} more is at project-report stage",
           "other": "{n} more are at project-report stage"
+        },
+        "survey": {
+          "one": "{n} more is at survey stage",
+          "other": "{n} more are at survey stage"
         }
       },
       "sources": "From Cabinet releases and Lok Sabha answers."
@@ -2312,6 +2334,8 @@
         "one": "plus {n} repair or study contract",
         "other": "plus {n} repair or study contracts"
       },
+      "listed_status": "MoRTH lists it as: {status}",
+      "pkg_sum": "{km} km in the {n} packages on record",
       "open": {
         "all": {
           "one": "Its one package is open or finished.",
@@ -2630,7 +2654,9 @@
       "one": "{n} being built ({late} late)",
       "other": "{n} being built ({late} late)"
     },
-    "counts_basis": "These counts cover every highway agency here (NHAI, NHIDCL, MoRTH and state bodies). Being built and late count construction contracts only."
+    "counts_basis": "Counted: the records we hold with a published status. NHAI's own list is here in full; MoRTH, state PWD and NHIDCL works only where MoSPI's report (₹150 crore and above) or NHIDCL's register lists them, so this is not every highway work in the state. Being built and late count construction contracts only.",
+    "official_uc": "Parliament's count for {state}, every agency: {n} national highway works under construction ({date}).",
+    "register_only": "register only, no page"
   },
   "roads": {
     "title": "State & city roads",
@@ -3181,6 +3207,7 @@
     "contracts_title": "Its contracts",
     "jv": "joint venture",
     "jv_with": "joint venture with {names}",
+    "jv_share": "its share {pct} %: {amount}",
     "small": "small works (no km counted)",
     "awarded_on": "awarded {date}",
     "about_title": "About this builder",
@@ -3287,6 +3314,7 @@
       "t_done": "Done",
       "t_value": "Value published",
       "t_value_note": "{n} of {total} contracts give a value",
+      "jv_value_note": "not added: {amount} in {n} joint ventures with no published share (full contract value, shared with partners)",
       "works_for_chart": "Agencies it works for, by contracts",
       "states_contracts": "States, by contracts",
       "src_link": "Source: {source}, as of {date}",

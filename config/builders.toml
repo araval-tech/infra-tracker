@@ -182,3 +182,21 @@ match = ["J Kumar", "J Kumar Infra Projects", "J. Kumar Infra Projects"]
 [[firm]]
 name = "Dineshchandra R. Agrawal Infracon Pvt Ltd"
 match = ["Dineshchandra R. Agarwal Infracon", "Dineshchandra R Aggarwal Infracon", "Dinesh Chandra R. Agrawal Infracon", "DRAIPL"]
+
+# [[jv_share]]: a partner's published share of a joint venture's contract, from the firm's own statement. A joint
+# venture's contract counts as a contract for every partner, but its value counts for a partner only at such a share;
+# with none published it is not added to any partner's value (builders_export._row; 05-Dec-2026: 24 JV contracts,
+# Rs 11,928 crore, were added in full to each partner). `project`: words of the contract's name; `firm`: the page slug.
+[[jv_share]]
+firm = "hindustan-construction"
+project = "sahibganj"
+share = 0.26
+# HCC, 17-Jul-2020: "HCC share in the JV is 26% (i.e. Rs.494 crore)" of the Rs 1,900 crore contract with DBL
+source = "https://hccindia.com/news/dbl-hcc-jv-wins-rs1900-crore-nhai-contract"
+
+[[jv_share]]
+firm = "dilip-buildcon"
+project = "sahibganj"
+share = 0.74
+# the same statement: a JV of two, HCC 26 %, so DBL 74 %
+source = "https://hccindia.com/news/dbl-hcc-jv-wins-rs1900-crore-nhai-contract"

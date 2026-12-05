@@ -410,6 +410,13 @@ scanned PDFs). First run 2026-12-04: CG PWD 14 rows (13 transport, all with the 
 (none transport) and 32 awarded works (none on a record of ours); `docs/research/new-sources-2026-12.md`, "From the
 Hisaab registry".
 
+**Reality check of 05-Dec-2026 (tenders).** An agency's own page keeps old notices: a listing whose closing day had
+passed when the page was read is stored and exported `closed` (`metro_corp_tenders.expired`,
+`tender_export.site_closed`). A GePNIC portal whose last good read is `STALE_AFTER` old counts as down whatever its
+status ("blocked" included), so its tenders show the day they were last read. `totals.extended_live` (pushed back,
+live only) sits beside the live count. States whose own portal is not read (`[[state_portal_not_read]]` in
+config/portals.toml, and disabled portals) carry `own_portal_not_read`; their pages say so. Audit: `tender_status`.
+
 ## NHAI Data Lake registry
 
 `sources/nhai_datalake.py` fetches, `registry.py` normalises and diffs, `plain.py` turns rows into plain language.
@@ -553,6 +560,17 @@ table), RVNL's and IRCON's project pages (one scheduled completion, no percentag
 progress percentage per project found), DFCCIL (robots.txt `Disallow: /`), NHSRCL (progress pages not found), BSE / NSE
 (docs/research/award-sources.md), zonal railway sites (documents' reuse terms not stated on the page read: a decision
 for the owner, like the Pink Book).
+
+**Reality check of 05-Dec-2026 (rail).** Duplicates: `rail_registry.merge_duplicates` merges projects that are one
+work under two ids (the same places by `rail_common.canon_places`: one spelling per place, fused words split, order
+ignored; the same kind, or one not known; lengths within 10 % or 3 km); the kept id has no length suffix or spelling
+artefact, a zone's own id before `ir`; the other is delisted with `attrs.merged_into`, exported as `rail/index.json`
+`merged` and redirected by `app/scripts/postbuild.mjs`. Lengths far apart (Ramganjmandi - Bhopal 189 / 277 km) stay
+apart. Statuses: `survey` (listed among surveys taken up), a "delayed due to land acquisition" list -> `sanctioned`,
+a status cell that says only "Under land acquisition" -> `sanctioned_not_started` until a source reports work, and
+`dropped` when the newest answer says "not taken forward" (never late). Prose: "the section from A to B (N km) has
+been commissioned" after a sentence naming the project gives its open km. Money: a column in hectares ("Balance Land
+to be acquired (in ha)") is never an outlay. Audit: `rail_late_basis`, `rail_duplicates`.
 
 **History.** Each `tracker rail run` rebuilds every project from the stored documents and diffs it field by field
 with the stored row (`attrs.tracked`): status, target date, sanctioned / latest cost and km commissioned changes
@@ -754,6 +772,15 @@ a joint venture checked) and it holds at least 3 works contracts; joint ventures
 split into partners only where every side is a whole firm name (a legal word, a known firm, a curated name). Every other
 contract is counted in aggregate, never named. 30-Nov-2026: 38 agency pages, 213 builder pages; 1,675 of 3,563
 works contracts credit a builder with a page; 177 firms (334 contracts) held back as named after a person.
+
+**Reality check of 05-Dec-2026 (builders, agencies, counts).** A joint venture's contract counts as a contract for
+every partner, but its value only at a published share (config/builders.toml `[[jv_share]]`, the firm's own
+statement); otherwise it is shown apart (`value.jv_cr`) and never added. A metro package listed twice by its
+corporation counts once. MoRTH has an agency row with its records that carry a published status. The home tiles, the
+state hubs and /highways/<state>/ count every record with a published status, also those only a register lists
+(browse rows `np`, no page), and show Parliament's state-wise count of works under construction beside them
+(`official_totals.py`, `index.official`; audit `official_totals`); "Most late in" is counted from the same rows as the
+tiles. Audit: `builder_value`.
 
 ## Hosting (Cloudflare Pages) and "Tell us" reports
 

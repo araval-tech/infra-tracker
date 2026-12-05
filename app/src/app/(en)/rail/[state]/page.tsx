@@ -18,7 +18,7 @@ import {pageT, pageLocale} from '@/i18n/page';
 // whose sources name no state. The searchable list on /rail/ is drawn in the browser, so these are the crawlable path.
 export const dynamicParams = false;
 const t = pageT;
-const ORDER = ['under_construction', 'partly_commissioned', 'commissioned', 'sanctioned', 'sanctioned_not_started', 'dpr', 'announced', 'not_published'];
+const ORDER = ['under_construction', 'partly_commissioned', 'commissioned', 'sanctioned', 'sanctioned_not_started', 'dpr', 'survey', 'announced', 'dropped', 'not_published'];
 
 export function generateStaticParams() {
   return getBrowse().rail.states.map((x) => ({state: x.slug}));

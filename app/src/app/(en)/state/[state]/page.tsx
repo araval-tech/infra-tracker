@@ -2,7 +2,7 @@ import type {Metadata} from 'next';
 import Link from '@/components/link';
 import {notFound} from 'next/navigation';
 import {num, date, daySpan, list, dots} from '@/i18n';
-import {getBrowse, getMeta, getChanges, hasPage} from '@/lib/data';
+import {getBrowse, getMeta, getChanges, getOfficialUc, hasPage} from '@/lib/data';
 import {getHub, getHubs, hubParts, type Hub} from '@/lib/hub';
 import {stateBox, drawnIds} from '@/lib/hubs-data';
 import {withBase} from '@/components/link';
@@ -57,6 +57,7 @@ export default async function StateHub({params}: {params: Promise<{state: string
   pageLocale(lang);
   const h = getHub(state);
   if (!h || !h.total) notFound();
+  const official = getOfficialUc();
   const meta = getMeta();
   const b = getBrowse();
   const asOf = b.as_of || meta.as_of;
@@ -75,7 +76,7 @@ export default async function StateHub({params}: {params: Promise<{state: string
   const bbox = stateBox(h.name);
   const drawn = drawnIds();
   const ids = h.hw.map((r) => r.id);
-  const hwRows: HwRow[] = h.hw.map((r) => ({id: r.id, title: titleOf(t, r.t, r.tk), s: r.s as StatusKey, km: r.km, d: r.d, ld: r.ld ?? null, nh: r.nh, href: withBase(t.href(projectHref(r.id))), m: drawn.has(r.id) ? 1 : 0, w: r.w ?? null}));
+  const hwRows: HwRow[] = h.hw.map((r) => ({id: r.id, title: titleOf(t, r.t, r.tk), s: r.s as StatusKey, km: r.km, d: r.d, ld: r.ld ?? null, nh: r.nh, href: r.np ? null : withBase(t.href(projectHref(r.id))), m: drawn.has(r.id) ? 1 : 0, w: r.w ?? null}));
   // the strip counts construction contracts by status; a maintenance, safety or other contract that is running is
   // never "being built" or "late" (lib/status.ts isBuilding, contract 2.22): it is left out of those two
   const statusCounts: Partial<Record<StatusKey, number>> = {};
@@ -90,6 +91,14 @@ export default async function StateHub({params}: {params: Promise<{state: string
       <PageHead t={t} crumbs={[{slug: '', name: t('hub.crumb'), href: stateHref()}]} here={h.name} title={h1} answer={answer} />
       <AsOf>{t('hub.sum_asof', {date: date(t, asOf)})}</AsOf>
       <p className="f-small" data-slot="counts-basis">{t('browse.counts_basis')}</p>
+      {official?.by_state[h.name] ? (
+        <p className="f-small" data-slot="official-uc">
+          {t('browse.official_uc', {state: t.place(h.name), n: num(official.by_state[h.name].n), date: date(t, official.source.date)})}{' '}
+          <a href={official.source.url} target="_blank" rel="noopener noreferrer">
+            {t('home.official_uc_src')}
+          </a>
+        </p>
+      ) : null}
       {h.hw.length ? <StatusStrip t={t} counts={statusCounts} label={t('hub.hw_title')} /> : null}
       </div>
       <div className="sh-mapcol">

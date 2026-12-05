@@ -86,7 +86,7 @@ export function StateMapSlot() {
 /** m: 1 when the map draws its route (the pin button lights it), 0 when no route is published */
 /** w: not a construction contract (m maintenance, s safety, o other; contract 2.22): never counted as being built or
  *  late (lib/status.ts isBuilding) */
-export type HwRow = {id: string; title: string; s: StatusKey; km: number | null; d: string | null; ld: number | null; nh: string[]; href: string; m: 0 | 1; w?: 'm' | 's' | 'o' | null};
+export type HwRow = {id: string; title: string; s: StatusKey; km: number | null; d: string | null; ld: number | null; nh: string[]; href: string | null; m: 0 | 1; w?: 'm' | 's' | 'o' | null};
 type Filter = 'built' | 'late' | 'open' | 'not_started' | 'done' | 'all';
 const MATCH: Record<Filter, (s: StatusKey, w?: string | null) => boolean> = {
   built: (s, w) => isBuilding(s, w) || (s === 'work_done' && !w),
@@ -141,7 +141,8 @@ export function StateHighways({rows}: {rows: HwRow[]}) {
         <ul className="sh-list" onPointerLeave={() => map?.hover(null)}>
           {list.slice(0, shown).map((r) => (
             <li key={r.id} data-s={r.s} onPointerEnter={(e) => e.pointerType === 'mouse' && map?.hover(r.m ? r.id : null)}>
-              <a className="sh-row" href={r.href} onFocus={() => map?.hover(r.m ? r.id : null)} onBlur={() => map?.hover(null)}>
+              {/* a record only a register lists has no page: the same row, not a link */}
+              <a className="sh-row" href={r.href ?? undefined} onFocus={() => map?.hover(r.m ? r.id : null)} onBlur={() => map?.hover(null)}>
                 <span className="sh-name" data-vt-title="">
                   {r.title}
                 </span>
@@ -154,6 +155,7 @@ export function StateHighways({rows}: {rows: HwRow[]}) {
                   {isLate(r.s, r.w) && r.ld ? <span className="is-late">{t('hub.late_by', {duration: daySpan(t, r.ld, 'obl')})}</span> : null}
                   {r.km ? <span>{t('browse.km', {km: num(r.km, r.km % 1 ? 1 : 0)})}</span> : null}
                   {r.d ? <span>{r.d}</span> : null}
+                  {r.href ? null : <span>{t('browse.register_only')}</span>}
                 </span>
               </a>
               {map && r.m ? (

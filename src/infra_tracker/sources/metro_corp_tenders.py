@@ -146,6 +146,16 @@ def load_config(path: Path | None = None) -> PagesConfig:
 # the citizen tender export treats each corporation with a live page as one more "portal"
 # ---------------------------------------------------------------------------
 
+def expired(closing_at: str | None, observed: str) -> bool:
+    """The closing day ("2024-03-21T18:00", the page's own local time) is before the day the page was read (IST)."""
+    if not closing_at or not observed:
+        return False
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    seen = datetime.fromisoformat(observed)
+    return closing_at[:10] < seen.astimezone(ZoneInfo("Asia/Kolkata")).date().isoformat()
+
+
 @dataclass
 class CorpPortal(Portal):
     """A corporation website in the shape of a GePNIC portal (key = tender source = id prefix)."""
@@ -819,7 +829,7 @@ class CorpCrawler:
         counts = {k: 0 for k in ("pages", "tables", "listed", "kept", "merged", "duplicates_other_source",
                                  "new_tenders", "new_versions", "delisted", "nit_read", "nit_deferred", "nit_errors",
                                  "awards", "award_facts", "award_facts_verified", "awards_matched", "redacted_values",
-                                 "errors")}
+                                 "expired_on_page", "errors")}
         t0 = time.monotonic()
         live_rows: list[dict] = []
         awards: list[tuple] = []
@@ -991,9 +1001,13 @@ class CorpCrawler:
                 detail["period_days"] = nit.get("period_days")
                 detail["approx_cost_inr"] = nit.get("approx_cost_inr")
                 detail["emd"] = nit.get("emd")
+            # these pages keep old notices (GMRC's from 2024, Pune Metro's from 2022): one whose closing day has
+            # passed is listed, not open (05-Dec-2026: 123 of 142 rows); it stays in the store as closed
+            status = "closed" if expired(r.get("closing_at"), observed) else "live"
+            counts["expired_on_page"] += status == "closed"
             listing = {"title": r["title"], "ref_no": r["ref"], "published_at": r.get("published_at"),
                        "closing_at": r.get("closing_at"), "opening_at": r.get("opening_at"),
-                       "org_chain": f"{c.org}||{project}" if project else c.org, "status": "live"}
+                       "org_chain": f"{c.org}||{project}" if project else c.org, "status": status}
             last_v = last.get(tid)
             snap = snapshot_of(listing, detail, last_v[1] if last_v else None)
             snap["approx_cost_inr"] = detail.get("approx_cost_inr")
@@ -1002,7 +1016,7 @@ class CorpCrawler:
             with eng.begin() as conn:
                 values = dict(source=src, org=c.org, org_chain=listing["org_chain"], ref_no=r["ref"], title=r["title"],
                               published_at=r.get("published_at"), closing_at=r.get("closing_at"),
-                              opening_at=r.get("opening_at"), status="live", last_seen_at=observed,
+                              opening_at=r.get("opening_at"), status=status, last_seen_at=observed,
                               detail=db.dumps(detail))
                 if prow is None:
                     counts["new_tenders"] += 1

@@ -395,6 +395,8 @@ def extract_doc(gaz: M.Gazetteer, d) -> dict:
             # "At present, the expressway has been opened to the public for testing purposes": the document's subject
             res = [M.Resolved(focus.entity, focus.kind, round(focus.score - 0.1, 2), focus.reasons + ["the document's subject"],
                               start=ANAPHOR.search(p).start())]
+        if source == "sansad" and p.startswith("|"):
+            res = [r for r in res if r.kind != "project" or not M.project_row_conflict(gaz.entities[r.entity], p)]
         if not res:
             continue
         for r in res:

@@ -115,3 +115,15 @@ def test_rajya_sabha_candidates_and_key():
     assert S.keep_rs(r) and S.rs_key(r) == "RS267-U3618-02.04.2025"
     assert not S.keep_rs({**r, "qtitle": "ROAD ACCIDENTS ON NATIONAL HIGHWAYS"})  # safety questions are not projects
     assert not S.keep_rs({**r, "min_name": "RAILWAYS"}) and not S.keep_rs({**r, "files": None})
+
+
+def test_annexure_does_not_link_row_on_different_highway():
+    name = "Rehabilitation of Maharajganj to Thuthibari section"
+    entity = A.M.Entity("tracked", "project", name, {"Uttar Pradesh"}, nh={"730S"})
+    entity.patterns = [(A.M.phrase_re(name), 0.9, "name")]
+    entity.need = [{"maharajganj", "thuthibari"}]
+    gazetteer = A.M.Gazetteer([entity])
+    row = {"name": name, "nh": "752G"}
+    assert A._resolve(gazetteer, row, "", set()) == (None, "row highway conflicts with tracked")
+    row["nh"] = "730S"
+    assert A._resolve(gazetteer, row, "", set())[0].entity == "tracked"

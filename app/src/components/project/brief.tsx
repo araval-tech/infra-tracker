@@ -258,7 +258,7 @@ export function projectTimeline(p: ProjectView, t: T): {items: TimelineItem[]; l
         continue;
       }
     }
-    items.push({date: day, precision: e.precision === 'datetime' ? 'day' : e.precision, kind: e.date_kind === 'planned' ? 'planned' : e.date_kind === 'reported' ? 'reported' : 'actual', key: 'event', msg: {text: eventText(e, t)}, source: null, srcs: e.sources.slice(0, 3)});
+    items.push({date: day, precision: onCompletedList(e) ? 'month' : e.precision === 'datetime' ? 'day' : e.precision, kind: e.date_kind === 'planned' ? 'planned' : e.date_kind === 'reported' ? 'reported' : 'actual', key: 'event', msg: {text: eventText(e, t)}, source: null, srcs: e.sources.slice(0, 3)});
   }
   items.sort((a, b) => a.date.localeCompare(b.date) || (a.kind === 'now' ? 1 : b.kind === 'now' ? -1 : 0));
   const L = p.lead;
@@ -266,8 +266,11 @@ export function projectTimeline(p: ProjectView, t: T): {items: TimelineItem[]; l
   if (L?.kind === 'opened' && sched && L.delay !== null && L.delay > 30) return {items, late: {since: sched, as_of: L.first}, gapKey: 'timeline.opened_gap'};
   return {items, late: p.late ? {since: p.late.since, as_of: p.late.as_of} : null};
 }
+/** NHAI's monthly completed / PCOD list dates the list, not the sign-off (05-Dec-2026: 965 pages said "Signed off as
+ *  done" on the list's date, years after the work): such an item says it is on the list, as of the list's month. */
+const onCompletedList = (e: EventRow) => e.type === 'completion' && e.date_kind === 'reported' && (e.sources ?? []).some((s) => s.kind === 'nhai_completed');
 function eventText(e: EventRow, t: T) {
-  const key = e.type === 'completion' && e.date_kind === 'planned' ? 'event_short.completion_planned' : 'event_short.' + e.type;
+  const key = onCompletedList(e) ? 'event_short.on_completed_list' : e.type === 'completion' && e.date_kind === 'planned' ? 'event_short.completion_planned' : 'event_short.' + e.type;
   const base = t.has(key) ? t(key) : t.msg(e.bare ?? e.title);
   const text = dots(t, [base, e.section]);
   return e.date_kind === 'reported' && !OPEN_TYPES.has(e.type) ? t('list.note', {text, note: t('event_short.reported')}) : text;

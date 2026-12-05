@@ -611,6 +611,11 @@ _DPR_DONE = re.compile(r"(?:Detailed\s+Project\s+Report\s*\(DPR\)|\bDPR\b)\s+for
                        r"has\s+been\s+(?:prepared|completed)\b", re.I)
 
 
+_DPR_MANY = re.compile(r"(?:Detailed\s+Project\s+Reports?\s*\(DPRs?\)|\bDPRs?\b)\s+for\s+(?P<list>[^.]{10,400}?)\s+"
+                       r"have\s+been\s+(?:prepared|completed)\b", re.I)
+_DPR_ITEM = re.compile(r"(?P<name>[A-Z][^,]{3,140}?)\s*\(\s*(?P<km>\d{1,4}(?:\.\d+)?)\s*kms?\.?\s*\)", re.I)
+
+
 def named_sections_commissioned(text: str) -> list[dict]:
     """'On this project, Kadur-Chikmagalur (46 Km) section has been commissioned' (LS Q.3941, 17-Jul-2019): the section
     named by its two ends and its length is open. [{name, km, quote}] (a page for exactly that section takes it)."""
@@ -631,6 +636,15 @@ def dpr_prepared(text: str) -> list[dict]:
         name = rc.clean_name(re.sub(r"\([^)]*\)", " ", m.group("name")) + " " + (m.group("kind") or ""))
         if len(rc.place_tokens(name)) >= 2:
             out.append({"name": name, "kind": kind_of(name), "km": float(m.group("km")), "quote": " ".join(m.group(0).split())})
+    # 'DPR for Agthori (Guwahati) - Dekargaon (Tezpur) New Line Project (130 Km) and Dekargaon (Tezpur) - Silghat New
+    #  Line Project (28 Km) have been prepared' (LS Q.907, 04-Feb-2026): each project of the sentence
+    for m in _DPR_MANY.finditer(body):
+        for part in _DPR_ITEM.finditer(m.group("list")):
+            raw = re.sub(r"^(?:and|&)\s+", "", re.sub(r"\([^)]*\)", " ", part.group("name")).strip(), flags=re.I)
+            name = rc.clean_name(raw.replace(" Project", ""))
+            if len(rc.place_tokens(name)) >= 2 and kind_of(name) != "unknown":
+                out.append({"name": name, "kind": kind_of(name), "km": float(part.group("km")),
+                            "quote": " ".join(m.group(0).split())})
     return out
 
 

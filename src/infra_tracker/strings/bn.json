@@ -954,6 +954,8 @@
   "rail.story.survey": "হাতে নেওয়া সমীক্ষার তালিকায় আছে ({source}, {date}); এখনও অনুমোদন হয়নি",
   "rail.story.dropped": "আর এগোনো হয়নি ({source}, {date})",
   "rail.story.land_stage": "অনুমোদিত; জমি অধিগ্রহণ চলছে ({source}, {date}); নির্মাণের খবর নেই",
+  "rail.story.recently_sanctioned": "অনুমোদিত; সম্প্রতি অনুমোদিত হিসেবে তালিকাভুক্ত ({source}, {date}); নির্মাণের খবর নেই",
+  "rail.story.sanctioned_listed": "অনুমোদিত ({source}-এর তালিকা, {date}); অগ্রগতির খবর নেই",
   "rail.story.dpr": "DPR তৈরি হচ্ছে ({source}, {date}); এখনও অনুমোদন হয়নি",
   "rail.late.not_approved": "এখনও অনুমোদন হয়নি; কাজ শেষের কোনও তারিখ নেই",
   "rail.what.high_speed.planned": "{km} কিমির পরিকল্পিত হাই-স্পিড (বুলেট ট্রেন) লাইন",

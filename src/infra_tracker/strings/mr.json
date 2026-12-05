@@ -954,6 +954,8 @@
   "rail.story.survey": "हाती घेतलेल्या सर्वेक्षणांत नोंद ({source}, {date}); अजून मंजुरी नाही",
   "rail.story.dropped": "पुढे नेलेला नाही ({source}, {date})",
   "rail.story.land_stage": "मंजूर; भूसंपादन सुरू ({source}, {date}); बांधकामाची नोंद नाही",
+  "rail.story.recently_sanctioned": "मंजूर; नुकतेच मंजूर म्हणून नोंद ({source}, {date}); बांधकामाची नोंद नाही",
+  "rail.story.sanctioned_listed": "मंजूर ({source} च्या यादीत, {date}); प्रगतीची नोंद नाही",
   "rail.story.dpr": "DPR तयार होत आहे ({source}, {date}); अजून मंजुरी नाही",
   "rail.late.not_approved": "अजून मंजुरी नाही; पूर्ण होण्याची तारीख नाही",
   "rail.what.high_speed.planned": "{km} किमीचा नियोजित हाय-स्पीड (बुलेट ट्रेन) मार्ग",

@@ -449,6 +449,10 @@ def current_doc(r: dict) -> tuple[str | None, dict | None]:
     orig_ok = orig if orig and not doc_problem(orig, r) else None
     if rev:
         why = doc_problem(rev, r)
+        if not why and orig and rev < orig and not (r.get("progress_pct") or 0) > 0:
+            # brought forward for a work with no progress at all (Parasnath - Giridih: 12/2027 -> 03/2026 at 0 %, "could
+            # not be taken up", LS Q.4507): not a date anyone works to; the original stands
+            why = "earlier_no_progress"
         if not why:
             return rev, None
         return orig_ok, {"revised": rev, "why": why}
@@ -507,7 +511,8 @@ def rail_observations(conn) -> list[dict]:
             _fact(o, "progress_pct", r["progress_pct"], confidence=CONFIDENCE, data=hdr)
         if r["tbl"] == "completed" and r.get("completed"):
             _fact(o, "list_status", "completed", as_of=r["completed"], confidence=CONFIDENCE, data=hdr)
-        elif r["tbl"] == "ongoing" and r.get("start"):
+        elif r["tbl"] == "ongoing" and r.get("start") and (r.get("progress_pct") or 0) > 0:
+            # on the list of ongoing works at 0 % progress is not "being built" (Parasnath - Giridih, Hosur - Omalur)
             _fact(o, "list_status", "taken_up", confidence=CONFIDENCE, data=hdr)
         qv = ok(o["quote"])
         for f in o["facts"]:

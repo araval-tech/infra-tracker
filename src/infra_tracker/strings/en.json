@@ -952,6 +952,8 @@
   "rail.story.survey": "Listed among the surveys taken up ({source}, {date}); not approved yet",
   "rail.story.dropped": "Not taken forward ({source}, {date})",
   "rail.story.land_stage": "Approved; land being acquired ({source}, {date}); no construction reported",
+  "rail.story.recently_sanctioned": "Approved; listed as recently sanctioned ({source}, {date}); no construction reported",
+  "rail.story.sanctioned_listed": "Approved (listed by {source}, {date}); no progress reported",
   "rail.story.dpr": "DPR being prepared ({source}, {date}); not approved yet",
   "rail.late.not_approved": "Not approved yet; no completion date",
   "rail.what.high_speed.planned": "A planned {km} km high-speed (bullet train) line",

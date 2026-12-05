@@ -318,7 +318,7 @@ def _status_cell_facts(o: dict, cell: str, km: float | None, lst: str = "table")
         _fact(o, "list_status", "dropped", quote=cell[:280])
     elif _CELL_LAND_ONLY.match(cell) and lst in ("taken_up", "table", "mixed"):
         # 'Under Land acquisition' (Vadodara - Ratlam, LS Q.55, 03-Dec-2025): taken up, no construction reported
-        _fact(o, "land_stage", True, quote=cell[:280])
+        _fact(o, "land_stage", "land" if re.search(r"(?i)land", cell) else "recent", quote=cell[:280])
     elif lst in ("table", "mixed", "survey"):
         taken = _CELL_TAKEN_UP.search(cell)
         if taken and not _CELL_NOT_WORK.search(cell):
@@ -887,10 +887,68 @@ def _same_work(a: Cluster, b: Cluster, pair_only: bool) -> bool:
     when they are the only two candidates."""
     if a.kind != b.kind and "unknown" not in (a.kind, b.kind) and {a.kind, b.kind} not in _LOOSE_KINDS:
         return False
+    if _two_rows_of_one_answer(a, b) or {_stage(a), _stage(b)} == {"built", "survey"}:
+        # Palwal - New Prithala new line (built) and Palwal - Pirthala doubling (a survey): LS Q.264 (11-Mar-2026)
+        # lists both in one answer, so they are two works whatever their names
+        return False
     if a.km and b.km:
-        tol = 0.02 * max(a.km, b.km) if {a.kind, b.kind} in _LOOSE_KINDS else max(3.0, 0.10 * max(a.km, b.km))
+        tol = 0.02 * max(a.km, b.km) if {a.kind, b.kind} in _LOOSE_KINDS else max(1.5, 0.05 * max(a.km, b.km))
         return abs(a.km - b.km) <= tol
     return pair_only and not {a.kind, b.kind} in _LOOSE_KINDS
+
+
+def _stage(c: Cluster) -> str | None:
+    """'built' when an official list calls it completed, 'survey' when it is only on lists of surveys."""
+    facts = [f for o in c.obs for f in o["facts"]]
+    if any(f["field"] == "list_status" and f["value"] == "completed" for f in facts):
+        return "built"
+    if any(f["field"] == "ms" and f["value"].get("step") == "survey" for f in facts) and not any(
+            f["field"] in ("list_status", "status_hint", "sanction_date") for f in facts):
+        return "survey"
+    return None
+
+
+def _two_rows_of_one_answer(a: Cluster, b: Cluster) -> bool:
+    """One Parliament answer lists both as rows of its tables: two works."""
+    da = {o.get("doc_id") for o in a.obs if o["source"] == "rail_sansad" and not o.get("attach")}
+    db_ = {o.get("doc_id") for o in b.obs if o["source"] == "rail_sansad" and not o.get("attach")}
+    return bool(da & db_ - {None})
+
+
+_APPROVED = ("sanctioned", "sanctioned_not_started", "under_construction", "partly_commissioned", "commissioned")
+
+
+def drop_superseded_plans(rows: dict[str, dict]) -> int:
+    """A survey or project-report status that a newer approval of the same work, filed under another page, has
+    overtaken is not shown (re-check of 06-Dec-2026: Koderma - Hazaribagh - Arigada "DPR" (LS 19-Mar-2025) while Koderma
+    - Barkakana, the same 133 km, was approved on 11-Jun-2025; Karur - Salem and Pendra - Shahdol "survey" while Salem
+    - Karur - Dindigul and Katni - Pendra Road were approved on 09-Sep-2026). Covered: the same kind of work, and two
+    places in common and the other at least as long, or the first place and a length within 3 km; the other page is
+    approved or being built (not finished) and its status or approval is newer. The page falls back to no status.
+    Returns how many."""
+    n = 0
+    for rid, row in rows.items():
+        if row.get("flagship") or row["status_key"] not in ("survey", "dpr") or not row.get("status_fact"):
+            continue
+        said = (row.get("status_as_of") or "")[:10]
+        mine = rc.canon_places(row["name"])
+        first = (rc.place_tokens(rc.unfuse(row["name"])) or [""])[0].replace(" ", "")
+        for oid, o in rows.items():
+            # an approved or running work, not a finished one (a built line and a survey to double it are two works)
+            if oid == rid or o["status_key"] not in _APPROVED[:-1] or o.get("kind") != row.get("kind"):
+                continue
+            theirs = rc.canon_places(o["name"])
+            when = max((o.get("sanction_date") or "")[:10], (o.get("status_as_of") or "")[:10])
+            km, okm = row.get("length_km"), o.get("length_km")
+            # two places in common and at least as long (it covers this one), or the same first place and length
+            covers = (len(mine & theirs) >= 2 and km and okm and okm >= km - 3) or (
+                first in theirs and km and okm and abs(km - okm) <= 3)
+            if covers and when > said:
+                row.update(status_key="not_published", status_as_of=None, status_fact=None,
+                           superseded_by=oid)
+                n += 1
+                break
+    return n
 
 
 def merge_duplicates(clusters: list[Cluster]) -> dict[str, str]:
@@ -1030,7 +1088,8 @@ def display_name(c: Cluster, facts: list[dict]) -> str:
     pool = with_kind or names
     if not pool:
         return c.name
-    best = max(pool, key=lambda f: (f["source"] == "rail_sansad", f.get("as_of") or "", -len(f["value"])))
+    best = max(pool, key=lambda f: (rc.unfuse(f["value"]) == f["value"], f["source"] == "rail_sansad",
+                                    f.get("as_of") or "", -len(f["value"])))
     return best["value"]
 
 
@@ -1147,6 +1206,9 @@ def build_row(c: Cluster, facts: list[dict], today: date) -> dict:
     elif latest_list and latest_list["value"] == "taken_up":
         status, status_as_of, status_fact = "under_construction", latest_list.get("as_of"), latest_list
         land = _latest(facts, "land_stage")
+        cells = [f for f in facts if f["field"] == "status_text" and f["source"] in OFFICIAL_SOURCES]
+        if land and any((f.get("as_of") or "") > (land.get("as_of") or "") for f in cells):
+            land = None  # a newer status cell says something else ('Design & drawings have been taken up')
         work = [f for f in facts if f["source"] in OFFICIAL_SOURCES and (
             (f["field"] == "progress_pct" and (f["value"] or 0) > 0)
             or (f["field"] == "section" and f["value"].get("status") in ("in_progress", "commissioned")))]
@@ -1337,6 +1399,7 @@ def snapshot(engine, cfg: dict | None = None, *, today: date | None = None, run_
                 stats["quotes_verified" if f["quote_verified"] else "quotes_unverified"] += f["source"] != "config"
                 all_facts.append({**f, "project_key": rid})
             rows[rid] = row
+    stats["superseded_plans"] = drop_superseded_plans(rows)
     stats["projects"] = len(rows)
     geoms = (geometry if geometry is not None else rail_geo.geometries(engine, rows, cfg, log=log))
     # ---- write

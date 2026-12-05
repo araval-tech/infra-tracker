@@ -32,7 +32,7 @@ def test_canon_places_one_spelling_per_place():
 def _cluster(rid, name, kind, km, first_seen="2026-11-09"):
     c = rr.Cluster(rid, "rail", name, kind, km)
     c.first_seen = first_seen
-    o = rr._obs("rail_sansad", LS, name=name, kind=kind, km=km, quote="q")
+    o = rr._obs("rail_sansad", {**LS, "id": rid}, name=name, kind=kind, km=km, quote="q")  # each from its own answer
     rr._fact(o, "name", name)
     c.obs.append(o)
     return c
@@ -53,7 +53,7 @@ def test_merge_duplicates_keeps_one_page_per_work():
     out = rr.merge_duplicates([a, b, c, d, e, f, g, h, i])
     assert out == {"rail:ir-manmad-jalgaon-3rd-line-160km": "rail:ir-manmad-jalgaon-3rd-line",
                    "rail:ir-baiyyapanahalli-tohosur-doubling": "rail:ir-baiyapannahalli-hosur-doubling",
-                   "rail:ir-palwal-pirthala-doubling": "rail:nr-palwal-new-prithala-doubling"}
+                   "rail:ir-palwal-pirthala-doubling": "rail:nr-palwal-new-prithala-doubling"}  # nothing tells them apart
     assert len(a.obs) == 2 and not b.obs and b.merged_into == a.rid
     assert e.obs and f.obs and g.obs
 
@@ -178,3 +178,51 @@ def test_report_row_via_a_new_alignment_is_not_the_doubling():
     row = {"name": "Madurai-Tuticorin via Aruppukkottai 143.5 km", "agency": "Southern Railway", "states": '["Tamil Nadu"]',
            "state": "Tamil Nadu", "cost_original_cr": None, "cost_revised_cr": None}
     assert T.match_rail(row, recs)["status"] == "held"
+
+
+def test_built_line_and_doubling_survey_are_two_works():
+    """LS Q.264 (11-Mar-2026): Palwal - New Prithala New Line (10 km) completed, Palwal - Pirthala Doubling (9 km) among
+    surveys taken up. The same places, but two works: not merged."""
+    a = _cluster("rail:nr-palwal-new-prithala-doubling", "Palwal – New Prithala Doubling", "doubling", 10.0)
+    rr._fact(a.obs[0], "list_status", "completed")
+    b = rr.Cluster("rail:ir-palwal-pirthala-doubling", "rail", "Palwal – Pirthala Doubling", "doubling", 9.0)
+    b.first_seen = "2026-11-09"
+    o = rr._obs("rail_sansad", {**LS, "id": "other"}, name=b.name, kind="doubling", km=9.0, quote="q")
+    rr._survey_fact(o, "following important surveys have been taken up:")
+    b.obs.append(o)
+    assert rr.merge_duplicates([a, b]) == {}
+    # one answer listing both as rows: two works, whatever else
+    c = _cluster("rail:ir-x-y-doubling", "Xxx – Yyy Doubling", "doubling", 20.0)
+    d = _cluster("rail:ir-x-y-doubling-20km", "Xxx – Yyy doubling", "doubling", 20.0)
+    d.obs[0]["doc_id"] = c.obs[0]["doc_id"]
+    assert rr.merge_duplicates([c, d]) == {}  # both are rows of the same answer
+
+
+def test_survey_or_dpr_overtaken_by_an_approval_elsewhere_is_not_shown():
+    rows = {"rail:ir-koderma-hazaribagh-arigada-doubling": {
+                "name": "Koderma – Hazaribagh – Arigada doubling", "kind": "doubling", "length_km": 133.0,
+                "status_key": "dpr", "status_as_of": "2025-03-19", "status_fact": {"x": 1}},
+            "rail:ir-koderma-barkakana-doubling": {
+                "name": "Koderma – Barkakana Doubling", "kind": "doubling", "length_km": 133.0,
+                "status_key": "under_construction", "status_as_of": "2025-07-30", "sanction_date": "2025-06-11"},
+            "rail:ir-tindivanam-sedarapet-new-line": {
+                "name": "Tindivanam – Sedarapet New Line", "kind": "new_line", "length_km": 38.0,
+                "status_key": "survey", "status_as_of": "2026-08-05", "status_fact": {"x": 1}}}
+    assert rr.drop_superseded_plans(rows) == 1
+    assert rows["rail:ir-koderma-hazaribagh-arigada-doubling"]["status_key"] == "not_published"
+    assert rows["rail:ir-tindivanam-sedarapet-new-line"]["status_key"] == "survey"
+
+
+def test_no_progress_no_earlier_date_and_not_being_built():
+    from infra_tracker.sources import mospi_transit as T
+    parasnath = {"approval": "2019-03", "start": "2019-10", "doc_original": "2027-12", "doc_revised": "2026-03",
+                 "progress_pct": 0.0}
+    assert T.current_doc(parasnath) == ("2027-12", {"revised": "2026-03", "why": "earlier_no_progress"})
+    assert T.current_doc({**parasnath, "progress_pct": 93.0}) == ("2026-03", None)
+
+
+def test_dpr_sentence_naming_two_projects():
+    t = ("ANSWER\nDPR for Agthori (Guwahati) - Dekargaon (Tezpur) New Line Project (130 Km) and Dekargaon (Tezpur) - "
+         "Silghat New Line Project (28 Km) have been prepared. After preparation of DPR ...")
+    got = [(x["name"], x["km"]) for x in rs.dpr_prepared(t)]
+    assert got == [("Agthori – Dekargaon New Line", 130.0), ("Dekargaon – Silghat New Line", 28.0)]

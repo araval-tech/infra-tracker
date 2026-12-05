@@ -251,11 +251,17 @@ def status_block(r: dict, today: date) -> dict:
         story = item("rail.story.partly", done=fmt_km(done) or "?", total=fmt_km(total) or "?")
     elif key == "commissioned":
         story = item("rail.story.commissioned", source=source_label(sf.get("source")), date=fmt_date(as_of) or "—")
+    elif key == "sanctioned" and not r.get("sanction_date"):
+        # approved by a list of the Railways (land-delayed works), no approval date published
+        story = item("rail.story.sanctioned_listed", source=source_label(sf.get("source")), date=fmt_date(as_of) or "—")
     elif key == "sanctioned":
         story = item("rail.story.sanctioned", body=body_label(r.get("approving_body")),
                      date=fmt_date(r.get("sanction_date")) or "—")
     elif key == "sanctioned_not_started":
-        story = item("rail.story.land_stage", source=source_label(sf.get("source")), date=fmt_date(as_of) or "—")
+        # the cell said "Under land acquisition", or only "Recently sanctioned" (no land claimed then)
+        recent = (sf.get("value") if isinstance(sf, dict) else None) == "recent"
+        story = item("rail.story.recently_sanctioned" if recent else "rail.story.land_stage",
+                     source=source_label(sf.get("source")), date=fmt_date(as_of) or "—")
     elif key == "dropped":
         story = item("rail.story.dropped", source=source_label(sf.get("source")), date=fmt_date(as_of) or "—")
     elif key in NOT_APPROVED:

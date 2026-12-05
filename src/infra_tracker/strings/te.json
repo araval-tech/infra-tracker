@@ -954,6 +954,8 @@
   "rail.story.survey": "చేపట్టిన సర్వేల జాబితాలో ఉంది ({source}, {date}); ఇంకా ఆమోదం రాలేదు",
   "rail.story.dropped": "ముందుకు తీసుకెళ్లలేదు ({source}, {date})",
   "rail.story.land_stage": "ఆమోదం వచ్చింది; భూసేకరణ జరుగుతోంది ({source}, {date}); నిర్మాణం గురించి సమాచారం లేదు",
+  "rail.story.recently_sanctioned": "ఆమోదం వచ్చింది; ఇటీవల ఆమోదించినట్లు నమోదు ({source}, {date}); నిర్మాణం గురించి సమాచారం లేదు",
+  "rail.story.sanctioned_listed": "ఆమోదం వచ్చింది ({source} జాబితా, {date}); పురోగతి సమాచారం లేదు",
   "rail.story.dpr": "DPR తయారవుతోంది ({source}, {date}); ఇంకా ఆమోదం రాలేదు",
   "rail.late.not_approved": "ఇంకా ఆమోదం రాలేదు; పూర్తి తేదీ లేదు",
   "rail.what.high_speed.planned": "ప్రణాళికలో ఉన్న {km} కి.మీ. హైస్పీడ్ (బుల్లెట్ రైలు) మార్గం",

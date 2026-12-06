@@ -467,6 +467,12 @@ _NAME_FILES = {  # export file -> the kind of thing its rows name
 }
 
 
+def is_cut(text: str) -> bool:
+    """A text the source cut short ("… Pune Metro Rail Proj…"): its translation would have to guess the rest or move
+    the cut, so it stays in English (the independent check of 06-Dec-2026 found four such translations wrong)."""
+    return (text or "").rstrip().endswith(("…", "..."))
+
+
 def corridor_short(name: str) -> str:
     """The corridor's short name as the site's package titles use it (app/scripts/prepare-views.mjs corridorShort):
     without a trailing "(NH-…)" and an unclosed bracket."""
@@ -476,12 +482,23 @@ def corridor_short(name: str) -> str:
     return s
 
 
-def _place(out: dict, name, kind: str, state=None) -> None:
+def _place(out: dict, name, kind: str, state=None, weight: int = 1) -> None:
+    """Note a place; its state is voted on (`_settle`): a border project lists its neighbours' districts and seats too."""
     if isinstance(name, str) and name.strip() and not re.fullmatch(r"[\W\d_]+", name):
         n = name.strip()
-        cur = out.get(n)
-        if cur is None or (not cur.get("state") and state):
-            out[n] = {"kind": kind, "state": state if isinstance(state, str) else None}
+        cur = out.setdefault(n, {"kind": kind, "state": None, "_votes": Counter()})
+        if isinstance(state, str) and state:
+            cur["_votes"][state] += weight
+
+
+def _settle(out: dict) -> dict:
+    """Each place's state: the one most of its rows give (the tender lists and the map's towns, which name a place's
+    own state, count ten times); a tie goes to a state whose name is in the place's ("North East Delhi")."""
+    for n, cur in out.items():
+        votes = cur.pop("_votes", None) or Counter()
+        if votes:
+            cur["state"] = max(votes, key=lambda st: (votes[st], st.split()[0].lower() in n.lower()))
+    return out
 
 
 def collect(files: dict) -> dict:
@@ -498,7 +515,7 @@ def collect(files: dict) -> dict:
     for rel, kind in _NAME_FILES.items():
         for r in rows(rel):
             st = r.get("state") if isinstance(r.get("state"), str) else ((r.get("states") or [None])[0])
-            if isinstance(r.get("name"), str) and r["name"].strip():
+            if isinstance(r.get("name"), str) and r["name"].strip() and not is_cut(r["name"]):
                 nms.setdefault(r["name"].strip(), {"kind": kind, "state": st})
             if rel == "corridors.min.json" and isinstance(r.get("name"), str):
                 short = corridor_short(r["name"])
@@ -512,10 +529,13 @@ def collect(files: dict) -> dict:
             for s in r.get("states") or []:
                 _place(places, s, "state")
             _place(places, r.get("state"), "state")
+            # a district or seat of a row over several states is not known to be in the first one: no vote
+            one = st if len({x for x in (r.get("states") or []) if isinstance(x, str)} | ({r["state"]} if isinstance(
+                r.get("state"), str) else set())) <= 1 else None
             for d in r.get("districts") or []:
-                _place(places, d, "district", st)
+                _place(places, d, "district", one)
             for c in r.get("constituencies") or []:
-                _place(places, c, "Lok Sabha constituency", st)
+                _place(places, c, "Lok Sabha constituency", one)
             if rel == "metro/lines.min.json":
                 _place(places, r.get("city"), "metro city", st)
     # tenders: the states' and districts' names of the tender lists
@@ -524,16 +544,17 @@ def collect(files: dict) -> dict:
         for s in idx.get("states") or []:
             _place(places, s.get("name") or s.get("state"), "state")
             for d in s.get("districts") or []:
-                _place(places, d.get("name") if isinstance(d, dict) else d, "district", s.get("name") or s.get("state"))
+                _place(places, d.get("name") if isinstance(d, dict) else d, "district", s.get("name") or s.get("state"),
+                       10)
     for rel, o in files.items():
         if rel.startswith("tenders/") and rel.count("/") == 1 and rel != "tenders/index.json" and isinstance(o, dict):
             for r in o.get("rows") or []:
-                _place(places, r.get("district"), "district", r.get("state"))
+                _place(places, r.get("district"), "district", r.get("state"), 10)
     # metro contract awards: the work each one is for (as the corporation's awarded-tenders page writes it)
     aw = files.get("metro/awards.json")
     if isinstance(aw, dict):
         for r in aw.get("rows") or []:
-            if isinstance(r.get("what"), str) and r["what"].strip():
+            if isinstance(r.get("what"), str) and r["what"].strip() and not is_cut(r["what"]):
                 nms.setdefault(r["what"].strip(), {"kind": "metro contract awarded", "state": None})
     m = files.get("metro/index.json")
     if isinstance(m, dict):
@@ -543,8 +564,8 @@ def collect(files: dict) -> dict:
     if isinstance(geo, dict):
         for f in geo.get("features") or []:
             p = f.get("properties") or {}
-            _place(places, p.get("name"), "city or town", p.get("state"))
-    return {"place": places, "name": nms, "title": tender_sources(files)}
+            _place(places, p.get("name"), "city or town", p.get("state"), 10)
+    return {"place": _settle(places), "name": nms, "title": tender_sources(files)}
 
 
 def _geo(o):
@@ -597,7 +618,7 @@ def tender_sources(files: dict) -> dict[str, dict]:
     out: dict[str, dict] = {}
     for o in _tender_objects(files):
         src = title_source(o["title"], o.get("title_plain"))
-        if not src:
+        if not src or is_cut(src[0]):
             continue
         text, lang = src
         need = [l for l in TITLE_LANGS if l != "hi" or not (o.get("title_plain") or {}).get("hi")]
@@ -1258,7 +1279,13 @@ def repair(engine, wanted: dict, *, client=None, budget_usd: float = 1.0, kinds:
 # cannot see a changed meaning that keeps every number and name ("2 Nos. of 600 mm" read as two culverts in all, a
 # link road read as an end point, a newer name for a place, a cut-off word moved). A translation is exported only when
 # the judge passed it. Names and places are judged by Sonnet, tender titles by JUDGE_MODEL["title"].
-JUDGE_VERSION = "2026-12-06.1"
+JUDGE_PREV = "2026-12-06.1"  # what it refused is not read again by the daily run (new translations are)
+JUDGE_VERSION = "2026-12-06.3"  # .2: names spelt from the source letter by letter, typos and old spellings kept, words
+                                # with another everyday meaning, relations of road numbers and rivers (second check);
+                                # .3: what the script cannot write and established spellings are not errors, a refusal
+                                # names a concrete error (.2 refused 40 % of Tamil for its script)
+# verdicts that count, older first: the newest one a translation has decides (.3 read what .2 refused)
+JUDGE_ACCEPTED = ("2026-12-06.2", "2026-12-06.3")
 JUDGE_MODEL = {"place": os.environ.get("I18N_JUDGE_PLACE", "claude-sonnet-5-5"),
                "name": os.environ.get("I18N_JUDGE_NAME", "claude-sonnet-5-5"),
                "title": os.environ.get("I18N_JUDGE_TITLE", "claude-sonnet-5-5")}
@@ -1272,13 +1299,21 @@ Marathi (mr), Telugu (te), Tamil (ta) and Gujarati (gu). Readers trust the trans
 For each translation decide whether it is WRONG. It is WRONG when any of these holds:
 - the meaning differs from the source in any way, even slightly;
 - a number is changed, dropped, added, or now counts something else ("1000 mm and 2 Nos. 600 mm" is three pipes, not two);
-- a name of a place, village, road, river, station, scheme or office is dropped, added, swapped, misspelt beyond the \
-normal spelling of that language (a consonant added or dropped, an aspirate added or dropped, an extra syllable), \
-replaced by another, older or newer name (Tumkur must not become Tumakuru; Allahabad must not become Prayagraj), or \
-translated as if it were an ordinary word ("Nail" in "Katal Ki Nail" is a name, not a drain);
+- a name of a place, village, road, river, station, scheme or office is dropped, added, swapped, or replaced by another, \
+older or newer name (Tumkur must not become Tumakuru; Mohindergarh must not become Mahendragarh; Allahabad must not \
+become Prayagraj), or translated as if it were an ordinary word ("Nail" in "Katal Ki Nail" is a name, not a drain);
+- a name is not spelt from the source's letters: read the name syllable by syllable in the target script exactly as the \
+language's readers would pronounce it, and compare with the source. WRONG if a syllable is added or dropped (Telugu \
+మీనసురుట్టి reads "Meenasurutti" for "Meensurutti": WRONG; a final consonant needs its virama), if a consonant or an \
+aspirate is added or dropped (Hnahthial, Ramgarhdeeha), or if a misspelling in the source is "corrected" (Ratnaigiri \
+must stay Ratnaigiri, not Ratnagiri). Names from Mizoram, the North-East, Kerala and Tamil Nadu need particular care;
+- a word is rendered by a word whose everyday meaning in the language is different (an emergency evacuation system as \
+a "drainage" system; "across the river", a bridge over it, as "on the far side of the river");
 - the kind of work is changed, dropped or added (construction, repair, special repair, maintenance, survey, widening, \
 4-laning, supply, consultancy ...);
-- a relation is changed: from / to / up to / via / near / in front of / including / which road is worked on. In UP and \
+- a relation is changed: from / to / up to / via / near / in front of / including / across / which road is worked on, \
+or which road a section belongs to ("Khamgaon-Sangola connecting NH-166 section Majalgaon to Kaij" does not say the \
+section is part of NH-166). In UP and \
 MP road titles "X road to Y link road" (or "X to Y via Z link road") names one link road that is worked on, running \
 from X to Y (via Z): the translation must not make Y or "Y link road" an end point or a separate road;
 - something is added that the source does not say (a word, a place, a package, a state, a purpose), or the source is \
@@ -1288,7 +1323,16 @@ Codes, road numbers (NH-24), short forms in Latin capitals (EPC, ROB, PWD), "[na
 and ordinals, and "km" in the script are expected and are not errors. Spelling variants that a native reader would \
 accept are not errors.
 
-When unsure, call it WRONG: a wrong item hidden costs little, a wrong item shown misleads.
+What the target script cannot write is not an error. Tamil writes k / g / kh / gh with one letter (க), t / d / th / dh \
+with த or ட, p / b / ph / bh with ப, and doubles a consonant (க்க, ட்ட) where Tamil pronunciation needs it; it may \
+write j, s, sh with ஜ, ஸ, ஷ or ச. Bengali writes v and b alike (ব) and w with ও / য়. The established spelling of \
+the same name in that language (Kharagpur as காரக்பூர், Gudur as గూడూరు, Bagalkot as बागलकोट, Cherthala as \
+சேர்த்தலை, Kushinagar as कुशीनगर) is right even where it differs from the English letters; a different name (a renamed \
+place, Tumkur as Tumakuru) is not. Judge the spelling by what a native reader of that language would read aloud.
+
+Call a translation WRONG only for a concrete error you can name: what the reader would read, against what the source \
+says. When there is a concrete doubt about the meaning, a relation, a number or which place is meant, call it WRONG. \
+Never list a translation whose reason says it is fine, acceptable, ok or only unsure.
 Return JSON {"items": [{"id": <item number>, "wrong": [{"lang": "<code>", "why": "<short reason>"}]}]}: one entry per \
 item, with an empty list when every translation of it is right."""
 
@@ -1297,17 +1341,26 @@ def _jhash(text: str) -> str:
     return text_hash(text)
 
 
-def load_judgements(conn) -> dict[tuple[str, str, str, str], dict]:
+def load_judgements(conn, version: str | None = None) -> dict[tuple[str, str, str, str], dict]:
+    """The verdicts of one judge version; without one, those that count (JUDGE_ACCEPTED), the newest a translation
+    has deciding."""
     from sqlalchemy import select
     t = db.name_judgements
     out = {}
-    for r in conn.execute(select(t).where(t.c.judge_version == JUDGE_VERSION)):
-        out[(r.kind, r.source_hash, r.lang, r.text_hash)] = {"ok": bool(r.ok), "why": r.why}
+    versions = (version,) if version else JUDGE_ACCEPTED
+    for v in versions:
+        for r in conn.execute(select(t).where(t.c.judge_version == v)):
+            out[(r.kind, r.source_hash, r.lang, r.text_hash)] = {"ok": bool(r.ok), "why": r.why, "version": v}
     return out
 
 
-def judge_units(store: dict, wanted: dict, judged: dict, kinds: Iterable[str]) -> list[tuple[str, str, dict, dict]]:
-    """[(kind, source, context, {lang: translation})]: the checked model translations not judged yet."""
+def judge_units(store: dict, wanted: dict, judged: dict, kinds: Iterable[str],
+                passed: dict | None = None, only_passed: bool = True,
+                refused: dict | None = None) -> list[tuple[str, str, dict, dict]]:
+    """[(kind, source, context, {lang: translation})]: the checked model translations without a verdict in `judged`.
+    With `passed` (an earlier judge version's verdicts), not those it refused (a stricter reading need not read them
+    again), and with `only_passed` only those it passed. With `refused`, only those that version refused (a reading
+    with fewer false refusals)."""
     st = state_strings()
     out = []
     for kind in kinds:
@@ -1323,7 +1376,12 @@ def judge_units(store: dict, wanted: dict, judged: dict, kinds: Iterable[str]) -
                     continue
                 p = (check_place(text, r["text"], l) if kind == "place" else check_name(text, r["text"], l)
                      if kind == "name" else check_title(ctx["official"], text, r["text"], l))
-                if p or (kind, h, l, _jhash(r["text"])) in judged:
+                key = (kind, h, l, _jhash(ascii_digits(r["text"])))
+                prev = (passed or {}).get(key)
+                if p or key in judged or (passed is not None and not (prev or {}).get("ok")
+                                          and (only_passed or prev is not None)):
+                    continue
+                if refused is not None and (key not in refused or refused[key]["ok"]):
                     continue
                 todo[l] = ascii_digits(r["text"])
             if todo:
@@ -1353,7 +1411,7 @@ JUDGE_SCHEMA = {"type": "object", "properties": {"items": {"type": "array", "ite
     "required": ["id", "wrong"], "additionalProperties": False}}}, "required": ["items"], "additionalProperties": False}
 
 
-JUDGE_THINKING = os.environ.get("I18N_JUDGE_THINKING", "off")  # off | adaptive
+JUDGE_THINKING = os.environ.get("I18N_JUDGE_THINKING", "adaptive")  # adaptive (at low effort) | off
 
 
 def judge_params(kind: str, units: list, model: str, thinking: str | None = None) -> dict:
@@ -1410,13 +1468,18 @@ JUDGE_EST = {"place": (180, 20), "name": (550, 30), "title": (750, 40)}
 
 def judge(engine, wanted: dict, *, client=None, budget_usd: float = 0.5, use_batch: bool | None = None,
           kinds: Iterable[str] = ("place", "name", "title"), workers: int = 4, poll_s: float = 30.0,
-          max_wait_s: float = 3 * 3600, state_dir: Path | None = None, log: Callable[[str], None] = print) -> dict:
-    """Judge the checked translations not judged yet (this judge version), within `budget_usd`; store the verdicts.
-    Never raises for an API failure: unjudged translations are simply not exported yet."""
+          max_wait_s: float = 3 * 3600, state_dir: Path | None = None, prev_version: str | None = None,
+          only_passed: bool = True, refused_by: str | None = None, log: Callable[[str], None] = print) -> dict:
+    """Judge, with this judge version, the checked translations that have no verdict that counts, within
+    `budget_usd`; store the verdicts. With `prev_version`, not the ones that version refused (and with `only_passed`,
+    only the ones it passed); with `refused_by`, only the ones that version refused and this one has not read. Never
+    raises for an API failure: unjudged translations are simply not exported yet."""
     with engine.connect() as conn:
         store = load(conn)
-        judged = load_judgements(conn)
-    units = judge_units(store, wanted, judged, kinds)
+        judged = load_judgements(conn, JUDGE_VERSION) if refused_by else load_judgements(conn)
+        passed = load_judgements(conn, prev_version) if prev_version else None
+        refused = load_judgements(conn, refused_by) if refused_by else None
+    units = judge_units(store, wanted, judged, kinds, passed, only_passed, refused)
     stats = _new_stats(len(units))
     if not units:
         return stats
@@ -1609,7 +1672,24 @@ def choose(store: dict, wanted: dict, judged: dict | None = None) -> dict:
     return out
 
 
+REJECTED_FILE = config.REPO_ROOT / "config" / "i18n_rejected.toml"
+
+
+@lru_cache(maxsize=1)
+def rejected() -> frozenset[tuple[str, str]]:
+    """(lang, English text) of the translations an independent check found wrong (config/i18n_rejected.toml)."""
+    import tomllib
+    try:
+        data = tomllib.loads(REJECTED_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return frozenset()
+    return frozenset((r["lang"], r["english"]) for r in data.get("rejected", []) if r.get("lang") and r.get("english"))
+
+
 def _judged_ok(judged: dict | None, kind: str, text: str, lang: str, translation: str, why: Counter) -> bool:
+    if (lang, text) in rejected():
+        why[f"{kind}: rejected by a reviewer"] += 1
+        return False
     if not JUDGE_REQUIRED or judged is None:
         return True
     j = judged.get((kind, text_hash(text), lang, _jhash(ascii_digits(translation))))
@@ -1655,7 +1735,7 @@ def stage(files: dict, engine, *, budget_usd: float = 0.0, use_batch: bool | Non
         stats["llm"] = translate_pending(engine, wanted, client=client, budget_usd=budget_usd * 0.75,
                                          use_batch=use_batch, kinds=kinds, log=log)
         stats["judge"] = judge(engine, wanted, client=client, budget_usd=budget_usd * 0.25, use_batch=use_batch,
-                               kinds=kinds, log=log)
+                               kinds=kinds, prev_version=JUDGE_PREV, only_passed=False, log=log)
     with engine.connect() as conn:
         try:
             store = load(conn)
@@ -1729,37 +1809,48 @@ def check_dir(out_dir: Path, sample: int = 300) -> list[str]:
 
 # ------------------------------------------------------------------------------------------------ dump / import
 def dump(engine, path: Path, kinds: Iterable[str] | None = None) -> int:
-    """Write the stored translations to a JSON-lines file (gzip when the name ends in .gz)."""
+    """Write the stored translations and their judgements to a JSON-lines file (gzip when the name ends in .gz); each
+    line names its table (`_table`)."""
     from sqlalchemy import select
-    n = 0
-    t = db.name_translations
-    q = select(t)
-    if kinds:
-        q = q.where(t.c.kind.in_(list(kinds)))
     import gzip
+    n = 0
     opener = gzip.open if str(path).endswith(".gz") else open
     with engine.connect() as conn, opener(path, "wt", encoding="utf-8") as f:
-        for r in conn.execute(q):
-            f.write(json.dumps(dict(r._mapping), ensure_ascii=False) + "\n")
-            n += 1
+        for t in (db.name_translations, db.name_judgements):
+            q = select(t)
+            if kinds:
+                q = q.where(t.c.kind.in_(list(kinds)))
+            for r in conn.execute(q):
+                f.write(json.dumps({"_table": t.name, **dict(r._mapping)}, ensure_ascii=False) + "\n")
+                n += 1
     return n
 
 
 def import_file(engine, path: Path) -> int:
-    cols = {c.name for c in db.name_translations.columns}
+    """Store the rows of a `dump` file (upserts; a line without `_table` is a translation)."""
     import gzip
-    rows = []
+    tcols = {c.name for c in db.name_translations.columns}
+    jcols = {c.name for c in db.name_judgements.columns}
+    rows, judg = [], []
     opener = gzip.open if str(path).endswith(".gz") else open
     with opener(path, "rt", encoding="utf-8") as f:
-        lines = f.read().splitlines()
-    for line in lines:
-        if line.strip():
-            r = {k: v for k, v in json.loads(line).items() if k in cols}
-            if r.get("kind") and r.get("source_hash") and r.get("lang") and r.get("prompt_version"):
-                rows.append(r)
+        for line in f:
+            if not line.strip():
+                continue
+            o = json.loads(line)
+            if o.get("_table") == "name_judgements":
+                r = {k: v for k, v in o.items() if k in jcols}
+                if r.get("kind") and r.get("text_hash") and r.get("judge_version"):
+                    judg.append(r)
+            else:
+                r = {k: v for k, v in o.items() if k in tcols}
+                if r.get("kind") and r.get("source_hash") and r.get("lang") and r.get("prompt_version"):
+                    rows.append(r)
     for i in range(0, len(rows), 2000):
         _store(engine, rows[i:i + 2000])
-    return len(rows)
+    for i in range(0, len(judg), 2000):
+        _store_judgements(engine, judg[i:i + 2000])
+    return len(rows) + len(judg)
 
 
 def prune(engine, wanted: dict) -> int:

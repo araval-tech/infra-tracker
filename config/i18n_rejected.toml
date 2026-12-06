@@ -1,0 +1,108 @@
+# Translations an independent check found wrong (name_i18n.py): never exported, whatever the check and the judge say.
+# One entry per language and English text; the text is matched exactly. Added by the checks of 06-Dec-2026
+# (~/Workspace/araval/reports/kaamchaluhai-data/reality-check-2026-12-05/verify-i18n-data.md).
+
+[[rejected]]
+lang = "hi"
+english = "2- lanning of Jairampur-Pangsu pass of NH-153 (Km 40.00 to km 56.485) in Arunachal Pradesh under Arunachal Pradesh of SARDP-NE"
+why = "adds \"package\""  # hi-03
+
+[[rejected]]
+lang = "bn"
+english = "Rehabilitation and Up gradation of Charthana Jintur Section of NH 752 I Km 25100 to 47100 to 2 Lane with Paved Shoulder configuration Flexible…"
+why = "cut-off word moved"  # bn-05
+
+[[rejected]]
+lang = "mr"
+english = "Rayadurg – Tumkur New Line"
+why = "Tumkur written as the newer Tumakuru"  # mr-11
+
+[[rejected]]
+lang = "mr"
+english = "LAYING OF SEWER LINE, DIVERSION OF WATER SUPPLY LINE, HOUSE CONNECTION WORKS, TESTING, AND COMMISSIONING INCLUDING LAYING / RESTORATION OF ROAD , CONSTRUCTION OF STORM WATER DRAINS, FOOT PATH /WALKWA…"
+why = "\"including\" moved past the cut"  # mr-17
+
+[[rejected]]
+lang = "hi"
+english = "Design Verification, Supply, Installation, Testing and Commissioning of Electrical & Mechanical (E&M), Elevators & Escalators Works at Elevated Stations of PCMC-Nigdi Corridor of Pune Metro Rail Proj…"
+why = "cut-off word completed and moved"  # hi-14
+
+[[rejected]]
+lang = "bn"
+english = "Package M7: Construction of Emergency Evacuation System including connecting Foot Over Bridge from track level to road level at various locations from Delhi (Sarai Kale Khan) to Meerut Bypass (Meerut…"
+why = "evacuation system as a drainage system"  # bn-07
+
+[[rejected]]
+lang = "bn"
+english = "4L from km 0.000 to 42.040 Bhopal (Ratnaigiri Tiraha) to Vidisha (Morikodi)"
+why = "Ratnaigiri corrected to Ratnagiri"  # bn-17
+
+[[rejected]]
+lang = "mr"
+english = "across Chitravathi river-across Chitravathi river"
+why = "\"across the river\" as \"on the far side\""  # mr-10
+
+[[rejected]]
+lang = "mr"
+english = "Detailed Design Consultancy Services for Subway Environment Simulation (SES) studies & Computational Fluid Dynamics (CFD) Analysis and Sizing of Tunnel Ventilation System (TVS) and Major ECS Equipmen…"
+why = "cut-off word completed and moved"  # mr-19
+
+[[rejected]]
+lang = "te"
+english = "Meensurutti (Km.98.433) to Chidambaram (Km.129.965) of NH-227"
+why = "Meensurutti with an extra syllable"  # te-02
+
+[[rejected]]
+lang = "te"
+english = "Hnahthial-Hrangchalkawn bridge"
+why = "Hnahthial and Hrangchalkawn misspelt"  # te-18
+
+[[rejected]]
+lang = "ta"
+english = "Khamgaon-Sangola connecting NH-166 section Majalgaon to Kaij"
+why = "section made part of NH-166"  # ta-19
+
+[[rejected]]
+lang = "hi"
+english = "Lambagarh Km504.309-Km 504.809"
+why = "Lambagarh written लंबागढ़, not लामबगड़"  # round 3 hi-18
+
+[[rejected]]
+lang = "hi"
+english = "Gharaunda"
+why = "Gharaunda as the word घरौंदा, not घरौंडा"  # round 3 hi-28
+
+[[rejected]]
+lang = "mr"
+english = "6L of Kumarajapet to Veera Kaveri Raja Puram from km 43.800 to km 61.380 of NH-716B (Pkg-II)"
+why = "Kumarajapet with an added syllable"  # round 3 mr-14
+
+[[rejected]]
+lang = "mr"
+english = "Kadur"
+why = "Kadur with a dental d"  # round 3 mr-23
+
+[[rejected]]
+lang = "gu"
+english = "Near Bhandiwd village-Near Kusugal village"
+why = "source typo Bhandiwd corrected"  # round 3 gu-08
+
+[[rejected]]
+lang = "ta"
+english = "Mangalore-Villupuram (Km 0/0-56/0 & Gudiyatham bypasses)"
+why = "Mangalore as the newer Mangaluru"  # round 3 ta-01
+
+[[rejected]]
+lang = "ta"
+english = "Widening and Strengthening of Jalalabad Shamsabad Mohammadabad Saurikh Bidhuna Road (SH-163) Ch.-7.000 to 21.000 with Paved Shoulder In Distt Shahjahanpur (Fin Year 2026-27)"
+why = "Shamsabad read as Shamshabad"  # round 3 ta-09
+
+[[rejected]]
+lang = "ta"
+english = "Construction Creek bridge at T. P. 59 (Unn) connecting F.P.202 and F.P. 207E on 24.00 mt wide T .P. Road in South Zone, Surat."
+why = "Creek left as கிரீக் (Greek), Unn as the word \"your\""  # round 3 ta-16
+
+[[rejected]]
+lang = "ta"
+english = "Dabwali"
+why = "Dabwali with an added syllable"  # round 3 ta-30

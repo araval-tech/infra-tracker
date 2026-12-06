@@ -99,6 +99,8 @@ def judge(
     budget: float = typer.Option(1.0, help="Most USD to spend (estimated before sending)."),
     batch: Optional[bool] = typer.Option(None, "--batch/--direct", help="Message Batches API (half price) or direct."),
     max_wait: float = typer.Option(4 * 3600, help="Seconds to wait for a batch before leaving it to `collect`."),
+    passed_by: Optional[str] = typer.Option(None, help="Only the translations this earlier judge version passed."),
+    refused_by: Optional[str] = typer.Option(None, help="Only the translations this earlier judge version refused."),
 ):
     """The second reading: another request judges each checked translation not judged yet; only the ones it passes are
     exported."""
@@ -106,7 +108,8 @@ def judge(
 
     wanted = ni.collect(ni.load_export(Path(from_dir or config.CITIZEN_OUT)))
     console.print(ni.judge(db.get_engine(), wanted, budget_usd=budget, use_batch=batch,
-                           kinds=tuple(kind) if kind else ("place", "name"), max_wait_s=max_wait, log=_log))
+                           kinds=tuple(kind) if kind else ("place", "name"), max_wait_s=max_wait,
+                           prev_version=passed_by, refused_by=refused_by, log=_log))
 
 
 @app.command()

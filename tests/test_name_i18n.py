@@ -245,3 +245,60 @@ def test_judge_stores_a_verdict_per_language(engine):
     st2 = ni.judge(engine, wanted, client=fj, budget_usd=1.0, use_batch=False, kinds=("name",), workers=1,
                    log=lambda *_: None)
     assert st2["pending"] == 0 and len(fj.calls) == 1
+
+
+def test_dump_and_import_carry_translations_and_judgements(engine, tmp_path):
+    _store_rows(engine, "name", SONAULI, {"hi": GOOD["hi"]})
+    p = tmp_path / "d.jsonl.gz"
+    assert ni.dump(engine, p) == 2
+    other = db.get_engine(f"sqlite:///{tmp_path / 'other.db'}")
+    assert ni.import_file(other, p) == 2
+    with other.connect() as conn:
+        assert len(ni.load(conn)) == 1 and len(ni.load_judgements(conn)) == 1
+
+
+def test_cut_texts_stay_english_and_rejected_ones_are_not_exported(monkeypatch):
+    files = {"projects.min.json": {"rows": [
+        {"name": "Works at Elevated Stations of Pune Metro Rail Proj…", "state": "Maharashtra"},
+        {"name": "Bihar - UP road", "states": ["Bihar", "Uttar Pradesh"], "districts": ["Ballia"]},
+    ]}}
+    got = ni.collect(files)
+    assert "Works at Elevated Stations of Pune Metro Rail Proj…" not in got["name"]
+    assert got["place"]["Ballia"]["state"] is None
+    monkeypatch.setattr(ni, "rejected", lambda: frozenset({("hi", "Bihar - UP road")}))
+    why = ni.Counter()
+    assert not ni._judged_ok(None, "name", "Bihar - UP road", "hi", "x", why)
+    assert ni._judged_ok(None, "name", "Bihar - UP road", "mr", "x", why)
+
+
+def test_rejected_file_parses():
+    assert len(ni.rejected()) >= 12
+
+
+def test_place_state_is_voted():
+    files = {"projects.min.json": {"rows": [
+        {"name": "a", "state": "Haryana", "constituencies": ["North East Delhi"], "districts": ["Ballia"]},
+        {"name": "b", "state": "Delhi", "constituencies": ["North East Delhi"]},
+        {"name": "c", "state": "Bihar", "districts": ["Ballia"]},
+    ]}, "tenders/index.json": {"states": [{"name": "Uttar Pradesh", "districts": ["Ballia"]}]}}
+    got = ni.collect(files)["place"]
+    assert got["North East Delhi"]["state"] == "Delhi" and got["Ballia"]["state"] == "Uttar Pradesh"
+
+
+def test_newest_counting_verdict_decides(engine):
+    _store_rows(engine, "name", SONAULI, {"hi": GOOD["hi"]}, judged_ok=None)
+    key = ("name", ni.text_hash(SONAULI), "hi", ni._jhash(ni.ascii_digits(GOOD["hi"])))
+    row = {"kind": "name", "source_hash": key[1], "lang": "hi", "text_hash": key[3], "model": "m", "input_tokens": 0,
+           "output_tokens": 0, "batch_id": None, "created_at": db.now_iso()}
+    ni._store_judgements(engine, [{**row, "judge_version": ni.JUDGE_ACCEPTED[0], "ok": 0, "why": "strict"}])
+    with engine.connect() as conn:
+        assert ni.load_judgements(conn)[key]["ok"] is False
+        older = ni.load_judgements(conn, ni.JUDGE_ACCEPTED[0])
+    ni._store_judgements(engine, [{**row, "judge_version": ni.JUDGE_ACCEPTED[-1], "ok": 1, "why": None}])
+    with engine.connect() as conn:
+        assert ni.load_judgements(conn)[key]["ok"] is True
+        store = ni.load(conn)
+    wanted = {"name": {SONAULI: {"kind": "highway project", "state": "Uttar Pradesh"}}}
+    # the refused-by reading only takes what the older version refused and the current one has not read
+    assert ni.judge_units(store, wanted, {}, ("name",), refused=older)
+    assert not ni.judge_units(store, wanted, {key: {"ok": True}}, ("name",), refused=older)

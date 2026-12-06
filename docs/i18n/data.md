@@ -29,6 +29,9 @@ Official names of places, where an official source gives them:
   on 06-Dec-2026, 255 of 530 districts of the states concerned (Hindi 162: Madhya Pradesh, Chhattisgarh, Jharkhand,
   Bihar and a few in Rajasthan and Haryana; Marathi 36; Telugu 39; Bengali 8; Tamil 8; Gujarati 2; many states fill the
   field with the English name in capitals). Origin `lgd`, `ref` the LGD district code.
+- A place's state, given to the model as context and shown in the table, is the one most rows give (a border project
+  lists its neighbours' districts and seats too); the tender lists and the map's towns, which name a place's own
+  state, count ten times.
 - Everything else is written in the language's script by the model and flagged so (origin `model`) in
   `i18n/places.<lang>.json`, the per-language table a reviewer reads. No official multilingual list of Lok Sabha
   constituencies or towns was found that is open without a captcha.
@@ -51,7 +54,11 @@ Nothing the model writes is shown unchecked; a text that fails is not exported a
   k / g, c / j / s, t / d, p / b and Bengali's b / v are folded, nasals are one, a case ending glued to a name is allowed
   ("கடமதிஹாவில்"), "-gaon" may be "-gav";
 - **script**: letters of the language's script only, apart from those codes; no other Indian script;
-- a sane length, and a name cut short with "…" stays cut.
+- a sane length.
+
+A text the source cut short ("… of Pune Metro Rail Proj…", the 200-character cut of some official names and titles) is
+not translated at all: a translation has to guess the rest or move the "…", and the independent check found four such
+translations wrong. The page shows it in English.
 
 Places (`check_place`): the language's letters only (a constituency keeps "(SC)" / "(ST)"), each name word found again
 by its consonants, nothing much added. Titles (`check_title`): the official title's count of "[name withheld]" in the
@@ -63,12 +70,28 @@ The check cannot tell a wrong meaning that keeps every number, code and name ("s
 
 ## The second reading
 
-So every checked translation is read once more by another request that only judges (`judge`, `name_judgements`, judge
-version `2026-12-06.1`, Claude Sonnet 5.5): it sees the source and the translations and lists the wrong ones (meaning,
-a number counting something else, a name dropped, added, misspelt, renamed or translated as a word, the kind of work, a
-relation such as "X road to Y link road" or "via", anything added or "corrected", English left over). A model
-translation is exported only with a passing verdict for that exact text; a new one waits (in English) until it has
-one. The daily export gives a quarter of its budget to this reading.
+So every checked translation is read once more by another request that only judges (`judge`, `name_judgements`,
+Claude Sonnet 5.5 with adaptive thinking at low effort): it sees the source and the translations and lists the wrong
+ones (meaning, a number counting something else, a name dropped, added, renamed or translated as a word, the kind of
+work, a relation such as "X road to Y link road", "via", "across" a river or which road a section belongs to, anything
+added or "corrected", English left over, a word whose everyday meaning differs). Since version `2026-12-06.2` it also
+reads each name syllable by syllable as the language's readers would say it and refuses an added or dropped syllable,
+consonant or aspirate, and a source misspelling quietly corrected. Version `2026-12-06.3` adds that what the script
+cannot write (Tamil's one letter for k / g / kh / gh, Bengali's b for v) and the established spelling of the same name
+in the language are not errors, and that a refusal must name a concrete error: `.2` refused 40 % of the Tamil names for
+their script.
+
+The versions that count are `JUDGE_ACCEPTED` (`.2`, `.3`); the newest verdict a translation has decides. On
+06-Dec-2026 `.2` read every translation `.1` had passed, and `.3` read every one `.1` or `.2` refused (`.1` had refused
+Allahabad as इलाहाबाद and Bulandshahar as बुलंदशहर for "spelling"); on the independent check's
+second sample both flag the same 7 of its 8 wrong items (the eighth was a text cut short, no longer translated). A model
+translation is exported only with a passing verdict that counts, for that exact text; a new one waits (in English)
+until the daily run judges it with the current version. The daily export gives a quarter of its budget to this reading
+and does not read again what `.1` refused. `tracker i18n judge --passed-by <version>` / `--refused-by <version>` give
+the current version's reading to what an older one passed or refused.
+
+Translations a reviewer found wrong are listed in `config/i18n_rejected.toml` (language and English text) and never
+exported, whatever the check and the judge say.
 
 ## Tender titles: made, not shown
 

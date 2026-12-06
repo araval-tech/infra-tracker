@@ -1953,7 +1953,8 @@ title_plain (every tender row and detail file, as 2.34)
 Only checked translations are exported: every number, NH / SH / NE number, code and short form of the English (kept in
 Latin letters) and every name in it (found again by its consonants, read across scripts) is in the translation, in the
 language's own script, and a second, independent reading by another model request passed it (meaning, relations,
-names not changed); a place or name without one is absent, and the pages show the English. The keys are the
+names not changed), and no reviewer listed it as wrong (`config/i18n_rejected.toml`); a place or name without one is
+absent, and the pages show the English, as they do for a text the source cut short with "…". The keys are the
 English texts as exported: a page looks a name up by the text it would otherwise print (the app also matches " - " /
 " – " spellings and a name it cut short with "…"). A `title_plain` language carries the official title's count of
 "[name withheld]" (`tender_titles.withhold` drops one that does not), and the tender export check accepts the seven

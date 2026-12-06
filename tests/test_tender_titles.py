@@ -271,6 +271,142 @@ def test_offices_places_and_hindi_words_are_not_withheld(title):
     assert "Moh. " + MARK in title_mask.mask("Providing PVC pipe in Moh. Bhardwaj wali Gali in ward No. 14")
 
 
+# ------------------------------------------------------------------------- son / wife / daughter of, J&K short forms
+# (all names invented)
+@pytest.mark.parametrize("title, gone, kept", [
+    # S/O, W/O, D/O between two names, any case, with or without dots and spaces
+    ("C/o road with metaling and lining wall from main to Ravi Kumar S/O Mohan Lal at Abadpora",
+     ["Ravi", "Mohan", "S/O"], ["C/o road", "from main to", "at Abadpora"]),
+    ("Road from the house of Sita Devi w/o Ram Prasad to the main road", ["Sita", "Prasad", "w/o"],
+     ["to the main road"]),
+    ("Lane near Ravi Kumar s / o Mohan Lal in ward 4", ["Ravi", "Mohan"], ["in ward 4"]),
+    ("LANE NEAR RAVI KUMAR S/O. MOHAN LAL IN WARD 4", ["RAVI", "MOHAN"], ["IN WARD 4"]),
+    # the first name withheld already, the parent's not; and the names listed after "and others,"
+    ("C/o road from main to [name withheld] S/O Gh. Mohan Bhat at Abadpora", ["Mohan", "Bhat", "S/O"], ["at Abadpora"]),
+    ("CC path near house of [name withheld] to Ravi Kumar Khan D/O Mohan Khan and others,Suresh Khan Ramesh khan and "
+     "others at Kashpot", ["Ravi", "Mohan", "Suresh", "Ramesh"], ["near house of", "and others at Kashpot"]),
+    ("Foot bridge on the land of [name withheld]/B, W/O sunita D/B. under the village of Hezamara",
+     ["sunita", "W/O", "/B"], ["on the land of", "under the village of Hezamara"]),
+    ("Path near house of [name withheld] and [name withheld] S/o Ravi Kumar R/o Neeru Tulail", ["Ravi"],
+     ["R/o Neeru Tulail"]),
+    # NHO (near house of) without "of"; "to House <name>"; H/O, H/o., L/O, NLO and a bare HO with a name
+    ("Construction of steps lane NHO Ravi Kumar Sofi ward no 5 Hollin", ["Ravi", "Sofi"],
+     ["lane NHO", "ward no 5 Hollin"]),
+    ("Repair of drain from PWD Road NHO of [name withheld] to House Abdul Rahim Bhat, ward no. 4", ["Rahim", "Bhat"],
+     ["to House", "ward no. 4"]),
+    ("Construction of R-Wall near L/O Ab. Rafiq Check Chandergair opposite culvert.", ["Rafiq"],
+     ["L/O", "Check Chandergair opposite culvert"]),
+    ("CC ROAD WORK IN Bajaar chouk from HO Ravi kaka HO Pawar AT WARD 3", ["Ravi", "Pawar"], ["AT WARD 3"]),
+    ("Lane from Main road to H/o. Ab. Rafiq Sofi to Tariq Ahmad Qazi at Pati", ["Rafiq", "Tariq"],
+     ["Main road", "at Pati"]),
+    # the other end of the stretch, beside a withheld name ("near house of [X] to <name>"), or the rest of that name
+    ("C/O tile path from H/O [name withheld] to Ali Rahman at Dargund", ["Ali", "Rahman"], ["at Dargund"]),
+    ("Path from the house of [name withheld] to Rafiq Ah Dar Awantipora.", ["Rafiq", "Dar "], ["Awantipora"]),
+    ("C/O link road from Mukesh to [name withheld] house Bhalot km 0/00 to 0/200", ["Mukesh"], ["house Bhalot"]),
+    ("Tile path near house of [name withheld] Tariq Bhat at Bangran", ["Tariq", "Bhat"], ["at Bangran"]),
+    ("Mandir ke Nikat se Ravi Gupta avam Shyam [name withheld] ke awas tak", ["Gupta", "avam Shyam"], ["ke awas tak"]),
+    ("Tiled lane from Gh Rafiq Ud Din Shah to Tariq Ud Din Sofi.", ["Rafiq", "Tariq"], ["Tiled lane from"]),
+    ("Road from Ramgarh to Upper Dhar upto Ex Havaldar Mohd Tariq at village Dhar", ["Tariq"],
+     ["Ex Havaldar", "at village Dhar"]),
+    ("Lane and drain from the house of Retired Master to Sh. Ravi Chand Ji Ward no 21 Udhampur", ["Ravi"],
+     ["Retired Master", "Ward no 21 Udhampur"]),
+])
+def test_kin_and_short_forms_are_withheld(title, gone, kept):
+    m = title_mask.mask(title)
+    assert MARK in m and title_mask.mask(m) == m, m
+    assert not any(g in m for g in gone), m
+    assert all(k in m for k in kept), m
+
+
+# the verifier's re-scan of the stored titles (names invented)
+@pytest.mark.parametrize("title, gone, kept", [
+    # a resident's house, plot, field or farm in the ward lists, after a drain / road / school word, Mandal a surname
+    ("W-24 CONSTRUCTION OF C.C. ROAD WITH DRAIN RAVI YADAV HOUSE TO TALIYA TAK", ["RAVI"],
+     ["WITH DRAIN", "TALIYA TAK"]),
+    ("CONSTRUCTION OF PAVER BLOCK ROAD FROM MAIN ROAD TO SURESH MANDAL HOUSE IN WARD NO-09", ["SURESH", "MANDAL"],
+     ["HOUSE IN WARD NO-09"]),
+    ("Construction of Pcc Road in Ward No 01 From H/O Ravi Mandal To Dhanhar Basti", ["Ravi"], ["To Dhanhar Basti"]),
+    ("Road from Konch Road Sita Devi plot towards Mohan Narayan plot", ["Sita", "Mohan"], ["Konch Road"]),
+    ("Road passing by Mohan Singhs field up to the village", ["Mohan"], [MARK + "'s field", "up to the village"]),
+    ("Road from Mukeshs field on the PWD Road towards the canal", ["Mukesh"], ["field on the PWD Road"]),
+    ("Repair of the road to the house of Sh. Mela Singh and others in Tehsil Una", ["Mela"], ["and others"]),
+    # names at the ends of a stretch in a title that lists residents; via / towards / near with a given name
+    ("Construction of CC Road from [name withheld] to Sumit Rathi in ward 25", ["Sumit"], ["in ward 25"]),
+    ("Paver block at ward 05 Vinod Rathod to Tower Chok", ["Vinod"], ["Tower Chok"]),
+    ("PCC road from [name withheld] house via Ravi Kumar Sinha toward Bagaan Road", ["Ravi"], ["Bagaan Road"]),
+    ("Pakki sadak Ravi Singh ke [name withheld] ke ghar tak", ["Ravi"], ["ke ghar tak"]),
+    ("Road at Govardhan Colony Mohan Tailor Wali Gali, Ward No. 20", ["Mohan"], ["Govardhan Colony", "Wali Gali"]),
+    ("CC road ward-24 Mintu ke Bagiche se Main Road", ["Mintu"], ["ke Bagiche se Main Road"]),
+    # professional and service titles, Shri with one given name, son of, properties of
+    ("CC road from Dr. Ravi Gupta house to the main road", ["Ravi", "Gupta"], ["house to the main road"]),
+    ("CC road near Captain Mohan Singh Rawat house", ["Mohan"], ["Captain"]),
+    ("Cover for the drain in the presence of Advocate Ravi Ji.", ["Ravi"], ["Advocate"]),
+    ("Kharanja road from field of [name withheld] of Shri Harminderpal towards the field", ["Harminderpal"],
+     ["towards the field"]),
+    ("Road at Lohar Gali Ravi Singh son of Mohan Singh and others", ["Ravi", "Mohan"], ["Lohar Gali", "and others"]),
+    ("Road near the properties of Ravi Dutt Joshi, Mohan Lal Pant and others in Haripur", ["Ravi", "Mohan"],
+     ["and others in Haripur"]),
+    ("Interlocking via Shri Ravi, Shiv Mandir, [name withheld] to the canal", ["Ravi"], ["Shiv Mandir", "the canal"]),
+])
+def test_resident_lists_are_withheld(title, gone, kept):
+    m = title_mask.mask(title)
+    assert MARK in m and title_mask.mask(m) == m, m
+    assert not any(g in m for g in gone), m
+    assert all(k in m for k in kept), m
+
+
+@pytest.mark.parametrize("title", [
+    # C/o construction of, S/o supply of, R/o repair of, D/o development of, M/o maintenance of, P/L, S/F
+    "Up-grade (Widening and raising of footpath, C/o New Gazebos, S/o benches, c/o entry gate) of park, sector 4",
+    "D/o Village (C/o C.C. Road and Repair of Drain in Sadarpur Colony in Village Sadarpur) Noida",
+    "M/o Road (D/o Shramik Kunj Sector-66) Noida",
+    "D/O GREEN BELT (C/O OF KACCHA FOOTPATH) IN GREEN BELT SECTOR-137.NOIDA",
+    "D/o and M/o Village (Maintenance of C C Roads and Drain Work in Village Momnanthal) Noida",
+    "R/o Ambulance road from Baloti bridge to Village Rakkar in GP Sihotu",
+    "R/O (Repair of) Restoration of rain damages on Tikken road Km 0/0 to 16/100",
+    "M/o Village (P/L CC Pavement Road and MS Jaal in Jatav Mohalla Village Hazipur) Noida",
+    "D/o Green Belt (S/F of MS Grill parallel to Elevated Road in Sector-53) Noida.",
+    "Bolero vehicle for use of govt. work to S.D.O. P.W.D. Sub Division Mandsaur for 12 month",
+    # NHO / HO in NHAI and office use, with no name after it
+    "IE for 4L pkg2 of Indore L9.00 Km in MP NHO TL35.630km",
+    "Widening of highway to 4 lane with paved shoulder under NHO on BOT (Toll) in the State of Bihar",
+    "C/O lane near HO building at Srinagar",
+    # places, temples, shops and blocks named after people, next to a withheld name or a route word
+    "Construction of Elevated Road starting from Sarai Kale Khan to Mayur Vihar, New Delhi",
+    "Construction of Bridge from Kundal Shah to Aloosa",
+    "Road safety works on the M.B Road to Ginaura Sheikh",
+    "Cement Concrete Work from [name withheld] House to Shreyanshnath Apartment in Ward No. 47",
+    "CONSTRUCTION OF P.C.C ROAD FROM [name withheld] HOUSE TO MAUNI BABA AASHRAM IN WARD NO-02",
+    "Construction Of Parking From Maa Chandi Devi Ropeway To Bus Stop",
+    "W-14 CONSTRUCTION OF C.C. ROAD WITH DRAIN [name withheld] TO TARUN VATIKA BYA SADAK CORNER",
+    "Construction of an RCC drain from Meal Road to Ravi Agro in Ward No. 10",
+    "pmgsy se hastantarit simdi se kanda malla motor margh ke km 1 se 4.80 tak",
+    "Annual maintenance on Jatkari road (portion Devi Dehra to Bakatpur) Km. 1/0 to 2/0",
+    "Hotmixing of internal roads from Tito Junction via Thorlem Bhat to [name withheld] of Azossim",
+    "C/O Tile lane from Shaban Shah Masjid to H/O [name withheld] and others at Beigh Mohalla",
+    "Construction of road from Mobile School to Yograj Mohalla pyt Malurian",
+    # hamlets, gardens, temples, halls, shops and words named after or looking like people
+    "Special repair of the road to Mohan Lal ka Dera Link Road",
+    "Special repair of the road to Bhagwan Das Chak in Govindpur",
+    "Boundary wall at Mahadev Jharkhandi Plot Nos. 2 and 3",
+    "Repair of Ramlila stage in Shri Ramlila Mela Ground at the bus stand",
+    "Construction of CC road from Chandrashekhar Mandir to Radha Govind Garden",
+    "Panchayat Bhavan to Pandit Dindayal Sabhagrah and Gothan",
+    "Road from Ravi Gupta Aara Machine to the main road in Ward No. 05",
+    "PMGSY road Charan Kalal Kass to Kalas Mohalla ward no 3",
+    "Rural road to the Major Bridge in ward 4",
+    "Hockey ground in the name of Major Dhyan Chand",
+    "Gram Nalheda me Panchyat Ghar se road tak",
+    "Construction of road to Kapoor Farm and residences in Kaladhungi",
+    "Street lights: Prakash Vyavastha hetu near the temple, ward 2",
+    "Lane via Shaheed Mohan Singh son of [name withheld] to the canal",
+    "Vikas Khand Rampur me [name withheld] ke ghar se road",
+    "CC road at Bhithiya Dr Mohan Pandey Clinic to the main road",
+])
+def test_short_forms_offices_and_places_stay(title):
+    assert title_mask.mask(title) == title and not title_mask.masked(title)
+
+
 # ---------------------------------------------------------------------------------------------- one set of names
 @pytest.mark.parametrize("official, plain, gone", [
     ("Construction of CC Road from NH-55 to Prabhakar Biswalhouse Aandamunda under DMF",

@@ -256,12 +256,17 @@ def _candidates(r: dict | None) -> list[dict]:
     return [r, *r.get("_alts", ())] if r else []
 
 
+RETRY_MARK = "-r"  # a retry's batch id ends with it (a refused retry is not tried again)
+
+
 def work(store: dict, wanted: dict, judged: dict, kinds: Iterable[str] = ("place", "name", "title"),
-         langs: Iterable[str] = ni.LANGS, hints: bool = True) -> dict[str, list[dict]]:
+         langs: Iterable[str] = ni.LANGS, hints: bool = True, retry_since: str | None = None) -> dict[str, list[dict]]:
     """{"translate": [...], "judge": [...]}: each {kind, lang, text, ctx[, refused (text, why)][, out]} the export
     wants and does not show (not checked and judged OK, not rejected by a reviewer), and Claude Code has not tried:
     with no Claude Code translation yet (translate; `refused` is the earlier model translation and why it was not
-    shown), or with one that passes the gates and has no Claude Code verdict (judge)."""
+    shown), or with one that passes the gates and has no Claude Code verdict (judge). With `retry_since` (an ISO
+    time), a Claude Code translation made since then that a gate or the judge refused and that is not itself a retry
+    is translated once more with the reason (a run stopped before its retries)."""
     st = ni.state_strings()
     rej = ni.rejected()
     ch = ni.choose(store, wanted, judged)
@@ -291,13 +296,22 @@ def work(store: dict, wanted: dict, judged: dict, kinds: Iterable[str] = ("place
                             item["refused"] = (prev["text"], why)
                     out["translate"].append(item)
                     continue
-                if _check(kind, text, ctx, cc["text"], l):
+                again = (retry_since is not None and (cc.get("created_at") or "") >= retry_since
+                         and not str(cc.get("batch_id") or "").endswith(RETRY_MARK))
+                p = _check(kind, text, ctx, cc["text"], l)
+                if p:
+                    if again:  # refused by a gate, never retried
+                        out["translate"].append({"kind": kind, "lang": l, "text": text, "ctx": ctx, "retry": 1,
+                                                 "refused": (cc["text"], "; ".join(p))})
                     continue  # tried; refused by a gate
                 key = (kind, h, l, ni._jhash(ni.ascii_digits(cc["text"])))
                 j = judged.get(key)
                 if j is None or j.get("version") != ni.CC_JUDGE_VERSION:
                     out["judge"].append({"kind": kind, "lang": l, "text": text, "ctx": ctx,
                                          "out": ni.ascii_digits(cc["text"])})
+                elif again and not j["ok"]:  # refused by the judge, never retried
+                    out["translate"].append({"kind": kind, "lang": l, "text": text, "ctx": ctx, "retry": 1,
+                                             "refused": (ni.ascii_digits(cc["text"]), j.get("why") or "judged wrong")})
     return out
 
 
@@ -318,6 +332,7 @@ class Run:
         self.lock = threading.Lock()
         self.db_lock = threading.Lock()
         self.pending: Counter = Counter()  # lang -> tasks queued or running
+        self.buf: dict[tuple[str, str, str], list] = defaultdict(list)  # (op, kind, lang) -> follow-up items
         self.stats: dict[str, Counter] = defaultdict(Counter)
         self.pause_until = 0.0
         self.stopped: str | None = None
@@ -327,18 +342,43 @@ class Run:
             self.log_dir.mkdir(parents=True, exist_ok=True)
 
     # -- queue
+    def _put_locked(self, task: dict) -> None:
+        self.seq += 1
+        self.pending[task["lang"]] += 1
+        rank = LANG_ORDER.index(task["lang"]) if task["lang"] in LANG_ORDER else 9
+        # within a language: judge before translate (finishes what is begun)
+        self.q.put(((rank, 0 if task["op"] == "judge" else 1, self.seq), task))
+
     def put(self, task: dict) -> None:
         with self.lock:
-            self.seq += 1
-            self.pending[task["lang"]] += 1
-            rank = LANG_ORDER.index(task["lang"]) if task["lang"] in LANG_ORDER else 9
-            # within a language: judge before translate (finishes what is begun), smaller kinds first
-            self.q.put(((rank, 0 if task["op"] == "judge" else 1, self.seq), task))
+            self._put_locked(task)
+
+    @staticmethod
+    def _size(op: str, kind: str) -> int:
+        return (PER_CALL if op == "translate" else JUDGE_PER_CALL)[kind]
+
+    def emit(self, items: Iterable[dict], op: str) -> None:
+        """Follow-up work (a judge of what was translated, a retry of what was refused): gathered into full calls; the
+        rest of a language is sent when nothing else of it is left (`_done`)."""
+        with self.lock:
+            for it in items:
+                key = (op, it["kind"], it["lang"])
+                lst = self.buf[key]
+                lst.append(it)
+                if len(lst) >= self._size(op, it["kind"]):
+                    self._put_locked({"op": op, "kind": it["kind"], "lang": it["lang"], "items": list(lst), "attempt": 0})
+                    lst.clear()
 
     def _done(self, lang: str) -> None:
         with self.lock:
             self.pending[lang] -= 1
             finished = self.pending[lang] == 0
+            if finished and not self.stopped:
+                for (op, kind, l), lst in self.buf.items():
+                    if l == lang and lst:
+                        self._put_locked({"op": op, "kind": kind, "lang": l, "items": list(lst), "attempt": 0})
+                        lst.clear()
+                        finished = False
         if finished and self.on_lang_done and not self.stopped:
             self.on_lang_done(lang, dict(self.stats[lang]))
 
@@ -440,7 +480,7 @@ class Run:
                          "ref": None, "model": f"claude-code/{meta['model']}",
                          "input_tokens": int(meta["usage"].get("input_tokens", 0)) // n,
                          "output_tokens": int(meta["usage"].get("output_tokens", 0)) // n,
-                         "batch_id": self.run_id, "created_at": now})
+                         "batch_id": self.run_id + (RETRY_MARK if it.get("retry") else ""), "created_at": now})
             st[f"{kind}_translated"] += 1
             p = _check(kind, it["text"], it["ctx"], v, lang)
             if p:
@@ -454,9 +494,9 @@ class Run:
         self._jsonl(f"translate-{lang}", {"kind": kind, "lang": lang, "model": meta["model"], "attempt": task["attempt"],
                                           "items": [{"source": r["source"], "out": r["text"]} for r in rows]})
         if to_judge:
-            self.add(to_judge, "judge")
+            self.emit(to_judge, "judge")
         if retry:
-            self.add(retry, "translate")
+            self.emit(retry, "translate")
 
     def _judge(self, task: dict) -> None:
         kind, lang, units = task["kind"], task["lang"], task["items"]
@@ -494,13 +534,13 @@ class Run:
                                       "items": [{"source": u["text"], "out": u["out"], "ok": bool(ok[i]),
                                                  "why": why.get(i)} for i, u in enumerate(units)]})
         if retry:
-            self.add(retry, "translate")
+            self.emit(retry, "translate")
 
 
 def run(engine, wanted: dict, *, kinds: Iterable[str] = ("place", "name", "title"), langs: Iterable[str] = ni.LANGS,
         max_items: int | None = None, workers: int = 8, minutes: float = 30.0, retries: int = 1,
         model: str = MODEL, judge_model: str = JUDGE_MODEL, log_dir: Path | None = None, work_file: Path | None = None,
-        dry_run: bool = False, log: Callable[[str], None] = print,
+        dry_run: bool = False, retry_since: str | None = None, log: Callable[[str], None] = print,
         on_lang_done: Callable[[str, dict], None] | None = None) -> dict:
     """Translate and judge, with Claude Code, what the export wants and does not show yet (`work`); at most `max_items`
     translations of each kind (in language order), for at most `minutes`. Never raises."""
@@ -512,7 +552,7 @@ def run(engine, wanted: dict, *, kinds: Iterable[str] = ("place", "name", "title
         with engine.connect() as conn:
             store = ni.load(conn)
             judged = ni.load_judgements(conn)
-        w = work(store, wanted, judged, kinds, langs)
+        w = work(store, wanted, judged, kinds, langs, retry_since=retry_since)
         order = {l: i for i, l in enumerate(LANG_ORDER)}
         stats["work"] = {op: dict(Counter(f"{it['kind']} {it['lang']}" for it in lst)) for op, lst in w.items()}
         if work_file:

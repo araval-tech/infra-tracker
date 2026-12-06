@@ -818,8 +818,7 @@ def main(out_dir: str, *, pmtiles: str = "auto", db_path: str | None = None, tod
     # failure only leaves them in English) -> i18n/names.<lang>.json, i18n/places.<lang>.json, title_plain bn ... gu
     from . import name_i18n
     i18n_stats = name_i18n.stage(result["files"], _i18n_engine(db_path), budget_usd=i18n_budget,
-                                 cc_max=i18n_cc_max, cc_minutes=i18n_cc_minutes, cc_workers=i18n_cc_workers,
-                                 cc_log_dir=config.DATA_DIR / "logs" / "i18n-cc" if i18n_cc_max else None, log=log)
+                                 cc_max=i18n_cc_max, cc_minutes=i18n_cc_minutes, cc_workers=i18n_cc_workers, log=log)
     w = write(result, out)
     changes_export.remove_stale(out, changes)
     errs = check_dir(out)

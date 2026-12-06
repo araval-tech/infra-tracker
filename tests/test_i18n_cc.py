@@ -167,3 +167,20 @@ def test_dump_of_one_version(engine, tmp_path):
     p = tmp_path / "cc.jsonl"
     assert ni.dump(engine, p, versions=[ni.CC_VERSION]) == 1
     assert json.loads(p.read_text())["prompt_version"] == ni.CC_VERSION
+
+
+def test_a_stopped_run_retries_its_refusals_once(engine):
+    since = db.now_iso()
+    first = _cc_row(SONAULI, "ta", GOOD["ta"])
+    retried = {**_cc_row(SONAULI, "te", GOOD["te"]), "batch_id": "cc-test" + cc.RETRY_MARK}
+    ni._store(engine, [first, retried, _cc_row(SONAULI, "mr", "Sonauli गोरखपूर")])  # mr: refused by a gate
+    ni._store_judgements(engine, [{"kind": "name", "source_hash": ni.text_hash(SONAULI), "lang": l,
+                                   "text_hash": ni._jhash(ni.ascii_digits(GOOD[l])), "judge_version": ni.CC_JUDGE_VERSION,
+                                   "ok": 0, "why": "a syllable added", "model": "j", "input_tokens": 0,
+                                   "output_tokens": 0, "batch_id": None, "created_at": since} for l in ("ta", "te")])
+    with engine.connect() as conn:
+        store, judged = ni.load(conn), ni.load_judgements(conn)
+    w = cc.work(store, WANTED, judged, langs=("ta", "te", "mr"), retry_since=since)
+    tr = {it["lang"]: it for it in w["translate"]}
+    assert set(tr) == {"ta", "mr"} and tr["ta"]["refused"][1] == "a syllable added" and tr["ta"]["retry"] == 1
+    assert not cc.work(store, WANTED, judged, langs=("ta", "te", "mr"))["translate"]  # without it: tried, left

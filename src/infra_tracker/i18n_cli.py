@@ -175,6 +175,9 @@ def cc(
     log_dir: Optional[str] = typer.Option(None, "--log-dir", help="Write every call's items and verdicts here (JSONL)."),
     work_file: Optional[str] = typer.Option(None, "--work-file", help="Write the work list here (JSONL)."),
     dry_run: bool = typer.Option(False, "--dry-run", help="Only write the work list and count it."),
+    retry_since: Optional[str] = typer.Option(None, "--retry-since", help="Also translate once more what a gate or "
+                                              "the judge refused in Claude Code translations made since this ISO "
+                                              "time and not retried yet (a run stopped before its retries)."),
 ):
     """Translate and judge, with headless Claude Code (no API call), the texts the export wants and does not show yet;
     the verdicts and translations go to the same tables (prompt and judge version name_i18n.CC_VERSION)."""
@@ -189,7 +192,7 @@ def cc(
     def done(l, st):
         _log(f"[i18n-cc] {l} finished: {json.dumps(st, sort_keys=True)}")
 
-    res = i18n_cc.run(eng, wanted, kinds=kinds, langs=langs, max_items=max_items, dry_run=dry_run,
+    res = i18n_cc.run(eng, wanted, kinds=kinds, langs=langs, max_items=max_items, dry_run=dry_run, retry_since=retry_since,
                       workers=workers, minutes=minutes, retries=retries, model=model or i18n_cc.MODEL,
                       judge_model=judge_model or i18n_cc.JUDGE_MODEL, log_dir=Path(log_dir) if log_dir else None,
                       work_file=Path(work_file) if work_file else None, log=_log, on_lang_done=done)

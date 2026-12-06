@@ -246,9 +246,12 @@ GET, 404 for other `/api/` paths. The workflow's bundle was checked with `wrangl
 5. **A week with Pages as the fallback**: keep `HOSTING=both`, so Pages and R2 stay current with each day's data. The
    Pages project keeps `kaamchaluhai.in` as its custom domain; it shows an error for it while the DNS points away.
    Rolling back is Cloudflare step 6, at any time.
-6. **After the week**: `HOSTING=server` (Pages gets no more deploys), then the removals below in one pull request.
+6. **Keep `HOSTING=both`** while the failover below is on: Pages is the standby copy it switches to, so it must get
+   each day's deploy. (`HOSTING=server` and the removals below only if the failover is ever retired.)
 
-## What to remove after the cutover (a later pull request)
+## What could be removed if the failover is retired (not now)
+
+While the failover Worker uses Pages as its standby, all of the Pages side stays.
 
 - **The Pages deploy**: the `deploy` job of `deploy.yml`, `scripts/deploy-site.sh`, the Pages checks of
   `app/scripts/deploy-check.mjs`, `app/wrangler.toml`, `app/public/_headers`, `_redirects`, `_routes.json`; the
@@ -262,6 +265,32 @@ GET, 404 for other `/api/` paths. The workflow's bundle was checked with `wrangl
   `sitemap.mjs`; and the in-page language re-render (`components/lang/long-tail.tsx`, `BODIES`, `inPageTitles`,
   `IN_PAGE` in `src/i18n/index.ts`) once no build uses it. Update docs/i18n/site.md and docs/deploy.md.
 - **The Pages project** `kaam-chalu-hai`: delete it at the end (that also releases its custom domain).
+
+## Failover to Cloudflare Pages (`deploy/failover/`)
+
+The server sits on one machine and one internet connection. The Worker `kaam-chalu-hai-failover` (cron, every
+minute; no route, it answers no requests) keeps the site up when either is down:
+
+- **Check**: `https://origin-test.kaamchaluhai.in/_release.txt` (always through the tunnel) must answer 200 with a
+  release name; up to 3 tries, 8 s apart, per run.
+- **Down**: the first failed run marks both DNS records (`kaamchaluhai.in`, `www`) with the comment
+  `kch-failover: suspect since <time>`; if the server is still down 3 minutes later, both records are pointed to
+  `kaam-chalu-hai.pages.dev` (proxied) with `kch-failover: on pages since <time>`. A run that finds the server well
+  again before that clears the mark. Readers see errors for about 3 to 4 minutes, then the Pages copy (with
+  `HOSTING=both` it has the same day's data; project pages there switch language in the browser).
+- **Back**: once the failover is 10 minutes old and the server answers again, both records point to the tunnel again
+  and the comment is cleared.
+- **By hand**: records pointing to Pages without the Worker's comment (a deliberate rollback) are left alone, as are
+  records that disagree with each other. To ride out planned server work without a switch, deploy with `mode=off`.
+- **State** is only the records' comment, so nothing is written while all is well.
+- **Deploy**: the workflow "Deploy the failover Worker" (by hand), with the `production` environment's
+  `CLOUDFLARE_API_TOKEN` and the secret `CF_DNS_TOKEN` (an account token "Failover Worker: kaamchaluhai.in DNS",
+  DNS edit on this zone only). Its decisions are tested (`node --test deploy/failover/test/run.test.mjs`).
+- **Test without downtime**: deploy with `check_url=https://origin-test.kaamchaluhai.in/_nope`; about 4 minutes later
+  `https://kaamchaluhai.in/_release.txt` is a 404 (Pages answers). Deploy again with no inputs; 10 or so minutes
+  later the records point to the tunnel again.
+- **See what it did**: the records' comments in the Cloudflare DNS page, and the Worker's logs (Workers & Pages →
+  kaam-chalu-hai-failover → Logs).
 
 ## Watching it
 

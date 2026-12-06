@@ -1,0 +1,77 @@
+# Deploys the failover Worker (deploy/failover: every minute it checks our server through the tunnel and points
+# kaamchaluhai.in and www to Cloudflare Pages while the server is down; docs/deploy-server.md, "Failover").
+# By hand only. The inputs exist for testing and maintenance:
+#   mode=off               the Worker runs but changes nothing (e.g. before planned server work you want to ride out)
+#   check_url=<url>        check another address; a failing one (e.g. .../_nope) makes it fail over without any downtime,
+#                          as a test; deploy again without it to go back
+name: Deploy the failover Worker
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: auto (normal) or off
+        type: choice
+        options: [auto, "off"]
+        default: auto
+      check_url:
+        description: Override the health-check address (testing only; empty = the normal one)
+        type: string
+        default: ""
+
+run-name: ${{ format('Deploy the failover Worker (mode {0}{1})', inputs.mode, inputs.check_url != '' && ', test check' || '') }}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-failover
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy kaam-chalu-hai-failover
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+    defaults:
+      run:
+        working-directory: deploy/failover
+    env:
+      WRANGLER: wrangler@4.168.0 # as scripts/deploy-site.sh
+      WRANGLER_SEND_METRICS: "false"
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Check the secrets are set
+        working-directory: .
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ] && [ -n "$CF_DNS_TOKEN" ] || {
+            echo "::error::Set CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID and CF_DNS_TOKEN in the production environment (docs/deploy-server.md)"
+            exit 1
+          }
+          [ "$CLOUDFLARE_ACCOUNT_ID" = f9fcd80ec9fe59254877a684452eb5ee ] || { echo "::error::CLOUDFLARE_ACCOUNT_ID is not this repository's account"; exit 1; }
+        env:
+          CF_DNS_TOKEN: ${{ secrets.CF_DNS_TOKEN }}
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Test the failover decisions
+        working-directory: .
+        run: node --test deploy/failover/test/run.test.mjs
+      - name: Deploy (wrangler deploy)
+        run: |
+          args=(--var "MODE:$MODE")
+          [ -n "$CHECK_URL" ] && args+=(--var "CHECK_URL:$CHECK_URL")
+          npx --yes "$WRANGLER" deploy "${args[@]}"
+        env:
+          MODE: ${{ inputs.mode }}
+          CHECK_URL: ${{ inputs.check_url }}
+      - name: Set the secret CF_DNS_TOKEN
+        run: printf '%s' "$CF_DNS_TOKEN" | npx --yes "$WRANGLER" secret put CF_DNS_TOKEN
+        env:
+          CF_DNS_TOKEN: ${{ secrets.CF_DNS_TOKEN }}

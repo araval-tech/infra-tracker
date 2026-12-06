@@ -1,0 +1,25 @@
+# Automatic failover of kaamchaluhai.in between our server (tunnel) and Cloudflare Pages (src/index.js).
+# Deployed only by .github/workflows/deploy-failover.yml; secret CF_DNS_TOKEN (DNS edit on the zone, nothing else).
+name = "kaam-chalu-hai-failover"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+preview_urls = false
+
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+MODE = "auto"
+ZONE_ID = "89bd768ed8fcd27733a805ffbd1e421e"
+HOSTS = "kaamchaluhai.in,www.kaamchaluhai.in"
+TUNNEL_TARGET = "36ce7d9d-e11d-4669-9f39-c5c64a266b9f.cfargotunnel.com"
+PAGES_TARGET = "kaam-chalu-hai.pages.dev"
+CHECK_URL = "https://origin-test.kaamchaluhai.in/_release.txt"
+ATTEMPTS = "3"
+ATTEMPT_GAP_MS = "8000"
+FAIL_MINUTES = "3"
+BACK_MINUTES = "10"
+
+[observability]
+enabled = true

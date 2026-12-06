@@ -276,8 +276,10 @@ minute; no route, it answers no requests) keeps the site up when either is down:
 - **Down**: the first failed run marks both DNS records (`kaamchaluhai.in`, `www`) with the comment
   `kch-failover: suspect since <time>`; if the server is still down 3 minutes later, both records are pointed to
   `kaam-chalu-hai.pages.dev` (proxied) with `kch-failover: on pages since <time>`. A run that finds the server well
-  again before that clears the mark. Readers see errors for about 3 to 4 minutes, then the Pages copy (with
-  `HOSTING=both` it has the same day's data; project pages there switch language in the browser).
+  again before that clears the mark. Readers see errors for about 3 to 4 minutes, then about a minute more of
+  Cloudflare 522 while Pages re-activates its custom domain (measured 06-Dec-2026: 522 from 05:10:28 to 05:11:21 UTC,
+  Pages answering from 05:11:32), then the Pages copy (with `HOSTING=both` it has the same day's data; project pages
+  there switch language in the browser).
 - **Back**: once the failover is 10 minutes old and the server answers again, both records point to the tunnel again
   and the comment is cleared.
 - **By hand**: records pointing to Pages without the Worker's comment (a deliberate rollback) are left alone, as are
@@ -286,9 +288,11 @@ minute; no route, it answers no requests) keeps the site up when either is down:
 - **Deploy**: the workflow "Deploy the failover Worker" (by hand), with the `production` environment's
   `CLOUDFLARE_API_TOKEN` and the secret `CF_DNS_TOKEN` (an account token "Failover Worker: kaamchaluhai.in DNS",
   DNS edit on this zone only). Its decisions are tested (`node --test deploy/failover/test/run.test.mjs`).
-- **Test without downtime**: deploy with `check_url=https://origin-test.kaamchaluhai.in/_nope`; about 4 minutes later
-  `https://kaamchaluhai.in/_release.txt` is a 404 (Pages answers). Deploy again with no inputs; 10 or so minutes
-  later the records point to the tunnel again.
+- **Testing it costs about a minute of real downtime** (the Pages re-activation above): deploy with
+  `check_url=https://origin-test.kaamchaluhai.in/_nope`; about 4 minutes later the records point to Pages (522 for
+  about a minute, then `https://kaamchaluhai.in/_release.txt` is a 404: Pages answers). Deploy again with no inputs;
+  10 or so minutes later the records point to the tunnel again. Tested once on 06-Dec-2026 (the switch to Pages
+  worked; the way back was done by hand, so the Worker's own failback is covered by the unit tests only).
 - **See what it did**: the records' comments in the Cloudflare DNS page, and the Worker's logs (Workers & Pages →
   kaam-chalu-hai-failover → Logs).
 

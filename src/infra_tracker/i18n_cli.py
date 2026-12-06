@@ -178,6 +178,8 @@ def cc(
     retry_since: Optional[str] = typer.Option(None, "--retry-since", help="Also translate once more what a gate or "
                                               "the judge refused in Claude Code translations made since this ISO "
                                               "time and not retried yet (a run stopped before its retries)."),
+    shard: Optional[str] = typer.Option(None, help="i/n: only the texts in share i of n (to run n processes side by "
+                                        "side on one language)."),
 ):
     """Translate and judge, with headless Claude Code (no API call), the texts the export wants and does not show yet;
     the verdicts and translations go to the same tables (prompt and judge version name_i18n.CC_VERSION)."""
@@ -193,6 +195,7 @@ def cc(
         _log(f"[i18n-cc] {l} finished: {json.dumps(st, sort_keys=True)}")
 
     res = i18n_cc.run(eng, wanted, kinds=kinds, langs=langs, max_items=max_items, dry_run=dry_run, retry_since=retry_since,
+                      shard=tuple(int(x) for x in shard.split('/')) if shard else None,
                       workers=workers, minutes=minutes, retries=retries, model=model or i18n_cc.MODEL,
                       judge_model=judge_model or i18n_cc.JUDGE_MODEL, log_dir=Path(log_dir) if log_dir else None,
                       work_file=Path(work_file) if work_file else None, log=_log, on_lang_done=done)

@@ -540,7 +540,8 @@ class Run:
 def run(engine, wanted: dict, *, kinds: Iterable[str] = ("place", "name", "title"), langs: Iterable[str] = ni.LANGS,
         max_items: int | None = None, workers: int = 8, minutes: float = 30.0, retries: int = 1,
         model: str = MODEL, judge_model: str = JUDGE_MODEL, log_dir: Path | None = None, work_file: Path | None = None,
-        dry_run: bool = False, retry_since: str | None = None, log: Callable[[str], None] = print,
+        dry_run: bool = False, retry_since: str | None = None, shard: tuple[int, int] | None = None,
+        log: Callable[[str], None] = print,
         on_lang_done: Callable[[str, dict], None] | None = None) -> dict:
     """Translate and judge, with Claude Code, what the export wants and does not show yet (`work`); at most `max_items`
     translations of each kind (in language order), for at most `minutes`. Never raises."""
@@ -553,6 +554,9 @@ def run(engine, wanted: dict, *, kinds: Iterable[str] = ("place", "name", "title
             store = ni.load(conn)
             judged = ni.load_judgements(conn)
         w = work(store, wanted, judged, kinds, langs, retry_since=retry_since)
+        if shard:  # (i, n): this process takes the texts whose hash falls in share i of n (runs side by side)
+            i, n = shard
+            w = {op: [it for it in lst if int(ni.text_hash(it["text"])[:8], 16) % n == i] for op, lst in w.items()}
         order = {l: i for i, l in enumerate(LANG_ORDER)}
         stats["work"] = {op: dict(Counter(f"{it['kind']} {it['lang']}" for it in lst)) for op, lst in w.items()}
         if work_file:

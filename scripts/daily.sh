@@ -24,8 +24,8 @@
 #                              -> enrich_events / enrich_costs (extractor datagov), unmatched rows held
 #   2c. tracker enrich daily   corridors, sourced events / costs for every project, reconciliation inputs (LLM <= $1)
 #   3. tracker export         analyst JSON (web/public/data) + web/dist/tracker.html
-#   4. tracker citizen-export  citizen site data (app/public/data, contract v2), with the names of places, projects and
-#                              tender titles in hi bn mr te ta gu (new ones translated first, LLM <= $0.6; name_i18n.py)
+#   4. tracker citizen-export  citizen site data (app/public/data, contract v2), with the names of places and projects
+#                              in hi bn mr te ta gu (new ones translated and judged first, LLM <= $0.6; name_i18n.py)
 #   5. publish + deploy        the citizen data as a bundle on the GitHub release data-latest (scripts/publish-data.sh),
 #                              then the deploy workflow (.github/workflows/deploy.yml) builds master with it and deploys;
 #                              this job waits for it, then IndexNow. The site is never built or deployed here: if
@@ -181,9 +181,10 @@ step export  "$UV" run --frozen tracker export --out web/public/data
 #     Local Government Directory (lgdirectory.gov.in web service; one request per state, at most weekly; returns at once
 #     otherwise) -> name_translations (origin lgd), used by the citizen export's i18n step
 step lgd     "$UV" run --frozen tracker i18n lgd
-# 4. the citizen export translates first what it has not translated yet (name_i18n.py: new place and project names
-#    and tender titles in hi bn mr te ta gu, checked before use; LLM <= $0.6, key file read by tender_titles.py; an API
-#    failure leaves them in English and never fails the export)
+# 4. the citizen export translates first what it has not translated yet (name_i18n.py: new place and project names in
+#    hi bn mr te ta gu, checked, then read a second time by another request; only what passes both is shown; LLM <= $0.6,
+#    key file read by tender_titles.py; an API failure leaves them in English and never fails the export). Tender titles
+#    in those languages are off (I18N_TITLES=1 turns them on: docs/i18n/data.md)
 step citizen "$UV" run --frozen tracker citizen-export --out app/public/data --i18n-budget 0.6
 # 4b. data-gap audit, report only (read-only on the DB, no fetching): data/audit/<date>.json + .md
 step audit "$UV" run --frozen tracker audit run

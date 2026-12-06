@@ -177,8 +177,8 @@ builder's own value), corridor `official_length`, an agency row for MoRTH; chang
 past its closing day is `closed`, a portal that refused us for two days is down, the index's `outage.reason` is voted
 per portal.
 2.36 (2026-12-06), additive only (see "2.36: names in the site's other languages"): `i18n/names.<lang>.json`,
-`i18n/places.<lang>.json` and `index.files.i18n` for hi bn mr te ta gu, `geo/places.geojson` names in every language,
-`title_plain` gains bn / mr / te / ta / gu (and hi where the Hindi rewrite was refused).
+`i18n/places.<lang>.json` and `index.files.i18n` for hi bn mr te ta gu, `geo/places.geojson` names in every language;
+`title_plain` may gain bn / mr / te / ta / gu (off by default).
 The NHAI records change (no version change) is in "NHAI records (no version change)".
 
 New values in existing fields on 2026-11-26 (no new field, no version change):
@@ -1945,12 +1945,15 @@ index.json files.i18n           {names: "i18n/names.{lang}.json", places: "i18n/
 geo/places.geojson features[].properties.names
                                 {<lang>: name} for every language with one (was GeoNames' Hindi and Telugu only)
 title_plain (every tender row and detail file, as 2.34)
-                                gains bn, mr, te, ta, gu, and hi where tender_titles.py made no checked Hindi title
+                                may gain bn, mr, te, ta, gu, and hi where tender_titles.py made no checked Hindi title
+                                (made and checked, but not exported unless the export runs with I18N_TITLES=1: see
+                                docs/i18n/data.md; readers must accept them whenever they appear)
 ```
 
 Only checked translations are exported: every number, NH / SH / NE number, code and short form of the English (kept in
 Latin letters) and every name in it (found again by its consonants, read across scripts) is in the translation, in the
-language's own script; a place or name without one is absent, and the pages show the English. The keys are the
+language's own script, and a second, independent reading by another model request passed it (meaning, relations,
+names not changed); a place or name without one is absent, and the pages show the English. The keys are the
 English texts as exported: a page looks a name up by the text it would otherwise print (the app also matches " - " /
 " – " spellings and a name it cut short with "…"). A `title_plain` language carries the official title's count of
 "[name withheld]" (`tender_titles.withhold` drops one that does not), and the tender export check accepts the seven

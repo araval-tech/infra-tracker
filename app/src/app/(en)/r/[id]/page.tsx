@@ -43,7 +43,7 @@ export function generateStaticParams() {
 /** Title and description from the page's own facts: status, target, cost, what it is and where. */
 function seo(id: string) {
   const r = getRailProject(id);
-  const name = distinctName('r', id, r.name);
+  const name = distinctName('r', id, t.named(r.name));
   const known = r.status.key !== 'not_published';
   const what = !known ? '' : facets(['status', r.facts.target ? 'target' : null, r.cost.cost_cr ? 'cost' : null]);
   const titles = what ? [`${name}: ${what}`, `${name}: ${t('seo.facet.status')}`, name] : [t('seo.r_record', {name}), name];

@@ -73,11 +73,53 @@ def translate(
 
 
 @app.command()
+def repair(
+    from_dir: str = typer.Option(None, "--from", help="Export directory to read the wanted texts from (default "
+                                 "app/public/data)."),
+    kind: list[str] = typer.Option(None, "--kind", help="place | name | title (default: all)."),
+    budget: float = typer.Option(1.0, help="Most USD to spend (estimated before sending)."),
+    wrong: Optional[str] = typer.Option(None, help="A JSON file of [kind, English text, lang] a reviewer found wrong: "
+                                        "those are asked again, whatever the check says."),
+):
+    """Ask once more, with the checker's reasons, for each translation the check refuses (Sonnet; the answer replaces
+    the stored one and is checked again at export)."""
+    from . import name_i18n as ni
+
+    wanted = ni.collect(ni.load_export(Path(from_dir or config.CITIZEN_OUT)))
+    keys = {tuple(x) for x in json.loads(Path(wrong).read_text(encoding="utf-8"))} if wrong else None
+    console.print(ni.repair(db.get_engine(), wanted, budget_usd=budget, kinds=tuple(kind) if kind else
+                            ("place", "name", "title"), keys=keys, log=_log))
+
+
+@app.command()
+def judge(
+    from_dir: str = typer.Option(None, "--from", help="Export directory to read the wanted texts from (default "
+                                 "app/public/data)."),
+    kind: list[str] = typer.Option(None, "--kind", help="place | name | title (default: place and name)."),
+    budget: float = typer.Option(1.0, help="Most USD to spend (estimated before sending)."),
+    batch: Optional[bool] = typer.Option(None, "--batch/--direct", help="Message Batches API (half price) or direct."),
+    max_wait: float = typer.Option(4 * 3600, help="Seconds to wait for a batch before leaving it to `collect`."),
+):
+    """The second reading: another request judges each checked translation not judged yet; only the ones it passes are
+    exported."""
+    from . import name_i18n as ni
+
+    wanted = ni.collect(ni.load_export(Path(from_dir or config.CITIZEN_OUT)))
+    console.print(ni.judge(db.get_engine(), wanted, budget_usd=budget, use_batch=batch,
+                           kinds=tuple(kind) if kind else ("place", "name"), max_wait_s=max_wait, log=_log))
+
+
+@app.command()
 def collect(batch_id: str):
     """Store the results of an ended batch (its plan was saved when it was sent)."""
     from . import name_i18n as ni
 
-    console.print(ni.collect_batch(db.get_engine(), ni.client_from_env(), batch_id, log=_log))
+    eng = db.get_engine()
+    plan = json.loads(ni._state_file(None, batch_id).read_text(encoding="utf-8"))["requests"]
+    if any(v.get("judge") for v in plan.values()):
+        console.print(ni.collect_judge_batch(eng, ni.client_from_env(), batch_id, log=_log))
+    else:
+        console.print(ni.collect_batch(eng, ni.client_from_env(), batch_id, log=_log))
 
 
 @app.command()
@@ -90,7 +132,8 @@ def status(from_dir: str = typer.Option(None, "--from", help="Export directory (
     wanted = ni.collect(ni.load_export(d))
     with db.get_engine().connect() as conn:
         store = ni.load(conn)
-    ch = ni.choose(store, wanted)
+        judged = ni.load_judgements(conn)
+    ch = ni.choose(store, wanted, judged)
     res = {"wanted": {k: len(v) for k, v in wanted.items()}, "coverage": {}, "refused": dict(ch["why"].most_common(60))}
     for l in ni.LANGS:
         res["coverage"][l] = {

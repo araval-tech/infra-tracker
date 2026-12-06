@@ -101,14 +101,21 @@ def _files():
     }
 
 
-def _store_rows(engine, kind, text, langs):
+def _store_rows(engine, kind, text, langs, judged_ok=True):
     rows = [{"kind": kind, "source_hash": ni.text_hash(text), "lang": l, "prompt_version": ni.PROMPT_VERSION[kind],
              "source": text, "text": v, "origin": "model", "ref": None, "model": "m", "input_tokens": 0,
              "output_tokens": 0, "batch_id": None, "created_at": db.now_iso()} for l, v in langs.items()]
     ni._store(engine, rows)
+    if judged_ok is not None:
+        ni._store_judgements(engine, [{"kind": kind, "source_hash": ni.text_hash(text), "lang": l,
+                                       "text_hash": ni._jhash(ni.ascii_digits(v)), "judge_version": ni.JUDGE_VERSION,
+                                       "ok": int(judged_ok), "why": None, "model": "j", "input_tokens": 0,
+                                       "output_tokens": 0, "batch_id": None, "created_at": db.now_iso()}
+                                      for l, v in langs.items()])
 
 
-def test_stage_writes_checked_names_and_titles(engine):
+def test_stage_writes_checked_names_and_titles(engine, monkeypatch):
+    monkeypatch.setattr(ni, "TITLES_EXPORT", True)
     files = _files()
     _store_rows(engine, "name", SONAULI, {**GOOD, "gu": "Sonauli – ગોરખપુર"})  # the Gujarati one fails its check
     _store_rows(engine, "place", "Gorakhpur", {"hi": "गोरखपुर", "ta": "கோரக்பூர்"})
@@ -183,3 +190,58 @@ def test_a_titled_name_in_a_title_translation_is_taken_out():
     assert names.PERSON_REMOVED in items[0]["hi"]
     keep = ni.parse_items(json.dumps({"items": [{"id": 1, "hi": "मदुरै - कन्याकुमारी"}]}), 1, ("hi",))
     assert keep[0]["hi"] == "मदुरै - कन्याकुमारी"  # an honorific starts a word: कन्याकुमारी holds none
+
+
+def test_repair_asks_again_with_the_reasons_and_replaces_the_refused_one(engine):
+    wanted = {"name": {SONAULI: {"kind": "highway project", "state": "Uttar Pradesh"}}, "place": {}, "title": {}}
+    _store_rows(engine, "name", SONAULI, {"ta": "Sonauli – கோரக்பூர் 4-வழி"})  # refused: a name left in English
+    fc = FakeClient()
+    st = ni.repair(engine, wanted, client=fc, budget_usd=1.0, kinds=("name",), workers=1, log=lambda *_: None)
+    assert st["stored"] == 1 and len(fc.calls) == 1
+    assert "refused: Sonauli – கோரக்பூர் 4-வழி" in fc.calls[0]["messages"][0]["content"]
+    with engine.connect() as conn:
+        store = ni.load(conn, "name")
+    assert store[("name", ni.text_hash(SONAULI), "ta")]["text"] == GOOD["ta"]
+    assert ni.refused(store, wanted, ("name",)) == []
+
+
+def test_only_judged_translations_are_exported(engine):
+    _store_rows(engine, "name", SONAULI, {"hi": GOOD["hi"]}, judged_ok=None)   # not read a second time yet
+    _store_rows(engine, "name", SONAULI, {"bn": GOOD["bn"]}, judged_ok=False)  # the judge found it wrong
+    _store_rows(engine, "name", SONAULI, {"ta": GOOD["ta"]})
+    src = _files()["tenders/uttar-pradesh.json"]["rows"][0]["title_plain"]["en"]
+    _store_rows(engine, "title", src, {"bn": "জাহাঙ্গীরপুর লিংক রোডের বিশেষ মেরামত, কিমি 2 থেকে 4.500"})
+    files = _files()
+    ni.stage(files, engine)
+    assert SONAULI not in files["i18n/names.hi.json"]["names"]
+    assert SONAULI not in files["i18n/names.bn.json"]["names"]
+    assert files["i18n/names.ta.json"]["names"][SONAULI] == GOOD["ta"]
+    assert set(files["tenders/uttar-pradesh.json"]["rows"][0]["title_plain"]) == {"en"}  # titles: off by default
+
+
+class FakeJudge:
+    def __init__(self, wrong_lang):
+        self.calls, self.messages, self.wrong = [], self, wrong_lang
+
+    def create(self, **kw):
+        self.calls.append(kw)
+        n = sum(1 for line in kw["messages"][0]["content"].splitlines() if line[:1].isdigit())
+        return _resp([{"id": i, "wrong": [{"lang": self.wrong, "why": "a place added"}]} for i in range(1, n + 1)])
+
+
+def test_judge_stores_a_verdict_per_language(engine):
+    _store_rows(engine, "name", SONAULI, GOOD, judged_ok=None)
+    wanted = {"name": {SONAULI: {"kind": "highway project", "state": None}}, "place": {}, "title": {}}
+    fj = FakeJudge("gu")
+    st = ni.judge(engine, wanted, client=fj, budget_usd=1.0, use_batch=False, kinds=("name",), workers=1,
+                  log=lambda *_: None)
+    assert st["stored"] == 6 and len(fj.calls) == 1
+    assert "gu: " + GOOD["gu"] in fj.calls[0]["messages"][0]["content"]
+    with engine.connect() as conn:
+        j = ni.load_judgements(conn)
+    oks = {k[2]: v["ok"] for k, v in j.items()}
+    assert oks["gu"] is False and all(v for l, v in oks.items() if l != "gu")
+    # judged once: nothing to send again
+    st2 = ni.judge(engine, wanted, client=fj, budget_usd=1.0, use_batch=False, kinds=("name",), workers=1,
+                   log=lambda *_: None)
+    assert st2["pending"] == 0 and len(fj.calls) == 1

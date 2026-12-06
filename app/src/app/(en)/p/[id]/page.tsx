@@ -43,17 +43,17 @@ function seo(id: string) {
   const name = distinctName('p', pid, plain);
   const nhTag = p.nh[0] && /^\d/.test(p.nh[0]) && !new RegExp('\\b0*' + p.nh[0] + '\\b').test(plain) ? 'NH ' + p.nh[0] : null;
   const state = p.area?.state ?? null;
-  const place = [p.area?.district, state].filter(Boolean).join(', ');
+  const place = [p.area?.district, state].filter((x): x is string => !!x).map((x) => t.place(x)).join(t('list.comma'));
   const opened = p.lead?.kind === 'opened';
   const what = p.status === 'unknown' ? '' : facets(['status', opened ? 'opening' : (p.dates.scheduled_completion || p.ready.date) && p.status !== 'completed' ? 'completion' : null, p.cost.headline && 'cost']);
   const named = nhTag ? `${name} (${nhTag})` : name;
   const titles = what
-    ? [state && !plain.includes(state) ? `${named}, ${state}: ${what}` : null, `${named}: ${what}`, `${name}: ${what}`, `${name}: ${t('seo.facet.status')}`, name]
-    : [state && !plain.includes(state) ? t('seo.p_record', {name: `${named}, ${state}`}) : null, t('seo.p_record', {name: named}), t('seo.p_record', {name}), name];
+    ? [state && !plain.includes(t.place(state)) ? `${named}, ${t.place(state)}: ${what}` : null, `${named}: ${what}`, `${name}: ${what}`, `${name}: ${t('seo.facet.status')}`, name]
+    : [state && !plain.includes(t.place(state)) ? t('seo.p_record', {name: `${named}, ${t.place(state)}`}) : null, t('seo.p_record', {name: named}), t('seo.p_record', {name}), name];
   const answer = projectAnswer(p, t).parts.map((x) => x.text).join(t('list.comma'));
   const sched = p.dates.scheduled_completion?.date;
   const km = p.length_km ? Math.round(p.length_km * 10) / 10 : null;
-  const paren = [nhTag, place && !name.includes(place) ? (state && name.includes(`(${state})`) ? p.area?.district ?? null : place) : null].filter(Boolean).join(', ');
+  const paren = [nhTag, place && !name.includes(place) ? (state && name.includes(`(${t.place(state)})`) ? t.place(p.area?.district) || null : place) : null].filter(Boolean).join(', ');
   const description = describe(`${name}${paren ? ` (${paren})` : ''}: ${sentence(answer)}`, [
     km ? sentence(t('frame.list.km', {km: num(km, km % 1 ? 1 : 0)})) : null,
     p.status === 'uc_late' && sched ? sentence(t('seo.was_due', {date: date(t, sched)})) : null,

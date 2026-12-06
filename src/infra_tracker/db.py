@@ -412,6 +412,24 @@ name_translations = Table(
     Column("created_at", String(40)),
 )
 
+# an independent second reading of each checked translation (name_i18n.judge): one row per (kind, source hash, language,
+# translation hash, judge version); a model translation is exported only with ok = 1
+name_judgements = Table(
+    "name_judgements", metadata,
+    Column("kind", String(10), primary_key=True),
+    Column("source_hash", String(64), primary_key=True),
+    Column("lang", String(5), primary_key=True),
+    Column("text_hash", String(64), primary_key=True),  # sha256 of the translation judged
+    Column("judge_version", String(20), primary_key=True),
+    Column("ok", Integer, nullable=False),
+    Column("why", Text),
+    Column("model", String(60)),
+    Column("input_tokens", Integer),
+    Column("output_tokens", Integer),
+    Column("batch_id", String(80)),
+    Column("created_at", String(40)),
+)
+
 tender_project_links = Table(
     "tender_project_links", metadata,
     Column("id", String(300), primary_key=True),  # linker#project_id#tender_id

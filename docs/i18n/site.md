@@ -151,10 +151,11 @@ Tender titles are data, not strings: each one is rewritten once per language by 
 (`src/infra_tracker/tender_titles.py`, `title_plain` in the tender files; docs/architecture.md "Readable tender
 titles"). Hindi pages show the Hindi title, in Devanagari with the place names in Devanagari too (an exception to
 glossary rule 1, which is about the site's own sentences: a Hindi tender title reads as one Hindi sentence); when the
-check refused the Hindi one they show the English one. Since 06-Dec-2026 (contract 2.36, `name_i18n.py`) Bengali,
-Marathi, Telugu, Tamil and Gujarati pages show their own titles, translated from the readable English title (from the
-Hindi one for a title written in Hindi) and checked, and Hindi pages also get one where the Hindi rewrite was refused;
-titles written in Hindi show the rule-based English cleanup on English pages (no English rewrite of them is shown). The official title stays on the details panel, under
+check refused the Hindi one they show the English one. Bengali, Marathi, Telugu, Tamil and Gujarati pages show the
+English title: titles in those languages are made and checked by the backend (contract 2.36, `name_i18n.py`) but not
+exported yet, because an independent check found too many of them wrong ([data.md](data.md)); the pages show any
+`title_plain[<lang>]` the export carries (`components/tenders/title.ts`), so turning them on needs no change here.
+Titles written in Hindi show the rule-based English cleanup on English pages (no English rewrite of them is shown). The official title stays on the details panel, under
 the title on rows without one, and in the row's tooltip (`tenders.official_tip`, `tenders.detail.official_title`).
 The tender searches read the official, English and Hindi titles: Devanagari queries match the Hindi titles (Hindi
 pages load them from `d/tsearch-hi.json`).
@@ -203,7 +204,8 @@ name the build cut to 140 characters ("…") is found by its start. A name with 
   a page hands its client components the project names they show (`<WithNames names={namesIn(t.locale, data)}>`,
   `components/lang/names.tsx`); the lists and the search that load their rows in the browser load
   `d/names-<lang>.json` with them. The map's labels read `d/places-<lang>.json` (every city and town).
-- **Tender titles** show `title_plain[<lang>]`, else the English readable title, else the official one (see below).
+- **Tender titles** show `title_plain[<lang>]` when the export has one, else the English readable title, else the
+  official one (see below).
 
 ## Visitor statistics
 

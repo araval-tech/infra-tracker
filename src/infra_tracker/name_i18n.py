@@ -1148,8 +1148,409 @@ def collect_batch(engine, client, batch_id: str, stats: dict | None = None, stat
     return stats
 
 
+# ------------------------------------------------------------------------------------------------ second attempts
+REPAIR_MODEL = os.environ.get("I18N_MODEL_REPAIR", "claude-sonnet-5-5")
+
+
+def refused(store: dict, wanted: dict, kinds: Iterable[str] = ("place", "name", "title"),
+            keys: set[tuple[str, str, str]] | None = None) -> list[tuple[str, str, dict, str, str, list[str]]]:
+    """[(kind, text, context, lang, stored translation, problems)]: the stored model translations the check refuses
+    (or, with `keys`, those (kind, text, lang) whatever the check says: a translation a reviewer found wrong)."""
+    out = []
+    for kind in kinds:
+        for text, ctx in (wanted.get(kind) or {}).items():
+            langs = sorted(ctx.get("langs") or ()) if kind == "title" else LANGS
+            for l in langs:
+                r = store.get((kind, text_hash(text), l))
+                if not r or r.get("origin") != "model" or not r.get("text"):
+                    continue
+                if keys is not None:
+                    if (kind, text, l) in keys:
+                        out.append((kind, text, ctx, l, r["text"], ["a reviewer found this translation wrong"]))
+                    continue
+                p = (check_place(text, r["text"], l) if kind == "place" else check_name(text, r["text"], l)
+                     if kind == "name" else check_title(ctx["official"], text, r["text"], l))
+                if p:
+                    out.append((kind, text, ctx, l, r["text"], p))
+    return out
+
+
+def repair_prompt(kind: str, lang: str, items: list[tuple[str, str, list[str]]]) -> str:
+    what = {"place": "place names", "name": "names", "title": "tender titles"}[kind]
+    lines = [f"These {what} were translated into {LANG_NAMES[lang]} ({lang}), and a checker refused each translation "
+             "for the reason given. Write a corrected translation of each source into "
+             f"{LANG_NAMES[lang]}, following every rule above (copy every number, road number and code; write every "
+             "name in the language's script; translate every other English word; add and drop nothing). Answer with "
+             f'"{lang}" for each id.']
+    for i, (src, prev, probs) in enumerate(items, 1):
+        lines.append(f"{i}. source: {src}\n   refused: {prev}\n   reason: {'; '.join(probs)[:300]}")
+    return "\n".join(lines)
+
+
+def repair(engine, wanted: dict, *, client=None, budget_usd: float = 1.0, kinds: Iterable[str] = ("place", "name", "title"),
+           keys: set[tuple[str, str, str]] | None = None, per_request: int = 10, workers: int = 4,
+           log: Callable[[str], None] = print) -> dict:
+    """Ask once more, with the checker's reasons, for each refused translation (or each in `keys`), with Sonnet; the
+    answer replaces the stored one (same prompt version) and is checked like any other at export."""
+    with engine.connect() as conn:
+        store = load(conn)
+    todo = refused(store, wanted, kinds, keys)
+    stats = _new_stats(len(todo))
+    if not todo:
+        return stats
+    by: dict[tuple[str, str], list] = {}
+    for kind, text, ctx, l, prev, probs in todo:
+        by.setdefault((kind, l), []).append((text, ctx, prev, probs))
+    plan = []
+    for (kind, l), items in by.items():
+        for i in range(0, len(items), per_request):
+            plan.append({"kind": kind, "lang": l, "items": items[i:i + per_request]})
+    pin, pout = _price(REPAIR_MODEL)
+    est = lambda r: len(r["items"]) * (300 * pin + 200 * pout) / 1e6  # noqa: E731
+    kept, spent = [], 0.0
+    for r in plan:
+        if spent + est(r) > budget_usd:
+            continue
+        kept.append(r)
+        spent += est(r)
+    if len(kept) < len(plan):
+        stats["stopped"] = f"budget ${budget_usd:.2f} covers {sum(len(r['items']) for r in kept)} of {len(todo)}"
+    try:
+        client = client or client_from_env()
+    except Exception as exc:  # noqa: BLE001
+        stats["stopped"] = f"no client: {exc}"
+        return stats
+    from concurrent.futures import ThreadPoolExecutor
+
+    def run(r):
+        langs = (r["lang"],)
+        p = request_params(r["kind"], [(t, c) for t, c, _, _ in r["items"]], langs, REPAIR_MODEL)
+        p["messages"] = [{"role": "user", "content": repair_prompt(r["kind"], r["lang"], [(t, prev, pr) for t, _, prev, pr in r["items"]])}]
+        try:
+            resp = client.messages.create(**p)
+        except Exception as exc:  # noqa: BLE001
+            return r, None, None, f"{type(exc).__name__}: {str(exc)[:160]}"
+        if resp.stop_reason != "end_turn":
+            return r, None, resp.usage, f"stop_reason {resp.stop_reason}"
+        text = next((b.text for b in resp.content if getattr(b, "type", "") == "text"), "")
+        return r, parse_items(text, len(r["items"]), langs, redact=r["kind"] == "title"), resp.usage, None
+
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as ex:
+        for r, items, usage, err in ex.map(run, kept):
+            stats["requests"] += 1
+            if usage is not None:
+                _tally(stats, REPAIR_MODEL, usage, False)
+            if err or not items:
+                stats["failed_requests"] += 1
+                log(f"[i18n] repair {r['kind']} {r['lang']}: {err or 'no items'}")
+                continue
+            req = {"kind": r["kind"], "langs": (r["lang"],), "model": REPAIR_MODEL,
+                   "items": [(t, c) for t, c, _, _ in r["items"]]}
+            rows = _rows_for(req, items, usage, None)
+            _store(engine, rows)
+            stats["sent"] += len(r["items"])
+            stats["stored"] += len(rows)
+    return stats
+
+
+# ------------------------------------------------------------------------------------------------ the second reading
+# Every checked model translation is read once more, by another request that only judges (name_judgements): the check
+# cannot see a changed meaning that keeps every number and name ("2 Nos. of 600 mm" read as two culverts in all, a
+# link road read as an end point, a newer name for a place, a cut-off word moved). A translation is exported only when
+# the judge passed it. Names and places are judged by Sonnet, tender titles by JUDGE_MODEL["title"].
+JUDGE_VERSION = "2026-12-06.1"
+JUDGE_MODEL = {"place": os.environ.get("I18N_JUDGE_PLACE", "claude-sonnet-5-5"),
+               "name": os.environ.get("I18N_JUDGE_NAME", "claude-sonnet-5-5"),
+               "title": os.environ.get("I18N_JUDGE_TITLE", "claude-sonnet-5-5")}
+JUDGE_PER_REQUEST = {"place": 40, "name": 15, "title": 12}
+
+SYSTEM_JUDGE = """You are a strict reviewer of translations shown on a public website about Indian road, rail and \
+metro projects and government tenders. Each item gives a source text (English, or for some tender titles Hindi; for a \
+tender title also the official title the portal published) and its translations into some of Hindi (hi), Bengali (bn), \
+Marathi (mr), Telugu (te), Tamil (ta) and Gujarati (gu). Readers trust the translation; a wrong one misleads them.
+
+For each translation decide whether it is WRONG. It is WRONG when any of these holds:
+- the meaning differs from the source in any way, even slightly;
+- a number is changed, dropped, added, or now counts something else ("1000 mm and 2 Nos. 600 mm" is three pipes, not two);
+- a name of a place, village, road, river, station, scheme or office is dropped, added, swapped, misspelt beyond the \
+normal spelling of that language (a consonant added or dropped, an aspirate added or dropped, an extra syllable), \
+replaced by another, older or newer name (Tumkur must not become Tumakuru; Allahabad must not become Prayagraj), or \
+translated as if it were an ordinary word ("Nail" in "Katal Ki Nail" is a name, not a drain);
+- the kind of work is changed, dropped or added (construction, repair, special repair, maintenance, survey, widening, \
+4-laning, supply, consultancy ...);
+- a relation is changed: from / to / up to / via / near / in front of / including / which road is worked on. In UP and \
+MP road titles "X road to Y link road" (or "X to Y via Z link road") names one link road that is worked on, running \
+from X to Y (via Z): the translation must not make Y or "Y link road" an end point or a separate road;
+- something is added that the source does not say (a word, a place, a package, a state, a purpose), or the source is \
+"corrected" or completed (a typo fixed, a cut-off name finished, a "…" closed off or moved away from the end);
+- English words are left that should be translated, or the text is garbled or ungrammatical enough to be misread.
+Codes, road numbers (NH-24), short forms in Latin capitals (EPC, ROB, PWD), "[name withheld]", digits for lane counts \
+and ordinals, and "km" in the script are expected and are not errors. Spelling variants that a native reader would \
+accept are not errors.
+
+When unsure, call it WRONG: a wrong item hidden costs little, a wrong item shown misleads.
+Return JSON {"items": [{"id": <item number>, "wrong": [{"lang": "<code>", "why": "<short reason>"}]}]}: one entry per \
+item, with an empty list when every translation of it is right."""
+
+
+def _jhash(text: str) -> str:
+    return text_hash(text)
+
+
+def load_judgements(conn) -> dict[tuple[str, str, str, str], dict]:
+    from sqlalchemy import select
+    t = db.name_judgements
+    out = {}
+    for r in conn.execute(select(t).where(t.c.judge_version == JUDGE_VERSION)):
+        out[(r.kind, r.source_hash, r.lang, r.text_hash)] = {"ok": bool(r.ok), "why": r.why}
+    return out
+
+
+def judge_units(store: dict, wanted: dict, judged: dict, kinds: Iterable[str]) -> list[tuple[str, str, dict, dict]]:
+    """[(kind, source, context, {lang: translation})]: the checked model translations not judged yet."""
+    st = state_strings()
+    out = []
+    for kind in kinds:
+        for text, ctx in (wanted.get(kind) or {}).items():
+            langs = sorted(ctx.get("langs") or ()) if kind == "title" else LANGS
+            todo = {}
+            h = text_hash(text)
+            for l in langs:
+                if kind == "place" and st.get(l, {}).get(text):
+                    continue
+                r = store.get((kind, h, l))
+                if not r or r.get("origin") != "model" or not r.get("text"):
+                    continue
+                p = (check_place(text, r["text"], l) if kind == "place" else check_name(text, r["text"], l)
+                     if kind == "name" else check_title(ctx["official"], text, r["text"], l))
+                if p or (kind, h, l, _jhash(r["text"])) in judged:
+                    continue
+                todo[l] = ascii_digits(r["text"])
+            if todo:
+                out.append((kind, text, ctx, todo))
+    return out
+
+
+def judge_prompt(kind: str, units: list[tuple[str, str, dict, dict]]) -> str:
+    lines = []
+    for i, (_, text, ctx, tr) in enumerate(units, 1):
+        head = {"place": f"place ({ctx.get('kind')}{', ' + ctx['state'] if ctx.get('state') else ''})",
+                "name": f"name of a {ctx.get('kind')}", "title": "tender title"}[kind]
+        lines.append(f"{i}. [{head}] source: {text}")
+        if kind == "title" and ctx.get("official") and ctx["official"] != text:
+            lines.append(f"   official title: {ctx['official']}")
+        if kind == "title" and ctx.get("hi_ref") and ctx["hi_ref"] != text:
+            lines.append(f"   checked Hindi version (a reference for how the names sound and how the title reads): {ctx['hi_ref']}")
+        for l, v in tr.items():
+            lines.append(f"   {l}: {v}")
+    return "Judge these translations:\n" + "\n".join(lines)
+
+
+JUDGE_SCHEMA = {"type": "object", "properties": {"items": {"type": "array", "items": {
+    "type": "object", "properties": {"id": {"type": "integer"}, "wrong": {"type": "array", "items": {
+        "type": "object", "properties": {"lang": {"type": "string"}, "why": {"type": "string"}},
+        "required": ["lang", "why"], "additionalProperties": False}}},
+    "required": ["id", "wrong"], "additionalProperties": False}}}, "required": ["items"], "additionalProperties": False}
+
+
+JUDGE_THINKING = os.environ.get("I18N_JUDGE_THINKING", "off")  # off | adaptive
+
+
+def judge_params(kind: str, units: list, model: str, thinking: str | None = None) -> dict:
+    p = dict(model=model, max_tokens=16000,
+             system=[{"type": "text", "text": SYSTEM_JUDGE, "cache_control": {"type": "ephemeral"}}],
+             messages=[{"role": "user", "content": judge_prompt(kind, units)}],
+             output_config={"effort": "low", "format": {"type": "json_schema", "schema": JUDGE_SCHEMA}})
+    if (thinking or JUDGE_THINKING) == "adaptive":
+        return p  # thinking on (adaptive, at the low effort above)
+    if model.startswith("claude-haiku"):
+        p["thinking"] = {"type": "disabled"}
+    elif model.startswith("claude-sonnet-5-5"):
+        p["thinking"] = {"type": "between_tools"}
+    return p
+
+
+def _judge_rows(units: list, text: str, model: str, usage, batch_id: str | None) -> list[dict] | None:
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return None
+    by = {}
+    for it in data.get("items") or []:
+        try:
+            by[int(it.get("id"))] = {str(w.get("lang")): str(w.get("why") or "")[:300] for w in it.get("wrong") or []}
+        except (TypeError, ValueError):
+            continue
+    if len(by) < len(units):
+        return None  # an answer for every item, or none is stored
+    n = max(1, sum(len(u[3]) for u in units))
+    inp = int(getattr(usage, "input_tokens", 0) or 0) + int(getattr(usage, "cache_read_input_tokens", 0) or 0)
+    out = int(getattr(usage, "output_tokens", 0) or 0)
+    now = db.now_iso()
+    rows = []
+    for i, (kind, src, _, tr) in enumerate(units, 1):
+        wrong = by.get(i, {})
+        for l, v in tr.items():
+            rows.append({"kind": kind, "source_hash": text_hash(src), "lang": l, "text_hash": _jhash(v),
+                         "judge_version": JUDGE_VERSION, "ok": 0 if l in wrong else 1, "why": wrong.get(l),
+                         "model": model, "input_tokens": inp // n, "output_tokens": out // n, "batch_id": batch_id,
+                         "created_at": now})
+    return rows
+
+
+def _store_judgements(engine, rows: list[dict]) -> None:
+    if rows:
+        with engine.begin() as conn:
+            db.upsert(conn, db.name_judgements, rows, ["kind", "source_hash", "lang", "text_hash", "judge_version"],
+                      ["ok", "why", "model", "input_tokens", "output_tokens", "batch_id", "created_at"])
+
+
+JUDGE_EST = {"place": (180, 20), "name": (550, 30), "title": (750, 40)}
+
+
+def judge(engine, wanted: dict, *, client=None, budget_usd: float = 0.5, use_batch: bool | None = None,
+          kinds: Iterable[str] = ("place", "name", "title"), workers: int = 4, poll_s: float = 30.0,
+          max_wait_s: float = 3 * 3600, state_dir: Path | None = None, log: Callable[[str], None] = print) -> dict:
+    """Judge the checked translations not judged yet (this judge version), within `budget_usd`; store the verdicts.
+    Never raises for an API failure: unjudged translations are simply not exported yet."""
+    with engine.connect() as conn:
+        store = load(conn)
+        judged = load_judgements(conn)
+    units = judge_units(store, wanted, judged, kinds)
+    stats = _new_stats(len(units))
+    if not units:
+        return stats
+    plan = []
+    by: dict[str, list] = {}
+    for u in units:
+        by.setdefault(u[0], []).append(u)
+    for kind, us in by.items():
+        n = JUDGE_PER_REQUEST[kind]
+        for i in range(0, len(us), n):
+            plan.append({"kind": kind, "model": JUDGE_MODEL[kind], "units": us[i:i + n]})
+    batch = use_batch if use_batch is not None else len(plan) > 40
+
+    def est(r):
+        pin, pout = _price(r["model"])
+        ein, eout = JUDGE_EST[r["kind"]]
+        return len(r["units"]) * (ein * pin + eout * pout) / 1e6 * (0.5 if batch else 1.0)
+
+    kept, spent = [], 0.0
+    for r in plan:
+        if spent + est(r) > budget_usd:
+            continue
+        kept.append(r)
+        spent += est(r)
+    if len(kept) < len(plan):
+        stats["stopped"] = f"budget ${budget_usd:.2f} covers {sum(len(r['units']) for r in kept)} of {len(units)} texts"
+    if not kept:
+        return stats
+    try:
+        client = client or client_from_env()
+    except Exception as exc:  # noqa: BLE001
+        stats["stopped"] = f"no client: {exc}"
+        return stats
+    try:
+        if batch:
+            _judge_batch(engine, client, kept, stats, poll_s, max_wait_s, state_dir, log)
+        else:
+            _judge_direct(engine, client, kept, stats, workers, log)
+    except Exception as exc:  # noqa: BLE001
+        stats["stopped"] = f"{type(exc).__name__}: {str(exc)[:200]}"
+        log(f"[i18n] judge stopped: {stats['stopped']}")
+    return stats
+
+
+def _judge_direct(engine, client, plan, stats, workers, log):
+    from concurrent.futures import ThreadPoolExecutor
+
+    def run(r):
+        try:
+            resp = client.messages.create(**judge_params(r["kind"], r["units"], r["model"]))
+        except Exception as exc:  # noqa: BLE001
+            return r, None, None, f"{type(exc).__name__}: {str(exc)[:160]}"
+        if resp.stop_reason != "end_turn":
+            return r, None, resp.usage, f"stop_reason {resp.stop_reason}"
+        text = next((b.text for b in resp.content if getattr(b, "type", "") == "text"), "")
+        return r, _judge_rows(r["units"], text, r["model"], resp.usage, None), resp.usage, None
+
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as ex:
+        for r, rows, usage, err in ex.map(run, plan):
+            stats["requests"] += 1
+            if usage is not None:
+                _tally(stats, r["model"], usage, False)
+            if err or not rows:
+                stats["failed_requests"] += 1
+                log(f"[i18n] judge {r['kind']}: {err or 'incomplete answer'}")
+                continue
+            _store_judgements(engine, rows)
+            stats["sent"] += len(r["units"])
+            stats["stored"] += len(rows)
+
+
+def _judge_batch(engine, client, plan, stats, poll_s, max_wait_s, state_dir, log):
+    from anthropic.types.message_create_params import MessageCreateParamsNonStreaming
+    from anthropic.types.messages.batch_create_params import Request
+
+    by_id = {f"j{i:05d}": r for i, r in enumerate(plan)}
+    reqs = [Request(custom_id=cid, params=MessageCreateParamsNonStreaming(**judge_params(r["kind"], r["units"], r["model"])))
+            for cid, r in by_id.items()]
+    b = client.messages.batches.create(requests=reqs)
+    stats["batch"] = b.id
+    save_plan(state_dir, b.id, {k: {**v, "judge": True} for k, v in by_id.items()})
+    log(f"[i18n] judge batch {b.id}: {len(reqs)} requests, {sum(len(r['units']) for r in plan)} texts")
+    t0 = time.monotonic()
+    while True:
+        b = client.messages.batches.retrieve(b.id)
+        if b.processing_status == "ended":
+            break
+        if time.monotonic() - t0 > max_wait_s:
+            stats["stopped"] = f"judge batch {b.id} still running after {max_wait_s:.0f}s: `tracker i18n collect {b.id}`"
+            return
+        time.sleep(poll_s)
+    collect_judge_batch(engine, client, b.id, stats, state_dir, log)
+
+
+def collect_judge_batch(engine, client, batch_id: str, stats: dict | None = None, state_dir: Path | None = None,
+                        log: Callable[[str], None] = print) -> dict:
+    stats = stats if stats is not None else _new_stats(0)
+    plan = json.loads(_state_file(state_dir, batch_id).read_text(encoding="utf-8"))["requests"]
+    for res in client.messages.batches.results(batch_id):
+        r = plan.get(res.custom_id)
+        if r is None:
+            continue
+        units = [(u[0], u[1], u[2], u[3]) for u in r["units"]]
+        stats["requests"] += 1
+        if res.result.type != "succeeded":
+            stats["failed_requests"] += 1
+            continue
+        msg = res.result.message
+        _tally(stats, r["model"], msg.usage, True)
+        if msg.stop_reason != "end_turn":
+            stats["failed_requests"] += 1
+            continue
+        text = next((b.text for b in msg.content if getattr(b, "type", "") == "text"), "")
+        rows = _judge_rows(units, text, r["model"], msg.usage, batch_id)
+        if not rows:
+            stats["failed_requests"] += 1
+            continue
+        _store_judgements(engine, rows)
+        stats["sent"] += len(units)
+        stats["stored"] += len(rows)
+    return stats
+
+
 # ------------------------------------------------------------------------------------------------ choosing
-def choose(store: dict, wanted: dict) -> dict:
+# Tender titles in the other languages are made and checked but not exported: the independent check of 06-Dec-2026 found
+# 10 of 120 sampled Haiku title translations wrong (link roads read as end points, counts reassigned, aspirates dropped,
+# a district added), and a second reading caught only 7 or 8 of them while refusing 40-50 % of the rest; doing them
+# with Sonnet and a judge was over the run's spending limit (docs/i18n/data.md). I18N_TITLES=1 exports them again.
+TITLES_EXPORT = os.environ.get("I18N_TITLES", "0") == "1"
+# A model translation is exported only when the judge passed it (`judge`); I18N_JUDGE=0 exports checked ones unjudged.
+JUDGE_REQUIRED = os.environ.get("I18N_JUDGE", "1") != "0"
+
+
+def choose(store: dict, wanted: dict, judged: dict | None = None) -> dict:
     """{"place": {lang: {text: (local, origin, ref)}}, "name": {lang: {text: local}}, "title": {lang: {source: local}},
     "why": Counter}: the checked translation of every wanted text, by language."""
     st = state_strings()
@@ -1172,6 +1573,8 @@ def choose(store: dict, wanted: dict) -> dict:
             if p:
                 why[f"place {l}: {p[0].split(' [')[0]}"] += 1
                 continue
+            if not _judged_ok(judged, "place", text, l, r["text"], why):
+                continue
             out["place"][l][text] = (ascii_digits(r["text"]), "model", None)
     for text in (wanted.get("name") or {}):
         for l in LANGS:
@@ -1182,6 +1585,8 @@ def choose(store: dict, wanted: dict) -> dict:
             p = check_name(text, r["text"], l)
             if p:
                 why[f"name {l}: {p[0].split(' [')[0].split(' missing')[0].split(' added')[0]}"] += 1
+                continue
+            if not _judged_ok(judged, "name", text, l, r["text"], why):
                 continue
             out["name"][l][text] = ascii_digits(r["text"])  # the site writes 0-9 in every language
     for text, ctx in (wanted.get("title") or {}).items():
@@ -1194,9 +1599,27 @@ def choose(store: dict, wanted: dict) -> dict:
             if p:
                 why[f"title {l}: {p[0].split(' [')[0].split(' missing')[0].split(' added')[0]}"] += 1
                 continue
+            if not TITLES_EXPORT:
+                why["title: not exported"] += 1
+                continue
+            if not _judged_ok(judged, "title", text, l, r["text"], why):
+                continue
             out["title"][l][text] = ascii_digits(r["text"])
     out["why"] = why
     return out
+
+
+def _judged_ok(judged: dict | None, kind: str, text: str, lang: str, translation: str, why: Counter) -> bool:
+    if not JUDGE_REQUIRED or judged is None:
+        return True
+    j = judged.get((kind, text_hash(text), lang, _jhash(ascii_digits(translation))))
+    if j is None:
+        why[f"{kind}: not judged yet"] += 1
+        return False
+    if not j["ok"]:
+        why[f"{kind} {lang}: judged wrong"] += 1
+        return False
+    return True
 
 
 # ------------------------------------------------------------------------------------------------ the export stage
@@ -1226,15 +1649,20 @@ def stage(files: dict, engine, *, budget_usd: float = 0.0, use_batch: bool | Non
     i18n/places.<lang>.json and the new languages of title_plain."""
     wanted = collect(files)
     stats: dict = {"wanted": {k: len(v) for k, v in wanted.items()}}
+    kinds = ("place", "name", "title") if TITLES_EXPORT else ("place", "name")
     if budget_usd > 0:
-        stats["llm"] = translate_pending(engine, wanted, client=client, budget_usd=budget_usd, use_batch=use_batch,
-                                         log=log)
+        # three quarters to translating, the rest to the second reading of what was translated (judge)
+        stats["llm"] = translate_pending(engine, wanted, client=client, budget_usd=budget_usd * 0.75,
+                                         use_batch=use_batch, kinds=kinds, log=log)
+        stats["judge"] = judge(engine, wanted, client=client, budget_usd=budget_usd * 0.25, use_batch=use_batch,
+                               kinds=kinds, log=log)
     with engine.connect() as conn:
         try:
             store = load(conn)
-        except Exception:  # noqa: BLE001 - a database without the table (an old copy): English everywhere
-            store = {}
-    ch = choose(store, wanted)
+            judged = load_judgements(conn)
+        except Exception:  # noqa: BLE001 - a database without the tables (an old copy): English everywhere
+            store, judged = {}, {}
+    ch = choose(store, wanted, judged)
     from .citizen_export import CONTRACT_VERSION
     cov = {}
     for l in LANGS:

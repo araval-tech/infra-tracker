@@ -11,7 +11,7 @@ page says how those get a form in each language, how a wrong one is kept off the
 |---|---|---|---|
 | place | states, districts, Lok Sabha constituencies, metro cities, the map's cities and towns | the English name; official names first (below) | Claude Sonnet 5.5, 40 a request |
 | name | highway, state road, rail and metro project names, metro lines, corridors (and a corridor's short name), the works of metro contract awards | the official English name as the export writes it | Claude Sonnet 5.5, 12 a request |
-| title | tender titles in bn, mr, te, ta, gu, and hi where `tender_titles.py` made no checked Hindi title | the readable English title (`title_plain.en`, else the official English title); for a title written in Hindi its Hindi form (`title_plain.hi`, else the official Devanagari) | Claude Haiku 5.5, 12 a request |
+| title | tender titles in bn, mr, te, ta, gu, and hi where `tender_titles.py` made no checked Hindi title (not exported: see below) | the readable English title (`title_plain.en`, else the official English title); for a title written in Hindi its Hindi form (`title_plain.hi`, else the official Devanagari) | Claude Haiku 5.5, 12 a request |
 
 One request asks for every language at once (a text's input is paid once). Builder and company names, offices'
 names, quotes from sources and publishers' names are not translated: they stay as written and are marked `lang="en"`.
@@ -60,18 +60,42 @@ the English title they were translated from. The export's `tender_titles.withhol
 "[name withheld]" differs from the official title's (a name withheld after the translation was made).
 
 The check cannot tell a wrong meaning that keeps every number, code and name ("survey" written as "construction").
-That is what the independent sample check below measures.
+
+## The second reading
+
+So every checked translation is read once more by another request that only judges (`judge`, `name_judgements`, judge
+version `2026-12-06.1`, Claude Sonnet 5.5): it sees the source and the translations and lists the wrong ones (meaning,
+a number counting something else, a name dropped, added, misspelt, renamed or translated as a word, the kind of work, a
+relation such as "X road to Y link road" or "via", anything added or "corrected", English left over). A model
+translation is exported only with a passing verdict for that exact text; a new one waits (in English) until it has
+one. The daily export gives a quarter of its budget to this reading.
+
+## Tender titles: made, not shown
+
+Tender titles in bn, mr, te, ta and gu (and in hi where the Hindi rewrite was refused) are translated by Claude Haiku
+5.5 and checked, but not exported (`I18N_TITLES=1` exports them; the daily run then also translates new ones). The
+independent check of 06-Dec-2026 found 10 of 120 sampled title translations wrong: link roads read as end points or
+as another road, a count reassigned ("1000 mm and 2 Nos. 600 mm"), a district added, "construction" dropped, a cut
+name completed, aspirates dropped in village names. A second reading caught 7 to 8 of the 10 (Sonnet) while refusing
+40 to 50 % of all titles, which still left about 3 % wrong among those it passed. Translating them with Sonnet instead
+was projected at about $22 for the 8,045 live titles ($56 for all 20,447) plus about $9 to $23 for their second
+reading, and about $3 to $6 a day after that: over this run's $40 limit, so not done. The pages show the English
+readable title (and the official one) until a decision; names and places in the tender rows are translated.
 
 ## The store and the daily run
 
 `name_translations`: one row per (kind, sha256 of the source text, language, prompt version), with the source text,
 the output, its origin, the model and the tokens. The citizen export (`tracker citizen-export --i18n-budget 0.6` in
 `scripts/daily.sh`) collects every place, name and title it is about to write, translates the ones the store lacks
-(at most the budget, direct requests; an API failure or a missing key leaves them in English and never fails the
-export), checks them all, and writes `i18n/names.<lang>.json`, `i18n/places.<lang>.json`, `title_plain` and the
+and judges the new translations (at most the budget, three quarters to translating, a quarter to judging; direct
+requests; an API failure or a missing key leaves them in English and never fails the export), checks them all, and
+writes `i18n/names.<lang>.json`, `i18n/places.<lang>.json`, `title_plain` and the
 map's place names. `tracker i18n translate --from <export> --batch` does the same for a large backlog through the
-Message Batches API (half price); `tracker i18n status` prints coverage and the check's reasons; `tracker i18n dump` /
-`import` carry a paid run to another copy of the database. Title translations whose source no tender has any more are
+Message Batches API (half price); `tracker i18n judge --batch` gives the second reading to a backlog; `tracker i18n status` prints coverage and the
+check's and the judge's reasons; `tracker i18n repair` asks once
+more, with Sonnet and the checker's reasons, for the translations the check refused (or, with `--wrong <file>`, for the
+ones a reviewer found wrong) and replaces them; `tracker i18n dump` / `import` carry a paid run to another copy of the
+database. Title translations whose source no tender has any more are
 deleted (`prune`: a title masked again under newer rules).
 
 ## Measured, 06-Dec-2026

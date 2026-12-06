@@ -1,0 +1,487 @@
+#!/usr/bin/env bash
+# kch-pull: the server's half of a deploy (docs/deploy-server.md). Runs in the compose service `puller`
+# (docker-compose.yml, puller.Dockerfile) as the owner of the site folder, mounted at KCH_BASE (/srv/site):
+#   current -> releases/<name>   the live release; nginx serves it and finds the switch on its next request
+#   previous                     the release before it (where a rollback goes)
+#   releases/<name>/             the releases on disk: the newest KEEP_RELEASES (2), never the live or previous one
+#   incoming/, staging/          the parts being downloaded, a release being unpacked (emptied after each deploy)
+#   status.json                  the live release, the last round and the last error (`kch-pull status`)
+#   failed                       releases that failed: never tried again (a newer one is; `kch-pull retry` forgets)
+# Release names are <UTC time>-<commit>, e.g. 20261206T101500Z-c1a8736, so sorting by name sorts by age.
+#
+#   kch-pull loop     the container's command: a round now, then every KCH_INTERVAL s (300) + up to KCH_JITTER s (60)
+#   kch-pull run      one round:
+#     1. GET the GitHub release `site-server` from the public API, without a login, with If-None-Match: the last
+#        answer's ETag, so an unchanged release is a 304 with no body. Without a login GitHub counts 304s too
+#        (measured 06-Dec-2026): a round is one of the 60 requests an hour each address gets, about 12 an hour here.
+#        The release's asset site-manifest.json names the release and its parts (size, sha256)
+#     2. stop if that release is live or failed before
+#     3. stop (and log why) unless the disk has room for the parts + 1.2 x the unpacked size + KCH_DISK_MARGIN_MB (2048)
+#     4. download the parts into incoming/ (a part already there with the right sha256 is kept), check every sha256,
+#        unpack (zstd | tar) into staging/
+#     5. rsync into releases/<name>/ with --link-dest to the live release, then to staging/: a file the live release
+#        has the same becomes a hard link to it, any other a hard link to staging's copy (no second copy on disk)
+#     6. check the release through nginx BEFORE the switch (Host candidate.kch.invalid, root site/candidate), switch
+#        `current` (one rename), check it again as kaamchaluhai.in: home 200, /_release.txt names the release, a
+#        project page, the Hindi copy of it, data, the sitemap, a 404, a Range request on the map file. A failed
+#        check switches back to the release before and marks the release failed.
+#     7. delete failed releases, keep the newest KEEP_RELEASES
+#     A download, checksum or unpack that fails is tried again the next round, up to KCH_MAX_ATTEMPTS (3) times for
+#     the same release; then it is marked failed. A GitHub or network error is just tried again.
+#   kch-pull status                  status.json, the releases on disk, free disk
+#   kch-pull check                   the checks against the live release
+#   kch-pull rollback [<release>]    back to the previous release (or the one named); the release it leaves is marked
+#                                    failed, so the next round does not put it back
+#   kch-pull retry [<release>]       forget that a release failed (all of them without a name): the next round may
+#                                    deploy it again
+#   kch-pull health                  the container's health check: a round is running, or one ended < 20 minutes ago
+# By hand on the server: docker compose exec puller kch-pull <command> (in the project directory).
+# Environment: KCH_BASE (/srv/site); KCH_RELEASE_API (the GitHub API URL of the release); KCH_SOURCE_DIR (instead of
+# GitHub, a folder with site-manifest.json and the parts: tests, or a release copied by hand); KCH_CHECK_URL
+# (http://web:8080); KCH_SITE_HOST (kaamchaluhai.in); KCH_PRECHECK (1; 0 skips the check before the switch);
+# KEEP_RELEASES (2); KCH_DISK_MARGIN_MB (2048); KCH_MAX_ATTEMPTS (3); KCH_INTERVAL (300); KCH_JITTER (60).
+set -euo pipefail
+umask 022
+
+SELF="$(command -v -- "$0" 2>/dev/null || echo "$0")"
+BASE="${KCH_BASE:-/srv/site}"
+API="${KCH_RELEASE_API:-https://api.github.com/repos/araval-tech/infra-tracker/releases/tags/site-server}"
+SOURCE_DIR="${KCH_SOURCE_DIR:-}"
+CHECK_URL="${KCH_CHECK_URL:-http://web:8080}"
+SITE_HOST="${KCH_SITE_HOST:-kaamchaluhai.in}"
+CANDIDATE_HOST=candidate.kch.invalid # nginx/site.conf, map $kch_root
+PRECHECK="${KCH_PRECHECK:-1}"
+KEEP="${KEEP_RELEASES:-2}"
+MARGIN_MB="${KCH_DISK_MARGIN_MB:-2048}"
+MAX_ATTEMPTS="${KCH_MAX_ATTEMPTS:-3}"
+INTERVAL="${KCH_INTERVAL:-300}"
+JITTER="${KCH_JITTER:-60}"
+UA="kaamchaluhai-pull/1 (+https://github.com/araval-tech/infra-tracker)"
+REL="$BASE/releases"
+INCOMING="$BASE/incoming"
+STAGING="$BASE/staging"
+NAME_RE='^[0-9]{8}T[0-9]{6}Z-[0-9a-f]{7,40}$'
+PART_RE='^[0-9]{8}T[0-9]{6}Z-[0-9a-f]{7,40}[.]tar[.]zst[.]part-[0-9]{2,4}$'
+NUM_RE='^[0-9]+$'
+
+CURL=(curl -q -sS -A "$UA" --connect-timeout 20)
+case "$API" in https://*) CURL+=(--proto "=https" --proto-redir "=https") ;; esac
+
+log() { printf '%s kch-pull: %s\n' "$(date -u +%FT%TZ)" "$*"; }
+die() {
+  log "error: $*" >&2
+  exit 1
+}
+for v in KEEP MARGIN_MB MAX_ATTEMPTS INTERVAL JITTER; do
+  [[ "${!v}" =~ $NUM_RE ]] || die "$v must be a whole number (got '${!v}')"
+done
+[ "$KEEP" -ge 2 ] || die "KEEP_RELEASES: keep at least 2 releases"
+
+# ---- the state in the site folder ---------------------------------------------------------------------------------
+valid() { [[ "$1" =~ $NAME_RE ]] || die "not a release name: $1"; }
+live() {
+  local t
+  t="$(readlink "$BASE/current" 2>/dev/null || true)"
+  echo "${t#releases/}"
+}
+prev() { cat "$BASE/previous" 2>/dev/null || true; }
+releases() { find "$REL" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null | grep -E "$NAME_RE" | sort || true; }
+complete() { [ -f "$REL/$1/index.html" ] && [ -f "$REL/$1/404.html" ] && [ "$(head -n 1 "$REL/$1/_release.txt" 2>/dev/null)" = "$1" ]; }
+# <link> -> releases/<release> in one rename; relative, so it resolves the same in the nginx container
+point() {
+  ln -sfn "releases/$2" "$BASE/.$1.new"
+  mv -T "$BASE/.$1.new" "$BASE/$1"
+}
+replace() { # file content: written whole, then renamed over the old one
+  printf '%s' "$2" >"$1.new"
+  mv -T "$1.new" "$1"
+}
+remember() { replace "$BASE/previous" "$1"$'\n'; }
+is_failed() { grep -qxF -- "$1" "$BASE/failed" 2>/dev/null; }
+mark_failed() { # the newest 50 are remembered
+  is_failed "$1" || replace "$BASE/failed" "$( (grep -v '^$' "$BASE/failed" 2>/dev/null || true; echo "$1") | tail -n 50)"$'\n'
+  forget_attempts "$1"
+}
+attempts_of() { awk -v r="$1" '$1 == r {print $2}' "$BASE/attempts" 2>/dev/null || true; }
+forget_attempts() { replace "$BASE/attempts" "$(awk -v r="$1" '$1 != r' "$BASE/attempts" 2>/dev/null || true)"; }
+lock() { # seconds to wait (0: not at all)
+  exec 9>"$BASE/.lock"
+  if [ "$1" = 0 ]; then flock -n 9; else flock -w "$1" 9; fi
+}
+free_kib() { df -Pk "$BASE" | awk 'NR == 2 {print $4}'; }
+
+# status.json: what `kch-pull status` and a look from the server show; the last error stays until another one
+PUBLISHED=""
+DEPLOYED=""
+status() { # state message [error]
+  local now old
+  now="$(date -u +%FT%TZ)"
+  old="$(jq -c 'if type == "object" then . else {} end' "$BASE/status.json" 2>/dev/null || echo '{}')"
+  jq -n --arg state "$1" --arg message "$2" --arg error "${3:-}" --arg now "$now" --arg live "$(live)" \
+    --arg previous "$(prev)" --arg published "$PUBLISHED" --arg deployed "$DEPLOYED" --argjson old "$old" \
+    --arg releases "$(releases)" --arg failed "$(cat "$BASE/failed" 2>/dev/null || true)" --arg free "$(free_kib)" '
+    def lines: split("\n") | map(select(. != ""));
+    {updated: $now, state: $state, message: $message, live: $live, previous: $previous,
+     published: (if $published != "" then $published else $old.published end),
+     last_deploy: (if $deployed != "" then $deployed else $old.last_deploy end),
+     last_deploy_at: (if $deployed != "" then $now else $old.last_deploy_at end),
+     last_error: (if $error != "" then $error else $old.last_error end),
+     last_error_at: (if $error != "" then $now else $old.last_error_at end),
+     releases: ($releases | lines), failed: ($failed | lines), free_gb: (($free | tonumber) / 1048576 * 10 | floor / 10)}' \
+    >"$BASE/.status.json.new" || { log "warning: status.json not written"; return 0; }
+  mv -T "$BASE/.status.json.new" "$BASE/status.json"
+}
+
+# ---- checks through nginx -------------------------------------------------------------------------------------------
+checks() { # host release -> the number of failed checks (0: all good), one line per check
+  local host="$1" name="$2" dir="$REL/$2" fails=0 tmp proj="" d stamp
+  tmp="$(mktemp)"
+  expect() { # status path [curl options...]
+    local want="$1" p="$2" got
+    shift 2
+    got="$(curl -q -s --max-time 20 -H "Host: $host" -o "$tmp" -w '%{http_code}' "$@" "$CHECK_URL$p" 2>/dev/null || true)"
+    if [ "$got" = "$want" ]; then log "ok   $got $host$p"; else log "FAIL ${got:-no answer} $host$p (want $want)"; fails=$((fails + 1)); fi
+  }
+  expect 200 /_release.txt
+  stamp="$(head -n 1 "$tmp" 2>/dev/null || true)"
+  if [ "$stamp" = "$name" ]; then log "ok   $host serves $name"; else log "FAIL $host serves '${stamp:0:80}', not $name"; fails=$((fails + 1)); fi
+  expect 200 /
+  for d in "$dir"/p/*/; do
+    d="${d%/}"
+    d="${d##*/}"
+    [[ "$d" != corridor-* ]] && [ -f "$dir/p/$d/index.html" ] && { proj="$d"; break; }
+  done
+  if [ -n "$proj" ]; then
+    expect 200 "/p/$proj/"
+    if [ -f "$dir/hi/p/$proj/index.html" ]; then expect 200 "/hi/p/$proj/"; else log "FAIL no Hindi copy of /p/$proj/ in $name"; fails=$((fails + 1)); fi
+  else
+    log "FAIL no project page in $name"
+    fails=$((fails + 1))
+  fi
+  [ ! -f "$dir/data/index.json" ] || expect 200 /data/index.json
+  [ ! -f "$dir/sitemap.xml" ] || expect 200 /sitemap.xml
+  expect 404 /kch-health-no-such-page/
+  [ ! -f "$dir/geo/basemap.pmtiles" ] || expect 206 /geo/basemap.pmtiles -r 0-15
+  rm -f "$tmp"
+  return "$fails"
+}
+
+# ---- one round ------------------------------------------------------------------------------------------------------
+TMP=""
+NEW_ETAG=""
+decided() { # the release in this answer is dealt with: an unchanged answer next time is a 304
+  [ -z "$NEW_ETAG" ] || replace "$BASE/.etag" "$NEW_ETAG"$'\n'
+}
+retry_later() { # message: a network or GitHub problem; the next round tries again
+  log "error: $1 (next round tries again)" >&2
+  status error "$1" "$1"
+  exit 1
+}
+attempt_failed() { # release message: counts against the release; after MAX_ATTEMPTS it is marked failed
+  local n
+  n="$(attempts_of "$1")"
+  n=$((${n:-0} + 1))
+  if [ "$n" -ge "$MAX_ATTEMPTS" ]; then
+    release_failed "$1" "$2 (attempt $n of $MAX_ATTEMPTS)"
+  fi
+  replace "$BASE/attempts" "$( (awk -v r="$1" '$1 != r' "$BASE/attempts" 2>/dev/null || true; echo "$1 $n"))"$'\n'
+  log "error: $2 (attempt $n of $MAX_ATTEMPTS; the next round tries again)" >&2
+  status error "$1: $2" "$1: $2"
+  exit 1
+}
+release_failed() { # release message: never tried again; its folder is removed unless it is live
+  mark_failed "$1"
+  [ "$1" = "$(live)" ] || [ "$1" = "$(prev)" ] || rm -rf -- "${REL:?}/$1"
+  rm -rf -- "$STAGING" "${INCOMING:?}"/*
+  decided
+  log "error: release $1 failed: $2; not tried again (kch-pull retry $1 to try once more)" >&2
+  status failed "release $1 failed: $2" "$1: $2"
+  exit 1
+}
+
+fetch_manifest() { # -> $TMP/manifest.json and $TMP/assets.tsv (name, URL); exit when there is nothing to do
+  local code etag="" url
+  if [ -n "$SOURCE_DIR" ]; then
+    [ -f "$SOURCE_DIR/site-manifest.json" ] || retry_later "no site-manifest.json in $SOURCE_DIR"
+    cp "$SOURCE_DIR/site-manifest.json" "$TMP/manifest.json"
+    return 0
+  fi
+  # the ETag only means "nothing new" while a release is live; without one, always read the answer
+  [ -z "$(live)" ] || etag="$(cat "$BASE/.etag" 2>/dev/null || true)"
+  local hdr=(-H 'Accept: application/vnd.github+json' -H 'X-GitHub-Api-Version: 2022-11-28')
+  [ -z "$etag" ] || hdr+=(-H "If-None-Match: $etag")
+  code="$("${CURL[@]}" -L --max-time 60 "${hdr[@]}" -D "$TMP/headers" -o "$TMP/release.json" -w '%{http_code}' "$API" 2>"$TMP/err")" || code="${code:-000}"
+  case "$code" in
+    304)
+      log "no change on GitHub (live: $(live))"
+      status ok "up to date: $(live)"
+      exit 0
+      ;;
+    404)
+      log "no release published yet ($API: 404)"
+      status waiting "no release published yet"
+      exit 0
+      ;;
+    200) ;;
+    *) retry_later "GitHub answered ${code}: $(tr -d '\r' <"$TMP/err" | head -c 200)$(grep -i '^x-ratelimit-remaining:' "$TMP/headers" 2>/dev/null | tr -d '\r' | sed 's/^/; /')" ;;
+  esac
+  NEW_ETAG="$(grep -i '^etag:' "$TMP/headers" | tail -n 1 | cut -d' ' -f2- | tr -d '\r' || true)"
+  jq -r '.assets[]? | select(.state == "uploaded") | [.name, .browser_download_url] | @tsv' "$TMP/release.json" >"$TMP/assets.tsv" ||
+    retry_later "the GitHub answer is not a release"
+  url="$(awk -F'\t' '$1 == "site-manifest.json" {print $2}' "$TMP/assets.tsv")"
+  if [ -z "$url" ]; then # between two uploads of a publish (scripts/deploy-server.sh publish): a moment later
+    log "the release has no site-manifest.json yet (a publish is under way?)"
+    status waiting "no site-manifest.json in the release (a publish is under way?)"
+    exit 0
+  fi
+  "${CURL[@]}" -fL --max-time 120 --max-filesize 1048576 -o "$TMP/manifest.json" "$url" 2>"$TMP/err" ||
+    retry_later "site-manifest.json did not download: $(head -c 200 "$TMP/err")"
+}
+
+fetch_part() { # name size sha256
+  local f="$INCOMING/$1" url
+  if [ -f "$f" ] && [ "$(stat -c %s "$f")" = "$2" ] && [ "$(sha256sum "$f" | cut -d' ' -f1)" = "$3" ]; then
+    log "part $1: already here"
+    return 0
+  fi
+  rm -f -- "$f" "$f.tmp"
+  if [ -n "$SOURCE_DIR" ]; then
+    cp -- "$SOURCE_DIR/$1" "$f.tmp" 2>"$TMP/err" || return 1
+  else
+    url="$(awk -F'\t' -v n="$1" '$1 == n {print $2}' "$TMP/assets.tsv")"
+    [ -n "$url" ] || { echo "not in the release (a newer publish removed it?)" >"$TMP/err"; return 1; }
+    "${CURL[@]}" -fL --retry 3 --retry-delay 10 --speed-limit 10240 --speed-time 120 --max-time 3600 \
+      --max-filesize "$2" -o "$f.tmp" "$url" 2>"$TMP/err" || return 1
+  fi
+  [ "$(stat -c %s "$f.tmp")" = "$2" ] || { echo "size $(stat -c %s "$f.tmp"), not $2" >"$TMP/err"; rm -f -- "$f.tmp"; return 1; }
+  [ "$(sha256sum "$f.tmp" | cut -d' ' -f1)" = "$3" ] || { echo "sha256 does not match the manifest" >"$TMP/err"; rm -f -- "$f.tmp"; return 1; }
+  mv -T -- "$f.tmp" "$f"
+  log "part $1: $(($2 / 1048576)) MiB, sha256 ok"
+}
+
+cmd_run() {
+  local name unpacked long n=0 total=0 missing=0 need free was old_prev start p size sha part fails
+  local -a parts=() files=() opts=()
+  [ "$(id -u)" != 0 ] || die "not as root: the site folder belongs to its owner (docker compose exec puller kch-pull ...)"
+  [ -d "$BASE" ] || die "$BASE is not there (KCH_BASE)"
+  mkdir -p "$REL" "$INCOMING"
+  lock 0 || {
+    log "another round is running"
+    exit 0
+  }
+  TMP="$(mktemp -d)"
+  trap 'rm -rf -- "$TMP"; rm -f -- "$BASE/candidate" "$BASE/.candidate.new"' EXIT
+
+  # 1. the published release
+  fetch_manifest
+  jq -e -r --arg nre "$NAME_RE" --arg pre "$PART_RE" '
+    def nat: type == "number" and . >= 0 and . == floor;
+    if .format == 1 and (.release | type == "string" and test($nre)) and (.unpacked_bytes | nat) and (.zstd_long | nat)
+       and (.parts | type == "array" and length > 0)
+       and all(.parts[]; (.name | type == "string" and test($pre)) and (.size | nat) and (.sha256 | type == "string" and test("^[0-9a-f]{64}$")))
+    then "\(.release) \(.unpacked_bytes) \(.zstd_long)", (.parts[] | "\(.name) \(.size) \(.sha256)")
+    else error("not a site manifest") end' "$TMP/manifest.json" >"$TMP/manifest.txt" 2>"$TMP/err" ||
+    retry_later "site-manifest.json is not a site manifest: $(head -c 200 "$TMP/err")"
+  read -r name unpacked long <"$TMP/manifest.txt"
+  mapfile -t parts < <(tail -n +2 "$TMP/manifest.txt")
+  PUBLISHED="$name"
+  was="$(live)"
+
+  # 2. anything to do?
+  if [ "$name" = "$was" ]; then
+    decided
+    log "up to date: $name is live"
+    status ok "up to date: $name"
+    exit 0
+  fi
+  if is_failed "$name"; then
+    decided
+    log "published $name failed before; waiting for a newer release (live: ${was:-none})"
+    status ok "$name failed before; live: ${was:-none}"
+    exit 0
+  fi
+  if [ "$long" -lt 10 ] || [ "$long" -gt 31 ]; then release_failed "$name" "zstd_long $long is out of range"; fi
+  for p in "${parts[@]}"; do
+    read -r part size sha <<<"$p"
+    [[ "$part" == "$name".tar.zst.part-* ]] || release_failed "$name" "part $part is not of release $name"
+    total=$((total + size))
+    if [ ! -f "$INCOMING/$part" ] || [ "$(stat -c %s "$INCOMING/$part")" != "$size" ]; then missing=$((missing + size)); fi
+    files+=("$INCOMING/$part")
+    n=$((n + 1))
+  done
+  log "published: $name ($n parts, $((total / 1048576)) MiB packed, $((unpacked / 1048576)) MiB unpacked); live: ${was:-none}"
+
+  # 3. room on the disk: what is left of earlier rounds goes first
+  find "$INCOMING" -mindepth 1 -maxdepth 1 ! -name "$name.tar.zst.part-*" -exec rm -rf -- {} +
+  rm -rf -- "$STAGING"
+  need=$(((missing + unpacked * 12 / 10) / 1024 + MARGIN_MB * 1024))
+  free="$(free_kib)"
+  if [ "$free" -lt "$need" ]; then
+    log "error: not enough disk for $name: $((free / 1048576)) GiB free, $((need / 1048576)) GiB needed (parts + 1.2 x unpacked + ${MARGIN_MB} MiB); free some, or lower KEEP_RELEASES" >&2
+    status waiting "not enough disk for $name: $((free / 1048576)) GiB free, $((need / 1048576)) GiB needed" "not enough disk for $name"
+    exit 1
+  fi
+
+  # 4. download, check, unpack
+  start=$SECONDS
+  for p in "${parts[@]}"; do
+    read -r part size sha <<<"$p"
+    fetch_part "$part" "$size" "$sha" || attempt_failed "$name" "part $part: $(head -c 300 "$TMP/err")"
+  done
+  log "downloaded in $((SECONDS - start)) s"
+  start=$SECONDS
+  mkdir -p "$STAGING"
+  if ! cat -- "${files[@]}" | zstd -q -d -c --long="$long" | tar -x -f - -C "$STAGING" --no-same-owner --no-same-permissions 2>"$TMP/err"; then
+    rm -rf -- "$STAGING"
+    attempt_failed "$name" "unpacking failed: $(head -c 300 "$TMP/err")"
+  fi
+  rm -f -- "${files[@]}"
+  chmod -R u=rwX,go=rX "$STAGING"
+  [ -z "$(find "$STAGING" ! -type f ! -type d -print -quit)" ] || release_failed "$name" "the archive holds links or special files"
+  [ -f "$STAGING/index.html" ] && [ -f "$STAGING/404.html" ] || release_failed "$name" "the archive has no index.html or 404.html"
+  [ "$(head -n 1 "$STAGING/_release.txt" 2>/dev/null)" = "$name" ] || release_failed "$name" "its _release.txt does not name $name"
+  log "unpacked in $((SECONDS - start)) s: $(find "$STAGING" -type f | wc -l) files"
+
+  # 5. the release folder: hard links to the live release where a file is the same, else to staging's copy
+  start=$SECONDS
+  opts=(-r --checksum --delete)
+  [ -z "$was" ] || [ ! -d "$REL/$was" ] || opts+=("--link-dest=$REL/$was")
+  opts+=("--link-dest=$STAGING")
+  if ! rsync "${opts[@]}" "$STAGING/" "$REL/$name/" 2>"$TMP/err"; then
+    rm -rf -- "$STAGING" "${REL:?}/$name"
+    attempt_failed "$name" "rsync failed: $(head -c 300 "$TMP/err")"
+  fi
+  rm -rf -- "$STAGING"
+  complete "$name" || release_failed "$name" "releases/$name is incomplete after the copy"
+  log "releases/$name ready in $((SECONDS - start)) s (hard links to ${was:-nothing} where unchanged)"
+
+  # 6. check before the switch, switch, check after
+  if [ "$PRECHECK" = 1 ]; then
+    point candidate "$name"
+    fails=0
+    checks "$CANDIDATE_HOST" "$name" || fails=$?
+    rm -f -- "$BASE/candidate"
+    [ "$fails" = 0 ] || release_failed "$name" "$fails check(s) failed before the switch (the live release is unchanged)"
+  fi
+  old_prev="$(prev)"
+  point current "$name"
+  [ -z "$was" ] || remember "$was"
+  log "switched: current -> $name (was ${was:-none})"
+  fails=0
+  checks "$SITE_HOST" "$name" || fails=$?
+  if [ "$fails" != 0 ]; then
+    if [ -n "$was" ] && [ -d "$REL/$was" ]; then
+      point current "$was"
+      if [ -n "$old_prev" ]; then remember "$old_prev"; else rm -f -- "$BASE/previous"; fi
+      log "rolled back: current -> $was"
+    else
+      rm -f -- "$BASE/current" "$BASE/previous"
+      log "nothing to roll back to: no release is live"
+    fi
+    release_failed "$name" "$fails check(s) failed after the switch; rolled back to ${was:-nothing}"
+  fi
+  forget_attempts "$name"
+  DEPLOYED="$name"
+  decided
+
+  # 7. keep the newest $KEEP
+  prune
+  log "live: $name"
+  status ok "deployed $name"
+}
+
+prune() {
+  local cur pre all r gone=0 i n
+  cur="$(live)"
+  pre="$(prev)"
+  # failed releases first (a hand rollback leaves one on disk), then all but the newest $KEEP
+  for r in $(releases); do
+    if [ "$r" != "$cur" ] && [ "$r" != "$pre" ] && is_failed "$r"; then
+      rm -rf -- "${REL:?}/$r"
+      gone=$((gone + 1))
+    fi
+  done
+  mapfile -t all < <(releases)
+  n=${#all[@]}
+  for ((i = 0; i < n - KEEP; i++)); do
+    r="${all[$i]}"
+    [ "$r" != "$cur" ] && [ "$r" != "$pre" ] || continue
+    rm -rf -- "${REL:?}/$r"
+    gone=$((gone + 1))
+  done
+  log "prune: $gone deleted; on disk: $(releases | tr '\n' ' ')"
+}
+
+cmd_loop() {
+  [[ "$INTERVAL" -ge 60 ]] || log "warning: KCH_INTERVAL=$INTERVAL s: GitHub allows 60 requests an hour without a login"
+  log "a round every $INTERVAL s (+ up to $JITTER s) from ${SOURCE_DIR:-$API}; site folder $BASE, checks via $CHECK_URL"
+  trap 'log "stopping"; exit 0' TERM INT
+  # in the background and waited for, so that a stop ends the loop at once (a round cut short leaves nothing half
+  # switched: the switch is one rename, and the next round clears incoming/ and staging/)
+  while :; do
+    "$SELF" run &
+    wait $! || true
+    sleep $((INTERVAL + RANDOM % (JITTER + 1))) &
+    wait $! || true
+  done
+}
+
+cmd_rollback() {
+  local name was
+  [ "$(id -u)" != 0 ] || die "not as root (docker compose exec puller kch-pull rollback)"
+  lock 600 || die "a round holds $BASE/.lock"
+  name="${1:-$(prev)}"
+  [ -n "$name" ] || die "no previous release to go back to"
+  valid "$name"
+  complete "$name" || die "release $name is not on disk or incomplete"
+  was="$(live)"
+  [ "$name" != "$was" ] || die "$name is live already"
+  point current "$name"
+  [ "$(prev)" != "$name" ] || rm -f -- "$BASE/previous"
+  [ -z "$was" ] || mark_failed "$was"
+  log "rolled back by hand: current -> $name (was ${was:-none}; ${was:-it} is not deployed again until 'kch-pull retry${was:+ $was}' or a newer release)"
+  status ok "rolled back by hand to $name (was ${was:-none})"
+  checks "$SITE_HOST" "$name" || log "warning: checks failed on $name"
+}
+
+cmd_retry() {
+  lock 600 || die "a round holds $BASE/.lock"
+  if [ -n "${1:-}" ]; then
+    valid "$1"
+    replace "$BASE/failed" "$(grep -vxF -e "$1" -e '' "$BASE/failed" 2>/dev/null || true)"$'\n'
+    forget_attempts "$1"
+  else
+    rm -f -- "$BASE/failed" "$BASE/attempts"
+  fi
+  rm -f -- "$BASE/.etag"
+  log "forgotten: ${1:-all failures}; the next round reads the release again"
+}
+
+cmd_status() {
+  jq . "$BASE/status.json" 2>/dev/null || echo "no status.json yet"
+  echo "current=$(live)"
+  echo "previous=$(prev)"
+  echo "releases=$(releases | tr '\n' ' ')"
+  echo "failed=$(tr '\n' ' ' <"$BASE/failed" 2>/dev/null || true)"
+  echo "free=$(($(free_kib) / 1048576)) GiB"
+}
+
+cmd_health() {
+  if ! (flock -n 9) 9>"$BASE/.lock" 2>/dev/null; then exit 0; fi # a round is running
+  [ -n "$(find "$BASE/status.json" -mmin -20 2>/dev/null)" ] || { echo "no round in the last 20 minutes"; exit 1; }
+}
+
+case "${1:-}" in
+  loop) cmd_loop ;;
+  run) cmd_run ;;
+  status) cmd_status ;;
+  check)
+    name="$(live)"
+    [ -n "$name" ] || die "no live release"
+    checks "$SITE_HOST" "$name"
+    ;;
+  rollback) cmd_rollback "${2:-}" ;;
+  retry) cmd_retry "${2:-}" ;;
+  health) cmd_health ;;
+  *) die "usage: kch-pull loop|run|status|check|rollback [<release>]|retry [<release>]|health" ;;
+esac

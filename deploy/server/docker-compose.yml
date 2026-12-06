@@ -1,38 +1,132 @@
-# kaamchaluhai.in on our own server (docs/deploy-server.md). One container: nginx serving the live release of the static
-# export, behind Cloudflare. Copy this folder to /opt/kaamchaluhai on the server, put the Origin CA certificate in
-# /etc/kaamchaluhai/tls/ (origin.pem, origin.key), then:  docker compose up -d --build
-# Overridable in /opt/kaamchaluhai/.env: SITE_ROOT (the deploy path: current + releases/), TLS_DIR.
+# kaamchaluhai.in on the server (docs/deploy-server.md). Three containers, no inbound port, nothing run as root on the
+# host; deploy/server/install.sh copies this folder to the project directory (default ~/kaamchaluhai) and starts it.
+#   web     nginx serving the live release of the static export (site/current -> site/releases/<name>), read-only
+#   tunnel  cloudflared: our Cloudflare Tunnel; its public hostnames (set in Cloudflare's dashboard) go to http://web:8080
+#   puller  deploy/server/kch-pull: every 5 minutes, fetches the newest release GitHub published, checks it and
+#           switches to it (the only writer of the site folder)
+# Settings in .env next to this file (mode 600, never committed; install.sh writes a template): TUNNEL_TOKEN (required),
+# KCH_UID/KCH_GID (the owner of the site folder: the puller runs as that user), and optionally KCH_SITE_ROOT (default
+# ./site), KCH_SUBNET (default 172.30.250.0/28), KCH_WEB_PORT (default 8088), KEEP_RELEASES (default 2).
+# An updater such as Watchtower must leave these alone (label below on every service): images change here, pinned.
 name: kaamchaluhai
 
 services:
   web:
     build: .
-    image: kaamchaluhai-nginx:local
-    container_name: kaamchaluhai-web
-    # host networking: nginx sees Cloudflare's addresses (and so the visitor's, from CF-Connecting-IP), and the host
-    # firewall (ufw: Cloudflare's ranges only on 80/443) applies; ports published by Docker would bypass ufw
-    network_mode: host
+    image: kaamchaluhai-web:local
     restart: unless-stopped
     read_only: true
     tmpfs:
       - /run/nginx
       - /var/lib/nginx/tmp
       - /var/log/nginx
+    environment:
+      KCH_SUBNET: ${KCH_SUBNET:-172.30.250.0/28} # whose CF-Connecting-IP nginx believes (entrypoint.sh)
     volumes:
-      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./nginx/kch:/etc/nginx/kch:ro
-      - ${SITE_ROOT:-/srv/kaamchaluhai}:/srv/site:ro
-      - ${TLS_DIR:-/etc/kaamchaluhai/tls}:/etc/nginx/tls:ro
-    # the access log (nginx/kch/site.conf: network not address, no query string) goes to Docker's log, kept to about
-    # 200 MB (10 x 20 MB, the oldest dropped first: a week or two at December 2026 traffic)
+      - ./nginx:/etc/nginx/kch:ro
+      - ${KCH_SITE_ROOT:-./site}:/srv/site:ro
+    # for a look from the box only (curl -H 'Host: kaamchaluhai.in' http://127.0.0.1:8088/); readers come through the
+    # tunnel over the compose network
+    ports:
+      - "127.0.0.1:${KCH_WEB_PORT:-8088}:8080"
+    networks: [kch]
+    mem_limit: 512m
+    pids_limit: 256
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETGID, SETUID] # the master process starts the workers as the user nginx
+    security_opt: ["no-new-privileges:true"]
+    labels:
+      com.centurylinklabs.watchtower.enable: "false"
+    # the access log (nginx/site.conf: network not address, no query string) goes to Docker's log, kept to about
+    # 200 MB (10 x 20 MB, the oldest dropped first)
     logging:
       driver: json-file
       options:
         max-size: 20m
         max-file: "10"
-    # nginx answers at all (any status): liveness only; the deploy checks the pages themselves
+    # nginx answers at all (any status, even before the first release): liveness only; the puller checks the pages
     healthcheck:
-      test: ["CMD", "curl", "-sk", "-o", "/dev/null", "--max-time", "5", "https://127.0.0.1/"]
+      test: ["CMD", "curl", "-s", "-o", "/dev/null", "--max-time", "5", "http://127.0.0.1:8080/"]
+      interval: 15s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.0
+    restart: unless-stopped
+    read_only: true
+    # metrics (and the /ready check below) on the container's own loopback only
+    command: ["tunnel", "--no-autoupdate", "--metrics", "127.0.0.1:20241", "run"]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set TUNNEL_TOKEN in .env (docs/deploy-server.md)}
+    depends_on:
+      web:
+        condition: service_healthy
+    networks: [kch]
+    mem_limit: 256m
+    pids_limit: 128
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    labels:
+      com.centurylinklabs.watchtower.enable: "false"
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
+    healthcheck:
+      test: ["CMD", "cloudflared", "tunnel", "--metrics", "127.0.0.1:20241", "ready"]
       interval: 30s
       timeout: 10s
       retries: 3
+      start_period: 30s
+
+  puller:
+    build:
+      context: .
+      dockerfile: puller.Dockerfile
+    image: kaamchaluhai-puller:local
+    restart: unless-stopped
+    init: true # signals reach kch-pull; `docker compose stop` ends a wait at once
+    stop_grace_period: 30s
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    user: "${KCH_UID:-1000}:${KCH_GID:-1000}"
+    environment:
+      HOME: /tmp
+      KCH_BASE: /srv/site
+      KCH_CHECK_URL: http://web:8080
+      KEEP_RELEASES: ${KEEP_RELEASES:-2}
+    volumes:
+      - ${KCH_SITE_ROOT:-./site}:/srv/site
+    depends_on: [web]
+    networks: [kch]
+    # unpacking and comparing a release (7 to 8 GB) is the heaviest thing it does: at most 2 cores, and its page cache
+    # is held to the memory limit
+    mem_limit: 1g
+    cpus: 2
+    pids_limit: 128
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    labels:
+      com.centurylinklabs.watchtower.enable: "false"
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
+    healthcheck:
+      test: ["CMD", "kch-pull", "health"]
+      interval: 5m
+      timeout: 20s
+      retries: 2
+      start_period: 2m
+
+networks:
+  kch:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${KCH_SUBNET:-172.30.250.0/28}

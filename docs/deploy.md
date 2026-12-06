@@ -278,6 +278,6 @@ they are deleted) -> release the lease. So the manifest in R2 only ever names ob
 | `scripts/publish-data.sh` | the data bundle -> release `data-latest` |
 | `app/scripts/fetch-data.mjs` | release `data-latest` -> `app/public/data` (`npm run data:fetch`) |
 | `scripts/deploy-site.sh` | checks, R2, Pages, check, prune (`DRY_RUN=1`, `SKIP_R2=1`) |
-| `scripts/deploy-server.sh` | the same for our own server, not live yet ([deploy-server.md](deploy-server.md)) |
+| `scripts/deploy-server.sh` | our own server, not live yet: packs the build and publishes it for the server to pull ([deploy-server.md](deploy-server.md)) |
 | `app/scripts/deploy-check.mjs` | the checks before a deploy |
 | `app/scripts/r2-sync.mjs` | R2 push / check / prune, the shared manifest, the deploy lease, `seed`, `verify` (`docs/r2.md`) |

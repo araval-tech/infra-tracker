@@ -144,17 +144,22 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   # Our own server behind Cloudflare (docs/deploy-server.md): every page in every language (SITE_HOSTING=server: no
-  # Pages file budget, nothing offloaded to R2), uploaded over SSH into a new release folder, switched live atomically,
-  # checked through the server's nginx and rolled back if a check fails. Does nothing until the repository variable
-  # HOSTING is "server" or "both".
+  # Pages file budget, nothing offloaded to R2). The server has no inbound port and no SSH: this job publishes the build
+  # to the GitHub release `site-server` (tar + zstd in parts, then site-manifest.json), and the server's puller
+  # (deploy/server/kch-pull) fetches it within 5 minutes, checks it, switches to it and rolls back on a failed check.
+  # The job then waits until SERVER_CHECK_URL names the new release. Does nothing until the repository variable HOSTING
+  # is "server" or "both".
   deploy-server:
-    name: Build and deploy (own server)
+    name: Build and publish (own server)
     needs: ci
     if: ${{ vars.HOSTING == 'server' || vars.HOSTING == 'both' }}
     runs-on: ubuntu-latest
-    # about 25 to 30 minutes: the build 18 to 20 on a 4-core runner (49,422 pages; docs/deploy-server.md), the upload a
-    # few minutes once the first release is on the server
-    timeout-minutes: 120
+    # about 25 to 30 minutes of build (49,422 pages on a 4-core runner; docs/deploy-server.md), a few of packing and
+    # upload, then up to 45 waiting for the server
+    timeout-minutes: 150
+    # contents: write for the release site-server (its assets); nothing else
+    permissions:
+      contents: write
     environment:
       name: production-server
       url: https://kaamchaluhai.in
@@ -168,18 +173,6 @@ jobs:
       ALLOW_OLDER_DATA: ${{ inputs.allow_older_data && '1' || '' }}
       ALLOW_SHRINK: ${{ inputs.allow_shrink && '1' || '' }}
     steps:
-      - name: Check the server secrets are set
-        working-directory: .
-        run: |
-          for v in DEPLOY_HOST DEPLOY_USER DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS DEPLOY_PATH; do
-            [ -n "${!v}" ] || { echo "::error::Set the secret $v in the production-server environment (docs/deploy-server.md)"; exit 1; }
-          done
-        env:
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
       # A build of every page in every language peaks at about 40 GB (Next's .next 19.5 GB while it writes the export,
       # 19 GB until scripts/postbuild.mjs drops Next's navigation files; 7.4 GB after): far more than the runner's root
       # disk has free (about 14 GB). The workspace goes onto the runner's second disk (/mnt) before the
@@ -241,31 +234,25 @@ jobs:
         with:
           path: app/.cache/og
           key: og-v1-${{ hashFiles('app/.cache/og/*.png') }}
-      - name: SSH key and the server's host keys (from the secrets; removed when the job ends)
+      # checks (deploy-check.mjs) -> _release.txt -> tar + zstd in parts under 1.9 GB + site-manifest.json, in the
+      # workspace (on the runner's second disk, as the build); the step's output `release` is the release name
+      - name: Pack the release (scripts/deploy-server.sh pack)
+        id: pack
         working-directory: .
-        run: |
-          install -d -m 700 "$RUNNER_TEMP/ssh"
-          (umask 077; printf '%s\n' "$DEPLOY_SSH_KEY" > "$RUNNER_TEMP/ssh/key"; printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$RUNNER_TEMP/ssh/known_hosts")
+        run: scripts/deploy-server.sh pack app/out "$GITHUB_WORKSPACE/.site-server"
+      # the parts, then the manifest, then the previous deploy's parts deleted (the script's header says why that order)
+      - name: Publish to the release site-server
+        working-directory: .
+        run: scripts/deploy-server.sh publish "$GITHUB_WORKSPACE/.site-server"
         env:
-          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-      # checks -> upload into releases/<name>/ (unchanged files hard-linked from the live release) -> switch -> checks
-      # through the server's nginx -> rollback on failure -> keep the newest 5
-      - name: Deploy (scripts/deploy-server.sh)
+          GH_TOKEN: ${{ github.token }}
+      - name: Wait for the server to go live
         working-directory: .
-        run: scripts/deploy-server.sh app/out
+        run: scripts/deploy-server.sh wait "$RELEASE"
         env:
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
-          DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
-          KEEP_RELEASES: ${{ vars.KEEP_RELEASES || '5' }}
-          SSH_KEY_FILE: ${{ runner.temp }}/ssh/key
-          KNOWN_HOSTS_FILE: ${{ runner.temp }}/ssh/known_hosts
-      - name: Remove the SSH key
-        if: ${{ always() }}
-        working-directory: .
-        run: rm -rf "$RUNNER_TEMP/ssh"
+          RELEASE: ${{ steps.pack.outputs.release }}
+          # during the test: https://origin-test.kaamchaluhai.in/_release.txt (docs/deploy-server.md, "Cutover")
+          SERVER_CHECK_URL: ${{ vars.SERVER_CHECK_URL || 'https://kaamchaluhai.in/_release.txt' }}
       - name: Summary
         if: ${{ always() }}
         run: |

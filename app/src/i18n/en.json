@@ -2890,7 +2890,7 @@
     "link": "Support this site",
     "title": "Support Kaam Chalu Hai",
     "seo_title": "Support Kaam Chalu Hai: what contributions pay for",
-    "lead": "Kaam Chalu Hai is free to read, with no paywall and no account. Keeping it running costs money every month.",
+    "lead": "Kaam Chalu Hai is free to read, with no paywall and no account. One developer builds it and keeps it running; the server and the daily data work cost money every month.",
     "pays_title": "What contributions pay for",
     "pays_items": [
       "Servers and storage that serve the site and its data every day.",
@@ -2898,7 +2898,7 @@
       "Translating the site into seven languages and checking the translations."
     ],
     "who_title": "Who receives it",
-    "who_body": "Contributions go to Araval Technologies, the company that runs Kaam Chalu Hai. They are payments to a company: not donations to a charity, and not tax-deductible.",
+    "who_body": "Kaam Chalu Hai is built and run by one independent developer, through Araval Technologies, a registered business. Contributions go to Araval Technologies: they are not donations to a charity and are not tax-deductible.",
     "pay_body": "You choose the amount. Razorpay's payment page takes the payment and asks for your name, e-mail and phone; Araval Technologies receives those and the amount, never your card or bank details.",
     "button": "Contribute",
     "button_note": "Opens Razorpay's payment page.",

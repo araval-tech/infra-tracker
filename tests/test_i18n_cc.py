@@ -126,7 +126,9 @@ def test_run_translates_checks_and_judges_in_fresh_sessions(engine, fake_claude,
     assert st["translate"] == 6 and set(done) == set(ni.LANGS)
     calls = _calls(fake_claude)
     judges = [c for c in calls if c["prompt"].startswith("Judge")]
-    assert len(judges) == 6 and all("opus" in c["args"] for c in judges)  # another model than the translator
+    assert all("opus" in c["args"] for c in judges)  # another model than the translator
+    effort = [c["args"][c["args"].index("--effort") + 1] for c in judges]
+    assert effort.count("low") == 6 and effort.count("medium") == 5  # what the second reading passed is read again
     assert all(c["args"][c["args"].index("--model") + 1] == "sonnet" for c in calls if c not in judges)
     with engine.connect() as conn:
         store, judged = ni.load(conn), ni.load_judgements(conn)
@@ -134,6 +136,7 @@ def test_run_translates_checks_and_judges_in_fresh_sessions(engine, fake_claude,
     assert {l for l in ni.LANGS if SONAULI in ch["name"][l]} == set(ni.LANGS) - {"gu"}
     v = {k[2]: v for k, v in judged.items()}
     assert v["gu"]["version"] == ni.CC_JUDGE_VERSION and v["gu"]["ok"] is False
+    assert all(v[l]["version"] == ni.CC_JUDGE2_VERSION and v[l]["ok"] for l in ni.LANGS if l != "gu")
     # tried once: the next run sends nothing
     n = len(calls)
     assert cc.run(engine, WANTED, kinds=("name",), workers=2, minutes=5, retries=0, log=lambda *_: None)["translate"] == 0
@@ -184,3 +187,19 @@ def test_a_stopped_run_retries_its_refusals_once(engine):
     tr = {it["lang"]: it for it in w["translate"]}
     assert set(tr) == {"ta", "mr"} and tr["ta"]["refused"][1] == "a syllable added" and tr["ta"]["retry"] == 1
     assert not cc.work(store, WANTED, judged, langs=("ta", "te", "mr"))["translate"]  # without it: tried, left
+
+
+def test_a_latin_ordinal_is_refused():
+    assert "latin ordinal" in ni.check_name("Construction of lane (2nd call)", "தெரு கட்டுமானம் (2nd அழைப்பு)", "ta")
+    assert "latin ordinal" not in ni.check_name("Construction of lane (2nd call)", "தெரு கட்டுமானம் (2-வது அழைப்பு)", "ta")
+
+
+def test_what_the_second_reading_passed_is_read_a_third_time(engine):
+    ni._store(engine, [_cc_row(SONAULI, "ta", GOOD["ta"])])
+    ni._store_judgements(engine, [{"kind": "name", "source_hash": ni.text_hash(SONAULI), "lang": "ta",
+                                   "text_hash": ni._jhash(ni.ascii_digits(GOOD["ta"])), "judge_version": ni.CC_JUDGE_VERSION,
+                                   "ok": 1, "why": None, "model": "j", "input_tokens": 0, "output_tokens": 0,
+                                   "batch_id": None, "created_at": db.now_iso()}])
+    with engine.connect() as conn:
+        w = cc.work(ni.load(conn), WANTED, ni.load_judgements(conn), langs=("ta",))
+    assert [it["lang"] for it in w["judge2"]] == ["ta"] and not w["judge"] and not w["translate"]

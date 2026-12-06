@@ -43,8 +43,11 @@ from . import name_i18n as ni
 CLAUDE_BIN = os.environ.get("I18N_CC_BIN") or shutil.which("claude") or str(Path.home() / ".local/bin/claude")
 MODEL = os.environ.get("I18N_CC_MODEL", "sonnet")  # the translator
 JUDGE_MODEL = os.environ.get("I18N_CC_JUDGE_MODEL", "opus")  # the second reading: another model than the translator
+JUDGE_EFFORT = os.environ.get("I18N_CC_JUDGE_EFFORT", "low")
+RECHECK_EFFORT = os.environ.get("I18N_CC_RECHECK_EFFORT", "medium")  # the third reading thinks longer
 PER_CALL = {"place": 40, "name": 15, "title": 20}
 JUDGE_PER_CALL = {"place": 40, "name": 20, "title": 20}
+RECHECK_PER_CALL = {"place": 40, "name": 15, "title": 15}
 CALL_TIMEOUT_S = 900
 # the child must use the logged-in Claude Code, never an API key or another provider
 _DROP_ENV = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDE_CODE_USE_BEDROCK",
@@ -161,6 +164,48 @@ def judge_system(lang: str) -> str:
             "false, \"why\": \"<the concrete error when ok is false, else empty>\"}]}: a verdict for every item.")
 
 
+RECHECK = """You are an independent, sceptical reviewer of machine translations into {L} shown on a public Indian \
+website about road, rail and metro projects and government tenders. Another reviewer has already passed each of these; \
+your job is to find what it missed, not to approve. Readers trust the translation; a wrong one misleads them.
+
+Read every item as a native {N} reader would, word by word and each name syllable by syllable, against the source (and \
+for a tender title the official title). It is WRONG when any of these holds:
+- the meaning differs from the source, even slightly; a number, code or road number is changed, dropped or added, or \
+now counts something else;
+- a name of a place, village, road, river, station, scheme or office is dropped, added, swapped, replaced by another, \
+older or newer name, or misspelt: a syllable, a doubled consonant (Atipattu: அத்திப்பட்டு), a consonant or an aspirate \
+added or dropped, a source misspelling "corrected";
+- an ordinary word is written as if it were a name, or a name translated as a word. Hindi words in the source, in \
+Latin or Devanagari letters, are words, not names: me / mein (in), ka / ke / ki (of), se (from), tak (to), sampark \
+marg (link road), pulpahunch marg / पुलपहुंच मार्ग (bridge approach road), rapta (causeway), tola / majra (hamlet), \
+nala (drain), they must be translated;
+- an English word is left in Latin letters, or only written in the script, where {N} has an ordinary word (Phase as \
+"பேஸ்", Lot as a sound, 2nd with Latin "nd"); a borrowed word that {N} readers commonly use for it is fine;
+- a word is rendered by a word whose everyday meaning in {N} is different (a budget head "Non-Plan" as "unplanned");
+- the kind of work is changed, dropped or added (construction, repair, special repair, maintenance, survey, widening, \
+supply, consultancy ...);
+- a relation is changed: from / to / up to / via / near / including / across, which road a section, a km, an ODR or SH \
+number, a phase, a lot or a package belongs to (each modifier stays attached to what the source attaches it to); "X \
+road to Y link road" is one link road from X to Y, not an end point Y;
+- something is added that the source does not say (a word, a place, a district, a state, a purpose), or something is \
+left out;
+- the text is garbled or ungrammatical enough to be misread.
+Codes, road numbers (NH-24), short forms in Latin capitals (EPC, ROB, CC, VR), "[name withheld]", digits and "km" are \
+expected and are not errors. What the script cannot write (Tamil's one letter for k / g / kh / gh, t / d, p / b; \
+Bengali's b for v) and the established {N} spelling of a known place are not errors. A translation that faithfully \
+repeats a messy or repeated source is not wrong for that.
+
+Call a translation WRONG for a concrete error you can name, and when you have a concrete doubt about the meaning, a \
+relation, a number or which place is meant. Return JSON {{"items": [{{"id": <item number>, "ok": true or false, \
+"why": "<the concrete error when ok is false, else empty>"}}]}}: a verdict for every item."""
+
+
+def recheck_system(lang: str) -> str:
+    """The third reading (judge version CC_JUDGE2_VERSION): what the first judge passed, read again by a fresh session
+    that thinks longer, with the errors the independent check of 06-Dec-2026 found after the first judge."""
+    return RECHECK.format(L=f"{ni.LANG_NAMES[lang]} ({lang})", N=ni.LANG_NAMES[lang])
+
+
 def judge_prompt(kind: str, lang: str, units: list[dict]) -> str:
     lines = []
     for i, u in enumerate(units, 1):
@@ -271,7 +316,7 @@ def work(store: dict, wanted: dict, judged: dict, kinds: Iterable[str] = ("place
     rej = ni.rejected()
     ch = ni.choose(store, wanted, judged)
     langs = tuple(langs)
-    out: dict[str, list[dict]] = {"translate": [], "judge": []}
+    out: dict[str, list[dict]] = {"translate": [], "judge": [], "judge2": []}
     for kind in kinds:
         for text, ctx in (wanted.get(kind) or {}).items():
             want = [l for l in langs if l in (ctx.get("langs") or ())] if kind == "title" else list(langs)
@@ -305,10 +350,13 @@ def work(store: dict, wanted: dict, judged: dict, kinds: Iterable[str] = ("place
                                                  "refused": (cc["text"], "; ".join(p))})
                     continue  # tried; refused by a gate
                 key = (kind, h, l, ni._jhash(ni.ascii_digits(cc["text"])))
-                j = judged.get(key)
-                if j is None or j.get("version") != ni.CC_JUDGE_VERSION:
-                    out["judge"].append({"kind": kind, "lang": l, "text": text, "ctx": ctx,
-                                         "out": ni.ascii_digits(cc["text"])})
+                j = judged.get(key)  # the newest verdict that counts
+                unit = {"kind": kind, "lang": l, "text": text, "ctx": ctx, "out": ni.ascii_digits(cc["text"]),
+                        **({"retry": 1} if str(cc.get("batch_id") or "").endswith(RETRY_MARK) else {})}
+                if j is None or j.get("version") not in (ni.CC_JUDGE_VERSION, ni.CC_JUDGE2_VERSION):
+                    out["judge"].append(unit)
+                elif j.get("version") == ni.CC_JUDGE_VERSION and j["ok"]:
+                    out["judge2"].append(unit)  # passed the second reading, not read a third time yet
                 elif again and not j["ok"]:  # refused by the judge, never retried
                     out["translate"].append({"kind": kind, "lang": l, "text": text, "ctx": ctx, "retry": 1,
                                              "refused": (ni.ascii_digits(cc["text"]), j.get("why") or "judged wrong")})
@@ -347,7 +395,7 @@ class Run:
         self.pending[task["lang"]] += 1
         rank = LANG_ORDER.index(task["lang"]) if task["lang"] in LANG_ORDER else 9
         # within a language: judge before translate (finishes what is begun)
-        self.q.put(((rank, 0 if task["op"] == "judge" else 1, self.seq), task))
+        self.q.put(((rank, 0 if task["op"] in ("judge", "judge2") else 1, self.seq), task))
 
     def put(self, task: dict) -> None:
         with self.lock:
@@ -355,7 +403,7 @@ class Run:
 
     @staticmethod
     def _size(op: str, kind: str) -> int:
-        return (PER_CALL if op == "translate" else JUDGE_PER_CALL)[kind]
+        return {"translate": PER_CALL, "judge": JUDGE_PER_CALL, "judge2": RECHECK_PER_CALL}[op][kind]
 
     def emit(self, items: Iterable[dict], op: str) -> None:
         """Follow-up work (a judge of what was translated, a retry of what was refused): gathered into full calls; the
@@ -393,7 +441,7 @@ class Run:
             by[(it["kind"], it["lang"])].append(it)
         n = 0
         for (kind, lang), lst in by.items():
-            size = (PER_CALL if op == "translate" else JUDGE_PER_CALL)[kind]
+            size = self._size(op, kind)
             for i in range(0, len(lst), size):
                 self.put({"op": op, "kind": kind, "lang": lang, "items": lst[i:i + size], "attempt": 0})
                 n += 1
@@ -499,8 +547,12 @@ class Run:
             self.emit(retry, "translate")
 
     def _judge(self, task: dict) -> None:
-        kind, lang, units = task["kind"], task["lang"], task["items"]
-        out, meta = call(judge_system(lang), judge_prompt(kind, lang, units), JUDGE_SCHEMA, self.judge_model)
+        """The second reading (op judge, low effort) or the third (op judge2: what the second passed, read again by a
+        fresh session that thinks longer). A translation is shown only when the newest verdict passes it."""
+        kind, lang, units, op = task["kind"], task["lang"], task["items"], task["op"]
+        third = op == "judge2"
+        out, meta = call(recheck_system(lang) if third else judge_system(lang), judge_prompt(kind, lang, units),
+                         JUDGE_SCHEMA, self.judge_model, effort=RECHECK_EFFORT if third else JUDGE_EFFORT)
         ok = _items(out, len(units), "ok")
         why = _items(out, len(units), "why")
         st = self.stats[lang]
@@ -510,29 +562,33 @@ class Run:
                 self.put({**task, "attempt": task["attempt"] + 1})
             else:
                 st["left_judge"] += len(units)
-            self.log(f"[i18n-cc] judge {kind} {lang}: {meta.get('error') or f'{len(ok)} of {len(units)} verdicts'}")
+            self.log(f"[i18n-cc] {op} {kind} {lang}: {meta.get('error') or f'{len(ok)} of {len(units)} verdicts'}")
             return
         now = db.now_iso()
         n = max(1, len(units))
-        rows, retry = [], []
+        rows, retry, passed = [], [], []
         for i, u in enumerate(units):
             good = bool(ok[i])
             reason = str(why.get(i) or "")[:300]
-            rows.append({"kind": kind, "source_hash": ni.text_hash(u["text"]), "lang": lang,
-                         "text_hash": ni._jhash(u["out"]), "judge_version": ni.CC_JUDGE_VERSION, "ok": 1 if good else 0,
+            rows.append({"kind": kind, "source_hash": ni.text_hash(u["text"]), "lang": lang, "text_hash": ni._jhash(u["out"]),
+                         "judge_version": ni.CC_JUDGE2_VERSION if third else ni.CC_JUDGE_VERSION, "ok": 1 if good else 0,
                          "why": None if good else reason, "model": f"claude-code/{meta['model']}",
                          "input_tokens": int(meta["usage"].get("input_tokens", 0)) // n,
                          "output_tokens": int(meta["usage"].get("output_tokens", 0)) // n,
                          "batch_id": self.run_id, "created_at": now})
-            st[f"{kind}_judged_ok" if good else f"{kind}_judged_wrong"] += 1
+            st[f"{kind}_{'rechecked' if third else 'judged'}_{'ok' if good else 'wrong'}"] += 1
+            if good and not third:
+                passed.append(u)
             if not good and u.get("retry", 0) < self.retries:
                 retry.append({k: v for k, v in u.items() if k != "out"} | {"refused": (u["out"], reason or "judged wrong"),
                                                                             "retry": u.get("retry", 0) + 1})
         with self.db_lock:
             ni._store_judgements(self.engine, rows)
-        self._jsonl(f"judge-{lang}", {"kind": kind, "lang": lang, "model": meta["model"],
+        self._jsonl(f"{'recheck' if third else 'judge'}-{lang}", {"kind": kind, "lang": lang, "model": meta["model"],
                                       "items": [{"source": u["text"], "out": u["out"], "ok": bool(ok[i]),
                                                  "why": why.get(i)} for i, u in enumerate(units)]})
+        if passed:
+            self.emit(passed, "judge2")
         if retry:
             self.emit(retry, "translate")
 
@@ -554,6 +610,7 @@ def run(engine, wanted: dict, *, kinds: Iterable[str] = ("place", "name", "title
             store = ni.load(conn)
             judged = ni.load_judgements(conn)
         w = work(store, wanted, judged, kinds, langs, retry_since=retry_since)
+        del store, judged  # (the run reads nothing more from them)
         if shard:  # (i, n): this process takes the texts whose hash falls in share i of n (runs side by side)
             i, n = shard
             w = {op: [it for it in lst if int(ni.text_hash(it["text"])[:8], 16) % n == i] for op, lst in w.items()}
@@ -576,13 +633,14 @@ def run(engine, wanted: dict, *, kinds: Iterable[str] = ("place", "name", "title
                         kept.append(it)
                         seen[it["kind"]] += 1
                 w[op] = kept
-        stats["translate"], stats["judge"] = len(w["translate"]), len(w["judge"])
+        stats["translate"], stats["judge"], stats["judge2"] = len(w["translate"]), len(w["judge"]), len(w["judge2"])
         if dry_run:
             return stats
-        if not w["translate"] and not w["judge"]:
+        if not any(w.values()):
             return stats
         r = Run(engine, workers=workers, minutes=minutes, retries=retries, model=model, judge_model=judge_model,
                 log_dir=log_dir, log=log, on_lang_done=on_lang_done)
+        r.add(w["judge2"], "judge2")
         r.add(w["judge"], "judge")
         r.add(w["translate"], "translate")
         stats.update(r.run())

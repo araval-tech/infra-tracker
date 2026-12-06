@@ -207,7 +207,7 @@ step lgd     "$UV" run --frozen tracker i18n lgd
 #    Claude Code (`claude -p`, the logged-in Claude Code, no tools, JSON out; i18n_cc.py): at most I18N_CC_MAX
 #    translations of each kind, for at most I18N_CC_MINUTES, I18N_CC_WORKERS runs at once. A failed or missing claude, a
 #    usage limit or the time limit leaves the rest in English for the next run and never fails the export
-#    (docs/i18n/data.md); the calls and verdicts are logged in data/logs/i18n-cc/
+#    (docs/i18n/data.md); the log gets counts per language only
 step citizen "$UV" run --frozen tracker citizen-export --out app/public/data \
   --i18n-cc-max "${I18N_CC_MAX:-3000}" --i18n-cc-minutes "${I18N_CC_MINUTES:-45}" --i18n-cc-workers "${I18N_CC_WORKERS:-6}"
 # 4b. data-gap audit, report only (read-only on the DB, no fetching): data/audit/<date>.json + .md

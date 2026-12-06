@@ -413,6 +413,8 @@ def check_name(source: str, out: str | None, lang: str) -> list[str]:
         probs.append("length")
     if ("…" in source) != ("…" in out):
         probs.append("cut")
+    if re.search(r"\d\s*(?:st|nd|rd|th)(?![A-Za-z])", tt._undot(out), re.I):
+        probs.append("latin ordinal")  # "2nd call": the language writes the ordinal with its own ending
     return probs
 
 
@@ -1302,7 +1304,8 @@ JUDGE_VERSION = "2026-12-06.3"  # .2: names spelt from the source letter by lett
                                 # names a concrete error (.2 refused 40 % of Tamil for its script)
 # verdicts that count, older first: the newest one a translation has decides (.3 read what .2 refused)
 CC_JUDGE_VERSION = "cc-2026-12-06.1"  # the second reading by Claude Code (i18n_cc.py): a verdict for every item
-JUDGE_ACCEPTED = ("2026-12-06.2", "2026-12-06.3", CC_JUDGE_VERSION)
+CC_JUDGE2_VERSION = "cc-2026-12-06.2"  # the third reading by Claude Code: what .1 passed, read again, thinking longer
+JUDGE_ACCEPTED = ("2026-12-06.2", "2026-12-06.3", CC_JUDGE_VERSION, CC_JUDGE2_VERSION)
 JUDGE_MODEL = {"place": os.environ.get("I18N_JUDGE_PLACE", "claude-sonnet-5-5"),
                "name": os.environ.get("I18N_JUDGE_NAME", "claude-sonnet-5-5"),
                "title": os.environ.get("I18N_JUDGE_TITLE", "claude-sonnet-5-5")}
@@ -1728,6 +1731,8 @@ def _judged(judged: dict | None, kind: str, text: str, lang: str, translation: s
         return False, f"{kind}: not judged yet"
     if not j["ok"]:
         return False, f"{kind} {lang}: judged wrong"
+    if j["version"] == CC_JUDGE_VERSION:
+        return False, f"{kind}: not read a third time yet"  # Claude Code's second reading is a filter; the third decides
     return True, ""
 
 

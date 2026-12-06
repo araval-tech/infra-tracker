@@ -160,8 +160,8 @@ export's i18n step deletes the title translations no tender has any more (`prune
 headless Claude Code what is new (a new tender's title, a title masked again, a new name or place): at most 3,000
 translations of each kind, Tamil first, for at most 45 minutes, six calls at once. A usage limit pauses the calls (one,
 two, … six minutes) and then stops them; a missing `claude`, a failed call or the time limit leaves the rest in English
-for the next day. Nothing in it can fail the export. Every call's items and verdicts are logged in
-`data/logs/i18n-cc/`. `tracker i18n cc` does the same by hand on an export directory (`--dry-run --work-file` writes
+for the next day. Nothing in it can fail the export. The translations and verdicts are in the two tables; the daily
+log gets the counts per language only (no titles in the logs). `tracker i18n cc` does the same by hand on an export directory (`--dry-run --work-file` writes
 the work list only). The LGD step (`tracker i18n lgd`) is a plain web-service read, not a model call, and stays in the
 daily run.
 

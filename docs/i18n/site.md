@@ -151,9 +151,9 @@ Tender titles are data, not strings: each one is rewritten once per language by 
 titles"). Hindi pages show the Hindi title, in Devanagari with the place names in Devanagari too (an exception to
 glossary rule 1, which is about the site's own sentences: a Hindi tender title reads as one Hindi sentence); when the
 check refused the Hindi one they show the English one. Bengali, Marathi, Telugu, Tamil and Gujarati pages show the
-English title: titles in those languages are made and checked by the backend (contract 2.36, `name_i18n.py`) but not
-exported yet, because an independent check found too many of them wrong ([data.md](data.md)); the pages show any
-`title_plain[<lang>]` the export carries (`components/tenders/title.ts`), so turning them on needs no change here.
+title in their language since contract 2.37 (translated and judged by headless Claude Code, `i18n_cc.py`;
+[data.md](data.md)), else the English one: the pages show any `title_plain[<lang>]` the export carries
+(`components/tenders/title.ts`).
 Titles written in Hindi show the rule-based English cleanup on English pages (no English rewrite of them is shown). The official title stays on the details panel, under
 the title on rows without one, and in the row's tooltip (`tenders.official_tip`, `tenders.detail.official_title`).
 The tender searches read the official, English and Hindi titles: Devanagari queries match the Hindi titles (Hindi

@@ -1,4 +1,4 @@
-# Citizen data contract v2.36
+# Citizen data contract v2.37
 
 Written by the backend (`uv run tracker citizen-export`, daily via `scripts/daily.sh`) into `app/public/data/`.
 This document is kept in git as `docs/data-contract.md`; every export copies it to `app/public/data/DATA_CONTRACT.md`
@@ -179,6 +179,9 @@ per portal.
 2.36 (2026-12-06), additive only (see "2.36: names in the site's other languages"): `i18n/names.<lang>.json`,
 `i18n/places.<lang>.json` and `index.files.i18n` for hi bn mr te ta gu, `geo/places.geojson` names in every language;
 `title_plain` may gain bn / mr / te / ta / gu (off by default).
+2.37 (2026-12-06), additive only (see "2.37: tender titles in the site's other languages"): `title_plain` gains
+bn / mr / te / ta / gu (and hi where there was no checked Hindi title) by default; more names and places in
+`i18n/names.<lang>.json`.
 The NHAI records change (no version change) is in "NHAI records (no version change)".
 
 New values in existing fields on 2026-11-26 (no new field, no version change):
@@ -1937,6 +1940,16 @@ Changed:
   source); never when its name, or its corridor entry's `widening_patterns`, says an existing road is widened. Being on
   MoRTH's access-controlled list or carrying a lettered NH number is not enough. NHAI's Expressways phase still makes a
   record a new expressway, except "N laning of <an existing> Expressway", which is `what.upgrade`.
+
+## 2.37: tender titles in the site's other languages
+
+Additive. `title_plain` (every tender row and detail file, as 2.34 and 2.36) carries bn, mr, te, ta and gu, and hi where
+`tender_titles.py` made no checked Hindi title, whenever a translation passes its check and a judge's verdict that
+counts; the export no longer needs I18N_TITLES=1 (I18N_TITLES=0 turns them off). The translations and the verdicts are
+made by headless Claude Code (`i18n_cc.py`, prompt and judge version `cc-2026-12-06.1`), not the paid API; so are the
+names and places that the 2.36 run left in English. The daily export translates and judges new texts the same way,
+capped; what is not done is absent and the pages show the English, as before. Nothing else changes: same keys, same
+checks, same marker rule ([docs/i18n/data.md](i18n/data.md)).
 
 ## 2.36: names in the site's other languages
 

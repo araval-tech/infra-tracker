@@ -1,6 +1,8 @@
 # Names of data in the site's other languages
 
-Written 06-Dec-2026 with data contract 2.36 (`src/infra_tracker/name_i18n.py`). The site's own words and the backend's
+Written 06-Dec-2026 with data contract 2.36 (`src/infra_tracker/name_i18n.py`); contract 2.37, the same day, adds the
+tender titles and what 2.36 left in English, translated and judged by Claude Code (`src/infra_tracker/i18n_cc.py`,
+"Claude Code, not the API" below). The site's own words and the backend's
 sentences are translated by the strings files ([site.md](site.md)); what still read in English on a Hindi, Bengali,
 Marathi, Telugu, Tamil or Gujarati page was the data: "4L of Sonauli – Gorakhpur", "Gorakhpur", a tender's title. This
 page says how those get a form in each language, how a wrong one is kept off the pages, and what it costs.
@@ -13,7 +15,9 @@ page says how those get a form in each language, how a wrong one is kept off the
 | name | highway, state road, rail and metro project names, metro lines, corridors (and a corridor's short name), the works of metro contract awards | the official English name as the export writes it | Claude Sonnet 5.5, 12 a request |
 | title | tender titles in bn, mr, te, ta, gu, and hi where `tender_titles.py` made no checked Hindi title (not exported: see below) | the readable English title (`title_plain.en`, else the official English title); for a title written in Hindi its Hindi form (`title_plain.hi`, else the official Devanagari) | Claude Haiku 5.5, 12 a request |
 
-One request asks for every language at once (a text's input is paid once). Builder and company names, offices'
+One request asks for every language at once (a text's input is paid once). That was the API run of 06-Dec-2026
+(contract 2.36). Since contract 2.37 every new translation is made by Claude Code instead (below), one language per
+call. Builder and company names, offices'
 names, quotes from sources and publishers' names are not translated: they stay as written and are marked `lang="en"`.
 
 Official names of places, where an official source gives them:
@@ -93,17 +97,54 @@ the current version's reading to what an older one passed or refused.
 Translations a reviewer found wrong are listed in `config/i18n_rejected.toml` (language and English text) and never
 exported, whatever the check and the judge say.
 
-## Tender titles: made, not shown
+## Claude Code, not the API (contract 2.37)
 
-Tender titles in bn, mr, te, ta and gu (and in hi where the Hindi rewrite was refused) are translated by Claude Haiku
-5.5 and checked, but not exported (`I18N_TITLES=1` exports them; with an `--i18n-budget` the export then also translates new ones). The
-independent check of 06-Dec-2026 found 10 of 120 sampled title translations wrong: link roads read as end points or
-as another road, a count reassigned ("1000 mm and 2 Nos. 600 mm"), a district added, "construction" dropped, a cut
-name completed, aspirates dropped in village names. A second reading caught 7 to 8 of the 10 (Sonnet) while refusing
-40 to 50 % of all titles, which still left about 3 % wrong among those it passed. Translating them with Sonnet instead
-was projected at about $22 for the 8,045 live titles ($56 for all 20,447) plus about $9 to $23 for their second
-reading, and about $3 to $6 a day after that: over this run's $40 limit, so not done. The pages show the English
-readable title (and the official one) until a decision; names and places in the tender rows are translated.
+No paid model API is called. `i18n_cc.py` runs headless Claude Code, the owner's logged-in `claude -p`, once per call:
+no tools (`--tools ""`), no session kept, the user's customisations off (`--safe-mode`), the prompt as its only system
+prompt, the answer as JSON checked against a schema. ANTHROPIC_API_KEY and the other API or provider settings are taken
+out of the child's environment, so a call can never fall back to a paid key.
+
+For each language (Tamil first, then Bengali, Telugu, Marathi, Gujarati, Hindi) a run takes every place, name and tender
+title the export wants and does not show (no translation that passes the check, the judge and the reject list) and
+that Claude Code has not tried yet, then:
+
+1. **translates** it: one language per call (20 titles, 15 names or 40 places), with the rules of the 2.36 prompts
+   (`SYSTEM_NAME`, `SYSTEM_PLACE`, `SYSTEM_TITLE`: numbers, road numbers and codes as written, names transliterated not
+   translated, nothing added or dropped, "[name withheld]" copied), the language's own words and spellings
+   (`LANG_NOTES`), and for titles what the independent check of 06-Dec-2026 found wrong ("X road to Y link road" is
+   one road, a count stays with what it counts, no district added, the kind of work kept, every aspirate kept) and the
+   checked Hindi title as a guide to how the names sound. A name or place the 2.36 run translated but did not show is
+   sent with that translation and the reason it was refused. Model: Sonnet (`I18N_CC_MODEL`). Stored in
+   `name_translations` with prompt version `cc-2026-12-06.1` and model `claude-code/<model>`; titles go through
+   `names.redact_people` like the Hindi rewrites;
+2. puts it through **the same check** as 2.36 (`check_place`, `check_name`, `check_title`: numbers, road numbers,
+   codes and the count of "[name withheld]" identical, the language's script only, every name found again by its
+   consonants);
+3. has it **judged by another, fresh Claude Code session** that never saw the translator's prompt: the 2.36 judge's
+   rules (`SYSTEM_JUDGE`, version `.3`) for one language, and a verdict for every item, OK or WRONG with the concrete
+   error. Model: Opus (`I18N_CC_JUDGE_MODEL`), another model than the translator. Stored in `name_judgements` with judge
+   version `cc-2026-12-06.1`, which counts (`JUDGE_ACCEPTED`) and, being newest, decides;
+4. translates once more, with the reason, what the check or the judge refused, and checks and judges the new one in
+   fresh sessions (`--retries 1`); what is refused again stays English.
+
+`name_i18n.load` puts a key's Claude Code translation first and keeps the API's after it: the export shows the first that
+passes the check, the reject list and a verdict that counts, so a name the 2.36 run showed keeps its translation.
+
+The one-time run of 06-Dec-2026 (`tracker i18n cc --from <export> --workers 24 --minutes 600`) and its independent check
+are in the pull request; its work lists, every call's items and every verdict are kept in
+`~/Workspace/araval/reports/kaamchaluhai-data/i18n-full-2026-12-06/`, and the stored rows are carried to the server's
+database with `tracker i18n import` (below).
+
+## Tender titles (contract 2.37)
+
+Tender titles in bn, mr, te, ta and gu, and in hi where `tender_titles.py` made no checked Hindi title, are exported
+since 2.37 (`I18N_TITLES=0` turns them off): the Claude Code translation of the readable English title
+(`title_plain.en`, else the official English title), or for a title written in Hindi of its Hindi form, when it passes
+the check and its judge. A title written in Hindi is not translated into Hindi (the Hindi pages show it as published).
+The API's Haiku translations of 06-Dec-2026 (10 of 120 sampled wrong) have no verdict that counts and are never shown.
+`tender_titles.withhold` still drops a language whose count of "[name withheld]" differs from the official title's, and
+the tender export check still fails on one. A title whose masked text changes (newer name masking) is a new source:
+its old translations are deleted (`prune`) and the daily step translates it again.
 
 ## The store and the daily run
 
@@ -113,17 +154,23 @@ to write, takes the stored translations, checks them all, keeps those with a pas
 the reject list, and writes `i18n/names.<lang>.json`, `i18n/places.<lang>.json`, `title_plain` and the map's place
 names.
 
-**The daily run makes no model API call.** LLM work is done with Claude Code (subagents, or headless `claude -p` for
-scheduled jobs), not paid API calls, until the owner asks for the API. `scripts/daily.sh` runs the citizen export
-without `--i18n-budget` (default 0), so a place or name new since the one-time run of 06-Dec-2026 is shown in English
-until a later change translates and judges it with headless Claude Code and stores the result in the same tables. The
-LGD step (`tracker i18n lgd`) is a plain web-service read, not a model call, and stays in the daily run.
+**The daily run makes no model API call.** `scripts/daily.sh` runs the citizen export with `--i18n-cc-max 3000
+--i18n-cc-minutes 45 --i18n-cc-workers 6` (I18N_CC_MAX, I18N_CC_MINUTES, I18N_CC_WORKERS): before choosing, the
+export's i18n step deletes the title translations no tender has any more (`prune`), then translates and judges with
+headless Claude Code what is new (a new tender's title, a title masked again, a new name or place): at most 3,000
+translations of each kind, Tamil first, for at most 45 minutes, six calls at once. A usage limit pauses the calls (one,
+two, … six minutes) and then stops them; a missing `claude`, a failed call or the time limit leaves the rest in English
+for the next day. Nothing in it can fail the export. Every call's items and verdicts are logged in
+`data/logs/i18n-cc/`. `tracker i18n cc` does the same by hand on an export directory (`--dry-run --work-file` writes
+the work list only). The LGD step (`tracker i18n lgd`) is a plain web-service read, not a model call, and stays in the
+daily run.
 
 The API paths stay in the code for when the owner asks for them, and are not run: `--i18n-budget <USD>` translates
 and judges new texts first (three quarters of the budget to translating, a quarter to judging; an API failure or a
 missing key leaves them in English and never fails the export). `tracker i18n translate --from <export> --batch` does the same for a large backlog through the
 Message Batches API (half price); `tracker i18n judge --batch` gives the second reading to a backlog; `tracker i18n status` prints coverage and the
-check's and the judge's reasons; `tracker i18n repair` asks once
+check's and the judge's reasons; `tracker i18n dump --version cc-2026-12-06.1` writes only what Claude Code made;
+`tracker i18n repair` asks once
 more, with Sonnet and the checker's reasons, for the translations the check refused (or, with `--wrong <file>`, for the
 ones a reviewer found wrong) and replaces them; `tracker i18n dump` / `import` carry a paid run to another copy of the
 database. Title translations whose source no tender has any more are

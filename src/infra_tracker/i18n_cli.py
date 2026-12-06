@@ -151,11 +151,49 @@ def status(from_dir: str = typer.Option(None, "--from", help="Export directory (
 
 
 @app.command()
-def dump(path: str, kind: list[str] = typer.Option(None, "--kind")):
-    """Write the stored translations to a JSON-lines file (to carry a paid run to another copy of the database)."""
+def dump(path: str, kind: list[str] = typer.Option(None, "--kind"),
+         version: list[str] = typer.Option(None, "--version", help="Only these prompt / judge versions (e.g. "
+                                           "cc-2026-12-06.1: what Claude Code made).")):
+    """Write the stored translations to a JSON-lines file (to carry a run to another copy of the database)."""
     from . import name_i18n as ni
 
-    console.print(f"wrote {ni.dump(db.get_engine(), Path(path), kind or None)} rows to {path}")
+    console.print(f"wrote {ni.dump(db.get_engine(), Path(path), kind or None, version or None)} rows to {path}")
+
+
+@app.command()
+def cc(
+    from_dir: str = typer.Option(None, "--from", help="An export directory to read the wanted texts from (default "
+                                 "app/public/data). The daily run does this inside citizen-export (--i18n-cc-max)."),
+    kind: list[str] = typer.Option(None, "--kind", help="place | name | title (default: all)."),
+    lang: list[str] = typer.Option(None, "--lang", help="hi bn mr te ta gu (default: all)."),
+    max_items: Optional[int] = typer.Option(None, "--max", help="At most this many texts of each kind."),
+    workers: int = typer.Option(8, help="Claude Code runs at once."),
+    minutes: float = typer.Option(30.0, help="Stop sending after this many minutes."),
+    retries: int = typer.Option(1, help="Translate once more, with the reason, what a gate or the judge refused."),
+    model: str = typer.Option(None, help="Translator model (default i18n_cc.MODEL)."),
+    judge_model: str = typer.Option(None, "--judge-model", help="Judge model (default i18n_cc.JUDGE_MODEL)."),
+    log_dir: Optional[str] = typer.Option(None, "--log-dir", help="Write every call's items and verdicts here (JSONL)."),
+    work_file: Optional[str] = typer.Option(None, "--work-file", help="Write the work list here (JSONL)."),
+    dry_run: bool = typer.Option(False, "--dry-run", help="Only write the work list and count it."),
+):
+    """Translate and judge, with headless Claude Code (no API call), the texts the export wants and does not show yet;
+    the verdicts and translations go to the same tables (prompt and judge version name_i18n.CC_VERSION)."""
+    from . import i18n_cc
+    from . import name_i18n as ni
+
+    wanted = ni.collect(ni.load_export(Path(from_dir or config.CITIZEN_OUT)))
+    eng = db.get_engine()
+    kinds = tuple(kind) if kind else ("place", "name", "title")
+    langs = tuple(lang) if lang else ni.LANGS
+
+    def done(l, st):
+        _log(f"[i18n-cc] {l} finished: {json.dumps(st, sort_keys=True)}")
+
+    res = i18n_cc.run(eng, wanted, kinds=kinds, langs=langs, max_items=max_items, dry_run=dry_run,
+                      workers=workers, minutes=minutes, retries=retries, model=model or i18n_cc.MODEL,
+                      judge_model=judge_model or i18n_cc.JUDGE_MODEL, log_dir=Path(log_dir) if log_dir else None,
+                      work_file=Path(work_file) if work_file else None, log=_log, on_lang_done=done)
+    console.print(res)
 
 
 @app.command("import")

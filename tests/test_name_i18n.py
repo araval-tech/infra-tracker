@@ -216,7 +216,8 @@ def test_only_judged_translations_are_exported(engine):
     assert SONAULI not in files["i18n/names.hi.json"]["names"]
     assert SONAULI not in files["i18n/names.bn.json"]["names"]
     assert files["i18n/names.ta.json"]["names"][SONAULI] == GOOD["ta"]
-    assert set(files["tenders/uttar-pradesh.json"]["rows"][0]["title_plain"]) == {"en"}  # titles: off by default
+    # titles: on by default since contract 2.37, only checked and judged OK (this one is)
+    assert set(files["tenders/uttar-pradesh.json"]["rows"][0]["title_plain"]) == {"en", "bn"}
 
 
 class FakeJudge:

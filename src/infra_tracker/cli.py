@@ -186,14 +186,22 @@ def citizen_export_cmd(out: str = typer.Option(None, "--out", help="Directory (d
                        i18n_budget: float = typer.Option(0.0, help="Translate new place / project names and tender "
                                                          "titles into hi bn mr te ta gu first, for at most this many "
                                                          "USD (name_i18n.py; 0, the default and the daily run's: "
-                                                         "only what the store has, no model API call). An API "
-                                                         "failure leaves them in English, never fails the export.")):
+                                                         "no model API call). An API failure leaves them in English, "
+                                                         "never fails the export."),
+                       i18n_cc_max: int = typer.Option(0, "--i18n-cc-max", help="Translate and judge at most this many "
+                                                       "new texts of each kind (place, name, title) with headless "
+                                                       "Claude Code first (i18n_cc.py; no API call; 0: none). What is "
+                                                       "not done stays English; never fails the export."),
+                       i18n_cc_minutes: float = typer.Option(0.0, "--i18n-cc-minutes", help="... for at most this many "
+                                                             "minutes."),
+                       i18n_cc_workers: int = typer.Option(4, "--i18n-cc-workers", help="Claude Code runs at once.")):
     """Write the citizen site's data (contract v2: index, projects.min, per-project cards, map files)."""
     from . import config
     from .citizen_export import main as cx_main
 
     target = out or str(config.CITIZEN_OUT)
-    summary = cx_main(target, pmtiles=pmtiles, i18n_budget=i18n_budget, log=_log)
+    summary = cx_main(target, pmtiles=pmtiles, i18n_budget=i18n_budget, i18n_cc_max=i18n_cc_max,
+                      i18n_cc_minutes=i18n_cc_minutes, i18n_cc_workers=i18n_cc_workers, log=_log)
     console.print(summary)
 
 

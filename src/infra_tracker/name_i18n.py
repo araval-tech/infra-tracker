@@ -54,6 +54,9 @@ from . import config, db, names
 from . import tender_titles as tt
 
 PROMPT_VERSION = {"place": "2026-12-06.1", "name": "2026-12-06.2", "title": "2026-12-06.2"}
+# translations made by Claude Code (headless `claude -p`, i18n_cc.py), not the API: preferred over the API's rows of the
+# same text (load); a text with no Claude Code row keeps the API's translation when that one is shown
+CC_VERSION = "cc-2026-12-06.1"
 LANGS = ("hi", "bn", "mr", "te", "ta", "gu")
 TITLE_LANGS = ("hi", "bn", "mr", "te", "ta", "gu")  # hi only where tender_titles made no checked Hindi title
 LANG_NAMES = {"hi": "Hindi", "bn": "Bengali", "mr": "Marathi", "te": "Telugu", "ta": "Tamil", "gu": "Gujarati"}
@@ -621,28 +624,41 @@ def tender_sources(files: dict) -> dict[str, dict]:
         if not src or is_cut(src[0]):
             continue
         text, lang = src
-        need = [l for l in TITLE_LANGS if l != "hi" or not (o.get("title_plain") or {}).get("hi")]
+        tp = o.get("title_plain") if isinstance(o.get("title_plain"), dict) else {}
+        # Hindi: only where tender_titles made no checked Hindi title, and not for a title written in Hindi (shown as
+        # published on the Hindi pages)
+        need = [l for l in TITLE_LANGS if l != "hi" or not (tp.get("hi") or lang == "hi")]
         cur = out.setdefault(text, {"official": o["title"], "lang": lang, "langs": set()})
         cur["langs"] |= set(need)
+        if tp.get("hi") and tp["hi"] != text:
+            cur.setdefault("hi_ref", tp["hi"])  # the checked Hindi title: how its names sound (translator, judge)
     return out
 
 
 # ------------------------------------------------------------------------------------------------ the store
 def load(conn, kind: str | None = None) -> dict[tuple[str, str, str], dict]:
-    """{(kind, source hash, lang): row}: an official name first, else the newest row of this prompt version, else the
-    newest of any."""
+    """{(kind, source hash, lang): row}: an official name first, else the Claude Code row (CC_VERSION), else the
+    newest row of this prompt version, else the newest of any. The other rows of the key follow in that order under
+    "_alts": `choose` shows the first that passes its check and its judge."""
     from sqlalchemy import select
     t = db.name_translations
     q = select(t)
     if kind:
         q = q.where(t.c.kind == kind)
-    best: dict[tuple, tuple] = {}
+    rows: dict[tuple, list] = {}
     for r in conn.execute(q):
         k = (r.kind, r.source_hash, r.lang)
-        rank = (r.origin != "model", r.prompt_version == PROMPT_VERSION.get(r.kind), r.created_at or "")
-        if k not in best or rank > best[k][0]:
-            best[k] = (rank, dict(r._mapping))
-    return {k: v for k, (_, v) in best.items()}
+        rank = (r.origin != "model", r.prompt_version == CC_VERSION, r.prompt_version == PROMPT_VERSION.get(r.kind),
+                r.created_at or "")
+        rows.setdefault(k, []).append((rank, dict(r._mapping)))
+    out = {}
+    for k, lst in rows.items():
+        lst.sort(key=lambda x: x[0], reverse=True)
+        best = lst[0][1]
+        if len(lst) > 1:
+            best["_alts"] = [x[1] for x in lst[1:]]
+        out[k] = best
+    return out
 
 
 def _store(engine, rows: list[dict]) -> None:
@@ -1285,7 +1301,8 @@ JUDGE_VERSION = "2026-12-06.3"  # .2: names spelt from the source letter by lett
                                 # .3: what the script cannot write and established spellings are not errors, a refusal
                                 # names a concrete error (.2 refused 40 % of Tamil for its script)
 # verdicts that count, older first: the newest one a translation has decides (.3 read what .2 refused)
-JUDGE_ACCEPTED = ("2026-12-06.2", "2026-12-06.3")
+CC_JUDGE_VERSION = "cc-2026-12-06.1"  # the second reading by Claude Code (i18n_cc.py): a verdict for every item
+JUDGE_ACCEPTED = ("2026-12-06.2", "2026-12-06.3", CC_JUDGE_VERSION)
 JUDGE_MODEL = {"place": os.environ.get("I18N_JUDGE_PLACE", "claude-sonnet-5-5"),
                "name": os.environ.get("I18N_JUDGE_NAME", "claude-sonnet-5-5"),
                "title": os.environ.get("I18N_JUDGE_TITLE", "claude-sonnet-5-5")}
@@ -1604,13 +1621,39 @@ def collect_judge_batch(engine, client, batch_id: str, stats: dict | None = None
 
 
 # ------------------------------------------------------------------------------------------------ choosing
-# Tender titles in the other languages are made and checked but not exported: the independent check of 06-Dec-2026 found
-# 10 of 120 sampled Haiku title translations wrong (link roads read as end points, counts reassigned, aspirates dropped,
-# a district added), and a second reading caught only 7 or 8 of them while refusing 40-50 % of the rest; doing them
-# with Sonnet and a judge was over the run's spending limit (docs/i18n/data.md). I18N_TITLES=1 exports them again.
-TITLES_EXPORT = os.environ.get("I18N_TITLES", "0") == "1"
+# Tender titles in the other languages are exported since contract 2.37, like names: only a translation that passes its
+# check and a judge's verdict that counts. The API's Haiku titles of 06-Dec-2026 (10 of 120 sampled wrong) have no such
+# verdict and are never shown; the shown ones are Claude Code's (i18n_cc.py), judged by a fresh Claude Code session.
+# I18N_TITLES=0 turns tender titles in those languages off.
+TITLES_EXPORT = os.environ.get("I18N_TITLES", "1") == "1"
 # A model translation is exported only when the judge passed it (`judge`); I18N_JUDGE=0 exports checked ones unjudged.
 JUDGE_REQUIRED = os.environ.get("I18N_JUDGE", "1") != "0"
+
+
+def _short(p: str) -> str:
+    return p.split(' [')[0].split(' missing')[0].split(' added')[0]
+
+
+def _pick(kind: str, text: str, lang: str, row: dict, check: Callable[[str], list[str]], judged: dict | None,
+          why: Counter) -> str | None:
+    """The first of a key's stored translations (`load`: the Claude Code one first, then the API's) that passes its
+    check, the reviewers' reject list and its judge; why the first one failed is counted when none passes."""
+    first = None
+    for cand in (row, *row.get("_alts", ())):
+        if cand.get("origin") != "model" or not cand.get("text"):
+            continue
+        p = check(cand["text"])
+        if p:
+            first = first or f"{kind} {lang}: {_short(p[0]) if kind != 'place' else p[0].split(' [')[0]}"
+            continue
+        ok, reason = _judged(judged, kind, text, lang, cand["text"])
+        if ok:
+            return cand["text"]
+        first = first or reason
+        if reason.endswith("rejected by a reviewer"):
+            break
+    why[first or f"{kind}: none"] += 1
+    return None
 
 
 def choose(store: dict, wanted: dict, judged: dict | None = None) -> dict:
@@ -1632,42 +1675,30 @@ def choose(store: dict, wanted: dict, judged: dict | None = None) -> dict:
             if not r:
                 why["place: none"] += 1
                 continue
-            p = check_place(text, r["text"], l)
-            if p:
-                why[f"place {l}: {p[0].split(' [')[0]}"] += 1
-                continue
-            if not _judged_ok(judged, "place", text, l, r["text"], why):
-                continue
-            out["place"][l][text] = (ascii_digits(r["text"]), "model", None)
+            v = _pick("place", text, l, r, lambda o: check_place(text, o, l), judged, why)
+            if v is not None:
+                out["place"][l][text] = (ascii_digits(v), "model", None)
     for text in (wanted.get("name") or {}):
         for l in LANGS:
             r = store.get(("name", text_hash(text), l))
             if not r:
                 why["name: none"] += 1
                 continue
-            p = check_name(text, r["text"], l)
-            if p:
-                why[f"name {l}: {p[0].split(' [')[0].split(' missing')[0].split(' added')[0]}"] += 1
-                continue
-            if not _judged_ok(judged, "name", text, l, r["text"], why):
-                continue
-            out["name"][l][text] = ascii_digits(r["text"])  # the site writes 0-9 in every language
+            v = _pick("name", text, l, r, lambda o: check_name(text, o, l), judged, why)
+            if v is not None:
+                out["name"][l][text] = ascii_digits(v)  # the site writes 0-9 in every language
     for text, ctx in (wanted.get("title") or {}).items():
         for l in sorted(ctx.get("langs") or ()):
             r = store.get(("title", text_hash(text), l))
             if not r:
                 why["title: none"] += 1
                 continue
-            p = check_title(ctx["official"], text, r["text"], l)
-            if p:
-                why[f"title {l}: {p[0].split(' [')[0].split(' missing')[0].split(' added')[0]}"] += 1
-                continue
             if not TITLES_EXPORT:
                 why["title: not exported"] += 1
                 continue
-            if not _judged_ok(judged, "title", text, l, r["text"], why):
-                continue
-            out["title"][l][text] = ascii_digits(r["text"])
+            v = _pick("title", text, l, r, lambda o: check_title(ctx["official"], text, o, l), judged, why)
+            if v is not None:
+                out["title"][l][text] = ascii_digits(v)
     out["why"] = why
     return out
 
@@ -1686,20 +1717,25 @@ def rejected() -> frozenset[tuple[str, str]]:
     return frozenset((r["lang"], r["english"]) for r in data.get("rejected", []) if r.get("lang") and r.get("english"))
 
 
-def _judged_ok(judged: dict | None, kind: str, text: str, lang: str, translation: str, why: Counter) -> bool:
+def _judged(judged: dict | None, kind: str, text: str, lang: str, translation: str) -> tuple[bool, str]:
+    """(may it be shown, why not): not on the reviewers' reject list, and a passing verdict that counts."""
     if (lang, text) in rejected():
-        why[f"{kind}: rejected by a reviewer"] += 1
-        return False
+        return False, f"{kind}: rejected by a reviewer"
     if not JUDGE_REQUIRED or judged is None:
-        return True
+        return True, ""
     j = judged.get((kind, text_hash(text), lang, _jhash(ascii_digits(translation))))
     if j is None:
-        why[f"{kind}: not judged yet"] += 1
-        return False
+        return False, f"{kind}: not judged yet"
     if not j["ok"]:
-        why[f"{kind} {lang}: judged wrong"] += 1
-        return False
-    return True
+        return False, f"{kind} {lang}: judged wrong"
+    return True, ""
+
+
+def _judged_ok(judged: dict | None, kind: str, text: str, lang: str, translation: str, why: Counter) -> bool:
+    ok, reason = _judged(judged, kind, text, lang, translation)
+    if not ok:
+        why[reason] += 1
+    return ok
 
 
 # ------------------------------------------------------------------------------------------------ the export stage
@@ -1723,13 +1759,24 @@ def attach_titles(files: dict, titles: dict[str, dict[str, str]]) -> int:
 
 
 def stage(files: dict, engine, *, budget_usd: float = 0.0, use_batch: bool | None = None, client=None,
+          cc_max: int = 0, cc_minutes: float = 0.0, cc_workers: int = 4, cc_log_dir: Path | None = None,
           log: Callable[[str], None] = print) -> dict:
-    """The export's i18n step (contract 2.36), on the files built in memory, before they are written: with a budget,
-    translate the new texts first (never fails the export); then add i18n/names.<lang>.json,
-    i18n/places.<lang>.json and the new languages of title_plain."""
+    """The export's i18n step (contracts 2.36, 2.37), on the files built in memory, before they are written: with
+    `cc_max` and `cc_minutes`, translate and judge the new texts with headless Claude Code first (i18n_cc.py: at most
+    `cc_max` texts of each kind, for at most `cc_minutes`; no API call; never fails the export); with a budget, through
+    the API instead (not run by the daily job); then add i18n/names.<lang>.json, i18n/places.<lang>.json and the new
+    languages of title_plain."""
     wanted = collect(files)
     stats: dict = {"wanted": {k: len(v) for k, v in wanted.items()}}
     kinds = ("place", "name", "title") if TITLES_EXPORT else ("place", "name")
+    if cc_max > 0 and cc_minutes > 0:
+        from . import i18n_cc
+        try:
+            stats["pruned_titles"] = prune(engine, wanted) if "title" in kinds else 0
+        except Exception as exc:  # noqa: BLE001
+            log(f"[i18n] prune: {type(exc).__name__}: {exc}")
+        stats["cc"] = i18n_cc.run(engine, wanted, kinds=kinds, max_items=cc_max, minutes=cc_minutes,
+                                  workers=cc_workers, retries=1, log_dir=cc_log_dir, log=log)
     if budget_usd > 0:
         # three quarters to translating, the rest to the second reading of what was translated (judge)
         stats["llm"] = translate_pending(engine, wanted, client=client, budget_usd=budget_usd * 0.75,
@@ -1808,9 +1855,10 @@ def check_dir(out_dir: Path, sample: int = 300) -> list[str]:
 
 
 # ------------------------------------------------------------------------------------------------ dump / import
-def dump(engine, path: Path, kinds: Iterable[str] | None = None) -> int:
+def dump(engine, path: Path, kinds: Iterable[str] | None = None, versions: Iterable[str] | None = None) -> int:
     """Write the stored translations and their judgements to a JSON-lines file (gzip when the name ends in .gz); each
-    line names its table (`_table`)."""
+    line names its table (`_table`). With `versions`, only the translations of those prompt versions and the verdicts
+    of those judge versions (e.g. CC_VERSION: what Claude Code made since the last dump)."""
     from sqlalchemy import select
     import gzip
     n = 0
@@ -1820,6 +1868,9 @@ def dump(engine, path: Path, kinds: Iterable[str] | None = None) -> int:
             q = select(t)
             if kinds:
                 q = q.where(t.c.kind.in_(list(kinds)))
+            if versions:
+                col = t.c.prompt_version if t is db.name_translations else t.c.judge_version
+                q = q.where(col.in_(list(versions)))
             for r in conn.execute(q):
                 f.write(json.dumps({"_table": t.name, **dict(r._mapping)}, ensure_ascii=False) + "\n")
                 n += 1

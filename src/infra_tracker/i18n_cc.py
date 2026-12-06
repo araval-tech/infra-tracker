@@ -1,0 +1,548 @@
+"""Names, places and tender titles in hi bn mr te ta gu, translated and judged by Claude Code (contract 2.37).
+
+No paid model API is called here. Every translation and every second reading is one run of headless Claude Code
+(`claude -p`, the owner's logged-in Claude Code, no tools, JSON out): a fresh session each time, so the reviewer never
+sees the translator's work beyond its output. ANTHROPIC_API_KEY and the other API settings are taken out of the child's
+environment, so a run can never fall back to a paid key.
+
+One run (`run`) takes the texts the export wants (`name_i18n.collect`) that have no translation the export would show
+(`name_i18n.choose`: checked, judged OK, not on the reject list) and no Claude Code attempt yet, and for each language:
+
+  1. translate: a batch of texts of one kind into one language (the rules of PR #49's prompts, per language, plus what
+     the independent checks of 06-Dec-2026 found wrong), stored in `name_translations` with prompt version
+     `name_i18n.CC_VERSION` and model "claude-code/<model>";
+  2. the deterministic gates of name_i18n (`check_place`, `check_name`, `check_title`: numbers, road numbers, codes and
+     "[name withheld]" markers identical, the language's script only, every name found again by its consonants) and the
+     reviewers' reject list (config/i18n_rejected.toml);
+  3. judge: another fresh session (prompt `judge_system`) reads the source and the translation that passed the gates and
+     says OK or WRONG with a reason, stored in `name_judgements` with judge version `name_i18n.CC_JUDGE_VERSION`;
+  4. with `retries`, a text refused by a gate or by the judge is translated once more with the reason (then gated and
+     judged again by a fresh session).
+
+The export shows a model translation only with a passing verdict (`name_i18n.choose`). A run is capped (texts per kind,
+minutes) and never raises: a failed call leaves its texts in English until a later run.
+"""
+from __future__ import annotations
+
+import json
+import os
+import queue
+import shutil
+import subprocess
+import tempfile
+import threading
+import time
+import unicodedata
+from collections import Counter, defaultdict
+from pathlib import Path
+from typing import Callable, Iterable
+
+from . import db, names
+from . import name_i18n as ni
+
+CLAUDE_BIN = os.environ.get("I18N_CC_BIN") or shutil.which("claude") or str(Path.home() / ".local/bin/claude")
+MODEL = os.environ.get("I18N_CC_MODEL", "sonnet")  # the translator
+JUDGE_MODEL = os.environ.get("I18N_CC_JUDGE_MODEL", "opus")  # the second reading: another model than the translator
+PER_CALL = {"place": 40, "name": 15, "title": 20}
+JUDGE_PER_CALL = {"place": 40, "name": 20, "title": 20}
+CALL_TIMEOUT_S = 900
+# the child must use the logged-in Claude Code, never an API key or another provider
+_DROP_ENV = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDE_CODE_USE_BEDROCK",
+             "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY", "AWS_BEARER_TOKEN_BEDROCK", "LLM_ENABLED")
+LANG_ORDER = ("ta", "bn", "te", "mr", "gu", "hi")
+
+# ------------------------------------------------------------------------------------------------ prompts
+LANG_NOTES = {
+    "hi": "Write as Hindi newspapers do, with the Hindi names the government uses for places.",
+    "mr": "Write in Marathi, not Hindi: Marathi words (रस्ता, पूल, रुंदीकरण, बांधकाम, दुपदरीकरण) and the spellings of "
+          "Marathi newspapers (पुणे, नाशिक, सोलापूर).",
+    "bn": "Write in Bengali: Bengali words (সড়ক, রাস্তা, সেতু, নির্মাণ, প্রশস্তকরণ) and the spellings of Bengali "
+          "newspapers. Bengali writes b and v alike (ব) and w as ও / য় where Bengali does.",
+    "te": "Write in Telugu: Telugu words (రహదారి, రోడ్డు, వంతెన, నిర్మాణం, విస్తరణ) and the spellings of Telugu "
+          "newspapers; a name that ends in a consonant takes its virama (్) unless Telugu has an established form "
+          "(Gudur: గూడూరు).",
+    "ta": "Write in Tamil: Tamil words (சாலை, பாலம், கட்டுமானம், அகலப்படுத்துதல்) and the spellings of Tamil "
+          "newspapers. Use the established Tamil spelling of a known place (Kharagpur: காரக்பூர், Cherthala: "
+          "சேர்த்தலை). For any other name write each syllable of the source as it is said, adding or dropping none; "
+          "use ஜ, ஸ, ஷ, ஹ for j, s, sh, h where Tamil newspapers do. Tamil writes k / g / kh / gh, t / d and p / b "
+          "with one letter each: that is expected.",
+    "gu": "Write in Gujarati: Gujarati words (રસ્તો, પુલ, બાંધકામ, પહોળો કરવો) and the spellings of Gujarati "
+          "newspapers (અમદાવાદ, વડોદરા).",
+}
+
+_RETURN = ('Return JSON {"items": [{"id": <the item\'s number>, "text": "<the translation>"}]}: one item for every '
+           "numbered input, in order.")
+
+TITLE_EXTRA = """7. Keep the title's structure. In road titles of UP, MP and other states "X road to Y link road" (or \
+"X to Y via Z link road") is ONE link road running from X to Y (via Z): never make Y, or "Y link road", an end point or \
+another road. A count stays with what it counts ("1000 mm and 2 Nos. 600 mm" is one pipe of 1000 mm and two of \
+600 mm). Do not add a district, state, purpose or kind of work, and never drop "construction", "repair", "special \
+repair", "maintenance" or "survey". Keep every syllable and aspirate of a village's name (Ramgarhdeeha, not \
+Ramgadeeha); a name misspelt in the source is written as the source has it.
+8. Some titles come with a checked Hindi version: use it to hear how the names are said; translate the source."""
+
+
+def _rules(system: str, start: str, end: str) -> str:
+    a = system.index(start)
+    b = system.index(end, a)
+    return system[a:b].strip()
+
+
+def translate_system(kind: str, lang: str) -> str:
+    """The rules of PR #49's prompts (name_i18n.SYSTEM_NAME / SYSTEM_PLACE / SYSTEM_TITLE), for one language."""
+    L = f"{ni.LANG_NAMES[lang]} ({lang})"
+    if kind == "name":
+        head = (f"You translate the names of Indian road, rail and metro projects into {L}. The names are official "
+                "titles from government lists (NHAI, the road ministry, the railways, metro corporations, state road "
+                f"agencies). Readers see your translation as the project's name on a page in {ni.LANG_NAMES[lang]}, "
+                "with the official English name beside it. A program checks every translation against the English "
+                "name and throws away any that breaks a rule, and a reviewer reads each one, so follow the rules "
+                "exactly.")
+        body = _rules(ni.SYSTEM_NAME, "1. Numbers", "Example:")
+        src, out = ni._EXAMPLE_NAME
+        ex = f'Example: "{src}" -> "{out[lang]}"'
+    elif kind == "place":
+        head = (f"You write Indian place names in {L} script, for the pages of a public website in "
+                f"{ni.LANG_NAMES[lang]}. Each place comes with what it is (a district, a city or town, a Lok Sabha "
+                "constituency, a state) and its state.")
+        body = _rules(ni.SYSTEM_PLACE, "- Write the name", "Return JSON")
+        ex = ""
+    else:
+        head = (f"You translate the titles of Indian government tenders (road, bridge, building, metro and rail works) "
+                f"from English or Hindi into {L}. Ordinary readers see your translation as the tender's title, with "
+                "the official title beside it. A program checks every translation against the source and throws away "
+                "any that breaks a rule, and a reviewer reads each one, so follow the rules exactly.")
+        body = _rules(ni.SYSTEM_TITLE, "1. Numbers", "Return JSON") + "\n" + TITLE_EXTRA
+        ex = ""
+    hint = ("Some items show an earlier translation that was refused and why: write the translation again without "
+            "that error (where the reason itself is mistaken, write what is right).")
+    parts = [head, body, ex, f"{ni.LANG_NAMES[lang]}: {LANG_NOTES[lang]}", hint, _RETURN]
+    return "\n\n".join(p for p in parts if p)
+
+
+def translate_prompt(kind: str, lang: str, items: list[dict]) -> str:
+    lines = []
+    for i, it in enumerate(items, 1):
+        ctx = it["ctx"]
+        if kind == "place":
+            lines.append(f"{i}. {it['text']} ({ctx.get('kind')}{', ' + ctx['state'] if ctx.get('state') else ''})")
+        elif kind == "name":
+            lines.append(f"{i}. {it['text']}  [{ctx.get('kind')}{', ' + ctx['state'] if ctx.get('state') else ''}]")
+        else:
+            src_lang = "Hindi" if ctx.get("lang") == "hi" else "English"
+            lines.append(f"{i}. ({src_lang}) {it['text']}")
+            if ctx.get("hi_ref") and ctx["hi_ref"] != it["text"] and lang != "hi":
+                lines.append(f"   checked Hindi version: {ctx['hi_ref']}")
+        if it.get("refused"):
+            prev, why = it["refused"]
+            lines.append(f"   earlier translation, refused: {prev}\n   why: {why[:300]}")
+    what = {"place": "Write these places", "name": "Translate these names (the kind of project and its state in "
+            "brackets are context, not part of the name)", "title": "Translate these tender titles"}[kind]
+    return f"{what} into {ni.LANG_NAMES[lang]} ({lang}):\n" + "\n".join(lines)
+
+
+TRANSLATE_SCHEMA = {"type": "object", "properties": {"items": {"type": "array", "items": {
+    "type": "object", "properties": {"id": {"type": "integer"}, "text": {"type": "string"}},
+    "required": ["id", "text"], "additionalProperties": False}}}, "required": ["items"], "additionalProperties": False}
+
+JUDGE_SCHEMA = {"type": "object", "properties": {"items": {"type": "array", "items": {
+    "type": "object", "properties": {"id": {"type": "integer"}, "ok": {"type": "boolean"}, "why": {"type": "string"}},
+    "required": ["id", "ok", "why"], "additionalProperties": False}}}, "required": ["items"],
+    "additionalProperties": False}
+
+
+def judge_system(lang: str) -> str:
+    """name_i18n.SYSTEM_JUDGE (version .3 of PR #49), for one language, with a verdict for every item."""
+    body = ni.SYSTEM_JUDGE[: ni.SYSTEM_JUDGE.index("Return JSON")].strip().replace(
+        "Never list a translation whose reason says it is fine, acceptable, ok or only unsure.",
+        "Never mark a translation WRONG with a reason that says it is fine, acceptable, ok or only unsure.")
+    return (f"{body}\n\nYou read {ni.LANG_NAMES[lang]} ({lang}) as a native reader does. Each item has one "
+            f"{ni.LANG_NAMES[lang]} translation. Return JSON {{\"items\": [{{\"id\": <item number>, \"ok\": true or "
+            "false, \"why\": \"<the concrete error when ok is false, else empty>\"}]}: a verdict for every item.")
+
+
+def judge_prompt(kind: str, lang: str, units: list[dict]) -> str:
+    lines = []
+    for i, u in enumerate(units, 1):
+        ctx = u["ctx"]
+        head = {"place": f"place ({ctx.get('kind')}{', ' + ctx['state'] if ctx.get('state') else ''})",
+                "name": f"name of a {ctx.get('kind')}", "title": "tender title"}[kind]
+        lines.append(f"{i}. [{head}] source: {u['text']}")
+        if kind == "title" and ctx.get("official") and ctx["official"] != u["text"]:
+            lines.append(f"   official title: {ctx['official']}")
+        if kind == "title" and ctx.get("hi_ref") and ctx["hi_ref"] != u["text"] and lang != "hi":
+            lines.append(f"   checked Hindi version (how the names sound): {ctx['hi_ref']}")
+        lines.append(f"   {lang}: {u['out']}")
+    return f"Judge these {ni.LANG_NAMES[lang]} translations:\n" + "\n".join(lines)
+
+
+# ------------------------------------------------------------------------------------------------ one call
+class Limit(Exception):
+    """Claude Code says a usage or rate limit is reached."""
+
+
+def _env() -> dict:
+    env = {k: v for k, v in os.environ.items() if k not in _DROP_ENV}
+    env.pop("CLAUDECODE", None)  # a nested run is an ordinary headless run
+    return env
+
+
+def call(system: str, prompt: str, schema: dict, model: str, *, effort: str = "low",
+         timeout: float = CALL_TIMEOUT_S) -> tuple[dict | None, dict]:
+    """(structured output or None, meta {model, usage, error}) of one headless Claude Code run: no tools, no session
+    saved, the user's customisations off (--safe-mode), this system prompt only."""
+    cmd = [CLAUDE_BIN, "-p", "--safe-mode", "--model", model, "--effort", effort, "--tools", "",
+           "--no-session-persistence", "--output-format", "json", "--system-prompt", system,
+           "--json-schema", json.dumps(schema, ensure_ascii=False)]
+    meta: dict = {"model": model, "usage": {}, "error": None}
+    with tempfile.TemporaryDirectory(prefix="i18n-cc-") as cwd:
+        try:
+            p = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=timeout, cwd=cwd, env=_env())
+        except subprocess.TimeoutExpired:
+            meta["error"] = "timeout"
+            return None, meta
+        except OSError as exc:
+            meta["error"] = f"{type(exc).__name__}: {exc}"
+            return None, meta
+    try:
+        res = json.loads(p.stdout or "{}")
+    except ValueError:
+        res = {}
+    mu = res.get("modelUsage") or {}
+    if mu:
+        meta["model"] = next(iter(mu))
+        meta["usage"] = {"input_tokens": sum(int(v.get("inputTokens") or 0) + int(v.get("cacheReadInputTokens") or 0)
+                                             + int(v.get("cacheCreationInputTokens") or 0) for v in mu.values()),
+                         "output_tokens": sum(int(v.get("outputTokens") or 0) for v in mu.values())}
+    text = f"{res.get('result') or ''} {p.stderr or ''}".lower()
+    if res.get("is_error") or p.returncode != 0 or not res:
+        meta["error"] = (str(res.get("result") or res.get("subtype") or p.stderr or f"exit {p.returncode}"))[:300]
+        if res.get("api_error_status") in (429, 529) or "usage limit" in text or "rate limit" in text \
+                or "overloaded" in text or "limit reached" in text:
+            raise Limit(meta["error"])
+        return None, meta
+    out = res.get("structured_output")
+    if out is None:
+        try:
+            out = json.loads(res.get("result") or "")
+        except ValueError:
+            meta["error"] = "no JSON"
+            return None, meta
+    return out, meta
+
+
+def _items(out: dict | None, n: int, key: str) -> dict[int, object]:
+    got: dict[int, object] = {}
+    for it in (out or {}).get("items") or []:
+        try:
+            i = int(it.get("id")) - 1
+        except (TypeError, ValueError, AttributeError):
+            continue
+        if 0 <= i < n and i not in got and key in it:
+            got[i] = it[key]
+    return got
+
+
+# ------------------------------------------------------------------------------------------------ what to do
+def _check(kind: str, text: str, ctx: dict, out: str, lang: str) -> list[str]:
+    if kind == "place":
+        return ni.check_place(text, out, lang)
+    if kind == "name":
+        return ni.check_name(text, out, lang)
+    return ni.check_title(ctx["official"], text, out, lang)
+
+
+def _candidates(r: dict | None) -> list[dict]:
+    return [r, *r.get("_alts", ())] if r else []
+
+
+def work(store: dict, wanted: dict, judged: dict, kinds: Iterable[str] = ("place", "name", "title"),
+         langs: Iterable[str] = ni.LANGS, hints: bool = True) -> dict[str, list[dict]]:
+    """{"translate": [...], "judge": [...]}: each {kind, lang, text, ctx[, refused (text, why)][, out]} the export
+    wants and does not show (not checked and judged OK, not rejected by a reviewer), and Claude Code has not tried:
+    with no Claude Code translation yet (translate; `refused` is the earlier model translation and why it was not
+    shown), or with one that passes the gates and has no Claude Code verdict (judge)."""
+    st = ni.state_strings()
+    rej = ni.rejected()
+    ch = ni.choose(store, wanted, judged)
+    langs = tuple(langs)
+    out: dict[str, list[dict]] = {"translate": [], "judge": []}
+    for kind in kinds:
+        for text, ctx in (wanted.get(kind) or {}).items():
+            want = [l for l in langs if l in (ctx.get("langs") or ())] if kind == "title" else list(langs)
+            h = ni.text_hash(text)
+            for l in want:
+                if kind == "title" and l == "hi" and ctx.get("lang") == "hi":
+                    continue  # a title written in Hindi: the Hindi page shows it as published
+                if text in ch[kind][l] or (l, text) in rej:
+                    continue
+                if kind == "place" and st.get(l, {}).get(text):
+                    continue
+                cands = _candidates(store.get((kind, h, l)))
+                cc = next((c for c in cands if c.get("prompt_version") == ni.CC_VERSION), None)
+                if cc is None:
+                    item = {"kind": kind, "lang": l, "text": text, "ctx": ctx}
+                    prev = next((c for c in cands if c.get("origin") == "model" and c.get("text")), None)
+                    if hints and prev is not None and kind != "title":
+                        p = _check(kind, text, ctx, prev["text"], l)
+                        j = judged.get((kind, h, l, ni._jhash(ni.ascii_digits(prev["text"]))))
+                        why = "; ".join(p) if p else (j.get("why") or "judged wrong") if j and not j["ok"] else None
+                        if why:
+                            item["refused"] = (prev["text"], why)
+                    out["translate"].append(item)
+                    continue
+                if _check(kind, text, ctx, cc["text"], l):
+                    continue  # tried; refused by a gate
+                key = (kind, h, l, ni._jhash(ni.ascii_digits(cc["text"])))
+                j = judged.get(key)
+                if j is None or j.get("version") != ni.CC_JUDGE_VERSION:
+                    out["judge"].append({"kind": kind, "lang": l, "text": text, "ctx": ctx,
+                                         "out": ni.ascii_digits(cc["text"])})
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ the run
+class Run:
+    """A pool of workers over one queue of calls, languages in LANG_ORDER first to last (so each language finishes
+    in turn). Translate calls queue their checked output for the judge; refusals queue a retry (with `retries`)."""
+
+    def __init__(self, engine, *, workers: int = 8, minutes: float = 30.0, retries: int = 1, model: str = MODEL,
+                 judge_model: str = JUDGE_MODEL, log_dir: Path | None = None, log: Callable[[str], None] = print,
+                 on_lang_done: Callable[[str, dict], None] | None = None):
+        self.engine, self.workers, self.retries = engine, max(1, workers), retries
+        self.model, self.judge_model = model, judge_model
+        self.deadline = time.monotonic() + minutes * 60
+        self.log, self.on_lang_done = log, on_lang_done
+        self.q: queue.PriorityQueue = queue.PriorityQueue()
+        self.seq = 0
+        self.lock = threading.Lock()
+        self.db_lock = threading.Lock()
+        self.pending: Counter = Counter()  # lang -> tasks queued or running
+        self.stats: dict[str, Counter] = defaultdict(Counter)
+        self.pause_until = 0.0
+        self.stopped: str | None = None
+        self.log_dir = Path(log_dir) if log_dir else None
+        self.run_id = "cc-" + time.strftime("%Y%m%dT%H%M%S")
+        if self.log_dir:
+            self.log_dir.mkdir(parents=True, exist_ok=True)
+
+    # -- queue
+    def put(self, task: dict) -> None:
+        with self.lock:
+            self.seq += 1
+            self.pending[task["lang"]] += 1
+            rank = LANG_ORDER.index(task["lang"]) if task["lang"] in LANG_ORDER else 9
+            # within a language: judge before translate (finishes what is begun), smaller kinds first
+            self.q.put(((rank, 0 if task["op"] == "judge" else 1, self.seq), task))
+
+    def _done(self, lang: str) -> None:
+        with self.lock:
+            self.pending[lang] -= 1
+            finished = self.pending[lang] == 0
+        if finished and self.on_lang_done and not self.stopped:
+            self.on_lang_done(lang, dict(self.stats[lang]))
+
+    def _jsonl(self, name: str, rec: dict) -> None:
+        if self.log_dir:
+            with self.db_lock, open(self.log_dir / f"{name}.jsonl", "a", encoding="utf-8") as f:
+                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+
+    def add(self, items: Iterable[dict], op: str) -> int:
+        by: dict[tuple[str, str], list] = defaultdict(list)
+        for it in items:
+            by[(it["kind"], it["lang"])].append(it)
+        n = 0
+        for (kind, lang), lst in by.items():
+            size = (PER_CALL if op == "translate" else JUDGE_PER_CALL)[kind]
+            for i in range(0, len(lst), size):
+                self.put({"op": op, "kind": kind, "lang": lang, "items": lst[i:i + size], "attempt": 0})
+                n += 1
+        return n
+
+    # -- workers
+    def run(self) -> dict:
+        threads = [threading.Thread(target=self._worker, daemon=True) for _ in range(self.workers)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        res = {"run": self.run_id, "stopped": self.stopped,
+               "by_lang": {l: dict(c) for l, c in sorted(self.stats.items())}}
+        return res
+
+    def _worker(self) -> None:
+        while True:
+            try:
+                _, task = self.q.get(timeout=2)
+            except queue.Empty:
+                with self.lock:
+                    if sum(self.pending.values()) <= 0:
+                        return
+                continue
+            try:
+                if self.stopped or time.monotonic() > self.deadline:
+                    self.stopped = self.stopped or "time limit"
+                    self.stats[task["lang"]]["left_" + task["op"]] += len(task["items"])
+                    continue
+                wait = self.pause_until - time.monotonic()
+                if wait > 0:
+                    time.sleep(min(wait, max(0.0, self.deadline - time.monotonic())))
+                self._task(task)
+            except Limit as exc:
+                self.log(f"[i18n-cc] limit: {exc}")
+                self.stats[task["lang"]]["limit_hits"] += 1
+                if task.get("limit_tries", 0) < 6 and time.monotonic() + 300 < self.deadline:
+                    task["limit_tries"] = task.get("limit_tries", 0) + 1
+                    self.pause_until = max(self.pause_until, time.monotonic() + 60 * task["limit_tries"])
+                    self.put(task)
+                else:
+                    self.stopped = f"limit: {str(exc)[:120]}"
+                    self.stats[task["lang"]]["left_" + task["op"]] += len(task["items"])
+            except Exception as exc:  # noqa: BLE001 - a run never fails the export; the texts stay English
+                self.log(f"[i18n-cc] {task['op']} {task['kind']} {task['lang']}: {type(exc).__name__}: {exc}")
+                self.stats[task["lang"]]["errors"] += 1
+            finally:
+                self._done(task["lang"])
+
+    def _task(self, task: dict) -> None:
+        if task["op"] == "translate":
+            self._translate(task)
+        else:
+            self._judge(task)
+
+    def _translate(self, task: dict) -> None:
+        kind, lang, items = task["kind"], task["lang"], task["items"]
+        out, meta = call(translate_system(kind, lang), translate_prompt(kind, lang, items), TRANSLATE_SCHEMA,
+                         self.model)
+        got = _items(out, len(items), "text")
+        st = self.stats[lang]
+        if not got:
+            st["failed_calls"] += 1
+            if task["attempt"] < 1:
+                self.put({**task, "attempt": task["attempt"] + 1})
+            else:
+                st["left_translate"] += len(items)
+            self.log(f"[i18n-cc] translate {kind} {lang}: {meta.get('error') or 'no items'}")
+            return
+        now = db.now_iso()
+        n = max(1, len(got))
+        rows, to_judge, retry = [], [], []
+        for i, it in enumerate(items):
+            v = got.get(i)
+            if not isinstance(v, str) or not v.strip():
+                st[f"{kind}_missing"] += 1
+                continue
+            v = unicodedata.normalize("NFC", v).strip()
+            if kind == "title":
+                v = names.redact_people(v)  # a titled person's name is never shown (as for the Hindi rewrites)
+            rows.append({"kind": kind, "source_hash": ni.text_hash(it["text"]), "lang": lang,
+                         "prompt_version": ni.CC_VERSION, "source": it["text"], "text": v, "origin": "model",
+                         "ref": None, "model": f"claude-code/{meta['model']}",
+                         "input_tokens": int(meta["usage"].get("input_tokens", 0)) // n,
+                         "output_tokens": int(meta["usage"].get("output_tokens", 0)) // n,
+                         "batch_id": self.run_id, "created_at": now})
+            st[f"{kind}_translated"] += 1
+            p = _check(kind, it["text"], it["ctx"], v, lang)
+            if p:
+                st[f"{kind}_gate_refused"] += 1
+                if it.get("retry", 0) < self.retries:
+                    retry.append({**it, "refused": (v, "; ".join(p)), "retry": it.get("retry", 0) + 1})
+                continue
+            to_judge.append({**it, "out": ni.ascii_digits(v)})
+        with self.db_lock:
+            ni._store(self.engine, rows)
+        self._jsonl(f"translate-{lang}", {"kind": kind, "lang": lang, "model": meta["model"], "attempt": task["attempt"],
+                                          "items": [{"source": r["source"], "out": r["text"]} for r in rows]})
+        if to_judge:
+            self.add(to_judge, "judge")
+        if retry:
+            self.add(retry, "translate")
+
+    def _judge(self, task: dict) -> None:
+        kind, lang, units = task["kind"], task["lang"], task["items"]
+        out, meta = call(judge_system(lang), judge_prompt(kind, lang, units), JUDGE_SCHEMA, self.judge_model)
+        ok = _items(out, len(units), "ok")
+        why = _items(out, len(units), "why")
+        st = self.stats[lang]
+        if len(ok) < len(units):
+            st["failed_judge_calls"] += 1
+            if task["attempt"] < 1:
+                self.put({**task, "attempt": task["attempt"] + 1})
+            else:
+                st["left_judge"] += len(units)
+            self.log(f"[i18n-cc] judge {kind} {lang}: {meta.get('error') or f'{len(ok)} of {len(units)} verdicts'}")
+            return
+        now = db.now_iso()
+        n = max(1, len(units))
+        rows, retry = [], []
+        for i, u in enumerate(units):
+            good = bool(ok[i])
+            reason = str(why.get(i) or "")[:300]
+            rows.append({"kind": kind, "source_hash": ni.text_hash(u["text"]), "lang": lang,
+                         "text_hash": ni._jhash(u["out"]), "judge_version": ni.CC_JUDGE_VERSION, "ok": 1 if good else 0,
+                         "why": None if good else reason, "model": f"claude-code/{meta['model']}",
+                         "input_tokens": int(meta["usage"].get("input_tokens", 0)) // n,
+                         "output_tokens": int(meta["usage"].get("output_tokens", 0)) // n,
+                         "batch_id": self.run_id, "created_at": now})
+            st[f"{kind}_judged_ok" if good else f"{kind}_judged_wrong"] += 1
+            if not good and u.get("retry", 0) < self.retries:
+                retry.append({k: v for k, v in u.items() if k != "out"} | {"refused": (u["out"], reason or "judged wrong"),
+                                                                            "retry": u.get("retry", 0) + 1})
+        with self.db_lock:
+            ni._store_judgements(self.engine, rows)
+        self._jsonl(f"judge-{lang}", {"kind": kind, "lang": lang, "model": meta["model"],
+                                      "items": [{"source": u["text"], "out": u["out"], "ok": bool(ok[i]),
+                                                 "why": why.get(i)} for i, u in enumerate(units)]})
+        if retry:
+            self.add(retry, "translate")
+
+
+def run(engine, wanted: dict, *, kinds: Iterable[str] = ("place", "name", "title"), langs: Iterable[str] = ni.LANGS,
+        max_items: int | None = None, workers: int = 8, minutes: float = 30.0, retries: int = 1,
+        model: str = MODEL, judge_model: str = JUDGE_MODEL, log_dir: Path | None = None, work_file: Path | None = None,
+        dry_run: bool = False, log: Callable[[str], None] = print,
+        on_lang_done: Callable[[str, dict], None] | None = None) -> dict:
+    """Translate and judge, with Claude Code, what the export wants and does not show yet (`work`); at most `max_items`
+    translations of each kind (in language order), for at most `minutes`. Never raises."""
+    stats: dict = {"translate": 0, "judge": 0}
+    try:
+        if not Path(CLAUDE_BIN).exists():
+            stats["stopped"] = f"no claude at {CLAUDE_BIN}"
+            return stats
+        with engine.connect() as conn:
+            store = ni.load(conn)
+            judged = ni.load_judgements(conn)
+        w = work(store, wanted, judged, kinds, langs)
+        order = {l: i for i, l in enumerate(LANG_ORDER)}
+        stats["work"] = {op: dict(Counter(f"{it['kind']} {it['lang']}" for it in lst)) for op, lst in w.items()}
+        if work_file:
+            Path(work_file).parent.mkdir(parents=True, exist_ok=True)
+            with open(work_file, "w", encoding="utf-8") as f:
+                for op, lst in w.items():
+                    for it in lst:
+                        f.write(json.dumps({"op": op, "kind": it["kind"], "lang": it["lang"], "text": it["text"],
+                                            **({"refused": it["refused"]} if it.get("refused") else {})},
+                                           ensure_ascii=False) + "\n")
+        for op in w:
+            w[op].sort(key=lambda it: (order.get(it["lang"], 9), it["kind"]))
+            if max_items is not None:
+                kept, seen = [], Counter()
+                for it in w[op]:
+                    if seen[it["kind"]] < max_items:
+                        kept.append(it)
+                        seen[it["kind"]] += 1
+                w[op] = kept
+        stats["translate"], stats["judge"] = len(w["translate"]), len(w["judge"])
+        if dry_run:
+            return stats
+        if not w["translate"] and not w["judge"]:
+            return stats
+        r = Run(engine, workers=workers, minutes=minutes, retries=retries, model=model, judge_model=judge_model,
+                log_dir=log_dir, log=log, on_lang_done=on_lang_done)
+        r.add(w["judge"], "judge")
+        r.add(w["translate"], "translate")
+        stats.update(r.run())
+    except Exception as exc:  # noqa: BLE001 - never fails the export: what is not done stays English
+        stats["stopped"] = f"{type(exc).__name__}: {str(exc)[:200]}"
+        log(f"[i18n-cc] stopped: {stats['stopped']}")
+    return stats

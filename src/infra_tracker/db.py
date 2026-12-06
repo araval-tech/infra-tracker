@@ -430,6 +430,24 @@ name_judgements = Table(
     Column("created_at", String(40)),
 )
 
+# Model reviews of tender titles (title_review.py): one row per title text, keyed by a hash of the title as
+# title_mask's rules leave it. No name is stored: `masked` holds the reviewed text with each private person's name
+# replaced by "[name withheld]", NULL when the review found none.
+title_reviews = Table(
+    "title_reviews", metadata,
+    Column("raw_hash", String(64), primary_key=True),  # sha256 of the title text after title_mask's rules
+    Column("masked", Text),  # the reviewed text (names -> the marker); NULL: no private name found
+    Column("spans", Integer),  # names the review withheld
+    Column("unsure", Integer),  # 1: the reviewer was not sure a withheld word is a private name (withheld anyway)
+    Column("status", String(10), nullable=False),  # ok | rejected (the answer failed the check; asked again later)
+    Column("attempts", Integer, nullable=False, default=1),
+    Column("kind", String(10), nullable=False),  # review | result (the reviewed text itself, marked as reviewed)
+    Column("reviewer", String(60), nullable=False),  # claude-code subagents | claude -p <model>
+    Column("note", Text),  # why an answer was refused (a reason code, never the text)
+    Column("prompt_version", String(20), nullable=False),
+    Column("reviewed_at", String(40), nullable=False),
+)
+
 tender_project_links = Table(
     "tender_project_links", metadata,
     Column("id", String(300), primary_key=True),  # linker#project_id#tender_id
@@ -523,6 +541,12 @@ def get_engine(url: str | None = None) -> Engine:
         config.DATA_DIR.mkdir(parents=True, exist_ok=True)
         _engine = create_engine(config.DB_URL, future=True, connect_args=_connect_args(config.DB_URL))
         migrate(_engine, config.DB_URL)
+        try:  # title_mask.mask applies the stored model reviews of tender titles (title_review.py)
+            from . import title_review
+            with _engine.connect() as conn:
+                title_review.install(conn)
+        except Exception:  # noqa: BLE001 - without them the rules alone mask
+            pass
     return _engine
 
 

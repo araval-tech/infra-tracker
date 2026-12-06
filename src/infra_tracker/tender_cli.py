@@ -180,6 +180,47 @@ def titles(
             console.print(tt.measure(conn))
 
 
+@app.command("review-names")
+def review_names(
+    cap: int = typer.Option(400, help="At most this many titles (distinct texts) this run, newest first."),
+    minutes: float = typer.Option(20.0, help="Time limit: no request starts after it."),
+    per_request: int = typer.Option(25, help="Titles in one `claude -p` call."),
+    parallel: int = typer.Option(3, help="`claude -p` calls at a time."),
+    model: Optional[str] = typer.Option(None, help="Claude Code model alias (default TITLE_REVIEW_MODEL, else opus)."),
+    since: Optional[str] = typer.Option(None, help="Only tenders first seen on or after this ISO date."),
+    dry_run: bool = typer.Option(False, "--dry-run", help="Ask and check, store nothing."),
+    apply: bool = typer.Option(False, "--apply", help="Then apply the reviews to the store (tracker redact-names does "
+                               "it in the daily run)."),
+    import_from: Optional[str] = typer.Option(None, "--import", help="Store the reviews of a JSON-lines file written "
+                                              "by --dump (the one-time pass, another copy of the database), apply "
+                                              "them to the store, and stop."),
+    dump_to: Optional[str] = typer.Option(None, "--dump", help="Write every stored review to a JSON-lines file and stop."),
+):
+    """Model review of tender titles for private people's names (title_review.py): the transport titles with no
+    review yet go to headless Claude Code (`claude -p`, the Claude subscription login; never a paid API), each answer
+    is checked, the reviews are stored. Always exits 0: a failure is logged and the titles keep the rules' masking."""
+    from pathlib import Path
+
+    from . import config, export as _export, title_review as tr
+    from .names_redact import mask_tender_titles
+
+    try:
+        engine = db.get_engine()
+        if import_from or dump_to:
+            if import_from:
+                console.print(f"imported {tr.import_file(engine, Path(import_from))}")
+                apply = True
+            if dump_to:
+                console.print(f"wrote {tr.dump(engine, Path(dump_to))} reviews to {dump_to}")
+        else:
+            tr.review_pending(engine, cap=cap, minutes=minutes, per_request=per_request, parallel=parallel,
+                              model=model or tr.MODEL, since=since, dry_run=dry_run, log=_log)
+        if apply and not dry_run:
+            mask_tender_titles(_export._sqlite_path(config.DB_URL), log=_log)
+    except Exception as exc:  # noqa: BLE001 - never fails the daily run
+        _log(f"[review-names] failed: {type(exc).__name__}: {exc}")
+
+
 @app.command()
 def export(out: str = typer.Option(None, "--out", help="Directory (default app/public/data); writes tenders/ in it.")):
     """Write the citizen tender files (tenders/index.json + tenders/<state>.json) only."""

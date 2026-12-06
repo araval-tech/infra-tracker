@@ -296,6 +296,9 @@ Kumar", not "M/s RKC Infrabuilt Pvt Ltd") is replaced by the constant marker `[n
 `names.classify` (src/infra_tracker/names.py); `tracker redact-names` applies it to the store (contractor columns, the
 rows' quotes, the lists' texts; run by scripts/daily.sh after each ingest), `nhai_datalake.scrub` to the Data Lake
 snapshots, and the citizen export's last gate (`names.gate_files`) to every exported file.
+Tender titles: private people named in them are withheld by rules (`title_mask.py`) and then by a model review
+(`title_review.py`: Claude Code subagents once, then headless `claude -p` daily under the Claude subscription login,
+never a paid API; reviews stored by a hash of the title, never a name; docs/data-contract.md, "Tender titles").
 Listing / detail copies of the state portals are gzip-compressed in the raw store.
 
 **Org selection** (`portal_orgs`, `tracker tenders orgs`): every org on each org page is stored with its tender count

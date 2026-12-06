@@ -1372,6 +1372,22 @@ honorific with a name (Shri / Sri / Sh. / Smt. / Mr. / Mrs. / Late). It never ch
 given and may add a note that a name was withheld when the title contains `[name withheld]`; search indexes are
 built from these titles, so a withheld name cannot be searched for. The raw title is not kept anywhere.
 
+Since 06-Dec-2026 a model also reviews every transport tender title as the rules leave it
+(`src/infra_tracker/title_review.py`) and withholds the private people's names the rules miss (residents listed in
+ward and village works, nicknames, a given name or an unusual surname with nothing around it, names in Devanagari),
+with the same marker. Private people are residents, owners, farmers, people named by kinship (S/O, W/O, D/O) and
+individuals as contractors; not withheld are places (also when named after a person), roads, chowks, schemes and
+institutions named after people, public figures named with their office (MLA, MP, Minister), deities and religious
+places, companies and shops; when unsure, the name is withheld. The review is done by Claude Code, never a paid model
+API: a one-time pass by Claude Code subagents, then a daily step (`tracker tenders review-names`, scripts/daily.sh)
+running headless `claude -p` under the machine's Claude subscription login for the titles not reviewed yet (at most
+400 a day, 20 minutes; a failure leaves them to the rules and the next day). An answer is used only when it is the
+title with some runs of letters replaced by the exact marker (no digit, connecting, road, house or place word in a
+run; at most 15 runs); anything else is refused. The store keeps a hash of the title as the rules leave it and the
+reviewed text (`title_reviews`), never the name, so a re-crawl of the notice gets the same reviewed title. A title
+changed by a review loses its readable title and its translations (they are made again from the reviewed text), and
+the new text replaces the old one in the tender's stored detail, versions, corrigenda, events and costs.
+
 ## Plain text and translation
 
 Every sentence comes from `strings.en.json`. Plain fields carry `{key, params, text}`: `text` is English; to

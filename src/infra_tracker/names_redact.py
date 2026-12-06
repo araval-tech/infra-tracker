@@ -16,7 +16,8 @@ after every day's ingest (scripts/daily.sh) so a re-read list stays redacted:
 
 The marker is a constant: nothing of the name is kept (no hash), so it cannot be reversed. Not touched: tender titles,
 news / PIB / Parliament documents and blog posts (people named there are not contractors of a list; a shared name is a
-coincidence), and the fetched original files of the lists under data/raw (never published).
+coincidence), and the fetched original files of the lists under data/raw (never published). Tender titles have their
+own pass (`mask_tender_titles`: title_mask's rules and the model reviews of title_review.py).
 """
 from __future__ import annotations
 
@@ -263,15 +264,53 @@ def _mask_strings(o):
     return walk(o), changed
 
 
+def _replace_in(o, old: str, new: str):
+    """`old` -> `new` inside every string of a JSON-like object. -> (object, changed?)"""
+    changed = False
+
+    def walk(x):
+        nonlocal changed
+        if isinstance(x, str):
+            if old in x:
+                changed = True
+                return x.replace(old, new)
+            return x
+        if isinstance(x, dict):
+            return {k: walk(v) for k, v in x.items()}
+        if isinstance(x, list):
+            return [walk(v) for v in x]
+        return x
+
+    return walk(o), changed
+
+
+# the tender's other rows that quote its title: (table, key, text columns, JSON columns, rows of one tender)
+TITLE_COPIES = (
+    ("corrigenda", "id", ("title", "description"), (), "tender_id = ?"),
+    ("events", "id", ("title", "evidence"), ("data",), "item_type = 'tender' and item_id = ?"),
+    ("costs", "id", ("scope_note", "raw_text", "evidence"), ("data",), "item_type = 'tender' and item_id = ?"),
+    ("enrich_events", "id", ("title", "quote"), ("data",), "source = 'tender' and json_extract(data, '$.tender_id') = ?"),
+)
+
+
 def mask_tender_titles(db_path: Path, *, dry_run: bool = False, log=print) -> dict:
     """Private people named in tender titles ("from the house of Shri X to ...", title_mask): the marker replaces the
     name in tenders.title, the tender's stored detail and every version snapshot. The raw title is not kept (nothing
     needs it: a tender is keyed by the portal's own id, and a version is compared by a hash of its masked snapshot,
-    the same text a later crawl produces because the ingest masks too). Safe to run again."""
-    from .title_mask import mask
+    the same text a later crawl produces because the ingest masks too). Safe to run again.
+
+    `title_mask.mask` is the rules and then the stored model reviews (title_review.py, installed here from this
+    file's `title_reviews`). When a title changes, the old text is replaced by the new one wherever the tender's rows
+    quote it (detail, versions, corrigenda, events, costs, the tender's enrichment events: `TITLE_COPIES`), and the
+    readable titles and the title translations made from the old text are deleted (they may spell the name out)."""
+    from . import title_review
+    from .title_mask import mask, rules
     conn = sqlite3.connect(str(db_path))
     have = _tables(conn)
+    title_review.install(conn)
     st = {"titles": 0, "details": 0, "version_snapshots": 0}
+    changed: dict[str, tuple[str, str]] = {}
+    reviewed = 0
     if "tenders" in have:
         for tid, title, detail in conn.execute("select tender_id, title, detail from tenders").fetchall():
             new_t = mask(title) if isinstance(title, str) else title
@@ -279,6 +318,9 @@ def mask_tender_titles(db_path: Path, *, dry_run: bool = False, log=print) -> di
             if detail and detail[:1] in "{[":
                 try:
                     obj, ch = _mask_strings(json.loads(detail))
+                    if isinstance(title, str) and new_t != title:
+                        obj, ch2 = _replace_in(obj, title, new_t)
+                        ch = ch or ch2
                     new_d = _dumps(obj) if ch else detail
                 except ValueError:
                     pass
@@ -286,20 +328,81 @@ def mask_tender_titles(db_path: Path, *, dry_run: bool = False, log=print) -> di
                 st["titles"] += new_t != title
                 st["details"] += new_d != detail
                 conn.execute("update tenders set title=?, detail=? where tender_id=?", (new_t, new_d, tid))
+            if isinstance(title, str) and new_t != title:
+                changed[tid] = (title, new_t)
+                reviewed += new_t != rules(title)
+    if reviewed:
+        st["reviewed"] = reviewed
     if "tender_versions" in have:
-        for vid, snap in conn.execute("select id, snapshot from tender_versions").fetchall():
+        for vid, tid, snap in conn.execute("select id, tender_id, snapshot from tender_versions").fetchall():
             try:
                 obj, ch = _mask_strings(json.loads(snap))
             except (TypeError, ValueError):
                 continue
+            if tid in changed:
+                obj, ch2 = _replace_in(obj, *changed[tid])
+                ch = ch or ch2
             if ch:
                 conn.execute("update tender_versions set snapshot=? where id=?", (_dumps(obj), vid))
                 st["version_snapshots"] += 1
+    copies: dict[str, int] = {}
+    for t, pk, tcols, jcols, where in TITLE_COPIES:
+        if t not in have or not changed:
+            continue
+        cols = [c for c in (*tcols, *jcols) if c in _cols(conn, t)]
+        if not cols:
+            continue
+        for tid, (old, new) in changed.items():
+            for r in conn.execute(f"select {pk}, {', '.join(cols)} from {t} where {where}", (tid,)).fetchall():
+                upd = {}
+                for c, v in zip(cols, r[1:]):
+                    if not isinstance(v, str) or old not in v:
+                        continue
+                    if c in jcols:
+                        try:
+                            obj, ch = _replace_in(json.loads(v), old, new)
+                            upd[c] = _dumps(obj) if ch else v
+                        except ValueError:
+                            upd[c] = v.replace(old, new)
+                    else:
+                        upd[c] = v.replace(old, new)
+                before = dict(zip(cols, r[1:]))
+                upd = {c: v for c, v in upd.items() if v != before[c]}
+                if upd:
+                    conn.execute(f"update {t} set {', '.join(f'{c}=?' for c in upd)} where {pk}=?", (*upd.values(), r[0]))
+                    copies[t] = copies.get(t, 0) + 1
+    if copies:
+        st["title_copies"] = copies
+    import hashlib
+
+    def sha(x: str) -> str:
+        return hashlib.sha256((x or "").encode("utf-8")).hexdigest()
+
+    if changed and "name_translations" in have:
+        # translations of a changed title (made from the official text or its readable forms) go with it
+        olds = {sha(old) for old, _ in changed.values()}
+        src = set(olds)
+        if "tender_title_rewrites" in have:
+            olds_l = sorted(olds)
+            for k in range(0, len(olds_l), 500):
+                part = olds_l[k:k + 500]
+                for en, hi in conn.execute(f"select en, hi from tender_title_rewrites where title_hash in "
+                                           f"({','.join('?' * len(part))})", part):
+                    src |= {sha(x) for x in (en, hi) if x}
+        src_l = sorted(src)
+        n = 0
+        for k in range(0, len(src_l), 500):
+            part = src_l[k:k + 500]
+            q = ",".join("?" * len(part))
+            n += conn.execute(f"delete from name_translations where kind='title' and source_hash in ({q})", part).rowcount
+            if "name_judgements" in have:
+                conn.execute(f"delete from name_judgements where kind='title' and source_hash in ({q})", part)
+        if n:
+            st["title_translations_deleted"] = n
     if "tender_title_rewrites" in have and "tender_meta" in have:
         # readable titles (tender_titles.py) are keyed by the masked title: a rewrite of a title before it was masked
         # (it may spell the name out) is deleted
-        import hashlib
-        keep = {hashlib.sha256((mask(t) or "").encode("utf-8")).hexdigest() for (t,) in conn.execute(
+        keep = {sha(mask(t) or "") for (t,) in conn.execute(
             "select t.title from tenders t join tender_meta m using(tender_id) where m.sector != 'non_transport'") if t}
         if keep:
             gone = [h for (h,) in conn.execute("select title_hash from tender_title_rewrites") if h not in keep]

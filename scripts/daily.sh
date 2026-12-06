@@ -13,6 +13,14 @@
 #                              most weekly), PIB title searches, Mahasamvad, a rotating share of news -> registry snapshot
 #                              (+ history, events, costs, OSM / approximate routes; Overpass responses cached 30 days)
 #   2b. tracker tenders link   tenders -> registry projects (NHAI / MoRTH / NHIDCL + configured providers)
+#   2b-r. tracker tenders review-names  private people's names the title rules miss: the transport titles with no review
+#                              yet (<= 400 a run, newest first, <= 20 min) go to headless Claude Code (`claude -p`, the
+#                              machine's Claude subscription login, no tools, no session kept; never a paid API: API-key
+#                              variables are dropped and it does not run without a subscription login); each answer is
+#                              checked (only names replaced by "[name withheld]") and stored by a hash of the title, no
+#                              name kept (title_review.py). Never fails the run: on any error the titles keep the rules'
+#                              masking and are sent on a later day. Before `tender-titles`, so readable titles are made
+#                              from the reviewed text; `redact-names` below carries it into the store
 #   2b-t. tracker tenders titles  readable titles (English + Hindi) for new tender titles only: each title is sent to the
 #                              LLM once (cached by title; LLM <= $0.40, key file read by tender_titles.py); the check
 #                              against the official title runs in the export (tender_titles.py)
@@ -143,6 +151,9 @@ step sx      "$UV" run --frozen tracker sx run
 step cr      "$UV" run --frozen tracker cr run
 step sh      "$UV" run --frozen tracker sh run
 step tenders-link "$UV" run --frozen tracker tenders link
+# 2b-r. the model review of tender titles for private names (title_review.py; headless Claude Code, no paid API;
+#      always exits 0)
+step review-names "$UV" run --frozen tracker tenders review-names
 step tender-titles "$UV" run --frozen tracker tenders titles --llm-budget 0.4 --no-report
 step awards  "$UV" run --frozen tracker awards daily --llm-budget 0.5
 # 2b''. NHIDCL's monthly project status register (nhidcl.com/en/current-status, re-read weekly; a report PDF only when its
@@ -173,7 +184,8 @@ step nh-network "$UV" run --frozen tracker mospi nh-network
 #     reads the key file itself (ANTHROPIC_API_KEY stays unset), is capped at $1 a day and stops at the first credit error
 step enrich  "$UV" run --frozen tracker enrich daily --llm-budget 1
 # 2d. no names of individuals in the store: a contractor value that may be a person's own name (a proprietor) becomes
-#     a constant marker, in the columns, the rows' quotes and the lists' texts (names.py; safe to run again)
+#     a constant marker, in the columns, the rows' quotes and the lists' texts (names.py; safe to run again); tender
+#     titles get today's rules and the stored model reviews (title_review.py), in the tender's every stored copy
 #     (the Data Lake snapshots are cleaned as they are fetched; `tracker redact-names` without --no-datalake re-cleans the stored ones)
 step redact-names "$UV" run --frozen tracker redact-names --no-datalake
 step export  "$UV" run --frozen tracker export --out web/public/data

@@ -64,12 +64,16 @@ Also (J&K PWD titles mostly, checked on every stored transport title):
 The readable titles (tender_titles.withhold) are read with these rules too, and a name withheld in one form of a
 title is withheld in all of them.
 
-Known misses (kept narrow on purpose): a single given name ("to Guddu"), a surname the lists do not know ("Dharmaraj
-Davande to Sukhdev Masodkar"), and words run together by the portal ("SEWARAMHOUSEAND", unless the readable title
-separates them).
+A model review (title_review.py, by Claude Code, no paid API) reads every transport title as these rules leave it and
+withholds the names they miss; `mask` applies a stored review after the rules (`rules` is the rules alone).
+
+Known misses of the rules (kept narrow on purpose; the model review covers them): a single given name ("to Guddu"),
+a surname the lists do not know ("Dharmaraj Davande to Sukhdev Masodkar"), and words run together by the portal
+("SEWARAMHOUSEAND", unless the readable title separates them).
 """
 from __future__ import annotations
 
+import hashlib
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -874,8 +878,32 @@ def _rule_spans(s: str) -> list[tuple[int, int]]:
     return out
 
 
+# reviews by a model (title_review.py): {sha256 of a title as the rules leave it: the reviewed text}, installed per
+# process by title_review.install (db.get_engine() does it for the tracker's database)
+_REVIEWS: dict[str, str] = {}
+
+
+def set_reviews(reviews: dict[str, str]) -> None:
+    global _REVIEWS
+    _REVIEWS = dict(reviews)
+
+
 def mask(title):
-    """`title` with every private person's name replaced by the marker; anything else unchanged. Idempotent."""
+    """`title` with every private person's name replaced by the marker; anything else unchanged. Idempotent.
+    The rules (`rules`), then the model review of their result when one is installed (title_review.py)."""
+    out = rules(title)
+    for _ in range(4):  # a correction of a review is a review of the reviewed text
+        if not _REVIEWS or not isinstance(out, str) or not out:
+            break
+        rv = _REVIEWS.get(hashlib.sha256(out.encode("utf-8")).hexdigest())
+        if rv is None or rules(rv) == out:
+            break
+        out = rules(rv)
+    return out
+
+
+def rules(title):
+    """`mask` without the model reviews: the rules of this module only. Idempotent."""
     if not isinstance(title, str) or not title:
         return title
     for _ in range(4):  # again while a name beside one withheld in this round is found ("[X] to Ali Rahman")

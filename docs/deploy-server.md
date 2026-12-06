@@ -94,7 +94,7 @@ Everything Cloudflare Pages did with `app/public/_headers`, `_redirects` and `ap
 | Page addresses: `/c/x/` -> `c/x/index.html`; `/c/x` -> 301 `/c/x/`; `/c/x/index.html` -> 301 `/c/x/` | `index`, `try_files $uri $uri/ =404`, one `if` on `$request_uri` |
 | 404 | `404.html`, `Cache-Control: no-store` (as Pages) |
 | `Cache-Control` | the rules of `_headers`, by path (`$kch_cache` map): `_next/static` a year immutable; `data/`, `d/` 10 min + stale 1 day; `geo/` 1 h + stale 7 days; `og/`, `vendor/` 1 day + stale 7 days; icons 1 day; pages `max-age=0, must-revalidate`; `_release.txt` no-store |
-| Security headers | the ones Pages sent: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Access-Control-Allow-Origin: *`; `server_tokens off` |
+| Security headers | the ones Pages sent: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin` (as `_headers` since 05-Dec-2026), `Access-Control-Allow-Origin: *`; `server_tokens off` |
 | www -> apex | 301 for every path (on Pages only the Function's paths were redirected) |
 | noindex off the canonical host | `X-Robots-Tag: noindex, nofollow` for any other host name (the default server), as the `*.pages.dev` copies had |
 | Old corridor ids `/p/corridor-<slug>/` | 301 `/c/<slug>/` (`_redirects`) |

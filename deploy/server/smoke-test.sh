@@ -98,7 +98,7 @@ h="$(req /)"
 want "page Content-Type" "$(header content-type <<<"$h")" "text/html; charset=utf-8"
 want "page Cache-Control" "$(header cache-control <<<"$h")" "public, max-age=0, must-revalidate"
 want "X-Content-Type-Options" "$(header x-content-type-options <<<"$h")" nosniff
-want "Referrer-Policy" "$(header referrer-policy <<<"$h")" strict-origin-when-cross-origin
+want "Referrer-Policy" "$(header referrer-policy <<<"$h")" strict-origin
 want "Access-Control-Allow-Origin" "$(header access-control-allow-origin <<<"$h")" "*"
 want "no X-Robots-Tag on the canonical host" "$(header x-robots-tag <<<"$h")" ""
 want "other host: noindex" "$(H=test.example req / | header x-robots-tag)" "noindex, nofollow"

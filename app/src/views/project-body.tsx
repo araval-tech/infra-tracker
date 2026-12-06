@@ -41,6 +41,7 @@ import type {HereProps} from '@/components/chrome';
 import {projectHref, corridorHref} from '@/lib/paths';
 import Link from '@/components/link';
 import {titleOf} from '@/lib/titles';
+import {BName} from '@/components/lang/official';
 /** a label inside a sentence: its first letter in lower case (scripts without case are unchanged) */
 const lower = (x: string) => x.charAt(0).toLowerCase() + x.slice(1);
 
@@ -124,7 +125,7 @@ export default function ProjectBody({m, t}: {m: ProjectModel; t: T}) {
         head={
           <>
             {/* 1. the title; 2. the lead: what was reported, what was observed, what is promised, the last change */}
-            <PageHead t={t} crumbs={p.crumbs ?? []} mark={p.state_agency ? null : <NhStone nh={p.nh[0]} t={t} />} title={name} sub={p.subtitle} answer={[]} />
+            <PageHead t={t} crumbs={p.crumbs ?? []} mark={p.state_agency ? null : <NhStone nh={p.nh[0]} t={t} />} title={name} official={t.locale !== 'en' && name !== (p.title ?? p.name) ? p.official ?? p.name : null} sub={p.subtitle ? t.named(p.subtitle) : p.subtitle} answer={[]} />
             <LeadFacts facts={facts} t={t} status={p.lead?.kind === 'completed' ? (p.lead.nhai.status as StatusKey) : p.lead?.kind === 'reported' ? p.lead.status : p.status} opened={opened} noDate={noDate} delay={delayWords(p, t)} last={last} />
             {/* who is building it: company names only (the data layer withholds bare personal names) */}
             {p.builder ? (
@@ -132,12 +133,12 @@ export default function ProjectBody({m, t}: {m: ProjectModel; t: T}) {
                 <span className="f-builder-k">{t('facts.builder')}</span>
                 {m.builderHref ? (
                   <b>
-                    <Link prefetch={false} href={m.builderHref} data-slot="builder-link">
+                    <Link prefetch={false} href={m.builderHref} data-slot="builder-link" lang="en">
                       {p.builder.name}
                     </Link>
                   </b>
                 ) : (
-                  <b>{p.builder.name}</b>
+                  <b lang="en">{p.builder.name}</b>
                 )}
                 {p.builder.basis === 'reawarded' ? (
                   <span className="f-builder-note">
@@ -197,7 +198,7 @@ export default function ProjectBody({m, t}: {m: ProjectModel; t: T}) {
                 const meta = [t('wc.' + (o.work_class ?? 'construction')), o.status ? t('project.stretch_status.' + o.status) : null, o.year ? String(o.year) : null].filter(Boolean).join(t('list.dot'));
                 const body = (
                   <>
-                    <span className="b-name">{o.name}</span>
+                    <BName t={t} name={o.name} />
                     <span className="b-meta">{meta}</span>
                   </>
                 );

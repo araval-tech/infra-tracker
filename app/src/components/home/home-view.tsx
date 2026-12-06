@@ -100,6 +100,9 @@ function writeUrl(next: {place?: string | null; show?: string | null; mode?: Mod
   else history.replaceState(history.state, '', url);
 }
 
+/** a long name cut at a word, with an ellipsis */
+const clip72 = (s: string) => (s.length > 72 ? s.slice(0, 71).replace(/[\s,(-]+\S*$/, '') + '…' : s);
+
 export function HomeView({summary, silhouette, header, footer, changes, stateRoads, states = []}: Props) {
   const t = useT();
   const reducedPref = useReducedMotion();
@@ -136,7 +139,7 @@ export function HomeView({summary, silhouette, header, footer, changes, stateRoa
     const raw = new URLSearchParams(location.search).get('place');
     if (!raw) return setPlace(null);
     const i = raw.indexOf(':');
-    const index = await loadSearch();
+    const index = await loadSearch(t.locale);
     setIx(index);
     const found = findPlace(index, raw.slice(0, i), raw.slice(i + 1));
     setPlace(found ? await ensureNear(index, found) : null);
@@ -148,7 +151,7 @@ export function HomeView({summary, silhouette, header, footer, changes, stateRoa
     return () => removeEventListener('popstate', onPop);
   }, [readUrl]);
   const openPlace = (p: SearchPlace, scroll = true, url = true) => {
-    loadSearch().then(setIx).catch(() => {});
+    loadSearch(t.locale).then(setIx).catch(() => {});
     setPlace(p);
     setKeyPick(null);
     // "Use my location" opens the place without writing it to the address bar: nothing about where the reader is
@@ -162,7 +165,7 @@ export function HomeView({summary, silhouette, header, footer, changes, stateRoa
     setArea(null);
     if (!place) return;
     let live = true;
-    loadSearch()
+    loadSearch(t.locale)
       .then((index) => {
         setIx(index);
         return ensureArea(index, place);
@@ -316,7 +319,7 @@ export function HomeView({summary, silhouette, header, footer, changes, stateRoa
       return true;
     }
     shell.panel.open(target, {});
-    loadSearch()
+    loadSearch(t.locale)
       .then((index) => {
         setIx(index);
         if (pageOf(index, target)) shell.panel.open(target, {page: 1});
@@ -337,7 +340,7 @@ export function HomeView({summary, silhouette, header, footer, changes, stateRoa
     setPopId(id);
     setOther(null);
     setPicked(at ? {id, kind: 'highway', at} : null);
-    if (!ix) loadSearch().then(setIx).catch(() => {});
+    if (!ix) loadSearch(t.locale).then(setIx).catch(() => {});
   };
   const onPickOther = (info: PickInfo | null, at?: [number, number]) => {
     setPopId(null);
@@ -349,7 +352,7 @@ export function HomeView({summary, silhouette, header, footer, changes, stateRoa
     }
     setOther(info);
     setPicked(info && at ? {id: info.id, kind: info.kind === 'station' ? 'station' : info.kind === 'metro' ? 'metro' : info.kind === 'state' ? 'state' : 'rail', at} : null);
-    if (info?.kind === 'station' && !ix) loadSearch().then(setIx).catch(() => {});
+    if (info?.kind === 'station' && !ix) loadSearch(t.locale).then(setIx).catch(() => {});
   };
   const metroPage = (id: string) => !ix?.metro || ix.metro.some((m) => m[0] === id && m[4] === 1);
   const popup = popId ? (
@@ -680,8 +683,8 @@ export function HomeView({summary, silhouette, header, footer, changes, stateRoa
                     {(summary.cue_examples.late ?? []).slice(0, 3).map((e) => {
                       const inner = (
                         <>
-                          <span className="nm" data-vt-title="" title={e.name.length > 72 ? e.name : undefined}>
-                            {e.name.length > 72 ? e.name.slice(0, 71).replace(/[\s,(-]+\S*$/, '') + '…' : e.name}
+                          <span className="nm" data-vt-title="" title={t.named(e.name).length > 72 || t.official(e.name) ? e.name : undefined}>
+                            {clip72(t.named(e.name))}
                           </span>
                           {e.lateDays ? <span className="meta late">{t('card.late_by', {duration: duration(t, addDays(summary.as_of, -e.lateDays), summary.as_of)})}</span> : null}
                         </>
@@ -699,7 +702,7 @@ export function HomeView({summary, silhouette, header, footer, changes, stateRoa
                             type="button"
                             className="chip-btn"
                             onClick={() =>
-                              loadSearch().then((index) => {
+                              loadSearch(t.locale).then((index) => {
                                 setIx(index);
                                 const p = findPlace(index, 'state', s.state);
                                 if (p) openPlace(p);

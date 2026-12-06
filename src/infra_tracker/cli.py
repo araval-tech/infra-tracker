@@ -67,6 +67,10 @@ from .sources.mospi_cli import app as _mospi_app  # noqa: E402
 
 app.add_typer(_mospi_app, name="mospi")  # tracker mospi run | relink | status | nh-network (MoSPI Flash Report; NH map)
 
+from .i18n_cli import app as _i18n_app  # noqa: E402
+
+app.add_typer(_i18n_app, name="i18n")  # tracker i18n lgd | translate | collect | status | dump | import (names in hi bn mr te ta gu)
+
 from .audit import app as _audit_app  # noqa: E402
 
 app.add_typer(_audit_app, name="audit")  # tracker audit run: read-only data-gap audit -> data/audit/<date>.json + .md
@@ -178,13 +182,17 @@ def redact_names_cmd(dry_run: bool = typer.Option(False, "--dry-run", help="Coun
 
 @app.command("citizen-export")
 def citizen_export_cmd(out: str = typer.Option(None, "--out", help="Directory (default app/public/data)."),
-                       pmtiles: str = typer.Option("auto", help="auto (when tippecanoe is available) | yes | no")):
+                       pmtiles: str = typer.Option("auto", help="auto (when tippecanoe is available) | yes | no"),
+                       i18n_budget: float = typer.Option(0.0, help="Translate new place / project names and tender "
+                                                         "titles into hi bn mr te ta gu first, for at most this many "
+                                                         "USD (name_i18n.py; 0: only what the store has). An API "
+                                                         "failure leaves them in English, never fails the export.")):
     """Write the citizen site's data (contract v2: index, projects.min, per-project cards, map files)."""
     from . import config
     from .citizen_export import main as cx_main
 
     target = out or str(config.CITIZEN_OUT)
-    summary = cx_main(target, pmtiles=pmtiles)
+    summary = cx_main(target, pmtiles=pmtiles, i18n_budget=i18n_budget, log=_log)
     console.print(summary)
 
 

@@ -1,7 +1,7 @@
 import type {Metadata} from 'next';
 import {num, MULTI} from '@/i18n';
 import {getMeta} from '@/lib/data';
-import {pageMeta, pageLd, fixedDesc, inPageTitles} from '@/lib/seo';
+import {pageMeta, pageLd, fixedDesc, inPageTitles, inPageNames} from '@/lib/seo';
 import {getBuilders, getAgencies, builderHref, latestDate, builderStats, ownCr} from '@/lib/firms';
 import {pageT, pageLocale} from '@/i18n/page';
 import {here} from '@/lib/lang-links';
@@ -90,7 +90,7 @@ export default async function BuildersIndex({params}: {params: Promise<{lang?: s
   const m = buildersModel();
   const body = <BuildersBody m={m} t={t} />;
   return MULTI ? (
-    <LongTail kind="builders" model={{...m, ld: null}} titles={inPageTitles(titles)}>
+    <LongTail kind="builders" model={{...m, ld: null}} names={inPageNames(m)} titles={inPageTitles(titles)}>
       {body}
     </LongTail>
   ) : (

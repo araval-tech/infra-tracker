@@ -75,6 +75,22 @@ export function loadPlaces(): Promise<Places> {
   return promise!;
 }
 
+const localLoads = new Map<string, Promise<Map<number, string> | null>>();
+/** The places' names in another language (d/places-<lang>.json, data contract 2.36), by index in loadPlaces' order;
+ *  null for English, or when the file is missing or was made for another places file. */
+export function loadPlaceNames(locale: string, count: number): Promise<Map<number, string> | null> {
+  if (locale === 'en') return Promise.resolve(null);
+  let p = localLoads.get(locale);
+  if (!p) {
+    p = fetch(asset(`d/places-${locale}.json`))
+      .then((r) => (r.ok ? (r.json() as Promise<{n: number; names: Record<string, string>}>) : null))
+      .then((d) => (d && d.n === count ? new Map(Object.entries(d.names).map(([i, n]) => [Number(i), n])) : null))
+      .catch(() => null);
+    localLoads.set(locale, p);
+  }
+  return p;
+}
+
 /** Distance in km between two lon/lat points (equirectangular; fine below a few hundred km). */
 export function km(ax: number, ay: number, bx: number, by: number) {
   const k = Math.cos((((ay + by) / 2) * Math.PI) / 180);

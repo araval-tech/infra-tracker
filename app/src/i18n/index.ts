@@ -55,9 +55,17 @@ export type T = ((key: string, params?: Params) => string) & {
   href: (path: string) => string;
   /** whether this language has its own page for an English site path */
   hasPage: (path: string) => boolean;
-  /** a state's or union territory's name in this language's script ("Gujarat" -> "ગુજરાત", `state_name`); any other
-   *  text is returned as it is. Params of t() and of backend sentences get the same, so "{state}" needs no call. */
+  /** a place's name in this language's script: a state's or union territory's from the reviewed strings ("Gujarat"
+   *  -> "ગુજરાત", `state_name`), any other place's (district, city, constituency) from the export's checked names
+   *  (data contract 2.36, i18n/names.<lang>.json); a list of them ("Gujarat, Maharashtra") too; any other text as it
+   *  is. Params of t() and of backend sentences get the same, so "{state}" needs no call. */
   place: (name: string | null | undefined) => string;
+  /** a project's, line's or corridor's name in this language (contract 2.36: the checked translation of the official
+   *  English name), else a place's, else the name as it is */
+  named: (name: string | null | undefined) => string;
+  /** the official English name to show beside `named` when this language shows it translated; null when it does not
+   *  (English pages, a name with no translation) */
+  official: (name: string | null | undefined) => string | null;
 };
 
 /** Pages that are not copied per language: their in-page language choice re-renders them in the browser. The
@@ -110,8 +118,49 @@ export function inEnglish(locale: Locale, key: string): boolean {
 }
 
 const tCache = new Map<Locale, T>();
-type Loaded = {ui: Dict; be: BeDict | null; beEn: BeDict | null; pages: Set<string>};
-const REG = new Map<Locale, Loaded>([['en', {ui: en as Dict, be: null, beEn: null, pages: new Set()}]]);
+/** A language's names of data (contract 2.36): places and project / line / corridor names, English -> this language. */
+export type DataNames = {places?: Record<string, string>; names?: Record<string, string>};
+type Loaded = {ui: Dict; be: BeDict | null; beEn: BeDict | null; pages: Set<string>; data: {places: Map<string, string>; names: Map<string, string>}};
+const noData = () => ({places: new Map<string, string>(), names: new Map<string, string>()});
+/** A name as the pages and the export may both write it: no zero-width characters, one space, " – " between the ends
+ *  of a stretch (the build turns "A - B" into "A – B": scripts/prepare-data.mjs). */
+export const nameKey = (s: string) =>
+  s
+    .replace(/[\u200b-\u200d\ufeff]/g, '')
+    .replace(/\s+-\s+|\s*–\s*/g, ' – ')
+    .replace(/\s+/g, ' ')
+    .trim();
+/** A name the build cut short ("…", scripts/prepare-seo.mjs: 140 characters): the one full name it starts, if one. */
+const PREFIX = 24;
+const prefixes = new WeakMap<Map<string, string>, {size: number; index: Map<string, string[]>}>();
+function cutName(m: Map<string, string>, s: string): string | null {
+  const head = nameKey(s.replace(/(?:…|\.\.\.)$/, ''));
+  if (head.length < PREFIX) return null;
+  // the names by their first characters (made again when names were added)
+  let ix = prefixes.get(m);
+  if (!ix || ix.size !== m.size) {
+    const index = new Map<string, string[]>();
+    for (const k of m.keys()) {
+      const p = k.slice(0, PREFIX);
+      const l = index.get(p);
+      if (l) l.push(k);
+      else index.set(p, [k]);
+    }
+    prefixes.set(m, (ix = {size: m.size, index}));
+  }
+  let found: string | null = null;
+  for (const k of ix.index.get(head.slice(0, PREFIX)) ?? []) {
+    if (k.startsWith(head)) {
+      if (found !== null && m.get(found) !== m.get(k)) return null; // two names start so: not this one's to say
+      found = k;
+    }
+  }
+  if (found === null) return null;
+  const full = m.get(found)!;
+  const max = Math.max(head.length + 8, 140);
+  return full.length > max ? full.slice(0, max - 3).replace(/\s+\S*$/, '') + '…' : full;
+}
+const REG = new Map<Locale, Loaded>([['en', {ui: en as Dict, be: null, beEn: null, pages: new Set(), data: noData()}]]);
 /** A site page's path (not a data, map or script file): "/", "/c/x/", "/tenders/t/". */
 const SITE_PAGE = /^\/(?!(?:_next|api|d|data|geo|og|sitemaps|vendor)\/)(?:[^?#.]*\/)?$/;
 /** Whether a language has its own page for an English path. A page list of ["*"] (a build with every page in every
@@ -120,9 +169,62 @@ const hasOwn = (pages: Set<string>, path: string) => pages.has(path) || (pages.h
 /** Make a language's files known (server: '@/i18n/server'; browser: the LocaleProvider once they have loaded).
  *  `pages`: the English paths this language has its own page for (.data/i18n.json, scripts/prepare-i18n.mjs), or
  *  ["*"] for all of them. */
-export function registerLocale(locale: Locale, ui: Dict, be: BeDict | null, beEn: BeDict | null, pages: string[] = []) {
-  REG.set(locale, {ui, be, beEn, pages: new Set(pages)});
+export function registerLocale(locale: Locale, ui: Dict, be: BeDict | null, beEn: BeDict | null, pages: string[] = [], data?: DataNames | null) {
+  const d = REG.get(locale)?.data ?? noData();
+  REG.set(locale, {ui, be, beEn, pages: new Set(pages), data: d});
+  if (data) addNames(locale, data);
   tCache.delete(locale);
+}
+/** Add names of data to a language (the server registers all of them; a page gives the browser the few its client
+ *  components show, components/lang/names.tsx). Names already known keep theirs. */
+export function addNames(locale: Locale, data: DataNames | null | undefined) {
+  if (!data || locale === 'en') return;
+  let L = REG.get(locale);
+  if (!L) {
+    L = {ui: {}, be: null, beEn: null, pages: new Set(), data: noData()};
+    REG.set(locale, L);
+  }
+  for (const [k, v] of Object.entries(data.places ?? {})) if (v && !L.data.places.has(k)) L.data.places.set(k, v);
+  for (const [k, v] of Object.entries(data.names ?? {})) {
+    if (!v) continue;
+    if (!L.data.names.has(k)) L.data.names.set(k, v);
+    const c = nameKey(k);
+    if (!L.data.names.has(c)) L.data.names.set(c, v);
+  }
+}
+/** The names of data a language knows among every string of some data (a page's props for its client components):
+ *  the subset the page hands to the browser (components/lang/names.tsx). Lists of places ("A, B") are split. */
+export function namesIn(locale: Locale, ...data: unknown[]): DataNames | null {
+  if (locale === 'en') return null;
+  const seen = new Set<string>();
+  const walk = (o: unknown, depth: number) => {
+    if (depth > 8 || seen.size > 20000) return;
+    if (typeof o === 'string') {
+      if (o.length < 400) {
+        seen.add(o);
+        if (o.includes(', ')) for (const x of o.split(', ')) seen.add(x);
+      }
+    } else if (Array.isArray(o)) for (const x of o) walk(x, depth + 1);
+    else if (o && typeof o === 'object') for (const x of Object.values(o)) walk(x, depth + 1);
+  };
+  for (const d of data) walk(d, 0);
+  return namesFor(locale, [...seen]);
+}
+/** The names of data a language knows for some English names (a page's subset for the browser). */
+export function namesFor(locale: Locale, list: (string | null | undefined)[]): DataNames | null {
+  const L = REG.get(locale);
+  if (!L || locale === 'en') return null;
+  const places: Record<string, string> = {};
+  const names: Record<string, string> = {};
+  for (const x of list) {
+    if (!x) continue;
+    const k = x.trim();
+    const n = L.data.names.get(k) ?? L.data.names.get(nameKey(k)) ?? (/(?:…|\.\.\.)$/.test(k) ? cutName(L.data.names, k) : null);
+    if (n) names[k] = n;
+    const p = L.data.places.get(k);
+    if (p) places[k] = p;
+  }
+  return Object.keys(places).length || Object.keys(names).length ? {places, names} : null;
 }
 export const isRegistered = (locale: Locale) => REG.has(locale);
 
@@ -141,11 +243,13 @@ const STATE_KEY = new Map(Object.entries((en as Dict).state_name as Record<strin
 
 /** A param value with every state / UT name in it in the language's script: an exact name, or a list of names
  *  ("Gujarat, Maharashtra"). Anything else is left alone. */
-function placeIn(names: Record<string, string> | undefined, v: string): string {
-  if (!names) return v;
+function placeIn(names: Record<string, string> | undefined, v: string, data?: Loaded['data'] | null): string {
+  if (!names && !data) return v;
   const one = (x: string) => {
-    const k = STATE_KEY.get(x.trim());
-    return k && names[k] ? x.replace(x.trim(), names[k]) : null;
+    const s = x.trim();
+    const k = STATE_KEY.get(s);
+    const loc = (k && names?.[k]) || data?.places.get(s) || data?.names.get(s);
+    return loc ? x.replace(s, loc) : null;
   };
   const whole = one(v);
   if (whole !== null) return whole;
@@ -153,12 +257,12 @@ function placeIn(names: Record<string, string> | undefined, v: string): string {
   const parts = v.split(', ').map(one);
   return parts.every((x) => x !== null) ? (parts as string[]).join(', ') : v;
 }
-function placeParams<P extends Record<string, unknown>>(names: Record<string, string> | undefined, params: P | null | undefined): P | null | undefined {
-  if (!names || !params) return params;
+function placeParams<P extends Record<string, unknown>>(names: Record<string, string> | undefined, params: P | null | undefined, data?: Loaded['data'] | null): P | null | undefined {
+  if ((!names && !data) || !params) return params;
   let out: P | null = null;
   for (const [k, v] of Object.entries(params)) {
     if (typeof v !== 'string') continue;
-    const w = placeIn(names, v);
+    const w = placeIn(names, v, data);
     if (w !== v) (out ??= {...params} as P)[k as keyof P] = w as P[keyof P];
   }
   return out ?? params;
@@ -168,6 +272,8 @@ function makeT(locale: Locale, L: Loaded): T {
   const dict = L.ui;
   const base = en as Dict;
   const names = locale === 'en' || inEnglish(locale, 'state_name.') ? undefined : (dict.state_name as Record<string, string> | undefined);
+  // names of data (contract 2.36): none on English pages, and none when the review sends `data_names.` to English
+  const data = locale === 'en' || inEnglish(locale, 'data_names.') ? null : L.data;
   const resolve = (key: string) => {
     let v = inEnglish(locale, key) ? undefined : lookup(dict, key);
     if (v === undefined && locale !== 'en') v = lookup(base, key);
@@ -186,7 +292,7 @@ function makeT(locale: Locale, L: Loaded): T {
       if (process.env.NODE_ENV !== 'production') console.warn(`i18n: missing key ${key}`);
       return key;
     }
-    return interpolate(v, placeParams(names, params) ?? undefined);
+    return interpolate(v, placeParams(names, params, data) ?? undefined);
   };
   const fn = ((key: string, params?: Params) => fill(resolve(key), key, params)) as T;
   fn.locale = locale;
@@ -200,7 +306,28 @@ function makeT(locale: Locale, L: Loaded): T {
   };
   fn.msg = (m) => renderMsg(fn, L, m);
   fn.hasPage = (path) => locale === 'en' || hasOwn(L.pages, path);
-  fn.place = (name) => (name ? placeIn(names, name) : '');
+  fn.place = (name) => (name ? placeIn(names, name, data) : '');
+  fn.named = (name) => {
+    if (!name) return '';
+    const s = name.trim();
+    const hit =
+      data?.names.get(s) ??
+      (data?.places.has(s) || STATE_KEY.has(s) ? placeIn(names, name, data) : null) ??
+      data?.names.get(nameKey(s)) ??
+      (data && /(?:…|\.\.\.)$/.test(s) ? cutName(data.names, s) : null);
+    if (hit !== null && hit !== undefined) return hit;
+    // the ends of a stretch the pages cut from a name ("Sonauli – Gorakhpur"): each end a place or name it knows
+    if (data && /\s[–-]\s|–/.test(s)) {
+      const parts = s.split(/(\s*[–]\s*|\s-\s)/);
+      const out = parts.map((x, i) => (i % 2 ? x : data.places.get(x.trim()) ?? data.names.get(x.trim()) ?? (STATE_KEY.has(x.trim()) ? placeIn(names, x, data) : null)));
+      if (out.every((x) => x !== null && x !== undefined)) return (out as string[]).join('');
+    }
+    return name;
+  };
+  fn.official = (name) => {
+    if (!name || locale === 'en') return null;
+    return fn.named(name) !== name ? name.trim() : null;
+  };
   fn.href = (path) => localizeHref(locale, L.pages, path);
   return fn;
 }

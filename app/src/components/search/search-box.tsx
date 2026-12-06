@@ -40,14 +40,15 @@ export function SearchBox({onPlace, onProject, onItem, onKind, initial = ''}: {o
   const warm = () => {
     if (ix || loading) return;
     setLoading(true);
-    loadSearch()
+    loadSearch(t.locale)
       .then(setIx)
       .catch(() => {})
       .finally(() => setLoading(false));
   };
   const found = ix && q.trim() ? search(ix, q) : null;
-  // the index holds English (Latin) names only: a query in an Indian script finds nothing, and says why
-  const indic = /[\u0900-\u0DFF]/.test(q);
+  // on English pages the index holds English (Latin) names only: a query in an Indian script finds nothing, and says
+  // why; another language's pages also find the names in that language (contract 2.36)
+  const indic = /[\u0900-\u0DFF]/.test(q) && t.locale === 'en';
   const hits: Hit[] = found?.hits ?? [];
   // a misspelling read as another word ("godra" -> Godhra): say so above the results
   const corrected = found?.corrected ?? null;
@@ -175,7 +176,7 @@ export function SearchBox({onPlace, onProject, onItem, onKind, initial = ''}: {o
         ) : null}
       </div>
       <p className="search-hint">{t('home.search_hint')}</p>
-      {t.locale !== 'en' ? <p className="search-hint">{t('i18n.search_latin')}</p> : null}
+      {t.locale !== 'en' && !ix?.hasLocal ? <p className="search-hint">{t('i18n.search_latin')}</p> : null}
       {showList ? (
         <ul className="suggest" role="listbox" id={listId} aria-label={t('search.listbox')}>
           {!ix ? (
@@ -205,7 +206,7 @@ export function SearchBox({onPlace, onProject, onItem, onKind, initial = ''}: {o
               >
                 {h.kind === 'place' ? (
                   <>
-                    <span className="s-name">{h.place.n}</span>
+                    <span className="s-name">{t.place(h.place.n)}</span>
                     <span className="s-meta">
                       {h.place.s ? t('search.in', {state: h.place.s}) : ''}
                       {h.group
@@ -218,16 +219,16 @@ export function SearchBox({onPlace, onProject, onItem, onKind, initial = ''}: {o
                   </>
                 ) : h.kind === 'project' ? (
                   <>
-                    <span className="s-name">{h.project[1]}</span>
+                    <span className="s-name">{t.named(h.project[1])}</span>
                     {/* the kind of work when it is not construction (maintenance, safety, other: contract 2.22) */}
                     <span className="s-meta">{h.project[17] ? t('wc.' + ({m: 'maintenance', s: 'safety', o: 'other'} as Record<string, string>)[h.project[17]]) + t('list.dot') : ''}{h.project[7]}</span>
                     <span className="s-type">{t('search.type.project')}</span>
                   </>
                 ) : h.kind === 'corridor' ? (
                   <>
-                    <span className="s-name">{h.corridor[1]}</span>
+                    <span className="s-name">{t.named(h.corridor[1])}</span>
                     <span className="s-meta">
-                      {h.corridor[8] ? t('search.part_of', {name: h.corridor[8]}) + t('list.dot') : ''}
+                      {h.corridor[8] ? t('search.part_of', {name: t.named(h.corridor[8])}) + t('list.dot') : ''}
                       {t('search.corridor_meta', {n: h.corridor[6]})}
                       {h.corridor[7] ? <span className="late">{t('list.dot')}{t('search.corridor_late', {n: h.corridor[7]})}</span> : null}
                       {!h.corridor[5] ? t('list.dot') + t('search.not_in_preview') : ''}
@@ -238,10 +239,10 @@ export function SearchBox({onPlace, onProject, onItem, onKind, initial = ''}: {o
                   <>
                     <span className="s-name">
                       <i className="s-sw" style={{background: h.metro[6] || 'var(--metro-neutral)'}} aria-hidden="true" />
-                      {h.metro[1]}
+                      {t.named(h.metro[1])}
                     </span>
                     <span className="s-meta">
-                      {dots(t, [h.metro[2], t('metro.status.' + h.metro[3]), !h.metro[4] ? t('search.not_in_preview') : null])}
+                      {dots(t, [t.place(h.metro[2]), t('metro.status.' + h.metro[3]), !h.metro[4] ? t('search.not_in_preview') : null])}
                     </span>
                     <span className="s-type s-type-m">{t('search.type.metro')}</span>
                   </>
@@ -255,9 +256,9 @@ export function SearchBox({onPlace, onProject, onItem, onKind, initial = ''}: {o
                   </>
                 ) : (
                   <>
-                    <span className="s-name">{h.rail[1]}</span>
+                    <span className="s-name">{t.named(h.rail[1])}</span>
                     <span className="s-meta">
-                      {dots(t, [h.rail[5], h.rail[2], t('rail.status_short.' + h.rail[3]), !h.rail[4] ? t('search.not_in_preview') : null])}
+                      {dots(t, [h.rail[5], h.rail[2].split(', ').map((x) => t.place(x)).join(t('list.comma')), t('rail.status_short.' + h.rail[3]), !h.rail[4] ? t('search.not_in_preview') : null])}
                     </span>
                     <span className="s-type s-type-r">{t('search.type.rail')}</span>
                   </>

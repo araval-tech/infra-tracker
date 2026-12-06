@@ -65,7 +65,7 @@ export type AnswerPart = {text: string; tone?: 'late'};
  * `here` names this page at the end of the breadcrumb (list pages: "Home › Highways").
  * `mark` is the page's sign (NH stone, metro roundel, rail mark); `status` picks the icon in front of the answer.
  */
-export function PageHead({t, crumbs, here, mark, title, sub, answer, status}: {t: T; crumbs: (Crumb & {href?: string})[]; here?: string | null; mark?: React.ReactNode; title: string; sub?: string | null; answer: AnswerPart[]; status?: StatusKey}) {
+export function PageHead({t, crumbs, here, mark, title, sub, answer, status, official}: {t: T; crumbs: (Crumb & {href?: string})[]; here?: string | null; mark?: React.ReactNode; title: string; sub?: string | null; answer: AnswerPart[]; status?: StatusKey; /** the official English name, when the title shows it translated (data contract 2.36) */ official?: string | null}) {
   return (
     <header className="f-head">
       <Crumbs items={crumbs} t={t} here={here} />
@@ -73,6 +73,11 @@ export function PageHead({t, crumbs, here, mark, title, sub, answer, status}: {t
         {mark}
         <div>
           <h1>{title}</h1>
+          {official ? (
+            <p className="f-official is-block" lang="en" dir="ltr" data-slot="official-name">
+              {official}
+            </p>
+          ) : null}
           {sub ? <p className="f-sub">{sub}</p> : null}
         </div>
       </div>

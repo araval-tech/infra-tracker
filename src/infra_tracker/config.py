@@ -26,6 +26,8 @@ HOST_MIN_INTERVAL = {
     "datalakew.nhai.gov.in": 2.5,
     # data.gov.in OGD API (registered key): a little above the default
     "api.data.gov.in": 2.0,
+    # Local Government Directory web service (name_i18n.fetch_lgd: one request per state, about 20 a run)
+    "lgdirectory.gov.in": 2.5,
 }
 
 

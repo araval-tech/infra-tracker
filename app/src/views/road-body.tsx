@@ -20,6 +20,7 @@ import {roadType, usd, roadDate, kmText} from '@/components/roads/labels';
 import type {Src} from '@/lib/model-extra';
 import type {T, BeMsg} from '@/i18n';
 import type {HereProps} from '@/components/chrome';
+import {BName} from '@/components/lang/official';
 
 
 // One state highway or city road record (contract 2.15): the shared page frame, "Where it stands", the dated facts,
@@ -33,20 +34,21 @@ export const srcOf = (c: RoadCard, t: T): Src[] => (c.sources ?? []).filter((s) 
 /** The words of the page's head, in the page's language. */
 export function roadView(c: RoadCard, t: T) {
   const r = c.row;
-  const name = c.name ?? r.n;
+  const official = c.name ?? r.n;
+  const name = t.named(official);
   const st = c.status ?? {};
   const late = !!(st.late || r.late);
   const statusWord = st.label ? t.msg(st.label) : r.sl ?? t('frame.not_known');
   const type = roadType(t, r);
-  const place = c.plain?.where?.text ? t.msg(c.plain.where as BeMsg) : [r.ci, r.st].filter(Boolean).join(', ');
+  const place = c.plain?.where?.text ? t.msg(c.plain.where as BeMsg) : [r.ci, r.st].filter(Boolean).map((x) => t.place(x)).join(t('list.comma'));
   const costCr = c.plain?.cost?.cost_cr ?? r.cr;
   const costText = costCr ? crore(t, costCr) : r.usd ? usd(t, r.usd.m) : null;
-  return {c, r, name, st, late, statusWord, type, place, costCr, costText};
+  return {c, r, name, official, st, late, statusWord, type, place, costCr, costText};
 }
 
 export default function RoadBody({m, t}: {m: RoadModel; t: T}) {
   const {id, meta} = m;
-  const {c, r, name, st, late, statusWord, type, place, costCr, costText} = roadView(m.c, t);
+  const {c, r, name, official, st, late, statusWord, type, place, costCr, costText} = roadView(m.c, t);
   const sk = roadStatusKey(st.key ?? r.s, late);
   const sources = srcOf(c, t);
   const stateRow = m.stateRow;
@@ -133,7 +135,7 @@ export default function RoadBody({m, t}: {m: RoadModel; t: T}) {
         {key: 'when', label: t('rail.s.when'), body: when.lines?.length ? when.lines.map((w, i) => <p key={i} className={i ? 'f-about-sub' : undefined}>{t.msg(w as BeMsg)}</p>) : <p>{t('roads.when_none')}</p>},
         st.late_text ? {key: 'late', label: t('rail.s.late'), body: <p className={late ? 'is-late' : undefined}>{t.msg(st.late_text)}</p>} : null,
         c.parent?.id && c.parent.name
-          ? {key: 'parent', label: t('roads.part_of'), body: <p>{m.pages.includes(c.parent!.id!) ? <Link href={roadHref(c.parent.id!)}>{c.parent.name}</Link> : c.parent.name}</p>}
+          ? {key: 'parent', label: t('roads.part_of'), body: <p>{m.pages.includes(c.parent!.id!) ? <Link href={roadHref(c.parent.id!)}>{t.named(c.parent.name)}</Link> : t.named(c.parent.name)}</p>}
           : null,
       ]}
     />
@@ -150,7 +152,7 @@ export default function RoadBody({m, t}: {m: RoadModel; t: T}) {
   const crumbs = [
     {slug: '', name: t('nav.highways'), href: '/highways/'},
     {slug: '', name: t('roads.title'), href: stateRoadsHref()},
-    ...(stateRow ? [{slug: '', name: stateRow.name ?? t('browse.rail_other'), href: stateRoadsHref(stateRow.slug)}] : []),
+    ...(stateRow ? [{slug: '', name: stateRow.name ? t.place(stateRow.name) : t('browse.rail_other'), href: stateRoadsHref(stateRow.slug)}] : []),
   ];
   return (
     <PageFrame here={m.here}
@@ -163,7 +165,7 @@ export default function RoadBody({m, t}: {m: RoadModel; t: T}) {
         kind="road"
         head={
           <>
-            <PageHead t={t} crumbs={crumbs} mark={<RoadMark cap={r.l === 'cr' ? t('roads.mark_city') : t('roads.mark_sh')} n={r.sh[0] ?? null} label={r.sh[0] ? t('roads.mark_label_sh', {n: r.sh[0]}) : t(r.l === 'cr' ? 'roads.layer.cr' : 'roads.layer.sh')} />} title={name} sub={[type, c.agency_long ?? r.ag, place].filter(Boolean).join(t('list.dot')) || null} answer={[]} />
+            <PageHead t={t} crumbs={crumbs} mark={<RoadMark cap={r.l === 'cr' ? t('roads.mark_city') : t('roads.mark_sh')} n={r.sh[0] ?? null} label={r.sh[0] ? t('roads.mark_label_sh', {n: r.sh[0]}) : t(r.l === 'cr' ? 'roads.layer.cr' : 'roads.layer.sh')} />} title={name} official={t.official(official)} sub={[type, c.agency_long ?? r.ag, place].filter(Boolean).join(t('list.dot')) || null} answer={[]} />
             <KeyFacts facts={facts} t={t} />
             {fromTenders || routeNote || flags.length ? (
               <aside className="f-nomap f-care" data-slot="road-notes" aria-label={t('roads.care_label')}>
@@ -195,7 +197,7 @@ export default function RoadBody({m, t}: {m: RoadModel; t: T}) {
                   {packages.map((p) => {
                     const inner = (
                       <>
-                        <span className="b-name">{p.name}</span>
+                        <BName t={t} name={p.name ?? ''} />
                         <span className="b-meta">{[p.status && t.has('roads.status.' + p.status) ? t('roads.status.' + p.status) : null, kmText(t, p.length_km), p.cost_cr ? crore(t, p.cost_cr) : null].filter(Boolean).join(t('list.dot'))}</span>
                       </>
                     );

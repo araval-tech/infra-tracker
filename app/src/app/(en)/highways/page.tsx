@@ -16,6 +16,7 @@ import {openingWindow} from '@/lib/w2p-data';
 import {titleOf} from '@/lib/titles';
 import {addDays} from '@/lib/format';
 import type {StatusKey} from '@/lib/status';
+import {BName} from '@/components/lang/official';
 
 // Every highway project as plain links: states and NH numbers here, the projects one click further (docs/seo.md).
 const t = pageT;
@@ -45,7 +46,7 @@ export default async function HighwaysIndex({params}: {params: Promise<{lang?: s
   const corridorRow = (c: (typeof cs)[number]) => (
     <li key={c.slug}>
       <Link prefetch={false} className="b-row" href={corridorHref(c.slug)}>
-        <span className="b-name">{c.name}</span>
+        <BName t={t} name={c.name} />
         <span className="b-meta">{[c.kind_label ? t.msg(c.kind_label) : null, t('search.corridor_meta', {n: c.packages})].filter(Boolean).join(t('list.dot'))}</span>
       </Link>
     </li>

@@ -21,6 +21,8 @@ pageT.msg = (m) => cur().msg(m);
 pageT.href = (p) => cur().href(p);
 pageT.hasPage = (p) => cur().hasPage(p);
 pageT.place = (n) => cur().place(n);
+pageT.named = (n) => cur().named(n);
+pageT.official = (n) => cur().official(n);
 
 /** Set the page's language from its route (`lang` is undefined on English pages) and return it. */
 export function pageLocale(lang?: string | null): Locale {

@@ -45,7 +45,7 @@ export function generateStaticParams() {
 
 /** the roll-up in one line: "7 done · 6 being built (all late)"; `sep`: another separator (a sentence takes "; ") */
 const rollupText = (parts: RollupPart[], sep = t('list.dot')) => parts.map((p) => rollupPartText(t, p)).join(sep);
-const shareLine = (c: CorridorView) => t('corridor.share_text', {name: c.name, rollup: rollupText(c.rollup.parts)});
+const shareLine = (c: CorridorView) => t('corridor.share_text', {name: t.named(c.name), rollup: rollupText(c.rollup.parts)});
 
 /** Title and description from the page's own facts: the package roll-up, the length, the names it also goes by. */
 function seo(slug: string) {
@@ -54,10 +54,12 @@ function seo(slug: string) {
   const what = facets(['status', opened ? 'opening' : c.scheduled_last ? 'completion' : null, c.cost?.cost_cr ? 'cost' : null]);
   // the other name people search by ("NE-4", "DME"): a road number first, else a short abbreviation; only if the name lacks it
   const aka = [...c.aliases.filter((a) => /^(NE|NH)[- ]?\d/i.test(a)), ...c.aliases.filter((a) => a.length <= 12)].find((a) => !c.name.toLowerCase().includes(a.toLowerCase())) ?? null;
-  const named = aka ? `${c.name} (${aka})` : null;
-  const titles = [named && `${named}: ${what}`, named && what.includes(t('list.comma')) && `${named}: ${what.split(t('list.comma')).slice(0, 2).join(t('list.comma'))}`, `${c.name}: ${what}`, named && `${named}: ${t('seo.facet.status')}`, `${c.name}: ${t('seo.facet.status')}`, shortName(c.name)];
+  // the name in the page's language (data contract 2.36; the English name on English pages)
+  const cn = t.named(c.name);
+  const named = aka ? `${cn} (${aka})` : null;
+  const titles = [named && `${named}: ${what}`, named && what.includes(t('list.comma')) && `${named}: ${what.split(t('list.comma')).slice(0, 2).join(t('list.comma'))}`, `${cn}: ${what}`, named && `${named}: ${t('seo.facet.status')}`, `${cn}: ${t('seo.facet.status')}`, cn === c.name ? shortName(c.name) : cn];
   const km = c.length_km ? ` (${t('frame.list.km', {km: num(c.length_km, 0)})})` : '';
-  const head = `${c.name}${km}: `;
+  const head = `${cn}${km}: `;
   // as many of the roll-up's parts as fit, whole
   const parts = c.rollup.parts.map((p) => rollupPartText(t, p));
   let roll = '';
@@ -67,7 +69,7 @@ function seo(slug: string) {
     roll = next;
   }
   const description = describe(head + sentence(roll || t('search.corridor_meta', {n: c.package_count})), [
-    c.parent ? sentence(t('seo.c_section', {parent: c.parent.name})) : null,
+    c.parent ? sentence(t('seo.c_section', {parent: t.named(c.parent.name)})) : null,
     c.aliases.length ? sentence(t('corridor.aka', {names: c.aliases.join(', ')})) : null,
     t('seo.tail'),
   ]);
@@ -94,7 +96,7 @@ const pkgLabel = (label: string) => {
 };
 const pkgWord = (p: CorridorPackage) => (p.label ? pkgLabel(p.label) : p.chain === 'spur' ? p.branch ?? t('corridor.spur') : null);
 /** the package's short name: "Phase I" in the page's words when the build kept only its phase number */
-const pkgShort = (p: CorridorPackage) => (p.phase ? t('corridor.phase', {n: p.phase}) : p.short);
+const pkgShort = (p: CorridorPackage) => (p.phase ? t('corridor.phase', {n: p.phase}) : t.official(p.name) ? t.named(p.name) : p.short);
 /** the chip's label and the one fact that goes with it, after the verified events (as on the package's own page) */
 function pkgState(p: CorridorPackage, asOf: string): {label?: string; fact: string | null; late: boolean; days?: number} {
   const span = (d: number, round = false) => duration(t, addDays(asOf, -d), asOf, 'short', round);
@@ -121,7 +123,7 @@ const pkClass = (p: CorridorPackage) => [isDone(p) ? 'pk-done' : null, isLate(p)
  *  the work-done bar while it is being built, and how its line is drawn. Hovering lights its line on the map. */
 function PackageRow({p, asOf}: {p: CorridorPackage; asOf: string}) {
   const st = pkgState(p, asOf);
-  const name = dots(t, [pkgWord(p), p.sub ?? pkgShort(p)]);
+  const name = dots(t, [pkgWord(p), p.sub ? t.named(p.sub) : pkgShort(p)]);
   const tags = [
     p.chain === 'spur' && p.label ? p.branch ?? t('corridor.spur') : null,
     p.role !== 'works' && t.has('corridor.role.' + p.role) ? t('corridor.role.' + p.role) : p.role === 'works' && p.wc && p.wc !== 'construction' ? t('wc.' + p.wc) : null,
@@ -199,7 +201,7 @@ export default async function CorridorPage({params}: {params: Promise<{slug: str
   for (const p of pkgs) {
     const st = pkgState(p, c.as_of);
     cards[p.id] = {
-      title: dots(t, [pkgWord(p), p.sub ?? p.places ?? (pkgWord(p) ? null : pkgShort(p))]) || pkgShort(p),
+      title: dots(t, [pkgWord(p), p.sub ? t.named(p.sub) : p.places ? t.named(p.places) : pkgWord(p) ? null : pkgShort(p)]) || pkgShort(p),
       sub: kmText(p),
       chip: {kind: 'status', s: p.status, label: st.label ?? null},
       fact: st.fact,
@@ -357,9 +359,9 @@ export default async function CorridorPage({params}: {params: Promise<{slug: str
       fixture={meta.data_mode === 'fixture'}
       ld={pageLd({
         path: corridorHref(slug),
-        name: c.name,
+        name: t.named(c.name),
         description: seo(slug).description,
-        crumbs: crumbs.map((x) => ({name: x.name, path: x.page !== false ? corridorHref(x.slug) : null})),
+        crumbs: crumbs.map((x) => ({name: t.named(x.name), path: x.page !== false ? corridorHref(x.slug) : null})),
         about: {name: c.name, alternateName: c.aliases, region: c.states?.length === 1 ? c.states[0] : null},
         faq: questions.map((x) => ({q: x.q, a: x.a})),
       })}
@@ -372,8 +374,9 @@ export default async function CorridorPage({params}: {params: Promise<{slug: str
               t={t}
               crumbs={crumbs}
               mark={<NhStone nh={nh} t={t} />}
-              title={c.name}
-              sub={dots(t, [c.parent ? t('corridor.section_of', {name: c.parent.name}) : t.msg(c.kind_label), c.aliases.length ? t('corridor.aka', {names: c.aliases.join(', ')}) : null]) || null}
+              title={t.named(c.name)}
+              official={t.official(c.name)}
+              sub={dots(t, [c.parent ? t('corridor.section_of', {name: t.named(c.parent.name)}) : t.msg(c.kind_label), c.aliases.length ? t('corridor.aka', {names: c.aliases.join(', ')}) : null]) || null}
               /* the tiles say it; the status count sits under the milestones */
               answer={[]}
             />
@@ -417,11 +420,11 @@ export default async function CorridorPage({params}: {params: Promise<{slug: str
                   <h3 className="f-group-h">
                     {g.page ? (
                       <Link prefetch={false} href={corridorHref(g.slug!)}>
-                        {g.name}
+                        {t.named(g.name)}
                         <ArrowRight />
                       </Link>
                     ) : (
-                      g.name
+                      t.named(g.name)
                     )}
                     <span className="count">{t('list.dot')}{t('search.corridor_meta', {n: shown.length})}</span>
                   </h3>
@@ -485,10 +488,10 @@ export default async function CorridorPage({params}: {params: Promise<{slug: str
                             <li key={ch.slug}>
                               {ch.page ? (
                                 <Link prefetch={false} href={corridorHref(ch.slug)}>
-                                  {ch.name}
+                                  {t.named(ch.name)}
                                 </Link>
                               ) : (
-                                <span>{ch.name}</span>
+                                <span>{t.named(ch.name)}</span>
                               )}
                               {ch.rollup ? (
                                 <span className="f-about-sub">

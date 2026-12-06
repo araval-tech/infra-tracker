@@ -5,7 +5,7 @@ import type {T} from '@/i18n';
 import {num, dots} from '@/i18n';
 import type {BrowseRow, BrowseRailRow} from '@/lib/data';
 import {projectHref, railHref} from '@/lib/paths';
-import {titleOf} from '@/lib/titles';
+import {titleOf, officialOf} from '@/lib/titles';
 import {OpenOnHash} from '@/components/open-on-hash';
 import {isBuilding, isLate} from '@/lib/status';
 
@@ -29,6 +29,14 @@ export function countWords(c: Counts, t: T): string[] {
 }
 
 const km = (t: T, n: number | null) => (n ? t('browse.km', {km: num(n, n % 1 ? 1 : 0)}) : null);
+/** A list row's official English name, on its own small line under the translated one (data contract 2.36). */
+function OfficialLine({name}: {t: T; name: string | null}) {
+  return name ? (
+    <span className="b-official" lang="en" dir="ltr" data-slot="official-name">
+      {name}
+    </span>
+  ) : null;
+}
 
 export function ProjectLinks({rows, t, place}: {rows: BrowseRow[]; t: T; place?: 'district' | 'state'}) {
   return (
@@ -39,17 +47,19 @@ export function ProjectLinks({rows, t, place}: {rows: BrowseRow[]; t: T; place?:
             // a record only a register lists: counted here, no page of its own to link to
             <span className="b-row b-nolink">
               <span className="b-name">{titleOf(t, r.t, r.tk)}</span>
+              <OfficialLine t={t} name={officialOf(t, r.t, r.tk)} />
               <span className="b-meta">
                 <span className={r.s === 'uc_late' ? 'is-late' : undefined}>{t('status_short.' + r.s)}</span>
-                {[km(t, r.km), place === 'state' ? r.st.join(', ') : r.d, t('browse.register_only')].filter(Boolean).map((x) => t('list.dot') + x)}
+                {[km(t, r.km), place === 'state' ? r.st.map((x) => t.place(x)).join(t('list.comma')) : t.place(r.d), t('browse.register_only')].filter(Boolean).map((x) => t('list.dot') + x)}
               </span>
             </span>
           ) : (
             <Link prefetch={false} className="b-row" href={projectHref(r.id)}>
               <span className="b-name">{titleOf(t, r.t, r.tk)}</span>
+              <OfficialLine t={t} name={officialOf(t, r.t, r.tk)} />
               <span className="b-meta">
                 <span className={r.s === 'uc_late' ? 'is-late' : undefined}>{t('status_short.' + r.s)}</span>
-                {[km(t, r.km), place === 'state' ? r.st.join(', ') : r.d, r.o ? t('browse.older_tag') : null].filter(Boolean).map((x) => t('list.dot') + x)}
+                {[km(t, r.km), place === 'state' ? r.st.map((x) => t.place(x)).join(t('list.comma')) : t.place(r.d), r.o ? t('browse.older_tag') : null].filter(Boolean).map((x) => t('list.dot') + x)}
               </span>
             </Link>
           )}
@@ -65,7 +75,8 @@ export function RailLinks({rows, t}: {rows: BrowseRailRow[]; t: T}) {
       {rows.map((r) => (
         <li key={r.id}>
           <Link prefetch={false} className="b-row" href={railHref(r.id)}>
-            <span className="b-name">{r.t}</span>
+            <span className="b-name">{t.named(r.t)}</span>
+            <OfficialLine t={t} name={t.official(r.t)} />
             <span className="b-meta">
               <span className={r.late ? 'is-late' : undefined}>{dots(t, [t('rail.status_short.' + r.s), r.late ? t('browse.late_word') : null])}</span>
               {[r.k ? t.msg(r.k) : null, km(t, r.km)].filter(Boolean).map((x) => t('list.dot') + x)}
@@ -78,12 +89,12 @@ export function RailLinks({rows, t}: {rows: BrowseRailRow[]; t: T}) {
 }
 
 /** A wrap of links with a count each (states, NH numbers). */
-export function CountChips({items}: {items: {key: string; href: string; label: string; n?: number}[]}) {
+export function CountChips({items}: {items: {key: string; href: string; label: string; n?: number; title?: string | null}[]}) {
   return (
     <ul className="chips state-chips">
       {items.map((x) => (
         <li key={x.key}>
-          <Link prefetch={false} className="chip-btn" href={x.href}>
+          <Link prefetch={false} className="chip-btn" href={x.href} title={x.title ?? undefined}>
             {x.label}
             {x.n !== undefined ? <span className="count"> {num(x.n)}</span> : null}
           </Link>

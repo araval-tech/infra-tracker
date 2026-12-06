@@ -18,6 +18,8 @@ export type Prepared = SearchIndex & {
   vocab: Vocab;
   /** a package's project index -> its parent's ("Samruddhi Mahamarg – Package 4" -> the expressway) */
   parentOf: Map<number, number>;
+  /** the names are also searched in the page's language (contract 2.36) */
+  hasLocal?: boolean;
 };
 
 export const norm = (s: string) =>
@@ -158,13 +160,19 @@ const natural = new Intl.Collator('en', {numeric: true, sensitivity: 'base'});
 export const naturalCompare = (a: string, b: string) => natural.compare(a, b);
 
 /** Everything the search needs, from d/search.json and the cities (already shaped as places). */
-export function prepare(ix: SearchIndex, places: SearchPlace[]): Prepared {
-  const placeKeys = places.map((p) => canon(norm(p.t === 'nh' ? p.n.replace(/^NH\s*/i, 'nh ') : p.n)));
-  const projectKeys = ix.projects.map((p) => canon(norm(p[1])));
-  const corridorKeys = (ix.corridors ?? []).map((c) => [...new Set([c[1], ...c[2].split('|')].map((x) => canon(norm(x))).filter(Boolean))]);
-  const metroKeys = (ix.metro ?? []).map((m) => canon(norm(`${m[1]} ${m[2]} ${m[7]}`)));
-  const cityKeys = (ix.cities ?? []).map((c) => [...new Set([c[1] + ' metro', ...c[5].split('|'), c[1]].map((x) => canon(norm(x))))]);
-  const railKeys = (ix.rail ?? []).map((r) => canon(norm(r[1])));
+export function prepare(ix: SearchIndex, places: SearchPlace[], local?: (name: string) => string | null): Prepared {
+  // `local`: a name in the page's language (contract 2.36); it is searched beside the English one
+  const plus = (key: string, ...names: string[]) => {
+    if (!local) return key;
+    const more = names.map((n) => local(n)).filter((x): x is string => !!x).map(norm).filter(Boolean);
+    return more.length ? [key, ...more].join(' ') : key;
+  };
+  const placeKeys = places.map((p) => plus(canon(norm(p.t === 'nh' ? p.n.replace(/^NH\s*/i, 'nh ') : p.n)), p.n));
+  const projectKeys = ix.projects.map((p) => plus(canon(norm(p[1])), p[1]));
+  const corridorKeys = (ix.corridors ?? []).map((c) => [...new Set([c[1], ...c[2].split('|')].map((x) => canon(norm(x))).filter(Boolean).concat(local && local(c[1]) ? [norm(local(c[1])!)] : []))]);
+  const metroKeys = (ix.metro ?? []).map((m) => plus(canon(norm(`${m[1]} ${m[2]} ${m[7]}`)), m[1], m[2]));
+  const cityKeys = (ix.cities ?? []).map((c) => [...new Set([c[1] + ' metro', ...c[5].split('|'), c[1]].map((x) => canon(norm(x))).concat(local && local(c[1]) ? [norm(local(c[1])!)] : []))]);
+  const railKeys = (ix.rail ?? []).map((r) => plus(canon(norm(r[1])), r[1]));
   const byId = new Map(ix.projects.map((p, i) => [p[0], i] as [string, number]));
   const parentOf = new Map<number, number>();
   ix.projects.forEach((p, i) => {
@@ -195,6 +203,7 @@ export function prepare(ix: SearchIndex, places: SearchPlace[]): Prepared {
     metroById: new Map((ix.metro ?? []).map((m, i) => [m[0], i] as [string, number])),
     vocab: buildVocab(allKeys()),
     parentOf,
+    hasLocal: !!local,
   };
 }
 

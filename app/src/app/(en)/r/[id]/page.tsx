@@ -2,7 +2,7 @@ import type {Metadata} from 'next';
 import {notFound} from 'next/navigation';
 import {date, num, money} from '@/i18n';
 import {getRailProject, getPages, getMeta} from '@/lib/data';
-import {pageMeta, pageLd, describe, sentence, facets, distinctName, inPageTitles} from '@/lib/seo';
+import {pageMeta, pageLd, describe, sentence, facets, distinctName, inPageTitles, inPageNames} from '@/lib/seo';
 import {STATUS_KEYS} from '@/lib/status';
 import type {RailView} from '@/lib/model-extra';
 import {RailChip, railStatusKey} from '@/components/ui';
@@ -81,7 +81,7 @@ export default async function RailPage({params}: {params: Promise<{id: string; l
   };
   const body = <RailBody m={m} t={t} />;
   return MULTI ? (
-    <LongTail kind="r" model={{...m, ld: null}} titles={inPageTitles(() => seo(id).titles)}>
+    <LongTail kind="r" model={{...m, ld: null}} names={inPageNames(m)} titles={inPageTitles(() => seo(id).titles)}>
       {body}
     </LongTail>
   ) : (

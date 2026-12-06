@@ -8,7 +8,7 @@
 // would have (`titles`, made at build time by lib/seo.ts inPageTitles); back to English restores them. The address
 // and the canonical stay English; ?lang= is kept in the address bar so a shared link opens in the same language.
 import {useCallback, useEffect, useRef, useState, useTransition} from 'react';
-import {LOCALES, LOCALE_INFO, isLocale, type Locale, type T} from '@/i18n';
+import {LOCALES, LOCALE_INFO, isLocale, addNames, type DataNames, type Locale, type T} from '@/i18n';
 import {BODIES} from '@/generated/i18n-loaders';
 import {LocaleProvider, loadLocale} from '../i18n-client';
 import {LANG_EVENT, setShown, type InPageKind} from './in-page';
@@ -18,7 +18,7 @@ type Body = React.ComponentType<{m: never; t: T}>;
 type View = {locale: Locale; Body: Body; t: T};
 type Doc = {title: string; lang: string; dir: string};
 
-export function LongTail({kind, model, titles, children}: {kind: InPageKind; model: unknown; /** the page's <title> in each other language of the build */ titles?: Partial<Record<Locale, string>>; children: React.ReactNode}) {
+export function LongTail({kind, model, titles, names, children}: {kind: InPageKind; model: unknown; /** the page's <title> in each other language of the build */ titles?: Partial<Record<Locale, string>>; /** the names of data the page shows, in each other language (contract 2.36, lib/seo.ts inPageNames) */ names?: Partial<Record<Locale, DataNames>>; children: React.ReactNode}) {
   const [view, setView] = useState<View | null>(null);
   const [, start] = useTransition();
   // the English document's title, lang and dir while another language is shown
@@ -68,6 +68,7 @@ export function LongTail({kind, model, titles, children}: {kind: InPageKind; mod
       }
       try {
         const [mod, t] = await Promise.all([BODIES[kind]!() as Promise<{default: Body}>, loadLocale(l)]);
+        addNames(l, names?.[l]);
         start(() => setView({locale: l, Body: mod.default, t}));
         url.searchParams.set('lang', l);
         window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
@@ -77,7 +78,7 @@ export function LongTail({kind, model, titles, children}: {kind: InPageKind; mod
         // the chunk did not load (offline): the page stays in English
       }
     },
-    [kind, setDoc],
+    [kind, setDoc, names],
   );
 
   useEffect(() => {

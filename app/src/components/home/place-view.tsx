@@ -257,10 +257,10 @@ export function PlaceView({t, ix, area, items, asOf, keyPick, hoverId, onHover, 
           who,
           what: it.hw[8] ? (
             <Link prefetch={false} href={projectHref(it.id)}>
-              {it.name}
+              {t.named(it.name)}
             </Link>
           ) : (
-            it.name
+            t.named(it.name)
           ),
           value: cr ? money(t, Math.round(cr * 1e7), true) : null,
           src: url ? [{label: label ?? t('project.source'), url, date: sd}] : [],
@@ -379,7 +379,7 @@ export function RailItemCard({r, t, asOf}: {r: SearchRail; t: T; asOf: string}) 
         <RailChip status={r[3]} late={late} t={t} short />
         {late ? <span className="late-by">{t('card.late_by', {duration: duration(t, addDays(asOf, -(r[6] ?? 0)), asOf)})}</span> : null}
       </div>
-      <h3>{r[1]}</h3>
+      <h3>{t.named(r[1])}</h3>
       <div className="pcard-row">
         <span>{dots(t, [r[5], r[2]])}</span>
         {r[7] ? <span className="cost">{money(t, Math.round(r[7] * 1e7), true)}</span> : null}
@@ -408,7 +408,7 @@ export function MetroItemCard({m, t, asOf}: {m: SearchMetro; t: T; asOf: string}
       </div>
       <h3>
         <i className="s-sw" style={{background: m[6] || 'var(--metro-neutral)'}} aria-hidden="true" />
-        {m[1]}
+        {t.named(m[1])}
       </h3>
       <div className="pcard-row">
         <span>{dots(t, [m[7], km])}</span>

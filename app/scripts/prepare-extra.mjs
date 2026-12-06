@@ -12,6 +12,8 @@ import {existsSync, readFileSync, readdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {formatDate, parseIso, plainTitle} from '../src/lib/format.ts';
 import {companyName, nameWithheld} from '../src/lib/names.ts';
+/** the languages of the tender titles besides English (data contract 2.34: hi; 2.36: bn mr te ta gu) */
+const OTHER_TITLE_LANGS = ['hi', 'bn', 'mr', 'te', 'ta', 'gu'];
 
 export const FIRM_CONFIDENCE = 0.8;
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
@@ -598,7 +600,7 @@ export function createExtra({dir, AS_OF, simplify, bboxOf, statusIndex}) {
       return i;
     };
     const rows = [];
-    const hi = [];
+    const local = {}; // contract 2.34 (hi) and 2.36 (bn mr te ta gu): the readable titles in each language, row order
     for (const r of allTenderRows()) {
       const p = ix('portal', r.portal);
       if (p >= 0 && dicts.url[p] === undefined) dicts.url[p] = r.url ?? null;
@@ -611,9 +613,9 @@ export function createExtra({dir, AS_OF, simplify, bboxOf, statusIndex}) {
         costCr(r), r.est_cost_is_estimate ? 1 : 0, r.status === 'live' ? 1 : 0, linked(r.project) ?? 0,
         r.title_plain?.en ?? 0,
       ]);
-      hi.push(r.title_plain?.hi ?? 0);
+      for (const l of OTHER_TITLE_LANGS) (local[l] ??= []).push(r.title_plain?.[l] ?? 0);
     }
-    return {as_of: tIndex.today, ...dicts, rows, hi};
+    return {as_of: tIndex.today, ...dicts, rows, local};
   }
   /** The 20 open tenders closing soonest: the /tenders/ list before its search index is loaded. */
   function closingSoon(n = 20) {

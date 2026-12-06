@@ -21,6 +21,7 @@ import {ChangeList} from '@/components/changes/change-list';
 import {pageT, pageLocale} from '@/i18n/page';
 import {here} from '@/lib/lang-links';
 import {titleOf} from '@/lib/titles';
+import {BName} from '@/components/lang/official';
 
 // One state's hub (/state/gujarat/): its national highways and expressways, state and city roads, rail, metro and
 // live tenders together, the late ones first and what changed lately (docs/seo.md). Every number is counted from
@@ -154,7 +155,7 @@ export default async function StateHub({params}: {params: Promise<{state: string
             {h.corridors.slice(0, LIST_MAX).map((c) => (
               <li key={c.slug}>
                 <Link className="b-row" href={corridorHref(c.slug)}>
-                  <span className="b-name">{c.name}</span>
+                  <BName t={t} name={c.name} />
                   <span className="b-meta">
                     {dots(t, c.parts.slice(0, 3).map((p) => t('corridor.rollup.' + p.k, {n: num(p.n)})))}
                     {c.late ? <span className="is-late">{t('list.dot') + t('hub.p_late', {n: num(c.late)})}</span> : null}
@@ -170,7 +171,7 @@ export default async function StateHub({params}: {params: Promise<{state: string
                 {h.corridors.slice(LIST_MAX).map((c) => (
                   <li key={c.slug}>
                     <Link className="b-row" href={corridorHref(c.slug)}>
-                      <span className="b-name">{c.name}</span>
+                      <BName t={t} name={c.name} />
                       <span className="b-meta">
                         {dots(t, c.parts.slice(0, 3).map((p) => t('corridor.rollup.' + p.k, {n: num(p.n)})))}
                         {c.late ? <span className="is-late">{t('list.dot') + t('hub.p_late', {n: num(c.late)})}</span> : null}
@@ -223,7 +224,7 @@ export default async function StateHub({params}: {params: Promise<{state: string
               hasPage('m', l.id) ? (
                 <li key={l.id}>
                   <Link className="b-row" href={metroHref(l.id)}>
-                    <span className="b-name">{l.name}</span>
+                    <BName t={t} name={l.name} />
                     <span className="b-meta">
                       <span className={l.late ? 'is-late' : undefined}>{dots(t, [t('metro.status.' + l.status), l.late ? t('browse.late_word') : null])}</span>
                       {l.length_km ? t('list.dot') + t('browse.km', {km: num(l.length_km, l.length_km % 1 ? 1 : 0)}) : ''}
@@ -243,7 +244,7 @@ export default async function StateHub({params}: {params: Promise<{state: string
           <p>{t('hub.tenders_line', {live: num(h.tenders.live), moved: num(h.tenders.extended), n: h.tenders.live})}</p>
           {topDistricts.length ? (
             <>
-              <HBars id="c-districts" title={t('hub.tenders_districts')} rows={topDistricts.map((d) => ({key: d.slug, label: d.name!, href: tendersHref(h.slug, d.slug), value: d.live, text: num(d.live)}))} />
+              <HBars id="c-districts" title={t('hub.tenders_districts')} rows={topDistricts.map((d) => ({key: d.slug, label: t.place(d.name!), href: tendersHref(h.slug, d.slug), value: d.live, text: num(d.live)}))} />
             </>
           ) : null}
           <p className="b-more">

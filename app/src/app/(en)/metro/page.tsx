@@ -13,6 +13,8 @@ import {unionBox} from '@/lib/transit';
 import {metroCityHref} from '@/lib/paths';
 import {pageT, pageLocale} from '@/i18n/page';
 import {here} from '@/lib/lang-links';
+import {WithNames} from '@/components/lang/names';
+import {namesFor} from '@/i18n/server';
 
 const t = pageT;
 const seo = () => {
@@ -86,12 +88,15 @@ export default async function MetroIndex({params}: {params: Promise<{lang?: stri
         <HubOverview kind="metro" rows={cityRows} label={t('w2t.hub.metro_map')} hint={t('w2t.hub.hint_city')} />
       </Section>
       <Section id="m-list" title={t('frame.metro.list_title')}>
+        {/* the lines' names in the page's language for the list (a client component: components/lang/names.tsx) */}
+        <WithNames locale={t.locale} names={namesFor(t.locale, [...m.lines.flatMap((l) => [l.name, l.city, l.state]), ...m.cities.map((c) => c.city)])}>
         <MetroList
           asOf={s.as_of}
           statuses={STATUS_ORDER.filter((k) => s.by_status[k])}
           cities={[...m.cities].map((c) => c.city).sort()}
           rows={m.lines.map((l) => ({id: l.id, name: l.name, city: l.city, state: l.state, system: l.system, status: l.status, late: l.late, late_days: l.late_days, open_km: l.open_km, length_km: l.length_km, stations: l.stations, colour: l.colour, cost_cr: l.cost_cr, cost_scope: l.cost_scope, page: hasPage('m', l.id)}))}
         />
+        </WithNames>
       </Section>
       <More t={t}>
         <Fold title={t('frame.more.notes')}>

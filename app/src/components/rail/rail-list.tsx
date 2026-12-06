@@ -10,6 +10,8 @@ import {asset, railHref} from '@/lib/paths';
 import {RailChip} from '../ui';
 import {ListBar, latinless} from '../frame/list-bar';
 import {RowsHead, RowCells} from '../frame/rows';
+import {Official} from '../lang/official';
+import {loadNames} from '@/lib/names-client';
 
 type Row = {id: string; name: string; kind: string; status: string; late_by_days: number | null; state: string | null; states: string[]; districts?: string[]; length_km: number | null; cost_cr: number | null; sanctioned_cr: number | null; latest_cr: number | null; revision_pct: number | null; revision_comparable: boolean | null; target_completion: string | null; route: string | null; dq: boolean};
 type Sort = 'late' | 'cost' | 'name';
@@ -26,7 +28,8 @@ const load = () =>
       throw e;
     }));
 
-const fold = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, ' ').trim();
+// Latin letters and digits, and the letters of the site's Indian scripts (names in the page's language, contract 2.36)
+const fold = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9\u0900-\u0c7f]+/g, ' ').trim();
 const STEP = 20; // rows shown at first; "Show more" adds the next 20
 
 export function RailList({states, statuses, asOf, kinds}: {states: string[]; statuses: string[]; asOf: string; kinds: Record<string, string>}) {
@@ -42,15 +45,19 @@ export function RailList({states, statuses, asOf, kinds}: {states: string[]; sta
   useEffect(() => {
     const s = new URLSearchParams(location.search).get('state');
     if (s) setSt(s);
-    load().then(setRows).catch(() => setErr(true));
-  }, []);
+    // the names in the page's language come with the rows (lib/names-client.ts; nothing on English pages)
+    Promise.all([load(), loadNames(t.locale)])
+      .then(([r]) => setRows(r))
+      .catch(() => setErr(true));
+  }, [t.locale]);
   useEffect(() => setShown(STEP), [q, st, status, kind, sort]);
 
   // what the search looks through: name, states, districts, type
-  const hay = useMemo(() => new Map((rows ?? []).map((r) => [r.id, fold([r.name, r.states.join(' '), (r.districts ?? []).join(' '), kinds[r.kind] ?? ''].join(' '))])), [rows, kinds]);
+  const hay = useMemo(() => new Map((rows ?? []).map((r) => [r.id, fold([r.name, t.named(r.name), r.states.join(' '), r.states.map((x) => t.place(x)).join(' '), (r.districts ?? []).join(' '), (r.districts ?? []).map((x) => t.place(x)).join(' '), kinds[r.kind] ?? ''].join(' '))])), [rows, kinds, t]);
   const words = useMemo(() => fold(q).split(' ').filter(Boolean), [q]);
-  // a query in another script finds nothing (the names are English), rather than everything
-  const unreadable = latinless(q);
+  // a query in another script finds the names in the page's language; on English pages it finds nothing rather
+  // than everything
+  const unreadable = latinless(q) && t.locale === 'en';
   const inArea = (r: Row) => !unreadable && (!st || r.states.includes(st)) && (!kind || r.kind === kind) && words.every((w) => hay.get(r.id)?.includes(w));
   // records with no published status stay out of the default list: one line after it brings them in
   const hideNoStatus = !status && !words.length;
@@ -59,7 +66,7 @@ export function RailList({states, statuses, asOf, kinds}: {states: string[]; sta
     const l = (rows ?? []).filter((r) => (status ? r.status === status : !hideNoStatus || r.status !== 'not_published') && inArea(r));
     if (sort === 'late') l.sort((a, b) => (b.late_by_days ?? -1) - (a.late_by_days ?? -1) || (b.revision_comparable ? b.revision_pct ?? 0 : 0) - (a.revision_comparable ? a.revision_pct ?? 0 : 0) || (b.cost_cr ?? 0) - (a.cost_cr ?? 0));
     if (sort === 'cost') l.sort((a, b) => (b.cost_cr ?? -1) - (a.cost_cr ?? -1));
-    if (sort === 'name') l.sort((a, b) => a.name.localeCompare(b.name));
+    if (sort === 'name') l.sort((a, b) => t.named(a.name).localeCompare(t.named(b.name), t.tag));
     return l;
   }, [rows, st, status, kind, sort, words, hideNoStatus, unreadable]); // eslint-disable-line react-hooks/exhaustive-deps
   const kindOptions = useMemo(() => {
@@ -139,8 +146,13 @@ function RailRow({r, t, asOf, kinds}: {r: Row; t: ReturnType<typeof useT>; asOf:
     <li>
       <Link prefetch={false} className="f-row" href={railHref(r.id)}>
         <RowCells
-          name={r.name}
-          sub={dots(t, [kinds[r.kind] ?? r.kind, r.states.join(', ')])}
+          name={
+            <>
+              {t.named(r.name)}
+              <Official t={t} name={r.name} block />
+            </>
+          }
+          sub={dots(t, [kinds[r.kind] ?? r.kind, r.states.map((x) => t.place(x)).join(t('list.comma'))])}
           status={<RailChip status={r.status} late={late} t={t} short />}
           note={lateText}
           noteLate={late}

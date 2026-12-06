@@ -51,7 +51,7 @@ export function NearMe({onPlace}: {onPlace: (p: SearchPlace) => void}) {
         const lon = pos.coords.longitude, lat = pos.coords.latitude;
         if (lon < INDIA.w || lon > INDIA.e || lat < INDIA.s || lat > INDIA.n) return fail('outside');
         try {
-          const ix = await loadSearch();
+          const ix = await loadSearch(t.locale);
           const near = nearestPlace(ix.places, lon, lat);
           if (!near || near.km > MAX_KM) return fail(near ? 'outside' : 'unavailable');
           const place = await ensureNear(ix, near.place);

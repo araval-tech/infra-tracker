@@ -2,27 +2,33 @@
 // first intent. Cities come from the map's places file; the projects near a city are worked out in the browser from
 // the national route lines (routes within its radius) plus, for a district headquarters, its district's projects.
 import {asset} from '@/lib/paths';
+import {getT, type Locale} from '@/i18n';
+import {loadNames} from '@/lib/names-client';
 import type {SearchIndex, SearchPlace, SearchProject, SearchCorridor, SearchMetro, SearchCity, SearchRail, NearAwards} from '@/lib/model';
 import {loadPlaces, segKm} from '../map/places';
 import {loadLines, type Collection} from '../map/lines';
 import {loadRailLayer, loadMetroLayer, loadFastLayer} from '../map/layers';
 
-let promise: Promise<Prepared> | null = null;
+const promises = new Map<string, Promise<Prepared>>();
 
 
 export {norm, groupKey, placeGroup, canon, type Prepared, type Hit} from './search-core';
 import {norm, canon, placeGroup, prepare, queryCore, skeleton, ALIAS, type Prepared, type Hit, type Found} from './search-core';
 
-export function loadSearch(): Promise<Prepared> {
-  if (!promise)
+/** The search index; on another language's pages (`locale`) every name is also found by its name in that language
+ *  (data contract 2.36, lib/names-client.ts), which is what the results show. */
+export function loadSearch(locale: Locale = 'en'): Promise<Prepared> {
+  let promise = promises.get(locale);
+  if (!promise) {
     promise = Promise.all([
       fetch(asset('d/search.json')).then((r) => {
         if (!r.ok) throw new Error('search ' + r.status);
         return r.json() as Promise<SearchIndex>;
       }),
       loadPlaces().catch(() => null),
+      loadNames(locale),
     ])
-      .then(([ix, pl]) => {
+      .then(([ix, pl, named]) => {
         const places = [...ix.places];
         if (pl)
           for (let i = 0; i < pl.count; i++) {
@@ -34,13 +40,21 @@ export function loadSearch(): Promise<Prepared> {
         loadLines()
           .then((c) => (lines = c))
           .catch(() => {});
-        return prepare(ix, places);
+        const t = getT(locale);
+        // a name's form in the page's language, when it has one (null: the English one only)
+        const local = named ? (x: string) => {
+          const y = t.named(x);
+          return y !== x ? y : null;
+        } : undefined;
+        return prepare(ix, places, local);
       })
       .catch((e) => {
-        promise = null;
+        promises.delete(locale);
         throw e;
       });
-  return promise!;
+    promises.set(locale, promise);
+  }
+  return promise;
 }
 
 /** The results for what was typed; `corrected` is set when a misspelling was read as another word ("godra" -> Godhra). */

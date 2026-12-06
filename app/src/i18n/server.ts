@@ -16,7 +16,15 @@ import beTe from '../../.data/strings/te.json';
 import beTa from '../../.data/strings/ta.json';
 import beGu from '../../.data/strings/gu.json';
 import plan from '../../.data/i18n.json';
-import {registerLocale, getT, OTHER_LOCALES, type Locale} from './index';
+// names of data (contract 2.36: places and project / line / corridor names), from the export's i18n/names.<lang>.json
+// (scripts/prepare-i18n.mjs writes {} for a language the export lacks)
+import nmHi from '../../.data/names/hi.json';
+import nmBn from '../../.data/names/bn.json';
+import nmMr from '../../.data/names/mr.json';
+import nmTe from '../../.data/names/te.json';
+import nmTa from '../../.data/names/ta.json';
+import nmGu from '../../.data/names/gu.json';
+import {registerLocale, getT, OTHER_LOCALES, type Locale, type DataNames} from './index';
 
 type Dict = Record<string, unknown>;
 type Be = Record<string, string>;
@@ -24,7 +32,8 @@ const UI: Record<Exclude<Locale, 'en'>, Dict> = {hi, bn, mr, te, ta, gu};
 const BE: Record<Exclude<Locale, 'en'>, Be> = {hi: beHi as Be, bn: beBn as Be, mr: beMr as Be, te: beTe as Be, ta: beTa as Be, gu: beGu as Be};
 // the pages each language of this build has (scripts/prepare-i18n.mjs); a language the build lacks has none
 const PAGES = (plan as {locales?: Record<string, {pages: string[]}>}).locales ?? {};
-for (const l of Object.keys(UI) as Exclude<Locale, 'en'>[]) registerLocale(l, UI[l], BE[l], beEn as Be, OTHER_LOCALES.includes(l) ? PAGES[l]?.pages ?? [] : []);
+const NAMES: Record<Exclude<Locale, 'en'>, DataNames> = {hi: nmHi, bn: nmBn, mr: nmMr, te: nmTe, ta: nmTa, gu: nmGu};
+for (const l of Object.keys(UI) as Exclude<Locale, 'en'>[]) registerLocale(l, UI[l], BE[l], beEn as Be, OTHER_LOCALES.includes(l) ? PAGES[l]?.pages ?? [] : [], OTHER_LOCALES.includes(l) ? NAMES[l] : null);
 
 const HAS = new Map(OTHER_LOCALES.map((l) => [l, new Set(PAGES[l]?.pages ?? [])]));
 /** Every page is in every language of this build (SITE_HOSTING=server, our own server: no file budget), so nothing is

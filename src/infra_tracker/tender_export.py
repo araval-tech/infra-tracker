@@ -572,7 +572,8 @@ def _check_rows(rel: str, rows: list[dict], ids: set[str]) -> list[str]:
         if any(re.search(r"[\w.+-]+@[\w-]+\.[\w.-]+|(?<!\d)[6-9]\d{9}(?!\d)", x) for x in texts):
             errs.append(f"{rel}[{r['id']}]: contact details in the title")
         tp = r.get("title_plain")
-        if tp is not None and (not isinstance(tp, dict) or set(tp) - {"en", "hi"} or not all(isinstance(v, str) and v for v in tp.values())):
+        if tp is not None and (not isinstance(tp, dict) or set(tp) - {"en", "hi", "bn", "mr", "te", "ta", "gu"}
+                               or not all(isinstance(v, str) and v for v in tp.values())):
             errs.append(f"{rel}[{r['id']}]: bad title_plain")
         errs.extend(_marker_check(rel, r))
     return errs

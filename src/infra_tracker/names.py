@@ -695,7 +695,8 @@ vaishno kashi vishwanath mahakal mahakaleshwar somnath dwarkadhish shirdi tirupa
 bhagwan swaminarayan
 """.split())
 _HINDI_STOP = r"(?:ने|को|का|की|के|से|में|पर|द्वारा|जी|और|एवं|तथा|आज|ने,)(?![\u0900-\u097F])"
-_HINDI_PERSON = re.compile(r"(?:श्रीमती|सुश्री|कुमारी|डॉ\.?|श्री)[ \t]*"
+# (an honorific starts a word: "कन्याकुमारी" and "कॉरिडॉर" hold none)
+_HINDI_PERSON = re.compile(r"(?<![\u0900-\u097F])(?:श्रीमती|सुश्री|कुमारी|डॉ\.?|श्री)[ \t]*"
                            rf"(?P<run>(?!{_HINDI_STOP})[\u0900-\u097F]+(?:[ \t]+(?!{_HINDI_STOP})[\u0900-\u097F]+)?)")
 _HINDI_PLACE = ("नगर", "देवी", "माता", "धाम", "स्टेशन", "मंदिर", "मार्ग", "सेतु", "हवाई", "अड्डा", "साहिब", "राम", "कृष्ण",
                 "गुरु", "हनुमान", "गणेश", "जगन्नाथ", "महाकाल", "विश्वनाथ", "टर्मिनस", "विश्वविद्यालय", "अस्पताल")

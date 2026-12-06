@@ -11,7 +11,7 @@ import {useT} from '../i18n-client';
 import {date, money, num, daySpan} from '@/i18n';
 import {asset} from '@/lib/paths';
 import {showTitle} from '@/lib/names';
-import {officialIfRewritten, tenderTitle} from './title';
+import {type TitlePlain, officialIfRewritten, tenderTitle} from './title';
 import {projectLink} from './project-link';
 import {loadTenderDir} from './tender-list';
 import {Check, Chevron, External, Link as LinkIcon} from '../icons';
@@ -30,7 +30,7 @@ export type TenderDetail = {
   source: 'gepnic' | 'cppp' | 'metro' | 'site';
   title: string;
   /** contract 2.34: the readable title per language (tender_titles.py); absent when the official title is shown */
-  title_plain?: {en?: string; hi?: string} | null;
+  title_plain?: TitlePlain | null;
   work: string | null;
   org: string | null;
   org_chain: string[];

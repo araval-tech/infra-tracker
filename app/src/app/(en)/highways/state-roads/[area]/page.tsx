@@ -106,7 +106,7 @@ export default async function StateRoadsIn({params}: {params: Promise<{area: str
         ))}
         {b.states.length > 1 ? (
           <Section id="b-states" title={t('roads.other_states')}>
-            <CountChips items={b.states.filter((x) => x.slug !== area).map((x) => ({key: x.slug, href: stateRoadsHref(x.slug), label: x.name ?? t('browse.rail_other'), n: x.n}))} />
+            <CountChips items={b.states.filter((x) => x.slug !== area).map((x) => ({key: x.slug, href: stateRoadsHref(x.slug), label: x.name ? t.place(x.name) : t('browse.rail_other'), n: x.n}))} />
           </Section>
         ) : null}
         <NextSteps

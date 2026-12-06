@@ -104,7 +104,7 @@ export default async function RailState({params}: {params: Promise<{state: strin
       ))}
       </HoverZone>
       <Section id="b-states" title={t('browse.rail_by_state')}>
-        <CountChips items={[...b.rail.states.filter((x) => x.slug !== state).map((x) => ({key: x.slug, href: railStateHref(x.slug), label: x.name ?? t('browse.rail_other'), n: x.n})), ...(hw ? [{key: 'hw', href: highwaysHref(hw.slug), label: t('browse.state_h1', {state: hw.name})}] : [])]} />
+        <CountChips items={[...b.rail.states.filter((x) => x.slug !== state).map((x) => ({key: x.slug, href: railStateHref(x.slug), label: x.name ? t.place(x.name) : t('browse.rail_other'), n: x.n})), ...(hw ? [{key: 'hw', href: highwaysHref(hw.slug), label: t('browse.state_h1', {state: hw.name})}] : [])]} />
       </Section>
       <NextSteps
         t={t}

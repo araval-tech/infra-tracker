@@ -1,0 +1,120 @@
+"""`tracker i18n ...`: names in the site's other languages (name_i18n.py, contract 2.36): official place names, the LLM
+translations of new names and tender titles, and how much of each language is covered."""
+from __future__ import annotations
+
+import json
+import random
+from pathlib import Path
+from typing import Optional
+
+import typer
+from rich.console import Console
+
+from . import config, db
+
+app = typer.Typer(add_completion=False, help="Place names, project names and tender titles in hi bn mr te ta gu: "
+                                             "official names, translation, coverage.")
+console = Console()
+
+
+def _log(msg: str) -> None:
+    console.print(msg, highlight=False, markup=False)
+
+
+@app.command()
+def lgd(store: bool = typer.Option(True, "--store/--no-store", help="Keep the responses in the raw store."),
+        force: bool = typer.Option(False, "--force", help="Read it even if it was read in the last 7 days.")):
+    """Districts' names in their state's own language from the Local Government Directory (web service, no login, no
+    captcha; one request per state, at most weekly): stored as official place names (origin lgd)."""
+    from . import name_i18n as ni
+
+    eng = db.get_engine()
+    if not force and not ni.lgd_due(eng):
+        console.print(f"LGD read in the last {ni.LGD_EVERY_DAYS} days: nothing to do")
+        return
+    try:
+        console.print(ni.fetch_lgd(eng, store=store, log=_log))
+    except Exception as exc:  # noqa: BLE001 - the stored names stay; the site keeps them
+        _log(f"[i18n] LGD not read: {type(exc).__name__}: {str(exc)[:200]}")
+        raise typer.Exit(1)
+
+
+@app.command()
+def translate(
+    from_dir: str = typer.Option(None, "--from", help="An export directory to read the wanted texts from (default "
+                                 "app/public/data). The daily run translates inside citizen-export instead."),
+    kind: list[str] = typer.Option(None, "--kind", help="place | name | title (default: all)."),
+    budget: float = typer.Option(1.0, help="Most USD to spend this run (estimated before sending)."),
+    batch: Optional[bool] = typer.Option(None, "--batch/--direct", help="Message Batches API (half price) or direct "
+                                         "calls; default: a batch above 40 requests."),
+    limit: Optional[int] = typer.Option(None, help="At most this many texts of each kind."),
+    sample: Optional[int] = typer.Option(None, help="A random sample of this many texts of each kind (seeded)."),
+    seed: int = typer.Option(20261206, help="Seed of --sample."),
+    max_wait: float = typer.Option(4 * 3600, help="Seconds to wait for a batch before leaving it to `collect`."),
+):
+    """Translate the texts with no translation yet (this prompt version)."""
+    from . import name_i18n as ni
+
+    out = Path(from_dir or config.CITIZEN_OUT)
+    wanted = ni.collect(ni.load_export(out))
+    kinds = tuple(kind) if kind else ("place", "name", "title")
+    if sample:
+        rnd = random.Random(seed)
+        for k in kinds:
+            keys = sorted(wanted[k])
+            rnd.shuffle(keys)
+            wanted[k] = {t: wanted[k][t] for t in keys[:sample]}
+    eng = db.get_engine()
+    pruned = ni.prune(eng, wanted) if not sample and not limit and "title" in kinds else 0
+    if pruned:
+        _log(f"[i18n] {pruned} stored title translations of titles no tender has any more deleted")
+    console.print(ni.translate_pending(eng, wanted, budget_usd=budget, use_batch=batch, kinds=kinds, limit=limit,
+                                      max_wait_s=max_wait, log=_log))
+
+
+@app.command()
+def collect(batch_id: str):
+    """Store the results of an ended batch (its plan was saved when it was sent)."""
+    from . import name_i18n as ni
+
+    console.print(ni.collect_batch(db.get_engine(), ni.client_from_env(), batch_id, log=_log))
+
+
+@app.command()
+def status(from_dir: str = typer.Option(None, "--from", help="Export directory (default app/public/data)."),
+           out: Optional[str] = typer.Option(None, help="Write the coverage and refusal counts to this JSON file.")):
+    """How much of each language is covered: checked translations of the wanted places, names and titles."""
+    from . import name_i18n as ni
+
+    d = Path(from_dir or config.CITIZEN_OUT)
+    wanted = ni.collect(ni.load_export(d))
+    with db.get_engine().connect() as conn:
+        store = ni.load(conn)
+    ch = ni.choose(store, wanted)
+    res = {"wanted": {k: len(v) for k, v in wanted.items()}, "coverage": {}, "refused": dict(ch["why"].most_common(60))}
+    for l in ni.LANGS:
+        res["coverage"][l] = {
+            "place": f"{len(ch['place'][l])}/{len(wanted['place'])}",
+            "place_official": sum(1 for v in ch["place"][l].values() if v[1] != "model"),
+            "name": f"{len(ch['name'][l])}/{len(wanted['name'])}",
+            "title": f"{len(ch['title'][l])}/{sum(1 for c in wanted['title'].values() if l in c['langs'])}",
+        }
+    console.print(res)
+    if out:
+        Path(out).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+@app.command()
+def dump(path: str, kind: list[str] = typer.Option(None, "--kind")):
+    """Write the stored translations to a JSON-lines file (to carry a paid run to another copy of the database)."""
+    from . import name_i18n as ni
+
+    console.print(f"wrote {ni.dump(db.get_engine(), Path(path), kind or None)} rows to {path}")
+
+
+@app.command("import")
+def import_cmd(path: str):
+    """Store the translations of a `dump` file (upsert by kind, source hash, language and prompt version)."""
+    from . import name_i18n as ni
+
+    console.print(f"imported {ni.import_file(db.get_engine(), Path(path))} rows")

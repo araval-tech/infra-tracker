@@ -151,9 +151,10 @@ Tender titles are data, not strings: each one is rewritten once per language by 
 (`src/infra_tracker/tender_titles.py`, `title_plain` in the tender files; docs/architecture.md "Readable tender
 titles"). Hindi pages show the Hindi title, in Devanagari with the place names in Devanagari too (an exception to
 glossary rule 1, which is about the site's own sentences: a Hindi tender title reads as one Hindi sentence); when the
-check refused the Hindi one they show the English one. Bengali, Marathi, Telugu, Tamil and Gujarati pages show the
-English title until titles in those languages are made; titles written in Hindi show the rule-based English
-cleanup on English pages (no English rewrite of them is shown). The official title stays on the details panel, under
+check refused the Hindi one they show the English one. Since 06-Dec-2026 (contract 2.36, `name_i18n.py`) Bengali,
+Marathi, Telugu, Tamil and Gujarati pages show their own titles, translated from the readable English title (from the
+Hindi one for a title written in Hindi) and checked, and Hindi pages also get one where the Hindi rewrite was refused;
+titles written in Hindi show the rule-based English cleanup on English pages (no English rewrite of them is shown). The official title stays on the details panel, under
 the title on rows without one, and in the row's tooltip (`tenders.official_tip`, `tenders.detail.official_title`).
 The tender searches read the official, English and Hindi titles: Devanagari queries match the Hindi titles (Hindi
 pages load them from `d/tsearch-hi.json`).
@@ -165,7 +166,8 @@ pages load them from `d/tsearch-hi.json`).
   (a title is never the bare English name), JSON-LD `inLanguage`, and one sitemap per language
   (`sitemaps/<lang>.xml`, `scripts/sitemap.mjs`).
 - **Share images stay English** on every language's pages: `scripts/og-images.mjs` renders with satori, which cannot
-  shape Indic scripts (conjuncts, vowel reordering). Localised cards would need a renderer with real shaping.
+  shape Indic scripts (conjuncts, vowel reordering). Localised cards would need a renderer with real shaping. Page
+  titles, descriptions and the sitemaps' pages use the names in the page's language (contract 2.36).
 
 ## Fonts
 
@@ -176,10 +178,32 @@ sizes, and lets long words wrap (Tamil) for those languages only.
 
 ## Search
 
-Native-script search is not built yet: the index holds English names (except the tender searches, which match the
-Hindi tender titles too since 06-Dec-2026). On a translated page the search boxes say
-"search in English letters for now" (`i18n.search_latin`), English names still work, and native-script input finds
-nothing rather than everything.
+Since 06-Dec-2026 (contract 2.36) a translated page's searches also find names written in its language: the site
+search adds each place's and project's name in that language to its keys (`d/names-<lang>.json`, loaded with the
+index on that language's pages only, `lib/names-client.ts`), the rail, metro and state-road lists search the names
+they show, and the tender searches read the titles in the page's language (`d/tsearch-<lang>.json`). English names
+still work everywhere. Only when a build has no names for the language do the search boxes still say "search in
+English letters for now" (`i18n.search_latin`).
+
+## Names of data (06-Dec-2026, contract 2.36)
+
+Places, project / line / corridor names and the works of metro contract awards have a checked translation per
+language in the export (`i18n/names.<lang>.json`; how they are made and checked: [data.md](data.md)). The pages print
+them through `t.named(name)` (a project's, line's or corridor's name) and `t.place(name)` (a place: states from the
+reviewed `state_name` strings first, then the export's places); params of `t()` and of backend sentences that are such
+names are translated the same way. Lookups take the text the page would print: " - " and " – " are one spelling, and a
+name the build cut to 140 characters ("…") is found by its start. A name with no checked translation stays English.
+
+- **The official English name stays visible** wherever a translated name is shown: under the page title
+  (`PageHead official`), on its own small line under a list row's name (`BName`, `.b-official`), under a metro award's
+  work; `t.official(name)` returns it (null on English pages and for untranslated names). It carries `lang="en"`, as do
+  quotes from sources (`quoteLang`), publishers' own names, builders' and offices' names: they stay as written.
+- **Where the browser gets them.** The server registers every name (`src/i18n/server.ts` from `.data/names/<lang>.json`,
+  written by `scripts/prepare-i18n.mjs`). The browser's chunk of a language holds its places except cities and towns;
+  a page hands its client components the project names they show (`<WithNames names={namesIn(t.locale, data)}>`,
+  `components/lang/names.tsx`); the lists and the search that load their rows in the browser load
+  `d/names-<lang>.json` with them. The map's labels read `d/places-<lang>.json` (every city and town).
+- **Tender titles** show `title_plain[<lang>]`, else the English readable title, else the official one (see below).
 
 ## Visitor statistics
 

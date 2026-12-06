@@ -9,7 +9,7 @@ export function OfficialLine({t, title, tp}: {t: T; title: string; tp?: TitlePla
   if (!official) return null;
   return (
     <p className="official tn-official" data-slot="tender-official">
-      <span>{t('tenders.detail.official_title')}</span> {official}
+      <span>{t('tenders.detail.official_title')}</span> <span lang={/[\u0900-\u097F]/.test(official) ? 'hi' : 'en'}>{official}</span>
     </p>
   );
 }

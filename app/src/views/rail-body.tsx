@@ -32,7 +32,7 @@ const NOT_APPROVED = new Set(['announced', 'survey', 'dpr']);
 // how late, from the count of days ("Late by 1 year and 5 months"; the late text's own part is r.late.late_by, with
 // the days in brackets): never cut out of the English sentence
 export const lateShort = (r: RailView, t: T) => (r.late ? t('metro.late_by', {duration: movedBy(t, r.late.days)}) : null);
-export const shareLine = (r: RailView, t: T) => t('rail.share_text', {name: r.name, status: t('rail.status.' + r.status.key), extra: r.late?.late_by ? t.msg(r.late.late_by) + t('list.stop') : r.cost.cost_cr ? crore(t, r.cost.cost_cr) + t('list.stop') : ''}).trim();
+export const shareLine = (r: RailView, t: T) => t('rail.share_text', {name: t.named(r.name), status: t('rail.status.' + r.status.key), extra: r.late?.late_by ? t.msg(r.late.late_by) + t('list.stop') : r.cost.cost_cr ? crore(t, r.cost.cost_cr) + t('list.stop') : ''}).trim();
 
 
 export default function RailBody({m, t}: {m: RailModel; t: T}) {
@@ -175,7 +175,8 @@ export default function RailBody({m, t}: {m: RailModel; t: T}) {
         t={t}
         crumbs={[{slug: '', name: t('nav.rail'), href: '/rail/'}]}
         mark={<RailMark label={r.kind_label ? t.msg(r.kind_label) : t('nav.rail')} />}
-        title={r.name}
+        title={t.named(r.name)}
+        official={t.official(r.name)}
         sub={[r.kind_label ? t.msg(r.kind_label) : null, r.agency_label && r.agency !== 'rail' ? r.agency_label : null].filter(Boolean).join(t('list.dot')) || null}
         /* the tiles carry status, date and cost (with their sources): no answer line repeating them */
         answer={[]}
@@ -191,7 +192,7 @@ export default function RailBody({m, t}: {m: RailModel; t: T}) {
             highways
             run={fast && !!r.geometry}
             caption={caption}
-            cards={{[r.id]: {title: r.name, sub: [r.kind_label ? t.msg(r.kind_label) : null, r.facts.length_km ? t('frame.list.km', {km: num(r.facts.length_km, 0)}) : null].filter(Boolean).join(t('list.dot')) || null, chip: {kind: 'rail', status: r.status.key, late: !!r.late}, fact: approx ? t('rail.approx_route_short') : null, cost: r.cost.cost_cr ? money(t, r.cost.cost_cr * 1e7, true) : null, href: null, self: true}}}
+            cards={{[r.id]: {title: t.named(r.name), sub: [r.kind_label ? t.msg(r.kind_label) : null, r.facts.length_km ? t('frame.list.km', {km: num(r.facts.length_km, 0)}) : null].filter(Boolean).join(t('list.dot')) || null, chip: {kind: 'rail', status: r.status.key, late: !!r.late}, fact: approx ? t('rail.approx_route_short') : null, cost: r.cost.cost_cr ? money(t, r.cost.cost_cr * 1e7, true) : null, href: null, self: true}}}
           />
           {!r.geometry ? <p className="map-banner">{t('rail.no_route')}</p> : null}
         </FrameMap>

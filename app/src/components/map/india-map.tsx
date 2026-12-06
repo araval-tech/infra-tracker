@@ -10,7 +10,7 @@ import {asset} from '@/lib/paths';
 import type {Geometry} from '@/lib/model';
 import {loadLines} from './lines';
 import {LabelLayer, type LabelItem, type MarkerLabel} from './labels';
-import {loadPlaces, segKm} from './places';
+import {loadPlaces, segKm, loadPlaceNames} from './places';
 import {loadMetroLayer, loadRailLayer, loadFastLayer, loadStateLayer} from './layers';
 import {useT} from '../i18n-client';
 import {num} from '@/i18n';
@@ -830,8 +830,11 @@ export default function IndiaMap(props: Props) {
       const labels = new LabelLayer(labelBox.current!, map);
       labelsRef.current = labels;
       labels.setReveal(introHidden ? 0 : 2);
-      const loc = new URLSearchParams(location.search).get('labels'); // preview switch for Hindi / Telugu labels
-      if (loc === 'hi' || loc === 'te') labels.setLocale(loc);
+      // the page's language: places and states in its script (contract 2.36: every city and town's name in each
+      // language, d/places.json); ?labels=<lang> still previews another language's labels on any page
+      const loc = new URLSearchParams(location.search).get('labels');
+      const lab = loc && ['hi', 'bn', 'mr', 'te', 'ta', 'gu'].includes(loc) ? loc : t.locale;
+      if (lab !== 'en') labels.setLocale(lab);
       loadLabelData(labels);
 
       // pick + hover (hit area ±12 px so a thin line is easy to tap)
@@ -2013,13 +2016,17 @@ export default function IndiaMap(props: Props) {
         const items: LabelItem[] = rows
           .map((l) => ({l, area: (l.bbox[2] - l.bbox[0]) * (l.bbox[3] - l.bbox[1])}))
           .sort((a, b) => b.area - a.area)
-          .map(({l, area}, i) => ({id: 's:' + l.name, kind: 'state', text: l.name, lon: l.label[0], lat: l.label[1], minZoom: 0, cls: -1, area, order: i}));
+          .map(({l, area}, i) => ({id: 's:' + l.name, kind: 'state', text: l.name, local: t.locale !== 'en' && t.place(l.name) !== l.name ? {[t.locale]: t.place(l.name)} : undefined, lon: l.label[0], lat: l.label[1], minZoom: 0, cls: -1, area, order: i}));
         labels.setItems('state', items);
         labels.update(true);
       })
       .catch(() => {});
+    // the page's language (or the ?labels= preview): its names of the places, loaded with them
+    const lq = new URLSearchParams(location.search).get('labels');
+    const lab = lq && ['hi', 'bn', 'mr', 'te', 'ta', 'gu'].includes(lq) ? lq : t.locale;
     loadPlaces()
-      .then((pl) => {
+      .then((pl) => loadPlaceNames(lab, pl.count).then((own) => [pl, own] as const))
+      .then(([pl, own]) => {
         if (labelsRef.current !== labels) return;
         const items: LabelItem[] = [];
         for (let i = 0; i < pl.count; i++) {
@@ -2028,6 +2035,8 @@ export default function IndiaMap(props: Props) {
             const n = pl.local[l].get(i);
             if (n) local[l] = n;
           }
+          const mine = own?.get(i);
+          if (mine) local[lab] = mine;
           items.push({id: 'p:' + i, kind: 'place', text: pl.name[i], local, lon: pl.lon[i], lat: pl.lat[i], minZoom: pl.minZoom[i], cls: pl.cls[i], order: i});
         }
         labels.setItems('place', items);

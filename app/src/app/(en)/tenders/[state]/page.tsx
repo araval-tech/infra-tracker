@@ -76,7 +76,7 @@ export default async function StateTendersPage({params}: {params: Promise<{state
       {/* where the open tenders are: the districts with the most, each a link to its list (?d=) */}
       {districts.length > 1 ? (
         <section className="f-sec" aria-label={t('hub.tenders_districts')}>
-          <HBars id="c-districts" title={t('hub.tenders_districts')} rows={districts.slice(0, 10).map((d) => ({key: d.slug, label: d.name ?? t('tenders.district_unknown'), href: tendersHref(state, d.slug), value: d.live, text: num(d.live)}))} />
+          <HBars id="c-districts" title={t('hub.tenders_districts')} rows={districts.slice(0, 10).map((d) => ({key: d.slug, label: d.name ? t.place(d.name) : t('tenders.district_unknown'), href: tendersHref(state, d.slug), value: d.live, text: num(d.live)}))} />
         </section>
       ) : null}
       <More t={t}>

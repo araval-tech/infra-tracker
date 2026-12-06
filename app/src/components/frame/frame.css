@@ -413,6 +413,10 @@ li[data-k='late'] .f-hist-note { color: var(--late-text); font-weight: 600; }
 .b-row:hover .b-name { text-decoration: underline; text-underline-offset: 0.2em; }
 .b-name { font-size: 16.5px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
 .b-meta { font-size: var(--f-small); color: var(--ink-2); }
+/* the official English name under a name shown in another language (data contract 2.36): small, one line on lists */
+.b-official { font-size: 12.5px; line-height: 1.35; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; }
+.f-official { display: inline; font-size: 0.8em; font-weight: 400; color: var(--ink-2); letter-spacing: 0; text-transform: none; }
+.f-official.is-block { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.4; overflow-wrap: anywhere; }
 .b-meta .is-late { color: var(--late-text); font-weight: 600; }
 .f-roster > p.b-meta { margin: 8px 0 0; }
 .f-roster .b-name > a:not(.src-mark), .f-roster-state > a { display: inline-flex; align-items: center; min-height: 44px; }

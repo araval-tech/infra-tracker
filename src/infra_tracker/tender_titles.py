@@ -911,13 +911,24 @@ def _withhold(official: str, en: str | None, hi: str | None) -> tuple[str, str |
     return title, out["en"], out["hi"]
 
 
+# the other languages of title_plain (contract 2.36, name_i18n.py): translated from the withheld English or Hindi title
+OTHER_LANGS = ("bn", "mr", "te", "ta", "gu")
+
+
 def withhold(official: str | None, plain: dict | None) -> tuple[str | None, dict | None]:
     """(official title, title_plain) with the same private names withheld in the official title and in each readable
-    title, and the same count of "[name withheld]" in all of them (contract 2.34). Idempotent."""
+    title, and the same count of "[name withheld]" in all of them (contract 2.34). Idempotent. The languages translated
+    from a withheld title (bn, mr, te, ta, gu; contract 2.36) are kept only with the official title's count of the
+    marker: a name withheld after they were made drops them (the page shows the English one)."""
     if not official:
         return official, plain
     title, en, hi = _withhold(official, (plain or {}).get("en"), (plain or {}).get("hi"))
     d = {k: v for k, v in (("en", en), ("hi", hi)) if v}
+    n = title.count(MARK)
+    for k in OTHER_LANGS:
+        v = (plain or {}).get(k)
+        if isinstance(v, str) and v and v.count(MARK) == n:
+            d[k] = v
     return title, d or None
 
 

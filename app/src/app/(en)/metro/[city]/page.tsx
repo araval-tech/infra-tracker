@@ -21,6 +21,7 @@ import {PageFrame, PageHead, KeyFacts, Section, More, Fold, FrameMap, Tally} fro
 import {RowsHead, RowCells} from '@/components/frame/rows';
 import {pageT, pageLocale} from '@/i18n/page';
 import {here} from '@/lib/lang-links';
+import {Official} from '@/components/lang/official';
 
 export const dynamicParams = false;
 const t = pageT;
@@ -47,6 +48,9 @@ export async function generateMetadata({params}: {params: Promise<{city: string;
   return pageMeta({...seo(city), path: metroCityHref(city)});
 }
 
+/** a line's short name (without its system's), or in another language its translated full name (contract 2.36) */
+const lineShort = (l: MetroLine) => (t.official(l.name) ? t.named(l.name) : l.short);
+
 function LineRow({l, asOf}: {l: MetroLine & {page: boolean}; asOf: string}) {
   const f = l.facts;
   const late = !!(l.status.late && l.status.late_days);
@@ -56,7 +60,8 @@ function LineRow({l, asOf}: {l: MetroLine & {page: boolean}; asOf: string}) {
     <RowCells
       name={
         <>
-          <span className="line-sw" style={{background: l.colour ?? 'var(--metro-neutral)'}} aria-hidden="true" /> {l.name}
+          <span className="line-sw" style={{background: l.colour ?? 'var(--metro-neutral)'}} aria-hidden="true" /> {t.named(l.name)}
+          <Official t={t} name={l.name} block />
         </>
       }
       sub={dots(t, [f.open_km !== null && f.length_km ? t('metro.open_km', {open: num(f.open_km, 0), total: num(f.length_km, 0)}) : null, f.stations ? t('metro.stations_n', {n: f.stations}) : null, f.target ? t(l.status.past ? (f.target_project ? 'metro.target_passed_project' : 'metro.target_passed') : 'metro.when_target', {date: date(t, f.target)}) : null, route, !l.page ? t('search.not_in_preview') : null])}
@@ -97,7 +102,7 @@ export default async function MetroCityPage({params}: {params: Promise<{city: st
   const drawOrder = [...lines].sort((a, b) => Number(b.status.key === 'fully_open' || b.status.key === 'partly_open') - Number(a.status.key === 'fully_open' || a.status.key === 'partly_open'));
   const fx: TransitData = {
     fam: 'metro',
-    lines: drawOrder.flatMap((l, i) => metroLines(l, [l.short, t('metro.status.' + l.status.key), l.route.status === 'approximate' ? t('map.approx_tip') : null].filter(Boolean).join(t('list.dot')), i)),
+    lines: drawOrder.flatMap((l, i) => metroLines(l, [lineShort(l), t('metro.status.' + l.status.key), l.route.status === 'approximate' ? t('map.approx_tip') : null].filter(Boolean).join(t('list.dot')), i)),
     points: metroOverlay(lines, t).points ?? null,
   };
   const asOf = lines[0]?.as_of ?? meta.as_of;
@@ -106,7 +111,7 @@ export default async function MetroCityPage({params}: {params: Promise<{city: st
   const cards: Record<string, OverlayCard> = {};
   for (const l of lines)
     cards[l.id] = {
-      title: l.short,
+      title: lineShort(l),
       sub: dots(t, [l.facts.length_km ? t('frame.list.km', {km: num(l.facts.length_km, l.facts.length_km % 1 ? 1 : 0)}) : null, l.facts.stations ? t('metro.stations_n', {n: l.facts.stations}) : null]) || null,
       chip: {kind: 'metro', status: l.status.key, late: l.status.late},
       fact: l.status.late && l.status.late_days ? t('metro.late_by', {duration: duration(t, addDays(asOf, -l.status.late_days), asOf)}) : l.facts.target ? t('metro.when_target', {date: date(t, l.facts.target)}) : null,
@@ -173,7 +178,7 @@ export default async function MetroCityPage({params}: {params: Promise<{city: st
           <h2 id="s-awards-h">{t('metro.awards_recent', {n: num(c.awards.count)})}</h2>
           {!c.awards.with_value && c.awards.corps.length ? <p className="sub">{t('metro.awards_no_values', {corp: c.awards.corps.join(', ')})}</p> : null}
           <Reveal className="w2t-awards">
-            <AwardList rows={c.awards.rows} t={t} lines={Object.fromEntries(c.lines.map((l) => [l.id, {name: l.short, page: l.page}]))} />
+            <AwardList rows={c.awards.rows} t={t} lines={Object.fromEntries(c.lines.map((l) => [l.id, {name: lineShort(l), page: l.page}]))} />
           </Reveal>
         </section>
       ) : null}

@@ -10,10 +10,12 @@ import {metroHref} from '@/lib/paths';
 import {MetroChip} from '../ui';
 import {ListBar, latinless} from '../frame/list-bar';
 import {RowsHead, RowCells} from '../frame/rows';
+import {Official} from '../lang/official';
 
 export type MetroListRow = {id: string; name: string; city: string; state: string; system: string; status: string; late: boolean; late_days: number | null; open_km: number | null; length_km: number | null; stations: number | null; colour: string | null; cost_cr: number | null; cost_scope: string | null; page: boolean};
 type Sort = 'late' | 'cost' | 'name';
-const fold = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, ' ').trim();
+// Latin letters and digits, and the letters of the site's Indian scripts (names in the page's language, contract 2.36)
+const fold = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9\u0900-\u0c7f]+/g, ' ').trim();
 const STEP = 20; // rows shown at first; "Show more" adds the next 20
 
 export function MetroList({rows, statuses, cities, asOf}: {rows: MetroListRow[]; statuses: string[]; cities: string[]; asOf: string}) {
@@ -25,10 +27,11 @@ export function MetroList({rows, statuses, cities, asOf}: {rows: MetroListRow[];
   const [shown, setShown] = useState(STEP);
   useEffect(() => setShown(STEP), [q, status, city, sort]);
   // what the search looks through: name, city, state, system
-  const hay = useMemo(() => new Map(rows.map((r) => [r.id, fold([r.name, r.city, r.state, r.system].join(' '))])), [rows]);
+  const hay = useMemo(() => new Map(rows.map((r) => [r.id, fold([r.name, t.named(r.name), r.city, t.place(r.city), r.state, t.place(r.state), r.system].join(' '))])), [rows, t]);
   const words = useMemo(() => fold(q).split(' ').filter(Boolean), [q]);
-  // a query in another script finds nothing (the names are English), rather than everything
-  const unreadable = latinless(q);
+  // a query in another script finds the names in the page's language (the page hands them over, components/lang/
+  // names.tsx); on English pages it finds nothing rather than everything
+  const unreadable = latinless(q) && t.locale === 'en';
   const inArea = (r: MetroListRow) => !unreadable && (!city || r.city === city) && words.every((w) => hay.get(r.id)?.includes(w));
   // lines no source gives a status for stay out of the default list: one line after it brings them in
   const hideNoStatus = !status && !words.length;
@@ -54,7 +57,7 @@ export function MetroList({rows, statuses, cities, asOf}: {rows: MetroListRow[];
         placeholder={t('frame.metro.search_ph')}
         filters={[
           {key: 'status', label: t('rail.filter_status'), all: t('rail.all_statuses'), value: status, onChange: setStatus, options: statuses.map((s) => ({value: s, label: t('metro.status.' + s)}))},
-          {key: 'city', label: t('frame.metro.filter_city'), all: t('frame.metro.all_cities'), value: city, onChange: setCity, options: cities.map((c) => ({value: c, label: c}))},
+          {key: 'city', label: t('frame.metro.filter_city'), all: t('frame.metro.all_cities'), value: city, onChange: setCity, options: cities.map((c) => ({value: c, label: t.place(c)}))},
         ]}
         sort={{value: sort, onChange: (v) => setSort(v as Sort), options: (['late', 'cost', 'name'] as const).map((k) => ({value: k, label: t('search.sort.' + k)}))}}
         // the headline counts every line; this list leaves out the ones with no status until asked: say so here,
@@ -96,10 +99,11 @@ function MetroRowItem({r, t, asOf}: {r: MetroListRow; t: ReturnType<typeof useT>
     <RowCells
       name={
         <>
-          <span className="line-sw" style={{background: r.colour ?? 'var(--metro-neutral)'}} aria-hidden="true" /> {r.name}
+          <span className="line-sw" style={{background: r.colour ?? 'var(--metro-neutral)'}} aria-hidden="true" /> {t.named(r.name)}
+          <Official t={t} name={r.name} block />
         </>
       }
-      sub={dots(t, [r.city, r.stations ? t('metro.stations_n', {n: r.stations}) : null, r.open_km !== null && r.length_km ? t('metro.open_km', {open: km(r.open_km), total: km(r.length_km)}) : null, !r.page ? t('search.not_in_preview') : null])}
+      sub={dots(t, [t.place(r.city), r.stations ? t('metro.stations_n', {n: r.stations}) : null, r.open_km !== null && r.length_km ? t('metro.open_km', {open: km(r.open_km), total: km(r.length_km)}) : null, !r.page ? t('search.not_in_preview') : null])}
       status={<MetroChip status={r.status} late={r.late} t={t} />}
       note={late ? duration(t, addDays(asOf, -(r.late_days ?? 0)), asOf) : null}
       noteLate={late}

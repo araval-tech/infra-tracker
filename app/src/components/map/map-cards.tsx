@@ -29,9 +29,9 @@ export function LineCard({info, t}: {info: PickInfo; t: T}) {
       <div className="pcard-top">
         {metro ? <MetroChip status={String(info.status)} late={!!info.late} t={t} /> : <RailChip status={RAIL_STATUS[Number(info.status)] ?? 'not_published'} late={!!info.late} t={t} short />}
       </div>
-      <h3>{info.name}</h3>
+      <h3>{t.named(info.name)}</h3>
       <span className="pcard-go">
-        {metro ? info.city ?? t('search.type.metro') : t('search.type.rail')}
+        {metro ? (info.city ? t.place(info.city) : t('search.type.metro')) : t('search.type.rail')}
         <ArrowRight />
       </span>
     </Link>
@@ -46,7 +46,7 @@ export function StateRoadCard({info, t}: {info: PickInfo; t: T}) {
       <div className="pcard-top">
         <StatusChip s={s} t={t} short label={info.label || undefined} />
       </div>
-      <h3>{info.name}</h3>
+      <h3>{t.named(info.name)}</h3>
       <span className="pcard-go">
         {t('roads.title')}
         <ArrowRight />
@@ -69,10 +69,10 @@ export function StationCard({info, t, hasPage}: {info: PickInfo; t: T; hasPage?:
               <i style={{background: l.colour || 'var(--metro-neutral)'}} aria-hidden="true" />
               {l.id && (!hasPage || hasPage(l.id)) ? (
                 <Link prefetch={false} href={metroHref(l.id)}>
-                  {l.name}
+                  {t.named(l.name)}
                 </Link>
               ) : (
-                <span>{l.name}</span>
+                <span>{t.named(l.name)}</span>
               )}
             </li>
           ))}

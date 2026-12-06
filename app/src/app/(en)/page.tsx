@@ -12,6 +12,8 @@ import {ArrowRight} from '@/components/icons';
 import {pageT, pageLocale} from '@/i18n/page';
 import {here} from '@/lib/lang-links';
 import {getHubs} from '@/lib/hub';
+import {WithNames} from '@/components/lang/names';
+import {namesIn} from '@/i18n/server';
 
 const t = pageT;
 
@@ -36,6 +38,9 @@ export default async function Home({params}: {params: Promise<{lang?: string}>})
   return (
     <main id="main">
       <JsonLd data={pageLd({path: '/', name: t('seo.home_title'), description: fixedDesc(t('seo.home_description'))})} />
+      {/* the names its first screen shows, in the page's language (components/lang/names.tsx; the rest load with the
+          search index on first use) */}
+      <WithNames locale={t.locale} names={namesIn(t.locale, s.cue_examples, s.cue_states)}>
       <HomeView
         summary={{
           as_of: s.as_of,
@@ -80,6 +85,7 @@ export default async function Home({params}: {params: Promise<{lang?: string}>})
         header={<SiteTop t={t} here={here('/')} />}
         footer={<SiteFooter t={t} asOf={s.as_of} fixture={meta.data_mode === 'fixture'} noRoute={s.geometry.none} />}
       />
+      </WithNames>
     </main>
   );
 }

@@ -6,8 +6,8 @@
 // language, same address) list none.
 import type {Metadata} from 'next';
 import {pageT as t} from '@/i18n/page';
-import {pageLocales, EVERY_PAGE} from '@/i18n/server';
-import {LOCALE_INFO, LOCALES, OTHER_LOCALES, MULTI, localePath, type Locale} from '@/i18n';
+import {pageLocales, EVERY_PAGE, namesIn} from '@/i18n/server';
+import {LOCALE_INFO, LOCALES, OTHER_LOCALES, MULTI, localePath, type Locale, type DataNames} from '@/i18n';
 import {SITE_URL} from './paths';
 import {getSeo} from './data';
 import {requestLocale, setRequestLocale} from './request-locale';
@@ -70,6 +70,18 @@ export function inPageTitles(titles: () => Maybe[]): Partial<Record<Locale, stri
     }
   } finally {
     setRequestLocale(was);
+  }
+  return out;
+}
+
+/** The names of data a page re-rendered in place shows, in each other language of the build (data contract 2.36):
+ *  the few its model holds, so the browser needs no names file to switch (components/lang/long-tail.tsx). */
+export function inPageNames(model: unknown): Partial<Record<Locale, DataNames>> {
+  if (!MULTI || EVERY_PAGE) return {};
+  const out: Partial<Record<Locale, DataNames>> = {};
+  for (const l of OTHER_LOCALES) {
+    const n = namesIn(l, model);
+    if (n) out[l] = n;
   }
   return out;
 }

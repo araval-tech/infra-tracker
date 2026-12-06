@@ -391,6 +391,27 @@ tender_title_rewrites = Table(
     Column("batch_id", String(80)),  # the Message Batches id when it came from a batch
 )
 
+# names in the site's other languages (name_i18n.py, contract 2.36): one row per text, language and prompt version.
+# kind: place (a place name), name (a project / line / corridor name), title (a tender title, translated from its
+# readable English or Hindi form). origin: model (translated or transliterated by the LLM: checked at export, flagged
+# so in the place tables), lgd (a district's local-language name from the Local Government Directory)
+name_translations = Table(
+    "name_translations", metadata,
+    Column("kind", String(10), primary_key=True),
+    Column("source_hash", String(64), primary_key=True),  # sha256 of the source text (place: of its letters, lower case, for lgd)
+    Column("lang", String(5), primary_key=True),
+    Column("prompt_version", String(20), primary_key=True),  # "lgd" for official names
+    Column("source", Text),  # the English (or Hindi) text translated
+    Column("text", Text),
+    Column("origin", String(10), nullable=False),
+    Column("ref", Text),  # where an official name comes from
+    Column("model", String(60)),
+    Column("input_tokens", Integer),  # the request's tokens, shared out over its texts and languages
+    Column("output_tokens", Integer),
+    Column("batch_id", String(80)),
+    Column("created_at", String(40)),
+)
+
 tender_project_links = Table(
     "tender_project_links", metadata,
     Column("id", String(300), primary_key=True),  # linker#project_id#tender_id

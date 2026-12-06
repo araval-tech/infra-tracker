@@ -5,5 +5,9 @@ import {dots, type T} from '@/i18n';
 
 export type TitleParts = {name: string; w: 'package' | 'section'; n: string};
 
-/** The short title, or `title` as given when it has no parts (the official name, or a title from another source). */
-export const titleOf = (t: T, title: string, k?: TitleParts | null): string => (k ? dots(t, [k.name, t('pkgtitle.' + k.w, {n: k.n})]) : title);
+/** The short title, or `title` as given when it has no parts (the official name, or a title from another source); in
+ *  another language with its names in that language (`t.name`, data contract 2.36) where they have a translation. */
+export const titleOf = (t: T, title: string, k?: TitleParts | null): string => (k ? dots(t, [t.named(k.name), t('pkgtitle.' + k.w, {n: k.n})]) : t.named(title));
+/** The official English name to show beside titleOf's title: the official name itself when that is what titleOf
+ *  translated, the corridor's when only it was; null on English pages and when nothing is translated. */
+export const officialOf = (t: T, title: string, k?: TitleParts | null): string | null => (k ? t.official(k.name) : t.official(title));

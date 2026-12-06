@@ -43,13 +43,15 @@ export function generateStaticParams() {
 
 // how late ("Late by 11 months (333 days)"): its own sentence in the data, never cut out of the late text
 const statusLine = (l: MetroLine) => (l.status.late && l.status.late_days ? t.msg(l.status.late_by) : t.msg(l.status.long));
-const shareLine = (l: MetroLine) => t('metro.share_text', {name: l.name, status: t.msg(l.status.long), extra: l.status.late && l.status.late_by ? t.msg(l.status.late_by) + t('list.stop') : ''}).trim();
+const shareLine = (l: MetroLine) => t('metro.share_text', {name: t.named(l.name), status: t.msg(l.status.long), extra: l.status.late && l.status.late_by ? t.msg(l.status.late_by) + t('list.stop') : ''}).trim();
 
 /** Title and description from the page's own facts. "Namma Metro Purple Line status: Challaghatta – Whitefield". */
 function seo(id: string) {
   const l = getMetroLine(id);
   const f = l.facts;
-  const colon = l.name.indexOf(': ');
+  // in another language the translated name, whole (contract 2.36)
+  const ln = t.named(l.name);
+  const colon = ln === l.name ? l.name.indexOf(': ') : -1;
   const what = facets(['status', l.sections.length ? 'opening_dates' : f.target ? 'target' : null, l.cost?.cost_cr ? 'cost' : null]);
   // "Namma Metro Purple Line": usable alone only when no other line's name starts the same way
   const head = colon > 0 ? l.name.slice(0, colon) : '';
@@ -57,9 +59,9 @@ function seo(id: string) {
   const titles =
     colon > 0
       ? [t('seo.m_status', {line: head, route: l.name.slice(colon + 2)}), headAlone && !head.includes(l.city) ? `${head}, ${l.city}: ${what}` : null, headAlone ? `${head}: ${what}` : null, shortName(l.name)]
-      : [l.name.includes(l.city) ? null : `${l.name}, ${l.city}: ${what}`, `${l.name}: ${what}`, `${l.name}: ${t('seo.facet.status')}`, shortName(l.name)];
+      : [l.name.includes(l.city) ? null : `${ln}, ${t.place(l.city)}: ${what}`, `${ln}: ${what}`, `${ln}: ${t('seo.facet.status')}`, ln === l.name ? shortName(l.name) : ln];
   const late = l.status.late && l.status.late_by ? t.msg(l.status.late_by) : null;
-  const description = describe(`${l.name}${l.name.includes(l.city) ? '' : ` (${l.city})`}: ${sentence([t('metro.status.' + l.status.key), late].filter(Boolean).join(t('list.comma')))}`, [
+  const description = describe(`${ln}${l.name.includes(l.city) ? '' : ` (${t.place(l.city)})`}: ${sentence([t('metro.status.' + l.status.key), late].filter(Boolean).join(t('list.comma')))}`, [
     f.open_km !== null && f.length_km ? sentence(t('metro.open_km', {open: num(f.open_km, f.open_km % 1 ? 1 : 0), total: num(f.length_km, f.length_km % 1 ? 1 : 0)})) : f.length_km ? sentence(t('frame.list.km', {km: num(f.length_km, f.length_km % 1 ? 1 : 0)})) : null,
     f.stations ? sentence(t('metro.stations_n', {n: f.stations})) : null,
     f.target && !late ? sentence(t('seo.target', {date: date(t, f.target)})) : null,
@@ -138,7 +140,7 @@ export default async function MetroPage({params}: {params: Promise<{id: string; 
   // the map: this line in its own colour (a fast train: the railway symbol), open stretches solid with illustrative
   // trains, the rest dashed or dotted (lib/transit.ts); a fast train rides its line once
   const fast = (l as MetroLine & {cat?: string}).cat === 'fast';
-  const fx: TransitData = {fam: fast ? 'fast' : 'metro', lines: metroLines(l, [l.short, t('metro.status.' + l.status.key)].join(t('list.dot')), 0, fast ? 'fast' : 'metro'), points: metroOverlay([l], t).points ?? null};
+  const fx: TransitData = {fam: fast ? 'fast' : 'metro', lines: metroLines(l, [t.official(l.name) ? t.named(l.name) : l.short, t('metro.status.' + l.status.key)].join(t('list.dot')), 0, fast ? 'fast' : 'metro'), points: metroOverlay([l], t).points ?? null};
   const hasSteps = !!l.milestones?.steps?.length;
   const about = (
     <About
@@ -159,14 +161,14 @@ export default async function MetroPage({params}: {params: Promise<{id: string; 
                 </p>
               ))}
               {f.termini.length === 2 ? <p className="f-about-sub">{f.termini.join(' – ')}</p> : null}
-              {l.parent ? <p className="f-about-sub">{l.parent.page ? <Link prefetch={false} href={metroHref(l.parent.id)}>{t('metro.parent', {name: l.parent.name})}</Link> : t('metro.parent', {name: l.parent.name})}</p> : null}
+              {l.parent ? <p className="f-about-sub">{l.parent.page ? <Link prefetch={false} href={metroHref(l.parent.id)}>{t('metro.parent', {name: t.named(l.parent.name)})}</Link> : t('metro.parent', {name: t.named(l.parent.name)})}</p> : null}
               {l.children.length ? (
                 <p className="f-about-sub">
                   {t('metro.children')}:{' '}
                   {l.children.map((c, i) => (
                     <span key={c.id}>
                       {i ? ', ' : ''}
-                      {c.page ? <Link prefetch={false} href={metroHref(c.id)}>{c.name}</Link> : c.name}
+                      {c.page ? <Link prefetch={false} href={metroHref(c.id)}>{t.named(c.name)}</Link> : t.named(c.name)}
                     </span>
                   ))}
                 </p>
@@ -179,7 +181,7 @@ export default async function MetroPage({params}: {params: Promise<{id: string; 
           label: t('metro.s.where'),
           body: (
             <>
-              <p>{l.where ? t.msg(l.where) : l.city}</p>
+              <p>{l.where ? t.msg(l.where) : t.place(l.city)}</p>
               {l.city_page ? (
                 <p className="f-about-sub">
                   <Link prefetch={false} href={metroCityHref(l.city_slug)}>
@@ -254,9 +256,9 @@ export default async function MetroPage({params}: {params: Promise<{id: string; 
       fixture={meta.data_mode === 'fixture'}
       ld={pageLd({
         path: metroHref(id),
-        name: l.name,
+        name: t.named(l.name),
         description: seo(id).description,
-        crumbs: [{name: t('nav.metro'), path: '/metro/'}, {name: l.city, path: l.city_page !== false ? metroCityHref(l.city_slug) : null}],
+        crumbs: [{name: t('nav.metro'), path: '/metro/'}, {name: t.place(l.city), path: l.city_page !== false ? metroCityHref(l.city_slug) : null}],
         about: {name: l.name, region: l.state},
       })}
     >
@@ -264,7 +266,8 @@ export default async function MetroPage({params}: {params: Promise<{id: string; 
         t={t}
         crumbs={[{slug: '', name: t('nav.metro'), href: '/metro/'}, {slug: l.city_slug, name: l.city, href: metroCityHref(l.city_slug), page: l.city_page}]}
         mark={<MetroMark colour={l.colour} label={l.system} />}
-        title={l.name}
+        title={t.named(l.name)}
+        official={t.official(l.name)}
         sub={t('metro.eyebrow', {system: l.system, city: l.city})}
         /* the tiles carry status, date and cost (with their sources): no answer line repeating them */
         answer={[]}
@@ -281,7 +284,7 @@ export default async function MetroPage({params}: {params: Promise<{id: string; 
             legend={transitLegend(fx, t)}
             stations
             run={fast}
-            cards={{[l.id]: {title: l.short, sub: [f.length_km ? t('frame.list.km', {km: num(f.length_km, f.length_km % 1 ? 1 : 0)}) : null, f.stations ? t('metro.stations_n', {n: f.stations}) : null].filter(Boolean).join(' · ') || null, chip: {kind: 'metro', status: l.status.key, late: l.status.late}, fact: openKm, cost: null, href: null, self: true}}}
+            cards={{[l.id]: {title: t.official(l.name) ? t.named(l.name) : l.short, sub: [f.length_km ? t('frame.list.km', {km: num(f.length_km, f.length_km % 1 ? 1 : 0)}) : null, f.stations ? t('metro.stations_n', {n: f.stations}) : null].filter(Boolean).join(' · ') || null, chip: {kind: 'metro', status: l.status.key, late: l.status.late}, fact: openKm, cost: null, href: null, self: true}}}
           />
           {l.route.status === 'none' ? <p className="map-banner">{t('metro.no_route')}</p> : null}
         </FrameMap>

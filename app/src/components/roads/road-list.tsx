@@ -12,6 +12,8 @@ import {StatusChip} from '../ui';
 import {ListBar, latinless} from '../frame/list-bar';
 import {RowsHead, RowCells} from '../frame/rows';
 import {roadType, roadCost, roadPlace, kmText} from './labels';
+import {Official} from '../lang/official';
+import {loadNames} from '@/lib/names-client';
 
 type Sort = 'late' | 'cost' | 'name';
 let p: Promise<RoadRow[]> | null = null;
@@ -27,7 +29,8 @@ const load = () =>
       throw e;
     }));
 
-const fold = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, ' ').trim();
+// Latin letters and digits, and the letters of the site's Indian scripts (names in the page's language, contract 2.36)
+const fold = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9\u0900-\u0c7f]+/g, ' ').trim();
 const STEP = 12; // rows shown at first; "Show more" adds the next 12
 
 /** `fixed`: the list of one state (its page): the state filter is left out. */
@@ -43,7 +46,10 @@ export function RoadList({states, asOf, fixed}: {states: string[]; asOf: string;
   const [shown, setShown] = useState(STEP);
   const fetchRows = () => {
     setErr(false);
-    load().then(setRows).catch(() => setErr(true));
+    // the names in the page's language come with the rows (lib/names-client.ts; nothing on English pages)
+    Promise.all([load(), loadNames(t.locale)])
+      .then(([r]) => setRows(r))
+      .catch(() => setErr(true));
   };
   useEffect(() => {
     const s = new URLSearchParams(location.search).get('state');
@@ -53,10 +59,11 @@ export function RoadList({states, asOf, fixed}: {states: string[]; asOf: string;
   useEffect(() => setShown(STEP), [q, st, status, kind, sort]);
 
   // what the search looks through: name, state, city, districts, agency, SH numbers, kind
-  const hay = useMemo(() => new Map((rows ?? []).map((r) => [r.id, fold([r.n, r.sts.join(' '), r.ci ?? '', r.di.join(' '), r.ag ?? '', r.sh.map((n) => `sh ${n} sh${n}`).join(' '), roadType(t, r)].join(' '))])), [rows, t]);
+  const hay = useMemo(() => new Map((rows ?? []).map((r) => [r.id, fold([r.n, t.named(r.n), r.sts.join(' '), r.sts.map((x) => t.place(x)).join(' '), r.ci ?? '', t.place(r.ci), r.di.join(' '), r.di.map((x) => t.place(x)).join(' '), r.ag ?? '', r.sh.map((n) => `sh ${n} sh${n}`).join(' '), roadType(t, r)].join(' '))])), [rows, t]);
   const words = useMemo(() => fold(q).split(' ').filter(Boolean), [q]);
-  // a query in another script finds nothing (the names are English), rather than everything
-  const unreadable = latinless(q);
+  // a query in another script finds the names in the page's language; on English pages it finds nothing rather
+  // than everything
+  const unreadable = latinless(q) && t.locale === 'en';
   const kindOf = (r: RoadRow) => (r.l === 'cr' ? 'city' : r.k === 'programme' ? 'programme' : 'sh');
   const list = useMemo(() => {
     const l = (rows ?? []).filter((r) => !unreadable && (!st || r.sts.includes(st) || r.st === st) && (!status || r.s === status) && (!kind || kindOf(r) === kind) && words.every((w) => hay.get(r.id)?.includes(w)));
@@ -115,8 +122,13 @@ export function RoadList({states, asOf, fixed}: {states: string[]; asOf: string;
                 <li key={r.id}>
                   <Link className="f-row" href={roadHref(r.id)}>
                     <RowCells
-                      name={r.n}
-                      sub={dots(t, [roadType(t, r), r.ag, roadPlace(r, !fixed)])}
+                      name={
+                        <>
+                          {t.named(r.n)}
+                          <Official t={t} name={r.n} block />
+                        </>
+                      }
+                      sub={dots(t, [roadType(t, r), r.ag, roadPlace(r, !fixed, t)])}
                       status={<StatusChip s={roadStatusKey(r.s, !!r.late)} t={t} short label={r.sl ?? undefined} />}
                       note={r.late ? (r.ld && asOf ? (r.ld < 60 ? daySpan(t, r.ld) : duration(t, addDays(asOf, -r.ld), asOf)) : t('roads.late_no_days')) : null}
                       noteLate={!!r.late}

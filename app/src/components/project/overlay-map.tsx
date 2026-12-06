@@ -106,7 +106,7 @@ export function useMapPick(t: T, cards?: Record<string, OverlayCard>) {
       if (!id || !at) return close();
       setWhat({kind: 'project', id});
       setPicked({id, kind: 'highway', at});
-      if (!ix) loadSearch().then(setIx).catch(() => {});
+      if (!ix) loadSearch(t.locale).then(setIx).catch(() => {});
     },
     onPickOther: (info: PickInfo | null, at?: [number, number]) => {
       if (!info || !at) return close();

@@ -82,12 +82,13 @@ export function ProjectCard({p, t, asOf, hover, onHover, olderYears, go, others}
   const body = (
     <>
       <CardStatus p={p} t={t} asOf={asOf} />
-      <h3>{title || name}</h3>
-      {sub ? <p className="pcard-sub">{sub}</p> : null}
+      {/* in another language the official name's translation when there is one (contract 2.36), else the short title */}
+      <h3>{t.official(name) ? t.named(name) : title || name}</h3>
+      {sub ? <p className="pcard-sub">{t.named(sub)}</p> : null}
       <div className="pcard-row">
         <span>
           {nh ? t('card.nh', {nh: nh.replace(/,/g, ', ')}) + t('list.dot') : ''}
-          {state}
+          {state ? state.split(', ').map((x) => t.place(x)).join(t('list.comma')) : state}
         </span>
         <span className="cost">{money(t, cost, true)}</span>
       </div>

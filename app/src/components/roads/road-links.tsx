@@ -5,6 +5,7 @@ import {dots} from '@/i18n';
 import type {RoadRow} from '@/lib/roads';
 import {roadHref} from '@/lib/paths';
 import {roadType, roadCost, roadPlace, kmText} from './labels';
+import {BName} from '../lang/official';
 
 export function RoadLinks({rows, t}: {rows: RoadRow[]; t: T}) {
   return (
@@ -12,10 +13,10 @@ export function RoadLinks({rows, t}: {rows: RoadRow[]; t: T}) {
       {rows.map((r) => (
         <li key={r.id}>
           <Link className="b-row" href={roadHref(r.id)}>
-            <span className="b-name">{r.n}</span>
+            <BName t={t} name={r.n} />
             <span className="b-meta">
               <span className={r.late ? 'is-late' : undefined}>{dots(t, [r.sl ?? t('frame.not_known'), r.late ? t('browse.late_word') : null])}</span>
-              {[roadType(t, r), roadPlace(r, false), kmText(t, r.km), roadCost(t, r)].filter(Boolean).map((x) => t('list.dot') + x)}
+              {[roadType(t, r), roadPlace(r, false, t), kmText(t, r.km), roadCost(t, r)].filter(Boolean).map((x) => t('list.dot') + x)}
             </span>
           </Link>
         </li>

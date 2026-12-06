@@ -64,7 +64,7 @@ function seo(v: View) {
     const lead = o?.km ? t('seo.nh_desc_km', {nh, km: nhKm(o.km), states}) : t('seo.nh_desc', {nh, states});
     return {h1: t('browse.nh_h1_none', {nh}), titles: [title, t('browse.nh_h1_none', {nh})], description: describe(lead, [tn ? t('seo.nh_desc_tenders', {n: tn}) : null, t('seo.nh_desc_none')])};
   }
-  const where = v.states.length > 3 ? t('browse.hw_answer_states', {n: v.states.length}) : v.states.join(', ');
+  const where = v.states.length > 3 ? t('browse.hw_answer_states', {n: v.states.length}) : v.states.map((s) => t.place(s)).join(t('list.comma'));
   return {h1: t('browse.nh_h1', {nh: v.name}), titles: [t('seo.hw_nh_title', {nh: v.name, n: num(c.n)}), t('browse.nh_h1', {nh: v.name})], description: describe(t('seo.hw_nh_description', {n: num(c.n), nh: v.name, states: where, parts}))};
 }
 
@@ -259,13 +259,13 @@ export default async function HighwaysList({params}: {params: Promise<{slug: str
         {keys.length > 3 && !fold ? (
           <nav className="f-sec b-jump" aria-labelledby="g-jump" data-slot="jump">
             <h2 id="g-jump">{t(v.kind === 'state' ? 'browse.all_by_nh' : 'browse.all_by_state')}</h2>
-            <CountChips items={keys.map((k) => ({key: k || '-', href: '#g-' + (k || 'none').replace(/\W+/g, '-'), label: k === '' ? t(v.kind === 'state' ? 'browse.no_nh' : 'browse.no_state') : v.kind === 'state' ? nhLabel(k) : k, n: groups.get(k)!.length}))} />
+            <CountChips items={keys.map((k) => ({key: k || '-', href: '#g-' + (k || 'none').replace(/\W+/g, '-'), label: k === '' ? t(v.kind === 'state' ? 'browse.no_nh' : 'browse.no_state') : v.kind === 'state' ? nhLabel(k) : t.place(k), n: groups.get(k)!.length}))} />
           </nav>
         ) : null}
         {keys.map((k) => {
           const rows = [...groups.get(k)!].sort(byName);
           const link = v.kind === 'state' ? (nhPage.has(k) ? {href: highwaysHref(nhPage.get(k)!.slug), text: t('browse.all_on_nh', {n: num(nhPage.get(k)!.n), nh: nhLabel(k)})} : null) : statePage.has(k) ? {href: highwaysHref(statePage.get(k)!.slug), text: t('browse.state_h1', {state: k})} : null;
-          const title = k === '' ? t(v.kind === 'state' ? 'browse.no_nh' : 'browse.no_state') : v.kind === 'state' ? nhLabel(k) : k;
+          const title = k === '' ? t(v.kind === 'state' ? 'browse.no_nh' : 'browse.no_state') : v.kind === 'state' ? nhLabel(k) : t.place(k);
           const gid = 'g-' + (k || 'none').replace(/\W+/g, '-');
           const body = (
             <>
@@ -308,7 +308,7 @@ export default async function HighwaysList({params}: {params: Promise<{slug: str
         ) : null}
         {corridors.length ? (
           <Section id="b-corridors" title={t('browse.corridors')}>
-            <CountChips items={corridors.map((x) => ({key: x.slug, href: corridorHref(x.slug), label: x.name}))} />
+            <CountChips items={corridors.map((x) => ({key: x.slug, href: corridorHref(x.slug), label: t.named(x.name), title: t.official(x.name)}))} />
           </Section>
         ) : null}
         {also.length ? (

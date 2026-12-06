@@ -1,4 +1,4 @@
-# Citizen data contract v2.35
+# Citizen data contract v2.36
 
 Written by the backend (`uv run tracker citizen-export`, daily via `scripts/daily.sh`) into `app/public/data/`.
 This document is kept in git as `docs/data-contract.md`; every export copies it to `app/public/data/DATA_CONTRACT.md`
@@ -176,6 +176,9 @@ tender `extended_live` and `own_portal_not_read`, builder `share` / `cr_own` / `
 builder's own value), corridor `official_length`, an agency row for MoRTH; changed meanings: an agency site's tender
 past its closing day is `closed`, a portal that refused us for two days is down, the index's `outage.reason` is voted
 per portal.
+2.36 (2026-12-06), additive only (see "2.36: names in the site's other languages"): `i18n/names.<lang>.json`,
+`i18n/places.<lang>.json` and `index.files.i18n` for hi bn mr te ta gu, `geo/places.geojson` names in every language,
+`title_plain` gains bn / mr / te / ta / gu (and hi where the Hindi rewrite was refused).
 The NHAI records change (no version change) is in "NHAI records (no version change)".
 
 New values in existing fields on 2026-11-26 (no new field, no version change):
@@ -1918,3 +1921,38 @@ Changed:
   source); never when its name, or its corridor entry's `widening_patterns`, says an existing road is widened. Being on
   MoRTH's access-controlled list or carrying a lettered NH number is not enough. NHAI's Expressways phase still makes a
   record a new expressway, except "N laning of <an existing> Expressway", which is `what.upgrade`.
+
+## 2.36: names in the site's other languages
+
+Additive. The names the pages print, in Hindi, Bengali, Marathi, Telugu, Tamil and Gujarati (`name_i18n.py`; how they
+are made and checked: [docs/i18n/data.md](i18n/data.md)).
+
+```
+i18n/names.<lang>.json          one per language: hi bn mr te ta gu
+  contract_version, lang
+  places      {<English name>: <name in the language>}   states and union territories, districts, Lok Sabha
+              constituencies, metro cities, cities and towns (the map's labels)
+  names       {<English name>: <name in the language>}   project, line and corridor names as the rows and cards write
+              them (projects.min.json, rail/, metro/, corridors.min.json and a corridor's short name without its
+              "(NH-…)", sh/, cr/), and the works of metro contract awards (metro/awards.json `what`)
+i18n/places.<lang>.json         the same places as a reviewable table
+  rows[]      {name, local, origin, ref?, kind, state}
+              origin: strings (a state's name from the site's reviewed strings), lgd (a district's name in its state's
+              own language from the Local Government Directory, `ref` its LGD code), model (written in the language's
+              script by the LLM: flagged so, checked by its consonants against the English)
+index.json files.i18n           {names: "i18n/names.{lang}.json", places: "i18n/places.{lang}.json", langs, coverage:
+                                 {<lang>: {place: [shown, wanted], name: [..], title: [..]}}}
+geo/places.geojson features[].properties.names
+                                {<lang>: name} for every language with one (was GeoNames' Hindi and Telugu only)
+title_plain (every tender row and detail file, as 2.34)
+                                gains bn, mr, te, ta, gu, and hi where tender_titles.py made no checked Hindi title
+```
+
+Only checked translations are exported: every number, NH / SH / NE number, code and short form of the English (kept in
+Latin letters) and every name in it (found again by its consonants, read across scripts) is in the translation, in the
+language's own script; a place or name without one is absent, and the pages show the English. The keys are the
+English texts as exported: a page looks a name up by the text it would otherwise print (the app also matches " - " /
+" – " spellings and a name it cut short with "…"). A `title_plain` language carries the official title's count of
+"[name withheld]" (`tender_titles.withhold` drops one that does not), and the tender export check accepts the seven
+language keys. Pages keep the official English name visible beside a translated one (`lang="en"`).
+

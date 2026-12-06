@@ -15,15 +15,19 @@ export const STORY_ORDER: StoryKey[] = ['what', 'where', 'status', 'when_ready',
 const srcLabel = (t: T, s: Src) => (s.kind && t.has('src.' + s.kind) && (!s.label || s.label === s.kind) ? t('src.' + s.kind) : s.label || (s.kind ? t('src.' + s.kind) : t('project.source')));
 
 export const pubLabel = (t: T, s: Src) => srcLabel(t, s).replace(/ \((Ministry of|Prime Minister).*\)$/, '');
+/** A quote is shown as its source wrote it: its language for the page (`lang`), Hindi when it is in Devanagari. */
+export const quoteLang = (q: string | null | undefined) => (/[\u0900-\u097F]/.test(q ?? '') ? 'hi' : 'en');
+/** a publisher's own name (not one of the site's words for a kind of source) is English, and marked so */
+const ownName = (t: T, s: Src) => (srcLabel(t, s) === s.label ? 'en' : undefined);
 
 /** A source as a labelled link ("DeshGujarat ↗"): the event log, where the publisher is the point. */
 export function SrcLink({s, t}: {s: Src; t: T}) {
   const label = pubLabel(t, s);
   const title = dots(t, [s.title, s.date ? t('project.as_of', {date: fmtDate(t, s.date.slice(0, 10))}) : null]) || undefined;
-  if (!s.url) return <span className="src">{label}</span>;
+  if (!s.url) return <span className="src" lang={ownName(t, s)}>{label}</span>;
   return (
     <a className="src" href={s.url} target="_blank" rel="noopener noreferrer" title={title}>
-      {label}
+      <span lang={ownName(t, s)}>{label}</span>
       <External />
       <span className="sr-only">{t('a11y.external')}</span>
     </a>
@@ -219,7 +223,7 @@ function EventLogBody({events, t, limit, unverifiedCosts}: {events: EventRow[]; 
         {e.quote ? (
           <details className="ev-quote">
             <summary>{t('events.quote')}</summary>
-            <blockquote>“{e.quote.length > 420 ? e.quote.slice(0, 417) + '…' : e.quote}”</blockquote>
+            <blockquote lang={quoteLang(e.quote)}>“{e.quote.length > 420 ? e.quote.slice(0, 417) + '…' : e.quote}”</blockquote>
             {e.quote_verified === false ? <p className="ev-meta">{t('events.quote_unverified')}</p> : null}
           </details>
         ) : null}
@@ -259,7 +263,7 @@ function EventLogBody({events, t, limit, unverifiedCosts}: {events: EventRow[]; 
                   {c.sources[0]?.quote ? (
                     <details className="ev-quote">
                       <summary>{t('events.quote')}</summary>
-                      <blockquote>“{(c.sources[0].quote ?? '').slice(0, 400)}”</blockquote>
+                      <blockquote lang={quoteLang(c.sources[0].quote)}>“{(c.sources[0].quote ?? '').slice(0, 400)}”</blockquote>
                     </details>
                   ) : null}
                 </div>
@@ -332,7 +336,7 @@ export function CostLineage({log, t, showNote = true}: {log: CostLog; t: T; show
               {lead?.quote && !r.registry ? (
                 <details className="ev-quote">
                   <summary>{t('events.quote')}</summary>
-                  <blockquote>“{lead.quote.length > 300 ? lead.quote.slice(0, 297) + '…' : lead.quote}”</blockquote>
+                  <blockquote lang={quoteLang(lead.quote)}>“{lead.quote.length > 300 ? lead.quote.slice(0, 297) + '…' : lead.quote}”</blockquote>
                 </details>
               ) : null}
             </li>
@@ -405,7 +409,7 @@ export function Quote({text, t, label}: {text: string | null | undefined; t: T; 
   return (
     <details className="ev-quote">
       <summary>{label ?? t('events.quote')}</summary>
-      <blockquote>“{text.length > 420 ? text.slice(0, 417) + '…' : text}”</blockquote>
+      <blockquote lang={quoteLang(text)}>“{text.length > 420 ? text.slice(0, 417) + '…' : text}”</blockquote>
     </details>
   );
 }

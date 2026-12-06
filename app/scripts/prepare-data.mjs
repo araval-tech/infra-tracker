@@ -1199,13 +1199,20 @@ if (BACKEND) {
   // /tenders/ search: every tender in one lazily loaded file (kept under ~9 MB raw, ~1.5 MB gzipped, since the readable
   // English titles of contract 2.34 joined it; one file for the 20k-file limit)
   if (tenderSearch) {
-    // the readable Hindi titles (contract 2.34) in their own file, fetched by the Hindi pages only
-    const {hi, ...ix} = tenderSearch;
+    // the readable titles of each other language (contract 2.34: hi; 2.36: bn mr te ta gu) in their own file,
+    // d/tsearch-<lang>.json, fetched by that language's pages only
+    const {local, ...ix} = tenderSearch;
     const body = JSON.stringify(ix);
     writeFileSync(join(PUB_OUT, 'tsearch.json'), body);
-    const hiBody = JSON.stringify({as_of: ix.as_of, n: ix.rows.length, hi: hi ?? []});
-    writeFileSync(join(PUB_OUT, 'tsearch-hi.json'), hiBody);
-    console.log(`prepare-data: d/tsearch.json ${tenderSearch.rows.length} tenders, ${(body.length / 1e6).toFixed(2)} MB; d/tsearch-hi.json ${(hiBody.length / 1e6).toFixed(2)} MB`);
+    const sizes = [];
+    for (const [l, titles] of Object.entries(local ?? {})) {
+      if (l !== 'hi' && !titles.some(Boolean)) continue; // no titles in that language in this export
+      // (the Hindi file keeps its 2.34 key `hi`; the others name theirs `titles`)
+      const b = JSON.stringify({as_of: ix.as_of, n: ix.rows.length, [l === 'hi' ? 'hi' : 'titles']: titles});
+      writeFileSync(join(PUB_OUT, `tsearch-${l}.json`), b);
+      sizes.push(`${l} ${(b.length / 1e6).toFixed(2)} MB`);
+    }
+    console.log(`prepare-data: d/tsearch.json ${tenderSearch.rows.length} tenders, ${(body.length / 1e6).toFixed(2)} MB; d/tsearch-<lang>.json ${sizes.join(', ')}`);
     if (body.length > 9e6) console.warn('prepare-data: d/tsearch.json is over 9 MB: shorten fields or split it by sector');
   }
 }
@@ -1347,10 +1354,18 @@ if (placeFc) {
     k: rows.map((r) => r.k),
     r: rows.map((r) => (r.pop >= 1e6 ? 30 : r.pop >= 1e5 ? 20 : 15)), // search radius, km
     s: rows.map((r) => (r.s ? sI.get(r.s) : -1)),
-    // local-script names, sparse ({index: name}); not shown in the English UI yet
-    names: Object.fromEntries(['hi', 'te'].map((l) => [l, Object.fromEntries(rows.flatMap((r, i) => (r.names[l] ? [[i, r.names[l]]] : [])))])),
+    // the names in the site's other languages are in their own files (below): English pages never load them
+    names: {},
   };
   writeFileSync(join(PUB_OUT, 'places.json'), JSON.stringify(out));
+  // d/places-<lang>.json: each place's name in that language ({index: name}, sparse; contract 2.36: the checked names
+  // of the export's i18n step, official where an official source gives one), read by the map on that language's pages
+  for (const l of ['hi', 'bn', 'mr', 'te', 'ta', 'gu']) {
+    const names = Object.fromEntries(rows.flatMap((r, i) => (r.names[l] ? [[i, r.names[l]]] : [])));
+    const f = join(PUB_OUT, `places-${l}.json`);
+    if (Object.keys(names).length) writeFileSync(f, JSON.stringify({n: rows.length, names}));
+    else if (existsSync(f)) rmSync(f);
+  }
   placeCount = rows.length;
 
 }

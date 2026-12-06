@@ -50,7 +50,7 @@ export function HubOverview({kind, rows, label, hint}: {kind: 'metro' | 'rail'; 
     if (!shell) return;
     if (ix) return shell.panel.open(target, {page: pageOf(ix, target) ? 1 : 0});
     shell.panel.open(target, {});
-    loadSearch()
+    loadSearch(t.locale)
       .then((index) => {
         setIx(index);
         if (pageOf(index, target)) shell.panel.open(target, {page: 1});

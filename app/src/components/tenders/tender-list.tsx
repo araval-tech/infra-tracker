@@ -166,7 +166,7 @@ const orgShort = (org: string | null | undefined) => (org ? ORG_SHORT[org.trim()
 /** The short row (the tender pages): place / NH · kind of work · value, then the deadline and how often it moved. */
 function TenderItemShort({r, t, asOf, names, timeline}: {r: TenderRow; t: ReturnType<typeof useT>; asOf: string; names?: Record<string, string>; timeline?: boolean}) {
   const due = r.due?.slice(0, 10) ?? null;
-  const place = r.district ? t('tenders.where', {district: r.district, state: r.state ?? ''}) : r.state;
+  const place = r.district ? t('tenders.where', {district: r.district, state: r.state ?? ''}) : t.place(r.state);
   const cost = r.cost !== null && r.cost !== undefined ? (r.est ? t('tenders.history.est', {amount: money(t, r.cost * 1e7, true)}) : money(t, r.cost * 1e7, true)) : null;
   const lead = dots(t, [place, roadNo(r.title), r.sector ? t('tenders.sector.' + r.sector) : null, cost]);
   const portal = portalName(t, r.portal);
@@ -190,7 +190,9 @@ function TenderItemShort({r, t, asOf, names, timeline}: {r: TenderRow; t: Return
         {r.org ? (
           <>
             {due || (r.ext && r.ext > 0) ? t('list.dot') : ''}
-            <span title={orgShort(r.org) !== r.org ? r.org : undefined}>{orgShort(r.org)}</span>
+            <span title={orgShort(r.org) !== r.org ? r.org : undefined} lang="en">
+              {orgShort(r.org)}
+            </span>
           </>
         ) : null}
         {r.url ? (
@@ -249,8 +251,8 @@ export function TenderItem({r, t, asOf, names, short, timeline}: {r: TenderRow; 
       {/* no Details panel on these rows: the official title is on the row itself (phones have no tooltip) */}
       <OfficialLine t={t} title={r.title} tp={r.tp} />
       <p className="tn-meta">
-        {r.org}
-        {r.district || r.state ? t('list.dot') + (r.district ? t('tenders.where', {district: r.district, state: r.state ?? ''}) : r.state) : ''}
+        <span lang="en">{r.org}</span>
+        {r.district || r.state ? t('list.dot') + (r.district ? t('tenders.where', {district: r.district, state: r.state ?? ''}) : t.place(r.state)) : ''}
       </p>
       <p className="tn-meta">
         {due0 && due0 !== due

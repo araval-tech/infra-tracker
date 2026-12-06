@@ -26,11 +26,19 @@ function Row({a, t, line}: {a: MetroAward; t: T; line?: LineRef | null}) {
         {a.date ? date(t, a.date) : '—'}
       </time>
       <p>
-        <span className="aw-who">{a.contractor}</span>
+        <span className="aw-who" lang="en">
+          {a.contractor}
+        </span>
         {a.what ? (
           <>
             {t('list.dot')}
-            <span title={a.what.length > WHAT_MAX ? a.what : undefined}>{shortWhat(a.what)}</span>
+            {/* the work in the page's language (contract 2.36), the corporation's own words under it */}
+            <span title={t.named(a.what).length > WHAT_MAX || t.official(a.what) ? a.what : undefined}>{shortWhat(t.named(a.what))}</span>
+            {t.official(a.what) ? (
+              <span className="aw-official f-official is-block" lang="en" dir="ltr" data-slot="official-name">
+                {shortWhat(a.what)}
+              </span>
+            ) : null}
           </>
         ) : null}
         {a.value_inr ? (
@@ -46,10 +54,10 @@ function Row({a, t, line}: {a: MetroAward; t: T; line?: LineRef | null}) {
             {t('list.dot')}
             {line.page ? (
               <Link prefetch={false} href={metroHref(a.line)}>
-                {line.name}
+                {t.named(line.name)}
               </Link>
             ) : (
-              line.name
+              t.named(line.name)
             )}
           </>
         ) : null}{' '}

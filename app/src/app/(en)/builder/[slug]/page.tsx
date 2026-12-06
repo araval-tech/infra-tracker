@@ -2,7 +2,7 @@ import type {Metadata} from 'next';
 import {notFound} from 'next/navigation';
 import {list, MULTI} from '@/i18n';
 import {getMeta} from '@/lib/data';
-import {pageMeta, pageLd, describe, inPageTitles} from '@/lib/seo';
+import {pageMeta, pageLd, describe, inPageTitles, inPageNames} from '@/lib/seo';
 import {getBuilders, getBuilder, getAgencies, builderHref, bucketParts, type Builder} from '@/lib/firms';
 import {getHub} from '@/lib/hub';
 import {slugOf, stateHref} from '@/lib/paths';
@@ -76,7 +76,7 @@ export default async function BuilderPage({params}: {params: Promise<{slug: stri
   const m = builderModel(b);
   const body = <BuilderBody m={m} t={t} />;
   return MULTI ? (
-    <LongTail kind="builder" model={{...m, ld: null}} titles={inPageTitles(() => seo(b).titles)}>
+    <LongTail kind="builder" model={{...m, ld: null}} names={inPageNames(m)} titles={inPageTitles(() => seo(b).titles)}>
       {body}
     </LongTail>
   ) : (

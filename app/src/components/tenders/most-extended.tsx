@@ -28,8 +28,8 @@ export function MostExtended({rows, t, asOf, limit, clip}: {rows: Row[]; t: T; a
           </h3>
           <OfficialLine t={t} title={r.title} tp={r.tp} />
           <p className="tn-meta">
-            {r.org}
-            {r.state ? t('list.dot') + r.state : ''}
+            <span lang="en">{r.org}</span>
+            {r.state ? t('list.dot') + t.place(r.state) : ''}
           </p>
           <p className="tn-meta">
             {t('list.paren', {text: t('tenders.due', {date: date(t, r.due?.slice(0, 10))}), note: t('tenders.due_first', {date: date(t, r.due0?.slice(0, 10))})})}

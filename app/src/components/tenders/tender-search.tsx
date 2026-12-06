@@ -13,19 +13,24 @@ import {haystack, matches, tokens} from './search-text';
 import {ListBar, latinless} from '../frame/list-bar';
 
 type Index = {as_of: string; org: string[]; portal: string[]; url: (string | null)[]; sector: string[]; kind: string[]; state: string[]; district: string[]; basis: string[]; rows: unknown[][]};
-/** d/tsearch-hi.json: the readable Hindi titles in the index's row order (contract 2.34) */
-type HiTitles = {as_of: string; n: number; hi: (string | 0)[]};
+/** d/tsearch-<lang>.json: the readable titles of one language in the index's row order (contract 2.34: hi, 2.36: bn mr
+ *  te ta gu): `hi` in the Hindi file (as in 2.34), `titles` in the others */
+type LocalTitles = {as_of: string; n: number; titles?: (string | 0)[]; hi?: (string | 0)[]};
 type Row = TenderRow & {hay: string; stateSlug: string};
 
 const slugOf = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 let indexPromise: Promise<Row[]> | null = null;
-/** The Hindi titles (Hindi pages only): null when the file is missing or does not match the index. */
-const loadHi = (locale: string, n: () => number): Promise<(string | 0)[] | null> =>
-  locale !== 'hi'
+/** The titles in the page's language (not on English pages): null when the file is missing or does not match the
+ *  index. */
+const loadLocal = (locale: string, n: () => number): Promise<(string | 0)[] | null> =>
+  locale === 'en'
     ? Promise.resolve(null)
-    : fetch(asset('d/tsearch-hi.json'))
-        .then((r) => (r.ok ? (r.json() as Promise<HiTitles>) : null))
-        .then((h) => (h && h.hi.length === n() ? h.hi : null))
+    : fetch(asset(`d/tsearch-${locale}.json`))
+        .then((r) => (r.ok ? (r.json() as Promise<LocalTitles>) : null))
+        .then((h) => {
+          const titles = h?.titles ?? h?.hi;
+          return titles && titles.length === n() ? titles : null;
+        })
         .catch(() => null);
 /** The decoded search index (fetched once per page; on Hindi pages with the readable Hindi titles). */
 export function loadTenderIndex(locale = 'en'): Promise<Row[]> {
@@ -35,18 +40,18 @@ export function loadTenderIndex(locale = 'en'): Promise<Row[]> {
         if (!r.ok) throw new Error('tsearch ' + r.status);
         return r.json() as Promise<Index>;
       })
-      .then(async (ix) => [ix, await loadHi(locale, () => ix.rows.length)] as const)
-      .then(([ix, hiTitles]) => {
+      .then(async (ix) => [ix, await loadLocal(locale, () => ix.rows.length)] as const)
+      .then(([ix, localTitles]) => {
         const at = <X,>(a: X[], i: unknown) => (typeof i === 'number' && i >= 0 ? a[i] ?? null : null);
         return ix.rows.map((x, i) => {
           const [id, tid, ref, title, org, portal, sector, kind, state, district, published, due0, due, ext, basis, corr, slip, cost, est, live, project, en] = x as [string, string | 0, string | 0, string, number, number, number, number, number, number, string | 0, string | 0, string | 0, number | null, number, number | null, number | null, number | null, 0 | 1, 0 | 1, string | 0, string | 0 | undefined];
-          const hi = hiTitles?.[i];
+          const loc = localTitles?.[i];
           const row: TenderRow = {
             id,
             tid: tid || null,
             ref: ref || null,
             title,
-            tp: en || hi ? {...(en ? {en} : {}), ...(hi ? {hi} : {})} : null,
+            tp: en || loc ? {...(en ? {en} : {}), ...(loc ? {[locale]: loc} : {})} : null,
             org: at(ix.org, org),
             portal: at(ix.portal, portal),
             sector: at(ix.sector, sector),

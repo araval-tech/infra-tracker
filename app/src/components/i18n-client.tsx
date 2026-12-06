@@ -20,7 +20,7 @@ export function loadLocale(locale: Locale): Thenable {
   p = (locale === 'en' || isRegistered(locale) || !load
     ? Promise.resolve(getT(locale))
     : load().then((f) => {
-        registerLocale(locale, f.ui, f.be, f.beEn, f.pages);
+        registerLocale(locale, f.ui, f.be, f.beEn, f.pages, f.places ? {places: f.places} : null);
         return getT(locale);
       })) as Thenable;
   // React's use() returns a settled promise synchronously once it knows it settled

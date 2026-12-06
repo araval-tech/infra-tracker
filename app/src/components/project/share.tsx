@@ -8,9 +8,16 @@ import {track} from '@/lib/analytics';
 export function Share({text, path, ogPath}: {text: string; path: string; ogPath: string}) {
   const t = useT();
   const [copied, setCopied] = useState(false);
-  const url = () => new URL(asset(path), location.href).href;
+  // `via` marks where a shared link came from (wa = the WhatsApp button, link = Copy link), so the edge logs can count
+  // the visits shared links bring (kch-analytics, "WhatsApp and shared links"). No cookie, no id: the same tag for
+  // everyone. Pages name their canonical address, so search engines ignore the tag.
+  const url = (via: 'wa' | 'link') => {
+    const u = new URL(asset(path), location.href);
+    u.searchParams.set('via', via);
+    return u.href;
+  };
   const copy = async () => {
-    const u = url();
+    const u = url('link');
     try {
       await navigator.clipboard.writeText(u);
     } catch {
@@ -32,7 +39,7 @@ export function Share({text, path, ogPath}: {text: string; path: string; ogPath:
           className="btn primary"
           href={`https://wa.me/?text=${encodeURIComponent(text)}`}
           onClick={(e) => {
-            e.currentTarget.href = `https://wa.me/?text=${encodeURIComponent(text + ' ' + url())}`;
+            e.currentTarget.href = `https://wa.me/?text=${encodeURIComponent(text + ' ' + url('wa'))}`;
             track('share', {method: 'whatsapp'});
           }}
           target="_blank"

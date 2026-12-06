@@ -35,6 +35,7 @@ SEO, R2, languages, the redesign and its performance budgets).
 - [Data model (SQLite at `data/tracker.db`; SQLAlchemy Core, Postgres-portable)](#data-model-sqlite-at-datatrackerdb-sqlalchemy-core-postgres-portable)
 - [Linking](#linking)
 - [Costs](#costs)
+- [Model calls: headless Claude Code, never a paid API](#model-calls-headless-claude-code-never-a-paid-api)
 - [LLM step (opt-in)](#llm-step-opt-in)
 - [Layout](#layout)
 - [What's next](#whats-next)
@@ -54,7 +55,8 @@ app/  (Next.js 16 static export) ── npm run build ──► app/out/ ──�
 - **Backend** (`src/infra_tracker/`, `config/`, `tests/`): Python 3.13 managed with [uv](https://docs.astral.sh/uv/),
   httpx, SQLAlchemy Core on SQLite, pdfplumber, a Typer CLI called `tracker`. Crawling is rule-based and polite
   (robots.txt, at least 1.5 s between requests to a host, one honest User-Agent, nothing behind a login or captcha).
-  An LLM step exists but is opt-in and never part of the daily run.
+  The daily run's model work (readable tender titles, award filings, enrichment) is headless Claude Code (`claude -p`),
+  capped in runs, never a paid API ("Model calls").
 - **Site** (`app/`): Next.js 16 (`output: 'export'`), React 19, TypeScript, MapLibre GL 6 with self-hosted PMTiles.
   No server runtime and no third-party tile service; Cloudflare Pages Functions handle the "Tell us" form, map range
   requests and the per-project files kept in R2. Analytics are consent-first (nothing loads before a reader accepts).
@@ -169,11 +171,11 @@ uv run tracker snapshot nhai --offline   # re-ingest the latest stored snapshot 
 uv run tracker places-fetch              # once: GeoNames India places + alternate names -> data/originals/geonames (CC BY 4.0)
 uv run tracker citizen-export            # citizen site data -> app/public/data (contract v2; PMTiles when tippecanoe is available)
 uv run python -m infra_tracker.citizen_export --check   # validate app/public/data against the contract
-scripts/daily.sh                         # what the daily timer runs: crawl, link, export, citizen-export (no LLM)
+scripts/daily.sh                         # what the daily timer runs: crawl, link, export, citizen-export (model steps: `claude -p` only)
 uv run tracker sources                   # each source: last run, short reason, records held, last successful fetch
 uv run tracker dedupe-costs              # migration: whole-rupee amounts, one row per duplicated figure (backs up the DB first)
-uv run tracker awards daily              # contract awards: NHAI MIS lists (weekly) + company filings (new), LLM <= $0.50
-uv run tracker awards backfill           # one-time: 24 months of lists and filings (LLM <= $3, cached)
+uv run tracker awards daily              # contract awards: NHAI MIS lists (weekly) + company filings (new), <= 20 `claude -p` runs
+uv run tracker awards backfill           # one-time: 24 months of lists and filings (<= 300 `claude -p` runs, cached)
 uv run tracker nhidcl run                # NHIDCL monthly status register (page weekly, new report PDFs) -> NHIDCL record status
 uv run tracker awards status --notable   # counts, unlinked reasons, LLM spend; re-awards the Data Lake does not show
 uv run tracker awards relink             # offline: re-extract filings (rules), re-link, re-publish events / costs
@@ -184,19 +186,19 @@ uv run tracker tenders portals           # per portal: status, orgs total / sele
 uv run tracker tenders orgs -p hr        # every org seen with its tender count and include / exclude decision (review)
 uv run tracker tenders classify          # re-run sector / kind / mode / state / district rules over stored tenders (offline)
 uv run tracker tenders link              # tenders -> registry projects (NHAI / MoRTH / NHIDCL + configured providers)
-uv run tracker tenders titles            # readable titles: new titles to the LLM (cached per title; --llm-budget, default $0.25), counts
+uv run tracker tenders titles            # readable titles: new titles to `claude -p` (cached per title; --llm-calls, default 40), counts
 uv run tracker tenders titles --no-llm --report   # only the counts: how many titles the check accepted, and why not
-uv run tracker tenders titles --batch --llm-budget 6   # a backfill through the Message Batches API (half price)
+uv run tracker tenders titles --batch --llm-budget 6   # paid API only (TRACKER_LLM_BACKEND=api): a backfill through the Message Batches API
 uv run tracker tenders titles --dump F / --import F    # carry stored rewrites to another copy of the database (JSON lines)
 uv run tracker tenders export            # only the citizen tender files (also written by citizen-export)
 uv run tracker tenders stats             # totals by portal, sector, state; most-extended tenders outside NHAI
 uv run tracker nh-export                 # only nh/index.json: MoRTH's NH list + the live tenders naming each NH (also written by citizen-export)
 uv run tracker builders-export           # only agencies/ + builders/ (agency and builder pages; also written by citizen-export)
 uv run tracker enrich corridors          # corridors from NHAI corridor codes + config/corridors.toml + name stems; approx routes
-uv run tracker enrich daily              # corridors, PIB / Parliament / news-plan crawls, tender links, corrections, rules, LLM <= $1
-uv run tracker enrich backfill           # one-off: PIB from 2021-11, 500 MoRTH answers, the whole news plan, LLM <= $15
+uv run tracker enrich daily              # corridors, PIB / Parliament / news-plan crawls, tender links, corrections, rules, <= 100 `claude -p` runs
+uv run tracker enrich backfill           # one-off: PIB from 2021-11, 500 MoRTH answers, the whole news plan, <= 1,000 `claude -p` runs
 uv run tracker enrich extract            # offline: rule events + costs from every stored PIB / Parliament / news document
-uv run tracker enrich llm --budget 15    # LLM on candidate documents only (quote-verified; stops at the first credit error)
+uv run tracker enrich llm --calls 100    # the model on candidate documents only (quote-verified; stops at the first usage-limit error)
 uv run tracker enrich corrections --check   # validate config/corrections.toml (applied by daily / extract)
 uv run tracker enrich rosters            # validate config/package_rosters.toml (read by citizen-export)
 uv run tracker enrich link-tenders       # tenders -> corridors (tender_link hook) -> the package they name
@@ -1005,11 +1007,12 @@ the stored text itself. Cost figures (≥ ₹10 cr) only from passages about one
 (basis `unknown` unless stated), combined figures marked and never compared. Tenders: balance-work / re-tender / 2nd
 call tenders linked to a project or corridor become `retender` events.
 
-**LLM** (`tracker enrich llm --budget N`, daily `--llm-budget 1`): only candidate documents (linked, but no dated rule
-event for the entity), Sonnet 5.5 via `llm.py` (cached), structured output; an event is kept only when its quote is
+**LLM** (`tracker enrich llm --calls N`, daily `--llm-calls 100`): only candidate documents (linked, but no dated rule
+event for the entity), Sonnet via `llm.py` (headless Claude Code, cached; see "Model calls"), structured output; an
+event is kept only when its quote is
 found verbatim in the stored text and its date is in the quote or is the document date; a figure must appear in its
-quote. The run stops at the first credit / auth error (or two failed calls in a row) and reports the rest as
-"LLM pending". On 2026-11-09 the key had no credit: 1 call refused (HTTP 400, not billed), $0 spent.
+quote. The run stops at the first usage-limit / credit / auth error (or two failed calls in a row) and reports the
+rest as "LLM pending". On 2026-11-09 the key had no credit: 1 call refused (HTTP 400, not billed), $0 spent.
 
 **Corrections** (`config/corrections.toml`, `tracker enrich corrections --check`): id, entity (project or corridor id),
 claim, event type, date and ≥ 1 source URL (+ optional quote, costs). Applied as `curated` events / figures beside the
@@ -1093,8 +1096,9 @@ daily step `awards`, before `enrich`). Route verdicts (robots.txt, terms, what w
   listing pages and RVNL's JSON are cleaned before they reach the raw store; the PDFs themselves are kept as published).
   Rules read the SEBI "Annexure I" table and the letter: "declared L1" / "lowest bidder" → `bid_l1` (never `award`),
   "received Letter of Acceptance / Award" → `award`, appointed date, termination; value + basis (quoted / accepted price,
-  bid project cost), GST, duration. The LLM (llm.py path, cached) reads only letters the rules could not settle
-  (tables, several projects), $0.50 a day / $3 for the backfill; every quote, figure and date it returns must be in the
+  bid project cost), GST, duration. The model (llm.py path: headless Claude Code, cached) reads only letters the rules
+  could not settle (tables, several projects), <= 20 `claude -p` runs a day / 300 for the backfill; every quote, figure
+  and date it returns must be in the
   stored text. Event date: the date the text states for the event, else the letter's own date, else the listing's;
   without one the item stays staged (`award_items`), unpublished.
 * **Linking** (`sources/award_link.py`): km range vs the package's chainage, corridor alias + package number ("Pkg-IX",
@@ -1272,7 +1276,7 @@ enrich_events / enrich_costs (extractor `tmrg`) for metro lines, RRTS, HSR and r
 own log `data/logs/tenders-YYYY-MM-DD.log`; waited for before linking), then `tracker tenders link` after
 `tracker link`. It runs `tracker crawl` (CPPP with auto corrigenda, the NHAI Data Lake snapshot and the other
 sources), `tracker link` (rule-based; the LLM step is never run by the job: `LLM_ENABLED` and the key are unset),
-`tracker tenders titles` (readable titles for new tender titles only, LLM <= $0.40, key file read),
+`tracker tenders titles` (readable titles for new tender titles only, <= 40 `claude -p` runs),
 `tracker metro daily` (metro / RRTS crawl with rules only, then the registry snapshot), `tracker metro tenders-crawl`
 (metro corporations' own tender pages), `tracker awards daily` (NHAI's MIS award lists, re-read at most weekly, and
 new contractor filings; before `tracker enrich daily`), `tracker mospi run` (MoSPI's Flash Report, list weekly; right
@@ -1382,24 +1386,52 @@ otherwise the output says the bases differ.
 **Overrun signals**: tenders whose title says "balance work" / "risk and cost", and re-tenders (tender-id
 suffix > 1), are listed (dataset-wide and per linked project).
 
+## Model calls: headless Claude Code, never a paid API
+
+The owner's rule (06-Dec-2026): language-model work is done by Claude Code, never by paid model API calls, until the
+owner asks for the API. One setting, `TRACKER_LLM_BACKEND` (`claude_cli.py`), chooses the backend of every model
+call: `llm.LLM` (the awards' filings, `tracker enrich`, `tracker link --llm`, the rail and metro passes) and the
+readable tender titles (`tender_titles.py`).
+
+- Unset (the default) or `claude-cli`: each request is one headless Claude Code run, `claude -p --safe-mode --tools ""
+  --no-session-persistence --output-format json --effort low --max-turns 3 --system-prompt <the step's prompt>
+  --json-schema <the step's schema> --model <alias>`, the request on stdin, in an empty temporary directory, 300 s at
+  most. The API-key and cloud-provider variables are removed from its environment and it runs only when `claude auth
+  status` shows a Claude subscription login, so it can never become a paid call. A usage limit or a login problem
+  stops the asking for the rest of the step; nothing fails the daily run (what is not asked is asked on a later day).
+- `api`: the paid Anthropic API with the key below (dollar budgets: `--llm-budget`). Set it only when the owner
+  has asked for the API.
+
+Models: each step keeps its model through Claude Code's alias (`--model`): Haiku (`haiku`) for tender titles written
+in English and for news triage, Sonnet (`sonnet`) for tender titles written in Hindi and for the extraction of events,
+costs, awards and link decisions. Prompts, schemas, the quote / date / figure checks and the caches are the same on
+both backends: an answer is cached in `llm_cache` (or `tender_title_rewrites`) under the same key whichever backend
+gave it (`model` says which: `claude-code/<alias>` for Claude Code), so an earlier API answer is reused, never asked
+again.
+
+Budgets are call caps: daily `tracker tenders titles --llm-calls 40` (20 titles a run), `tracker awards daily
+--llm-calls 20`, `tracker enrich daily --llm-calls 100`; in each step at most 3 runs at a time and none started after
+20 minutes, so the three add at most about an hour to the daily run (usually a few minutes: most answers are cached).
+
 ## LLM step (opt-in)
 
-Off by default. `tracker link --llm` (or `LLM_ENABLED=1`) enables it:
+Off by default. `tracker link --llm` (or `LLM_ENABLED=1`) enables it (through the backend above):
 
 - `claude-haiku-5-5`: yes/no relevance triage of review-band **news** items.
 - `claude-sonnet-5-5`: link decisions for other review-band items, and event + cost extraction from
   accepted PIB / Parliament / news documents (exact-quote evidence; quotes not found in the source are
   flagged and down-weighted ×0.5; costs come back as amount + unit + kind + basis + as_of + scope + quote
   and are normalised to rupees in code).
-- Structured JSON output (`output_config.format` json_schema), `effort: low` (Sonnet 5.5 rejects
+- API path: structured JSON output (`output_config.format` json_schema), `effort: low` (Sonnet 5.5 rejects
   `thinking: disabled`; low effort is the documented way to keep thinking short), generous `max_tokens`,
   `stop_reason` checked, one retry with a doubled budget on `max_tokens`. Sonnet calls use the server-side
   refusal fallback (`fallbacks: "default"`, beta `server-side-fallback-2026-07-01`); set `LLM_FALLBACKS=0`
   to turn it off. Haiku has no server-side fallback.
 - Results cached in `llm_cache` by a hash of (prompt version, purpose, model, input) — re-runs don't re-bill.
 - Hard cap: `--max-calls` (default 200) per run. A token/cost tally is printed at the end of the run.
-- Key: `ANTHROPIC_API_KEY` from the environment, else `~/.config/infra-tracker/anthropic.env`
-  (`ANTHROPIC_API_KEY=…`, mode 0600). Never printed or logged. With no key the step prints one line and
+- Key (paid API only, `TRACKER_LLM_BACKEND=api`): `ANTHROPIC_API_KEY` from the environment, else
+  `~/.config/infra-tracker/anthropic.env` (`ANTHROPIC_API_KEY=…`, mode 0600). Never printed or logged. With no key (or,
+  on the default backend, no Claude Code subscription login) the step prints one line and
   continues rule-based. Models are configurable via `LLM_EXTRACT_MODEL` / `LLM_TRIAGE_MODEL`.
 
 Live run on 2026-11-07 (seed project): 26 API calls — Sonnet 5.5: 20 calls, 72,431 in / 5,409 out tokens;
@@ -1415,7 +1447,8 @@ src/infra_tracker/
   db.py                       schema + upsert helpers
   linking.py extract.py       rule-based scoring and stage/date extraction
   money.py costs.py           amount normalisation, cost extraction, EMD calibration, cost metrics
-  llm.py                      optional Anthropic step
+  llm.py                      the model calls (cached, capped; Claude Code by default, the paid API on request)
+  claude_cli.py               headless Claude Code (`claude -p`) runs and the backend setting (TRACKER_LLM_BACKEND)
   tender_class.py             tender kind and contract mode (consultancy vs the works it serves); sector, simple kind
   tender_geo.py               tender state (portal / pincode / text) and district (GeoNames + NHAI district names)
   tender_link.py              tenders -> registry projects (NHAI / MoRTH / NHIDCL linker + generic hook)

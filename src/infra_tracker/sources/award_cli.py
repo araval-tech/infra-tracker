@@ -60,7 +60,10 @@ def nhai(months: int = typer.Option(1, help="Report months to read (1 = the late
 
 @app.command()
 def filings(months: int = typer.Option(1, help="Months of filings to read (by the listing's date)."),
-            llm_budget: float = typer.Option(0.5, "--llm-budget", help="LLM dollar cap for this run (0 = rules only)."),
+            llm_calls: int = typer.Option(20, "--llm-calls", help="Most `claude -p` runs (Claude Code; 0 = rules "
+                                          "and cached answers only)."),
+            llm_budget: float = typer.Option(0.5, "--llm-budget", help="LLM dollar cap, paid API only "
+                                             "(TRACKER_LLM_BACKEND=api; 0 = rules only)."),
             company: list[str] = typer.Option(None, "--company", "-c", help="Company key(s) from config/contractors.toml."),
             max_pdfs: Optional[int] = typer.Option(None, help="Max new filing PDFs per company this run."),
             force: bool = typer.Option(False, help="Re-fetch filings already stored.")):
@@ -68,7 +71,7 @@ def filings(months: int = typer.Option(1, help="Months of filings to read (by th
     from . import exchange_filings as F
     eng = _eng()
     t0 = time.monotonic()
-    res = F.crawl(eng, months=months, llm_budget=llm_budget, companies=company or None, force=force,
+    res = F.crawl(eng, months=months, llm_budget=llm_budget, llm_calls=llm_calls, companies=company or None, force=force,
                   max_pdfs=max_pdfs, run_id="awards-" + time.strftime("%Y%m%dT%H%M%S"), log=_log)
     _status(eng, F.SOURCE, {"status": "works", **{k: v for k, v in res.items() if k != "companies"},
                             "companies": res.get("companies")})
@@ -91,7 +94,10 @@ def _print_companies(cs: dict) -> None:
 
 
 @app.command()
-def daily(llm_budget: float = typer.Option(0.5, "--llm-budget", help="LLM dollar cap (filings) for the day.")):
+def daily(llm_calls: int = typer.Option(20, "--llm-calls", help="Most `claude -p` runs (filings) for the day: Claude "
+                                        "Code, the default backend; 3 at a time, none started after 20 minutes."),
+          llm_budget: float = typer.Option(0.5, "--llm-budget", help="LLM dollar cap (filings) for the day, paid API "
+                                           "only (TRACKER_LLM_BACKEND=api, when the owner asks for it).")):
     """Both sources as the daily job runs them: NHAI lists (re-read at most weekly, re-parsed only when changed) and
     the last month of company filings (new ones only)."""
     from . import exchange_filings as F, nhai_awards as N
@@ -107,7 +113,7 @@ def daily(llm_budget: float = typer.Option(0.5, "--llm-budget", help="LLM dollar
         console.print(f"nhai_awards FAILED: {type(exc).__name__}: {exc}")
         failed = True
     try:
-        res = F.crawl(eng, months=1, llm_budget=llm_budget, run_id=rid, log=_log)
+        res = F.crawl(eng, months=1, llm_budget=llm_budget, llm_calls=llm_calls, run_id=rid, log=_log)
         _status(eng, F.SOURCE, {"status": "works", **{k: v for k, v in res.items() if k != "companies"}})
         _print_companies(res.get("companies") or {})
         console.print({k: v for k, v in res.items() if k != "companies"})
@@ -120,28 +126,33 @@ def daily(llm_budget: float = typer.Option(0.5, "--llm-budget", help="LLM dollar
 
 @app.command()
 def backfill(months: int = typer.Option(24, help="Months back for NHAI lists and company filings."),
-             llm_budget: float = typer.Option(3.0, "--llm-budget", help="LLM dollar cap for the whole backfill.")):
-    """One-time: 24 months of NHAI award lists and company filings (LLM <= $3, cached)."""
+             llm_calls: int = typer.Option(300, "--llm-calls", help="Most `claude -p` runs for the whole backfill."),
+             llm_budget: float = typer.Option(3.0, "--llm-budget", help="LLM dollar cap for the whole backfill, paid "
+                                              "API only (TRACKER_LLM_BACKEND=api).")):
+    """One-time: 24 months of NHAI award lists and company filings (<= 300 Claude Code runs, cached)."""
     from . import exchange_filings as F, nhai_awards as N
     eng = _eng()
     rid = "awards-backfill-" + time.strftime("%Y%m%dT%H%M%S")
     res = N.crawl(eng, months=months, run_id=rid, log=_log)
     _status(eng, N.SOURCE, res)
     console.print({"nhai_awards": res})
-    res = F.crawl(eng, months=months, llm_budget=llm_budget, run_id=rid, log=_log)
+    res = F.crawl(eng, months=months, llm_budget=llm_budget, llm_calls=llm_calls, run_id=rid, log=_log)
     _status(eng, F.SOURCE, {"status": "works", **{k: v for k, v in res.items() if k != "companies"}})
     _print_companies(res.get("companies") or {})
     console.print({k: v for k, v in res.items() if k != "companies"})
 
 
 @app.command()
-def relink(llm_budget: float = typer.Option(0.0, "--llm-budget", help="LLM cap for re-extraction (default: rules only).")):
+def relink(llm_calls: int = typer.Option(0, "--llm-calls", help="Claude Code runs for re-extraction (default: rules "
+                                         "and cached answers only)."),
+           llm_budget: float = typer.Option(0.0, "--llm-budget", help="LLM dollar cap for re-extraction, paid API only "
+                                            "(default: rules only).")):
     """No network: re-extract stored filings, re-link NHAI rows and filings, re-publish their events and costs."""
     from . import exchange_filings as F, nhai_awards as N
     eng = _eng()
     console.print(N.reparse(eng, log=_log))
     console.print(N.link_and_publish(eng, log=_log))
-    console.print(F.extract_all(eng, llm_budget=llm_budget, log=_log))
+    console.print(F.extract_all(eng, llm_budget=llm_budget, llm_calls=llm_calls, log=_log))
     console.print(F.link_and_publish(eng, log=_log))
 
 
@@ -184,7 +195,9 @@ def status(notable: bool = typer.Option(False, "--notable", help="List re-awards
     console.print(t)
     from ..llm import PRICES
     usd = sum(PRICES.get(m, (0, 0))[0] * i / 1e6 + PRICES.get(m, (0, 0))[1] * o / 1e6 for m, i, o in llm)
-    console.print(f"LLM (award_filing, cached responses): {len(llm)} calls, ${usd:.4f}")
+    cc = sum(1 for m, _, _ in llm if (m or "").startswith("claude-code/"))
+    console.print(f"LLM (award_filing, cached responses): {len(llm)} calls ({cc} by Claude Code, no API cost), "
+                  f"API ${usd:.4f}")
     if notable:
         from . import award_report as R
         for sec, rows_ in R.notable(eng, limit=limit).items():

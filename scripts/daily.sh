@@ -22,15 +22,21 @@
 #                              masking and are sent on a later day. Before `tender-titles`, so readable titles are made
 #                              from the reviewed text; `redact-names` below carries it into the store
 #   2b-t. tracker tenders titles  readable titles (English + Hindi) for new tender titles only: each title is sent to the
-#                              LLM once (cached by title; LLM <= $0.40, key file read by tender_titles.py); the check
-#                              against the official title runs in the export (tender_titles.py)
+#                              model once (cached by title; <= 40 `claude -p` runs of 20 titles); the check against the
+#                              official title runs in the export (tender_titles.py)
 #   2b'. tracker awards daily  contract awards: NHAI's MIS award lists (page + PDFs re-read at most weekly, re-parsed
 #                              only when their hash changes) and contractors' stock-exchange filings from their own IR
-#                              pages (config/contractors.toml; new filings only; LLM <= $0.50, key file read by llm.py)
+#                              pages (config/contractors.toml; new filings only; the model <= 20 `claude -p` runs)
 #                              -> award_ tables + enrich_events / enrich_costs (extractors nhai_awards, exchange_filing)
 #   2b''. tracker datagov run  data.gov.in (OGD) project-level tables (catalogue weekly, datasets when `updated` changes)
 #                              -> enrich_events / enrich_costs (extractor datagov), unmatched rows held
-#   2c. tracker enrich daily   corridors, sourced events / costs for every project, reconciliation inputs (LLM <= $1)
+#   2c. tracker enrich daily   corridors, sourced events / costs for every project, reconciliation inputs (the model
+#                              <= 100 `claude -p` runs)
+#   The model steps (2b-t, 2b', 2c) run headless Claude Code (`claude -p`, the machine's Claude subscription login, no
+#   tools, JSON out; claude_cli.py), never a paid API: at most 3 runs at a time and none started after 20 minutes in
+#   each step; a usage limit, a missing login or the time limit leaves the rest for the next day and never fails the
+#   step. The paid Anthropic API is used only with TRACKER_LLM_BACKEND=api (then the --llm-budget dollar caps apply),
+#   set only when the owner asks for the API
 #   3. tracker export         analyst JSON (web/public/data) + web/dist/tracker.html
 #   4. tracker citizen-export  citizen site data (app/public/data, contract v2), with the names of places and projects
 #                              in hi bn mr te ta gu from the stored translations (no model API call; name_i18n.py)
@@ -154,8 +160,8 @@ step tenders-link "$UV" run --frozen tracker tenders link
 # 2b-r. the model review of tender titles for private names (title_review.py; headless Claude Code, no paid API;
 #      always exits 0)
 step review-names "$UV" run --frozen tracker tenders review-names
-step tender-titles "$UV" run --frozen tracker tenders titles --llm-budget 0.4 --no-report
-step awards  "$UV" run --frozen tracker awards daily --llm-budget 0.5
+step tender-titles "$UV" run --frozen tracker tenders titles --llm-calls 40 --llm-budget 0.4 --no-report
+step awards  "$UV" run --frozen tracker awards daily --llm-calls 20 --llm-budget 0.5
 # 2b''. NHIDCL's monthly project status register (nhidcl.com/en/current-status, re-read weekly; a report PDF only when its
 #      URL is new; cleaned table only, no PDF on disk) -> NHIDCL record status overlay + events / costs (nhidcl_status)
 step nhidcl  "$UV" run --frozen tracker nhidcl run
@@ -180,9 +186,9 @@ step nh-network "$UV" run --frozen tracker mospi nh-network
 # (`enrich daily` below also reads the Rajya Sabha's road-ministry answers by title, <= 40 new ones a day, and parses
 #  the annexure tables of every stored Parliament answer: package lists, revised target dates, status, costs)
 # 2c. corridors + sourced events for every project: PIB (14 days), MoRTH answers, today's share of the news plan
-#     (~83 Bing + ~45 GDELT queries), tender -> package links, corrections, rule extraction; the enrichment LLM step
-#     reads the key file itself (ANTHROPIC_API_KEY stays unset), is capped at $1 a day and stops at the first credit error
-step enrich  "$UV" run --frozen tracker enrich daily --llm-budget 1
+#     (~83 Bing + ~45 GDELT queries), tender -> package links, corrections, rule extraction; the enrichment model step
+#     runs headless Claude Code (<= 100 runs a day, 3 at a time, <= 20 min) and stops at the first usage-limit error
+step enrich  "$UV" run --frozen tracker enrich daily --llm-calls 100 --llm-budget 1
 # 2d. no names of individuals in the store: a contractor value that may be a person's own name (a proprietor) becomes
 #     a constant marker, in the columns, the rows' quotes and the lists' texts (names.py; safe to run again); tender
 #     titles get today's rules and the stored model reviews (title_review.py), in the tender's every stored copy

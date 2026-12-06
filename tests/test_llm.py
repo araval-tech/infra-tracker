@@ -67,6 +67,7 @@ def test_refusal_and_cap(engine):
 
 
 def test_no_key_raises(monkeypatch, tmp_path):
+    monkeypatch.setenv("TRACKER_LLM_BACKEND", "api")
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.setattr(llm, "KEY_FILE", tmp_path / "missing.env")
     with pytest.raises(llm.LLMUnavailable):

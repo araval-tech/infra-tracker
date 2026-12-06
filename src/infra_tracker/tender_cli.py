@@ -138,11 +138,15 @@ def link():
 
 @app.command()
 def titles(
-    llm: bool = typer.Option(True, "--llm/--no-llm", help="Send titles without a readable form to the LLM (needs the key; "
-                             "cached per title, so each title is sent once)."),
-    llm_budget: float = typer.Option(0.25, help="Most USD to spend this run (estimated before sending)."),
-    batch: Optional[bool] = typer.Option(None, "--batch/--direct", help="Message Batches API (half price, slower) or "
-                                         "direct calls; default: a batch above 40 requests."),
+    llm: bool = typer.Option(True, "--llm/--no-llm", help="Send titles without a readable form to the model (headless "
+                             "Claude Code, `claude -p`; cached per title, so each title is sent once)."),
+    llm_calls: int = typer.Option(40, "--llm-calls", help="Most `claude -p` runs this run (20 titles each)."),
+    parallel: int = typer.Option(3, help="`claude -p` runs at a time."),
+    minutes: float = typer.Option(20.0, help="Time limit: no `claude -p` run starts after it."),
+    llm_budget: float = typer.Option(0.25, help="Paid API only (TRACKER_LLM_BACKEND=api, when the owner asks for it): "
+                                     "most USD to spend this run (estimated before sending)."),
+    batch: Optional[bool] = typer.Option(None, "--batch/--direct", help="Paid API only: Message Batches API (half "
+                                         "price, slower) or direct calls; default: a batch above 40 requests."),
     limit: Optional[int] = typer.Option(None, help="At most this many titles this run."),
     collect: Optional[str] = typer.Option(None, help="Store the results of an ended batch (its id) and stop."),
     max_wait: float = typer.Option(3 * 3600, help="Seconds to wait for a batch before leaving it to --collect."),
@@ -151,7 +155,9 @@ def titles(
                                               "by --dump (another copy of the database) and stop."),
     dump_to: Optional[str] = typer.Option(None, "--dump", help="Write every stored rewrite to a JSON-lines file and stop."),
 ):
-    """Readable tender titles (tender_titles.py): the LLM rewrite of new titles, then the check's counts."""
+    """Readable tender titles (tender_titles.py): the model rewrite of new titles (headless Claude Code; the paid API
+    only with TRACKER_LLM_BACKEND=api), then the check's counts. Never fails for a model problem: titles without a
+    rewrite get the rule-based cleanup and are sent on a later run."""
     from pathlib import Path
 
     from . import tender_titles as tt
@@ -168,11 +174,15 @@ def titles(
     if pruned:
         _log(f"[titles] {pruned} stored rewrites of titles no tender has any more deleted")
     if collect:
-        console.print(tt.collect(engine, tt.client_from_env(), collect, log=_log))
+        try:
+            console.print(tt.collect(engine, tt.client_from_env(), collect, log=_log))
+        except LLMUnavailable as exc:
+            _log(f"[titles] --collect needs the paid API: {exc}")
     elif llm:
         try:
-            console.print(tt.rewrite_pending(engine, budget_usd=llm_budget, use_batch=batch, limit=limit,
-                                             max_wait_s=max_wait, log=_log))
+            console.print(tt.rewrite_pending(engine, budget_usd=llm_budget, max_calls=llm_calls, parallel=parallel,
+                                             minutes=minutes, use_batch=batch, limit=limit, max_wait_s=max_wait,
+                                             log=_log))
         except LLMUnavailable as exc:
             _log(f"[titles] LLM step skipped: {exc}; titles get the rule-based cleanup")
     if report:

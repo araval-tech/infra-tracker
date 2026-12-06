@@ -20,8 +20,10 @@ numbers, e-mails and signatory lines (names of company secretaries, membership n
 Extraction: rules first - the SEBI "Annexure I" table (name of the awarding entity, nature of the order, time
 period, broad consideration) and the letter's own sentences ("declared as the Lowest Bidder (L-1)" -> bid_l1, never
 an award; "received Letter of Acceptance" -> award; "Appointed Date" -> appointed_date; "termination" ->
-termination). The LLM (llm.py path, key file, cached in llm_cache) reads only filings the rules could not settle,
-within a dollar budget (daily $0.50; one-time backfill of 24 months $3). Every figure and date kept must occur in a
+termination). The model (llm.py: headless Claude Code by default, the paid API only with TRACKER_LLM_BACKEND=api;
+cached in llm_cache) reads only filings the rules could not settle, within a call cap (daily 20 `claude -p` runs, 3 at
+a time, none started after 20 minutes; with the API a dollar budget: daily $0.50, one-time backfill of 24 months
+$3). Every figure and date kept must occur in a
 quote that is in the stored text; the event date is the date the text states ("received on ...", "today"), else the
 letter's own date, else the date the company's listing shows for it; an item with no such date stays unpublished.
 """
@@ -720,10 +722,18 @@ LLM_SYSTEM = (
     "contract_price, bid_project_cost (HAM / BOT bid project cost). Do not guess; leave fields empty or 0.")
 
 
-def llm_items(llm, text: str, title: str, company: Company, *, model: str) -> list[dict] | None:
+LLM_DAILY_CALLS = 20  # Claude Code runs a day (most days the rules settle every new filing: 0)
+
+
+def llm_request(text: str, title: str, company: Company, *, model: str) -> tuple:
+    """The `llm.LLM.call` arguments for one filing."""
     body = text if len(text) <= MAX_TEXT else text[:MAX_TEXT]
     user = f"Company: {company.name}\nListing title: {title}\n\nDisclosure text:\n{body}"
-    res = llm.call("award_filing", model, LLM_SYSTEM, user, LLM_SCHEMA, 4000)
+    return ("award_filing", model, LLM_SYSTEM, user, LLM_SCHEMA, 4000)
+
+
+def llm_items(llm, text: str, title: str, company: Company, *, model: str) -> list[dict] | None:
+    res = llm.call(*llm_request(text, title, company, model=model))
     if not res:
         return None
     flat = _norm(redact_people(text))  # the response carries no titled person's name (llm.LLM.call)
@@ -767,8 +777,9 @@ def _doc(conn, did):
     return dict(r) if r else None
 
 
-def crawl(eng, *, months: int = 1, llm_budget: float = 0.5, companies: list[str] | None = None, force: bool = False,
-          max_pdfs: int | None = None, run_id: str | None = None, llm=None, model: str | None = None, log=print) -> dict:
+def crawl(eng, *, months: int = 1, llm_budget: float = 0.5, llm_calls: int = LLM_DAILY_CALLS,
+          companies: list[str] | None = None, force: bool = False, max_pdfs: int | None = None,
+          run_id: str | None = None, llm=None, model: str | None = None, log=print) -> dict:
     """Read every enabled company's listing, fetch new order-like filings in the window, extract, link, publish."""
     S.ensure_tables(eng)
     since = (date.today() - timedelta(days=int(months * 30.5))).isoformat()
@@ -812,7 +823,8 @@ def crawl(eng, *, months: int = 1, llm_budget: float = 0.5, companies: list[str]
                 st["fetched"] += 1
         stats["companies"][c.key] = {"status": "works", **dict(st)}
         log(f"[filings] {c.key}: {dict(st)}")
-    stats["extract"] = extract_all(eng, llm_budget=budget["usd"], llm=budget["llm"], model=budget["model"], log=log)
+    stats["extract"] = extract_all(eng, llm_budget=budget["usd"], llm_calls=llm_calls, llm=budget["llm"],
+                                   model=budget["model"], log=log)
     stats.update(link_and_publish(eng, log=log))
     return stats
 
@@ -877,9 +889,13 @@ def _entry_of(d: dict) -> Entry:
     return Entry(d["url"], d.get("title") or "", d.get("listing_text") or "", d.get("doc_date"), d.get("listing_url") or "")
 
 
-def extract_all(eng, *, llm_budget: float = 0.0, llm=None, model: str | None = None, doc_ids=None, log=print) -> dict:
-    """(Re-)extract items from every stored filing (no network except the LLM): rules, then the LLM within budget for
-    filings the rules could not settle. Items of a filing are replaced each time."""
+def extract_all(eng, *, llm_budget: float = 0.0, llm_calls: int = 0, llm=None, model: str | None = None, doc_ids=None,
+                parallel: int | None = None, minutes: float | None = None, log=print) -> dict:
+    """(Re-)extract items from every stored filing (no network except the model): rules, then the model for filings
+    the rules could not settle: headless Claude Code (the default) for at most `llm_calls` runs, `parallel` at a time,
+    none started after `minutes`; the paid API (only with TRACKER_LLM_BACKEND=api) within `llm_budget` US$. With
+    neither, earlier answers are reused from the cache. Items of a filing are replaced each time."""
+    from .. import claude_cli
     from ..llm import EXTRACT_MODEL, LLM, LLMUnavailable
 
     cos = {c.key: c for c in load_companies()}
@@ -914,9 +930,10 @@ def extract_all(eng, *, llm_budget: float = 0.0, llm=None, model: str | None = N
             if re.search(r"credit balance|billing|insufficient|authentication|invalid x-api-key|permission", msg, re.I):
                 halt["reason"] = msg[:200]
             log(msg)
-        if llm is None and llm_budget > 0:
+        api = claude_cli.api_enabled()
+        if llm is None and (llm_budget > 0 if api else llm_calls > 0):
             try:
-                llm = LLM.from_env(max_calls=100000, engine=eng, log=watch)
+                llm = LLM.from_env(max_calls=100000 if api else llm_calls, engine=eng, log=watch)
             except LLMUnavailable as exc:
                 log(f"[filings/llm] off: {exc}; cached answers only")
         if llm is None:
@@ -924,14 +941,20 @@ def extract_all(eng, *, llm_budget: float = 0.0, llm=None, model: str | None = N
         else:
             llm.log = watch
         m = model or EXTRACT_MODEL
+        if llm.uses_cli:  # Claude Code: the uncached filings a few at a time, within the call cap and the time limit
+            st["llm_prefetch"] = llm.prefetch(
+                [llm_request(d["text"], d.get("title") or "", c, model=m) for d, c, items, reason in pending],
+                parallel=parallel or claude_cli.PARALLEL, minutes=claude_cli.STEP_MINUTES if minutes is None else minutes)
+            halt["reason"] = halt["reason"] or llm.halt_reason
         for d, c, items, reason in pending:
-            if llm.max_calls and llm.tally.cost() >= llm_budget:
+            if not llm.uses_cli and llm.max_calls and llm.tally.cost() >= llm_budget:
                 llm.max_calls = llm.tally.total_calls  # budget spent: cached answers only from here on
             if halt["reason"]:
                 llm.max_calls = llm.tally.total_calls
+            s0 = llm.tally.skipped
             got = llm_items(llm, d["text"], d.get("title") or "", c, model=m)
             if got is None:
-                st["llm_deferred" if llm.tally.total_calls >= llm.max_calls else "llm_failed"] += 1
+                st["llm_deferred" if llm.tally.skipped > s0 or llm.tally.total_calls >= llm.max_calls else "llm_failed"] += 1
                 continue
             st["llm_read"] += 1
             if got:
@@ -942,6 +965,8 @@ def extract_all(eng, *, llm_budget: float = 0.0, llm=None, model: str | None = N
                 staged[d["id"]] = got
         spend = {"usd": round(llm.tally.cost(), 4), "calls": llm.tally.total_calls, "cache_hits": llm.tally.cache_hits,
                  "halt": halt["reason"]}
+        if llm.uses_cli:
+            spend.update(backend="claude-cli", failures=llm.tally.failures, claude_seconds=llm.tally.seconds)
     now = db.now_iso()
     rows = []
     by_id = {x["id"]: x for x in docs}

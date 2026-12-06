@@ -1025,10 +1025,27 @@ def _brief(gaz: M.Gazetteer, eid: str) -> str:
             f"NHAI status {e.status_key})")
 
 
-def enrich_llm(eng, *, budget_usd: float = 1.0, max_docs: int = 400, model: str | None = None, llm=None,
+LLM_DAILY_CALLS = 100  # Claude Code runs a day (the API path's $1 bought about 60-140 calls)
+
+
+def _llm_user(gaz: M.Gazetteer, c: dict, d: dict) -> tuple[str, str]:
+    """(the document's text, the request) for one candidate document."""
+    text = f"{d['title']}\n{d['body'] or ''}"
+    excerpt = _excerpt(gaz, c["entities"], text)
+    user = (f"Prompt version {LLM_PROMPT_VERSION}\nCandidates:\n" + "\n".join(_brief(gaz, e) for e in c["entities"]) +
+            f"\n\nDocument source: {d['source']} ({d['kind']}); document date: {d['published_at'] or 'unknown'}\n"
+            f"Title: {d['title']}\n\nText:\n{excerpt}")
+    return text, user
+
+
+def enrich_llm(eng, *, budget_usd: float = 1.0, max_calls: int = LLM_DAILY_CALLS, max_docs: int = 400,
+               model: str | None = None, llm=None, parallel: int | None = None, minutes: float | None = None,
                log=print) -> dict:
-    """Read candidate documents with the LLM until the budget is spent. Returns calls / tokens / $ (cache hits are
-    free and not counted)."""
+    """Read candidate documents with the model. Headless Claude Code (the default backend, llm.py / claude_cli.py):
+    at most `max_calls` runs, `parallel` at a time, none started after `minutes`; the paid API (only with
+    TRACKER_LLM_BACKEND=api): until `budget_usd` is spent. Returns calls / tokens / $ (cache hits are free and not
+    counted). Never raises for a model failure: what is not read stays pending for a later run."""
+    from . import claude_cli
     from .llm import EXTRACT_MODEL, LLM, LLMUnavailable
     from .money import to_rupees
 
@@ -1043,10 +1060,10 @@ def enrich_llm(eng, *, budget_usd: float = 1.0, max_docs: int = 400, model: str 
     pending = {"llm_pending_docs": len(cands), "llm_pending_entities": len({e for c in cands for e in c["entities"]})}
     if llm is None:
         try:
-            llm = LLM.from_env(max_calls=100000, engine=eng, log=watch)
+            llm = LLM.from_env(max_calls=100000 if claude_cli.api_enabled() else max_calls, engine=eng, log=watch)
         except LLMUnavailable as exc:
             log(f"[enrich/llm] off: {exc}")
-            return {"calls": 0, "cost_usd": 0.0, "note": "no API key", **pending}
+            return {"calls": 0, "cost_usd": 0.0, "note": str(exc)[:200], **pending}
     else:
         llm.log = watch
     model = model or EXTRACT_MODEL
@@ -1054,16 +1071,24 @@ def enrich_llm(eng, *, budget_usd: float = 1.0, max_docs: int = 400, model: str 
         gaz = M.build(conn)
     with eng.connect() as conn:
         docs = {d["id"]: d for d in _doc_rows(conn, [c["doc_id"] for c in cands])}
+    users = {c["doc_id"]: _llm_user(gaz, c, docs[c["doc_id"]]) for c in cands if c["doc_id"] in docs}
     stats = Counter()
+    if llm.uses_cli:  # Claude Code: the uncached requests a few at a time, within the call cap and the time limit
+        stats["prefetch"] = llm.prefetch([("enrich_events", model, LLM_SYSTEM, users[c["doc_id"]][1], LLM_EVENT_SCHEMA,
+                                           6000) for c in cands if c["doc_id"] in users],
+                                         parallel=parallel or claude_cli.PARALLEL,
+                                         minutes=claude_cli.STEP_MINUTES if minutes is None else minutes)
+        halt["reason"] = halt["reason"] or llm.halt_reason
+    not_asked = []
     now = db.now_iso()
     consecutive_failures = 0
-    for i, c in enumerate(cands):
-        if llm.tally.cost() >= budget_usd:
+    for i, c in enumerate(cands):  # (Claude Code: asked above; every candidate with an answer is read, the rest wait)
+        if not llm.uses_cli and llm.tally.cost() >= budget_usd:
             stats["stopped_at_budget"] = 1
             pending = {"llm_pending_docs": len(cands) - i,
                        "llm_pending_entities": len({e for c2 in cands[i:] for e in c2["entities"]})}
             break
-        if halt["reason"] or consecutive_failures >= 2:
+        if not llm.uses_cli and (halt["reason"] or consecutive_failures >= 2):
             stats["stopped_on_error"] = 1
             pending = {"llm_pending_docs": len(cands) - i,
                        "llm_pending_entities": len({e for c2 in cands[i:] for e in c2["entities"]})}
@@ -1073,14 +1098,12 @@ def enrich_llm(eng, *, budget_usd: float = 1.0, max_docs: int = 400, model: str 
         d = docs.get(c["doc_id"])
         if d is None:
             continue
-        text = f"{d['title']}\n{d['body'] or ''}"
-        excerpt = _excerpt(gaz, c["entities"], text)
-        user = (f"Prompt version {LLM_PROMPT_VERSION}\nCandidates:\n" + "\n".join(_brief(gaz, e) for e in c["entities"]) +
-                f"\n\nDocument source: {d['source']} ({d['kind']}); document date: {d['published_at'] or 'unknown'}\n"
-                f"Title: {d['title']}\n\nText:\n{excerpt}")
-        f0 = llm.tally.failures
+        text, user = users[c["doc_id"]]
+        f0, s0 = llm.tally.failures, llm.tally.skipped
         res = llm.call("enrich_events", model, LLM_SYSTEM, user, LLM_EVENT_SCHEMA, 6000)
         consecutive_failures = consecutive_failures + 1 if llm.tally.failures > f0 else 0
+        if llm.tally.skipped > s0:
+            not_asked.append(c)
         if not res:
             continue
         stats["docs_read"] += 1
@@ -1160,11 +1183,20 @@ def enrich_llm(eng, *, budget_usd: float = 1.0, max_docs: int = 400, model: str 
         stats["costs"] += len(cost_rows)
     else:
         pending = {"llm_pending_docs": 0, "llm_pending_entities": 0}
+    if llm.uses_cli:
+        pending = {"llm_pending_docs": len(not_asked), "llm_pending_entities": len({e for c in not_asked for e in c["entities"]})}
+        if not_asked and (halt["reason"] or (stats["prefetch"].get("stopped") or "").startswith("two failed")):
+            stats["stopped_on_error"] = 1
+        elif not_asked:
+            stats["stopped_at_budget"] = 1  # the call cap or the time limit
     t = llm.tally
     out = {**dict(stats), **pending, "failures": t.failures, "halt_reason": halt["reason"], "calls": t.total_calls, "cache_hits": t.cache_hits,
            "input_tokens": sum(t.input_tokens.values()), "output_tokens": sum(t.output_tokens.values()),
            "cost_usd": round(t.cost(), 4), "by_model": {m: {"calls": t.calls[m], "in": t.input_tokens.get(m, 0),
                                                             "out": t.output_tokens.get(m, 0)} for m in t.calls}}
+    if llm.uses_cli:
+        out["backend"] = "claude-cli"
+        out["claude_seconds"] = t.seconds
     log(f"[enrich/llm] {out}")
     return out
 

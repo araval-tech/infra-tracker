@@ -16,7 +16,9 @@ How a title is made (`readable`):
   1. the LLM rewrite (`rewrite_pending`, `tracker tenders titles`): Claude Haiku for titles written in English,
      Claude Sonnet for titles written in Hindi (`model_for`), 20 titles per request, cached in `tender_title_rewrites`
      by a hash of the official title and the prompt version, so each title is sent once and a daily run sends only
-     new ones (budget-capped). Nothing is sent without a key.
+     new ones. Each request is a headless Claude Code run (`claude -p`, the Claude subscription login; claude_cli.py)
+     with the model's alias (haiku / sonnet), capped in runs, 3 at a time, none started after 20 minutes; the paid
+     API (budget-capped in US$, with its key) only when TRACKER_LLM_BACKEND=api, set when the owner asks for it.
   2. the check (`problems`): every number of the official title is in the rewrite, unchanged (no number added); every
      name (a word in none of the word lists of tender_title_words.py) is found again, written in Latin or Devanagari
      (a match of consonant skeletons; a short name, or one read as an ordinary word, exactly); no name is added; the
@@ -1164,7 +1166,11 @@ def estimate_usd(plan: list[tuple[str, list[str]]], batch: bool) -> float:
 
 
 def client_from_env():
+    """The paid Anthropic API client: only with TRACKER_LLM_BACKEND=api (the owner asked for the API); raises
+    LLMUnavailable otherwise or without a key."""
+    from .claude_cli import require_api
     from .llm import LLMUnavailable, load_api_key
+    require_api()
     key = load_api_key()
     if not key:
         raise LLMUnavailable("no ANTHROPIC_API_KEY in the environment or ~/.config/infra-tracker/anthropic.env")
@@ -1186,20 +1192,40 @@ def _tally(stats: dict, model: str, usage: tuple[int, int], batch: bool) -> None
     stats["cost_usd"] = round(stats["cost_usd"] + (usage[0] * pin + usage[1] * pout) / 1e6 * (0.5 if batch else 1.0), 6)
 
 
-def rewrite_pending(engine, *, client=None, budget_usd: float = 0.25, use_batch: bool | None = None,
-                    limit: int | None = None, per_request: int = PER_REQUEST, workers: int = 4,
+DAILY_CALLS = 40  # Claude Code runs a day (800 titles)
+
+
+def rewrite_pending(engine, *, client=None, budget_usd: float = 0.25, max_calls: int = DAILY_CALLS,
+                    use_batch: bool | None = None, limit: int | None = None, per_request: int = PER_REQUEST,
+                    workers: int = 4, parallel: int | None = None, minutes: float | None = None,
                     poll_s: float = 30.0, max_wait_s: float = 3 * 3600, state_dir: Path | None = None,
                     log: Callable[[str], None] = print) -> dict:
-    """Send the titles that have no rewrite yet (this prompt version) to the LLM and store the answers. Sends no more
-    than `budget_usd` buys at the estimated rate (newest first is not needed: the store is keyed by title). Large runs
-    (more than 40 requests, or `use_batch`) go through the Message Batches API (half price; polled until done or
-    `max_wait_s`, the request plan kept under `state_dir` so `collect` can finish it later); small daily runs are
-    sent directly, a failed request split in two once."""
+    """Send the titles that have no rewrite yet (this prompt version) to the model and store the answers.
+
+    Headless Claude Code (the default, or a `claude_cli.ClaudeCLI` as `client`): at most `max_calls` requests,
+    `parallel` at a time, none started after `minutes`; a usage limit stops the rest. The paid API (only with
+    TRACKER_LLM_BACKEND=api, or an API client given): no more than `budget_usd` buys at the estimated rate (newest
+    first is not needed: the store is keyed by title); large runs (more than 40 requests, or `use_batch`) go through
+    the Message Batches API (half price; polled until done or `max_wait_s`, the request plan kept under `state_dir` so
+    `collect` can finish it later); small daily runs are sent directly. A failed request is split in two once."""
+    from . import claude_cli
     todo = pending(engine, limit)
     stats = _new_stats(len(todo))
     if not todo:
         return stats
     plan = plan_requests(todo, per_request)
+    if isinstance(client, claude_cli.ClaudeCLI) or (client is None and not claude_cli.api_enabled()):
+        if len(plan) > max_calls:
+            stats["stopped"] = (f"call cap {max_calls} covers {sum(len(t) for _, t in plan[:max_calls])} of "
+                                f"{len(todo)} titles; the rest go on a later run")
+            plan = plan[:max_calls]
+        if not plan:
+            return stats
+        client = client or claude_cli.ClaudeCLI.from_env()  # raises LLMUnavailable (claude_cli.Unavailable)
+        stats["backend"] = "claude-cli"
+        deadline = time.monotonic() + 60 * (claude_cli.STEP_MINUTES if minutes is None else minutes)
+        _run_direct(engine, client, plan, stats, parallel or claude_cli.PARALLEL, log, deadline=deadline)
+        return stats
     batch = use_batch if use_batch is not None else len(plan) > 40
     if estimate_usd(plan, batch) > budget_usd:
         kept, spent = [], 0.0
@@ -1223,7 +1249,15 @@ def rewrite_pending(engine, *, client=None, budget_usd: float = 0.25, use_batch:
 
 
 def _one(client, model: str, titles: list[str]):
-    """One direct request: (items, usage, error)."""
+    """One direct request: (items, usage, error). `client`: a claude_cli.ClaudeCLI or an Anthropic client."""
+    from .claude_cli import ClaudeCLI
+    if isinstance(client, ClaudeCLI):
+        res = client.ask(system_prompt(), user_prompt(titles), SCHEMA, model=model)
+        u = (res.input_tokens, res.output_tokens)
+        if not res.ok:
+            return None, u, ("limit: " if res.limit else "") + str(res.error)
+        items = parse_items(res.text or "", titles)
+        return (items or None), u, (None if items else "no items")
     try:
         resp = client.messages.create(**request_params(titles, model))
     except Exception as exc:  # noqa: BLE001
@@ -1236,14 +1270,24 @@ def _one(client, model: str, titles: list[str]):
     return (items or None), u, (None if items else "no items")
 
 
-def _run_direct(engine, client, plan, stats, workers, log):
+def _run_direct(engine, client, plan, stats, workers, log, deadline: float | None = None):
+    """The requests `workers` at a time. With a `deadline` (time.monotonic()), none starts after it; a usage limit
+    (Claude Code) stops the requests not started (both count as "not_sent")."""
     from concurrent.futures import ThreadPoolExecutor
+
+    from .claude_cli import ClaudeCLI, cli_model
+    label = (lambda m: f"claude-code/{cli_model(m)}") if isinstance(client, ClaudeCLI) else (lambda m: m)
+    halt: dict = {}
 
     def run(req, split=True):
         model, titles = req
+        if halt or (deadline is not None and time.monotonic() > deadline):
+            return [(model, titles, None, None, halt.get("why") or "time limit")]
         items, u, err = _one(client, model, titles)
+        if err and err.startswith("limit: "):
+            halt.setdefault("why", err)
         out = [(model, titles, items, u, err)]
-        if err and split and len(titles) > 1:  # once: halves (a long answer cut off, a bad item)
+        if err and not halt and split and len(titles) > 1:  # once: halves (a long answer cut off, a bad item)
             h = len(titles) // 2
             out += run((model, titles[:h]), False) + run((model, titles[h:]), False)
         return out
@@ -1251,6 +1295,11 @@ def _run_direct(engine, client, plan, stats, workers, log):
     with ThreadPoolExecutor(max_workers=max(1, workers)) as ex:
         for results in ex.map(run, plan):
             for model, titles, items, u, err in results:
+                if u is None:  # not started
+                    stats["not_sent"] = stats.get("not_sent", 0) + len(titles)
+                    stats["stopped"] = stats["stopped"] or f"{err}: the rest go on a later run"
+                    continue
+                model = label(model)
                 stats["requests"] += 1
                 _tally(stats, model, u, False)
                 if err:

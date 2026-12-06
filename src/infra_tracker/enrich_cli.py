@@ -82,11 +82,17 @@ def extract():
 
 
 @app.command()
-def llm(budget: float = typer.Option(1.0, "--budget", help="Stop when this many US$ are spent (cache hits are free)."),
+def llm(budget: float = typer.Option(1.0, "--budget", help="Paid API only (TRACKER_LLM_BACKEND=api): stop when this "
+                                    "many US$ are spent (cache hits are free)."),
+        calls: int = typer.Option(100, "--calls", help="Claude Code (the default): at most this many `claude -p` runs."),
+        minutes: float = typer.Option(20.0, help="Claude Code: no run starts after this many minutes."),
+        parallel: int = typer.Option(3, help="Claude Code: runs at a time."),
         max_docs: int = typer.Option(400, help="Candidate documents to consider.")):
-    """LLM disambiguation + extraction on candidate documents (quote-verified). Stops at the first credit error."""
+    """LLM disambiguation + extraction on candidate documents (quote-verified). Stops at the first usage-limit or
+    credit error."""
     from . import enrich_extract as X
-    _print(X.enrich_llm(_eng(), budget_usd=budget, max_docs=max_docs))
+    _print(X.enrich_llm(_eng(), budget_usd=budget, max_calls=calls, minutes=minutes, parallel=parallel,
+                        max_docs=max_docs))
 
 
 @app.command("corrections")
@@ -116,23 +122,32 @@ def rosters():
 
 
 @app.command()
-def daily(llm_budget: float = typer.Option(1.0, "--llm-budget", help="US$ cap for the LLM step (0 = off)."),
+def daily(llm_calls: int = typer.Option(100, "--llm-calls", help="Most `claude -p` runs for the model step (Claude "
+                                        "Code, the default backend; 0 = off). At most 3 at a time, none started "
+                                        "after 20 minutes."),
+          llm_budget: float = typer.Option(1.0, "--llm-budget", help="US$ cap for the model step when the paid API is "
+                                           "on (TRACKER_LLM_BACKEND=api, only when the owner asks; 0 = off)."),
           news: str = typer.Option("due", help="due (today's share of the plan) | all | off")):
-    """The daily enrichment step (scripts/daily.sh): crawls, tender links, corrections, extraction, LLM <= $1."""
+    """The daily enrichment step (scripts/daily.sh): crawls, tender links, corrections, extraction, then the model on
+    candidate documents (<= 100 Claude Code runs)."""
     from .enrich_run import run
-    _print(run(_eng(), mode="daily", llm_budget=llm_budget, news=news))
+    _print(run(_eng(), mode="daily", llm_calls=llm_calls, llm_budget=llm_budget, news=news))
 
 
 @app.command()
-def backfill(llm_budget: float = typer.Option(15.0, "--llm-budget"),
+def backfill(llm_calls: int = typer.Option(1000, "--llm-calls", help="Most `claude -p` runs (Claude Code)."),
+             llm_minutes: float = typer.Option(240.0, "--llm-minutes", help="Claude Code: no run starts after this."),
+             llm_budget: float = typer.Option(15.0, "--llm-budget", help="US$ cap, paid API only "
+                                              "(TRACKER_LLM_BACKEND=api)."),
              since: str = typer.Option("2021-11-01", help="PIB: first release date."),
              sansad_max: int = typer.Option(500, help="Parliament answers to read."),
              news: str = typer.Option("all", help="all | due | off"),
              step: list[str] = typer.Option(None, "--step", help="Only these steps (corridors, pib, pib_keywords, "
                                                                  "sansad, news, tenders, corrections, extract, llm, attach).")):
-    """One-off backfill: PIB ~5 years, Parliament answers, the whole news plan, LLM <= $15."""
+    """One-off backfill: PIB ~5 years, Parliament answers, the whole news plan, <= 1,000 Claude Code runs."""
     from .enrich_run import run
-    _print(run(_eng(), mode="backfill", llm_budget=llm_budget, pib_since=date.fromisoformat(since),
+    _print(run(_eng(), mode="backfill", llm_calls=llm_calls, llm_minutes=llm_minutes, llm_budget=llm_budget,
+               pib_since=date.fromisoformat(since),
                sansad_max=sansad_max, news=news, steps=tuple(step) if step else None))
 
 

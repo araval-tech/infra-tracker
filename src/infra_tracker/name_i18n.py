@@ -174,6 +174,8 @@ def _variants(word: str, lang: str = "") -> set[str]:
     w = word.lower()
     if re.search(r"aon$|ao$", w):
         out.add(tt.skeleton(re.sub(r"aon$|ao$", "av", w)))
+    if re.search(r"[ou]a", w) and not tt._DEVA.search(w):
+        out.add(tt.skeleton(re.sub(r"([ou])a", r"\1va", w)))  # Goa गोवा, Kuakhia: a v between the vowels
     if "rh" in w and lang != "hi":
         out.add(tt.skeleton(w.replace("rh", "dh")))  # Hindi ढ़ (Azamgarh आजमगढ़) is ఢ / ઢ / ঢ elsewhere
     if "w" in w and not tt._DEVA.search(w):
@@ -224,7 +226,7 @@ NAME_ABBR = frozenset("rly jn stn br rd dist distt vill govt hwy sec pkg ch km k
 # words of Hindi or Indian English that project names use as ordinary words (they are translated)
 NAME_WORDS_HI = frozenset("vidhan sabha marg path setu pul nagar chowk chauraha tiraha mode moda nala nalla sadak "
                           "pariyojana yojana greenfield brownfield accesscontrolled purab paschim pashchim dakshin "
-                          "uttari".split())
+                          "uttari north south east west central upper lower".split())
 
 
 def nh_codes(s: str) -> Counter:
@@ -316,7 +318,7 @@ def _number_problems(source: str, out: str) -> list[str]:
     return []
 
 
-def _ordinary(w: str) -> bool:
+def _ordinary(w: str, fuzzy: bool = True) -> bool:
     """A Latin word that is an ordinary word of a name rather than a name: in the project-name lists, a short form
     (Rly, Jn), or an English word misspelt ("Coonstruction"): its consonants are an English word's, or one letter
     off one of five letters or more. Such a word is translated, not kept."""
@@ -325,19 +327,34 @@ def _ordinary(w: str) -> bool:
     lw = w.lower()
     if lw in name_words() or lw in NAME_ABBR or lw in NAME_WORDS_HI:
         return True
-    if len(w) < 6:
+    if len(w) < 6 or not fuzzy:
         return False
     sk = tt.skeleton(w)
     return len(sk) >= 5 and (sk in tt._en_skeletons() or any(v in tt._en_skeleton_deletes() for v in tt._deletes(sk)))
 
 
+def _states_in(source: str, out: str, lang: str) -> set[str]:
+    """The words of the state names of `source` that `out` writes as the site's reviewed strings do ("West Bengal" as
+    পশ্চিমবঙ্গ, Paschimbanga): those are found, though their letters differ."""
+    words: set[str] = set()
+    st = state_strings().get(lang, {})
+    o = unicodedata.normalize("NFC", out)
+    for en, loc in st.items():
+        if en in source and loc and (loc in o or loc.replace(" ", "") in o.replace(" ", "")):
+            words |= set(re.findall(r"[A-Za-z]+", en))
+    return words
+
+
 def _name_problems(source: str, out: str, lang: str, may: set[str]) -> list[str]:
     pool = _pool(out, lang)
     kept = {w.upper() for w in _LATIN_WORD.findall(tt._undot(out))}
+    states = _states_in(source, out, lang)
 
     def found(w: str) -> bool:
         if w.upper() in may and w.upper() in kept:
             return True  # a code kept in Latin letters
+        if w in states:
+            return True
         return _found(w, pool, lang)
 
     toks = tt.name_tokens(source)
@@ -412,7 +429,8 @@ def check_place(source: str, out: str | None, lang: str) -> list[str]:
         o = _PLACE_TAIL.sub("", o)
     probs = _script_problems(o, lang, set())
     probs += _number_problems(base, o)
-    toks = [w for w in tt._tokens(base) if not tt._common(w) and not _ordinary(w)] or tt._tokens(base)
+    # (a place's words are compared without the misspelling guess of `_ordinary`: "Parganas" is a name here)
+    toks = [w for w in tt._tokens(base) if not tt._common(w) and not _ordinary(w, fuzzy=False)] or tt._tokens(base)
     pool = _pool(o, lang)
     lost = [w for w in toks if tt.skeleton(w) and not _found(w, pool, lang)]
     if lost:
@@ -1283,13 +1301,16 @@ def check_dir(out_dir: Path, sample: int = 300) -> list[str]:
 
 # ------------------------------------------------------------------------------------------------ dump / import
 def dump(engine, path: Path, kinds: Iterable[str] | None = None) -> int:
+    """Write the stored translations to a JSON-lines file (gzip when the name ends in .gz)."""
     from sqlalchemy import select
     n = 0
     t = db.name_translations
     q = select(t)
     if kinds:
         q = q.where(t.c.kind.in_(list(kinds)))
-    with engine.connect() as conn, open(path, "w", encoding="utf-8") as f:
+    import gzip
+    opener = gzip.open if str(path).endswith(".gz") else open
+    with engine.connect() as conn, opener(path, "wt", encoding="utf-8") as f:
         for r in conn.execute(q):
             f.write(json.dumps(dict(r._mapping), ensure_ascii=False) + "\n")
             n += 1
@@ -1298,8 +1319,12 @@ def dump(engine, path: Path, kinds: Iterable[str] | None = None) -> int:
 
 def import_file(engine, path: Path) -> int:
     cols = {c.name for c in db.name_translations.columns}
+    import gzip
     rows = []
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
+    opener = gzip.open if str(path).endswith(".gz") else open
+    with opener(path, "rt", encoding="utf-8") as f:
+        lines = f.read().splitlines()
+    for line in lines:
         if line.strip():
             r = {k: v for k, v in json.loads(line).items() if k in cols}
             if r.get("kind") and r.get("source_hash") and r.get("lang") and r.get("prompt_version"):

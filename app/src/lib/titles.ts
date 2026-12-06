@@ -11,3 +11,11 @@ export const titleOf = (t: T, title: string, k?: TitleParts | null): string => (
 /** The official English name to show beside titleOf's title: the official name itself when that is what titleOf
  *  translated, the corridor's when only it was; null on English pages and when nothing is translated. */
 export const officialOf = (t: T, title: string, k?: TitleParts | null): string | null => (k ? t.official(k.name) : t.official(title));
+
+/** A package's label as NHAI writes it ("Pkg 3", "Pkg-XV-A") in the page's words ("Package 3"); any other label (a
+ *  name) in the page's language where it has one, else as written. */
+export const packageLabel = (t: T, label: string): string => {
+  const m = /^Pkg[\s-]*0*(.+)$/i.exec(label.trim());
+  return m ? t('related.package_n', {n: m[1]}) : t.named(label);
+};
+

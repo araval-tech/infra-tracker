@@ -7,6 +7,7 @@ import {date, dots, money, num} from '@/i18n';
 import type {Roster, RosterMissing, RosterPackage} from '@/lib/model-extra';
 import {projectHref} from '@/lib/paths';
 import {SrcLinks} from '../evidence';
+import {packageLabel} from '@/lib/titles';
 import {Section} from './frame';
 
 const dec = (x: number) => num(x, x % 1 ? ((x * 10) % 1 ? 2 : 1) : 0);
@@ -84,7 +85,7 @@ export function RosterSection({r, t}: {r: Roster | null | undefined; t: T}) {
             {r.missing.map((e, i) => (
               <li key={i} className="b-row" data-state={e.state}>
                 <span className="b-name">
-                  {e.label} <SrcLinks sources={e.src} t={t} />
+                  {packageLabel(t, e.label)} <SrcLinks sources={e.src} t={t} />
                 </span>
                 {where(t, e) ? <span className="b-meta">{where(t, e)}</span> : null}
                 {given(t, e) ? <span className="b-meta">{given(t, e)}</span> : null}
@@ -117,10 +118,10 @@ export function RosterSection({r, t}: {r: Roster | null | undefined; t: T}) {
                 <span className="b-name">
                   {e.page ? (
                     <Link prefetch={false} href={projectHref(e.id)}>
-                      {e.label}
+                      {packageLabel(t, e.label)}
                     </Link>
                   ) : (
-                    e.label
+                    packageLabel(t, e.label)
                   )}{' '}
                   <SrcLinks sources={e.src} t={t} max={2} />
                 </span>

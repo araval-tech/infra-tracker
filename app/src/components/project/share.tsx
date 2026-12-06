@@ -8,9 +8,10 @@ import {track} from '@/lib/analytics';
 export function Share({text, path, ogPath}: {text: string; path: string; ogPath: string}) {
   const t = useT();
   const [copied, setCopied] = useState(false);
-  // `via` marks where a shared link came from (wa = the WhatsApp button, link = Copy link), so the edge logs can count
-  // the visits shared links bring (kch-analytics, "WhatsApp and shared links"). No cookie, no id: the same tag for
-  // everyone. Pages name their canonical address, so search engines ignore the tag.
+  // `via` marks where a shared link came from (wa = the WhatsApp button, link = Copy link), so the site can count the
+  // visits shared links bring (components/share-arrival.tsx -> POST /api/hit, a counter per day and page; read by
+  // kch-analytics, "WhatsApp and shared links"). No cookie, no id: the same tag for everyone. Pages name their
+  // canonical address, so search engines ignore the tag.
   const url = (via: 'wa' | 'link') => {
     const u = new URL(asset(path), location.href);
     u.searchParams.set('via', via);

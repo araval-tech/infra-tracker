@@ -70,6 +70,22 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+  worker:
+    name: Worker /api tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      # /api/tellus and /api/hit (the Worker and the Pages Functions run the same code) on SQLite built from
+      # app/migrations/; no Cloudflare, no secrets
+      - name: node --test
+        run: node --test deploy/worker/test/api.test.mjs
+
   i18n:
     name: Translations (all 7 languages)
     runs-on: ubuntu-latest

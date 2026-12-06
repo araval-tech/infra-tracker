@@ -16,7 +16,7 @@ import '@/components/hubs/pages.css';
 // and the advertising part src/lib/ads.ts (which pages, when ads are personalised): change one, change the other, and
 // move UPDATED.
 const t = pageT;
-const UPDATED = '2026-12-05';
+const UPDATED = '2026-12-06';
 const EMAIL = 'contact@araval.in';
 // the links AdSense's required privacy content names (support.google.com/adsense/answer/1348695), and Google's list of
 // the other ad companies AdSense lets serve ads (third-party ad serving is not turned off for this site: privacy.ads_7)
@@ -142,6 +142,8 @@ export default async function Privacy({params}: {params: Promise<{lang?: string}
 
         <h2 id="hosting">{t('privacy.host_title')}</h2>
         <p>{t('privacy.host_body')}</p>
+        {/* the shared-link counter (components/share-arrival.tsx, functions/api/hit.js) */}
+        <p data-slot="shared-links">{t('privacy.shared_body')}</p>
 
         <h2 id="never">{t('privacy.not_title')}</h2>
         <ul>

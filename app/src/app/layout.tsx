@@ -8,6 +8,7 @@ import {vtScript} from '@/lib/vt-script';
 import {SITE_URL} from '@/lib/paths';
 import {CONSENT_ON, CONSENT_SCRIPT} from '@/lib/analytics';
 import {ADS_ON, ADS_SCRIPT} from '@/lib/ads';
+import {ShareArrival} from '@/components/share-arrival';
 
 const t = getT(DEFAULT_LOCALE);
 
@@ -60,7 +61,12 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
             Accept, and the ad script itself added after the page has loaded */}
         {ADS_ON ? <script dangerouslySetInnerHTML={{__html: ADS_SCRIPT}} /> : null}
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* a visit through a shared link (?via=wa / ?via=link): counted once per day and page, then the tag leaves the
+            address bar (components/share-arrival.tsx); renders nothing */}
+        <ShareArrival />
+      </body>
     </html>
   );
 }

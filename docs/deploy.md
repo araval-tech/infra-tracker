@@ -201,7 +201,7 @@ lists the only paths that run Functions:
 | `/data/projects/*`, `/data/rail/projects/*`, `/data/tenders/d/*`, `/og/*` | served from the R2 bucket (docs/r2.md) |
 | `/geo/basemap.pmtiles`, `/data/geo/routes.pmtiles` | HTTP Range for the map tiles |
 | `/hi/*` … `/gu/*` | a translated page that left the export redirects to the English one |
-| `/api/*` | the Tell-us form |
+| `/api/*` | the Tell-us form and the shared-link counter (`/api/hit`) |
 
 That is about 11,000–15,000 requests a day at December 2026 traffic, mostly map tiles. Side effects:
 

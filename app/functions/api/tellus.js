@@ -20,13 +20,14 @@ const json = (status, body, extra = {}) =>
     status,
     headers: {'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...extra},
   });
-const fail = (status, error, extra) => json(status, {ok: false, error}, extra);
+export const fail = (status, error, extra) => json(status, {ok: false, error}, extra);
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 const len = (s) => [...s].length; // code points
 
-async function readCapped(request) {
+// readCapped, overLimit and fail are also /api/hit's (app/functions/api/hit.js: it reads and rate-limits the same way)
+export async function readCapped(request, max = MAX_BODY) {
   const declared = Number(request.headers.get('Content-Length') ?? 0);
-  if (declared > MAX_BODY) return null;
+  if (declared > max) return null;
   if (!request.body) return '';
   const reader = request.body.getReader();
   const chunks = [];
@@ -35,7 +36,7 @@ async function readCapped(request) {
     const {done, value} = await reader.read();
     if (done) break;
     total += value.byteLength;
-    if (total > MAX_BODY) {
+    if (total > max) {
       reader.cancel().catch(() => {});
       return null;
     }
@@ -48,7 +49,8 @@ async function readCapped(request) {
 }
 
 // true = over the limit. The IP is only hashed here, in memory; the hash (keyed per UTC day) is what D1 sees.
-async function overLimit(db, env, request) {
+// `scope` keeps another endpoint's counter apart from this one's (/api/hit counts under "hit:", with its own limit).
+export async function overLimit(db, env, request, limit = RATE_LIMIT, scope = '') {
   const ip = request.headers.get('CF-Connecting-IP') ?? '';
   const now = Math.floor(Date.now() / 1000);
   const minute = now - (now % 60);
@@ -59,12 +61,12 @@ async function overLimit(db, env, request) {
   const material = new Uint8Array(salt.length + ipBytes.length);
   material.set(salt);
   material.set(ipBytes, salt.length);
-  const k = hex(await crypto.subtle.digest('SHA-256', material)) + ':' + minute;
+  const k = scope + hex(await crypto.subtle.digest('SHA-256', material)) + ':' + minute;
   const [, hit] = await db.batch([
     db.prepare('DELETE FROM rate_hits WHERE t < ?').bind(minute - 120),
     db.prepare('INSERT INTO rate_hits (k, n, t) VALUES (?, 1, ?) ON CONFLICT (k) DO UPDATE SET n = n + 1 RETURNING n').bind(k, minute),
   ]);
-  return (hit.results?.[0]?.n ?? 0) > RATE_LIMIT;
+  return (hit.results?.[0]?.n ?? 0) > limit;
 }
 
 function singleLine(v, max) {

@@ -938,6 +938,11 @@ job never builds or deploys the site on the operator's machine. Contributors nev
   received; no IP or header. 5 POSTs a minute per client via a D1 counter keyed by a daily-salted SHA-256 of the IP
   (salt = HMAC of the UTC date under the secret `RATE_SALT_KEY`; rows deleted within minutes), because Pages
   Functions cannot use the Workers rate-limiting binding.
+- `functions/api/hit.js`: `POST /api/hit` {via, path} (same-origin JSON ≤ 512 bytes) → the D1 counter `share_hits`
+  (day, via, section, path, n): one visit that arrived through a shared link (`?via=wa` from the WhatsApp button,
+  `?via=link` from "Copy link"; `src/components/share-arrival.tsx` sends it once and drops the tag from the address
+  bar). Nothing about the visitor; 10 a minute per client on the same counter as Tell-us, under its own keys.
+  `docs/analytics.md`, "Shared links".
 - `public/_redirects` (old `/p/corridor-*` ids → `/c/*`) and `public/_headers` are copied into `out/` by the build.
 
 `tracker reports pull` copies rows after the last pulled one (`data/reports-pull-state.json`) to

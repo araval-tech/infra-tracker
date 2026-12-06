@@ -211,12 +211,16 @@ From a checkout of this repository (`gh` fills in `{owner}/{repo}` from it):
 
 ## The Tell-us Worker (once, the maintainer)
 
-`deploy/worker/` is the Tell-us API as a Worker: `src/index.js` imports the Pages Function
-(`app/functions/api/tellus.js`), so the code is the same; `wrangler.toml` binds the same D1 database `REPORTS` and
-claims the route `kaamchaluhai.in/api/*` (no `workers.dev` copy). It is deployed by the workflow **Deploy the Tell-us
-Worker** (`.github/workflows/deploy-worker.yml`; Actions -> Run workflow, from `master`), never from a laptop:
-`wrangler deploy` with the `production` environment's `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, then the
-Worker secret `RATE_SALT_KEY` from the GitHub secret of that name if there is one.
+`deploy/worker/` is the Tell-us API as a Worker: `src/index.js` imports the Pages Functions
+(`app/functions/api/tellus.js`, and `hit.js`, the shared-link counter), so the code is the same; `wrangler.toml`
+binds the same D1 database `REPORTS` and claims the route `kaamchaluhai.in/api/*` (no `workers.dev` copy). It is
+deployed by the workflow **Deploy the Tell-us Worker** (`.github/workflows/deploy-worker.yml`; Actions -> Run
+workflow, from `master`), never from a laptop: the handler tests (`node --test deploy/worker/test/api.test.mjs`, also
+in CI), `wrangler d1 migrations apply kaam-chalu-hai-reports --remote` (the files in `app/migrations/` that D1 has
+not had yet; D1 keeps the list in its `d1_migrations` table), `wrangler deploy` with the `production` environment's
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, then the Worker secret `RATE_SALT_KEY` from the GitHub secret of
+that name if there is one. A change under `app/functions/api/` or `app/migrations/` needs a run of this workflow
+after the merge: the site's own deploy updates only the Pages copy of the Functions, never the Worker or D1.
 
 1. **The token** of the `production` environment was made for Pages and R2. Give it (Cloudflare -> My Profile -> API
    Tokens -> edit) also: **Account - Workers Scripts: Edit**, **Zone kaamchaluhai.in - Workers Routes: Edit**,
@@ -230,6 +234,8 @@ Worker secret `RATE_SALT_KEY` from the GitHub secret of that name if there is on
 Free plan: 100,000 requests a day for the account, shared with the Pages Functions; Tell us sends a handful. Tested
 locally (05-Dec-2026, `wrangler dev --local` with a local D1): 201 and the row in D1, 429 after 5 a minute, 405 for
 GET, 404 for other `/api/` paths. The workflow's bundle was checked with `wrangler deploy --dry-run` (06-Dec-2026).
+`/api/hit` the same way (06-Dec-2026, `d1 migrations apply --local` then `wrangler dev --local`): 204 and the counter
+row, 400 for an unknown tag, 403 for another origin, 405 for GET.
 
 ## Cutover (the maintainer)
 

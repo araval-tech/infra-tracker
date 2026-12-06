@@ -153,6 +153,34 @@ end of reading pages, and `/privacy/`'s "Contributions (Razorpay)" section.
 4. Set the GitHub variable `NEXT_PUBLIC_ADSENSE_CLIENT` = `ca-pub-1206272920497963` in the `production`
    environment (`docs/deploy.md`, "One-time setup"); the next deploy switches ads on.
 
+## Shared links (WhatsApp and Copy link)
+
+How many shares there are, and how many visits shared links bring, without cookies and without consent: nothing in
+it is about a person.
+
+- **The tag.** The share buttons on a page (`app/src/components/project/share.tsx`) add `?via=wa` to the link the
+  WhatsApp button sends and `?via=link` to the one "Copy link" copies. The same tag for everyone; pages name their
+  canonical address, so search engines ignore it.
+- **The count.** A page opened with the tag (`app/src/components/share-arrival.tsx`, in the root layout: every page,
+  every language, Pages and server builds) sends one `POST /api/hit` `{via, path}` (the path without its query,
+  language prefix kept), with no cookie and no referrer, then takes `via` out of the address bar
+  (`history.replaceState`), so an address copied from there later is not counted again. Crawlers, link-preview
+  fetchers and automated browsers (`navigator.webdriver`) send nothing. `app/functions/api/hit.js` (the Worker and
+  the Pages Function run it) checks the origin, the tag and the path (a known section of the site, at most 200
+  characters), rate-limits 10 a minute per client on Tell-us's counter under its own keys, and adds 1 to
+  `share_hits(day, via, section, path, n)` in D1 (`app/migrations/0002_share_hits.sql`; day = UTC date). No IP
+  address, user agent, cookie, referrer, id or time of day is stored. `/privacy/` says so (`privacy.shared_body`).
+- **Shares.** Cloudflare's free plan cannot show query strings in its edge analytics, but a WhatsApp link preview is
+  visible there: the request for the page with the user agent `WhatsApp/…`. That is the count of shares into
+  WhatsApp (with or without the button).
+- **Reading them.** The maintainer's `kch-analytics` report has a section "WhatsApp and shared links": previews per
+  day and page from the edge logs, arrivals per day, tag and page from D1 (read-only). Limits: a forwarded message
+  reuses its preview, so previews undercount shares; arrivals count first visits that kept the tag (an app that
+  strips the query, or a browser without JavaScript, is not counted), and a visitor who opens the same link twice is
+  counted twice.
+- **Deploy.** The Worker and the D1 table go out with the workflow "Deploy the Tell-us Worker" (it applies the
+  migration first); until then `/api/hit` answers 404 and nothing is counted.
+
 ## Support (contributions)
 
 `/support/` in every language says why the site needs money, what contributions pay for, that they go to Araval

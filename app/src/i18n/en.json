@@ -2878,6 +2878,7 @@
     "browser_body": "Followed pages, your last visit date, your theme and your cookie choice are kept in your browser's storage only; clearing the site's data removes them.",
     "host_title": "Hosting",
     "host_body": "Cloudflare serves the site. Its servers see your IP address and the page requested, and keep short-lived security logs, which are not used to follow visitors.",
+    "shared_body": "Links from the “Share on WhatsApp” and “Copy link” buttons carry a “via” tag, and the site counts, per day and page, how many visits arrive through such links: no cookie, and nothing about the visitor.",
     "not_title": "Names withheld",
     "not_items": [
       "No private individual is named: where a public record names one, the name is withheld."

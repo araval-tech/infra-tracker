@@ -1,6 +1,8 @@
 # Deploys the Tell-us Worker (deploy/worker/: route kaamchaluhai.in/api/*, D1 database REPORTS) with wrangler, by hand
 # only: Actions -> Deploy the Tell-us Worker -> Run workflow (docs/deploy-server.md, "The Tell-us Worker"). Nobody runs
-# wrangler deploys from a laptop. Uses the Cloudflare secrets of the `production` environment, as the Pages deploy
+# wrangler deploys from a laptop. Before the deploy it tests the /api handlers and applies the D1 migrations
+# (app/migrations/, the ones D1 has not had yet; none = nothing to do), so the new code never meets an old database.
+# Uses the Cloudflare secrets of the `production` environment, as the Pages deploy
 # (deploy.yml): CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. The token needs, besides what the Pages deploy uses:
 # Account - Workers Scripts: Edit; Zone kaamchaluhai.in - Workers Routes: Edit; Account - D1: Edit (read and write).
 # When the secret RATE_SALT_KEY is set (in that environment or the repository), it becomes the Worker's secret of the
@@ -60,6 +62,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
+      - name: Test the /api handlers
+        working-directory: .
+        run: node --test deploy/worker/test/api.test.mjs
+      - name: Apply the D1 migrations (wrangler d1 migrations apply --remote)
+        run: npx --yes "$WRANGLER" d1 migrations apply kaam-chalu-hai-reports --remote
       - name: Deploy (wrangler deploy)
         run: npx --yes "$WRANGLER" deploy
       - name: Set the secret RATE_SALT_KEY
@@ -71,13 +78,15 @@ jobs:
           fi
         env:
           RATE_SALT_KEY: ${{ secrets.RATE_SALT_KEY }}
-      - name: Check /api/tellus answers
+      - name: Check /api/tellus and /api/hit answer
         run: |
-          # a GET is refused (405) by the handler: the Worker's, or the Pages Function's (the same code) while the
+          # a GET is refused (405) by each handler: the Worker's, or the Pages Function's (the same code) while the
           # site is still on Pages; a 404 or 5xx here means neither answers
-          code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 -A 'kaam-chalu-hai-deploy (+https://github.com/araval-tech/infra-tracker)' https://kaamchaluhai.in/api/tellus || true)"
-          echo "GET https://kaamchaluhai.in/api/tellus: $code"
-          case "$code" in
-            405) ;;
-            *) echo "::warning::expected 405 from the Worker's handler, got $code (route not active yet?)" ;;
-          esac
+          for p in tellus hit; do
+            code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 -A 'kaam-chalu-hai-deploy (+https://github.com/araval-tech/infra-tracker)' "https://kaamchaluhai.in/api/$p" || true)"
+            echo "GET https://kaamchaluhai.in/api/$p: $code"
+            case "$code" in
+              405) ;;
+              *) echo "::warning::expected 405 from the Worker's /api/$p handler, got $code (route not active yet?)" ;;
+            esac
+          done

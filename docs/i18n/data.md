@@ -86,8 +86,8 @@ The versions that count are `JUDGE_ACCEPTED` (`.2`, `.3`); the newest verdict a 
 Allahabad as इलाहाबाद and Bulandshahar as बुलंदशहर for "spelling"); on the independent check's
 second sample both flag the same 7 of its 8 wrong items (the eighth was a text cut short, no longer translated). A model
 translation is exported only with a passing verdict that counts, for that exact text; a new one waits (in English)
-until the daily run judges it with the current version. The daily export gives a quarter of its budget to this reading
-and does not read again what `.1` refused. `tracker i18n judge --passed-by <version>` / `--refused-by <version>` give
+until it is judged. With an `--i18n-budget` (not used by the daily run: below) the export gives a quarter of it to this
+reading and does not read again what `.1` refused. `tracker i18n judge --passed-by <version>` / `--refused-by <version>` give
 the current version's reading to what an older one passed or refused.
 
 Translations a reviewer found wrong are listed in `config/i18n_rejected.toml` (language and English text) and never
@@ -96,7 +96,7 @@ exported, whatever the check and the judge say.
 ## Tender titles: made, not shown
 
 Tender titles in bn, mr, te, ta and gu (and in hi where the Hindi rewrite was refused) are translated by Claude Haiku
-5.5 and checked, but not exported (`I18N_TITLES=1` exports them; the daily run then also translates new ones). The
+5.5 and checked, but not exported (`I18N_TITLES=1` exports them; with an `--i18n-budget` the export then also translates new ones). The
 independent check of 06-Dec-2026 found 10 of 120 sampled title translations wrong: link roads read as end points or
 as another road, a count reassigned ("1000 mm and 2 Nos. 600 mm"), a district added, "construction" dropped, a cut
 name completed, aspirates dropped in village names. A second reading caught 7 to 8 of the 10 (Sonnet) while refusing
@@ -108,12 +108,20 @@ readable title (and the official one) until a decision; names and places in the 
 ## The store and the daily run
 
 `name_translations`: one row per (kind, sha256 of the source text, language, prompt version), with the source text,
-the output, its origin, the model and the tokens. The citizen export (`tracker citizen-export --i18n-budget 0.6` in
-`scripts/daily.sh`) collects every place, name and title it is about to write, translates the ones the store lacks
-and judges the new translations (at most the budget, three quarters to translating, a quarter to judging; direct
-requests; an API failure or a missing key leaves them in English and never fails the export), checks them all, and
-writes `i18n/names.<lang>.json`, `i18n/places.<lang>.json`, `title_plain` and the
-map's place names. `tracker i18n translate --from <export> --batch` does the same for a large backlog through the
+the output, its origin, the model and the tokens. The citizen export collects every place, name and title it is about
+to write, takes the stored translations, checks them all, keeps those with a passing verdict that counts and not on
+the reject list, and writes `i18n/names.<lang>.json`, `i18n/places.<lang>.json`, `title_plain` and the map's place
+names.
+
+**The daily run makes no model API call.** LLM work is done with Claude Code (subagents, or headless `claude -p` for
+scheduled jobs), not paid API calls, until the owner asks for the API. `scripts/daily.sh` runs the citizen export
+without `--i18n-budget` (default 0), so a place or name new since the one-time run of 06-Dec-2026 is shown in English
+until a later change translates and judges it with headless Claude Code and stores the result in the same tables. The
+LGD step (`tracker i18n lgd`) is a plain web-service read, not a model call, and stays in the daily run.
+
+The API paths stay in the code for when the owner asks for them, and are not run: `--i18n-budget <USD>` translates
+and judges new texts first (three quarters of the budget to translating, a quarter to judging; an API failure or a
+missing key leaves them in English and never fails the export). `tracker i18n translate --from <export> --batch` does the same for a large backlog through the
 Message Batches API (half price); `tracker i18n judge --batch` gives the second reading to a backlog; `tracker i18n status` prints coverage and the
 check's and the judge's reasons; `tracker i18n repair` asks once
 more, with Sonnet and the checker's reasons, for the translations the check refused (or, with `--wrong <file>`, for the

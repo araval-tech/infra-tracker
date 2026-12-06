@@ -185,7 +185,8 @@ def citizen_export_cmd(out: str = typer.Option(None, "--out", help="Directory (d
                        pmtiles: str = typer.Option("auto", help="auto (when tippecanoe is available) | yes | no"),
                        i18n_budget: float = typer.Option(0.0, help="Translate new place / project names and tender "
                                                          "titles into hi bn mr te ta gu first, for at most this many "
-                                                         "USD (name_i18n.py; 0: only what the store has). An API "
+                                                         "USD (name_i18n.py; 0, the default and the daily run's: "
+                                                         "only what the store has, no model API call). An API "
                                                          "failure leaves them in English, never fails the export.")):
     """Write the citizen site's data (contract v2: index, projects.min, per-project cards, map files)."""
     from . import config

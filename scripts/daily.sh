@@ -25,7 +25,7 @@
 #   2c. tracker enrich daily   corridors, sourced events / costs for every project, reconciliation inputs (LLM <= $1)
 #   3. tracker export         analyst JSON (web/public/data) + web/dist/tracker.html
 #   4. tracker citizen-export  citizen site data (app/public/data, contract v2), with the names of places and projects
-#                              in hi bn mr te ta gu (new ones translated and judged first, LLM <= $0.6; name_i18n.py)
+#                              in hi bn mr te ta gu from the stored translations (no model API call; name_i18n.py)
 #   5. publish + deploy        the citizen data as a bundle on the GitHub release data-latest (scripts/publish-data.sh),
 #                              then the deploy workflow (.github/workflows/deploy.yml) builds master with it and deploys;
 #                              this job waits for it, then IndexNow. The site is never built or deployed here: if
@@ -181,11 +181,11 @@ step export  "$UV" run --frozen tracker export --out web/public/data
 #     Local Government Directory (lgdirectory.gov.in web service; one request per state, at most weekly; returns at once
 #     otherwise) -> name_translations (origin lgd), used by the citizen export's i18n step
 step lgd     "$UV" run --frozen tracker i18n lgd
-# 4. the citizen export translates first what it has not translated yet (name_i18n.py: new place and project names in
-#    hi bn mr te ta gu, checked, then read a second time by another request; only what passes both is shown; LLM <= $0.6,
-#    key file read by tender_titles.py; an API failure leaves them in English and never fails the export). Tender titles
-#    in those languages are off (I18N_TITLES=1 turns them on: docs/i18n/data.md)
-step citizen "$UV" run --frozen tracker citizen-export --out app/public/data --i18n-budget 0.6
+# 4. the citizen export writes the names of places and projects in hi bn mr te ta gu from the stored, checked and
+#    judged translations (name_i18n.py). It makes no model API call (no --i18n-budget): LLM work is done with Claude
+#    Code, not paid API calls, so a name new since the one-time run of 06-Dec-2026 stays English until a later change
+#    translates it with headless Claude Code. Tender titles in those languages are off (docs/i18n/data.md)
+step citizen "$UV" run --frozen tracker citizen-export --out app/public/data
 # 4b. data-gap audit, report only (read-only on the DB, no fetching): data/audit/<date>.json + .md
 step audit "$UV" run --frozen tracker audit run
 # 5. The site. Built and deployed only by GitHub Actions (.github/workflows/deploy.yml, docs/deploy.md) from master and

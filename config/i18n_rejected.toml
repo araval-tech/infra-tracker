@@ -106,3 +106,7 @@ why = "Creek left as கிரீக் (Greek), Unn as the word \"your\""  # ro
 lang = "ta"
 english = "Dabwali"
 why = "Dabwali with an added syllable"  # round 3 ta-30
+[[rejected]]
+lang = "gu"
+english = "6L Access Controlled Highway from Jn. with Sector 62/65 dividing road on Faridabad - Ballabhgarh Bypass to Jn. with KMP Expressway with NH-148NA from km. 33.00 to km. 59.063"
+why = "NH-148NA attached to the bypass, not to the stretch"  # round 3 re-check gu-20

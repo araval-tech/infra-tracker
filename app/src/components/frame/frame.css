@@ -554,8 +554,7 @@ li[data-k='late'] .f-hist-note { color: var(--late-text); font-weight: 600; }
   padding: 2px var(--gutter) 0;
   background: var(--sheet-bg); border: 1px solid var(--sheet-edge); border-radius: var(--r-sheet); box-shadow: var(--sheet-shadow);
 }
-.frame > .mt-notice { margin-top: 12px; }
-/* sticky parts of a page: under the bar while the window scrolls, at the top of the sheet's own scroll */
+.frame > /* sticky parts of a page: under the bar while the window scrolls, at the top of the sheet's own scroll */
 /* (a table's sticky head sits in its own sideways scroller, so it keeps top: 0) */
 .frame .f-bar, .frame .chg-month > h2 { top: var(--sticky-top); }
 .frame .f-bar, .frame .chg-month > h2 { background: var(--ground); }

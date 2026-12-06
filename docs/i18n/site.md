@@ -138,8 +138,7 @@ long-tail page to `/hi/...`.
 
 ## Every page in another language shows
 
-- the machine-translation notice (`i18n.machine_notice`) under the header, with a link to the same page in English
-  and to the Tell-us form (on the page when it has one, else the About page's);
+- no machine-translation notice: removed on the owner's request (06-Dec-2026); the official English name shows under each translated name instead
 - a Tell-us report records the language: a translated page's address (`/hi/…`), or `?lang=hi` added to `page_url`
   for a page shown in another language in place (`app/TELLUS.md`);
 - the switcher, with each language's name in its own script (in the system font, so an English page downloads no

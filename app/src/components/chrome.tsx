@@ -18,7 +18,6 @@ import {SUPPORT_ON} from '@/lib/support';
 import {SECTIONS, sectionOf, type Sec} from '@/lib/sections';
 import {CookieSettings} from './consent/consent';
 import type {MenuItem} from './lang/lang-menu';
-import {MachineNotice} from './lang/machine-notice';
 import {ReportLink} from './lang/report-link';
 import {SearchButton, BarTools} from './shell/bar';
 
@@ -116,12 +115,11 @@ export function SiteHeader({t, here}: {t: T; here?: HereProps}) {
   );
 }
 
-/** The header, then (on a page in another language) the machine-translation notice. */
+/** The header (no machine-translation notice: removed on the owner's request, 06-Dec-2026). */
 export function SiteTop({t, here}: {t: T; here?: HereProps}) {
   return (
     <>
       <SiteHeader t={t} here={here} />
-      {here && t.locale !== 'en' ? <MachineNotice t={t} path={here.path} /> : null}
     </>
   );
 }

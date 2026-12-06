@@ -3630,18 +3630,10 @@ async function langPage(vp, lang, path, label, shot) {
     must(SCRIPT_RE[lang].test(got.main), 'no text in the language on the page');
     return got.h1.slice(0, 60);
   });
-  await step(T, 'machine-translation notice near the top, with the English page and Tell us', async () => {
-    const n = await ev(T.pg, () => {
-      const a = document.querySelector('[data-slot="machine-notice"]');
-      if (!a) return null;
-      const h = document.querySelector('h1');
-      return {before: !!h && !!(a.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING), en: a.querySelector('[data-slot="mt-english"]')?.getAttribute('href'), report: a.querySelector('[data-slot="mt-report"]')?.getAttribute('href'), text: a.textContent.trim()};
-    });
-    must(n, 'no notice');
-    must(n.before, 'notice is not above the page heading');
-    must(n.en === path, `English link is ${n.en}, not ${path}`);
-    must(!!n.report, 'no Tell-us link');
-    return n.text.slice(0, 60);
+  await step(T, 'no machine-translation notice (removed on the owner\'s request, 06-Dec-2026)', async () => {
+    const n = await ev(T.pg, () => !!document.querySelector('[data-slot="machine-notice"], .mt-notice'));
+    must(!n, 'a machine-translation notice is shown');
+    return 'none';
   });
   await step(T, `${FONT[lang]} loaded`, async () => must(await fontLoaded(T.pg, FONT[lang]), `${FONT[lang]} not loaded`));
   await step(T, 'no raw i18n keys on the page', async () => {
@@ -4926,9 +4918,9 @@ async function auditShell(vp) {
       return g.asof;
     });
     if (P.lang)
-      await step(T, 'a translated page keeps the machine-translation notice and the language menu', async () => {
+      await step(T, 'a translated page keeps the language menu', async () => {
         const g = await ev(pg, () => ({notice: !!document.querySelector('.frame [data-slot="machine-notice"]'), menu: !!document.querySelector('.site-head [data-slot="lang-pick"]'), lab: document.querySelector('.tab-bar .seg[data-sec="metro"] .seg-lab, .sec-switch .seg[data-sec="metro"] .seg-lab')?.textContent ?? ''}));
-        must(g.notice && g.menu, `notice ${g.notice}, menu ${g.menu}`);
+        must(g.menu, `menu ${g.menu}`);
         must(/[ऀ-ॿ]/.test(g.lab), `the section names are not translated ("${g.lab}")`);
         return g.lab;
       });

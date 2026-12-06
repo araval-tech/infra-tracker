@@ -1168,16 +1168,6 @@ a.chg-name:hover { text-decoration-color: var(--ink); }
 @media (max-width: 520px) {
   .lang-pick .lang-cur { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
-/* the machine-translation notice under the header of every page shown in another language */
-/* one quiet line, not a box: the page's answer and search keep the first screen */
-.mt-notice {
-  margin: 0 var(--gutter) 6px; padding: 4px 0 8px; border-bottom: 1px solid var(--line); color: var(--ink-2); font-size: 14px;
-  display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline;
-}
-.mt-notice p { margin: 0; }
-.mt-links { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
-.mt-links a { font-weight: 600; }
-.frame > .mt-notice { margin-left: 0; margin-right: 0; }
 
 /* ---- the home mode switch (Highways | Metro | Rail | All): first in the map's chip row, so the mode and its own layer
    chips read as one control; the sheet's headline and colour key and the map's layers follow it (home-view.tsx). The

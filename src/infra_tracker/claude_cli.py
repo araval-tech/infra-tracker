@@ -44,7 +44,8 @@ STEP_MINUTES = 20.0  # no new run starts after this in one step
 # Claude Code session that started it
 _DROP_ENV = re.compile(r"^(?:ANTHROPIC_|CLAUDE_CODE_USE_|AWS_BEARER_TOKEN_BEDROCK$|CLAUDE_CODE_OAUTH_TOKEN$|CLAUDECODE$"
                        r"|CLAUDE_CODE_(?:ENTRYPOINT|SESSION_|CHILD_|MESSAGING_|EXECPATH)|CLAUDE_PID$|CLAUDE_EFFORT$)")
-_LIMIT = re.compile(r"usage limit|rate limit|limit reached|limit will reset|out of (?:extra )?usage|not logged in|"
+_LIMIT = re.compile(r"usage limit|rate limit|limit reached|limit will reset|hit your (?:\w+ )?limit|weekly limit|"
+                    r"out of (?:extra )?usage|not logged in|"
                     r"/login|invalid api key|authentication|oauth token", re.I)
 _ALIAS = re.compile(r"^claude-(opus|sonnet|haiku|fable)-")
 

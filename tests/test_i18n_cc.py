@@ -19,6 +19,9 @@ FAKE = r'''#!{py}
 """A stand-in for `claude -p`: answers a translate or a judge prompt from stdin as JSON (no model)."""
 import json, os, re, sys
 args = sys.argv[1:]
+if args[:2] == ["auth", "status"]:
+    print(json.dumps({{"loggedIn": True, "authMethod": "claude.ai", "apiProvider": "firstParty"}}))
+    sys.exit(0)
 prompt = sys.stdin.read()
 log = os.environ.get("FAKE_CLAUDE_LOG")
 if log:
@@ -48,7 +51,8 @@ def fake_claude(tmp_path, monkeypatch):
     p = tmp_path / "claude"
     p.write_text(FAKE.format(py=sys.executable))
     p.chmod(p.stat().st_mode | stat.S_IEXEC)
-    monkeypatch.setattr(cc, "CLAUDE_BIN", str(p))
+    monkeypatch.setenv("CLAUDE_BIN", str(p))
+    monkeypatch.setattr(cc, "_CLI", [])
     monkeypatch.setenv("FAKE_CLAUDE_GOOD", json.dumps(GOOD, ensure_ascii=False))
     monkeypatch.setenv("FAKE_CLAUDE_LOG", str(tmp_path / "calls.jsonl"))
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-never-used")
@@ -159,7 +163,8 @@ def test_a_refusal_is_translated_once_more_with_its_reason(engine, fake_claude, 
 
 
 def test_the_export_never_fails_without_claude(engine, monkeypatch):
-    monkeypatch.setattr(cc, "CLAUDE_BIN", "/nonexistent/claude")
+    monkeypatch.setenv("CLAUDE_BIN", "/nonexistent/claude")
+    monkeypatch.setattr(cc, "_CLI", [])
     files = _files()
     st = ni.stage(files, engine, cc_max=10, cc_minutes=1)
     assert st["cc"]["stopped"].startswith("no claude") and "i18n/names.hi.json" in files

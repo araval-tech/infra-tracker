@@ -27,9 +27,7 @@ from __future__ import annotations
 import json
 import os
 import queue
-import shutil
-import subprocess
-import tempfile
+import re
 import threading
 import time
 import unicodedata
@@ -37,10 +35,9 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Callable, Iterable
 
-from . import db, names
+from . import claude_cli, db, names
 from . import name_i18n as ni
 
-CLAUDE_BIN = os.environ.get("I18N_CC_BIN") or shutil.which("claude") or str(Path.home() / ".local/bin/claude")
 MODEL = os.environ.get("I18N_CC_MODEL", "sonnet")  # the translator
 JUDGE_MODEL = os.environ.get("I18N_CC_JUDGE_MODEL", "opus")  # the second reading: another model than the translator
 JUDGE_EFFORT = os.environ.get("I18N_CC_JUDGE_EFFORT", "low")
@@ -50,9 +47,6 @@ PER_CALL = {"place": 100, "name": 50, "title": 50}
 JUDGE_PER_CALL = {"place": 100, "name": 60, "title": 50}
 RECHECK_PER_CALL = {"place": 100, "name": 50, "title": 50}
 CALL_TIMEOUT_S = 900
-# the child must use the logged-in Claude Code, never an API key or another provider
-_DROP_ENV = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDE_CODE_USE_BEDROCK",
-             "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY", "AWS_BEARER_TOKEN_BEDROCK", "LLM_ENABLED")
 LANG_ORDER = ("ta", "bn", "te", "mr", "gu", "hi")
 
 # ------------------------------------------------------------------------------------------------ prompts
@@ -227,55 +221,30 @@ class Limit(Exception):
     """Claude Code says a usage or rate limit is reached."""
 
 
-def _env() -> dict:
-    env = {k: v for k, v in os.environ.items() if k not in _DROP_ENV}
-    env.pop("CLAUDECODE", None)  # a nested run is an ordinary headless run
-    return env
+_CLI: list = []  # the checked `claude_cli.ClaudeCLI` of this process (`cli`)
+
+
+def cli():
+    """The machine's Claude Code, checked once to be logged in with a Claude subscription (claude_cli.from_env: never an
+    API key or a cloud provider); raises claude_cli.Unavailable."""
+    if not _CLI:
+        _CLI.append(claude_cli.ClaudeCLI.from_env())
+    return _CLI[0]
 
 
 def call(system: str, prompt: str, schema: dict, model: str, *, effort: str = "low",
          timeout: float = CALL_TIMEOUT_S) -> tuple[dict | None, dict]:
-    """(structured output or None, meta {model, usage, error}) of one headless Claude Code run: no tools, no session
-    saved, the user's customisations off (--safe-mode), this system prompt only."""
-    cmd = [CLAUDE_BIN, "-p", "--safe-mode", "--model", model, "--effort", effort, "--tools", "",
-           "--no-session-persistence", "--output-format", "json", "--system-prompt", system,
-           "--json-schema", json.dumps(schema, ensure_ascii=False)]
-    meta: dict = {"model": model, "usage": {}, "error": None}
-    with tempfile.TemporaryDirectory(prefix="i18n-cc-") as cwd:
-        try:
-            p = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=timeout, cwd=cwd, env=_env())
-        except subprocess.TimeoutExpired:
-            meta["error"] = "timeout"
-            return None, meta
-        except OSError as exc:
-            meta["error"] = f"{type(exc).__name__}: {exc}"
-            return None, meta
-    try:
-        res = json.loads(p.stdout or "{}")
-    except ValueError:
-        res = {}
-    mu = res.get("modelUsage") or {}
-    if mu:
-        meta["model"] = next(iter(mu))
-        meta["usage"] = {"input_tokens": sum(int(v.get("inputTokens") or 0) + int(v.get("cacheReadInputTokens") or 0)
-                                             + int(v.get("cacheCreationInputTokens") or 0) for v in mu.values()),
-                         "output_tokens": sum(int(v.get("outputTokens") or 0) for v in mu.values())}
-    text = f"{res.get('result') or ''} {p.stderr or ''}".lower()
-    if res.get("is_error") or p.returncode != 0 or not res:
-        meta["error"] = (str(res.get("result") or res.get("subtype") or p.stderr or f"exit {p.returncode}"))[:300]
-        if res.get("api_error_status") in (429, 529) or "usage limit" in text or "rate limit" in text \
-                or "overloaded" in text or "limit reached" in text \
-                or "hit your" in text or "weekly limit" in text:
-            raise Limit(meta["error"])
-        return None, meta
-    out = res.get("structured_output")
-    if out is None:
-        try:
-            out = json.loads(res.get("result") or "")
-        except ValueError:
-            meta["error"] = "no JSON"
-            return None, meta
-    return out, meta
+    """(structured output or None, meta {model, usage, error}) of one headless Claude Code run (claude_cli.ClaudeCLI:
+    no tools, no session saved, the user's customisations off, this system prompt only, no API key in its
+    environment). Raises Limit at a usage or rate limit or a login problem."""
+    c = cli()
+    res = claude_cli.ClaudeCLI(c.binary, timeout=timeout, effort=effort, run=c.run).ask(system, prompt, schema,
+                                                                                       model=model)
+    meta: dict = {"model": res.model or model, "usage": {"input_tokens": res.input_tokens,
+                                                          "output_tokens": res.output_tokens}, "error": res.error}
+    if res.limit or (res.error and re.search(r"hit your|weekly limit|overloaded", res.error, re.I)):
+        raise Limit(res.error or "limit")
+    return (res.data, meta) if res.ok else (None, meta)
 
 
 def _items(out: dict | None, n: int, key: str) -> dict[int, object]:
@@ -604,8 +573,10 @@ def run(engine, wanted: dict, *, kinds: Iterable[str] = ("place", "name", "title
     translations of each kind (in language order), for at most `minutes`. Never raises."""
     stats: dict = {"translate": 0, "judge": 0}
     try:
-        if not Path(CLAUDE_BIN).exists():
-            stats["stopped"] = f"no claude at {CLAUDE_BIN}"
+        try:
+            cli()
+        except claude_cli.Unavailable as exc:
+            stats["stopped"] = f"no claude: {exc}"
             return stats
         with engine.connect() as conn:
             store = ni.load(conn)

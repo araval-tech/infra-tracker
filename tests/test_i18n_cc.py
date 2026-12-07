@@ -112,6 +112,12 @@ def test_one_call_runs_claude_code_without_an_api_key(fake_claude):
     assert "--no-session-persistence" in c["args"]
 
 
+def test_a_usage_limit_stops_the_run_cleanly(engine, fake_claude, monkeypatch):
+    monkeypatch.setenv("FAKE_CLAUDE_LIMIT", "1")
+    st = cc.run(engine, WANTED, kinds=("name",), workers=1, minutes=5, log=lambda *_: None)
+    assert st["stopped"].startswith("limit") and len(_calls(fake_claude)) == 1  # no retry loop
+
+
 def test_a_usage_limit_is_raised_as_such(fake_claude, monkeypatch):
     monkeypatch.setenv("FAKE_CLAUDE_LIMIT", "1")
     with pytest.raises(cc.Limit):
@@ -128,7 +134,8 @@ def test_run_translates_checks_and_judges_in_fresh_sessions(engine, fake_claude,
     judges = [c for c in calls if c["prompt"].startswith("Judge")]
     assert all("opus" in c["args"] for c in judges)  # another model than the translator
     effort = [c["args"][c["args"].index("--effort") + 1] for c in judges]
-    assert effort.count("low") == 6 and effort.count("medium") == 5  # what the second reading passed is read again
+    # what the second reading passed is read again where a sample check found too many wrong (CC_RECHECK_LANGS)
+    assert effort.count("low") == 6 and effort.count("medium") == len(ni.CC_RECHECK_LANGS - {"gu"})
     assert all(c["args"][c["args"].index("--model") + 1] == "sonnet" for c in calls if c not in judges)
     with engine.connect() as conn:
         store, judged = ni.load(conn), ni.load_judgements(conn)
@@ -136,7 +143,8 @@ def test_run_translates_checks_and_judges_in_fresh_sessions(engine, fake_claude,
     assert {l for l in ni.LANGS if SONAULI in ch["name"][l]} == set(ni.LANGS) - {"gu"}
     v = {k[2]: v for k, v in judged.items()}
     assert v["gu"]["version"] == ni.CC_JUDGE_VERSION and v["gu"]["ok"] is False
-    assert all(v[l]["version"] == ni.CC_JUDGE2_VERSION and v[l]["ok"] for l in ni.LANGS if l != "gu")
+    assert all(v[l]["ok"] and v[l]["version"] == (ni.CC_JUDGE2_VERSION if l in ni.CC_RECHECK_LANGS else ni.CC_JUDGE_VERSION)
+               for l in ni.LANGS if l != "gu")
     # tried once: the next run sends nothing
     n = len(calls)
     assert cc.run(engine, WANTED, kinds=("name",), workers=2, minutes=5, retries=0, log=lambda *_: None)["translate"] == 0

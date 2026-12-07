@@ -737,7 +737,7 @@ def _i18n_engine(db_path: str | None):
 
 
 def main(out_dir: str, *, pmtiles: str = "auto", db_path: str | None = None, today: date | None = None,
-         i18n_budget: float = 0.0, i18n_cc_max: int = 0, i18n_cc_minutes: float = 0.0, i18n_cc_workers: int = 4,
+         i18n_budget: float = 0.0, i18n_cc_max: int = 0, i18n_cc_minutes: float = 0.0, i18n_cc_workers: int = 1,
          log=print) -> dict:
     out = Path(out_dir)
     result = build(Path(db_path) if db_path else None, today=today, pmtiles=pmtiles)

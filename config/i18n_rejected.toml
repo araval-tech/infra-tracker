@@ -110,3 +110,33 @@ why = "Dabwali with an added syllable"  # round 3 ta-30
 lang = "gu"
 english = "6L Access Controlled Highway from Jn. with Sector 62/65 dividing road on Faridabad - Ballabhgarh Bypass to Jn. with KMP Expressway with NH-148NA from km. 33.00 to km. 59.063"
 why = "NH-148NA attached to the bypass, not to the stretch"  # round 3 re-check gu-20
+
+[[rejected]]
+lang = "ta"
+english = "Atipattu – Puttur new line"
+why = "Atipattu is a Tamil Nadu place whose Tamil spelling is அத்திப்பட்டு; அதிபட்டு drops the doubled த்த/ப்ப and reads 'Adhibattu'"  # claude-code check 1 ta-37 (name)
+
+[[rejected]]
+lang = "ta"
+english = "Road Safety Work on Nehtaur-Noorpur-Amroha-Joya road (SH-77) Km 40 to District boundry road via Kayampur, Kararnagar, Kailbakri, Baseda Taga, Navodta School (ODR-37)"
+why = "Relation changed: the work is on the road from Km 40 of SH-77 to the district boundary via the villages (ODR-37); the translation puts the work on SH-77 itself "  # claude-code check 1 ta-39 (name)
+
+[[rejected]]
+lang = "ta"
+english = "Construction of bridges at Tilawad Govind approach road km 1/4 1/8, Kalapipal kurawar road km 14/10, 14/4, Akodiya Sundarsi road km 2/4, 3/10, 22/6, 23/6, Polaykala ranayal road km 21/8, 25/4, Agar sarangpur road to Mandoda karju road km 3/10, Jadmi"
+why = "Polaykala written பொலாயகலா (Po-laa-ya-ka-laa), adding a syllable 'ya'; should be பொலாய்கலா"  # claude-code check 1 ta-61 (title)
+
+[[rejected]]
+lang = "ta"
+english = "कोरौता–पुलपहुंच मार्ग कोरौता के विशेष मरम्मत का कार्य"
+why = "पुलपहुंच मार्ग means 'bridge approach road'; it is rendered as a place name புல்பஹுஞ்ச், so the reader sees a road from Korauta to a place called Pulpahunch"  # claude-code check 1 ta-73 (title)
+
+[[rejected]]
+lang = "ta"
+english = "Construction of lane and drain Arazi Mohalla Samba (non-plan) (2nd call)"
+why = "'2nd' left in English letters; 'non-plan' (a budget head) rendered திட்டமற்றது, which reads as 'unplanned / without a plan'"  # claude-code check 1 ta-97 (title)
+
+[[rejected]]
+lang = "ta"
+english = "Construction of drain and concrete road to Tharu, Phase-II, under VB-GRAMG"
+why = "'Phase' left as English (பேஸ்) and Phase-II attached to the destination ('up to Tharu Phase-II') instead of being the phase of the work"  # claude-code check 1 ta-99 (title)

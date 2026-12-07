@@ -1305,6 +1305,9 @@ JUDGE_VERSION = "2026-12-06.3"  # .2: names spelt from the source letter by lett
 # verdicts that count, older first: the newest one a translation has decides (.3 read what .2 refused)
 CC_JUDGE_VERSION = "cc-2026-12-06.1"  # the second reading by Claude Code (i18n_cc.py): a verdict for every item
 CC_JUDGE2_VERSION = "cc-2026-12-06.2"  # the third reading by Claude Code: what .1 passed, read again, thinking longer
+# languages whose independent sample check found more than one wrong translation in 80 (Tamil: 6 on 06-Dec-2026): their
+# Claude Code translations are shown only after the third reading too; elsewhere one judge pass decides
+CC_RECHECK_LANGS = frozenset({"ta"})
 JUDGE_ACCEPTED = ("2026-12-06.2", "2026-12-06.3", CC_JUDGE_VERSION, CC_JUDGE2_VERSION)
 JUDGE_MODEL = {"place": os.environ.get("I18N_JUDGE_PLACE", "claude-sonnet-5-5"),
                "name": os.environ.get("I18N_JUDGE_NAME", "claude-sonnet-5-5"),
@@ -1731,8 +1734,8 @@ def _judged(judged: dict | None, kind: str, text: str, lang: str, translation: s
         return False, f"{kind}: not judged yet"
     if not j["ok"]:
         return False, f"{kind} {lang}: judged wrong"
-    if j["version"] == CC_JUDGE_VERSION:
-        return False, f"{kind}: not read a third time yet"  # Claude Code's second reading is a filter; the third decides
+    if j["version"] == CC_JUDGE_VERSION and lang in CC_RECHECK_LANGS:
+        return False, f"{kind}: not read a third time yet"  # there Claude Code's second reading is a filter; the third decides
     return True, ""
 
 
@@ -1764,7 +1767,7 @@ def attach_titles(files: dict, titles: dict[str, dict[str, str]]) -> int:
 
 
 def stage(files: dict, engine, *, budget_usd: float = 0.0, use_batch: bool | None = None, client=None,
-          cc_max: int = 0, cc_minutes: float = 0.0, cc_workers: int = 4, cc_log_dir: Path | None = None,
+          cc_max: int = 0, cc_minutes: float = 0.0, cc_workers: int = 1, cc_log_dir: Path | None = None,
           log: Callable[[str], None] = print) -> dict:
     """The export's i18n step (contracts 2.36, 2.37), on the files built in memory, before they are written: with
     `cc_max` and `cc_minutes`, translate and judge the new texts with headless Claude Code first (i18n_cc.py: at most

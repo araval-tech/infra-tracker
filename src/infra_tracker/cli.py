@@ -194,7 +194,7 @@ def citizen_export_cmd(out: str = typer.Option(None, "--out", help="Directory (d
                                                        "not done stays English; never fails the export."),
                        i18n_cc_minutes: float = typer.Option(0.0, "--i18n-cc-minutes", help="... for at most this many "
                                                              "minutes."),
-                       i18n_cc_workers: int = typer.Option(4, "--i18n-cc-workers", help="Claude Code runs at once.")):
+                       i18n_cc_workers: int = typer.Option(1, "--i18n-cc-workers", help="Claude Code runs at once.")):
     """Write the citizen site's data (contract v2: index, projects.min, per-project cards, map files)."""
     from . import config
     from .citizen_export import main as cx_main

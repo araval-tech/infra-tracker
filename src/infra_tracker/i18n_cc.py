@@ -45,9 +45,10 @@ MODEL = os.environ.get("I18N_CC_MODEL", "sonnet")  # the translator
 JUDGE_MODEL = os.environ.get("I18N_CC_JUDGE_MODEL", "opus")  # the second reading: another model than the translator
 JUDGE_EFFORT = os.environ.get("I18N_CC_JUDGE_EFFORT", "low")
 RECHECK_EFFORT = os.environ.get("I18N_CC_RECHECK_EFFORT", "medium")  # the third reading thinks longer
-PER_CALL = {"place": 40, "name": 15, "title": 20}
-JUDGE_PER_CALL = {"place": 40, "name": 20, "title": 20}
-RECHECK_PER_CALL = {"place": 40, "name": 15, "title": 15}
+# items per call: large batches (the plan's limits are shared with the daily pipeline and the owner's sessions)
+PER_CALL = {"place": 100, "name": 50, "title": 50}
+JUDGE_PER_CALL = {"place": 100, "name": 60, "title": 50}
+RECHECK_PER_CALL = {"place": 100, "name": 50, "title": 50}
 CALL_TIMEOUT_S = 900
 # the child must use the logged-in Claude Code, never an API key or another provider
 _DROP_ENV = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDE_CODE_USE_BEDROCK",
@@ -263,7 +264,8 @@ def call(system: str, prompt: str, schema: dict, model: str, *, effort: str = "l
     if res.get("is_error") or p.returncode != 0 or not res:
         meta["error"] = (str(res.get("result") or res.get("subtype") or p.stderr or f"exit {p.returncode}"))[:300]
         if res.get("api_error_status") in (429, 529) or "usage limit" in text or "rate limit" in text \
-                or "overloaded" in text or "limit reached" in text:
+                or "overloaded" in text or "limit reached" in text \
+                or "hit your" in text or "weekly limit" in text:
             raise Limit(meta["error"])
         return None, meta
     out = res.get("structured_output")
@@ -356,7 +358,8 @@ def work(store: dict, wanted: dict, judged: dict, kinds: Iterable[str] = ("place
                 if j is None or j.get("version") not in (ni.CC_JUDGE_VERSION, ni.CC_JUDGE2_VERSION):
                     out["judge"].append(unit)
                 elif j.get("version") == ni.CC_JUDGE_VERSION and j["ok"]:
-                    out["judge2"].append(unit)  # passed the second reading, not read a third time yet
+                    if l in ni.CC_RECHECK_LANGS:
+                        out["judge2"].append(unit)  # passed the second reading, not read a third time yet
                 elif again and not j["ok"]:  # refused by the judge, never retried
                     out["translate"].append({"kind": kind, "lang": l, "text": text, "ctx": ctx, "retry": 1,
                                              "refused": (ni.ascii_digits(cc["text"]), j.get("why") or "judged wrong")})
@@ -476,16 +479,10 @@ class Run:
                 if wait > 0:
                     time.sleep(min(wait, max(0.0, self.deadline - time.monotonic())))
                 self._task(task)
-            except Limit as exc:
-                self.log(f"[i18n-cc] limit: {exc}")
-                self.stats[task["lang"]]["limit_hits"] += 1
-                if task.get("limit_tries", 0) < 6 and time.monotonic() + 300 < self.deadline:
-                    task["limit_tries"] = task.get("limit_tries", 0) + 1
-                    self.pause_until = max(self.pause_until, time.monotonic() + 60 * task["limit_tries"])
-                    self.put(task)
-                else:
-                    self.stopped = f"limit: {str(exc)[:120]}"
-                    self.stats[task["lang"]]["left_" + task["op"]] += len(task["items"])
+            except Limit as exc:  # a usage limit: stop cleanly (no retry loop); what is not done stays English
+                self.log(f"[i18n-cc] limit: {exc}; stopping")
+                self.stopped = f"limit: {str(exc)[:120]}"
+                self.stats[task["lang"]]["left_" + task["op"]] += len(task["items"])
             except Exception as exc:  # noqa: BLE001 - a run never fails the export; the texts stay English
                 self.log(f"[i18n-cc] {task['op']} {task['kind']} {task['lang']}: {type(exc).__name__}: {exc}")
                 self.stats[task["lang"]]["errors"] += 1
@@ -556,18 +553,22 @@ class Run:
         ok = _items(out, len(units), "ok")
         why = _items(out, len(units), "why")
         st = self.stats[lang]
-        if len(ok) < len(units):
+        if len(ok) < len(units):  # the verdicts given are kept; the rest is asked once more
             st["failed_judge_calls"] += 1
+            missing = [u for i, u in enumerate(units) if i not in ok]
             if task["attempt"] < 1:
-                self.put({**task, "attempt": task["attempt"] + 1})
+                self.put({**task, "items": missing, "attempt": task["attempt"] + 1})
             else:
-                st["left_judge"] += len(units)
+                st["left_" + op] += len(missing)
             self.log(f"[i18n-cc] {op} {kind} {lang}: {meta.get('error') or f'{len(ok)} of {len(units)} verdicts'}")
-            return
+            if not ok:
+                return
         now = db.now_iso()
         n = max(1, len(units))
         rows, retry, passed = [], [], []
         for i, u in enumerate(units):
+            if i not in ok:
+                continue
             good = bool(ok[i])
             reason = str(why.get(i) or "")[:300]
             rows.append({"kind": kind, "source_hash": ni.text_hash(u["text"]), "lang": lang, "text_hash": ni._jhash(u["out"]),
@@ -586,8 +587,8 @@ class Run:
             ni._store_judgements(self.engine, rows)
         self._jsonl(f"{'recheck' if third else 'judge'}-{lang}", {"kind": kind, "lang": lang, "model": meta["model"],
                                       "items": [{"source": u["text"], "out": u["out"], "ok": bool(ok[i]),
-                                                 "why": why.get(i)} for i, u in enumerate(units)]})
-        if passed:
+                                                 "why": why.get(i)} for i, u in enumerate(units) if i in ok]})
+        if passed and lang in ni.CC_RECHECK_LANGS:
             self.emit(passed, "judge2")
         if retry:
             self.emit(retry, "translate")

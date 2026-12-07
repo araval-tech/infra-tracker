@@ -205,11 +205,12 @@ step lgd     "$UV" run --frozen tracker i18n lgd
 #    stored, checked and judged translations (name_i18n.py). It makes no model API call (no --i18n-budget): new texts
 #    (a new tender's title, a title masked again, a new name or place) are first translated and judged by headless
 #    Claude Code (`claude -p`, the logged-in Claude Code, no tools, JSON out; i18n_cc.py): at most I18N_CC_MAX
-#    translations of each kind, for at most I18N_CC_MINUTES, I18N_CC_WORKERS runs at once. A failed or missing claude, a
+#    translations of each kind, for at most I18N_CC_MINUTES, I18N_CC_WORKERS runs at once (default one: the plan's
+#    limits are shared with the owner's sessions). A failed or missing claude, a
 #    usage limit or the time limit leaves the rest in English for the next run and never fails the export
 #    (docs/i18n/data.md); the log gets counts per language only
 step citizen "$UV" run --frozen tracker citizen-export --out app/public/data \
-  --i18n-cc-max "${I18N_CC_MAX:-3000}" --i18n-cc-minutes "${I18N_CC_MINUTES:-45}" --i18n-cc-workers "${I18N_CC_WORKERS:-6}"
+  --i18n-cc-max "${I18N_CC_MAX:-3000}" --i18n-cc-minutes "${I18N_CC_MINUTES:-45}" --i18n-cc-workers "${I18N_CC_WORKERS:-1}"
 # 4b. data-gap audit, report only (read-only on the DB, no fetching): data/audit/<date>.json + .md
 step audit "$UV" run --frozen tracker audit run
 # 5. The site. Built and deployed only by GitHub Actions (.github/workflows/deploy.yml, docs/deploy.md) from master and

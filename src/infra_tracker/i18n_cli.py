@@ -167,7 +167,7 @@ def cc(
     kind: list[str] = typer.Option(None, "--kind", help="place | name | title (default: all)."),
     lang: list[str] = typer.Option(None, "--lang", help="hi bn mr te ta gu (default: all)."),
     max_items: Optional[int] = typer.Option(None, "--max", help="At most this many texts of each kind."),
-    workers: int = typer.Option(8, help="Claude Code runs at once."),
+    workers: int = typer.Option(1, help="Claude Code runs at once (one: the plan's limits are shared)."),
     minutes: float = typer.Option(30.0, help="Stop sending after this many minutes."),
     retries: int = typer.Option(1, help="Translate once more, with the reason, what a gate or the judge refused."),
     model: str = typer.Option(None, help="Translator model (default i18n_cc.MODEL)."),

@@ -99,10 +99,11 @@ exported, whatever the check and the judge say.
 
 ## Claude Code, not the API (contract 2.37)
 
-No paid model API is called. `i18n_cc.py` runs headless Claude Code, the owner's logged-in `claude -p`, once per call:
-no tools (`--tools ""`), no session kept, the user's customisations off (`--safe-mode`), the prompt as its only system
-prompt, the answer as JSON checked against a schema. ANTHROPIC_API_KEY and the other API or provider settings are taken
-out of the child's environment, so a call can never fall back to a paid key.
+No paid model API is called. `i18n_cc.py` runs headless Claude Code, the owner's logged-in `claude -p`, once per call,
+through the daily steps' helper `claude_cli.ClaudeCLI`: no tools, no session kept, the user's customisations off
+(`--safe-mode`), the prompt as its only system prompt, the answer as JSON checked against a schema, after checking that
+Claude Code is logged in with a Claude subscription. The API-key and cloud-provider variables are taken out of the
+child's environment, so a call can never fall back to a paid key.
 
 For each language (Tamil first, then Bengali, Telugu, Marathi, Gujarati, Hindi) a run takes every place, name and tender
 title the export wants and does not show (no translation that passes the check, the judge and the reject list) and

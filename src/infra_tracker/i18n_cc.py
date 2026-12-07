@@ -41,11 +41,11 @@ from . import name_i18n as ni
 MODEL = os.environ.get("I18N_CC_MODEL", "sonnet")  # the translator
 JUDGE_MODEL = os.environ.get("I18N_CC_JUDGE_MODEL", "opus")  # the second reading: another model than the translator
 JUDGE_EFFORT = os.environ.get("I18N_CC_JUDGE_EFFORT", "low")
-RECHECK_EFFORT = os.environ.get("I18N_CC_RECHECK_EFFORT", "medium")  # the third reading thinks longer
+RECHECK_EFFORT = os.environ.get("I18N_CC_RECHECK_EFFORT", "high")  # the strict reading thinks longest
 # items per call: large batches (the plan's limits are shared with the daily pipeline and the owner's sessions)
 PER_CALL = {"place": 100, "name": 50, "title": 50}
 JUDGE_PER_CALL = {"place": 100, "name": 60, "title": 50}
-RECHECK_PER_CALL = {"place": 100, "name": 50, "title": 50}
+RECHECK_PER_CALL = {"place": 100, "name": 60, "title": 60}
 CALL_TIMEOUT_S = 900
 LANG_ORDER = ("ta", "bn", "te", "mr", "gu", "hi")
 
@@ -160,8 +160,8 @@ def judge_system(lang: str) -> str:
 
 
 RECHECK = """You are an independent, sceptical reviewer of machine translations into {L} shown on a public Indian \
-website about road, rail and metro projects and government tenders. Another reviewer has already passed each of these; \
-your job is to find what it missed, not to approve. Readers trust the translation; a wrong one misleads them.
+website about road, rail and metro projects and government tenders. Your job is to find errors, not to approve: only \
+what you pass is shown. Readers trust the translation; a wrong one misleads them.
 
 Read every item as a native {N} reader would, word by word and each name syllable by syllable, against the source (and \
 for a tender title the official title). It is WRONG when any of these holds:
@@ -169,14 +169,17 @@ for a tender title the official title). It is WRONG when any of these holds:
 now counts something else;
 - a name of a place, village, road, river, station, scheme or office is dropped, added, swapped, replaced by another, \
 older or newer name, or misspelt: a syllable, a doubled consonant (Atipattu: அத்திப்பட்டு), a consonant or an aspirate \
-added or dropped, a source misspelling "corrected";
+added or dropped, a long vowel for a short one (Bawani as बावनी), a source misspelling "corrected"; a place of a state \
+that writes the language is spelt as that state writes it (Kalewadi in Maharashtra: काळेवाडी);
 - an ordinary word is written as if it were a name, or a name translated as a word. Hindi words in the source, in \
 Latin or Devanagari letters, are words, not names: me / mein (in), ka / ke / ki (of), se (from), tak (to), sampark \
 marg (link road), pulpahunch marg / पुलपहुंच मार्ग (bridge approach road), rapta (causeway), tola / majra (hamlet), \
 nala (drain), they must be translated;
 - an English word is left in Latin letters, or only written in the script, where {N} has an ordinary word (Phase as \
-"பேஸ்", Lot as a sound, 2nd with Latin "nd"); a borrowed word that {N} readers commonly use for it is fine;
-- a word is rendered by a word whose everyday meaning in {N} is different (a budget head "Non-Plan" as "unplanned");
+"பேஸ்", General as "জেনারেল", a tender's "2nd call" as a phone call, Pkg or "of" left in Latin letters, "Bal" works \
+for balance works); a borrowed word that {N} readers commonly use for it is fine;
+- a word is rendered by a word whose everyday meaning in {N} is different (a budget head "Non-Plan" as "unplanned", a \
+road's paved shoulder as a body's shoulder);
 - the kind of work is changed, dropped or added (construction, repair, special repair, maintenance, survey, widening, \
 supply, consultancy ...);
 - a relation is changed: from / to / up to / via / near / including / across, which road a section, a km, an ODR or SH \
@@ -325,7 +328,7 @@ def work(store: dict, wanted: dict, judged: dict, kinds: Iterable[str] = ("place
                 unit = {"kind": kind, "lang": l, "text": text, "ctx": ctx, "out": ni.ascii_digits(cc["text"]),
                         **({"retry": 1} if str(cc.get("batch_id") or "").endswith(RETRY_MARK) else {})}
                 if j is None or j.get("version") not in (ni.CC_JUDGE_VERSION, ni.CC_JUDGE2_VERSION):
-                    out["judge"].append(unit)
+                    out["judge2" if l in ni.CC_RECHECK_LANGS else "judge"].append(unit)
                 elif j.get("version") == ni.CC_JUDGE_VERSION and j["ok"]:
                     if l in ni.CC_RECHECK_LANGS:
                         out["judge2"].append(unit)  # passed the second reading, not read a third time yet
@@ -507,8 +510,8 @@ class Run:
             ni._store(self.engine, rows)
         self._jsonl(f"translate-{lang}", {"kind": kind, "lang": lang, "model": meta["model"], "attempt": task["attempt"],
                                           "items": [{"source": r["source"], "out": r["text"]} for r in rows]})
-        if to_judge:
-            self.emit(to_judge, "judge")
+        if to_judge:  # where the strict reading decides (CC_RECHECK_LANGS), it is the one judge pass
+            self.emit(to_judge, "judge2" if lang in ni.CC_RECHECK_LANGS else "judge")
         if retry:
             self.emit(retry, "translate")
 

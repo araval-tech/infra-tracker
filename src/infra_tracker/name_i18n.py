@@ -268,7 +268,8 @@ def _codes(source: str) -> tuple[set[str], set[str]]:
             for part in re.findall(r"[A-Z]", m.group(0)):
                 may.add(part)
     for m in re.finditer(r"\d\s*([A-Za-z]{1,4})(?![A-Za-z])", s):  # units after a number: 250 m, 33 kV, 2 MW
-        may.add(m.group(1).upper())
+        if m.group(1).lower() not in _SMALL_EN:  # not "17 of 74", "km 4 to 9"
+            may.add(m.group(1).upper())
     if not caps:
         for m in re.finditer(r"(?<![A-Za-z.])[A-Z](?![A-Za-z])", s):  # "block D", "Sector-46 C"
             add(m.group(0))
@@ -294,6 +295,13 @@ def _codes(source: str) -> tuple[set[str], set[str]]:
     return may, must
 
 
+# English words a translation must not keep in Latin letters even after a number ("Lot No. 17 of 74"), and ordinary
+# short forms (Pkg, Sec, Rly ...) a translation writes in its own words when they are not capitals (an independent check
+# of 07-Dec-2026 read "Pkg II" and "17 of 74" in Bengali as English left over)
+_SMALL_EN = frozenset("of to and or in at on by for the from with into upto via".split())
+_WORD_ABBR = frozenset("pkg sec rly jn stn rd ch no nos dist distt vill".split())
+
+
 def _script_problems(out: str, lang: str, may: set[str]) -> list[str]:
     o = tt._undot(out.replace(MARK, " "))
     probs = []
@@ -308,6 +316,7 @@ def _script_problems(out: str, lang: str, may: set[str]) -> list[str]:
         probs.append("script none")
     stray = [w for w in _LATIN_WORD.findall(o) if w.upper() not in may and w.lower() not in _ALLOWED_LATIN
              and not (len(w) >= 2 and w.isupper() and ("DEVA", _cons(tt.deva_letters(w), "")) in may)]
+    stray += [w for w in _LATIN_WORD.findall(o) if w.lower() in _WORD_ABBR and not w.isupper() and w not in stray]
     if stray:
         probs.append(f"latin {stray[:4]}")
     return probs
@@ -1305,9 +1314,11 @@ JUDGE_VERSION = "2026-12-06.3"  # .2: names spelt from the source letter by lett
 # verdicts that count, older first: the newest one a translation has decides (.3 read what .2 refused)
 CC_JUDGE_VERSION = "cc-2026-12-06.1"  # the second reading by Claude Code (i18n_cc.py): a verdict for every item
 CC_JUDGE2_VERSION = "cc-2026-12-06.2"  # the third reading by Claude Code: what .1 passed, read again, thinking longer
-# languages whose independent sample check found more than one wrong translation in 80 (Tamil: 6 on 06-Dec-2026): their
-# Claude Code translations are shown only after the third reading too; elsewhere one judge pass decides
-CC_RECHECK_LANGS = frozenset({"ta"})
+# languages whose Claude Code translations are shown only after the strict reading (CC_JUDGE2_VERSION, i18n_cc.recheck):
+# the independent sample checks of 06/07-Dec-2026 found more than one wrong translation in 80 after one low-effort
+# judge pass in Tamil (6), Bengali (5) and Marathi (7), and one in Telugu; Hindi and Gujarati, translated after those
+# checks, go straight to the strict reading. Telugu keeps the one judge pass.
+CC_RECHECK_LANGS = frozenset({"ta", "bn", "mr", "hi", "gu"})
 JUDGE_ACCEPTED = ("2026-12-06.2", "2026-12-06.3", CC_JUDGE_VERSION, CC_JUDGE2_VERSION)
 JUDGE_MODEL = {"place": os.environ.get("I18N_JUDGE_PLACE", "claude-sonnet-5-5"),
                "name": os.environ.get("I18N_JUDGE_NAME", "claude-sonnet-5-5"),

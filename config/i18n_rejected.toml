@@ -140,3 +140,68 @@ why = "'2nd' left in English letters; 'non-plan' (a budget head) rendered தி
 lang = "ta"
 english = "Construction of drain and concrete road to Tharu, Phase-II, under VB-GRAMG"
 why = "'Phase' left as English (பேஸ்) and Phase-II attached to the destination ('up to Tharu Phase-II') instead of being the phase of the work"  # claude-code check 1 ta-99 (title)
+
+[[rejected]]
+lang = "bn"
+english = "Maheshkunt -Saharsa-Purnea Pkg II"
+why = "English abbreviation 'Pkg' left untranslated (should be প্যাকেজ)."  # claude-code check 2 bn-10 (name)
+
+[[rejected]]
+lang = "bn"
+english = "2L+PS works of Betul Khandwa section from Mohda-Barakund of NH-347B (Pkg-II)"
+why = "'PS' (paved shoulders) rendered as 'পাকা কাঁধ'; in everyday Bengali কাঁধ means a body's shoulder, not a road shoulder (শোল্ডার)."  # claude-code check 2 bn-37 (name)
+
+[[rejected]]
+lang = "bn"
+english = "General: investigation work for Karma road, Puthanpalli Masjid, Mounathul Islam Masjid, Ponnani Court, Pandavoor Sahithya Park, Ponnani LAC, general civil work"
+why = "'General' left as English word জেনারেল (twice) instead of translated (সাধারণ)."  # claude-code check 2 bn-50 (title)
+
+[[rejected]]
+lang = "bn"
+english = "Special repair of the KKP to Baraila link road in Gorakhpur district, FY 2026-27, Lot No. 17 of 74"
+why = "English word 'of' left untranslated in 'লট নং 17 of 74'."  # claude-code check 2 bn-73 (title)
+
+[[rejected]]
+lang = "bn"
+english = "Construction of a lane drain from the house of [name withheld] and others to the main road in Mohalla Dungus, Ward No. 03, Poonch"
+why = "Mohalla name 'Dungus' misspelt as ডুঙ্গাস (vowel u changed to a); should be ডুঙ্গুস."  # claude-code check 2 bn-80 (title)
+
+[[rejected]]
+lang = "te"
+english = "4L of Bal Works of Talaja - Mahuva from 54.990 km. to 100.450 km. of Old NH-8E (Package-II)"
+why = "'Bal Works' (balance/remaining works) is rendered as 'బాల్ పనుల', which a Telugu reader reads as 'ball works'. The abbreviation should have been translated (e.g"  # claude-code check 2 te-6 (name)
+
+[[rejected]]
+lang = "mr"
+english = "Kalewadi Tal.Parner-Ahmednagar"
+why = "Kalewadi in Maharashtra is written काळेवाडी (with ळ); कालेवाडी is a misspelling of the Marathi place name."  # claude-code check 2 mr-7 (name)
+
+[[rejected]]
+lang = "mr"
+english = "Manheru – Bawani Khera Doubling"
+why = "'Bawani Khera' written बावनी खेरा: long आ added (established बवानी), and बावनी reads as 'fifty-two'."  # claude-code check 2 mr-20 (name)
+
+[[rejected]]
+lang = "mr"
+english = "Construction of approach road and site dressing under R W Division, Udala for the year 2026-27, building"
+why = "'Udala' written उडाला: retroflex ड and long आ added; the word means 'flew away' in Marathi. Should be उदला."  # claude-code check 2 mr-46 (title)
+
+[[rejected]]
+lang = "mr"
+english = "Widening and strengthening of the road from Firozpur via Dehri, Sakhuapar and Mission School to Baijalpur on the Rasra Pradhanpur road (ODR), length 4.500 km (including 05 year maintenance cost)"
+why = "'Sakhuapar' misspelt साखुआपार (long आ added; should be सखुआपार); also 'फिरोजपूर ते देहरी, ... मार्गे' reads as 'Firozpur to Dehri' instead of 'via Dehri'."  # claude-code check 2 mr-49 (title)
+
+[[rejected]]
+lang = "mr"
+english = "Special repair work of the Sidhpura Patiyali road to Rampura road"
+why = "'Sidhpura' written सिद्धपुरा: consonant doubled (सिद्ध instead of सिध); the road phrase also lacks a genitive."  # claude-code check 2 mr-59 (title)
+
+[[rejected]]
+lang = "mr"
+english = "Fixing of pole and street light, ward no. 02 (2nd call)"
+why = "'2nd call' (tender re-invitation) left as कॉल, which reads as a phone call; gender also wrong (2री instead of 2रा)."  # claude-code check 2 mr-60 (title)
+
+[[rejected]]
+lang = "mr"
+english = "Special repair on the Etawah Mainpuri road to Nagla Madari road"
+why = "'Etawah Mainpuri road to Nagla Madari road' is one link road; the translation says the repair is on Nagla Madari road, starting from Etawah Mainpuri road."  # claude-code check 2 mr-72 (title)

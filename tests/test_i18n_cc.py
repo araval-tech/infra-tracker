@@ -91,7 +91,8 @@ def test_work_lists_what_is_not_shown_and_not_tried(engine):
     tr = {it["lang"]: it for it in w["translate"]}
     assert set(tr) == {"bn", "te", "gu"}
     assert tr["bn"]["refused"][0] == GOOD["bn"] and "te" in tr and "refused" not in tr["te"]
-    assert [it["lang"] for it in w["judge"]] == ["ta"]
+    # Tamil's Claude Code translations go to the strict reading (CC_RECHECK_LANGS), the others to the judge
+    assert [it["lang"] for it in w["judge2" if "ta" in ni.CC_RECHECK_LANGS else "judge"]] == ["ta"]
 
 
 def test_a_title_written_in_hindi_is_not_translated_into_hindi():
@@ -138,17 +139,18 @@ def test_run_translates_checks_and_judges_in_fresh_sessions(engine, fake_claude,
     judges = [c for c in calls if c["prompt"].startswith("Judge")]
     assert all("opus" in c["args"] for c in judges)  # another model than the translator
     effort = [c["args"][c["args"].index("--effort") + 1] for c in judges]
-    # what the second reading passed is read again where a sample check found too many wrong (CC_RECHECK_LANGS)
-    assert effort.count("low") == 6 and effort.count("medium") == len(ni.CC_RECHECK_LANGS - {"gu"})
+    # one judge pass each: the strict reading (high effort) where a sample check found too many wrong (CC_RECHECK_LANGS)
+    strict = set(ni.LANGS) & ni.CC_RECHECK_LANGS
+    assert effort.count("high") == len(strict) and effort.count("low") == 6 - len(strict)
     assert all(c["args"][c["args"].index("--model") + 1] == "sonnet" for c in calls if c not in judges)
     with engine.connect() as conn:
         store, judged = ni.load(conn), ni.load_judgements(conn)
     ch = ni.choose(store, WANTED, judged)
     assert {l for l in ni.LANGS if SONAULI in ch["name"][l]} == set(ni.LANGS) - {"gu"}
     v = {k[2]: v for k, v in judged.items()}
-    assert v["gu"]["version"] == ni.CC_JUDGE_VERSION and v["gu"]["ok"] is False
-    assert all(v[l]["ok"] and v[l]["version"] == (ni.CC_JUDGE2_VERSION if l in ni.CC_RECHECK_LANGS else ni.CC_JUDGE_VERSION)
-               for l in ni.LANGS if l != "gu")
+    want = {l: ni.CC_JUDGE2_VERSION if l in ni.CC_RECHECK_LANGS else ni.CC_JUDGE_VERSION for l in ni.LANGS}
+    assert v["gu"]["version"] == want["gu"] and v["gu"]["ok"] is False
+    assert all(v[l]["ok"] and v[l]["version"] == want[l] for l in ni.LANGS if l != "gu")
     # tried once: the next run sends nothing
     n = len(calls)
     assert cc.run(engine, WANTED, kinds=("name",), workers=2, minutes=5, retries=0, log=lambda *_: None)["translate"] == 0

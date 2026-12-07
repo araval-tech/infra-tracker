@@ -125,12 +125,14 @@ that Claude Code has not tried yet, then:
    rules (`SYSTEM_JUDGE`, version `.3`) for one language, and a verdict for every item, OK or WRONG with the concrete
    error. Model: Opus (`I18N_CC_JUDGE_MODEL`), another model than the translator. Stored in `name_judgements` with judge
    version `cc-2026-12-06.1`, which counts (`JUDGE_ACCEPTED`) and, being newest, decides;
-4. in a language whose independent sample check found more than one wrong translation in 80 (`CC_RECHECK_LANGS`:
-   Tamil, 6 in the check of 06-Dec-2026), what the judge passed is **read a third time** by another fresh session that
-   thinks longer (`recheck_system`: the judge's rules plus what that check found: doubled consonants of a native name,
-   Hindi words such as "me" or "पुलपहुंच मार्ग" written as names, English words only written in the script, Latin
-   ordinals, a phase or an ODR number attached to the wrong thing). Judge version `cc-2026-12-06.2`; there only its OK
-   shows a translation. Elsewhere one judge pass decides;
+4. in a language whose independent sample check found more than one wrong translation in 80 after that one low-effort
+   judge pass (`CC_RECHECK_LANGS`: Tamil 6, Bengali 5 and Marathi 7 in the checks of 06/07-Dec-2026; Telugu had 1 and
+   keeps it), the **strict reading** decides instead: another fresh Opus session at high effort, with the judge's rules
+   plus what those checks found (`recheck_system`: doubled consonants and the state's own spelling of a place, long
+   vowels added, Hindi words such as "me" or "पुलपहुंच मार्ग" written as names, English words left or only written in the
+   script, Latin ordinals and "of", a word with another everyday meaning, a phase or an ODR number attached to the wrong
+   thing). Judge version `cc-2026-12-06.2`; there only its OK shows a translation. Hindi and Gujarati, translated after
+   those checks, go to the strict reading directly;
 5. translates once more, with the reason, what the check or a judge refused, and checks and judges the new one in
    fresh sessions (`--retries 1`); what is refused again stays English.
 

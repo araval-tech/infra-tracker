@@ -260,3 +260,23 @@ why = "'Kannankadavu' written कन्ननकडावु, which adds a long 
 lang = "bn"
 english = "Balegullu Cross near Ankola-Kalghatghi"
 why = "Source 'Kalghatghi' rendered as কালঘাটগি, dropping the aspirate of 'ghi' (source spelling corrected); also adds 'থেকে' (from), turning 'Balegullu Cross near Ank"  # claude-code check 3 bn-38 (name)
+
+[[rejected]]
+lang = "ta"
+english = "Construction of four lane access controlled highway from Chillakuru cross road to Turpu Kanupur(Part 1 of Package - II) km 0.000 (131.500 of NH - 16) to km 23.770 on New NH-516W including six lane flyover and approaches on NH-16 (length km 1.050) and six lane access controlled from Turpu Kanupur to Port South Gate (Part 2 of Package - II) km 23.770 to km 35.015 on New NH-516W in the state of Andhra Pradesh on HAM Mode under Bharatmala Pariyojana Phase I"
+why = "'Turpu Kanupur' is written தூர்பு கனுபூரு (twice), adding a final 'ru' syllable that the source name 'Kanupur' does not have."  # claude-code check 3 ta-22 (name)
+
+[[rejected]]
+lang = "gu"
+english = "Repair and construction work on Namhol Ashamajhari road"
+why = "Ashamajhari misspelt as આશામજહરી ('jh' written as જ+હ, reads 'Ashamajahari'); should be આશામઝરી"  # claude-code check 3 gu-48 (title)
+
+[[rejected]]
+lang = "gu"
+english = "CE/EAP/ARRBP/OCB/Bridge-1/Karbi-Anglong/26"
+why = "This is a reference code; parts of it ('Bridge', 'Karbi-Anglong') were converted to Gujarati script, so the code no longer matches the original"  # claude-code check 3 gu-72 (title)
+
+[[rejected]]
+lang = "gu"
+english = "General urgent replacement of damaged cupboards at PWD Road Sub Division Kanjirappally — installation of new cupboard — general civil work"
+why = "'General' is misplaced: સામાન્ય now qualifies the PWD Road Sub Division ('general PWD Road Sub Division') instead of the urgent replacement work"  # claude-code check 3 gu-75 (title)

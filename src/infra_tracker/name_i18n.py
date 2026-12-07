@@ -1326,14 +1326,16 @@ CC_JUDGE2_VERSION = "cc-2026-12-06.2"  # the third reading by Claude Code: what 
 # checks, go straight to the strict reading. Telugu keeps the one judge pass.
 CC_RECHECK_LANGS = frozenset({"ta", "bn", "mr", "hi", "gu"})
 # languages whose tender titles stay in English although translated and judged: their independent sample checks after
-# the strict reading still found more than one wrong title in 40 (Marathi, 08-Dec-2026: 3, then 4 in a fresh sample,
-# mostly village names misspelt); their names and places are shown. I18N_TITLES_HELD (space-separated) overrides.
+# the strict reading still found more than one wrong title in 40 (08-Dec-2026: Marathi 3, then 4 in a fresh sample;
+# Gujarati 3; mostly village names misspelt); their names and places are shown. I18N_TITLES_HELD (space-separated)
+# overrides.
 TITLES_HELD = frozenset((os.environ.get("I18N_TITLES_HELD") if os.environ.get("I18N_TITLES_HELD") is not None
-                         else "mr").split())
+                         else "mr gu").split())
 CC_JUDGE3_VERSION = "cc-2026-12-06.3"  # a second strict reading, for the kinds and languages of CC_SECOND_PASS
 # (kind, language) whose Claude Code translations are shown only after a second strict reading by another fresh session:
 # Marathi tender titles, whose checks after the first found 3 and 4 wrong in 40 (08-Dec-2026)
-CC_SECOND_PASS = frozenset({("title", "mr")})
+CC_SECOND_PASS = frozenset(tuple(x.split(":", 1)) for x in (os.environ.get("I18N_CC_SECOND_PASS") or "title:mr").split()
+                           if ":" in x)  # I18N_CC_SECOND_PASS="title:mr title:gu" overrides
 JUDGE_ACCEPTED = ("2026-12-06.2", "2026-12-06.3", CC_JUDGE_VERSION, CC_JUDGE2_VERSION, CC_JUDGE3_VERSION)
 JUDGE_MODEL = {"place": os.environ.get("I18N_JUDGE_PLACE", "claude-sonnet-5-5"),
                "name": os.environ.get("I18N_JUDGE_NAME", "claude-sonnet-5-5"),

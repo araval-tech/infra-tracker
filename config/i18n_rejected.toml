@@ -205,3 +205,18 @@ why = "'2nd call' (tender re-invitation) left as कॉल, which reads as a pho
 lang = "mr"
 english = "Special repair on the Etawah Mainpuri road to Nagla Madari road"
 why = "'Etawah Mainpuri road to Nagla Madari road' is one link road; the translation says the repair is on Nagla Madari road, starting from Etawah Mainpuri road."  # claude-code check 2 mr-72 (title)
+
+[[rejected]]
+lang = "hi"
+english = "PACKAGE 1 a Improvements to Road from Bookinakere to join Machagonahalli from Ch 1 50 to 4 70 km in K R Pete Taluk Mandya District KRP 44 Selected Reaches Job No CRIF KNT 2026 27 028 Job No CRIF KNT 2026 27 029 CRIF KNT 2026 27 030"
+why = "'K R Pete' is written 'के आर पेट', which drops the final syllable 'e' (should be पेटे); 'पेट' also means 'stomach' in Hindi."  # claude-code check 3 hi-47 (title)
+
+[[rejected]]
+lang = "hi"
+english = "C.O link road to village Gharshu km 0.0 to 3.500. SH. C.O R. wall and B. wall at various RD ROFD km 3.250 to 3.300 and C.C pavement at RD 1.500 to 1.600"
+why = "The English word 'wall' is left untranslated in 'R. wall' and 'B. wall' (retaining/breast wall), and the sentence is garbled ('का C.O।')."  # claude-code check 3 hi-72 (title)
+
+[[rejected]]
+lang = "hi"
+english = "Permanent restoration of road from JWG Mohra Wala Nakka road"
+why = "Place name 'Nakka' rendered as 'नाका' (Naka); doubled consonant and vowel length changed, should be 'नक्का'."  # claude-code check 4 hi-42 (title)

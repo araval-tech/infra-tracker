@@ -466,8 +466,13 @@ def check_title(official: str, source: str, out: str | None, lang: str) -> list[
         return ["marker"]
     if lang == "hi":
         # the check of the Hindi rewrites (tender_titles.problems), against what was translated: the readable English
-        # title (itself checked against the official one), or the official title
-        return tt.problems(source, out, "hi")
+        # title (itself checked against the official one), or the official title; and, as for the other languages, no
+        # English word left in Latin letters ("R. wall", found by the check of 07-Dec-2026) and no Latin ordinal
+        probs = tt.problems(source, out, "hi")
+        probs += [p for p in _script_problems(out, "hi", _codes(source)[0]) if p.startswith("latin")]
+        if re.search(r"\d\s*(?:st|nd|rd|th)(?![A-Za-z])", tt._undot(out), re.I):
+            probs.append("latin ordinal")
+        return probs
     probs = check_name(source, out, lang)
     return [p for p in probs if p != "cut"]
 

@@ -280,3 +280,23 @@ why = "This is a reference code; parts of it ('Bridge', 'Karbi-Anglong') were co
 lang = "gu"
 english = "General urgent replacement of damaged cupboards at PWD Road Sub Division Kanjirappally — installation of new cupboard — general civil work"
 why = "'General' is misplaced: સામાન્ય now qualifies the PWD Road Sub Division ('general PWD Road Sub Division') instead of the urgent replacement work"  # claude-code check 3 gu-75 (title)
+
+[[rejected]]
+lang = "mr"
+english = "Construction of two lane with paved shoulder of Ghatol Bypass from km 133.250 to km 140.950 of NH-56 old NH No. 113 on EPC mode"
+why = "'paved' shoulder dropped: translation says only 'कडेपट्टीसह' (with shoulder), not paved shoulder"  # claude-code check 6 mr-13 (name)
+
+[[rejected]]
+lang = "mr"
+english = "Special repair of the Rudragarh Nausi ka Majra Saphapurwa link road"
+why = "Place name 'Nausi ka Majra' partly translated as ordinary words 'नौसीची वाडी' instead of being kept as a name"  # claude-code check 6 mr-61 (title)
+
+[[rejected]]
+lang = "mr"
+english = "Naresh Ka Dera link road."
+why = "Place name 'Naresh Ka Dera' partly translated ('Ka' became 'चा'), so it reads as 'Naresh's camp' rather than the place name"  # claude-code check 6 mr-74 (title)
+
+[[rejected]]
+lang = "gu"
+english = "Special repair of the KJA Km-7 to Biththona road"
+why = "Place name 'Biththona' is spelt બિઠોના (Bithona): the doubled 'thth' is reduced to a single consonant."  # claude-code check 4 gu-47 (title)

@@ -258,3 +258,19 @@ def test_marathi_titles_need_a_second_strict_reading(engine, monkeypatch):
     ni._store_judgements(engine, [{**row, "judge_version": ni.CC_JUDGE3_VERSION, "ok": 1}])
     with engine.connect() as conn:
         assert SONAULI in ni.choose(ni.load(conn), WANTED, ni.load_judgements(conn))["name"]["mr"]
+
+
+def test_marathi_titles_are_read_again_with_the_fixed_strict_reading(engine, monkeypatch):
+    monkeypatch.setattr(ni, "CC_SECOND_PASS", frozenset({("name", "mr")}))
+    monkeypatch.setattr(ni, "SECOND_PASS_VERSION", {("name", "mr"): ni.CC_JUDGE4_VERSION})
+    monkeypatch.setattr(ni, "CC_RECHECK_LANGS", frozenset({"mr"}))
+    ni._store(engine, [_cc_row(SONAULI, "mr", GOOD["mr"])])
+    row = {"kind": "name", "source_hash": ni.text_hash(SONAULI), "lang": "mr", "text_hash": ni._jhash(ni.ascii_digits(GOOD["mr"])),
+           "why": None, "model": "j", "input_tokens": 0, "output_tokens": 0, "batch_id": None, "created_at": db.now_iso()}
+    ni._store_judgements(engine, [{**row, "judge_version": ni.CC_JUDGE3_VERSION, "ok": 0}])  # the earlier reading refused it
+    with engine.connect() as conn:
+        store, judged = ni.load(conn), ni.load_judgements(conn)
+    assert [it["lang"] for it in cc.work(store, WANTED, judged, langs=("mr",))["judge3"]] == ["mr"]
+    ni._store_judgements(engine, [{**row, "judge_version": ni.CC_JUDGE4_VERSION, "ok": 1}])
+    with engine.connect() as conn:
+        assert SONAULI in ni.choose(ni.load(conn), WANTED, ni.load_judgements(conn))["name"]["mr"]

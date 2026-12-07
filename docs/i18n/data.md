@@ -154,9 +154,11 @@ database with `tracker i18n import` (below).
 
 A language whose independent sample checks still find more than one wrong title in 40 after the strict reading keeps
 its tender titles in English (`TITLES_HELD`; `I18N_TITLES_HELD` overrides): Marathi since 08-Dec-2026 (3, then 4 in a
-fresh sample, mostly village names misspelt) and Gujarati (3). Its names and places are shown. Such titles get a
-second strict reading by another fresh session (`CC_SECOND_PASS`, judge version `cc-2026-12-06.3`; `I18N_CC_SECOND_PASS`
-overrides) and are shown only with its OK and when a fresh check then finds at most one wrong title in 40.
+fresh sample, mostly village names misspelt). Its names and places are shown. Its titles get a second strict reading
+by another fresh session (`CC_SECOND_PASS`; judge version `cc-2026-12-06.3`, then `.4` with the prompt fixed for
+village names that keep "Ka" or "Majra"; `I18N_CC_SECOND_PASS` overrides) and are shown only with its OK and when a
+fresh check then finds at most one wrong title in 40. Gujarati's titles were held after a check found 3 wrong in 40 and
+shown after a fresh sample found 1.
 
 Tender titles in bn, mr, te, ta and gu, and in hi where `tender_titles.py` made no checked Hindi title, are exported
 since 2.37 (`I18N_TITLES=0` turns them off): the Claude Code translation of the readable English title

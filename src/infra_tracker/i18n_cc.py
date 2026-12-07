@@ -174,7 +174,8 @@ that writes the language is spelt as that state writes it (Kalewadi in Maharasht
 - an ordinary word is written as if it were a name, or a name translated as a word. Hindi words in the source, in \
 Latin or Devanagari letters, are words, not names: me / mein (in), ka / ke / ki (of), se (from), tak (to), sampark \
 marg (link road), pulpahunch marg / पुलपहुंच मार्ग (bridge approach road), rapta (causeway), \
-nala (drain), they must be translated;
+nala (drain), they must be translated; but inside a place's own name they are part of the name and stay as said \
+(Naresh Ka Dera, Nausi ka Majra, Kapiya Tola are villages: not "Naresh's camp");
 - an English word is left in Latin letters, or only written in the script, where {N} has an ordinary word (Phase as \
 "பேஸ்", General as "জেনারেল", a tender's "2nd call" as a phone call, Pkg or "of" left in Latin letters, "Bal" works \
 for balance works); a borrowed word that {N} readers commonly use for it is fine;
@@ -328,14 +329,17 @@ def work(store: dict, wanted: dict, judged: dict, kinds: Iterable[str] = ("place
                 unit = {"kind": kind, "lang": l, "text": text, "ctx": ctx, "out": ni.ascii_digits(cc["text"]),
                         **({"retry": 1} if str(cc.get("batch_id") or "").endswith(RETRY_MARK) else {})}
                 v = (j or {}).get("version")
-                if j is None or v not in (ni.CC_JUDGE_VERSION, ni.CC_JUDGE2_VERSION, ni.CC_JUDGE3_VERSION):
+                need = ni.second_pass_version(kind, l) if (kind, l) in ni.CC_SECOND_PASS else None
+                if j is None or v not in (ni.CC_JUDGE_VERSION, ni.CC_JUDGE2_VERSION, ni.CC_JUDGE3_VERSION,
+                                          ni.CC_JUDGE4_VERSION):
                     out["judge2" if l in ni.CC_RECHECK_LANGS else "judge"].append(unit)
                 elif v == ni.CC_JUDGE_VERSION and j["ok"]:
                     if l in ni.CC_RECHECK_LANGS:
                         out["judge2"].append(unit)  # passed the second reading, not read a third time yet
-                elif v == ni.CC_JUDGE2_VERSION and j["ok"]:
-                    if (kind, l) in ni.CC_SECOND_PASS:
-                        out["judge3"].append(unit)  # passed the strict reading, not read a second strict time yet
+                elif need and v != need and ((v == ni.CC_JUDGE2_VERSION and j["ok"])
+                                             or v in (ni.CC_JUDGE3_VERSION, ni.CC_JUDGE4_VERSION)):
+                    # passed the strict reading, or read a second strict time by an earlier version of that reading
+                    out["judge3"].append(unit)
                 elif again and not j["ok"]:  # refused by the judge, never retried
                     out["translate"].append({"kind": kind, "lang": l, "text": text, "ctx": ctx, "retry": 1,
                                              "refused": (ni.ascii_digits(cc["text"]), j.get("why") or "judged wrong")})
@@ -524,7 +528,8 @@ class Run:
         fresh session that thinks longer). A translation is shown only when the newest verdict passes it."""
         kind, lang, units, op = task["kind"], task["lang"], task["items"], task["op"]
         third = op in ("judge2", "judge3")  # the strict reading (judge3: its second, by another fresh session)
-        version = {"judge": ni.CC_JUDGE_VERSION, "judge2": ni.CC_JUDGE2_VERSION, "judge3": ni.CC_JUDGE3_VERSION}[op]
+        version = {"judge": ni.CC_JUDGE_VERSION, "judge2": ni.CC_JUDGE2_VERSION,
+                   "judge3": ni.second_pass_version(kind, lang)}[op]
         out, meta = call(recheck_system(lang) if third else judge_system(lang), judge_prompt(kind, lang, units),
                          JUDGE_SCHEMA, self.judge_model, effort=RECHECK_EFFORT if third else JUDGE_EFFORT)
         ok = _items(out, len(units), "ok")

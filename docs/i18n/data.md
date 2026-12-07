@@ -108,7 +108,7 @@ For each language (Tamil first, then Bengali, Telugu, Marathi, Gujarati, Hindi) 
 title the export wants and does not show (no translation that passes the check, the judge and the reject list) and
 that Claude Code has not tried yet, then:
 
-1. **translates** it: one language per call (20 titles, 15 names or 40 places), with the rules of the 2.36 prompts
+1. **translates** it: one language per call (50 titles, 50 names or 100 places), with the rules of the 2.36 prompts
    (`SYSTEM_NAME`, `SYSTEM_PLACE`, `SYSTEM_TITLE`: numbers, road numbers and codes as written, names transliterated not
    translated, nothing added or dropped, "[name withheld]" copied), the language's own words and spellings
    (`LANG_NOTES`), and for titles what the independent check of 06-Dec-2026 found wrong ("X road to Y link road" is
@@ -124,14 +124,26 @@ that Claude Code has not tried yet, then:
    rules (`SYSTEM_JUDGE`, version `.3`) for one language, and a verdict for every item, OK or WRONG with the concrete
    error. Model: Opus (`I18N_CC_JUDGE_MODEL`), another model than the translator. Stored in `name_judgements` with judge
    version `cc-2026-12-06.1`, which counts (`JUDGE_ACCEPTED`) and, being newest, decides;
-4. translates once more, with the reason, what the check or the judge refused, and checks and judges the new one in
+4. in a language whose independent sample check found more than one wrong translation in 80 (`CC_RECHECK_LANGS`:
+   Tamil, 6 in the check of 06-Dec-2026), what the judge passed is **read a third time** by another fresh session that
+   thinks longer (`recheck_system`: the judge's rules plus what that check found: doubled consonants of a native name,
+   Hindi words such as "me" or "पुलपहुंच मार्ग" written as names, English words only written in the script, Latin
+   ordinals, a phase or an ODR number attached to the wrong thing). Judge version `cc-2026-12-06.2`; there only its OK
+   shows a translation. Elsewhere one judge pass decides;
+5. translates once more, with the reason, what the check or a judge refused, and checks and judges the new one in
    fresh sessions (`--retries 1`); what is refused again stays English.
+
+Calls are large (50 to 100 items) and, by default, one at a time (`--workers 1`): the plan's limits are shared with
+the owner's daily pipeline and sessions. A usage limit stops the run at once (no retry loop); what is not done stays
+English for the next run. `--retry-since <time>` picks up the retries of a run that stopped, `--shard i/n` splits a
+language between runs.
 
 `name_i18n.load` puts a key's Claude Code translation first and keeps the API's after it: the export shows the first that
 passes the check, the reject list and a verdict that counts, so a name the 2.36 run showed keeps its translation.
 
-The one-time run of 06-Dec-2026 (`tracker i18n cc --from <export> --workers 24 --minutes 600`) and its independent check
-are in the pull request; its work lists, every call's items and every verdict are kept in
+The one-time run of 06 and 07-Dec-2026 (`tracker i18n cc --from <export>`, run per language) and its independent
+checks (one fresh Claude Code session per language reading a sample of 40 shipped names and 40 shipped titles) are in
+the pull request; its work lists, every call's items and every verdict are kept in
 `~/Workspace/araval/reports/kaamchaluhai-data/i18n-full-2026-12-06/`, and the stored rows are carried to the server's
 database with `tracker i18n import` (below).
 
@@ -155,12 +167,11 @@ the reject list, and writes `i18n/names.<lang>.json`, `i18n/places.<lang>.json`,
 names.
 
 **The daily run makes no model API call.** `scripts/daily.sh` runs the citizen export with `--i18n-cc-max 3000
---i18n-cc-minutes 45 --i18n-cc-workers 6` (I18N_CC_MAX, I18N_CC_MINUTES, I18N_CC_WORKERS): before choosing, the
+--i18n-cc-minutes 45 --i18n-cc-workers 1` (I18N_CC_MAX, I18N_CC_MINUTES, I18N_CC_WORKERS): before choosing, the
 export's i18n step deletes the title translations no tender has any more (`prune`), then translates and judges with
 headless Claude Code what is new (a new tender's title, a title masked again, a new name or place): at most 3,000
-translations of each kind, Tamil first, for at most 45 minutes, six calls at once. A usage limit pauses the calls (one,
-two, … six minutes) and then stops them; a missing `claude`, a failed call or the time limit leaves the rest in English
-for the next day. Nothing in it can fail the export. The translations and verdicts are in the two tables; the daily
+translations of each kind, Tamil first, for at most 45 minutes, one call at a time. A usage limit stops it at once; a
+missing `claude`, a failed call or the time limit leaves the rest in English for the next day. Nothing in it can fail the export. The translations and verdicts are in the two tables; the daily
 log gets the counts per language only (no titles in the logs). `tracker i18n cc` does the same by hand on an export directory (`--dry-run --work-file` writes
 the work list only). The LGD step (`tracker i18n lgd`) is a plain web-service read, not a model call, and stays in the
 daily run.

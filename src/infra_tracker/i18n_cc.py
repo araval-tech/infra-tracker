@@ -290,7 +290,7 @@ def work(store: dict, wanted: dict, judged: dict, kinds: Iterable[str] = ("place
     rej = ni.rejected()
     ch = ni.choose(store, wanted, judged)
     langs = tuple(langs)
-    out: dict[str, list[dict]] = {"translate": [], "judge": [], "judge2": []}
+    out: dict[str, list[dict]] = {"translate": [], "judge": [], "judge2": [], "judge3": []}
     for kind in kinds:
         for text, ctx in (wanted.get(kind) or {}).items():
             want = [l for l in langs if l in (ctx.get("langs") or ())] if kind == "title" else list(langs)
@@ -327,11 +327,15 @@ def work(store: dict, wanted: dict, judged: dict, kinds: Iterable[str] = ("place
                 j = judged.get(key)  # the newest verdict that counts
                 unit = {"kind": kind, "lang": l, "text": text, "ctx": ctx, "out": ni.ascii_digits(cc["text"]),
                         **({"retry": 1} if str(cc.get("batch_id") or "").endswith(RETRY_MARK) else {})}
-                if j is None or j.get("version") not in (ni.CC_JUDGE_VERSION, ni.CC_JUDGE2_VERSION):
+                v = (j or {}).get("version")
+                if j is None or v not in (ni.CC_JUDGE_VERSION, ni.CC_JUDGE2_VERSION, ni.CC_JUDGE3_VERSION):
                     out["judge2" if l in ni.CC_RECHECK_LANGS else "judge"].append(unit)
-                elif j.get("version") == ni.CC_JUDGE_VERSION and j["ok"]:
+                elif v == ni.CC_JUDGE_VERSION and j["ok"]:
                     if l in ni.CC_RECHECK_LANGS:
                         out["judge2"].append(unit)  # passed the second reading, not read a third time yet
+                elif v == ni.CC_JUDGE2_VERSION and j["ok"]:
+                    if (kind, l) in ni.CC_SECOND_PASS:
+                        out["judge3"].append(unit)  # passed the strict reading, not read a second strict time yet
                 elif again and not j["ok"]:  # refused by the judge, never retried
                     out["translate"].append({"kind": kind, "lang": l, "text": text, "ctx": ctx, "retry": 1,
                                              "refused": (ni.ascii_digits(cc["text"]), j.get("why") or "judged wrong")})
@@ -370,7 +374,7 @@ class Run:
         self.pending[task["lang"]] += 1
         rank = LANG_ORDER.index(task["lang"]) if task["lang"] in LANG_ORDER else 9
         # within a language: judge before translate (finishes what is begun)
-        self.q.put(((rank, 0 if task["op"] in ("judge", "judge2") else 1, self.seq), task))
+        self.q.put(((rank, 0 if task["op"] in ("judge", "judge2", "judge3") else 1, self.seq), task))
 
     def put(self, task: dict) -> None:
         with self.lock:
@@ -378,7 +382,7 @@ class Run:
 
     @staticmethod
     def _size(op: str, kind: str) -> int:
-        return {"translate": PER_CALL, "judge": JUDGE_PER_CALL, "judge2": RECHECK_PER_CALL}[op][kind]
+        return {"translate": PER_CALL, "judge": JUDGE_PER_CALL, "judge2": RECHECK_PER_CALL, "judge3": RECHECK_PER_CALL}[op][kind]
 
     def emit(self, items: Iterable[dict], op: str) -> None:
         """Follow-up work (a judge of what was translated, a retry of what was refused): gathered into full calls; the
@@ -519,7 +523,8 @@ class Run:
         """The second reading (op judge, low effort) or the third (op judge2: what the second passed, read again by a
         fresh session that thinks longer). A translation is shown only when the newest verdict passes it."""
         kind, lang, units, op = task["kind"], task["lang"], task["items"], task["op"]
-        third = op == "judge2"
+        third = op in ("judge2", "judge3")  # the strict reading (judge3: its second, by another fresh session)
+        version = {"judge": ni.CC_JUDGE_VERSION, "judge2": ni.CC_JUDGE2_VERSION, "judge3": ni.CC_JUDGE3_VERSION}[op]
         out, meta = call(recheck_system(lang) if third else judge_system(lang), judge_prompt(kind, lang, units),
                          JUDGE_SCHEMA, self.judge_model, effort=RECHECK_EFFORT if third else JUDGE_EFFORT)
         ok = _items(out, len(units), "ok")
@@ -544,24 +549,26 @@ class Run:
             good = bool(ok[i])
             reason = str(why.get(i) or "")[:300]
             rows.append({"kind": kind, "source_hash": ni.text_hash(u["text"]), "lang": lang, "text_hash": ni._jhash(u["out"]),
-                         "judge_version": ni.CC_JUDGE2_VERSION if third else ni.CC_JUDGE_VERSION, "ok": 1 if good else 0,
+                         "judge_version": version, "ok": 1 if good else 0,
                          "why": None if good else reason, "model": f"claude-code/{meta['model']}",
                          "input_tokens": int(meta["usage"].get("input_tokens", 0)) // n,
                          "output_tokens": int(meta["usage"].get("output_tokens", 0)) // n,
                          "batch_id": self.run_id, "created_at": now})
-            st[f"{kind}_{'rechecked' if third else 'judged'}_{'ok' if good else 'wrong'}"] += 1
-            if good and not third:
+            st[f"{kind}_{ {'judge': 'judged', 'judge2': 'rechecked', 'judge3': 'rechecked2'}[op]}_{'ok' if good else 'wrong'}"] += 1
+            if good and op != "judge3":
                 passed.append(u)
             if not good and u.get("retry", 0) < self.retries:
                 retry.append({k: v for k, v in u.items() if k != "out"} | {"refused": (u["out"], reason or "judged wrong"),
                                                                             "retry": u.get("retry", 0) + 1})
         with self.db_lock:
             ni._store_judgements(self.engine, rows)
-        self._jsonl(f"{'recheck' if third else 'judge'}-{lang}", {"kind": kind, "lang": lang, "model": meta["model"],
+        self._jsonl(f"{ {'judge': 'judge', 'judge2': 'recheck', 'judge3': 'recheck2'}[op]}-{lang}", {"kind": kind, "lang": lang, "model": meta["model"],
                                       "items": [{"source": u["text"], "out": u["out"], "ok": bool(ok[i]),
                                                  "why": why.get(i)} for i, u in enumerate(units) if i in ok]})
-        if passed and lang in ni.CC_RECHECK_LANGS:
+        if passed and op == "judge" and lang in ni.CC_RECHECK_LANGS:
             self.emit(passed, "judge2")
+        elif passed and op == "judge2" and (kind, lang) in ni.CC_SECOND_PASS:
+            self.emit(passed, "judge3")
         if retry:
             self.emit(retry, "translate")
 
@@ -609,12 +616,14 @@ def run(engine, wanted: dict, *, kinds: Iterable[str] = ("place", "name", "title
                         seen[it["kind"]] += 1
                 w[op] = kept
         stats["translate"], stats["judge"], stats["judge2"] = len(w["translate"]), len(w["judge"]), len(w["judge2"])
+        stats["judge3"] = len(w["judge3"])
         if dry_run:
             return stats
         if not any(w.values()):
             return stats
         r = Run(engine, workers=workers, minutes=minutes, retries=retries, model=model, judge_model=judge_model,
                 log_dir=log_dir, log=log, on_lang_done=on_lang_done)
+        r.add(w["judge3"], "judge3")
         r.add(w["judge2"], "judge2")
         r.add(w["judge"], "judge")
         r.add(w["translate"], "translate")

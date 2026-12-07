@@ -1330,7 +1330,11 @@ CC_RECHECK_LANGS = frozenset({"ta", "bn", "mr", "hi", "gu"})
 # mostly village names misspelt); their names and places are shown. I18N_TITLES_HELD (space-separated) overrides.
 TITLES_HELD = frozenset((os.environ.get("I18N_TITLES_HELD") if os.environ.get("I18N_TITLES_HELD") is not None
                          else "mr").split())
-JUDGE_ACCEPTED = ("2026-12-06.2", "2026-12-06.3", CC_JUDGE_VERSION, CC_JUDGE2_VERSION)
+CC_JUDGE3_VERSION = "cc-2026-12-06.3"  # a second strict reading, for the kinds and languages of CC_SECOND_PASS
+# (kind, language) whose Claude Code translations are shown only after a second strict reading by another fresh session:
+# Marathi tender titles, whose checks after the first found 3 and 4 wrong in 40 (08-Dec-2026)
+CC_SECOND_PASS = frozenset({("title", "mr")})
+JUDGE_ACCEPTED = ("2026-12-06.2", "2026-12-06.3", CC_JUDGE_VERSION, CC_JUDGE2_VERSION, CC_JUDGE3_VERSION)
 JUDGE_MODEL = {"place": os.environ.get("I18N_JUDGE_PLACE", "claude-sonnet-5-5"),
                "name": os.environ.get("I18N_JUDGE_NAME", "claude-sonnet-5-5"),
                "title": os.environ.get("I18N_JUDGE_TITLE", "claude-sonnet-5-5")}
@@ -1761,6 +1765,8 @@ def _judged(judged: dict | None, kind: str, text: str, lang: str, translation: s
         return False, f"{kind} {lang}: judged wrong"
     if j["version"] == CC_JUDGE_VERSION and lang in CC_RECHECK_LANGS:
         return False, f"{kind}: not read a third time yet"  # there Claude Code's second reading is a filter; the third decides
+    if (kind, lang) in CC_SECOND_PASS and j["version"] in (CC_JUDGE_VERSION, CC_JUDGE2_VERSION):
+        return False, f"{kind}: not read a second strict time yet"
     return True, ""
 
 

@@ -241,3 +241,20 @@ def test_a_name_joined_to_a_code_is_written_in_the_script():
     src = "Construction of gate (MLA-Ramnagar)"
     assert ni.check_title(src, src, "प्रवेशद्वाराचे बांधकाम (MLA-Ramnagar)", "mr")
     assert ni.check_title(src, src, "प्रवेशद्वाराचे बांधकाम (MLA-रामनगर)", "mr") == []
+
+
+def test_marathi_titles_need_a_second_strict_reading(engine, monkeypatch):
+    monkeypatch.setattr(ni, "CC_SECOND_PASS", frozenset({("name", "mr")}))
+    monkeypatch.setattr(ni, "CC_RECHECK_LANGS", frozenset({"mr"}))
+    ni._store(engine, [_cc_row(SONAULI, "mr", GOOD["mr"])])
+    row = {"kind": "name", "source_hash": ni.text_hash(SONAULI), "lang": "mr", "text_hash": ni._jhash(ni.ascii_digits(GOOD["mr"])),
+           "why": None, "model": "j", "input_tokens": 0, "output_tokens": 0, "batch_id": None, "created_at": db.now_iso()}
+    ni._store_judgements(engine, [{**row, "judge_version": ni.CC_JUDGE2_VERSION, "ok": 1}])
+    with engine.connect() as conn:
+        store, judged = ni.load(conn), ni.load_judgements(conn)
+    assert SONAULI not in ni.choose(store, WANTED, judged)["name"]["mr"]
+    w = cc.work(store, WANTED, judged, langs=("mr",))
+    assert [it["lang"] for it in w["judge3"]] == ["mr"]
+    ni._store_judgements(engine, [{**row, "judge_version": ni.CC_JUDGE3_VERSION, "ok": 1}])
+    with engine.connect() as conn:
+        assert SONAULI in ni.choose(ni.load(conn), WANTED, ni.load_judgements(conn))["name"]["mr"]

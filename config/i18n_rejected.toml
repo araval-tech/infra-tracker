@@ -255,3 +255,8 @@ why = "'Tola' is part of the place name 'Kapiya Tola' but was translated as the 
 lang = "mr"
 english = "General budget 2026-27 20 percent improvements to Kannamkulam Kannankadavu Mukkilapeedika Vayanashala road by providing BM BC between km 0 000 to 1 100 in Kottakkal LAC Malappuram district, general civil work"
 why = "'Kannankadavu' written कन्ननकडावु, which adds a long vowel (डा) to the short 'da'; it should be कन्ननकडवु."  # claude-code check 4 mr-76 (title)
+
+[[rejected]]
+lang = "bn"
+english = "Balegullu Cross near Ankola-Kalghatghi"
+why = "Source 'Kalghatghi' rendered as কালঘাটগি, dropping the aspirate of 'ghi' (source spelling corrected); also adds 'থেকে' (from), turning 'Balegullu Cross near Ank"  # claude-code check 3 bn-38 (name)

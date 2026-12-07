@@ -220,3 +220,38 @@ why = "The English word 'wall' is left untranslated in 'R. wall' and 'B. wall' (
 lang = "hi"
 english = "Permanent restoration of road from JWG Mohra Wala Nakka road"
 why = "Place name 'Nakka' rendered as 'नाका' (Naka); doubled consonant and vowel length changed, should be 'नक्का'."  # claude-code check 4 hi-42 (title)
+
+[[rejected]]
+lang = "mr"
+english = "Construction of a 1m x 2m x 2m span box culvert at km 1 and 2 of the road from Samthar–Daboh to Chevta"
+why = "Samthar is written समठर, with retroflex aspirate ठ; the place (Jhansi district) is समथर."  # claude-code check 3 mr-43 (title)
+
+[[rejected]]
+lang = "mr"
+english = "Construction of the Late Man Singh Memorial Gate near village Labhari on the Ramnagar Bada Village road (MLA-Ramnagar)"
+why = "'(MLA-Ramnagar)' is left in English; the place name Ramnagar is not written in Marathi script."  # claude-code check 3 mr-48 (title)
+
+[[rejected]]
+lang = "mr"
+english = "Special repair of the Rangail road starting from km 2 of the Gangoh Lakhanauti road"
+why = "Rangail is misspelt as रंगल; the 'ai' syllable is dropped (should be रंगैल)."  # claude-code check 3 mr-59 (title)
+
+[[rejected]]
+lang = "mr"
+english = "Special repair of Mahrajganj Aryanagar road km 2 to Madhvanagar village link road"
+why = "Village name 'Madhvanagar' written मधवानगर (Madhavaanagar): the long vowel is on the wrong syllable; it should be मधवनगर/माधवनगर."  # claude-code check 4 mr-46 (title)
+
+[[rejected]]
+lang = "mr"
+english = "Repair of road Mohanpur Gada to Nainkheda"
+why = "Place name 'Gada' written गढा, which adds an aspirate not in the source name."  # claude-code check 4 mr-54 (title)
+
+[[rejected]]
+lang = "mr"
+english = "Special repair of the Pipara–Kaji Kapiya Tola link road (VR) in financial year 2026-27 (Lot No. 38/41)"
+why = "'Tola' is part of the place name 'Kapiya Tola' but was translated as the ordinary word वाडी; it should stay as टोला."  # claude-code check 4 mr-72 (title)
+
+[[rejected]]
+lang = "mr"
+english = "General budget 2026-27 20 percent improvements to Kannamkulam Kannankadavu Mukkilapeedika Vayanashala road by providing BM BC between km 0 000 to 1 100 in Kottakkal LAC Malappuram district, general civil work"
+why = "'Kannankadavu' written कन्ननकडावु, which adds a long vowel (डा) to the short 'da'; it should be कन्ननकडवु."  # claude-code check 4 mr-76 (title)

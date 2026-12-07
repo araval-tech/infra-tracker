@@ -224,3 +224,20 @@ def test_a_hindi_title_with_an_english_word_left_is_refused():
     src = "Construction of retaining wall at Rampur"
     assert any(p.startswith("latin") for p in ni.check_title(src, src, "रामपुर में retaining wall का निर्माण", "hi"))
     assert not any(p.startswith("latin") for p in ni.check_title(src, src, "रामपुर में रिटेनिंग वॉल का निर्माण", "hi"))
+
+
+def test_held_title_languages_show_no_title(engine, monkeypatch):
+    monkeypatch.setattr(ni, "TITLES_HELD", frozenset({"bn"}))
+    monkeypatch.setattr(ni, "TITLES_EXPORT", True)
+    files = _files()
+    src = files["tenders/uttar-pradesh.json"]["rows"][0]["title_plain"]["en"]
+    _store_rows(engine, "title", src, {"bn": "জাহাঙ্গীরপুর লিংক রোডের বিশেষ মেরামত, কিমি 2 থেকে 4.500"})
+    st = ni.stage(files, engine)
+    assert set(files["tenders/uttar-pradesh.json"]["rows"][0]["title_plain"]) == {"en"}
+    assert st["refused"].get("title bn: held back") == 1
+
+
+def test_a_name_joined_to_a_code_is_written_in_the_script():
+    src = "Construction of gate (MLA-Ramnagar)"
+    assert ni.check_title(src, src, "प्रवेशद्वाराचे बांधकाम (MLA-Ramnagar)", "mr")
+    assert ni.check_title(src, src, "प्रवेशद्वाराचे बांधकाम (MLA-रामनगर)", "mr") == []

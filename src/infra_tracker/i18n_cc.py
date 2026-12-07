@@ -173,7 +173,7 @@ added or dropped, a long vowel for a short one (Bawani as बावनी), a so
 that writes the language is spelt as that state writes it (Kalewadi in Maharashtra: काळेवाडी);
 - an ordinary word is written as if it were a name, or a name translated as a word. Hindi words in the source, in \
 Latin or Devanagari letters, are words, not names: me / mein (in), ka / ke / ki (of), se (from), tak (to), sampark \
-marg (link road), pulpahunch marg / पुलपहुंच मार्ग (bridge approach road), rapta (causeway), tola / majra (hamlet), \
+marg (link road), pulpahunch marg / पुलपहुंच मार्ग (bridge approach road), rapta (causeway), \
 nala (drain), they must be translated;
 - an English word is left in Latin letters, or only written in the script, where {N} has an ordinary word (Phase as \
 "பேஸ்", General as "জেনারেল", a tender's "2nd call" as a phone call, Pkg or "of" left in Latin letters, "Bal" works \

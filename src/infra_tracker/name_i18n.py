@@ -261,7 +261,8 @@ def _codes(source: str) -> tuple[set[str], set[str]]:
         if not any(p.isdigit() or (p.isupper() and len(p) >= 2) or (_ROMAN.match(p) and p.isupper()) for p in parts) or caps:
             continue
         for part in parts:
-            if part.isalpha() and len(part) <= 8:
+            # a capitalised word joined to a code ("MLA-Ramnagar") is a name: it is written in the language's script
+            if part.isalpha() and len(part) <= 8 and (part.isupper() or len(part) <= 3 or bool(_ROMAN.match(part))):
                 add(part, part.isupper() or bool(_ROMAN.match(part)))
     for m in re.finditer(r"(?<![A-Za-z])(?:[A-Z][ .]){1,5}[A-Z](?![A-Za-z])", s):  # "K R K", "P S" (kept, or spelled out)
         if not caps:
@@ -1324,6 +1325,11 @@ CC_JUDGE2_VERSION = "cc-2026-12-06.2"  # the third reading by Claude Code: what 
 # judge pass in Tamil (6), Bengali (5) and Marathi (7), and one in Telugu; Hindi and Gujarati, translated after those
 # checks, go straight to the strict reading. Telugu keeps the one judge pass.
 CC_RECHECK_LANGS = frozenset({"ta", "bn", "mr", "hi", "gu"})
+# languages whose tender titles stay in English although translated and judged: their independent sample checks after
+# the strict reading still found more than one wrong title in 40 (Marathi, 08-Dec-2026: 3, then 4 in a fresh sample,
+# mostly village names misspelt); their names and places are shown. I18N_TITLES_HELD (space-separated) overrides.
+TITLES_HELD = frozenset((os.environ.get("I18N_TITLES_HELD") if os.environ.get("I18N_TITLES_HELD") is not None
+                         else "mr").split())
 JUDGE_ACCEPTED = ("2026-12-06.2", "2026-12-06.3", CC_JUDGE_VERSION, CC_JUDGE2_VERSION)
 JUDGE_MODEL = {"place": os.environ.get("I18N_JUDGE_PLACE", "claude-sonnet-5-5"),
                "name": os.environ.get("I18N_JUDGE_NAME", "claude-sonnet-5-5"),
@@ -1717,6 +1723,9 @@ def choose(store: dict, wanted: dict, judged: dict | None = None) -> dict:
                 continue
             if not TITLES_EXPORT:
                 why["title: not exported"] += 1
+                continue
+            if l in TITLES_HELD:
+                why[f"title {l}: held back"] += 1
                 continue
             v = _pick("title", text, l, r, lambda o: check_title(ctx["official"], text, o, l), judged, why)
             if v is not None:

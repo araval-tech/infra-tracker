@@ -152,6 +152,10 @@ database with `tracker i18n import` (below).
 
 ## Tender titles (contract 2.37)
 
+A language whose independent sample checks still find more than one wrong title in 40 after the strict reading keeps
+its tender titles in English (`TITLES_HELD`; `I18N_TITLES_HELD` overrides): Marathi since 08-Dec-2026 (3, then 4 in a
+fresh sample, mostly village names misspelt). Its names and places are shown.
+
 Tender titles in bn, mr, te, ta and gu, and in hi where `tender_titles.py` made no checked Hindi title, are exported
 since 2.37 (`I18N_TITLES=0` turns them off): the Claude Code translation of the readable English title
 (`title_plain.en`, else the official English title), or for a title written in Hindi of its Hindi form, when it passes

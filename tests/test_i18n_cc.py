@@ -218,3 +218,9 @@ def test_what_the_second_reading_passed_is_read_a_third_time(engine):
     with engine.connect() as conn:
         w = cc.work(ni.load(conn), WANTED, ni.load_judgements(conn), langs=("ta",))
     assert [it["lang"] for it in w["judge2"]] == ["ta"] and not w["judge"] and not w["translate"]
+
+
+def test_a_hindi_title_with_an_english_word_left_is_refused():
+    src = "Construction of retaining wall at Rampur"
+    assert any(p.startswith("latin") for p in ni.check_title(src, src, "रामपुर में retaining wall का निर्माण", "hi"))
+    assert not any(p.startswith("latin") for p in ni.check_title(src, src, "रामपुर में रिटेनिंग वॉल का निर्माण", "hi"))

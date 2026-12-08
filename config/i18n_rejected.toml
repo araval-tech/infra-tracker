@@ -395,3 +395,13 @@ why = "The village name 'Dharwan ka Pura' was broken up: 'ka' became the Bengali
 lang = "gu"
 english = "SPH road to Gathiwa via Mawaiya Pakki Sadak tak road"
 why = "Route relation is garbled: the translation says 'from SPH road up to Mawaiya pakka road, via Gathiwa road', making Mawaiya the end point. The source is a road f"  # claude-code check 5 gu-59 (title)
+
+[[rejected]]
+lang = "te"
+english = "Kaithal to Rajasthan border from Design Ch. Km. 0.50 to Km. 165.759"
+why = "Kaithal (कैथल) written కైతల్: aspirate dropped; should be కైథల్."  # claude-code check 3 te-4 (name)
+
+[[rejected]]
+lang = "te"
+english = "Construction of ambulance road from village Bharadta to Badhera P.O. Gwalpather, km 0/00 to 2/00"
+why = "Village 'Bharadta' written భరదతా (Bharadatā): a vowel is inserted after d and the final vowel lengthened; should be భరద్తా."  # claude-code check 3 te-45 (title)

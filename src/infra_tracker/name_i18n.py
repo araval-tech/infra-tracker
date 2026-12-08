@@ -1784,7 +1784,9 @@ def _judged(judged: dict | None, kind: str, text: str, lang: str, translation: s
         return False, f"{kind} {lang}: judged wrong"
     if j["version"] == CC_JUDGE_VERSION and lang in CC_RECHECK_LANGS:
         return False, f"{kind}: not read a third time yet"  # there Claude Code's second reading is a filter; the third decides
-    if (kind, lang) in CC_SECOND_PASS and j["version"] != second_pass_version(kind, lang):
+    if ((kind, lang) in CC_SECOND_PASS and str(j["version"]).startswith("cc-")
+            and j["version"] != second_pass_version(kind, lang)):
+        # (a Claude Code translation; the API run's, checked by its own judges and checks in #49, are not read again)
         return False, f"{kind}: not read a second strict time yet"
     return True, ""
 

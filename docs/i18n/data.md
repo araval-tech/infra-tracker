@@ -132,7 +132,10 @@ that Claude Code has not tried yet, then:
    vowels added, Hindi words such as "me" or "पुलपहुंच मार्ग" written as names, English words left or only written in the
    script, Latin ordinals and "of", a word with another everyday meaning, a phase or an ODR number attached to the wrong
    thing). Judge version `cc-2026-12-06.2`; there only its OK shows a translation. Hindi and Gujarati, translated after
-   those checks, go to the strict reading directly;
+   those checks, go to the strict reading directly; Telugu joined on 08-Dec-2026, when a fresh check after the retries
+   found 7 wrong in 80 after its one low-effort judge pass. Where the pooled fresh checks after the strict reading stay
+   above 2.5 % wrong (Tamil and Bengali titles and names, Marathi titles), a second strict reading by another fresh
+   session decides (`CC_SECOND_PASS`, judge version `cc-2026-12-06.4`);
 5. translates once more, with the reason, what the check or a judge refused, and checks and judges the new one in
    fresh sessions (`--retries 1`); what is refused again stays English.
 

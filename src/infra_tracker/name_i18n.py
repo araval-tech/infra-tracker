@@ -1323,8 +1323,9 @@ CC_JUDGE2_VERSION = "cc-2026-12-06.2"  # the third reading by Claude Code: what 
 # languages whose Claude Code translations are shown only after the strict reading (CC_JUDGE2_VERSION, i18n_cc.recheck):
 # the independent sample checks of 06/07-Dec-2026 found more than one wrong translation in 80 after one low-effort
 # judge pass in Tamil (6), Bengali (5) and Marathi (7), and one in Telugu; Hindi and Gujarati, translated after those
-# checks, go straight to the strict reading. Telugu keeps the one judge pass.
-CC_RECHECK_LANGS = frozenset({"ta", "bn", "mr", "hi", "gu"})
+# checks, go straight to the strict reading. Telugu, 1 wrong in its first check, had 7 in 80 in a fresh check of
+# 08-Dec-2026 after one low-effort judge pass, so it gets the strict reading too.
+CC_RECHECK_LANGS = frozenset({"ta", "bn", "mr", "hi", "gu", "te"})
 # languages whose tender titles stay in English although translated and judged: their independent sample checks after
 # the strict reading still found more than one wrong title in 40 (08-Dec-2026: Marathi 3, then 4 in a fresh sample, then
 # 2 after a second strict reading; mostly village names misspelt); their names and places are shown. Gujarati's 3 were
@@ -1334,11 +1335,16 @@ TITLES_HELD = frozenset((os.environ.get("I18N_TITLES_HELD") if os.environ.get("I
 CC_JUDGE3_VERSION = "cc-2026-12-06.3"  # a second strict reading, for the kinds and languages of CC_SECOND_PASS
 # (kind, language) whose Claude Code translations are shown only after a second strict reading by another fresh session:
 # Marathi tender titles, whose checks after the first found 3 and 4 wrong in 40 (08-Dec-2026)
-CC_SECOND_PASS = frozenset(tuple(x.split(":", 1)) for x in (os.environ.get("I18N_CC_SECOND_PASS") or "title:mr").split()
+# and the titles and names of Tamil and Bengali, whose fresh checks after the retries found 6 and 5 wrong in 80 (pooled
+# since the strict reading: 4.4 % and 3.8 %, over the 2.5 % bar)
+CC_SECOND_PASS = frozenset(tuple(x.split(":", 1)) for x in (os.environ.get("I18N_CC_SECOND_PASS")
+                                                            or "title:mr title:ta name:ta title:bn name:bn").split()
                            if ":" in x)  # I18N_CC_SECOND_PASS="title:mr title:gu" overrides
 CC_JUDGE4_VERSION = "cc-2026-12-06.4"  # the second strict reading again, with the prompt fixed for village names
 # that keep "Ka" / "Majra" ("Naresh Ka Dera"): Marathi titles were re-read with it on 08-Dec-2026
-SECOND_PASS_VERSION = {("title", "mr"): CC_JUDGE4_VERSION}
+SECOND_PASS_VERSION = {("title", "mr"): CC_JUDGE4_VERSION, ("title", "ta"): CC_JUDGE4_VERSION,
+                       ("name", "ta"): CC_JUDGE4_VERSION, ("title", "bn"): CC_JUDGE4_VERSION,
+                       ("name", "bn"): CC_JUDGE4_VERSION}
 
 
 def second_pass_version(kind: str, lang: str) -> str:

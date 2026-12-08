@@ -9,6 +9,13 @@ import pytest
 from infra_tracker import db, names, name_i18n as ni, tender_titles as tt
 
 MARK = names.MARKER
+
+
+@pytest.fixture(autouse=True)
+def _no_language_holds(monkeypatch):
+    """The tests choose their own second-pass and held languages (the production defaults change as checks come in)."""
+    monkeypatch.setattr(ni, "CC_SECOND_PASS", frozenset())
+    monkeypatch.setattr(ni, "TITLES_HELD", frozenset())
 SONAULI = "4L of Sonauli – Gorakhpur"
 GOOD = {"hi": "सोनौली – गोरखपुर 4-लेन", "bn": "সোনৌলি – গোরখপুর 4-লেন", "mr": "सोनौली – गोरखपूर 4-पदरीकरण",
         "te": "సోనౌలి – గోరఖ్‌పూర్ 4-లేన్", "ta": "சோனௌலி – கோரக்பூர் 4-வழிச்சாலை", "gu": "સોનૌલી – ગોરખપુર 4-લેન"}

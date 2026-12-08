@@ -15,6 +15,13 @@ from test_name_i18n import GOOD, SONAULI, _files, _store_rows
 
 WANTED = {"name": {SONAULI: {"kind": "highway project", "state": "Uttar Pradesh"}}, "place": {}, "title": {}}
 
+
+@pytest.fixture(autouse=True)
+def _no_language_holds(monkeypatch):
+    """The tests choose their own second-pass and held languages (the production defaults change as checks come in)."""
+    monkeypatch.setattr(ni, "CC_SECOND_PASS", frozenset())
+    monkeypatch.setattr(ni, "TITLES_HELD", frozenset())
+
 FAKE = r'''#!{py}
 """A stand-in for `claude -p`: answers a translate or a judge prompt from stdin as JSON (no model)."""
 import json, os, re, sys

@@ -300,3 +300,98 @@ why = "Place name 'Naresh Ka Dera' partly translated ('Ka' became 'चा'), so 
 lang = "gu"
 english = "Special repair of the KJA Km-7 to Biththona road"
 why = "Place name 'Biththona' is spelt બિઠોના (Bithona): the doubled 'thth' is reduced to a single consonant."  # claude-code check 4 gu-47 (title)
+
+[[rejected]]
+lang = "te"
+english = "FATEHGARH GURSHAIGANJ MARG SH 29A PER NAUKHANDA MARG PAR ROAD SAFTY WORK"
+why = "'Road safety' left as English 'రోడ్డు సేఫ్టీ' instead of being translated (రహదారి భద్రత)."  # claude-code check 5 te-8 (name)
+
+[[rejected]]
+lang = "te"
+english = "Prodattur bypass"
+why = "Prodattur/Proddatur has an established Telugu spelling ప్రొద్దుటూరు; 'ప్రొడత్తూర్' misspells the town."  # claude-code check 5 te-9 (name)
+
+[[rejected]]
+lang = "te"
+english = "Road Safety work of Barabanki-Haidergarh-Bachhrawa road(SH-13) in km-135 Nai Sadak Tiraha"
+why = "Bachhrawa written బచ్‌రావా – aspirate 'chh' dropped (should be బఛ్రావా)."  # claude-code check 5 te-10 (name)
+
+[[rejected]]
+lang = "te"
+english = "Repair and rehabilation if Indira and bypass in the state of sikkim [NHIDCL/2017/10/Sikkim/Civil]"
+why = "'Rehabilitation' rendered పునరావాసం, which means resettlement of people, not restoration of a road."  # claude-code check 5 te-39 (name)
+
+[[rejected]]
+lang = "te"
+english = "Special repair of NH-7 to Bhaisod Balay Pahad Road"
+why = "Bhaisod written భైంసోడ్ – an extra nasal (anusvara) is added to the name."  # claude-code check 5 te-49 (title)
+
+[[rejected]]
+lang = "te"
+english = "GENERAL Sabarimala Festival 2025 26 improvements by providing 40 mm CC and other allied works to Ulacode Paramukku Elayam road, including Vakkanad school, from Ch 0 000 to 3 100, General Civil Work"
+why = "English word 'GENERAL' left in Latin script untranslated (te-60 renders it జనరల్)."  # claude-code check 5 te-67 (title)
+
+[[rejected]]
+lang = "te"
+english = "गाँव पाठकपुर से गाँव मोहकमपुर तक संपर्क मार्ग का मरम्मत कार्य"
+why = "Hindi 'संपर्क मार्ग' (link road) copied as సంపర్క మార్గం, which is not Telugu for link road. 'గ్రామం పాఠక్‌పూర్' copies the Hindi word order and is unnatural in"  # claude-code check 5 te-74 (title)
+
+[[rejected]]
+lang = "ta"
+english = "6L Greenfield Varanasi-Ranchi-Kolkata Highway from Anarbansalea village to Sagrampur village (From KM. 151+200 to KM. 184+700)(Package-7)"
+why = "Sagrampur is written சாகரம்பூர் (Sāgarampur): long vowel and an extra syllable added; Anarbansalea also lengthened (சாலியா)."  # claude-code check 5 ta-12 (name)
+
+[[rejected]]
+lang = "ta"
+english = "Erection and dismantling of pontoon bridge after rainy session on Bahgul river Nausara Ghat in Shahjahanpur district, financial year 2026-27"
+why = "'Nausara Ghat' rendered நௌசரா காட்டில், which a Tamil reader reads as 'in Nausara forest' (காடு = forest); the ghat meaning is lost."  # claude-code check 5 ta-41 (title)
+
+[[rejected]]
+lang = "ta"
+english = "Special repair of Atheha-Umrar-Nanauti-Mustafabad-Rehuaa Lalganj-Agai-Raniganj-Narai road (MDR-174E)"
+why = "Umrar written உமரார் (Umarār): extra syllable inserted; உம்ரார் was possible."  # claude-code check 5 ta-54 (title)
+
+[[rejected]]
+lang = "ta"
+english = "Cement concrete work on damaged road from Shyam Nagar to Ashoka Colony and Nandanvan Colony main road in ward no. 73 under zone no. 21, second call"
+why = "Nandanvan written நந்தனவன் (Nandanavan): extra syllable added."  # claude-code check 5 ta-61 (title)
+
+[[rejected]]
+lang = "ta"
+english = "Special repair of the Dharmapur Pachavar link road, km 1 (350)"
+why = "Dharmapur written தர்மாபூர் (Dharmāpur) with an added long vowel; Pachavar also lengthened (பச்சாவர்)."  # claude-code check 5 ta-79 (title)
+
+[[rejected]]
+lang = "ta"
+english = "The road from Atyan to Turtipar"
+why = "Turtipar written துர்தீபார் (Turtīpār) with two vowels lengthened; Atyan also lengthened to அத்யான்."  # claude-code check 5 ta-80 (title)
+
+[[rejected]]
+lang = "bn"
+english = "Improvement of SH 52 from Anparu Siddapura, Thirthahalli Kundapura, Thalluru Uppinakudru Byndoor Constituency, Udupi Dist."
+why = "'Siddapura' rendered সিদ্ধপুরা, which adds an aspirate (ধ instead of দ) that the name does not have."  # claude-code check 5 bn-6 (name)
+
+[[rejected]]
+lang = "bn"
+english = "Miscellaneous Architectural finishing and other works from end of Shatabdi Nagar station to name withheld (may be an individual) end including Modipuram Depot entry Ramp of Delhi-Ghaziabad-Meerut NAMO BHARAT Corridor."
+why = "'NAMO BHARAT' was left in Latin letters instead of being written in Bengali (নমো ভারত)."  # claude-code check 5 bn-35 (name)
+
+[[rejected]]
+lang = "bn"
+english = "Plassey – Jiaganj Doubling"
+why = "'Doubling' (adding a second track) rendered দ্বিগুণ রেললাইন; দ্বিগুণ means 'twice as much' in everyday Bengali, so the phrase misstates the work."  # claude-code check 5 bn-39 (name)
+
+[[rejected]]
+lang = "bn"
+english = "Construction of new link road from Alipur Kanpa link road to Shahpur link road"
+why = "'Kanpa' rendered কাম্পা: the n became m, so the name is misspelt. Close call: if the Hindi spelling is कंपा, the m is defensible."  # claude-code check 5 bn-41 (title)
+
+[[rejected]]
+lang = "bn"
+english = "Dharwan ka Pura link road"
+why = "The village name 'Dharwan ka Pura' was broken up: 'ka' became the Bengali possessive (ধরবানের পুরা, 'Dharwan's Pura'), and 'Dharwan' was respelt ধরবান."  # claude-code check 5 bn-66 (title)
+
+[[rejected]]
+lang = "gu"
+english = "SPH road to Gathiwa via Mawaiya Pakki Sadak tak road"
+why = "Route relation is garbled: the translation says 'from SPH road up to Mawaiya pakka road, via Gathiwa road', making Mawaiya the end point. The source is a road f"  # claude-code check 5 gu-59 (title)

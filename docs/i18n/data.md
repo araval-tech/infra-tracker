@@ -156,7 +156,7 @@ database with `tracker i18n import` (below).
 ## Tender titles (contract 2.37)
 
 A language whose independent sample checks still find more than one wrong title in 40 after the strict reading keeps
-its tender titles in English (`TITLES_HELD`; `I18N_TITLES_HELD` overrides): Marathi since 08-Dec-2026 (3, then 4 in a
+its tender titles in English (`TITLES_HELD`; `I18N_TITLES_HELD` sets it; none since 08-Dec-2026): Marathi since 08-Dec-2026 (3, then 4 in a
 fresh sample, mostly village names misspelt). Its names and places are shown. Its titles get a second strict reading
 by another fresh session (`CC_SECOND_PASS`; judge version `cc-2026-12-06.3`, then `.4` with the prompt fixed for
 village names that keep "Ka" or "Majra"; `I18N_CC_SECOND_PASS` overrides) and are shown only with its OK and when a

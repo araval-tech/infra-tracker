@@ -1326,12 +1326,10 @@ CC_JUDGE2_VERSION = "cc-2026-12-06.2"  # the third reading by Claude Code: what 
 # checks, go straight to the strict reading. Telugu, 1 wrong in its first check, had 7 in 80 in a fresh check of
 # 08-Dec-2026 after one low-effort judge pass, so it gets the strict reading too.
 CC_RECHECK_LANGS = frozenset({"ta", "bn", "mr", "hi", "gu", "te"})
-# languages whose tender titles stay in English although translated and judged: their independent sample checks after
-# the strict reading still found more than one wrong title in 40 (08-Dec-2026: Marathi 3, then 4 in a fresh sample, then
-# 2 after a second strict reading; mostly village names misspelt); their names and places are shown. Gujarati's 3 were
-# followed by 1 in a fresh sample: shown. I18N_TITLES_HELD (space-separated) overrides.
-TITLES_HELD = frozenset((os.environ.get("I18N_TITLES_HELD") if os.environ.get("I18N_TITLES_HELD") is not None
-                         else "mr").split())
+# languages whose tender titles stay in English although translated and judged (I18N_TITLES_HELD, space-separated):
+# none since 08-Dec-2026. Marathi titles were held while their checks found 3, 4 and 2 wrong in 40; after the second
+# strict reading with the prompt fixed for village names (judge version .4) two fresh checks found 0 and 1 in 40.
+TITLES_HELD = frozenset((os.environ.get("I18N_TITLES_HELD") or "").split())
 CC_JUDGE3_VERSION = "cc-2026-12-06.3"  # a second strict reading, for the kinds and languages of CC_SECOND_PASS
 # (kind, language) whose Claude Code translations are shown only after a second strict reading by another fresh session:
 # Marathi tender titles, whose checks after the first found 3 and 4 wrong in 40 (08-Dec-2026)

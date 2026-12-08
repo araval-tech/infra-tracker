@@ -405,3 +405,48 @@ why = "Kaithal (कैथल) written కైతల్: aspirate dropped; should 
 lang = "te"
 english = "Construction of ambulance road from village Bharadta to Badhera P.O. Gwalpather, km 0/00 to 2/00"
 why = "Village 'Bharadta' written భరదతా (Bharadatā): a vowel is inserted after d and the final vowel lengthened; should be భరద్తా."  # claude-code check 3 te-45 (title)
+
+[[rejected]]
+lang = "te"
+english = "MPLADS-2023-24 construction of Maniyakkupara - Kaimari road in Uzhavoor GP ward 11"
+why = "Uzhavoor (Malayalam ഉഴവൂർ, 'zh' sound) is misspelt ఉఝవూర్, using ఝ (jha), which reads 'Ujhavoor'; should be ఉళవూర్/ఉఴవూర్."  # claude-code check 8 te-74 (title)
+
+[[rejected]]
+lang = "ta"
+english = "Rehabilitation and Up-Gradation of 2L - PS Indo/ Nepal Border to Rudhauli Section from Km. 0.000 to Km. 65.870 of NH-28"
+why = "'Rehabilitation' rendered as மறுவாழ்வு, which in Tamil means rehabilitation of people (resettlement), not restoration of a road (should be புனரமைப்பு/சீரமைப்பு)"  # claude-code check 8 ta-15 (name)
+
+[[rejected]]
+lang = "ta"
+english = "Special repair work at Jampur to Okhra road"
+why = "'Jampur to Okhra road' rendered as 'from Jampur, on Okhra road' (ஜம்பூரிலிருந்து ஓக்ரா சாலையில்); the relation is changed: it should be the road from Jampur to "  # claude-code check 8 ta-63 (title)
+
+[[rejected]]
+lang = "bn"
+english = "Baghudi Sariawan road to Belsari Katni link road"
+why = "'Sariawan' is rendered সরিয়াবন (reads 'Soriabon'): the long 'a' of the final syllable '-wan' is lost, and বন also reads as the ordinary word 'forest'."  # claude-code check 8 bn-42 (title)
+
+[[rejected]]
+lang = "bn"
+english = "फरौली से भोपतपुर हाथरस जंक्शन होते हुए सड़क की विशेष मरम्मत"
+why = "Relation swapped: the source/official title says from Faroli to Bhopatpur via Hathras Junction; the translation says from Faroli to Hathras Junction via Bhopatp"  # claude-code check 8 bn-50 (title)
+
+[[rejected]]
+lang = "mr"
+english = "Special repair work of Ghatampur-Sadh road to road PGB link road via Gucchupur under Ghatampur assembly constituency"
+why = "Source is one link road running from Ghatampur-Sadh road to road PGB, via Gucchupur. The translation makes 'PGB link road' the end point ('from Ghatampur-Sadh r"  # claude-code check 8 mr-62 (title)
+
+[[rejected]]
+lang = "gu"
+english = "Special repair work of Vikaramditya Road, civil road"
+why = "The source spelling 'Vikaramditya' (Vi-ka-ram-di-tya) is corrected to 'વિક્રમાદિત્ય' (Vikramaditya) instead of being reproduced."  # claude-code check 8 gu-64 (title)
+
+[[rejected]]
+lang = "gu"
+english = "Road safety work on Gayghat Sandwa Chadrika road (ODR) under Zero Fatality District Yojna-2026-27 (1)"
+why = "'Gayghat' becomes 'ગયાઘાટ' (Gayaghat), which adds an 'ā' vowel. The source's 'Chadrika' is corrected to 'ચંદ્રિકા' (Chandrika), which adds an 'n'."  # claude-code check 8 gu-74 (title)
+
+[[rejected]]
+lang = "gu"
+english = "NHIDCL/DPR/JK/C-K(Tunnels)/2017"
+why = "Reference code altered: 'Tunnels' inside the code is rewritten as 'ટનલ્સ'. The code should be kept exactly as in the source."  # claude-code check 8 gu-76 (title)

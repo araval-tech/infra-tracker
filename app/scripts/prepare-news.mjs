@@ -5,7 +5,10 @@
 //   .data/news/<slug>.json     one article
 //   public/news/img/<id>.png   the article's first picture as a 1200 px PNG (Open Graph); the pages show the SVGs
 //   public/news/rss.xml        RSS 2.0 of the newest 50 articles (SITE_URL)
-// No export (or no approved article yet): an empty index, so /news/ shows its empty state and no feed item.
+// No export (or no approved article yet): an empty index and no public/news/ at all (no feed, no images); the pages
+// then build only placeholders, and scripts/postbuild.mjs removes /news/ from the export, so the live site has no
+// News section until the owner approves an article (`tracker news approve`). Project pages show "In the news" only
+// for a project with an approved article.
 import {existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -23,8 +26,12 @@ mkdirSync(DATA, {recursive: true});
 rmSync(join(DATA, 'news'), {recursive: true, force: true});
 mkdirSync(join(DATA, 'news'), {recursive: true});
 rmSync(PUB, {recursive: true, force: true});
-mkdirSync(join(PUB, 'img'), {recursive: true});
 writeFileSync(join(DATA, 'news.json'), JSON.stringify(index));
+if (!index.rows.length) {
+  console.log('prepare-news: no approved article: no /news/ pages, no feed');
+  process.exit(0);
+}
+mkdirSync(join(PUB, 'img'), {recursive: true});
 
 let images = 0;
 for (const r of index.rows) {

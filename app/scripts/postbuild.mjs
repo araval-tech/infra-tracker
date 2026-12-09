@@ -47,8 +47,9 @@ for (const [l, info] of Object.entries(LOCALE_INFO)) {
 }
 // the agency / builder routes of an export without that data (src/app/(en)/agency, builder: one "_none" 404)
 for (const r of ['agency', 'builder']) if (existsSync(join(OUT, r, '_none'))) (rmSync(join(OUT, r), {recursive: true, force: true}), placeholders++);
-// /news/<slug>/ with no approved article yet: the placeholder article goes; /news/ itself (its empty state) stays
-if (existsSync(join(OUT, 'news', '_none'))) (rmSync(join(OUT, 'news', '_none'), {recursive: true, force: true}), placeholders++);
+// no approved news article yet (/news/<slug>/ built only its "_none" placeholder): no News section at all, so the
+// /news/ index, the placeholder and any feed go (the sitemap is written after this and lists nothing there)
+if (existsSync(join(OUT, 'news', '_none'))) (rmSync(join(OUT, 'news'), {recursive: true, force: true}), placeholders++);
 if (relang || placeholders) console.log(`postbuild: lang set on ${relang} translated pages; ${placeholders} placeholder pages removed (not in .data/i18n.json)`);
 let removed = 0, files = 0, bytes = 0;
 const walk = (d, prune) => {

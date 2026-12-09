@@ -121,6 +121,25 @@ def preview_cmd(story: List[str] = typer.Option(..., help="story ids"),
     typer.echo(str(path))
 
 
+@app.command("restore")
+def restore_cmd(folder: Path = typer.Argument(..., help="a preview folder (tracker news preview): its <id>.json files"),
+                story: Optional[List[str]] = typer.Option(None, help="only these story ids (default: every one)")):
+    """Put reviewed stories back into the database from a preview folder: the story, its draft as reviewed (status,
+    attempt, checks) and its research, exactly as saved; nothing is rewritten and no model is called. A story already
+    in the database is left as it is. Approve separately (`tracker news approve`)."""
+    from . import news_store as S
+    eng = db.get_engine()
+    files = sorted(folder.glob("*.json"))
+    n = 0
+    for f in files:
+        d = json.loads(f.read_text(encoding="utf-8"))
+        if d.get("format") != "news-review 1" or (story and d["story"]["id"] not in story):
+            continue
+        typer.echo(S.restore(eng, d))
+        n += 1
+    typer.echo(f"news restore: {n} stor{'y' if n == 1 else 'ies'} read from {folder}")
+
+
 @app.command("list")
 def list_cmd(status: Optional[str] = typer.Option("draft", help="draft | approved | rejected | superseded | all")):
     """The stored stories (newest event first)."""

@@ -97,3 +97,35 @@ def set_status(engine, story_id: str, status: str, note: str | None = None, slug
 
 def headline_slug(s: str) -> str:
     return re.sub(r"-+", "-", slug(s))[:90].strip("-")
+
+
+def restore(engine, d: dict) -> str:
+    """Put one reviewed story back from a preview's <id>.json ({story, article, research}): the story as it was (its
+    status draft, so approval stays a separate step), the reviewed draft and the research, unchanged. A story already
+    in the database is left alone."""
+    s, a, research = dict(d["story"]), dict(d.get("article") or {}), d.get("research")
+    t = db.news_stories
+    with engine.begin() as conn:
+        if conn.execute(select(t.c.id).where((t.c.id == s["id"]) | (t.c.key == s["key"]))).first():
+            return f"{s['id']}: already in the database, left as it is"
+        facts = {k: v for k, v in (s.get("facts") or {}).items() if k != "already_read"}
+        now = db.now_iso()
+        conn.execute(t.insert().values(
+            id=s["id"], key=s["key"], subject=s.get("subject"), type=s["type"], sector=s["sector"],
+            states=_json(s.get("states") or []), event_date=s.get("event_date"), facts=_json(facts),
+            panel=_json(s.get("panel") or []), sources=_json(s.get("sources") or []),
+            projects=_json(s.get("projects") or []), tender=_json(s["tender"]) if s.get("tender") else None,
+            map=_json(s["map"]) if s.get("map") else None, status="draft", status_at=now,
+            status_note=f"restored from a review folder; was {s.get('status')}", detector_version=s["detector_version"],
+            detected_at=s["detected_at"], updated_at=now))
+        if a.get("article"):
+            conn.execute(db.news_articles.insert().values(
+                id=a["id"], story_id=s["id"], lang=a.get("lang") or "en", attempt=a["attempt"],
+                article=_json(a["article"]), mech_check=_json(a.get("mech_check") or []),
+                check=_json(a.get("check") or {}), status=a["status"], model=a.get("model"),
+                prompt_hash=a["prompt_hash"], written_at=a["written_at"]))
+        if research:
+            conn.execute(db.news_research.insert().values(
+                story_id=s["id"], status="ok", result=_json(research), error=None, model=None,
+                prompt_hash="restored", input_hash="restored", seconds=None, researched_at=now))
+    return f"{s['id']}: restored (draft attempt {a.get('attempt')}, {a.get('status')}); approve with tracker news approve"

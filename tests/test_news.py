@@ -412,3 +412,28 @@ def test_pipeline_skips_a_story_when_research_is_over_budget(tmp_path, monkeypat
     stats = news_ai.pipeline(eng, [{"id": "s1", "facts": {"lines": []}}], today=date(2026, 12, 9),
                              cfg={"budget": {"calls_per_day": 0}}, log=lambda *_: None)
     assert stats["skipped"] == 1 and wrote == []
+
+
+def test_preview_backup_restores_the_reviewed_draft(tmp_path):
+    """A preview folder holds each reviewed draft as data (<id>.json); `tracker news restore` puts the story, the
+    draft and its research back unchanged, as a draft to approve again; a story already stored is left alone."""
+    import json as _json
+    from infra_tracker import db as _db, news_ai, news_store
+    eng = _db.get_engine(f"sqlite:///{tmp_path / 't.db'}")
+    art = {"headline": "H", "dek": "d", "lede": "l", "sections": [], "sign_off": {"text": "t", "href": "/p/x/"}}
+    d = {"format": "news-review 1",
+         "story": {"id": "abc123abc123", "key": "award:x", "subject": "x", "type": "award", "sector": "road",
+                   "states": ["gujarat"], "event_date": "2026-11-20", "facts": {"lines": ["a"], "already_read": []},
+                   "panel": [], "sources": [], "projects": [{"kind": "highway", "id": "x", "href": "/p/x/", "name": "X"}],
+                   "tender": None, "map": None, "status": "approved", "detector_version": "news-1.0",
+                   "detected_at": "2026-12-09T10:00:00+00:00"},
+         "article": {"id": "abc123abc123:en:7", "lang": "en", "attempt": 7, "article": art, "mech_check": [],
+                     "check": {"ok": True, "problems": []}, "status": "ok", "model": "opus", "prompt_hash": "h",
+                     "written_at": "2026-12-09T11:00:00+00:00"},
+         "research": {"facts": [{"claim": "c"}], "conflicts": [], "open_questions": []}}
+    assert "restored" in news_store.restore(eng, _json.loads(_json.dumps(d)))
+    row = news_store.load(eng, ids=["abc123abc123"])[0]
+    a = news_ai.latest_article(eng, "abc123abc123")
+    assert row["status"] == "draft" and a["article"] == art and a["attempt"] == 7 and a["status"] == "ok"
+    assert news_ai.stored_research(eng, "abc123abc123")["facts"] == [{"claim": "c"}]
+    assert "already in the database" in news_store.restore(eng, d)

@@ -367,6 +367,11 @@ def render(engine, ctx: Ctx, stories: list[dict], out_dir: Path, *, notes: list[
         block = article_html(s, row, research, pics)
         blocks.append(block)
         (out_dir / f"{s['id']}.html").write_text(page(row["article"]["headline"], block), encoding="utf-8")
+        # the reviewed draft as data beside its page, so the owner's review survives a lost database
+        # (`tracker news restore <this folder>` puts it back, no model call)
+        (out_dir / f"{s['id']}.json").write_text(json.dumps(
+            {"format": "news-review 1", "story": s, "article": {k: v for k, v in row.items()},
+             "research": research}, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
         a = row["article"]
         items.append(f'<li><a href="#{esc(s["id"])}"><div class="kick">{esc(SECTOR.get(s["sector"]))} · '
                      f'{esc(LABEL.get(s["type"]))}</div><h3>{esc(a["headline"])}</h3><p>{esc(a["dek"])}</p>'

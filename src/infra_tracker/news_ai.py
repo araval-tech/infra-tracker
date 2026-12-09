@@ -281,7 +281,8 @@ def research(story: dict, *, today: str, cfg: dict) -> tuple[dict, dict]:
                 timeout=float(rc.get("minutes", 12)) * 60)
 
 
-def write(story: dict, research_: dict | None, *, today: str, cfg: dict, problems: list | None = None) -> tuple[dict, dict]:
+def write(story: dict, research_: dict | None, *, today: str, cfg: dict, problems: list | None = None,
+          previous: dict | None = None) -> tuple[dict, dict]:
     payload = writer_input(story, research_, today)
     # what the draft is checked against (the checker prompt's own list, and the code check), so the writer knows
     payload["how_the_draft_is_checked"] = {
@@ -291,7 +292,11 @@ def write(story: dict, research_: dict | None, *, today: str, cfg: dict, problem
     }
     if problems:
         payload["previous_draft_problems"] = problems
-        payload["note"] = "A checker found these problems in your previous draft. Fix every one; change nothing else."
+        if previous:
+            payload["previous_draft"] = previous
+        payload["note"] = ("A checker found these problems in your previous draft (`previous_draft`). Return that draft "
+                           "with each problem fixed by changing only the sentences, key facts or timeline entries it "
+                           "names; keep everything else word for word, and add nothing new.")
     msg = fill(load_prompt("writer"), today=today, payload=payload)
     wc = cfg.get("write") or {}
     return call(msg, ARTICLE_SCHEMA, model=wc.get("model", "opus"), fallback=wc.get("fallback_model"),
@@ -368,11 +373,12 @@ def run_write(engine, story: dict, research_: dict | None, *, today: str, cfg: d
     """Write, check by code and by the checker; one rewrite with the problems; store every attempt."""
     sid = story["id"]
     problems: list | None = None
+    prev: dict | None = None
     last = latest_article(engine, sid)
     first = (last["attempt"] + 1) if last else 1  # a later run starts a new pair of attempts; earlier ones are kept
     for attempt in (first, first + 1):
         try:
-            art, meta = write(story, research_, today=today, cfg=cfg, problems=problems)
+            art, meta = write(story, research_, today=today, cfg=cfg, problems=problems, previous=prev)
         except AIError as exc:
             log(f"write {sid} attempt {attempt}: FAILED {exc}")
             return None
@@ -407,6 +413,7 @@ def run_write(engine, story: dict, research_: dict | None, *, today: str, cfg: d
         if status == "ok":
             return art
         problems = (verdict.get("problems") or [])[:20]
+        prev = art
     return None
 
 

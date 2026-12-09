@@ -294,7 +294,7 @@ def estimated_map(*, export_dir: str, segments: list[dict], tag: str, facts: lis
             (x1, y1), (x2, y2) = v.P(s["pa"]), v.P(s["pb"])
             body.append(f'<path d="M{x1:.1f},{y1:.1f}L{x2:.1f},{y2:.1f}" stroke="{C["surface"]}" stroke-width="11" stroke-linecap="round"/>'
                         f'<path d="M{x1:.1f},{y1:.1f}L{x2:.1f},{y2:.1f}" stroke="{C["estimate"]}" stroke-width="6" '
-                        f'stroke-dasharray="14 9" stroke-linecap="round"/>')
+                        f'stroke-dasharray="13 8" stroke-linecap="round"/>')
             avoid += [((x1 + x2) / 2, (y1 + y2) / 2)]
     body += _labels(v, export_dir, avoid, n=3, min_pop=200000)
     placed = []
@@ -343,7 +343,7 @@ def estimated_map(*, export_dir: str, segments: list[dict], tag: str, facts: lis
     body.append("</g>")
     body.append(_scale_bar(v, 30, h - 92))
     body.append(f'<rect x="0" y="{h - 60}" width="{mapw}" height="60" fill="{C["surface"]}"/>'
-                f'<path d="M22,{h - 38}h40" stroke="{C["estimate"]}" stroke-width="6" stroke-dasharray="12 7"/>'
+                f'<path d="M22,{h - 38}h40" stroke="{C["estimate"]}" stroke-width="6" stroke-dasharray="13 8"/>'
                 f'<text x="74" y="{h - 32}" font-size="17" font-weight="700" fill="{C["estimate"]}">'
                 f'Approximate route from the tender\'s stretch names, not the official alignment</text>'
                 f'<path d="M22,{h - 14}h40" stroke="#9f8bd0" stroke-width="6"/>'

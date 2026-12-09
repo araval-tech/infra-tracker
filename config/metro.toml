@@ -1188,7 +1188,9 @@ id = "mmrda-monorail"
 system = "mumbai-monorail"
 name = "Mumbai Monorail: Chembur – Sant Gadge Maharaj Chowk"
 termini = ["Chembur", "Sant Gadge Maharaj Chowk"]
-osm_ids = [10975705]
+# OpenStreetMap's two route relations of Line 1 (tagged disused:route=monorail while the service is suspended; the
+# relation named here before, 10975705, is gone from OpenStreetMap)
+osm_ids = [6567848, 7684084]
 aliases = ['monorail']
 
 [[line]]
@@ -1470,6 +1472,7 @@ system = "namma-metro"
 name = "Pink Line: Kalena Agrahara – Nagawara"
 termini = ["Kalena Agrahara", "Nagawara"]
 projects = ["bmrcl-phase-2"]
+osm = ["Namma Metro|Pink"]  # OpenStreetMap's route relations of the open stretch (Kalena Agrahara – S.G. Palya)
 aliases = ['pink line', 'kalena agrahara', 'nagawara', 'gottigere', 'reach 6']
 
 [[line]]

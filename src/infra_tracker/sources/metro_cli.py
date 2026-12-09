@@ -22,7 +22,7 @@ def _print(obj) -> None:
 @app.command()
 def crawl(source: list[str] = typer.Option(None, "--source", "-s", help="pib | sansad | corp | news | osm | wiki "
                                                                        "(default: all but wiki)"),
-          offline: bool = typer.Option(False, help="osm: re-parse the stored Overpass response, no request"),
+          offline: bool = typer.Option(False, help="osm: re-parse the newest recorded OpenStreetMap copy, not the newest scan on disk"),
           refetch: bool = typer.Option(False, help="fetch documents already stored again"),
           max_pdfs: int = typer.Option(120, help="Parliament answer PDFs to read this run")):
     """Fetch metro sources (raw store + metro_documents) and run the rule extractors on new documents."""

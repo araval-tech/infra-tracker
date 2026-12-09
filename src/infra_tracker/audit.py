@@ -611,6 +611,12 @@ def load(db_path: str | Path, today: date | None = None, *, config_dir: Path = C
                 MAX(CASE WHEN status BETWEEN 200 AND 299 THEN fetched_at END) AS last_ok,
                 MAX(fetched_at) AS last_try FROM fetches GROUP BY source""", {"c": cut30}, notes=n):
             d.fetch_stats[r["source"]] = r
+        # the metro OpenStreetMap step reads a local extract downloaded by hand (no fetch since 10 December 2026): it is
+        # as fresh as that extract's own data date
+        for r in _q(conn, "SELECT MAX(osm_base) AS base FROM metro_osm WHERE status = 'ok' "
+                          "AND endpoint LIKE 'local extract%'", notes=n):
+            if r["base"]:
+                d.fetch_stats.setdefault("metro_osm", {})["last_ok"] = r["base"]
         for table, col, src in (("documents", "first_seen_at", "source"), ("tenders", "first_seen_at", "source"),
                                 ("award_items", "first_seen_at", "source"), ("metro_documents", "first_seen_at", "source"),
                                 ("rail_facts", "first_seen_at", "source"), ("sx_facts", "first_seen_at", "source"),
@@ -1689,7 +1695,7 @@ RESEARCH_BLOCKED = [
     ("NSE announcements", "nseindia.com", "terms of use prohibit automated collection", "docs/research/award-sources.md"),
 ]
 CADENCE_DAYS = {"sx_agency": 8, "nhai_awards": 8, "mospi_flash": 8, "metro_wiki": 40, "sx_osm": 35, "rail_osm": 35, "curated": 10_000,
-                "enrich_probe": 10_000, "metro_osm": 3}
+                "enrich_probe": 10_000, "metro_osm": 40}  # metro_osm: the extract's age (a monthly download by hand)
 
 
 def check_source_health(d: AuditData) -> list[Finding]:

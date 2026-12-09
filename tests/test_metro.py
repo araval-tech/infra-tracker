@@ -329,6 +329,84 @@ def test_osm_build(cat):
     assert 13 < b["geoms"]["dmrc-red-line"]["length_km"] < 16
 
 
+def _scan():
+    """A metro scan of a local extract (corridor_osm.extract_metro), in miniature."""
+    w = lambda i, pts, **t: {"id": i, "tags": t, "coords": [list(p) for p in pts]}
+    return {"source": "india-261208.osm.pbf", "made_at": "2026-12-09T16:05:53+00:00", "osm_base": "2026-12-08T21:21:32Z",
+            "ways": [w(10, [(77.10, 28.70), (77.15, 28.70), (77.20, 28.70)], railway="subway"),
+                     w(11, [(77.20, 28.70), (77.25, 28.70)], railway="subway"),
+                     w(12, [(77.15, 28.7002), (77.151, 28.7002)], railway="platform"),
+                     w(20, [(74.3, 31.5), (74.4, 31.5)], railway="subway"),
+                     w(30, [(77.60, 12.90), (77.61, 12.95)], railway="construction", construction="subway",
+                       name="Namma Metro Pink Line"),
+                     w(31, [(77.60, 12.80), (77.61, 12.85)], railway="construction", name="Some works"),
+                     w(40, [(72.87, 19.05), (72.84, 18.98)], railway="monorail")],
+            "relations": [{"id": 1, "tags": {"route": "subway", "network": "Delhi Metro", "ref": "1", "name": "Red Line"},
+                           "ways": [10, 11, 12], "roles": ["", "", "platform"]},
+                          {"id": 2, "tags": {"route": "subway", "network": "Lahore Metro", "ref": "O"}, "ways": [20],
+                           "roles": [""]},
+                          {"id": 3, "tags": {"route_master": "subway", "network": "Delhi Metro"}, "ways": [],
+                           "roles": []},
+                          {"id": 6567848, "tags": {"disused:route": "monorail", "network": "MMRDA", "ref": "Mono 1"},
+                           "ways": [40], "roles": [""]}],
+            "stations": [{"id": "node/40", "lon": 77.15, "lat": 28.7001,
+                          "tags": {"railway": "station", "station": "subway", "name": "Pitampura",
+                                   "name:hi": "पीतमपुरा"}},
+                         {"id": "way/41", "lon": 77.20, "lat": 28.7003,
+                          "tags": {"railway": "station", "station": "subway", "name": "Kohat Enclave"}},
+                         {"id": "node/42", "lon": 77.25, "lat": 28.7001,
+                          "tags": {"construction:railway": "station", "name": "Not in the query"}}]}
+
+
+def test_osm_from_extract_keeps_the_overpass_selection(cat):
+    scan = _scan()
+    p = mo.from_extract(scan, {6567848})
+    by_id = {(e["type"], e["id"]): e for e in p["elements"]}
+    assert p["osm3s"]["timestamp_osm_base"] == "2026-12-08T21:21:32Z"
+    assert ("relation", 3) not in by_id                       # a route master: not a route the query asked for
+    assert ("relation", 6567848) in by_id                     # named by the catalogue's osm_ids: read, disused or not
+    assert ("relation", 6567848) not in {(e["type"], e["id"]) for e in mo.from_extract(scan)["elements"]}
+    assert [m["role"] for m in by_id[("relation", 1)]["members"]] == ["", "", "platform"]
+    assert ("way", 30) in by_id and ("way", 31) not in by_id  # metro works yes, works of no stated kind no
+    assert ("way", 10) not in by_id                            # finished track comes through its route relation only
+    assert ("way", 41) in by_id and ("node", 42) not in by_id   # a station area is read; a lifecycle-only tag is not
+    b = mo.build(cat, p)
+    assert b["geoms"]["dmrc-red-line"]["source"] == "osm_route" and 13 < b["geoms"]["dmrc-red-line"]["length_km"] < 16
+    assert b["geoms"]["bmrcl-pink-line"]["source"] == "osm_construction"
+    assert not any(g["osm_ids"] == [2] for g in b["geoms"].values())
+    st = {s["name"]: s for s in b["stations"]}
+    assert st["Pitampura"]["name_hi"] == "पीतमपुरा" and st["Pitampura"]["lines"] == ["dmrc-red-line"]
+    assert st["Kohat Enclave"]["id"] == "osm:way/41"
+
+
+def test_osm_from_an_older_scan_drops_platform_ways(cat):
+    scan = _scan()
+    for r in scan["relations"]:
+        r.pop("roles")
+    rel = next(e for e in mo.from_extract(scan)["elements"] if e["type"] == "relation" and e["id"] == 1)
+    assert [m["ref"] for m in rel["members"]] == [10, 11] and {m["role"] for m in rel["members"]} == {""}
+
+
+def test_osm_crawl_reads_the_local_extract(meng, cat, tmp_path):
+    import gzip
+    path = tmp_path / "metro-india-261208.json.gz"
+    with gzip.open(path, "wt", encoding="utf-8") as f:
+        json.dump(_scan(), f)
+    res = mo.read_extract(meng, path, log=lambda *a: None)
+    assert res["status"] == "works" and "india-261208.osm.pbf" in res["detail"]
+    with meng.connect() as conn:
+        row = conn.execute(select(ms.metro_osm)).one()
+    assert row.status == "ok" and row.osm_base == "2026-12-08T21:21:32Z" and row.endpoint.startswith("local extract")
+    sid, stored = mo.latest_stored(meng)               # the recorded copy, checked against its sha256
+    assert sid == row.id and stored["source"] == "india-261208.osm.pbf"
+    b = mo.build(cat, mo.as_payload(stored))
+    assert "dmrc-red-line" in b["geoms"]
+    out = mo.crawl(meng, "run", cat, {"offline": True}, log=lambda *a: None)
+    assert out["status"] == "works" and "recorded copy" in out["detail"]
+    with meng.connect() as conn:
+        assert conn.execute(select(ms.metro_line_geoms.c.line_id)).scalars().all()
+
+
 # --- tenders -----------------------------------------------------------------------------------------------------
 
 def test_tender_targets(meng, cat):

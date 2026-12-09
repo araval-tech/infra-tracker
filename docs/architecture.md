@@ -98,8 +98,9 @@ The full list of sources, how each is read and which ones are blocked or skipped
   portal from what the line ministries report) is reused under MoSPI's copyright policy: reuse allowed with prominent
   attribution, data marked as modified where it is, never presented as MoSPI's official statistics. The site cites the
   report and quotes the row.
-- **OpenStreetMap**: rail lines and stations, metro / RRTS lines and stations, state expressway routes and state
-  highway / city road lines are derived from OpenStreetMap through Overpass queries:
+- **OpenStreetMap**: rail lines and stations, state expressway routes and state highway / city road lines are derived
+  from OpenStreetMap through Overpass queries, metro / RRTS lines and stations from a local extract (see "OpenStreetMap
+  extract, monthly" below):
   **© OpenStreetMap contributors**, licensed under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/);
   these derived layers are ODbL too (see [openstreetmap.org/copyright](https://www.openstreetmap.org/copyright)).
 - **GeoNames**: city and town names and positions for map labels and town search, from [GeoNames](https://www.geonames.org/),
@@ -782,8 +783,18 @@ Sources (`sources/metro_*.py`; polite client, UA `infra-tracker/0.1`, robots.txt
 | Parliament (`metro_sansad`) | MoHUA / Railways answers: annexure tables (cost, length, physical progress as of a month, operational km, sanction and expected-completion dates, sections opened by year) and narrative ("likely to be completed by …") | LS 17–18 subject search + RS title search; 328 answers read; tables parsed deterministically (`metro_tables.py`: rows by serial number, columns from the header, values from the row's end; fund-release tables skipped) |
 | Corporation pages (`metro_corp`) | status / progress pages in `[[corp_page]]` | 12 of 13 read (NMRC: TLS error); most are script-rendered shells with little text |
 | News (`metro_news`) | Bing News RSS per system (`news` queries), publisher article when robots allows | 34 queries, 253 items kept, 40 articles |
-| OpenStreetMap (`metro_osm`) | geometry + stations: route relations subway / light_rail / monorail, Namo Bharat routes, metro construction ways, stations | one Overpass query on overpass.openstreetmap.fr (overpass-api.de's robots.txt disallows `/api/`); original stored gzip with sha256 in `metro_osm`; `--offline` re-parses it |
+| OpenStreetMap (`metro_osm`) | geometry + stations: route relations subway / light_rail / monorail (and a relation `osm_ids` names, whatever its route tag), Namo Bharat routes, metro construction ways, stations (with name:*) | the metro scan of a local India extract (`data/osm/metro-<extract>.json.gz`, `tracker corridors osm-metro`), read through an adapter in the shape the Overpass query gave (`metro_osm.from_extract`; until 9 December 2026 one Overpass query on overpass.openstreetmap.fr, now for approved users only); each read recorded with its path, sha256 and the extract's date in `metro_osm`; `--offline` re-parses the newest recorded copy. Refreshed by hand about monthly (below) |
 | Wikipedia (`metro_wiki`) | discovery only | system articles' line tables; facts stored with tier `wikipedia`, never shown as verified |
+
+**OpenStreetMap extract, monthly (by hand).** Geofabrik and download.openstreetmap.fr disallow `*.osm.pbf` for robots,
+so no job downloads an extract. About once a month: download India's extract by hand
+(https://download.geofabrik.de/asia/india-latest.osm.pbf, about 1.7 GB; keep the date in its name, e.g.
+`india-261208.osm.pbf`), then run `uv run --frozen tracker corridors osm-metro ~/Downloads/india-<yymmdd>.osm.pbf`
+(a few minutes: every metro, light-rail, monorail and RRTS way, route relation with its members' roles, and station,
+with name:* tags, into `data/osm/metro-<extract>.json.gz`, git-ignored) and the metro step (`tracker metro crawl
+--source osm`). The step reads the newest scan; with none on disk it keeps the last recorded copy. The corridor
+drawings (`config/corridor_drawings/`) read the same scan and the street maps read the extract itself
+(`tracker corridors basemap`).
 
 **Facts** (`metro_facts`): subject (`line:` / `project:` / `system:`), field, value, the exact quote, `verified` (the
 quote occurs in the stored source, whitespace-insensitive, and the figure / date occurs in the quote), tier (official

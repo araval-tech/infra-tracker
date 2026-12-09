@@ -181,16 +181,20 @@ def load(area: str, path: Path | None = None) -> dict:
 
 
 # ------------------------------------------------------------------------------------------------ metro lines, all India
-METRO_WORDS = ("metro", "mrts", "rrts", "namo bharat", "regional rapid", "monorail", "metrolite", "metro neo",
-               "light rail", "subway")
+METRO_WORDS = ("metro", "mrts", "rrts", "namo bharat", "rapidx", "regional rapid", "monorail", "metrolite",
+               "metro neo", "light rail", "subway")
 METRO_KINDS = {"subway", "light_rail", "monorail"}
-WAY_KEYS = ("name", "name:en", "ref", "railway", "construction", "proposed", "construction:railway",
-            "proposed:railway", "network", "operator", "colour", "layer", "bridge", "tunnel", "service", "usage",
-            "start_date", "opening_date")
-STATION_KEYS = ("name", "name:en", "alt_name", "old_name", "official_name", "railway", "station", "public_transport",
+# the tags kept (and every name:*, the names in other languages): what the corridor drawings read, and what the metro
+# step (sources/metro_osm.py) matches lines and names stations by
+WAY_KEYS = ("name", "ref", "railway", "construction", "proposed", "construction:railway", "proposed:railway",
+            "network", "operator", "colour", "layer", "bridge", "tunnel", "service", "usage", "start_date",
+            "opening_date", "line", "description", "construction:name", "construction:ref", "route_name")
+STATION_KEYS = ("name", "alt_name", "old_name", "official_name", "railway", "station", "public_transport",
                 "construction", "proposed", "construction:railway", "proposed:railway", "construction:public_transport",
                 "proposed:public_transport", "subway", "light_rail", "monorail", "train", "network", "operator", "ref",
-                "note")
+                "note", "wikidata", "start_date")
+RELATION_KEYS = ("name", "ref", "route", "route_master", "disused:route", "network", "operator", "colour", "state",
+                 "type")
 # lifecycle-prefixed station tags: a station being built or proposed mapped as `construction:railway=station` (or
 # `proposed:...`) with no plain railway=* tag, as Namma Metro's stations under works are
 LIFECYCLE_STATION = ("construction:railway", "proposed:railway", "planned:railway", "construction:public_transport",
@@ -217,7 +221,8 @@ def metro_way(tags) -> bool:
 
 
 def metro_relation(tags) -> bool:
-    route = tags.get("route") or tags.get("route_master") or ""
+    # a line whose service is suspended keeps its route as `disused:route` (Mumbai's monorail, 2026)
+    route = tags.get("route") or tags.get("route_master") or tags.get("disused:route") or ""
     if route in METRO_KINDS:
         return True
     return route in ("train", "railway", "tracks", "construction", "proposed") and _metroish(tags)
@@ -240,12 +245,21 @@ def metro_station(tags) -> bool:
     return pt == "station" and (any(tags.get(k) == "yes" for k in METRO_KINDS) or _metroish(tags))
 
 
+def _kept(tags, keys) -> dict:
+    """The tags asked for, and every name:* (a station's Hindi name is its name:hi)."""
+    return {t.k: t.v for t in tags if t.v and (t.k in keys or t.k.startswith("name:"))}
+
+
 def extract_metro(pbf: Path, out: Path | None = None, log=print) -> dict:
     """Every metro / light-rail / monorail / RRTS way, route relation and station in an extract (built, being built
     or proposed), read in place in four filtered passes (relations; ways; their nodes; station nodes) so a whole-
     country file needs no node index -> data/osm/metro-<extract>.json.gz:
-        {source, bytes, made_at, ways [{id, tags, coords}], relations [{id, tags, ways [ids]}],
-         stations [{id, tags, lon, lat}]}"""
+        {source, bytes, made_at, osm_base, ways [{id, tags, coords}],
+         relations [{id, tags, ways [ids], roles [each way's role]}],
+         stations [{id ("node/<id>", or "way/<id>" for a station mapped as an area: the centre of its box), tags,
+                    lon, lat}]}
+    `osm_base` is the extract's own data timestamp (its header's replication timestamp). The metro step reads this
+    file in place of an Overpass query (sources/metro_osm.py)."""
     import osmium
 
     pbf = Path(pbf)
@@ -254,36 +268,48 @@ def extract_metro(pbf: Path, out: Path | None = None, log=print) -> dict:
     for r in osmium.FileProcessor(str(pbf), osmium.osm.RELATION).with_filter(osmium.filter.EmptyTagFilter()):
         tags = r.tags
         if metro_relation(tags):
-            ways = [m.ref for m in r.members if m.type == "w"]
-            rels.append({"id": r.id, "tags": {k: tags.get(k) for k in ("name", "name:en", "ref", "route", "network",
-                                                                       "operator", "colour", "state", "type")
-                                               if tags.get(k)}, "ways": ways})
-            member_ways.update(ways)
+            members = [(m.ref, m.role) for m in r.members if m.type == "w"]
+            rels.append({"id": r.id, "tags": _kept(tags, RELATION_KEYS), "ways": [m[0] for m in members],
+                         "roles": [m[1] for m in members]})
+            member_ways.update(m[0] for m in members)
     log(f"metro scan: {len(rels)} route relations, {len(member_ways)} member ways")
     ways: list[dict] = []
+    station_ways: list[dict] = []      # a station mapped as an area: placed at the centre of its box, as Overpass did
     need: set[int] = set()
-    for w in osmium.FileProcessor(str(pbf), osmium.osm.WAY).with_filter(osmium.filter.KeyFilter("railway")):
+    for w in osmium.FileProcessor(str(pbf), osmium.osm.WAY).with_filter(
+            osmium.filter.KeyFilter("railway", "public_transport", *LIFECYCLE_STATION)):
         tags = w.tags
         if metro_way(tags) or w.id in member_ways:
             refs = [n.ref for n in w.nodes]
-            ways.append({"id": w.id, "tags": {k: tags.get(k) for k in WAY_KEYS if tags.get(k)}, "refs": refs})
+            ways.append({"id": w.id, "tags": _kept(tags, WAY_KEYS), "refs": refs})
             need.update(refs)
-    log(f"metro scan: {len(ways)} ways, {len(need)} nodes to place")
+        elif metro_station(tags):
+            refs = [n.ref for n in w.nodes]
+            station_ways.append({"id": f"way/{w.id}", "tags": _kept(tags, STATION_KEYS), "refs": refs})
+            need.update(refs)
+    log(f"metro scan: {len(ways)} ways, {len(station_ways)} station areas, {len(need)} nodes to place")
     loc: dict[int, tuple[float, float]] = {}
     for n in osmium.FileProcessor(str(pbf), osmium.osm.NODE).with_filter(osmium.filter.IdFilter(need)):
         if n.location.valid():
             loc[n.id] = (round(n.location.lon, 7), round(n.location.lat, 7))
     stations: list[dict] = []
+    for sw in station_ways:
+        pts = [loc[r] for r in sw.pop("refs") if r in loc]
+        if pts:
+            sw["lon"] = round((min(p[0] for p in pts) + max(p[0] for p in pts)) / 2, 7)
+            sw["lat"] = round((min(p[1] for p in pts) + max(p[1] for p in pts)) / 2, 7)
+            stations.append(sw)
     for n in osmium.FileProcessor(str(pbf), osmium.osm.NODE).with_filter(osmium.filter.KeyFilter("railway", "public_transport",
                                                                                                   *LIFECYCLE_STATION)):
         tags = n.tags
         if n.location.valid() and metro_station(tags):
-            stations.append({"id": f"node/{n.id}", "tags": {k: tags.get(k) for k in STATION_KEYS if tags.get(k)},
+            stations.append({"id": f"node/{n.id}", "tags": _kept(tags, STATION_KEYS),
                              "lon": round(n.location.lon, 7), "lat": round(n.location.lat, 7)})
     for w in ways:
         w["coords"] = [list(loc[r]) for r in w.pop("refs") if r in loc]
     data = {"source": pbf.name, "bytes": pbf.stat().st_size,
-            "made_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "licence": "ODbL",
+            "made_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "osm_base": extract_timestamp(pbf),
+            "licence": "ODbL",
             "attribution": "Map data © OpenStreetMap contributors", "ways": ways, "relations": rels,
             "stations": stations}
     out = out or OSM_DIR / f"metro-{pbf.name.split('.')[0]}.json.gz"
@@ -291,6 +317,18 @@ def extract_metro(pbf: Path, out: Path | None = None, log=print) -> dict:
     with gzip.open(out, "wt", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     return {"out": str(out), "ways": len(ways), "relations": len(rels), "stations": len(stations)}
+
+
+def extract_timestamp(pbf: Path) -> str | None:
+    """The extract's data timestamp from its header (osmosis_replication_timestamp, e.g. "2026-12-08T21:21:32Z")."""
+    import osmium
+
+    reader = osmium.io.Reader(str(pbf), osmium.osm.osm_entity_bits.NOTHING)
+    try:
+        h = reader.header()
+        return h.get("osmosis_replication_timestamp") or h.get("timestamp") or None
+    finally:
+        reader.close()
 
 
 def load_metro(path: Path | None = None) -> dict:

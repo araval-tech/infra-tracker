@@ -346,6 +346,14 @@ def test_source_health_stale_blocked_failed(tmp_path):
     assert ("step:awards", "failed") in got
 
 
+def test_metro_osm_is_as_fresh_as_its_local_extract():
+    # the metro OpenStreetMap step reads an extract downloaded by hand about monthly: stale only past 40 days
+    fresh = data(fetch_stats={"metro_osm": {"last_ok": "2026-11-01T21:21:32Z"}})
+    assert ("source:metro_osm", "stale") not in rules(A.check_source_health(fresh))
+    old = data(fetch_stats={"metro_osm": {"last_ok": "2026-10-01T21:21:32Z"}})
+    assert ("source:metro_osm", "stale") in rules(A.check_source_health(old))
+
+
 # ---------------------------------------------------------------------------
 # NH coverage
 # ---------------------------------------------------------------------------

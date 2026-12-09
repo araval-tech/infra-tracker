@@ -1,14 +1,28 @@
-"""Metro / RRTS geometry and stations from OpenStreetMap (Overpass API). Data © OpenStreetMap contributors, ODbL.
+"""Metro / RRTS geometry and stations from OpenStreetMap, read from a local extract. Data © OpenStreetMap
+contributors, ODbL.
 
-One query (route relations subway | light_rail | monorail, the RRTS train routes, ways tagged as metro under
-construction, and stations), one at a time, with a server-side timeout, cached: the original response is stored
-in the raw store (gzip; sha256 of the uncompressed bytes) and recorded in `metro_osm`; `--offline` re-parses the
-newest stored response without any request. Nothing else is taken from OSM: never boundaries, never facts. A line
-with no OSM geometry gets none (the export says "no route"); one drawn only from construction ways, or whose
-geometry length is far from its official length, is marked "route approximate". No line is ever invented.
+The source is the metro scan of a country extract on disk (`tracker corridors osm-metro <india.osm.pbf>` writes
+data/osm/metro-<extract>.json.gz; corridor_osm.extract_metro): every metro, light-rail, monorail and RRTS way, route
+relation (with its members' roles) and station node, with their names in other languages (name:*). An adapter
+(`from_extract`) turns the scan into the shape an Overpass response had and keeps the selection the Overpass query made
+(route relations subway | light_rail | monorail, the RRTS train routes, ways tagged as metro under construction or
+proposed, and stations), so the line matching below is unchanged. One addition: a relation the catalogue names by id
+(`osm_ids`) is read whatever its route tag (a line whose service is suspended keeps its route as `disused:route`).
+A station mapped as an area is read at the centre of its box, as the query's `center` gave it; one mapped as a
+relation is not read.
 
-Endpoint: overpass.openstreetmap.fr (robots.txt: none, i.e. allowed). overpass-api.de and its mirrors disallow
-/api/ for all user agents in robots.txt, so they are not used.
+Each read is recorded in `metro_osm` (the scan's path, the sha256 of its uncompressed bytes, the extract's data
+timestamp); `--offline` re-parses the newest recorded copy. Nothing else is taken from OSM: never boundaries, never
+facts. A line with no OSM geometry gets none (the export says "no route"); one drawn only from construction ways, or
+whose geometry length is far from its official length, is marked "route approximate". No line is ever invented.
+
+Refresh, by hand, about once a month: download the India extract (Geofabrik's india-latest.osm.pbf; Geofabrik and
+download.openstreetmap.fr disallow *.osm.pbf for robots, so no job downloads it), then run
+`uv run --frozen tracker corridors osm-metro <path to the .osm.pbf>` (a few minutes) and the metro step. The newest
+data/osm/metro-*.json.gz is read. With no scan on disk the step keeps the last recorded copy.
+
+Until 9 December 2026 the step queried overpass.openstreetmap.fr; that server now serves approved users only and its
+robots.txt disallows /api/ (overpass-api.de and its mirrors disallow /api/ too), so no Overpass server is used.
 """
 
 from __future__ import annotations
@@ -23,33 +37,14 @@ from pathlib import Path
 from sqlalchemy import select
 
 from .. import config, db, geo
-from ..http import Blocked, FetchError, RobotsDisallowed
 from . import metro_catalogue as mc
 from . import metro_store as ms
 
 SOURCE = "metro_osm"
-ENDPOINT = "https://overpass.openstreetmap.fr/api/interpreter"
-BBOX = "6.5,68.0,37.2,97.5"  # a box around India (query filter only; neighbours' lines are dropped by matching)
-QUERY = f"""[out:json][timeout:600][maxsize:1073741824];
-(
-  relation["route"~"^(subway|light_rail|monorail)$"]({BBOX});
-  relation["route"="train"]["network"~"RapidX|Namo Bharat|RRTS|NCRTC",i]({BBOX});
-);
-out geom;
-(
-  way["railway"="construction"]["construction"~"^(subway|light_rail|monorail)$"]({BBOX});
-  way["construction:railway"~"^(subway|light_rail|monorail)$"]({BBOX});
-  way["railway"="proposed"]["proposed"~"^(subway|light_rail|monorail)$"]({BBOX});
-);
-out tags geom;
-(
-  nwr["railway"="station"]["station"~"^(subway|light_rail|monorail)$"]({BBOX});
-  nwr["public_transport"="station"]["subway"="yes"]({BBOX});
-  nwr["railway"="station"]["network"~"RapidX|Namo Bharat|RRTS",i]({BBOX});
-  nwr["railway"="construction"]["construction"="station"]({BBOX});
-);
-out tags center;
-"""
+ENDPOINT = "local extract"   # metro_osm.endpoint: "local extract: <the extract's file name>"
+KINDS = ("subway", "light_rail", "monorail")
+RRTS_ROUTE = re.compile(r"RapidX|Namo Bharat|RRTS|NCRTC", re.I)
+RRTS_STATION = re.compile(r"RapidX|Namo Bharat|RRTS", re.I)
 ROUTE_ROLES = ("", "forward", "backward", "route", "main")
 STATION_MAX_M = 300
 STATION_TAGS = ("railway", "station", "network", "operator", "ref", "wikidata", "start_date", "construction",
@@ -57,45 +52,112 @@ STATION_TAGS = ("railway", "station", "network", "operator", "ref", "wikidata", 
 
 
 # ---------------------------------------------------------------------------
-# fetch
+# the local extract, in the shape of an Overpass response
 # ---------------------------------------------------------------------------
 
-def fetch(eng, run_id: str, log=print) -> dict:
-    """One Overpass request; the original response goes to the raw store (gzip) with its sha256."""
-    qsha = hashlib.sha256(QUERY.encode()).hexdigest()
-    with ms.client(SOURCE, run_id, eng, timeout=700.0, max_retries=1, store=False) as c:
-        try:
-            f = c.post(ENDPOINT, data={"data": QUERY})
-        except (RobotsDisallowed, Blocked) as exc:
-            _record(eng, None, qsha, None, "error", {"error": str(exc)[:300]})
-            return {"status": "blocked", "detail": str(exc)}
-        except FetchError as exc:
-            _record(eng, None, qsha, None, "error", {"error": str(exc)[:300]})
-            return {"status": "unreachable", "detail": str(exc)}
-        stored = c.store_content(f.url, f.content, status=f.status, content_type=f.content_type, method="POST",
-                                 ext="json", compress=True, engine=eng)
+def wanted_relation(tags: dict, rid: int, ids: set[int] | frozenset = frozenset()) -> bool:
+    """The Overpass query's relations: route subway | light_rail | monorail, an RRTS train route; and a relation the
+    catalogue names by id, whatever its route tag."""
+    return (tags.get("route") in KINDS or (tags.get("route") == "train" and bool(RRTS_ROUTE.search(tags.get("network") or "")))
+            or rid in ids)
+
+
+def wanted_way(tags: dict) -> bool:
+    """The Overpass query's ways: metro works (railway=construction + construction=<kind>, construction:railway=<kind>)
+    and proposals (railway=proposed + proposed=<kind>)."""
+    return ((tags.get("railway") == "construction" and tags.get("construction") in KINDS)
+            or tags.get("construction:railway") in KINDS
+            or (tags.get("railway") == "proposed" and tags.get("proposed") in KINDS))
+
+
+def wanted_station(tags: dict) -> bool:
+    """The Overpass query's stations."""
+    return ((tags.get("railway") == "station" and tags.get("station") in KINDS)
+            or (tags.get("public_transport") == "station" and tags.get("subway") == "yes")
+            or (tags.get("railway") == "station" and bool(RRTS_STATION.search(tags.get("network") or "")))
+            or (tags.get("railway") == "construction" and tags.get("construction") == "station"))
+
+
+def _geom(coords) -> list[dict]:
+    return [{"lon": c[0], "lat": c[1]} for c in coords]
+
+
+def _platform(tags: dict) -> bool:
+    return tags.get("railway") == "platform" or tags.get("public_transport") == "platform"
+
+
+def from_extract(scan: dict, ids: set[int] | frozenset = frozenset()) -> dict:
+    """The adapter: a metro scan (corridor_osm.extract_metro) as an Overpass response {elements, osm3s}, holding what
+    the Overpass query selected. A scan written before member roles were kept gives every member the role "" and
+    drops platform ways (their role would have been "platform")."""
+    ways = {w["id"]: w for w in scan.get("ways") or []}
+    els: list[dict] = []
+    for r in scan.get("relations") or []:
+        t = r.get("tags") or {}
+        if not wanted_relation(t, r["id"], ids):
+            continue
+        roles = r.get("roles")
+        members = []
+        for k, wid in enumerate(r.get("ways") or []):
+            w = ways.get(wid)
+            if not w or len(w.get("coords") or []) < 2:
+                continue
+            if roles is None and _platform(w.get("tags") or {}):
+                continue
+            members.append({"type": "way", "ref": wid, "role": roles[k] if roles is not None else "",
+                            "geometry": _geom(w["coords"])})
+        els.append({"type": "relation", "id": r["id"], "tags": t, "members": members})
+    for w in scan.get("ways") or []:
+        if wanted_way(w.get("tags") or {}) and len(w.get("coords") or []) >= 2:
+            els.append({"type": "way", "id": w["id"], "tags": w["tags"], "geometry": _geom(w["coords"])})
+    for s in scan.get("stations") or []:
+        t = s.get("tags") or {}
+        if wanted_station(t):
+            kind, _, num = str(s["id"]).partition("/")
+            els.append({"type": kind or "node", "id": int(num or kind), "lon": s["lon"], "lat": s["lat"], "tags": t})
+    return {"elements": els, "osm3s": {"timestamp_osm_base": scan.get("osm_base")},
+            "generator": f"{ENDPOINT}: {scan.get('source')}"}
+
+
+def newest_scan() -> Path | None:
+    from .. import corridor_osm
+    found = sorted(corridor_osm.OSM_DIR.glob("metro-*.json.gz"), key=lambda p: p.stat().st_mtime)
+    return found[-1] if found else None
+
+
+def _rel(p: Path) -> str:
     try:
-        payload = json.loads(f.content)
+        return str(p.resolve().relative_to(config.REPO_ROOT))
     except ValueError:
-        _record(eng, stored, qsha, None, "error", {"error": "response is not JSON"})
-        return {"status": "error", "detail": "Overpass response is not JSON (likely a timeout or rate-limit page)"}
-    base = (payload.get("osm3s") or {}).get("timestamp_osm_base")
-    _record(eng, stored, qsha, payload, "ok", {"remark": payload.get("remark")}, base)
-    log(f"[metro_osm] {len(payload.get('elements', []))} elements, {len(f.content):,} bytes, data as of {base}")
-    return {"status": "works", "detail": f"{len(payload.get('elements', []))} OSM elements (data as of {base})",
-            "snapshot_id": stored.id, "payload": payload}
+        return str(p)
 
 
-def _record(eng, stored, qsha, payload, status, stats, base=None):
+def read_extract(eng, path: Path | None = None, log=print) -> dict:
+    """Read the newest metro scan on disk (or `path`) and record it in metro_osm: {status, detail, snapshot_id, scan}."""
+    p = Path(path) if path else newest_scan()
+    if p is None or not p.exists():
+        return {"status": "skipped", "detail": "no metro scan of a local extract in data/osm/ (download the India "
+                                               "extract by hand, then run `tracker corridors osm-metro <pbf>`)"}
+    raw = p.read_bytes()
+    data = gzip.decompress(raw) if p.suffix == ".gz" else raw
+    scan = json.loads(data)
+    sha = hashlib.sha256(data).hexdigest()
+    base = scan.get("osm_base") or scan.get("made_at")
+    rid = hashlib.sha256(f"{db.now_iso()}{sha}".encode()).hexdigest()[:32]
+    n = {k: len(scan.get(k) or []) for k in ("ways", "relations", "stations")}
     with eng.begin() as conn:
         conn.execute(ms.metro_osm.insert().values(
-            id=stored.id if stored else hashlib.sha256(f"{db.now_iso()}{qsha}".encode()).hexdigest()[:32],
-            fetched_at=db.now_iso(), endpoint=ENDPOINT, query_sha=qsha, sha256=stored.sha256 if stored else None,
-            bytes=len(stored.content) if stored else 0, path=stored.path if stored else None, osm_base=base,
-            elements=len((payload or {}).get("elements", [])), status=status, stats=db.dumps(stats)))
+            id=rid, fetched_at=db.now_iso(), endpoint=f"{ENDPOINT}: {scan.get('source')}", query_sha=None, sha256=sha,
+            bytes=len(raw), path=_rel(p), osm_base=base, elements=sum(n.values()), status="ok",
+            stats=db.dumps({"source": scan.get("source"), "made_at": scan.get("made_at"), **n})))
+    log(f"[metro_osm] {p.name}: {n['relations']} relations, {n['ways']} ways, {n['stations']} stations, data as of {base}")
+    return {"status": "works", "detail": f"local extract {scan.get('source')} (data as of {base})", "snapshot_id": rid,
+            "scan": scan}
 
 
 def latest_stored(eng) -> tuple[str | None, dict | None]:
+    """The newest recorded copy (a metro scan, or an Overpass response stored before 10 December 2026), checked
+    against its sha256."""
     with eng.connect() as conn:
         row = conn.execute(select(ms.metro_osm).where(ms.metro_osm.c.status == "ok")
                            .order_by(ms.metro_osm.c.fetched_at.desc()).limit(1)).first()
@@ -108,8 +170,13 @@ def latest_stored(eng) -> tuple[str | None, dict | None]:
     raw = p.read_bytes()
     data = gzip.decompress(raw) if p.suffix == ".gz" else raw
     if hashlib.sha256(data).hexdigest() != row.sha256:
-        raise ValueError(f"stored Overpass response {p} does not match its sha256")
+        raise ValueError(f"stored OpenStreetMap copy {p} does not match its sha256")
     return row.id, json.loads(data)
+
+
+def as_payload(stored: dict, ids: set[int] | frozenset = frozenset()) -> dict:
+    """An Overpass response as it is; a metro scan through the adapter."""
+    return stored if "elements" in stored else from_extract(stored, ids)
 
 
 # ---------------------------------------------------------------------------
@@ -406,21 +473,19 @@ def apply(eng, cat: mc.Catalogue, snapshot_id: str, built: dict) -> dict:
 
 
 def crawl(eng, run_id: str, cat: mc.Catalogue, opts: dict, log=print) -> dict:
-    if opts.get("offline"):
-        sid, payload = latest_stored(eng)
-        if payload is None:
-            return {"status": "skipped", "detail": "no stored Overpass response (run without --offline once)"}
-        res = {"status": "works", "detail": "re-parsed the stored Overpass response", "snapshot_id": sid,
-               "payload": payload}
+    """The newest metro scan on disk (no request); `offline`, or no scan on disk: the newest recorded copy again."""
+    ids = {i for l in cat.lines.values() for i in l.osm_ids}
+    res = {"status": "skipped", "detail": "offline"} if opts.get("offline") else read_extract(eng, log=log)
+    if res["status"] == "works":
+        payload, sid = from_extract(res["scan"], ids), res["snapshot_id"]
     else:
-        res = fetch(eng, run_id, log=log)
-        if res["status"] != "works":
-            sid, payload = latest_stored(eng)
-            if payload is None:
-                return res
-            res = {**res, "detail": res["detail"] + "; kept the previous response", "snapshot_id": sid,
-                   "payload": payload}
-    stats = apply(eng, cat, res["snapshot_id"], build(cat, res["payload"]))
+        sid, stored = latest_stored(eng)
+        if stored is None:
+            return {"status": "skipped", "detail": res["detail"] + "; no recorded copy either"}
+        payload = as_payload(stored, ids)
+        res = {"status": "works", "detail": ("re-parsed the newest recorded copy" if opts.get("offline") else
+                                             res["detail"] + "; kept the newest recorded copy")}
+    stats = apply(eng, cat, sid, build(cat, payload))
     return {"status": res["status"], "detail": res["detail"] + f"; {stats['lines_route']} lines from route relations, "
             f"{stats['lines_construction']} from construction ways, {stats['stations_assigned']} stations",
             "counts": {k: v for k, v in stats.items() if isinstance(v, int)}, "stats": stats}

@@ -9,7 +9,8 @@ Lines themselves live in the shared registry tables (`registry_projects` + `regi
                     the exact quote, whether that quote was found in the stored source (`verified`), tier
                     (official | news | wikipedia | osm) and who extracted it (rule | llm)
   metro_snapshots   one row per daily registry snapshot
-  metro_osm         one row per Overpass response (sha256 + path of the original in the raw store)
+  metro_osm         one row per OpenStreetMap read: the metro scan of a local extract (its path and sha256; until
+                    9 December 2026 an Overpass response stored in the raw store)
   metro_stations    stations from OpenStreetMap (ODbL), assigned to lines
 
 The shared SQLite file is used by other jobs at the same time: the engine waits up to 60 s for a lock, writes are
@@ -103,7 +104,7 @@ metro_osm = Table(
     Column("sha256", String(64)),
     Column("bytes", Integer),
     Column("path", Text),
-    Column("osm_base", String(40)),  # the data timestamp the Overpass instance reports
+    Column("osm_base", String(40)),  # the data timestamp of the extract (formerly: of the Overpass instance)
     Column("elements", Integer),
     Column("status", String(20), nullable=False),  # ok | error
     Column("stats", Text),

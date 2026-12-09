@@ -178,3 +178,112 @@ def load(area: str, path: Path | None = None) -> dict:
         raise FileNotFoundError(f"{p} missing: run `tracker corridors osm-extract <extract.osm.pbf> --area {area}`")
     with gzip.open(p, "rt", encoding="utf-8") as f:
         return json.load(f)
+
+
+# ------------------------------------------------------------------------------------------------ metro lines, all India
+METRO_WORDS = ("metro", "mrts", "rrts", "namo bharat", "regional rapid", "monorail", "metrolite", "metro neo",
+               "light rail", "subway")
+METRO_KINDS = {"subway", "light_rail", "monorail"}
+WAY_KEYS = ("name", "name:en", "ref", "railway", "construction", "proposed", "construction:railway",
+            "proposed:railway", "network", "operator", "colour", "layer", "bridge", "tunnel", "service", "usage",
+            "start_date", "opening_date")
+STATION_KEYS = ("name", "name:en", "railway", "station", "public_transport", "construction", "proposed",
+                "construction:railway", "subway", "light_rail", "monorail", "network", "operator", "ref")
+
+
+def _metroish(tags) -> bool:
+    text = " ".join((tags.get(k) or "") for k in ("name", "name:en", "network", "operator", "description")).lower()
+    return any(w in text for w in METRO_WORDS)
+
+
+def metro_way(tags) -> bool:
+    """A way of a metro, light-rail, monorail or regional rapid line: running, being built or proposed."""
+    rw = tags.get("railway")
+    if rw in METRO_KINDS:
+        return True
+    if rw in ("construction", "proposed", "planned", "abandoned_construction"):
+        kind = tags.get("construction") or tags.get("proposed") or tags.get("construction:railway") or \
+            tags.get("proposed:railway") or ""
+        return kind in METRO_KINDS or _metroish(tags)
+    return rw == "rail" and _metroish(tags)
+
+
+def metro_relation(tags) -> bool:
+    route = tags.get("route") or tags.get("route_master") or ""
+    if route in METRO_KINDS:
+        return True
+    return route in ("train", "railway", "tracks", "construction", "proposed") and _metroish(tags)
+
+
+def metro_station(tags) -> bool:
+    rw, pt = tags.get("railway"), tags.get("public_transport")
+    kind = tags.get("station") or tags.get("construction") or tags.get("proposed") or tags.get("construction:railway") or ""
+    if rw in ("station", "halt", "stop") and (kind in METRO_KINDS or _metroish(tags)
+                                              or any(tags.get(k) == "yes" for k in METRO_KINDS)):
+        return True
+    if rw in ("construction", "proposed") and (kind == "station" or tags.get("construction:railway") == "station"):
+        return True
+    return pt == "station" and (any(tags.get(k) == "yes" for k in METRO_KINDS) or _metroish(tags))
+
+
+def extract_metro(pbf: Path, out: Path | None = None, log=print) -> dict:
+    """Every metro / light-rail / monorail / RRTS way, route relation and station in an extract (built, being built
+    or proposed), read in place in four filtered passes (relations; ways; their nodes; station nodes) so a whole-
+    country file needs no node index -> data/osm/metro-<extract>.json.gz:
+        {source, bytes, made_at, ways [{id, tags, coords}], relations [{id, tags, ways [ids]}],
+         stations [{id, tags, lon, lat}]}"""
+    import osmium
+
+    pbf = Path(pbf)
+    rels: list[dict] = []
+    member_ways: set[int] = set()
+    for r in osmium.FileProcessor(str(pbf), osmium.osm.RELATION).with_filter(osmium.filter.EmptyTagFilter()):
+        tags = r.tags
+        if metro_relation(tags):
+            ways = [m.ref for m in r.members if m.type == "w"]
+            rels.append({"id": r.id, "tags": {k: tags.get(k) for k in ("name", "name:en", "ref", "route", "network",
+                                                                       "operator", "colour", "state", "type")
+                                               if tags.get(k)}, "ways": ways})
+            member_ways.update(ways)
+    log(f"metro scan: {len(rels)} route relations, {len(member_ways)} member ways")
+    ways: list[dict] = []
+    need: set[int] = set()
+    for w in osmium.FileProcessor(str(pbf), osmium.osm.WAY).with_filter(osmium.filter.KeyFilter("railway")):
+        tags = w.tags
+        if metro_way(tags) or w.id in member_ways:
+            refs = [n.ref for n in w.nodes]
+            ways.append({"id": w.id, "tags": {k: tags.get(k) for k in WAY_KEYS if tags.get(k)}, "refs": refs})
+            need.update(refs)
+    log(f"metro scan: {len(ways)} ways, {len(need)} nodes to place")
+    loc: dict[int, tuple[float, float]] = {}
+    for n in osmium.FileProcessor(str(pbf), osmium.osm.NODE).with_filter(osmium.filter.IdFilter(need)):
+        if n.location.valid():
+            loc[n.id] = (round(n.location.lon, 7), round(n.location.lat, 7))
+    stations: list[dict] = []
+    for n in osmium.FileProcessor(str(pbf), osmium.osm.NODE).with_filter(osmium.filter.KeyFilter("railway", "public_transport")):
+        tags = n.tags
+        if n.location.valid() and metro_station(tags):
+            stations.append({"id": f"node/{n.id}", "tags": {k: tags.get(k) for k in STATION_KEYS if tags.get(k)},
+                             "lon": round(n.location.lon, 7), "lat": round(n.location.lat, 7)})
+    for w in ways:
+        w["coords"] = [list(loc[r]) for r in w.pop("refs") if r in loc]
+    data = {"source": pbf.name, "bytes": pbf.stat().st_size,
+            "made_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "licence": "ODbL",
+            "attribution": "Map data © OpenStreetMap contributors", "ways": ways, "relations": rels,
+            "stations": stations}
+    out = out or OSM_DIR / f"metro-{pbf.name.split('.')[0]}.json.gz"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(out, "wt", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    return {"out": str(out), "ways": len(ways), "relations": len(rels), "stations": len(stations)}
+
+
+def load_metro(path: Path | None = None) -> dict:
+    """The newest metro scan (extract_metro) in data/osm/."""
+    if path is None:
+        found = sorted(OSM_DIR.glob("metro-*.json.gz"), key=lambda p: p.stat().st_mtime)
+        if not found:
+            raise FileNotFoundError(f"no metro scan in {OSM_DIR}: run `tracker corridors osm-metro <india.osm.pbf>`")
+        path = found[-1]
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        return json.load(f)

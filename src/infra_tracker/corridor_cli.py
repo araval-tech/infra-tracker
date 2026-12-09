@@ -31,6 +31,53 @@ def osm_extract_cmd(pbf: Path = typer.Argument(..., help="an OpenStreetMap extra
     typer.echo(f"{res['out']}: {res['roads']} roads, {res['points']} named points (sha256 {res['sha256'][:12]})")
 
 
+@app.command("city-picture")
+def city_picture_cmd(system: str = typer.Argument(..., help="a metro system id of config/metro.toml"),
+                     area: str = typer.Option(..., help="the OpenStreetMap area file for the roads (data/osm/<area>.json.gz)"),
+                     title: Optional[str] = typer.Option(None, help="picture title"),
+                     export_dir: Path = typer.Option(config.CITIZEN_OUT, help="the citizen export (existing lines)"),
+                     out: Optional[Path] = typer.Option(None, help="PNG to write (default data/corridors/check/city-<system>.png)")):
+    """One owner-check picture of every drawn line of a system, from all data/corridors/*.geojson files."""
+    import copy
+    import tomllib
+    from collections import Counter
+    from . import corridor_draw as D, corridor_lines as L, corridor_osm as O, corridor_pictures as Pic
+    cat = tomllib.loads((config.REPO_ROOT / "config" / "metro.toml").read_text(encoding="utf-8"))
+    lines = {l["id"] for l in cat.get("line", []) if l.get("system") == system}
+    feats = []
+    for p in sorted(L.CORRIDOR_DIR.glob("*.geojson")):
+        if p.name.endswith("-official.geojson"):
+            continue
+        for f in D.json.loads(p.read_text(encoding="utf-8")).get("features") or []:
+            if (f.get("properties") or {}).get("metro_line") in lines and f.get("geometry"):
+                feats.append(copy.deepcopy(f))
+    if not feats:
+        raise typer.BadParameter(f"no drawn line of {system} in {L.CORRIDOR_DIR}")
+    per_corridor = Counter(f["properties"].get("corridor") for f in feats)
+    for i, f in enumerate(feats):  # the city picture numbers its lines 1..n (keys to its legend)
+        pr = f["properties"]
+        alone = per_corridor[pr.get("corridor")] == 1
+        pr["package"] = i + 1
+        pr["name"] = pr.get("corridor_name") if alone else f"{pr.get('corridor_name')}: {pr.get('name') or ''}"
+        pr["corridor"] = "all"
+    fc = {"type": "FeatureCollection", "attribution": D.ATTRIBUTION, "features": feats}
+    lines_xy, stations = Pic.metro_layer(export_dir, system)
+    svg = Pic.picture(fc, O.load(area), lines_xy, stations, title=title or f"{system}: drawn lines")
+    dest = out or (L.CORRIDOR_DIR / "check" / f"city-{system}.png")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.with_suffix(".svg").write_text(svg, encoding="utf-8")
+    typer.echo(f"picture {dest if Pic.svg_to_png(svg, dest) else dest.with_suffix('.svg')}")
+
+
+@app.command("osm-metro")
+def osm_metro_cmd(pbf: Path = typer.Argument(..., help="a country / state extract (*.osm.pbf), read in place")):
+    """Every metro / light-rail / monorail / RRTS way, route and station in the extract (built, being built or
+    proposed) -> data/osm/metro-<extract>.json.gz; spec packages take lines from it with `osm_ways`."""
+    from . import corridor_osm as O
+    res = O.extract_metro(pbf, log=lambda m: typer.echo(m, err=True))
+    typer.echo(f"{res['out']}: {res['ways']} ways, {res['relations']} route relations, {res['stations']} stations")
+
+
 @app.command("cad-extract")
 def cad_extract_cmd(spec: Path = typer.Argument(..., help="a corridor spec with [[official]] drawings"),
                     out: Optional[Path] = typer.Option(None, help="GeoJSON to write (default: the spec's official_out)")):

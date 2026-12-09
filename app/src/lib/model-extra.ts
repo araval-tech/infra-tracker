@@ -273,8 +273,9 @@ export type MetroLine = {
     status: 'osm' | 'approximate' | 'corridor' | 'none';
     label: string | null;
     km: number | null;
-    /** a drawn corridor: parts from the agency's tender drawings (solid) and our estimate (dashed) */
-    corridor?: {official: [number, number][][]; estimate: [number, number][][]; agency: string | null} | null;
+    /** a drawn corridor: parts from the agency's tender drawings (solid), our estimate and OpenStreetMap contributors'
+     *  proposed line (both dashed) */
+    corridor?: {official: [number, number][][]; estimate: [number, number][][]; osm?: [number, number][][]; agency: string | null} | null;
   };
   unverified: {field: string; value: string; note: Msg | null; kind: string | null; url: string | null}[];
   dq: {headline: Msg | null; flags: Msg[]} | null;

@@ -144,7 +144,10 @@ export default async function MetroPage({params}: {params: Promise<{id: string; 
   // a drawn corridor (backend corridor_lines.py): what is the agency's own route and what is our estimate
   const cor = l.route.status === 'corridor' ? l.route.corridor : null;
   const corridorNote = cor
-    ? t(cor.official.length && cor.estimate.length ? 'metro.corridor_note.both' : cor.official.length ? 'metro.corridor_note.official' : 'metro.corridor_note.estimate', {agency: cor.agency ?? l.system})
+    ? [cor.official.length ? 'drawn' : null, cor.estimate.length ? 'estimate' : null, cor.osm?.length ? 'osm' : null, 'credit']
+        .filter(Boolean)
+        .map((k) => t('metro.corridor_note.' + k, {agency: cor.agency ?? l.system}))
+        .join(' ')
     : null;
   const hasSteps = !!l.milestones?.steps?.length;
   const about = (

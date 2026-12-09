@@ -72,12 +72,12 @@ const placesOf = (name) => {
 // Village - Junction near Dodka Village]" -> title "Delhi–Vadodara Expressway · Package 31", subtitle "Pratapnagar –
 // Dodka"; the official name stays on the page in small type. Only when the corridor and the package label are known.
 const titleCase = (w) => (/^[a-z][a-z'-]*$/.test(w) && !/^(of|and|the|to|on|at|in)$/.test(w) ? w[0].toUpperCase() + w.slice(1) : w);
-/** A line drawn as a corridor (backend corridor_lines.py): the agency's tender-drawing parts and our estimated parts,
- *  each a list of [lon, lat] runs at 1e-5. */
+/** A line drawn as a corridor (backend corridor_lines.py): the agency's tender-drawing parts, our estimated parts and
+ *  parts as OpenStreetMap contributors propose them, each a list of [lon, lat] runs at 1e-5. */
 function corridorParts(c) {
   if (!c) return null;
   const r = (xs) => (xs ?? []).map((p) => p.map(([x, y]) => [Math.round(x * 1e5) / 1e5, Math.round(y * 1e5) / 1e5]));
-  return {official: r(c.official), estimate: r(c.estimate), agency: c.agency ?? null};
+  return {official: r(c.official), estimate: r(c.estimate), osm: r(c.osm), agency: c.agency ?? null};
 }
 
 export function cleanPlace(raw) {
@@ -652,7 +652,7 @@ export function buildMetro(X, {dir, tendersFor}) {
     if (!l.geometry || l.route.status === 'none') continue;
     const parts = q4(geomParts(simpleGeom(l.geometry, X.simplify, 0.0004, 220)));
     // a drawn corridor counts as approximate here while any part of it is our estimate (the line page tells them apart)
-    const approx = l.route.status === 'approximate' || (l.route.status === 'corridor' && l.route.corridor?.estimate?.length) ? 1 : 0;
+    const approx = l.route.status === 'approximate' || (l.route.status === 'corridor' && (l.route.corridor?.estimate?.length || l.route.corridor?.osm?.length)) ? 1 : 0;
     if (l.cat === 'fast') fast.lines.push([l.id, l.name, 'metro', l.status.key, approx, l.status.late ? 1 : 0, parts]);
     else layer.lines.push([l.id, l.short, l.city, l.status.key, l.colour ?? '', approx, l.status.late ? 1 : 0, parts]);
   }

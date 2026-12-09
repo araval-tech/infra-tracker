@@ -48,7 +48,8 @@ export function metroOverlay(lines: MetroLine[], t: T): Overlay {
     if (l.route.status === 'corridor' && l.route.corridor) {
       // a drawn corridor: the agency's tender-drawing parts drawn plain, our estimate as an approximate line
       const tip = [l.short, t('metro.status.' + l.status.key)].join(t('list.dot'));
-      const {official, estimate} = l.route.corridor;
+      const {official} = l.route.corridor;
+      const estimate = [...l.route.corridor.estimate, ...(l.route.corridor.osm ?? [])];
       if (official.length) features.push({type: 'Feature', properties: {id: l.id, c: l.colour ?? '', a: 0, d: 1, tip}, geometry: {type: 'MultiLineString', coordinates: official}});
       if (estimate.length) features.push({type: 'Feature', properties: {id: l.id, c: l.colour ?? '', a: 1, d: 1, tip: [tip, t('map.approx_tip')].join(t('list.dot'))}, geometry: {type: 'MultiLineString', coordinates: estimate}});
     } else if (l.geometry && l.route.status !== 'none') {
@@ -82,7 +83,7 @@ export function metroLegend(lines: MetroLine[], t: T): LegendItem[] {
   const colour = lines.length === 1 ? lines[0].colour ?? 'var(--metro-neutral)' : 'var(--ink-2)';
   if (lines.some((l) => l.geometry && l.route.status === 'osm' && (l.status.key === 'partly_open' || l.status.key === 'fully_open'))) out.push({kind: 'exact', label: t('metro.status.partly_open') + ' / ' + t('metro.status.fully_open').toLowerCase(), colour});
   if (lines.some((l) => l.geometry && l.route.status === 'osm' && !(l.status.key === 'partly_open' || l.status.key === 'fully_open'))) out.push({kind: 'dash', label: t('metro.status.under_construction'), colour});
-  if (lines.some((l) => l.geometry && (l.route.status === 'approximate' || (l.route.status === 'corridor' && l.route.corridor?.estimate.length)))) out.push({kind: 'approx', label: t('map.legend_approx'), colour});
+  if (lines.some((l) => l.geometry && (l.route.status === 'approximate' || (l.route.status === 'corridor' && (l.route.corridor?.estimate.length || l.route.corridor?.osm?.length))))) out.push({kind: 'approx', label: t('map.legend_approx'), colour});
   if (lines.some((l) => l.stations_geo.length)) out.push({kind: 'station', label: t('map.legend_station'), colour});
   return out;
 }

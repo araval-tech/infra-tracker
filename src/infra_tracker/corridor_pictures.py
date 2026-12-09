@@ -20,7 +20,7 @@ PAL = dict(ground="#f5f2e4", ink="#243922", cap="#e2a400", late="#983d1f", open=
            muted="#5a6a4f", road="#d3cfbd", road_minor="#e4e0d0", metro="#6f7a69", panel="#fbfaf3", rule="#d9d4bf")
 # package colours: the site palette first, then three more that read apart from it on the ground colour
 PKG_COLOURS = {1: PAL["ontime"], 2: PAL["late"], 3: PAL["open"], 4: PAL["cap"], 5: "#7b4fa1", 6: "#0f8b8d",
-               7: "#c2547e"}
+               7: "#c2547e", 8: "#8a6d1d", 9: "#3f5fa8", 10: "#9c4a2e", 11: "#5d7a2a", 12: "#a34a8f"}
 FONT = "Barlow, 'Noto Sans', 'Segoe UI', system-ui, sans-serif"
 HOLLOW = ("locality", "estimate")   # "official" (GMRC's drawing), "exact" and "landmark" are filled
 MAJOR = ("trunk", "trunk_link", "primary", "primary_link", "secondary", "secondary_link")
@@ -31,7 +31,7 @@ def esc(s) -> str:
 
 
 def colour(n: int) -> str:
-    return PKG_COLOURS.get(n, PAL["ink"])
+    return PKG_COLOURS.get(n, PKG_COLOURS[(n - 1) % len(PKG_COLOURS) + 1])
 
 
 class View:
@@ -239,6 +239,8 @@ def _pct(p: dict) -> str:
         return "not drawn"
     if not p.get("estimated", True):
         return f"{p['drawn_km']:.3f} km in GMRC's drawing ({p['off_pct']:+.1f}%)"
+    if p.get("basis") == "osm":
+        return f"{p['drawn_km']:.2f} km on OpenStreetMap ({p['off_pct']:+.0f}%)"
     s = f"{p['drawn_km']:.2f} km estimated ({p['off_pct']:+.0f}%)"
     if p.get("length_note"):
         s += ", set by length"
@@ -307,9 +309,11 @@ def _panel(fc: dict, feats: list[dict], x0: int, w: int, h: int, title: str, onl
         out.append(f'<text x="{x}" y="{y + i * 28}" font-size="23" font-weight="800" fill="{PAL["ink"]}">{esc(ln)}</text>')
     y += 28 * len(_wrap(title, 28)) + 4
     official = [f for f in feats if not f["properties"].get("estimated", True)]
-    blurb = ("Solid: GMRC's own tender drawing. " if official else "") + (
-        "Dashed: our estimate, GMRC's station names placed on OpenStreetMap and joined along wide roads."
-        if len(official) < len(feats) else "")
+    osm = [f for f in feats if f["properties"].get("basis") == "osm"]
+    ours = len(feats) - len(official) - len(osm)
+    blurb = ("Solid: the agency's own tender drawing. " if official else "") + (
+        "Dashed: our estimate, the agency's station names placed on OpenStreetMap and joined along wide roads. "
+        if ours else "") + ("Dashed: the line as OpenStreetMap contributors propose it. " if osm else "")
     for ln in _wrap(blurb, 52):
         out.append(f'<text x="{x}" y="{y}" font-size="14" fill="{PAL["muted"]}">{esc(ln)}</text>')
         y += 19

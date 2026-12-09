@@ -116,7 +116,8 @@ export function metroLines(l: MetroLine, tip: string, order: number, fam: FxFam 
     // a drawn corridor: the agency's tender drawings solid, our estimate dashed (no trains: nothing runs yet)
     const out: FxLine[] = [];
     if (l.route.corridor.official.length) out.push({...base, k: 'drawn', parts: l.route.corridor.official.map(rnd), o: order + 50});
-    if (l.route.corridor.estimate.length) out.push({...base, k: 'est', parts: l.route.corridor.estimate.map(rnd), o: order + 150});
+    const est = [...l.route.corridor.estimate, ...(l.route.corridor.osm ?? [])];
+    if (est.length) out.push({...base, k: 'est', parts: est.map(rnd), o: order + 150});
     if (out.length) return out;
   }
   if (l.route.status === 'approximate') return [{...base, k: 'approx', parts: parts.map(rnd), o: order + 200}];

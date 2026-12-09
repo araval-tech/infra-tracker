@@ -1713,9 +1713,10 @@
       }
     },
     "corridor_note": {
-      "both": "Solid: route from {agency}’s tender drawings. Dashed: our estimate from the stations {agency} names. Map data © OpenStreetMap contributors.",
-      "official": "Solid: route from {agency}’s tender drawings. Map data © OpenStreetMap contributors.",
-      "estimate": "Dashed: our estimate from the stations {agency} names. Map data © OpenStreetMap contributors."
+      "drawn": "Solid: route from {agency}’s tender drawings.",
+      "estimate": "Dashed: our estimate from the stations {agency} names.",
+      "osm": "Dashed: the line as OpenStreetMap contributors propose it.",
+      "credit": "Map data © OpenStreetMap contributors."
     }
   },
   "rail": {

@@ -176,6 +176,9 @@ class Candidate:
         return RANK_CONFIDENCE[self.rank]
 
 
+LINEAR_TAGS = {"waterway=river", "waterway=canal", "waterway=stream", "waterway=drain", "waterway=ditch"}
+
+
 class Gazetteer:
     """Named OpenStreetMap points of one area, indexed for name matching."""
 
@@ -183,6 +186,8 @@ class Gazetteer:
         self.entries: list[tuple[str, frozenset, frozenset, dict, str, str]] = []
         for p in points:
             if bbox and not (bbox[0] <= p["lon"] <= bbox[2] and bbox[1] <= p["lat"] <= bbox[3]):
+                continue
+            if p.get("tag") in LINEAR_TAGS:  # a river or canal is a line: its middle is no place for a station
                 continue
             names = [p["name"], *(p.get("names") or [])]
             for nm in names:
@@ -1067,7 +1072,7 @@ def features(spec: dict, drawn: list[Drawn], osm_meta: dict, routing: dict | Non
                              if pk["a"] is not None and y > pk["a"] and x < pk["b"]],
                 "straight": pk["straight"],
                 "fallback": pk["fallback"],
-                "estimated": True,
+                "estimated": True, "basis": "estimate",
                 "method": "stations from official documents placed by name on OpenStreetMap, joined along wide "
                           "roads with turns penalised, curves eased to the minimum radius (tracker corridors draw)",
                 "attribution": ATTRIBUTION, "licence": "ODbL",
@@ -1144,6 +1149,60 @@ def distances_m(line: list, ref: list, step_m: float = 25.0) -> dict | None:
     return {"median_m": round(ds[len(ds) // 2]), "max_m": round(ds[-1]), "samples": len(ds)}
 
 
+def chain_ways(lines: list[list]) -> list:
+    """OpenStreetMap ways joined end to end into one line (each next way turned to start where the line ends)."""
+    lines = [list(l) for l in lines if len(l) >= 2]
+    if not lines:
+        return []
+    out = lines.pop(0)
+    while lines:
+        best = None
+        for i, l in enumerate(lines):
+            for rev in (False, True):
+                cand = l[::-1] if rev else l
+                for at_end in (True, False):
+                    d = km_between(out[-1] if at_end else out[0], cand[0] if at_end else cand[-1])
+                    if best is None or d < best[0]:
+                        best = (d, i, cand, at_end)
+        _d, i, cand, at_end = best
+        lines.pop(i)
+        out = out + cand[1:] if at_end else cand[:-1] + out
+    return out
+
+
+def osm_features(spec: dict, metro: dict, existing: dict[str, dict]) -> dict[int, dict]:
+    """Packages whose spec lists `osm_ways`: the line as OpenStreetMap contributors map it (railway=construction /
+    proposed ways, from the metro scan), with the spec's existing stations on it. Not the agency's and not ours:
+    estimated true, basis "osm"."""
+    ways = {w["id"]: w for w in metro.get("ways") or []}
+    out = {}
+    for line in spec.get("lines", []):
+        for pkg in line.get("packages", []):
+            ids = [int(i) for i in pkg.get("osm_ways") or []]
+            if not ids:
+                continue
+            missing = [i for i in ids if i not in ways]
+            coords = chain_ways([ways[i]["coords"] for i in ids if i in ways])
+            if len(coords) < 2:
+                continue
+            stations = []
+            for pt in pkg.get("points", []):
+                st = existing.get(squash(pt["existing"])) if pt.get("existing") else None
+                if st and pt.get("role", "station") == "station":
+                    stations.append({"name": pt["name"], "chainage_m": None, "lon": st["lon"], "lat": st["lat"],
+                                     "placed_by": "existing station", "confidence": "exact"})
+            kinds = sorted({ways[i]["tags"].get("railway", "") for i in ids if i in ways})
+            out[pkg["number"]] = {"type": "Feature", "geometry": {"type": "LineString", "coordinates": coords},
+                                  "properties": {
+                                      "package": pkg["number"], "estimated": True, "basis": "osm",
+                                      "source": f"OpenStreetMap way{'s' if len(ids) > 1 else ''} "
+                                                f"{', '.join(map(str, ids))} (railway={'/'.join(kinds)})",
+                                      "drawing": None, "length_km": round(line_km(coords), 3), "stations": stations,
+                                      "osm_ways": [{"id": i, **ways[i]["tags"]} for i in ids if i in ways],
+                                      "osm_missing": missing, "chainage": {}, "datum_check": {}}}
+    return out
+
+
 def _official_props(spec: dict, props: dict, off: dict, estimate: list, d: Drawn) -> tuple[dict, dict]:
     """A package GMRC's own drawing gives: its centre line and stations replace the estimate (estimated: false); the
     estimate is kept only as the distance it sat from the drawing."""
@@ -1154,12 +1213,15 @@ def _official_props(spec: dict, props: dict, off: dict, estimate: list, d: Drawn
             km_between(coords[0], (first["lon"], first["lat"])):
         coords = coords[::-1]  # the drawing runs the other way
     total = op["length_km"]
-    src = _source(spec, op["source"]) if op.get("source") else {}
+    osm = op.get("basis") == "osm"
+    src = ({"id": "osm", "title": op["source"], "url": "https://www.openstreetmap.org/copyright"} if osm
+           else _source(spec, op["source"]) if op.get("source") else {})
     stations = []
     for n, st in enumerate(sorted(op["stations"], key=lambda x: km_between(coords[0], (x["lon"], x["lat"])))):
         stations.append({"order": n + 1, "name": st["name"], "role": "station", "placed": True, "lon": st["lon"],
-                         "lat": st["lat"], "confidence": "official", "chainage_m": st["chainage_m"],
-                         "placed_by": {"method": f"GMRC drawing ({st['placed_by']})"}, "sources": [src]})
+                         "lat": st["lat"], "confidence": st.get("confidence", "official"), "chainage_m": st["chainage_m"],
+                         "placed_by": {"method": st["placed_by"] if osm else f"GMRC drawing ({st['placed_by']})"},
+                         "sources": [src]})
     def same(a: str, b: str) -> bool:  # "DPS Bopal" is the drawing's "DPS Bopal Road"
         ta, tb = tokens(a), tokens(b)
         return squash(a) == squash(b) or (bool(ta) and bool(tb) and (ta <= tb or tb <= ta))
@@ -1181,12 +1243,16 @@ def _official_props(spec: dict, props: dict, off: dict, estimate: list, d: Drawn
            "segments": [{"from": props["from"]["name"], "to": props["to"]["name"], "method": "official",
                          "km": total}],
            "straight": [], "fallback": [],
-           "estimated": False,
-           "source": f"GMRC tender drawing {op['drawing']}",
+           "estimated": bool(op.get("estimated", False)),
+           "basis": "osm" if osm else "official",
+           "source": op["source"] if osm else f"GMRC tender drawing {op['drawing']}",
            "source_document": src,
-           "method": "track centre line and stations taken from GMRC's tender CAD drawing (tracker corridors "
-                     "cad-extract); OpenStreetMap only for the check of its coordinates",
-           "drawing": {k: op.get(k) for k in ("drawing", "layer", "crs", "length_km", "chainage", "datum_check")},
+           "method": ("the line as OpenStreetMap contributors map it (proposed / construction ways), not the agency's "
+                      "drawing" if osm else
+                      "track centre line and stations taken from GMRC's tender CAD drawing (tracker corridors "
+                      "cad-extract); OpenStreetMap only for the check of its coordinates"),
+           **({"osm_ways": op.get("osm_ways")} if osm else
+              {"drawing": {k: op.get(k) for k in ("drawing", "layer", "crs", "length_km", "chainage", "datum_check")}}),
            "estimate_vs_official": {"distance": distances_m(estimate, coords), "estimate_km": props["drawn_km"],
                                     "station_moves_m": moved,
                                     "estimate_names_not_in_drawing": sorted(
@@ -1223,6 +1289,9 @@ def build(spec: dict, osm: dict, existing: dict[str, dict]) -> tuple[dict, list[
     meta = {k: osm.get(k) for k in ("source", "sha256", "bytes", "made_at")}
     from . import corridor_cad as C
     official = C.load_official(spec) if spec.get("official") else {}
+    if any(pkg.get("osm_ways") for line in spec["lines"] for pkg in line["packages"]):
+        from . import corridor_osm as O
+        official.update(osm_features(spec, O.load_metro(), existing))
     return features(spec, drawn, meta, rt.as_dict(), official), drawn
 
 

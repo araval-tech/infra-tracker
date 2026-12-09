@@ -409,6 +409,7 @@ def _corridor_block(c: dict) -> dict:
         g = geo.simplify_lines({"type": "MultiLineString", "coordinates": xs}, 2e-5, 6) if xs else None
         return [list(p) for p in geo.line_parts(g)] if g else []
     return {"official": parts(c.get("official") or []), "estimate": parts(c.get("estimate") or []),
+            "osm": parts(c.get("osm") or []),
             "agency": c.get("agency"), "official_km": c.get("official_km"), "sources": c.get("sources") or [],
             "files": c.get("files") or []}
 

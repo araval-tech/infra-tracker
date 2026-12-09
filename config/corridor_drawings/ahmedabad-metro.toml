@@ -1,0 +1,63 @@
+# Ahmedabad Metro lines OpenStreetMap does not map as routes, other than Phase 3 (config/corridor_drawings/
+# ahmedabad-phase3.toml, its own file since the owner approved it): Phase 2A Koteshwar Road – Airport and Phase 2B
+# GIFT City – Shahpur, both under construction. Drawn by `tracker corridors draw` (src/infra_tracker/corridor_draw.py).
+# A package may take its line from OpenStreetMap (`osm_ways`: ways of the metro scan, `tracker corridors osm-metro`).
+
+id = "ahmedabad-metro"
+title = "Ahmedabad Metro Phase 2A and 2B"
+city = "Ahmedabad"
+area = "ahmedabad"
+system = "ahmedabad-metro"
+agency = "GMRC"
+bbox = [72.55, 23.03, 72.72, 23.20]
+out = "data/corridors/ahmedabad-metro.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "pib2a"
+title = "PIB: Cabinet approves Ahmedabad Metro Rail project Phase 2A (Koteshwar Road to Airport corridor)"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2271056"
+where = "\"corridor for a length of 6.032 Km with 05 stations (04 Elevated and 01 underground) ... The names of stations in the Phase 2(A) Corridor are- Ashram Road, Koteshwar Prachin Mandir, Sabarmati River, Sardar Nagar and Airport\""
+
+[[sources]]
+id = "pib2b"
+title = "PIB: Cabinet approves extension of existing North-South corridor from GIFT City to Shahpur of GMRC"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2232103"
+where = "\"the extension, from GIFT City to Shahpur, will be 3.33 kilometers long and include three elevated stations\""
+
+[[lines]]
+id = "koteshwar-road-airport"
+name = "Koteshwar Road – Airport (Phase 2A)"
+metro_line = "gmrc-ahd-2a-airport"
+
+[[lines.packages]]
+number = 1
+title = "Phase 2(A) of Ahmedabad Metro Rail Project: Koteshwar Road to Airport corridor, 6.032 km, 05 stations"
+km = 6.032
+stations = 5
+note = "PIB names the five stations but not their order along the line: the order here is PIB's list, which fits the map from Koteshwar Road to the airport"
+points = [
+  { name = "Koteshwar Road", role = "end", existing = "Koteshwar Road", source = "pib2a", note = "the existing Phase 2 station where the corridor starts" },
+  { name = "Ashram Road", source = "pib2a" },
+  { name = "Koteshwar Prachin Mandir", match = ["Koteshwar Mahadev Temple"], source = "pib2a", note = "Prachin Mandir: the ancient Koteshwar (Mahadev) temple, mapped on OpenStreetMap as Koteshwar Mahadev Temple / Mandir" },
+  { name = "Sabarmati River", source = "pib2a" },
+  { name = "Sardar Nagar", source = "pib2a" },
+  { name = "Airport", match = ["Ahmedabad Airport Terminal 2"], source = "pib2a", note = "PIB says Airport; drawn at Terminal 2, which terminal it serves is not stated" },
+]
+
+[[lines]]
+id = "gift-city-shahpur"
+name = "GIFT City – Shahpur (Phase 2B)"
+metro_line = "gmrc-ahd-2b-shahpur"
+
+[[lines.packages]]
+number = 2
+title = "Extension of the North-South corridor from GIFT City to Shahpur, 3.33 km, three elevated stations"
+km = 3.33
+stations = 3
+osm_ways = [1482920013]
+note = "the line as OpenStreetMap contributors propose it (way 1482920013, railway=proposed, \"Purple Line Extension\"); PIB names none of the three stations"
+points = [
+  { name = "GIFT City", existing = "GIFT City", source = "pib2b" },
+  { name = "Shahpur", role = "end", source = "pib2b", match = [] },
+]

@@ -4,7 +4,8 @@ data/corridors/*.geojson (written by `tracker corridors draw`).
 A drawn package whose feature names its line (`metro_line`) gives that line a route where OpenStreetMap has none (or
 has only works, and the drawing is the agency's own): the parts from the agency's tender drawings (`estimated:
 false`) and the parts we estimated from the stations it names, kept apart so a page can draw the first solid and the
-second dashed, and the drawing's stations (name, position, confidence). The registry stores the route with source
+second dashed (and, apart, lines taken as OpenStreetMap contributors propose them: dashed too), and the drawing's
+stations (name, position, confidence). The registry stores the route with source
 "corridor" (route status "corridor"); the export's line card carries the two kinds of parts in map.route.corridor.
 """
 from __future__ import annotations
@@ -41,13 +42,14 @@ def load(directory: Path | None = None) -> dict[str, dict]:
             if not lid or not g or not g.get("coordinates"):
                 continue
             parts = [g["coordinates"]] if g["type"] == "LineString" else list(g["coordinates"])
-            c = out.setdefault(lid, {"official": [], "estimate": [], "stations": [], "agency": pr.get("agency"),
+            c = out.setdefault(lid, {"official": [], "estimate": [], "osm": [], "stations": [], "agency": pr.get("agency"),
                                      "files": [], "sources": [], "packages": []})
-            (c["estimate"] if pr.get("estimated", True) else c["official"]).extend(parts)
+            kind = "official" if not pr.get("estimated", True) else "osm" if pr.get("basis") == "osm" else "estimate"
+            c[kind].extend(parts)
             rel = str(p.relative_to(config.REPO_ROOT)) if p.is_relative_to(config.REPO_ROOT) else str(p)
             if rel not in c["files"]:
                 c["files"].append(rel)
-            if not pr.get("estimated", True) and pr.get("source") and pr["source"] not in c["sources"]:
+            if kind != "estimate" and pr.get("source") and pr["source"] not in c["sources"]:
                 c["sources"].append(pr["source"])
             c["packages"].append({"package": pr.get("package"), "estimated": pr.get("estimated", True),
                                   "drawn_km": pr.get("drawn_km"), "tender_km": pr.get("tender_km")})
@@ -59,18 +61,19 @@ def load(directory: Path | None = None) -> dict[str, dict]:
                                           "confidence": s.get("confidence")})
     for c in out.values():
         c["official_km"] = round(sum(_km(x) for x in c["official"]), 2)
-        c["length_km"] = round(c["official_km"] + sum(_km(x) for x in c["estimate"]), 2)
+        c["length_km"] = round(c["official_km"] + sum(_km(x) for x in c["estimate"] + c["osm"]), 2)
     return out
 
 
 def as_geom(line_id: str, c: dict) -> dict:
     """A metro_line_geoms-shaped record (what metro_registry reads) for one line's corridor drawing."""
-    geom = {"type": "MultiLineString", "coordinates": c["official"] + c["estimate"]}
+    geom = {"type": "MultiLineString", "coordinates": c["official"] + c["estimate"] + c.get("osm", [])}
     text = json.dumps(geom, separators=(",", ":"))
     return {"line_id": line_id, "source": SOURCE, "osm_ids": [], "geometry": geom, "length_km": c["length_km"],
             "points": sum(len(x) for x in geom["coordinates"]), "geom_sha": hashlib.sha256(text.encode()).hexdigest(),
             "snapshot_id": None, "updated_at": None,
-            "corridor": {"official": c["official"], "estimate": c["estimate"], "agency": c.get("agency"),
+            "corridor": {"official": c["official"], "estimate": c["estimate"], "osm": c.get("osm", []),
+                         "agency": c.get("agency"),
                          "official_km": c["official_km"], "files": c["files"], "sources": c["sources"],
                          "packages": c["packages"]}}
 

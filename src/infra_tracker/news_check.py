@@ -225,6 +225,8 @@ def check_article(article: dict, facts: Corpus, outlets: Iterable[str] = ()) -> 
         bad("headline", article["headline"], f"a headline of {len(article['headline'])} characters (at most 90)")
     for p in reads_like_a_person(article):
         bad(p["where"], p["text"], p["why"])
+    for p in estimates(article):
+        bad(p["where"], p["text"], p["why"])
     for i, s in enumerate(article.get("sections") or [], 1):
         for j, p in enumerate(s.get("paragraphs") or [], 1):
             n = sentences(p)
@@ -278,6 +280,35 @@ def _shape(sentence: str) -> str:
     s = re.sub(r"[₹\d][\d,.]*(?:\s*(?:crore|km|cr|%))?", "#", sentence)
     s = re.sub(r"\b[A-Z][\w'’–-]*(?:\s+[A-Z][\w'’–-]*)*", "N", s)
     return re.sub(r"\s+", " ", s).strip().lower()
+
+
+# a rough timeline from precedent (owner, 09-Dec-2026): an estimate of when a step could happen must say it is an
+# estimate from past projects and show the precedent it rests on (a duration: "46 months", "about 4 years") in its
+# section; every number in it is checked against the facts like any other (the precedent lines in our_analysis)
+ESTIMATE = re.compile(r"(?i)\b(?:could|would|may|might|likely to)\s+(?:open|start|begin|finish|be (?:ready|done|"
+                      r"finished|completed|signed|awarded|open)|run)\b[^.]*\b20[2-6]\d\b")
+LABEL = re.compile(r"(?i)\b(?:rough(?:ly)?|estimate[ds]?|if [^.]{0,80}\b(?:pace|follows?|takes?)\b|at (?:the|its|that) pace)")
+BASIS = re.compile(r"(?i)\b\d+(?:\.\d+)?\s*(?:–\s*\d+\s*)?(?:months?|years?)\b|\b(?:one|two|three|four|five|six|"
+                   r"seven|eight|nine|ten)\s+(?:months?|years?)\b")
+
+
+def estimates(article: dict) -> list[dict]:
+    out = []
+    for i, s in enumerate(article.get("sections") or [], 1):
+        paras = list(s.get("paragraphs") or []) + list(s.get("bullets") or [])
+        text = " ".join(paras)
+        for j, p in enumerate(paras, 1):
+            for m in ESTIMATE.finditer(p):
+                sent = next((x for x in re.split(r"(?<=[.!?])\s+", p) if m.group(0)[:20] in x), p)
+                if not LABEL.search(text):
+                    out.append({"where": f"section {i} paragraph {j}", "text": sent[:140],
+                                "why": "an estimate of when something could happen, not labelled as a rough estimate "
+                                       "from past projects"})
+                if not BASIS.search(text.replace(m.group(0), "")):
+                    out.append({"where": f"section {i} paragraph {j}", "text": sent[:140],
+                                "why": "an estimate with no visible basis: show the precedent it rests on (how long "
+                                       "comparable projects took, from our_analysis)"})
+    return out
 
 
 def reads_like_a_person(article: dict) -> list[dict]:

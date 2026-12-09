@@ -135,9 +135,10 @@ def load_config(path: Path | None = None) -> dict:
         data = tomllib.loads((path or CONFIG_FILE).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         data = {}
-    out = {"detect": dict(DEFAULTS), "write": {}, "press": {}, "digest": {}, "official_hosts": []}
+    out = {"detect": dict(DEFAULTS), "write": {}, "research": {}, "budget": {}, "geocode": {}, "press": {},
+           "digest": {}, "official_hosts": []}
     out["detect"].update(data.get("detect") or {})
-    for k in ("write", "press", "digest"):
+    for k in ("write", "research", "budget", "geocode", "press", "digest"):
         out[k].update(data.get(k) or {})
     out["official_hosts"] = list(data.get("official_hosts") or [])
     return out

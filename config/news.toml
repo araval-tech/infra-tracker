@@ -32,6 +32,13 @@ editor = false           # a desk editor's pass between writer and checker (conf
 fallback_model = "sonnet"
 parallel = 2              # `claude -p` calls at a time (owner's limit)
 per_run = 4               # stories researched and written in one daily run (the most important first)
+attempts_per_day = 4      # write + check rounds for one story in one day (each after the first fixes only the flagged
+                          # lines); after the 4th it is dropped for the day
+
+[budget]
+# the Claude plan is shared with the daily translations (about 45 minutes of it) and the weekly limit was hit on
+# 6-Dec-2026: every news `claude -p` call (research, write, edit, check) counts against this, on any run that day
+calls_per_day = 16        # research 1 per story, then 2 per write + check round (3 with the editor on)
 
 [geocode]
 # end points named in tender titles, for estimated maps (news_geocode.py): our own metro station and GeoNames points,

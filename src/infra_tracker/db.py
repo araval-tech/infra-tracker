@@ -523,6 +523,17 @@ news_articles = Table(
     Column("written_at", String(40), nullable=False),
 )
 
+# Every headless `claude -p` call the news pipeline makes (news_ai.spend): the day's count against config/news.toml
+# [budget] calls_per_day, so a hard story cannot use up the Claude plan
+news_calls = Table(
+    "news_calls", metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("day", String(10), nullable=False, index=True),  # local date of the call (YYYY-MM-DD)
+    Column("kind", String(12), nullable=False),  # research | write | edit | check
+    Column("story_id", String(16), nullable=False),
+    Column("at", String(40), nullable=False),
+)
+
 # Place-name lookups for estimated maps (news_geocode.py): every answer cached, so a name is asked once
 geocode_cache = Table(
     "geocode_cache", metadata,

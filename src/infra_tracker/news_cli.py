@@ -73,8 +73,13 @@ def run_cmd(story: List[str] = typer.Option(..., help="story ids to research and
             focus: Optional[str] = typer.Option(None, help="a further research question for these stories (adds to "
                                                            "the stored research)"),
             brief: Optional[str] = typer.Option(None, help="the owner's outline of the story, kept with it for the "
-                                                           "writer")):
-    """Research, write and check the given drafts with headless Claude Code (no paid API; at most 2 at a time)."""
+                                                           "writer"),
+            event: Optional[List[str]] = typer.Option(None, help="an event or deadline the project may serve, for the "
+                                                                 "research to confirm from an official source (repeat)"),
+            calls_per_day: Optional[int] = typer.Option(None, help="this run's cap on the day's claude -p calls "
+                                                                   "(default config/news.toml [budget])")):
+    """Research, write and check the given drafts with headless Claude Code (no paid API; at most 2 at a time,
+    [write] attempts_per_day rounds a story, [budget] calls_per_day calls a day counted over every run)."""
     from . import news_ai, news_detect as N, news_store as S
     eng = db.get_engine()
     rows = S.load(eng, ids=story)
@@ -83,15 +88,21 @@ def run_cmd(story: List[str] = typer.Option(..., help="story ids to research and
             r["facts"]["research_focus"] = focus
         if brief is not None:
             r["facts"]["brief"] = brief
-        if focus is not None or brief is not None:
+        if event:
+            r["facts"]["events_hint"] = list(event)
+        if focus is not None or brief is not None or event:
             news_ai.store_analysis(eng, r)
+    if focus is not None or event:  # a further question is researched now and added to the stored research
+        force_research = True
     cfg = N.load_config()
     if parallel:
         cfg["write"]["parallel"] = max(1, min(2, parallel))
+    if calls_per_day is not None:
+        cfg["budget"]["calls_per_day"] = calls_per_day
     ctx = N.Ctx(export_dir, eng, _today(today), cfg=cfg)
     stats = news_ai.pipeline(eng, rows, today=_today(today), cfg=cfg, force_research=force_research, ctx=ctx,
                              keep_research=keep_research, log=typer.echo)
-    typer.echo(json.dumps(stats))
+    typer.echo(json.dumps({**stats, "calls_today": news_ai.calls_today(eng)}))
 
 
 @app.command("preview")
@@ -179,7 +190,8 @@ def daily_cmd(today: Optional[str] = typer.Option(None),
               review_dir: Optional[Path] = typer.Option(None, help="where the owner's review page goes (default "
                                                                    "config/news.toml [digest] dir / daily / <date>)")):
     """The daily drafts: detect today's stories, research, write and check the most important new ones (headless
-    Claude Code, at most 2 calls at a time, `per_run` a day), and render the owner's review page. Drafts only:
+    Claude Code, at most 2 calls at a time, `per_run` stories, `attempts_per_day` rounds a story and [budget]
+    calls_per_day calls a day), and render the owner's review page. Drafts only:
     nothing is published here (`tracker news approve`, then `tracker news export`). Never fails the run."""
     import os
     from . import news_ai, news_detect as N, news_preview, news_store as S
@@ -198,6 +210,8 @@ def daily_cmd(today: Optional[str] = typer.Option(None),
         typer.echo(f"news daily: {len(stories)} stories detected, {len(drafts)} drafts not yet written, writing {len(todo)}")
         if todo:
             typer.echo(json.dumps(news_ai.pipeline(eng, todo, today=d, cfg=cfg, ctx=ctx, log=typer.echo)))
+        typer.echo(f"news daily: {news_ai.calls_today(eng)} claude -p calls today, at most "
+                   f"{int((cfg.get('budget') or {}).get('calls_per_day', 16))} (config/news.toml [budget])")
         base = review_dir or (Path(os.path.expanduser((cfg.get("digest") or {}).get("dir") or "~/Workspace/araval/reports/kaamchaluhai-news"))
                               / "daily" / d.isoformat())
         if todo:

@@ -325,4 +325,7 @@ def analyse(ctx: Ctx, story: dict, today: date) -> list[str]:
         out += builder(ctx, who)
     if story["type"] == "bids_closed":
         out += tenders_group(ctx, story)
+    # how long comparable projects took between steps, for "What Comes Next" (news_precedent.py)
+    from .news_precedent import precedents
+    out += precedents(ctx, story, today)
     return out

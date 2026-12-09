@@ -23,10 +23,12 @@ import json
 import re
 import subprocess
 import tempfile
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from . import config, db, news_corridors
 from . import news_check
@@ -56,6 +58,15 @@ RESEARCH_SCHEMA = {
                 "properties": {"claim": {"type": "string"}, "source_url": {"type": "string"},
                                "source_name": {"type": "string"}}}}}}},
         "open_questions": {"type": "array", "items": {"type": "string"}},
+        # officially announced events or deadlines the project is meant to serve (the Commonwealth Games, a Kumbh, a
+        # statutory deadline), each with its official source; the writer sets its rough timeline against them
+        "events": {"type": "array", "items": {
+            "type": "object", "additionalProperties": False,
+            "required": ["name", "dates", "link", "project_target", "source_url", "source_name", "tier"],
+            "properties": {"name": {"type": "string"}, "dates": {"type": ["string", "null"]},
+                           "link": {"type": ["string", "null"]}, "project_target": {"type": ["string", "null"]},
+                           "source_url": {"type": "string"}, "source_name": {"type": "string"},
+                           "tier": {"type": "string", "enum": ["official", "court"]}}}},
     },
 }
 
@@ -109,6 +120,46 @@ CHECK_SCHEMA = {
 
 class AIError(RuntimeError):
     pass
+
+
+class OverBudget(AIError):
+    """The day's `claude -p` calls (config/news.toml [budget] calls_per_day) are used up."""
+
+
+# ------------------------------------------------------------------------------------------------ plan budget
+_SPEND = threading.Lock()
+
+
+def local_day() -> str:
+    """The day a call counts against: India's date (the daily run's)."""
+    return datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat()
+
+
+def calls_today(engine, *, story_id: str | None = None, kind: str | None = None) -> int:
+    from sqlalchemy import func, select
+    t = db.news_calls
+    q = select(func.count()).select_from(t).where(t.c.day == local_day())
+    if story_id:
+        q = q.where(t.c.story_id == story_id)
+    if kind:
+        q = q.where(t.c.kind == kind)
+    with engine.connect() as conn:
+        return int(conn.execute(q).scalar() or 0)
+
+
+def calls_left(engine, cfg: dict) -> int:
+    return int((cfg.get("budget") or {}).get("calls_per_day", 16)) - calls_today(engine)
+
+
+def spend(engine, cfg: dict, kind: str, story_id: str) -> None:
+    """Count one `claude -p` call against the day's budget, before it is made; OverBudget when none is left."""
+    with _SPEND:
+        if calls_left(engine, cfg) <= 0:
+            raise OverBudget(f"the day's {int((cfg.get('budget') or {}).get('calls_per_day', 16))} claude -p calls "
+                             "are used up (config/news.toml [budget] calls_per_day)")
+        with engine.begin() as conn:
+            conn.execute(db.news_calls.insert().values(day=local_day(), kind=kind, story_id=story_id,
+                                                       at=db.now_iso()))
 
 
 def load_prompt(name: str) -> str:
@@ -182,6 +233,7 @@ def research_input(story: dict, today: str) -> dict:
         "sources": story.get("sources") or [],
         "already_read": facts.get("already_read") or [],
         **({"focus": facts["research_focus"]} if facts.get("research_focus") else {}),
+        **({"events_to_check": facts["events_hint"]} if facts.get("events_hint") else {}),
         "note": ("`already_read` lists pages we have already read, with the facts we took from them: do not fetch "
                  "those addresses again; cite them as given."),
     }
@@ -231,6 +283,9 @@ def writer_input(story: dict, research: dict | None, today: str) -> dict:
         "media_reports": [{"id": f"M{i}", **f} for i, f in enumerate(media, 1)],
         "conflicts": conflicts,
         "open_questions": (research or {}).get("open_questions") or [],
+        # officially announced events or deadlines the project is meant to serve, each with its official source
+        "events": [e for e in (research or {}).get("events") or [] if e.get("tier") in ("official", "court")
+                   and e.get("source_url")],
         "official_sources": (story.get("sources") or []) + drawn_docs,
         "project_pages": [{"name": p["name"], "href": p.get("href")} for p in story.get("projects") or []],
         "pictures_we_can_make": picture_options(story),
@@ -299,7 +354,9 @@ def write(story: dict, research_: dict | None, *, today: str, cfg: dict, problem
     payload["how_the_draft_is_checked"] = {
         "checker": [ln[2:].strip() for ln in load_prompt("checker").splitlines() if ln.startswith("- ")],
         "code": ("Every number written with digits must be a number the facts give (rounding is fine; no sums, "
-                 "differences or worked-out durations), and every date must be a date the facts give."),
+                 "differences or worked-out durations), and every date must be a date the facts give. An estimate "
+                 "of when something could happen (\"could open around 2030\") must say it is a rough estimate and "
+                 "show, in its section, the precedent duration it rests on (\"46 months\")."),
     }
     if problems:
         payload["previous_draft_problems"] = problems
@@ -362,10 +419,16 @@ def run_research(engine, story: dict, *, today: str, cfg: dict, force: bool = Fa
     with engine.connect() as conn:
         r = _row(conn, db.news_research, story_id=sid)
     focus = story["facts"].get("research_focus")
-    if r and r["status"] == "ok" and not force and (r["input_hash"] == ih or (keep and not focus)):
+    if r and r["status"] == "ok" and not force and (r["input_hash"] == ih or keep):
         return json.loads(r["result"])
-    earlier = json.loads(r["result"]) if r and r["status"] == "ok" and r.get("result") and focus else None
+    more = focus or story["facts"].get("events_hint")  # a further question adds to the stored research
+    earlier = json.loads(r["result"]) if r and r["status"] == "ok" and r.get("result") and more else None
     row = {"story_id": sid, "prompt_hash": prompt_hash("research"), "input_hash": ih, "researched_at": db.now_iso()}
+    try:
+        spend(engine, cfg, "research", sid)
+    except OverBudget as exc:  # nothing is stored: the story is researched another day
+        log(f"research {sid}: skipped, {exc}")
+        return None
     try:
         ans, meta = research(story, today=today, cfg=cfg)
         ans["facts"] = [f for f in ans.get("facts") or [] if f.get("source_url")]
@@ -374,6 +437,9 @@ def run_research(engine, story: dict, *, today: str, cfg: dict, force: bool = Fa
             ans["facts"] += [f for f in earlier.get("facts") or [] if (f.get("claim"), f.get("source_url")) not in seen]
             ans["conflicts"] = (ans.get("conflicts") or []) + (earlier.get("conflicts") or [])
             ans["open_questions"] = (ans.get("open_questions") or []) + (earlier.get("open_questions") or [])
+            names = {(e.get("name") or "").lower() for e in ans.get("events") or []}
+            ans["events"] = (ans.get("events") or []) + [e for e in earlier.get("events") or []
+                                                         if (e.get("name") or "").lower() not in names]
         row.update(status="ok", result=json.dumps(ans, ensure_ascii=False), error=None, model=meta["model"],
                    seconds=meta["seconds"])
         log(f"research {sid}: {len(ans['facts'])} facts, {len(ans.get('conflicts') or [])} conflicts "
@@ -388,7 +454,9 @@ def run_research(engine, story: dict, *, today: str, cfg: dict, force: bool = Fa
 
 
 def run_write(engine, story: dict, research_: dict | None, *, today: str, cfg: dict, log=print) -> dict | None:
-    """Write, check by code and by the checker; one rewrite with the problems; store every attempt."""
+    """Write, check by code and by the checker; rewrites that fix only the flagged lines, up to config/news.toml
+    [write] attempts_per_day rounds for the story that day, within the day's [budget] calls_per_day; every attempt
+    is stored."""
     sid = story["id"]
     problems: list | None = None
     prev: dict | None = None
@@ -398,14 +466,28 @@ def run_write(engine, story: dict, research_: dict | None, *, today: str, cfg: d
         # a later run goes on from the last draft written with the same prompt: it fixes that draft's problems
         prev = last["article"]
         problems = ((last.get("check") or {}).get("problems") or [])[:20] or None
-    for attempt in (first, first + 1):
+    wc = cfg.get("write") or {}
+    per_day = int(wc.get("attempts_per_day", 4))
+    round_calls = 3 if wc.get("editor") else 2
+    done_today = calls_today(engine, story_id=sid, kind="write")
+    if done_today >= per_day:
+        log(f"write {sid}: dropped for today ({done_today} attempts today, at most {per_day})")
+        return None
+    for attempt in range(first, first + per_day - done_today):
+        last_today = attempt == first + per_day - done_today - 1
+        if calls_left(engine, cfg) < round_calls:
+            log(f"write {sid}: stopped before attempt {attempt}, the day's claude -p calls are used up "
+                "(config/news.toml [budget] calls_per_day)")
+            return None
         try:
+            spend(engine, cfg, "write", sid)
             art, meta = write(story, research_, today=today, cfg=cfg, problems=problems, previous=prev)
         except AIError as exc:
             log(f"write {sid} attempt {attempt}: FAILED {exc}")
             return None
-        if (cfg.get("write") or {}).get("editor"):
+        if wc.get("editor"):
             try:
+                spend(engine, cfg, "edit", sid)
                 art, _m = edit(art, story, research_, today=today, cfg=cfg)
             except AIError as exc:  # the writer's draft goes to the checks as it is
                 log(f"edit {sid} attempt {attempt}: FAILED {exc}")
@@ -413,6 +495,7 @@ def run_write(engine, story: dict, research_: dict | None, *, today: str, cfg: d
         mech = news_check.check_article(shown(art), corpus, outlets=news_outlets(story, research_))
         # the checker reads every draft, so a rewrite gets all the problems at once (the code's and the checker's)
         try:
+            spend(engine, cfg, "check", sid)
             verdict, _ = check(art, story, research_, today=today, cfg=cfg)
         except AIError as exc:
             log(f"check {sid} attempt {attempt}: FAILED {exc}")
@@ -421,8 +504,8 @@ def run_write(engine, story: dict, research_: dict | None, *, today: str, cfg: d
             verdict = {"ok": False, "problems": [{"text": p["text"], "why": p["why"]} for p in mech]
                        + list(verdict.get("problems") or [])}
             log(f"write {sid} attempt {attempt}: code check found {len(mech)} problem(s)")
-        status = "ok" if verdict.get("ok") and not verdict.get("problems") else (
-            "rejected" if attempt == first else "dropped")
+        # after the day's last attempt the story is dropped for the day (a later day may take it up again)
+        status = "ok" if verdict.get("ok") and not verdict.get("problems") else ("dropped" if last_today else "rejected")
         with engine.begin() as conn:
             db.upsert(conn, db.news_articles, {
                 "id": f"{sid}:en:{attempt}", "story_id": sid, "lang": "en", "attempt": attempt,

@@ -321,3 +321,83 @@ def test_corridor_facts_and_map(tmp_path):
     svg = news_pictures.corridor_map(export_dir=str(tmp_path), features=cor["features"], tag="Metro", facts=[],
                                      title="t")
     assert svg.count('stroke-dasharray="13 8"') >= 2 and "OpenStreetMap contributors" in svg and ">ISRO Bopal<" in svg
+
+
+def test_estimates_need_a_label_and_a_basis():
+    sec = lambda *ps: {"headline": "X", "dek": "d", "lede": "l.", "sections": [
+        {"subhead": "What Comes Next", "note": None, "paragraphs": list(ps), "bullets": [], "table": None}]}
+    bare = news_check.estimates(sec("The first stretch could open around 2030."))
+    assert {p["why"][:20] for p in bare} == {"an estimate of when ", "an estimate with no "}
+    ok = sec("As a rough estimate from past projects: Phase 2's first stretch opened about 46 months after its first "
+             "contract, so a first Phase 3 stretch could open around 2030 at the earliest.")
+    assert news_check.estimates(ok) == []
+    assert news_check.estimates(sec("Bids closed in 2026.")) == []
+
+
+def test_precedent_months_and_stats():
+    from infra_tracker import news_precedent as P
+    assert P.months_between("2020-11-06", "2024-09-16") == 46.3
+    assert P.months_between("2019-06", "2021-01-08") == 19
+    assert P.add_months("2026-12-05", 46) == "October 2030"
+    s = P.stats([3, 4, 4, 5, 10])
+    assert (s["n"], s["median"], s["q1"], s["q3"], s["lo"], s["hi"]) == (5, 4, 4, 5, 3, 10)
+    assert P.dur(46) == "46 months (about 3 years 10 months)" and P.dur(8) == "8 months"
+
+
+def test_precedent_metro_skips_financial_year_openings(tmp_path):
+    """A line whose first opening is known only by its financial year gives no case (a later dated extension would
+    pass for its first opening)."""
+    import json as _json
+    from infra_tracker import news_precedent as P
+    P._metro_lines.cache_clear()
+    (tmp_path / "metro" / "lines").mkdir(parents=True)
+    def line(i, corp, awarded, sections, sanction=None):
+        steps = [{"key": "awarded", "basis": "source", "date": awarded, "source": "corp_tenders"}]
+        if sanction:
+            steps.append({"key": "sanction", "basis": "source", "date": sanction, "source": "pib"})
+        return {"id": i, "name": i, "facts": {"corp": corp}, "milestones": {"steps": steps},
+                "metro": {"sections": sections}}
+    for L in (line("old", "GMRC", "2014-06-04", [{"fy": "2018-19"}, {"date": "2024-12", "source": {"source": "corp"}}]),
+              line("p2", "GMRC", "2020-11-06", [{"date": "2024-09-16", "source": {"source": "corp"}}], "2019-02-19"),
+              line("new", "GMRC", "2026-01-01", [])):
+        (tmp_path / "metro" / "lines" / f"{L['id']}.json").write_text(_json.dumps(L))
+    class Ctx:
+        root = tmp_path
+        def card(self, kind, pid):
+            return {"facts": {"corp": "GMRC"}}
+    out = P.metro(Ctx(), {"projects": [{"kind": "metro", "id": "p3"}], "event_date": "2026-12-05"}, None)
+    joined = " | ".join(out)
+    assert "old:" not in joined and "p2: first contract awarded 6 November 2020" in joined
+    assert "no earlier than about October 2030" in joined and "cannot be measured" in joined
+
+
+def test_attempt_and_call_caps(tmp_path, monkeypatch):
+    """At most [write] attempts_per_day write + check rounds for a story in a day, then it is dropped for the day;
+    every claude -p call counts against [budget] calls_per_day, on any run that day."""
+    from infra_tracker import db as _db, news_ai
+    eng = _db.get_engine(f"sqlite:///{tmp_path / 't.db'}")
+    calls = []
+    monkeypatch.setattr(news_ai, "write", lambda *a, **k: (calls.append("write") or
+                                                           ({"headline": "h", "lede": "l", "sections": []}, {"model": "m"})))
+    monkeypatch.setattr(news_ai, "check", lambda *a, **k: (calls.append("check") or
+                                                           ({"ok": False, "problems": [{"text": "t", "why": "w"}]}, {})))
+    monkeypatch.setattr(news_ai, "writer_input", lambda *a, **k: {"our_facts": []})
+    monkeypatch.setattr(news_ai, "news_outlets", lambda *a, **k: [])
+    monkeypatch.setattr(news_ai.news_check, "check_article", lambda *a, **k: [])
+    story = {"id": "s1", "facts": {"lines": []}}
+    cfg = {"write": {"attempts_per_day": 4}, "budget": {"calls_per_day": 30}}
+    assert news_ai.run_write(eng, story, None, today="2026-12-09", cfg=cfg, log=lambda *_: None) is None
+    assert calls.count("write") == 4 and news_ai.latest_article(eng, "s1")["status"] == "dropped"
+    calls.clear()  # the same day: dropped for the day, no call made
+    assert news_ai.run_write(eng, story, None, today="2026-12-09", cfg=cfg, log=lambda *_: None) is None
+    assert calls == []
+    # the day's call budget: 8 used, 3 left -> one more round (2 calls) for another story, then it stops
+    cfg["budget"]["calls_per_day"] = 11
+    news_ai.run_write(eng, {"id": "s2", "facts": {"lines": []}}, None, today="2026-12-09", cfg=cfg, log=lambda *_: None)
+    assert calls == ["write", "check"] and news_ai.calls_today(eng) == 10
+    assert news_ai.latest_article(eng, "s2")["status"] == "rejected"  # stopped by the budget, not dropped
+    try:
+        news_ai.spend(eng, {"budget": {"calls_per_day": 10}}, "research", "s3")
+        raise AssertionError("spend went over the budget")
+    except news_ai.OverBudget:
+        pass

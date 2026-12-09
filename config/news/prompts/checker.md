@@ -22,6 +22,8 @@ You check one Kaam Chalu Hai draft article against the facts it was written from
 - process or database talk (when or how a record was read, a record rounding a figure, chainage mismatches, look-ups, data glitches);
 - more than 2 hedges ("reportedly", "according to reports"), or a sentence that opens with "According to news reports";
 - a headline over 90 characters or with a colon-and-clause;
+- an estimate of when something could happen (signing, start, opening, completion) that is not labelled as a rough estimate from past projects, gives an exact date, or has no visible basis: every figure in it must come from the "Precedent" and "Projection" lines in `our_analysis`, and the precedent it rests on must be shown in the article. A labelled estimate whose figures trace to those lines is allowed and is not a guess;
+- an event or deadline (a Games, a Kumbh, a statutory date) that is not in `events`, or a station or venue tied to it that the event's official `link` does not name; talk of political pressure or fast-tracking; an estimate set against an event without the precedent it rests on;
 - a paragraph of more than 3 sentences.
 
 **Return JSON** `{ok: bool, problems: [{text, why}]}`. Be strict: one unsupported claim means `ok: false`.

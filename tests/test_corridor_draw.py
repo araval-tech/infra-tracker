@@ -5,6 +5,7 @@ import json
 import pytest
 
 from infra_tracker import corridor_draw as D
+from infra_tracker import corridor_viaduct as V
 from infra_tracker import corridor_pictures as Pic
 
 X0, Y0 = 72.50, 23.00          # synthetic area; 0.01 deg is about 1.02 km east-west and 1.11 km north-south
@@ -137,7 +138,8 @@ def test_straight_line_when_no_road_is_near_or_roads_do_not_connect_or_detour():
     gap = D.connect(g2, {"name": "a", "lon": X0, "lat": Y0}, {"name": "b", "lon": X0 + 0.0505, "lat": Y0 + 0.05})
     assert gap.method == "straight"
     # the L detours: corner to corner is 4.3 km straight but 6.4 km by road (more than 1.3x): straight line
-    det = D.connect(g, {"name": "a", "lon": X0, "lat": Y0}, {"name": "b", "lon": X0 + 0.03, "lat": Y0 + 0.03})
+    det = D.connect(g, {"name": "a", "lon": X0, "lat": Y0}, {"name": "b", "lon": X0 + 0.03, "lat": Y0 + 0.03},
+                    rt=V.Routing(max_detour_ratio=1.3))
     assert det.method == "straight" and "detour" in det.note
     assert D.connect(g, {"name": "a", "lon": X0, "lat": Y0}, {"name": "b", "lon": X0 + 0.03, "lat": Y0},
                      via="straight", note="river bridge").note == "river bridge"
@@ -147,7 +149,7 @@ def test_chain_passes_close_stations_without_a_spur():
     g = D.Graph([straight_road(X0, Y0, X0 + 0.05, Y0, n=51)])
     stations = [{"lon": X0, "lat": Y0 + 0.002}, {"lon": X0 + 0.02, "lat": Y0 + 0.003},
                 {"lon": X0 + 0.0203, "lat": Y0 - 0.003}, {"lon": X0 + 0.05, "lat": Y0}]
-    chosen, paths = D.route_chain(g, stations)
+    chosen, paths = V.chain(g, stations, [0.45] * len(stations), V.Routing())
     assert all(p for p in paths)
     total = sum(D.line_km([g.xy[n] for n in p]) for p in paths)
     assert total == pytest.approx(D.km_between((X0, Y0), (X0 + 0.05, Y0)), rel=0.05)

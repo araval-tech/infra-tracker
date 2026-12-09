@@ -6,8 +6,8 @@
 #   existing = "<name>"       a station already in our metro data (geo/metro-stations.geojson)
 #   match = ["a", "b"]        names to look up in OpenStreetMap instead of the point's own name
 #   estimate = {along, km, heading}   no name match: the tender length along a named road (flagged)
-#   via = "rail" | "straight"   how the stretch from the previous point is drawn (default: major roads), with
-#                             via_note saying why
+#   via = "rail" | "straight"   how the stretch from the previous point is drawn (default: wide roads as a
+#                             viaduct runs, see [routing]), with via_note saying why
 # otherwise by its own name in the local OpenStreetMap extract. `ch` is GMRC's chainage in metres where a document
 # gives one: it places a package boundary that is not found by name, and `checks` compare chainage stretches.
 # role = "end" marks a line end that is not a station ("Dead End"). Every point cites the document its name is from.
@@ -20,6 +20,18 @@ system = "ahmedabad-metro"               # our existing stations and lines
 bbox = [72.38, 22.90, 72.70, 23.12]      # names are matched inside this box only
 out = "data/corridors/ahmedabad-phase3.geojson"
 png_dir = "data/corridors/check"
+
+# How the viaduct runs (corridor_viaduct.py); every key is optional and these are the defaults.
+[routing]
+wide_classes = ["trunk", "trunk_link", "primary", "primary_link"]
+wide_secondary = { classes = ["secondary", "secondary_link"], lanes = 4, width_m = 30.0, dual_carriageway = true, names = ["ring road", "highway"] }
+fallback_classes = ["trunk", "trunk_link", "primary", "primary_link", "secondary", "secondary_link", "tertiary", "tertiary_link"]
+max_detour_ratio = 1.5
+max_detour_extra_km = 0.5
+turn_penalty_km = [[20, 0.05], [45, 0.25], [90, 0.6], [150, 2.0]]
+road_change_penalty_km = 0.3
+min_radius_m = 300.0
+station_radius_km = 0.4
 
 # ------------------------------------------------------------------------------------------------ documents
 [[sources]]
@@ -260,7 +272,7 @@ stations = 3
 points = [
   { name = "Dudheshwar", source = "a7" },
   { name = "Sardar Colony", source = "a7" },
-  { name = "Vadaj", existing = "Vadaj", ch = 27106.277, source = ["a7", "util3c"], note = "a new Vadaj station beside the Red Line's" },
+  { name = "Vadaj", existing = "Vadaj", ch = 27106.277, source = ["a7", "util3c"], note = "a new Vadaj station beside the Red Line's", via = "straight", via_note = "the river bridge in package 7's scope (a7): Dudheshwar is on the east bank, Vadaj on the west" },
 ]
 
 [[lines.packages]]

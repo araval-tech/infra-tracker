@@ -17,12 +17,16 @@ official document names (each with its source), the line's ends, and the owner's
    good candidates the one nearest the line between the point's placed neighbours wins; a candidate that would pull
    the line more than MAX_DETOUR_KM (or the neighbours' own distance) off that line is a namesake elsewhere and is
    skipped for the next-best match. A point with no acceptable match is left unplaced and never drawn.
-2. Connect consecutive placed points by the shortest path over trunk, primary, secondary and tertiary roads (elevated
-   viaducts run along road medians). A run of stations is routed as one chain (route_chain): the line may pass each
-   station anywhere within a few hundred metres, so it does not zig-zag to touch a node beside every stop. A hop the
-   roads do not connect, or connect only by a detour (DETOUR_RATIO and DETOUR_EXTRA_KM), gets a straight line,
-   listed as `straight` in the feature's segments. A point's `via` in the spec can ask for the railway instead (a
-   metro-cum-regional-rail corridor) or for a straight line (a river bridge), with `via_note` saying why.
+2. Join consecutive placed points as an elevated viaduct runs (corridor_viaduct.py): along wide roads (trunk,
+   primary, and secondary roads with 4+ lanes, 30 m+ width, two carriageways or a ring-road / highway name), each
+   run of stations as one turn-aware chain (every turn and every change of named road costs), so the line keeps
+   to one road and may pass a station anywhere within a few hundred metres of where its name was found. Where no
+   wide road connects two stations without a detour (Routing.max_detour_ratio), narrower roads are used and the
+   stretch is marked `road_fallback`; where none does, a straight line, marked `straight`. A point's `via` in the
+   spec asks for the railway (a metro-cum-regional-rail corridor) or a straight line (a river bridge), with
+   `via_note` saying why. Then the line is smoothed so no bend is tighter than min_radius_m (300 m), cutting
+   junction corners as a viaduct does; existing stations, owner points and estimates stay exactly where they are,
+   other stations stay on the line (their `lon`/`lat` is where the line passes them, `found_at` where the name was).
 3. Cut the line into its packages; a boundary station that is not placed is put by official chainage when the spec
    gives one (`ch`, metres), else halfway along the drawn stretch between its placed neighbours.
 4. Check each package's drawn length against its tender length (TOLERANCE); `checks` compare stretches between two
@@ -45,6 +49,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import config
+from . import corridor_viaduct as V
 
 ATTRIBUTION = "Map data © OpenStreetMap contributors"
 LICENCE = "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station"
@@ -53,8 +58,6 @@ TOLERANCE = 0.15            # a package drawn more than 15 % longer or shorter t
 ROUTE_CLASSES = ("trunk", "trunk_link", "primary", "primary_link", "secondary", "secondary_link", "tertiary",
                  "tertiary_link")
 SNAP_KM = 1.2               # a point further than this from a routable road is joined by a straight line
-DETOUR_RATIO = 1.3          # a road path longer than 1.3x the straight distance between two stations ...
-DETOUR_EXTRA_KM = 0.5       # ... and 0.5 km more than it is not how a viaduct goes: straight line instead
 MAX_DETOUR_KM = 3.0         # a match adding more than this (or the neighbours' distance) to the line is rejected
 JUNCTION_CLASSES = ("trunk", "primary", "secondary")
 
@@ -238,16 +241,20 @@ def detour_km(prev, p, nxt) -> float:
 class Graph:
     """Undirected road graph (viaducts ignore one-way rules) over the routable classes, for A* paths."""
 
-    def __init__(self, roads: list[dict], classes=ROUTE_CLASSES):
+    def __init__(self, roads: list[dict], classes=ROUTE_CLASSES, keep: set | None = None, wide: set | None = None):
+        """keep: only these way ids; wide: the way ids of wide roads (the edges of every other road are `narrow`)."""
         self.xy: dict[int, tuple[float, float]] = {}
         self.adj: dict[int, list[tuple[int, float]]] = defaultdict(list)
         self.names: dict[tuple[int, int], tuple[str, str]] = {}
+        self.ident: dict[tuple[int, int], str] = {}             # edge -> the road's name (or ref), normalised
+        self.narrow: set[tuple[int, int]] = set()               # edges of roads that are not wide (when `wide` given)
         self.major: dict[int, list[str]] = defaultdict(list)   # node -> the major roads through it (name, ref or class)
         for r in roads:
-            if r["hw"] not in classes:
+            if r["hw"] not in classes or (keep is not None and r["id"] not in keep):
                 continue
             ns = r["nodes"]
             ident = r.get("name") or r.get("ref") or ""
+            road_id = norm(ident)
             for nid, lon, lat in ns:
                 self.xy[nid] = (lon, lat)
                 if r["hw"] in JUNCTION_CLASSES:
@@ -259,6 +266,9 @@ class Graph:
                 self.adj[a].append((b, d))
                 self.adj[b].append((a, d))
                 self.names[(a, b)] = self.names[(b, a)] = (r.get("name") or "", r.get("ref") or "")
+                self.ident[(a, b)] = self.ident[(b, a)] = road_id
+                if wide is not None and r["id"] not in wide:
+                    self.narrow.update(((a, b), (b, a)))
         self.comp = self._components()
         self.grid: dict[tuple[int, int], list[int]] = defaultdict(list)
         for n, (x, y) in self.xy.items():
@@ -311,27 +321,6 @@ class Graph:
                         if d <= r_km:
                             out.append((n, d))
         return out
-
-    def multi_source(self, starts: dict[int, float], targets: set[int]) -> tuple[dict, dict]:
-        """Dijkstra from several start nodes at once (each with a starting cost) until every target is settled."""
-        dist = dict(starts)
-        pred: dict[int, int | None] = {n: None for n in starts}
-        heap = [(c, n) for n, c in starts.items()]
-        heapq.heapify(heap)
-        left = set(targets)
-        done = set()
-        while heap and left:
-            g, u = heapq.heappop(heap)
-            if u in done:
-                continue
-            done.add(u)
-            left.discard(u)
-            for v, d in self.adj[u]:
-                if g + d < dist.get(v, math.inf):
-                    dist[v] = g + d
-                    pred[v] = u
-                    heapq.heappush(heap, (g + d, v))
-        return {t: dist[t] for t in targets if t in done}, pred
 
     def junction_roads(self, n: int) -> set[str]:
         return {x for x in self.major.get(n, ()) if x}
@@ -407,9 +396,11 @@ class Segment:
     note: str = ""
 
 
-def connect(g: Graph, a: dict, b: dict, via: str = "road", note: str = "") -> Segment:
-    """The drawn stretch between two placed points: a path over g (roads, or the railway for via "rail"), else a
-    straight line with the reason. via "straight" asks for the straight line (a river bridge, say)."""
+def connect(g: Graph, a: dict, b: dict, via: str = "road", note: str = "", rt: V.Routing | None = None) -> Segment:
+    """One stretch between two placed points by the plain shortest path over g (roads, or the railway for via
+    "rail"), else a straight line with the reason; via "straight" asks for the straight line (a river bridge, say).
+    draw_line routes runs of stations with corridor_viaduct.chain instead; this is the simple single-hop form."""
+    rt = rt or V.Routing()
     pa, pb = (a["lon"], a["lat"]), (b["lon"], b["lat"])
     straight = km_between(pa, pb)
     what = "railway" if via == "rail" else "roads"
@@ -430,52 +421,9 @@ def connect(g: Graph, a: dict, b: dict, via: str = "road", note: str = "") -> Se
     nodes, _g = res
     coords = [list(pa)] + [list(g.xy[n]) for n in nodes] + [list(pb)]
     km = line_km(coords)
-    if km > DETOUR_RATIO * straight and km > straight + DETOUR_EXTRA_KM:
+    if rt.detour(km, straight):
         return flat(f"{what} give a {km:.1f} km detour for {straight:.1f} km")
     return Segment(a["name"], b["name"], coords, km, via, note)
-
-
-CHAIN_RADIUS_KM = {"exact": 0.3, "owner": 0.3}   # how far the line may pass from a point; others: 0.45 km
-RAIL_RADIUS_KM = 1.0   # a station of a line along the railway may sit up to 1 km from the track
-SNAP_WEIGHT = 2.0   # each km between a point and where the line passes it costs as much as 2 km of road
-
-
-def route_chain(g: Graph, pts: list[dict], radius: float = 0.45) -> tuple[list[int | None], list[list[int] | None]]:
-    """The shortest road line passing near each point in turn (layered multi-source Dijkstra): each point may be
-    passed at any road node within its radius, so the line does not zig-zag to touch a node beside each station.
-    Returns (the node chosen per point, the node path per hop); None where the roads do not connect."""
-    layers = [dict(g.within((p["lon"], p["lat"]), min(radius, CHAIN_RADIUS_KM.get(p.get("confidence"), radius)))
-                   or ([g.nearest((p["lon"], p["lat"]))] if g.nearest((p["lon"], p["lat"])) else []))
-              for p in pts]
-    chosen: list[int | None] = [None] * len(pts)
-    paths: list[list[int] | None] = [None] * (len(pts) - 1)
-    start = 0
-    while start < len(pts) - 1:
-        if not layers[start]:
-            start += 1
-            continue
-        cost = {n: d * SNAP_WEIGHT for n, d in layers[start].items()}
-        preds, k = [], start
-        while k + 1 < len(pts) and layers[k + 1]:
-            reached, pred = g.multi_source(cost, set(layers[k + 1]))
-            if not reached:
-                break
-            preds.append(pred)
-            cost = {t: c + layers[k + 1][t] * SNAP_WEIGHT for t, c in reached.items()}
-            k += 1
-        if k > start:  # backtrack the chain start..k
-            node = min(cost, key=cost.get)
-            chosen[k] = node
-            for h in range(k - 1, start - 1, -1):
-                pred = preds[h - start]
-                path = [node]
-                while pred.get(path[-1]) is not None:
-                    path.append(pred[path[-1]])
-                paths[h] = path[::-1]
-                node = path[-1]
-                chosen[h] = node
-        start = max(k, start + 1)
-    return chosen, paths
 
 
 def walk_along(g: Graph, start: tuple, road: str, km: float, heading: str) -> tuple[list, float] | None:
@@ -730,6 +678,8 @@ class Drawn:
     seg_span: list           # (start km, end km) per segment
     packages: list[dict]
     checks: list[dict]
+    station_xy: dict = field(default_factory=dict)   # point index -> where the drawn line passes it
+    curves: dict = field(default_factory=dict)       # smoothing: iterations, tightest radius
 
 
 def line_points(line: dict) -> list[Point]:
@@ -744,16 +694,24 @@ def line_points(line: dict) -> list[Point]:
     return pts
 
 
-def draw_line(line: dict, graphs: dict[str, Graph], gaz: Gazetteer, existing: dict) -> Drawn:
-    """graphs: {"road": the road graph, "rail": the railway graph (for points with via = "rail")}."""
+HARD = ("exact", "owner", "estimate")   # points the route goes through; the others are passed where the road goes
+FIXED = ("owner", "estimate")           # points smoothing never moves (an existing station may ease existing_shift_m)
+
+
+def draw_line(line: dict, graphs: dict[str, Graph], gaz: Gazetteer, existing: dict,
+              rt: V.Routing | None = None) -> Drawn:
+    """graphs: "road" (every routable road: the fallback), "wide" (the roads a viaduct follows; default: road) and
+    "rail" (main railways, for points with via = "rail")."""
+    rt = rt or V.Routing()
     g = graphs["road"]
+    gw = graphs.get("wide") or g
     pts = line_points(line)
     head = pts[:-1] if line.get("closed") else pts
     place_points(head, gaz, existing, g)
     if line.get("closed"):
         c, f = pts[-1], pts[0]
         c.lon, c.lat, c.confidence, c.how, c.reason = f.lon, f.lat, f.confidence, f.how, f.reason
-    pre: dict[int, Segment] = {}
+    pre: dict[int, list] = {}
     for i, pt in enumerate(pts):  # estimates: walk the tender length along a named road from the previous point
         est = pt.spec.get("estimate")
         if not est or pt.placed:
@@ -770,80 +728,177 @@ def draw_line(line: dict, graphs: dict[str, Graph], gaz: Gazetteer, existing: di
         _set(pt, coords[-1][0], coords[-1][1], "estimate",
              {"method": "estimate", "along": est["along"], "km": est["km"], "from": pts[prev_i].name,
               "note": est.get("note", "")})
-        pre[i] = Segment(pts[prev_i].name, pt.name, coords, line_km(coords), "road",
-                         f"along {est['along']} for the tender length")
+        pre[i] = coords
     placed = [i for i, p in enumerate(pts) if p.placed]
     hops = list(zip(placed, placed[1:]))
     mode = {h: ("estimate" if h[1] in pre else pts[h[1]].spec.get("via", "road")) for h in hops}
-    # road (or rail) hops in runs: one chain each, so a station is passed where the roads go, not touched by a spur
-    chained = ("road", "rail")
-    anchor: dict[tuple[int, int], tuple[list, list]] = {}   # hop -> (coords, [method, note])
+
+    def hard(i: int) -> bool:
+        return pts[i].confidence in HARD
+
+    def radius(i: int, base: float) -> float:
+        return min(base, rt.exact_radius_km) if pts[i].confidence in ("exact", "owner") else base
+
+    def ends(i_a: int, i_b: int, cs: list) -> list:
+        """A path between two points, through the points themselves where they are fixed."""
+        cs = [list(c) for c in cs]
+        if hard(i_a):
+            cs = [[pts[i_a].lon, pts[i_a].lat]] + cs
+        if hard(i_b):
+            cs = cs + [[pts[i_b].lon, pts[i_b].lat]]
+        return cs
+
+    res: dict[tuple[int, int], list[tuple[list, str, str]]] = {}   # hop -> pieces (coords, method, note)
+
+    def pieces(gg: Graph, path: list[int], via: str, note: str, why: str = "") -> list[tuple[list, str, str]]:
+        """A node path cut where it changes between wide and narrower roads (narrow runs under 150 m are kept
+        with the wide road around them: a slip road, a junction)."""
+        if len(path) < 2:  # two stations passed at the same node
+            return [([list(gg.xy[path[0]]), list(gg.xy[path[0]])], via, note)]
+        runs: list[list] = []
+        for u, v in zip(path, path[1:]):
+            narrow = via == "road" and (u, v) in gg.narrow
+            if runs and runs[-1][0] == narrow:
+                runs[-1][1].append(v)
+            else:
+                runs.append([narrow, [u, v]])
+        for r in runs:
+            if r[0] and line_km([gg.xy[n] for n in r[1]]) < 0.15:
+                r[0] = False
+        merged: list[list] = []
+        for narrow, nodes in runs:
+            if merged and merged[-1][0] == narrow:
+                merged[-1][1] += nodes[1:]
+            else:
+                merged.append([narrow, nodes])
+        out = []
+        for narrow, nodes in merged:
+            cs = [list(gg.xy[n]) for n in nodes]
+            if narrow:
+                out.append((cs, "road_fallback", (why + ": " if why else "") + "no wide road here: narrower roads"))
+            else:
+                out.append((cs, via, note))
+        return out
+
+    def pin(i_a: int, i_b: int, parts: list) -> list:
+        """The line passes a fixed point (existing station, owner's point) exactly: the route's first / last node is
+        replaced by it."""
+        if hard(i_a):
+            parts[0][0][0] = [pts[i_a].lon, pts[i_a].lat]
+        if hard(i_b):
+            parts[-1][0][-1] = [pts[i_b].lon, pts[i_b].lat]
+        return parts
+
+    def route_run(run: list[tuple[int, int]]) -> None:
+        seq = [run[0][0]] + [x[1] for x in run]
+        via = mode[run[0]]
+        rail = via == "rail"
+        gg = graphs.get("rail") if rail else g
+        base = rt.rail_radius_km if rail else rt.station_radius_km
+        chosen, paths = V.chain(gg, [pts[i].as_dict() for i in seq], [radius(i, base) for i in seq], rt,
+                                narrow_factor=1.0 if rail else rt.narrow_factor)
+        for k, (j, i) in enumerate(run):
+            straight = km_between(pts[j].xy, pts[i].xy)
+            note = pts[i].spec.get("via_note", "") if rail else ""
+            path, why = paths[k], ""
+            if path:
+                km = line_km([gg.xy[n] for n in path])
+                if rt.detour(km, straight):
+                    why = f"{'the railway gives' if rail else 'wide roads give'} {km:.1f} km for {straight:.1f} km"
+                    path = None
+                    if not rail:  # the same two places by the shortest roads of any width
+                        arrived, back = V.search(gg, {(chosen[k], -1): 0.0}, {chosen[k + 1]}, rt, narrow_factor=1.0)
+                        if arrived:
+                            p2 = V.unwind(back, min(arrived, key=arrived.get))
+                            km2 = line_km([gg.xy[n] for n in p2])
+                            if not rt.detour(km2, straight):
+                                path = p2
+                            else:
+                                why += f"; any road gives {km2:.1f} km"
+            else:
+                why = "no railway near both stations" if rail else "no road near both stations connects them"
+            if path:
+                res[(j, i)] = pin(j, i, pieces(gg, path, via, note, why))
+                continue
+            a_xy = list(gg.xy[chosen[k]]) if chosen[k] is not None else [pts[j].lon, pts[j].lat]
+            b_xy = list(gg.xy[chosen[k + 1]]) if chosen[k + 1] is not None else [pts[i].lon, pts[i].lat]
+            res[(j, i)] = pin(j, i, [([a_xy, b_xy], "straight", why)])
+
     run: list[tuple[int, int]] = []
     for h in hops + [None]:
-        if h is not None and mode[h] in chained and (not run or (run[-1][1] == h[0] and mode[run[-1]] == mode[h])):
+        if h is not None and mode[h] in ("road", "rail") and (not run or (run[-1][1] == h[0] and mode[run[-1]] == mode[h])):
             run.append(h)
             continue
         if run:
-            seq = [run[0][0]] + [x[1] for x in run]
-            via = mode[run[0]]
-            what = "railway" if via == "rail" else "roads"
-            chosen, paths = route_chain(graphs.get(via, g),
-                                        [{**pts[i].as_dict(), "confidence": pts[i].confidence} for i in seq],
-                                        radius=RAIL_RADIUS_KM if via == "rail" else 0.45)
-            gg = graphs.get(via, g)
-            for k, hop in enumerate(run):
-                a, b = pts[hop[0]], pts[hop[1]]
-                path = paths[k]
-                pa = list(gg.xy[chosen[k]]) if chosen[k] is not None else [a.lon, a.lat]
-                pb = list(gg.xy[chosen[k + 1]]) if chosen[k + 1] is not None else [b.lon, b.lat]
-                straight = km_between(a.xy, b.xy)
-                note = b.spec.get("via_note", "") if via == "rail" else ""
-                if path:
-                    coords = [list(gg.xy[n]) for n in path]
-                    km = line_km(coords)
-                    if km > DETOUR_RATIO * straight and km > straight + DETOUR_EXTRA_KM:
-                        anchor[hop] = ([pa, pb], ["straight", f"{what} give a {km:.1f} km detour for {straight:.1f} km"])
-                    else:
-                        anchor[hop] = (coords, [via, note])
-                else:
-                    anchor[hop] = ([pa, pb], ["straight", f"the {what} do not connect"])
-        run = [h] if h is not None and mode[h] in chained else []
-    coords: list = []
-    cum: list = []
-    pos: dict = {}
-    segments, spans = [], []
-
-    def extend(cs: list) -> None:
-        for c in cs:
-            if coords and abs(c[0] - coords[-1][0]) < 1e-9 and abs(c[1] - coords[-1][1]) < 1e-9:
-                continue
-            cum.append(cum[-1] + km_between(coords[-1], c) if coords else 0.0)
-            coords.append([round(c[0], 7), round(c[1], 7)])
-
-    if placed:
-        extend([[pts[placed[0]].lon, pts[placed[0]].lat]])
-        pos[placed[0]] = 0.0
-    for n, hop in enumerate(hops):
-        j, i = hop
-        if hop in anchor:
-            cs, (method, note) = anchor[hop]
-        else:
-            via = mode[hop]
-            seg = pre.get(i) or connect(graphs.get(via, g), pts[j].as_dict(), pts[i].as_dict(), via,
-                                        pts[i].spec.get("via_note", ""))
-            cs, method, note = seg.coords, seg.method, seg.note
-        start = cum[-1]
-        extend(cs)
-        pos[i] = cum[-1]
-        if hop in anchor and (n == len(hops) - 1 or mode[hops[n + 1]] != mode[hop]):
-            extend([[pts[i].lon, pts[i].lat]])  # back onto the point where the run of roads (or rail) ends
-            pos[i] = cum[-1]
-        segments.append(Segment(pts[j].name, pts[i].name, cs, cum[-1] - start, method, note))
-        spans.append((start, cum[-1]))
-    d = Drawn(line, pts, coords, cum, pos, segments, spans, [], [])
+            route_run(run)
+        run = [h] if h is not None and mode[h] in ("road", "rail") else []
+    for h in hops:
+        if h in res:
+            continue
+        j, i = h
+        if mode[h] == "estimate":
+            res[h] = [(pre[i], "road", f"along {pts[i].spec['estimate']['along']} for the tender length")]
+        else:  # via = "straight": a river bridge, a railway crossing, open land
+            res[h] = [([[pts[j].lon, pts[j].lat], [pts[i].lon, pts[i].lat]], "straight",
+                       pts[i].spec.get("via_note") or "the spec asks for a straight line")]
+    # one polyline: hops joined end to end (a straight stretch starts where the line is and ends where it goes on)
+    verts: list = []
+    marks: dict[int, int] = {}
+    spans: list[tuple[int, int, str, str, int, int]] = []
+    for n, (j, i) in enumerate(hops):
+        parts = [([list(c) for c in cs], method, note) for cs, method, note in res[(j, i)]]
+        for m, (cs, method, note) in enumerate(parts):
+            if method == "straight":
+                if verts and not (m == 0 and hard(j)):
+                    cs[0] = list(verts[-1])
+                last = m == len(parts) - 1
+                if last and n + 1 < len(hops) and not hard(i) and res[hops[n + 1]][0][1] != "straight":
+                    cs[-1] = list(res[hops[n + 1]][0][0][0])
+            if not verts:
+                verts.append(cs[0])
+                marks[j] = 0
+            elif cs[0] != verts[-1]:
+                verts.append(cs[0])
+            s0 = len(verts) - 1
+            for c in cs[1:]:
+                if c != verts[-1]:
+                    verts.append(c)
+            spans.append((s0, len(verts) - 1, method, note, j, i))
+        marks[i] = len(verts) - 1
+    if placed and not hops:
+        verts, marks = [[pts[placed[0]].lon, pts[placed[0]].lat]], {placed[0]: 0}
+    fixed = {marks[i] for i in marks if pts[i].confidence in FIXED}
+    soft = {marks[i] for i in marks if pts[i].confidence == "exact"}
+    coords, where, info = _smooth_line(verts, marks, fixed, soft, spans, rt)
+    cum = [0.0]
+    for a, b in zip(coords, coords[1:]):
+        cum.append(cum[-1] + km_between(a, b))
+    pos = {i: cum[where[m]] for i, m in marks.items()}
+    station_xy = {i: coords[where[m]] for i, m in marks.items()}
+    segments, seg_span = [], []
+    for s0, s1, method, note, j, i in spans:
+        a, b = cum[where[s0]], cum[where[s1]]
+        segments.append(Segment(pts[j].name, pts[i].name, coords[where[s0]:where[s1] + 1], b - a, method, note))
+        seg_span.append((a, b))
+    d = Drawn(line, pts, coords, cum, pos, segments, seg_span, [], [], station_xy=station_xy, curves=info)
     d.packages = _cut_packages(d)
     d.checks = _checks(d)
     return d
+
+
+def _smooth_line(verts: list, marks: dict[int, int], fixed: set[int], soft: set[int], spans: list, rt: V.Routing):
+    """Resample the joined line, then smooth its tight bends (corridor_viaduct.smooth), holding the fixed points
+    and the line's ends, and letting existing stations (soft) ease only existing_shift_m.
+    Returns (lon/lat coords, {old vertex index: new index}, smoothing info)."""
+    if len(verts) < 2:
+        return [list(v) for v in verts], {k: k for k in range(len(verts))}, {}
+    loc = V.Local(verts[0][0], verts[0][1])
+    xy = [loc.xy(v) for v in verts]
+    keep = set(marks.values()) | {s[0] for s in spans} | {s[1] for s in spans} | fixed | soft
+    pts, where = V.resample(xy, sorted(keep), rt.step_m)
+    hold = {where[i] for i in fixed} | {0, len(pts) - 1}
+    pts, info = V.smooth(pts, hold, rt, caps={where[i]: rt.existing_shift_m for i in soft})
+    return [loc.lonlat(q) for q in pts], where, info
 
 
 def _boundary(d: Drawn, i: int) -> tuple[float | None, str]:
@@ -907,12 +962,12 @@ def _cut_packages(d: Drawn) -> list[dict]:
         tender = float(pkg["km"])
         off = (drawn - tender) / tender * 100 if drawn else None
         own = [i for i, p in enumerate(d.points) if p.pkg == k and not p.closing]
-        straight = []
+        straight, fallback = [], []
         for sg, (x, y) in zip(d.segments, d.seg_span):
-            if sg.method == "straight" and a is not None and b is not None and y > a and x < b:
+            if sg.method in ("straight", "road_fallback") and a is not None and b is not None and y > a and x < b:
                 part = slice_line(d.coords, d.cum, max(x, a), min(y, b))
                 if len(part) >= 2:
-                    straight.append(part)
+                    (straight if sg.method == "straight" else fallback).append(part)
         by_estimate = any(d.points[i].confidence == "estimate" for i in own)
         out.append({"index": k, "spec": pkg, "start": si, "end": ei, "a": a, "b": b, "how_a": how_a, "how_b": how_b,
                     "drawn_km": round(drawn, 2), "tender_km": tender,
@@ -920,7 +975,7 @@ def _cut_packages(d: Drawn) -> list[dict]:
                     "length_ok": None if off is None or by_estimate else abs(off) <= TOLERANCE * 100,
                     "length_by_construction": by_estimate,
                     "coords": slice_line(d.coords, d.cum, a, b) if drawn else [],
-                    "own": own, "straight": straight})
+                    "own": own, "straight": straight, "fallback": fallback})
     return out
 
 
@@ -963,7 +1018,10 @@ def _station_props(spec: dict, d: Drawn, i: int, order: int) -> dict:
     p = d.points[i]
     out = {"order": order, "name": p.name, "role": p.role, "placed": p.placed}
     if p.placed:
-        out.update({"lon": p.lon, "lat": p.lat, "confidence": p.confidence, "placed_by": p.how})
+        on = d.station_xy.get(i) or [p.lon, p.lat]
+        out.update({"lon": round(on[0], 6), "lat": round(on[1], 6), "confidence": p.confidence,
+                    "found_at": {"lon": p.lon, "lat": p.lat}, "off_line_m": round(km_between(on, p.xy) * 1000),
+                    "placed_by": p.how})
     else:
         out["why_not_placed"] = p.reason or "not placed"
     if p.spec.get("ch") is not None:
@@ -974,7 +1032,7 @@ def _station_props(spec: dict, d: Drawn, i: int, order: int) -> dict:
     return out
 
 
-def features(spec: dict, drawn: list[Drawn], osm_meta: dict) -> dict:
+def features(spec: dict, drawn: list[Drawn], osm_meta: dict, routing: dict | None = None) -> dict:
     feats = []
     for d in drawn:
         line = d.line
@@ -986,7 +1044,8 @@ def features(spec: dict, drawn: list[Drawn], osm_meta: dict) -> dict:
                 p = d.points[i]
                 ends[key] = {"name": p.name, "placed": p.placed, "cut": how}
                 if p.placed:
-                    ends[key].update({"lon": p.lon, "lat": p.lat, "confidence": p.confidence})
+                    on = d.station_xy.get(i) or [p.lon, p.lat]
+                    ends[key].update({"lon": round(on[0], 6), "lat": round(on[1], 6), "confidence": p.confidence})
                 elif pk["coords"]:
                     c = pk["coords"][0 if key == "from" else -1]
                     ends[key].update({"lon": c[0], "lat": c[1], "confidence": "cut"})
@@ -1005,9 +1064,10 @@ def features(spec: dict, drawn: list[Drawn], osm_meta: dict) -> dict:
                              for s, (x, y) in zip(d.segments, d.seg_span)
                              if pk["a"] is not None and y > pk["a"] and x < pk["b"]],
                 "straight": pk["straight"],
+                "fallback": pk["fallback"],
                 "estimated": True,
-                "method": "stations from official documents placed by name on OpenStreetMap, joined by the "
-                          "shortest path over major roads (tracker corridors draw)",
+                "method": "stations from official documents placed by name on OpenStreetMap, joined along wide "
+                          "roads with turns penalised, curves eased to the minimum radius (tracker corridors draw)",
                 "attribution": ATTRIBUTION, "licence": "ODbL",
                 "osm_extract": osm_meta,
             }
@@ -1023,6 +1083,8 @@ def features(spec: dict, drawn: list[Drawn], osm_meta: dict) -> dict:
             "attribution": ATTRIBUTION, "licence": LICENCE, "spec": _rel(spec.get("_path")),
             "osm_extract": osm_meta,
             "tolerance_pct": TOLERANCE * 100,
+            "routing": routing or {},
+            "curves": {d.line["id"]: d.curves for d in drawn},
             "sources": [{k: x[k] for k in ("id", "title", "date", "url", "where") if k in x}
                         for x in spec.get("sources", [])],
             "checks": [{"corridor": d.line["id"], **c} for d in drawn for c in d.checks],
@@ -1046,12 +1108,15 @@ def _rel(p) -> str | None:
 
 def build(spec: dict, osm: dict, existing: dict[str, dict]) -> tuple[dict, list[Drawn]]:
     """Place, route, cut and check every line of the spec; returns (FeatureCollection, drawn lines)."""
-    graphs = {"road": Graph(osm["roads"], tuple(spec.get("road_classes") or ROUTE_CLASSES)),
+    rt = V.Routing.from_spec(spec.get("routing"))
+    wide = V.wide_road_ids(osm["roads"], rt)
+    wide_classes = tuple(rt.wide_classes) + tuple((rt.wide_secondary or {}).get("classes") or ())
+    graphs = {"road": Graph(osm["roads"], tuple(dict.fromkeys(tuple(rt.fallback_classes) + wide_classes)), wide=wide),
               "rail": Graph(osm["roads"], ("rail",))}
     gaz = Gazetteer(osm["points"], tuple(spec["bbox"]) if spec.get("bbox") else None)
-    drawn = [draw_line(line, graphs, gaz, existing) for line in spec["lines"]]
+    drawn = [draw_line(line, graphs, gaz, existing, rt) for line in spec["lines"]]
     meta = {k: osm.get(k) for k in ("source", "sha256", "bytes", "made_at")}
-    return features(spec, drawn, meta), drawn
+    return features(spec, drawn, meta, rt.as_dict()), drawn
 
 
 def write(fc: dict, out: Path) -> None:

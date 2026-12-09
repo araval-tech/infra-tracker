@@ -5,8 +5,8 @@
 writes data/osm/<area>.json.gz (git-ignored, rebuilt from the extract in about a minute):
 
     {source, bytes, sha256, bbox [w, s, e, n], made_at,
-     roads  [{id, hw, name, ref, nodes [[osm node id, lon, lat], ...]}]     highway ways, the router's graph, and
-            main railway lines (hw "rail")
+     roads  [{id, hw, name, ref, nodes [[osm node id, lon, lat], ...], lanes?, width?, oneway?, dual_carriageway?,
+            bridge?}]  highway ways, the router's graph, and main railway lines (hw "rail")
      points [{id, name, names [other names], kind, tag, lon, lat}]          every named node / way in the box, and
             one point per locality an object's address names (kind "address": "Prakash Nagar, Ghodasar" on a
             hospital gives two), the weakest evidence the matcher uses}
@@ -37,6 +37,7 @@ ROAD_CLASSES = {"motorway", "motorway_link", "trunk", "trunk_link", "primary", "
 # railway=rail ways are kept too (class "rail"; "rail_freight" for freight corridors), for a stretch the spec says
 # follows the railway
 RAIL_SERVICE_SKIP = {"siding", "spur", "yard", "crossover"}
+WIDTH_KEYS = ("lanes", "width", "oneway", "dual_carriageway", "bridge")
 NAME_KEYS = ("name:en", "alt_name", "old_name", "official_name", "short_name", "loc_name", "alt_name:en")
 # the tag that says what a named object is, most telling first
 KIND_KEYS = ("place", "railway", "public_transport", "junction", "leisure", "amenity", "landuse", "highway",
@@ -139,8 +140,12 @@ def extract(pbf: Path, area: str, bbox: tuple[float, float, float, float] | None
             tags = o.tags
             hw = tags.get("highway")
             if hw in ROAD_CLASSES and tags.get("area") != "yes":
-                roads.append({"id": o.id, "hw": hw, "name": tags.get("name") or "", "ref": tags.get("ref") or "",
-                              "nodes": [[r, round(x, 7), round(y, 7)] for r, x, y in pts]})
+                rec = {"id": o.id, "hw": hw, "name": tags.get("name") or "", "ref": tags.get("ref") or "",
+                       "nodes": [[r, round(x, 7), round(y, 7)] for r, x, y in pts]}
+                for k in WIDTH_KEYS:  # how wide the road is, for the router's wide-road rule
+                    if tags.get(k):
+                        rec[k] = tags.get(k)
+                roads.append(rec)
                 return
             if tags.get("railway") == "rail" and tags.get("service") not in RAIL_SERVICE_SKIP:
                 freight = tags.get("usage") == "freight" or "freight" in (tags.get("name") or "").lower()

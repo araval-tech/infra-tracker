@@ -187,8 +187,14 @@ METRO_KINDS = {"subway", "light_rail", "monorail"}
 WAY_KEYS = ("name", "name:en", "ref", "railway", "construction", "proposed", "construction:railway",
             "proposed:railway", "network", "operator", "colour", "layer", "bridge", "tunnel", "service", "usage",
             "start_date", "opening_date")
-STATION_KEYS = ("name", "name:en", "railway", "station", "public_transport", "construction", "proposed",
-                "construction:railway", "subway", "light_rail", "monorail", "network", "operator", "ref")
+STATION_KEYS = ("name", "name:en", "alt_name", "old_name", "official_name", "railway", "station", "public_transport",
+                "construction", "proposed", "construction:railway", "proposed:railway", "construction:public_transport",
+                "proposed:public_transport", "subway", "light_rail", "monorail", "train", "network", "operator", "ref",
+                "note")
+# lifecycle-prefixed station tags: a station being built or proposed mapped as `construction:railway=station` (or
+# `proposed:...`) with no plain railway=* tag, as Namma Metro's stations under works are
+LIFECYCLE_STATION = ("construction:railway", "proposed:railway", "planned:railway", "construction:public_transport",
+                     "proposed:public_transport")
 
 
 def _metroish(tags) -> bool:
@@ -225,6 +231,10 @@ def metro_station(tags) -> bool:
         return True
     if rw in ("construction", "proposed") and (kind == "station" or tags.get("construction:railway") == "station"):
         return True
+    if not rw and any(tags.get(k) == "station" for k in LIFECYCLE_STATION):
+        # a metro station under works or proposed, tagged with lifecycle prefixes only (never a suburban railway's:
+        # those say train=yes and name no metro)
+        return any(tags.get(k) == "yes" for k in METRO_KINDS) or _metroish(tags)
     return pt == "station" and (any(tags.get(k) == "yes" for k in METRO_KINDS) or _metroish(tags))
 
 
@@ -262,7 +272,8 @@ def extract_metro(pbf: Path, out: Path | None = None, log=print) -> dict:
         if n.location.valid():
             loc[n.id] = (round(n.location.lon, 7), round(n.location.lat, 7))
     stations: list[dict] = []
-    for n in osmium.FileProcessor(str(pbf), osmium.osm.NODE).with_filter(osmium.filter.KeyFilter("railway", "public_transport")):
+    for n in osmium.FileProcessor(str(pbf), osmium.osm.NODE).with_filter(osmium.filter.KeyFilter("railway", "public_transport",
+                                                                                                  *LIFECYCLE_STATION)):
         tags = n.tags
         if n.location.valid() and metro_station(tags):
             stations.append({"id": f"node/{n.id}", "tags": {k: tags.get(k) for k in STATION_KEYS if tags.get(k)},

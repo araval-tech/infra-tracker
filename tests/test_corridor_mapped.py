@@ -138,6 +138,52 @@ def test_marks_packages_and_chainage_checks():
     assert feats == {"segment", "station", "mark", "package"}
 
 
+def test_track_and_works_ways_join_into_one_line_kept_apart_by_kind():
+    """A line under works whose finished stretches contributors re-tagged (subway between construction ways): the
+    ways are followed end to end, nothing is estimated between them, and each stretch keeps its kind."""
+    metro = _metro()
+    metro["ways"][1]["tags"] = {"railway": "subway", "tunnel": "yes", "name": "A to C (Phase 4)"}   # re-tagged
+    _fc, built = M.build(_spec(), metro, _points())
+    b = built[0]
+    kinds = [p["kind"] for p in b["pieces"]]
+    assert "track" in kinds and kinds[-1] == "estimate" and kinds.count("estimate") == 1
+    track = [p for p in b["pieces"] if p["kind"] == "track"]
+    assert sum(D.line_km(p["coords"]) for p in track) == pytest.approx(0.977, abs=0.02)   # way 2 only
+    assert all(p["ways"] == [2] for p in track)
+    assert b["summary"]["gaps"] == []
+    # the whole line is as long as when every way had one kind
+    _fc, b0 = _build()
+    assert b["summary"]["drawn_km"] == pytest.approx(b0["summary"]["drawn_km"], abs=0.005)
+
+
+def test_station_at_an_official_distance_from_the_one_before():
+    st = _spec()["lines"][0]["stations"]
+    st[3] = {"name": "Delta", "source": "doc", "between": True, "after_km": 0.4, "after_source": "doc"}
+    _fc, b = _build(stations=st)
+    s = {x["name"]: x for x in b["stations"]}
+    assert s["Delta"]["chainage_km"] == pytest.approx(s["Charlie"]["chainage_km"] + 0.4, abs=0.002)
+    assert "0.4 km along the drawn line after Charlie" in s["Delta"]["position_source"]
+    st[3]["after_km"] = 50.0          # never past the next station
+    _fc, b = _build(stations=st)
+    s = {x["name"]: x for x in b["stations"]}
+    assert s["Delta"]["chainage_km"] < s["Echo"]["chainage_km"] and "held short of Echo" in s["Delta"]["position_source"]
+
+
+def test_package_boundary_at_a_station_and_stations_of_another_package():
+    marks = [{"id": "b", "kind": "boundary", "name": "Charlie station", "station": "Charlie", "offset_km": -0.1,
+              "source": "doc"}]
+    packages = [{"code": "P-1", "from": "Alpha", "to": "b", "source": "doc", "not_stations": ["Alpha"]},
+                {"code": "P-2", "from": "b", "to": "Echo", "source": "doc"}]
+    _fc, b = _build(marks=marks, packages=packages)
+    m = b["marks"][0]
+    charlie = next(x for x in b["stations"] if x["name"] == "Charlie")
+    assert m["chainage_km"] == pytest.approx(charlie["chainage_km"] - 0.1, abs=0.001)
+    assert "100 m short of its centre" in m["position_source"]
+    pk = {p["code"]: p for p in b["packages"]}
+    assert pk["P-1"]["stations"] == ["Bravo"]                     # Alpha is another package's (an extension's)
+    assert pk["P-2"]["stations"] == ["Charlie", "Delta", "Echo"]   # the package that builds the station has it
+
+
 def test_visible_gaps_are_flagged():
     a = [[77.0, LAT], [77.01, LAT]]
     b = [[77.016, LAT], [77.03, LAT]]     # about 590 m on
@@ -171,3 +217,37 @@ def test_street_context_keeps_roads_and_places_near_the_line():
 def test_write_context(tmp_path):
     p = M.write_context("x", {"roads": [], "places": []}, tmp_path)
     assert json.loads(p.read_text()) == {"roads": [], "places": []}
+
+
+def test_stations_under_works_tagged_with_lifecycle_prefixes():
+    """Namma Metro's stations under works carry construction:railway=station and no railway=* tag: the metro scan keeps
+    them (a suburban railway's, which names no metro, it does not), and a spec credits the tag it has."""
+    from infra_tracker import corridor_osm as O
+    uc = {"construction:railway": "station", "construction:public_transport": "station", "construction": "station",
+          "subway": "yes", "name": "Horamavu (u/c)", "network": "Namma Metro"}
+    assert O.metro_station(uc)
+    assert O.metro_station({"proposed:railway": "station", "proposed": "station", "name": "Kadabagere",
+                            "network": "Namma Metro"})
+    assert not O.metro_station({"construction:railway": "station", "train": "yes", "name": "Kanakanagar",
+                                "network": "Bengaluru Suburban Railway"})
+    metro = _metro()
+    metro["stations"].append({"id": "node/12", "tags": {**uc, "name": "Charlie (u/c)"}, "lon": _xy(2)[0], "lat": LAT})
+    st = _spec()["lines"][0]["stations"]
+    st[2] = {"name": "Charlie", "source": "doc", "osm": "node/12"}
+    _fc, built = M.build(_spec(stations=st), metro, _points())
+    c = next(x for x in built[0]["stations"] if x["name"] == "Charlie")
+    assert c["confidence"] == "osm" and "construction:railway=station" in c["position_source"]
+
+
+def test_propose_matches_lifecycle_nodes_and_other_names():
+    metro = _metro()
+    metro["stations"] += [
+        {"id": "node/12", "tags": {"construction:railway": "station", "name": "Charlie (u/c)", "subway": "yes"},
+         "lon": _xy(2)[0], "lat": LAT},
+        {"id": "node/13", "tags": {"railway": "station", "station": "subway", "name": "S.G. Palya",
+                                   "alt_name": "Delta"}, "lon": _xy(3)[0], "lat": LAT},
+    ]
+    res = M.propose(["Alpha", "Charlie", "Delta"], metro, {}, (76.9, 28.4, 77.2, 28.6))
+    rows = {r["name"]: r for r in res["stations"]}
+    assert rows["Charlie"]["osm"] == "node/12" and rows["Charlie"]["kind"] == "works" and rows["Charlie"]["score"] == 0
+    assert rows["Delta"]["osm"] == "node/13" and rows["Delta"]["kind"] == "running" and rows["Delta"]["score"] == 1

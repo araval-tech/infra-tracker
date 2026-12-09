@@ -561,6 +561,22 @@ pages = 40
   quote = "Aero City to Tughlakabad 23.622"
   note = "Table 2.2, Phase IV Part A priority corridors; Table 2.3 splits it into 19.343 km underground and 4.279 km elevated"
 
+# --- Bengaluru Pink Line (Reach 6): BMRCL's Social Impact Assessment and Resettlement Plan (March 2021), on its own
+# site. A PDF: its text is stored (metro_curated.fetch_doc, `pages`). The line's length, Kalena Agrahara to Nagavara.
+[[doc]]
+url = "https://english.bmrc.co.in:8282/English/uploads/environment/english/FileUploads/fcdfbf43-e609-4d37-a1f9-8687dab717de%24%40%21%21%40%241.SIA_RAP_Reach6.pdf"
+source = "corp"
+title = "BMRCL: Social Impact Assessment and Resettlement Plan for Reach 6 (March 2021)"
+published = "2021-03-01"
+pages = 20
+
+  [[doc.fact]]
+  subject = "line:bmrcl-pink-line"
+  field = "length_km"
+  value = { number = 21.255 }
+  quote = "The Metro R6 line of Phase II of Bengaluru Metro Rail Corporation Limited (BMRCL) from Kalena Agrahara to Nagavara, covering 21.255 kms"
+  note = "section 1.2: the elevated stretch is 7.50 km and the underground stretch 13.755 km; Table 1 lists the 18 stations"
+
 # --- Delhi Metro: line lengths and running status in official text we hold -----------------------------------------
 [[doc]]
 url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1774960"

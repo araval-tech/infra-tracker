@@ -1,0 +1,506 @@
+# Namma Metro (Bengaluru) lines being built, mapped station by station (src/infra_tracker/corridor_mapped.py), the way
+# the owner approved for Delhi's Golden Line (config/corridor_drawings/delhi-golden-line.toml). Held off the site until
+# the owner approves the city (TRACKER_CORRIDOR_PREVIEW=bengaluru-metro-lines shows them in a local review build).
+# Replaces the traced lines of namma-metro.toml (held back since 9 December 2026).
+#
+# Names: BMRCL's own list of its works (english.bmrc.co.in, "Metro network", ongoing projects: every package with its
+# stations in order), its Environmental Impact Assessments and Resettlement Plans (Phase 2A, 2B: disclosed by JICA;
+# Reach 6: on BMRCL's site), and the Phase 3 DPR's executive summary (on BMRCL's site). Positions: OpenStreetMap
+# station nodes matched by hand to each official name (Namma Metro's stations under works are mapped as
+# construction:railway=station, Phase 3's as proposed:railway=station), else an estimate marked as such. Lines: the
+# OpenStreetMap ways of each corridor, whatever their railway tag (contributors have re-tagged most of the Blue Line
+# and all of the Pink Line as finished subway track). No agency drawing with coordinates is public for these lines.
+#
+# Not here: Phase 3A (Sarjapur – Hebbal). No official station list is public: BMRCL's site lists no Phase 3A station,
+# the Union Cabinet has not sanctioned it, and the station names in circulation come from news reports only.
+id = "bengaluru-metro-lines"
+title = "Namma Metro lines being built, station by station"
+city = "Bengaluru"
+area = "bengaluru"
+system = "namma-metro"
+agency = "BMRCL"
+method = "stations"
+names_credit = "BMRCL (its list of works, EIAs, Resettlement Plans and DPRs)"
+out = "data/corridors/bengaluru-metro-lines.geojson"
+publish = false
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "bmrcl"
+title = "BMRCL: Metro network, ongoing projects (its list of works by package, read 9 December 2026)"
+url = "https://english.bmrc.co.in/metro-network/"
+where = "Phase 2A: \"Central Silk Board To Kadubeesanahalli\" (M/s Afcons Infrastructure Ltd., 9.9 km): \"Central Silk Board,HSR Layout ,Agara,Ibbalur,Bellandur ,Kadubeesanahalli\"; \"Kodibeesanahalli To K.R. Puram\" (M/s Shankaranarayana Constructions Private Limited, 9.85 km): \"Kodibeesanahalli ,Marathahalli ,ISRO,Doddanekundi,DRDO Sports Complex,Saraswathi Nagar,K.R. Puram\". Phase 2B (M/s NCC Ltd): \"Kasturi Nagar,Horamavu,HRBR Layout,Kalyan Nagar,HBR Layout,Nagawara ,Veeranna Palya ,Kempapura\" (11.35 km); \"Hebbal ,Kodigehalli ,Jakkur Cross,Yelahanka ,Bagalur Cross\" (11.68 km); \"Bettahalasuru ,Doddajala ,Airport City ,KIA Terminal\" (15.41 km). Pink: \"R6 (Elevated)\" \"Kalena Agrahara,Hulimavu , I.I.M.B,J.P. Nagar 4th Phase,Tavarekere\" (7.37 km); R6 underground: \"Dairy Circle,Lakkasandra ,Langford Town\" (M/s Afcons Infrastructure Ltd., 3.65 km), \"Rashtriya Military School,M.G. Road,Shivajinagar\" (M/s Larsen & Toubro Ltd, 2.76 km), \"Cantonment Railway Station,Pottery Town\" (M/s Larsen & Toubro Ltd, 2.88 km), \"Tannery Road,Venkateshpura ,Kadugondanahalli ,Nagawara\" (M/s ITD CEMINDIA JV, 4.59 km); Yellow: \"Bommanahalli ,Central Silk Board,BTM Layout,Jayadeva Hospital,Ragigudda ,R.V. Road\""
+
+[[sources]]
+id = "pib2a2b"
+title = "PIB, 20 April 2021: Cabinet approves Bangalore Metro Rail Project Phase 2A and Phase 2B"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1712859"
+where = "\"Phase 2A (Central Silk Board Junction to K.R. Puram) and Phase 2B (K.R. Puram to Airport via Hebbal Junction) of total length 58.19 km\""
+
+[[sources]]
+id = "eia2a"
+title = "BMRCL: Environmental Impact Assessment, Bengaluru Metro Rail Project Phase 2A (Outer Ring Road Metro Line), June 2020, prepared for ADB (disclosed by JICA)"
+url = "https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/c8h0vm0000fajvrv-att/c8h0vm0000fc3pz3.pdf"
+where = "\"The corridor proposed is from terminal station at CSB to terminal station at KR Puram ... the other stations being HSR Layout, Agara Lake, Ibbalur, Bellandur, Kadubeesanahalli, Kodibeesanahalli, Marathahalli, ISRO, Doddenakundi, DRDO Sports Complex and Saraswathi Nagar\"; \"The 13 Stations include two interchange stations at CSB Junction and K R Puram providing connectivity to Reach 5 and Reach 1extension of Phase 2\"; Table E-1: P1 \"from Central Silk Board to Kadubeesanahalli\" 9859 m, 6 stations; P2 \"from Kodibeesanahalli to KR Puram\" 9774 m, 7 stations"
+
+[[sources]]
+id = "rp2a"
+title = "BMRCL: Draft Due Diligence cum Resettlement Plan, Phase 2A Outer Ring Road, Silk Board to K.R. Puram, September 2020, prepared for ADB (disclosed by JICA)"
+url = "https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/c8h0vm0000fajvrv-att/c8h0vm0000fc3pz7.pdf"
+where = "Table 1-1, List of Stations, chainage in m: \"Start of the Corridor 0.000\", \"Central Silk Board 413.840\", \"Kadubeesanahalli 8117.297\", \"Kodibisanahalli 9970.612\", \"Mahadevapura 15906.210\", \"K.R Puram 17133.392\""
+
+[[sources]]
+id = "eia2b"
+title = "BMRCL: Environmental Impact Assessment, Bengaluru Metro Rail Project Phase 2B (Airport Metro Line), KR Puram to Kempegowda International Airport, June 2020, prepared for ADB (disclosed by JICA)"
+url = "https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/c8h0vm0000fajvrv-att/c8h0vm0000fc3q01.pdf"
+where = "\"The corridor proposed is from terminal station at KR Puram to KIA Terminals station. The other stations are Kasturi Nagar, Horamavu, HRBR Layout, Kalyan Nagar, HBR Layout, Nagawara, Veerannapalya, Kempapura, Hebbal, Kodigehalli, Jakkur Cross, Yelahanka, Bagalur Cross, Bettahalasuru, Doddajala, and Airport City.\"; \"Nagawara station which is located on the Airport line of Phase-2B between KR Puram & Hebbal is proposed as interchange station to Reach-6 (UG) between Gottigere- Nagawara\"; Table E-1: P1 \"from KR Puram to Kempapura Cross Metro Station\" 11003 m, P2 \"from Kempapura Cross Metro Station to Bagalur Cross Station\" 11678 m, P3 \"from Bagalur Cross Station to Kempegowda International Airport\" 15011 m"
+
+[[sources]]
+id = "rp2b"
+title = "BMRCL: Draft Resettlement Plan, Phase 2B K.R. Puram to Airport, September 2020, prepared for ADB (disclosed by JICA)"
+url = "https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/c8h0vm0000fajvrv-att/c8h0vm0000fc3q04.pdf"
+where = "Table 1-1, List of Stations, chainage in m: \"Kasturi Nagar 1,555.220\", \"Nagawara 7,508.790\", \"Kempapura 9,964.250\", \"Hebbal 11,223.430\", \"Yelahanka 17,842.930\", \"Bagalur Cross 20,022.280\", \"Bettahalasuru 23,819.287 3.797\", \"Trumpet Junction 28,736.530\", \"Airport City 33,795.170\", \"KIA Terminal 36,267.250\""
+
+[[sources]]
+id = "dpr2b"
+title = "BMRCL: DPR for Phase 2B, Executive Summary (on BMRCL's site)"
+url = "https://english.bmrc.co.in:8282/English/uploads/projectprogress/english/FileUploads/7c4b3963-1d6c-4610-a6be-2b8a4a23ac43%24%40%21%21%40%24Phase-2B%20DPR%20Executive%20Summary.pdf"
+where = "Table 0.3: \"K R Puram 17.133(Phase 2A)/ -1.294 (Phase 2B)\" (the 2B chainages start 1.294 km past K.R. Puram)"
+
+[[sources]]
+id = "sia-r6"
+title = "BMRCL: Social Impact Assessment and Resettlement Plan for Reach 6, March 2021, prepared for EIB and AIIB (on BMRCL's site)"
+url = "https://english.bmrc.co.in:8282/English/uploads/environment/english/FileUploads/fcdfbf43-e609-4d37-a1f9-8687dab717de%24%40%21%21%40%241.SIA_RAP_Reach6.pdf"
+where = "\"The Metro R6 line of Phase II of Bengaluru Metro Rail Corporation Limited (BMRCL) from Kalena Agrahara to Nagavara, covering 21.255 kms include(a) elevated and (b) underground sections. The elevated stretch is 7.50 kms. And the underground stretch is 13.755 kms.\"; Table 1, List of Stations, chainage in m: \"Kalena Agrahara 411\", \"Jayadeva Junction 5414\", \"Tavarekere 6777\", \"Dairy Circle 7929\", \"MG Road 12020\", \"Cantonment Railway Station 14405\", \"Nagavara 20995\", \"End of the Corridor 21255\""
+
+[[sources]]
+id = "eia-r6"
+title = "BMRCL: Environmental Impact Assessment, Bangalore Metro Rail Project Line R6, August 2017, prepared for EIB and AIIB (EIB's register)"
+url = "https://www.eib.org/attachments/registers/143756287.pdf"
+where = "\"reaches Kamraj Road where the M G Road underground station of this line is situated which is integrated with the elevated M G Road station of Phase-I\""
+
+[[sources]]
+id = "dpr3"
+title = "BMRCL: Detailed Project Report for Phase 3 corridors of Bangalore Metro (RITES), Final DPR, Executive Summary (on BMRCL's site)"
+url = "https://english.bmrc.co.in:8282/English/uploads/projectprogress/english/fileuploads/1731666580085%24%40%21%21Executive%20summary%20-%20Phase%203.pdf"
+where = "TABLE 0.19, List of Stations, chainages in m: Corridor 1 \"JP Nagar 4th Phase 42\" ... \"Kempapura 31581\"; Corridor 2 \"Hosahalli 0\" ... \"Kadabagere 11590\"; TABLE 0.18: \"Common station with Phase 2 Metro ... i.e., J P Nagar 4th Phase Station\", \"Station with common concourse & having connectivity with both corridors ... i.e., Sumanahalli Cross Station\", \"connectivity through paid concourse) i.e., J P Nagar Metro Station\", \"connectivity through Paid Concourse area) i.e., Mysore Road Metro Station\", \"connectivity through paid concourse) i.e., Peenya Station\"; \"At Kempapura Station, track Integration with under construction Phase 2B corridor is planned\"; \"Kempapura ... (including Phase 2B Station platforms)\"; corridor 2 runs \"from Hosahalli Metro station to Kadabagere\""
+
+[[sources]]
+id = "pib3"
+title = "PIB, 16 August 2024: Cabinet approves two corridors of Bangalore Metro Rail Project Phase-3 project for 44.65 km with 31 stations"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2046079"
+where = "\"Corridor-1 from JP Nagar 4thPhase to Kempapura (along Outer Ring Road West) for a length of 32.15 Km with 22 stations and Corridor-2 from Hosahalli to Kadabagere (along Magadi Road) for a length of 12.50 Km with 9 stations\""
+
+[[sources]]
+id = "pkg"
+title = "Our package records (config/metro_packages.toml: The Metro Rail Guy's contract tables for Phase 2A, 2B and Phase 2, tier \"specialist\"): package codes, titles and contractors, text only"
+where = "\"Phase 2A/P1/60(A)\" \"Construction of 9.859 km viaduct, 6 elevated stations, and 2.84 km Central Silk Board flyover\" (Afcons Infrastructure); \"Phase 2A/P2/60(B)\" \"Construction of 9.774 km elevated viaduct from chainage 9859.000 m to 18236.000 m, 7 elevated\" stations (Shankaranarayana Constructions); \"Phase 2B/P1\" \"Construction of 11.003 km viaduct and 8 stations from Kasturi Nagar to Kempapura\", \"Phase 2B/P2\" \"Construction of 11.678 km viaduct and 5 stations from Hebal to Bagalur Cross\", \"Phase 2B/P3\" \"Construction of 15.011 km viaduct and 2 stations at Bettahalasuru and Doddajala\" (NCC Ltd.); \"Construction of at-grade and underground tunnel and KIAL Terminals station\" (AIC Infrastructures); Reach 6 (Elevated) \"Construction of Gottigere – Swagath Road Cross (viaduct & 5\" stations (GR Infraprojects); \"RT-01: Construction of South Ramp at Dairy Circle – Vellara Junction\" (Afcons Infrastructure); \"RT-02: Construction of Vellara Junction – Shivajianagar (underground tunnels & 3\" stations (Larsen & Toubro); \"RT-03: Construction of Shivajinagar – Tannery Road (underground tunnels & 2\" stations (Larsen & Toubro); \"RT-04: Construction of Tannery Road – North Ramp at Nagawara\" (ITD Cementation)"
+
+# ---------------------------------------------------------------------------------------------------------------------
+[[lines]]
+id = "blue"
+name = "Blue Line: Central Silk Board – K.R. Puram – Airport (Phase 2A and 2B)"
+metro_line = "bmrcl-blue-line"
+official_km = 58.19
+km_source = "pib2a2b"
+# the line between its end stations; the sanctioned 58.19 km also counts the lines to the depots (Phase 2A's "line
+# length of 19.75 km" runs "up to the depot", eia2a), so the drawn line is shorter by about 4 km
+# Phase 2A's main line and Phase 2B's, on OpenStreetMap: works (railway=construction) and stretches contributors have
+# re-tagged as finished subway track. Left out: the Kodibeesanahalli pocket track (1551136769), the line to
+# Baiyappanahalli depot (1491576189, 1576370523-1576370529, 1590587951) and the line to the airport depot (1551139140).
+osm_ways = [1551136768, 1551136770, 1590069916, 1590069917, 1590069918, 1590069919, 1352497596, 1352497597,
+            1491576190, 1491576192,
+            1551139143, 1551139144, 1551139142, 1551115537, 1551115534, 1551115535, 1551115536, 1513970761, 1513970762,
+            1513970759, 1513970760, 1352497599, 1352497600, 1352497601, 1352497602, 1551139141, 1508372375, 1508372376,
+            1508372377, 1508372378, 1508372379, 1508372380, 1352497603, 1352497604, 1352497605, 1352497606, 1352497607,
+            1352497608, 1508372405, 1508372406, 1508372403, 1508372404, 1352497609, 1352497610, 1352497611, 1352497612,
+            1352497613, 1352497614, 1453138174, 1453138175, 1508372407, 1303212363, 1418361938, 1352497615, 1352497616]
+structure = "elevated"
+
+stations = [
+  { name = "Central Silk Board", source = ["bmrcl", "eia2a"], osm = "node/9953937121", interchange = ["Yellow Line"], note = "\"interchange stations at CSB Junction and K R Puram providing connectivity to Reach 5 and Reach 1extension of Phase 2\" (eia2a); Reach 5 is the Yellow Line, on whose list BMRCL also names Central Silk Board" },
+  { name = "HSR Layout", source = ["bmrcl", "eia2a"], osm = "node/9918955262" },
+  { name = "Agara", source = ["bmrcl"], osm = "node/9918955261", note = "\"Agara Lake\" in eia2a and on OpenStreetMap" },
+  { name = "Ibbalur", source = ["bmrcl", "eia2a"], osm = "node/9918955260", note = "\"InMobi Ibbaluru\" on OpenStreetMap" },
+  { name = "Bellandur", source = ["bmrcl", "eia2a"], osm = "node/9918955259", note = "\"Prestige Bellandur\" on OpenStreetMap" },
+  { name = "Kadubeesanahalli", source = ["bmrcl", "eia2a"], osm = "node/9918955258", note = "\"Embassy Tech Village Kadubeesanahalli\" on OpenStreetMap" },
+  { name = "Kodibeesanahalli", source = ["bmrcl", "eia2a"], osm = "node/9918955257", note = "\"Kodibisanahalli\" in rp2a and on OpenStreetMap" },
+  { name = "Marathahalli", source = ["bmrcl", "eia2a"], osm = "node/9918955256" },
+  { name = "ISRO", source = ["bmrcl", "eia2a"], osm = "node/9918955255" },
+  { name = "Doddanekundi", source = ["bmrcl"], osm = "node/9918955254", note = "\"Doddenakundi\" in eia2a; \"Doddanakundi\" on OpenStreetMap" },
+  { name = "DRDO Sports Complex", source = ["bmrcl", "eia2a"], osm = "node/9918955253", note = "\"Bagmane DRDO Sports Complex\" on OpenStreetMap" },
+  { name = "Saraswathi Nagar", source = ["bmrcl", "eia2a"], osm = "node/9918955252", note = "\"Mahadevapura\" in rp2a" },
+  { name = "K.R. Puram", source = ["bmrcl", "eia2a"], osm = "node/4548677812", interchange = ["Purple Line"], note = "\"Krishnarajapuram\" on OpenStreetMap, beside the Purple Line's Krishnarajapura station; Reach 1's extension (eia2a) is the Purple Line's" },
+  { name = "Kasturi Nagar", source = ["bmrcl", "eia2b"], osm = "node/9919651249", note = "\"Kasturinagara\" on OpenStreetMap" },
+  { name = "Horamavu", source = ["bmrcl", "eia2b"], osm = "node/9919651248" },
+  { name = "HRBR Layout", source = ["bmrcl", "eia2b"], osm = "node/9919651247" },
+  { name = "Kalyan Nagar", source = ["bmrcl", "eia2b"], osm = "node/9919651246" },
+  { name = "HBR Layout", source = ["bmrcl", "eia2b"], osm = "node/9919651245" },
+  { name = "Nagawara", source = ["bmrcl", "eia2b"], osm = "node/9919651244", interchange = ["Pink Line"], note = "\"proposed as interchange station to Reach-6 (UG) between Gottigere- Nagawara\" (eia2b)" },
+  { name = "Veeranna Palya", source = ["bmrcl"], osm = "node/9919651243", note = "\"Veerannapalya\" in eia2b and on OpenStreetMap" },
+  { name = "Kempapura", source = ["bmrcl", "eia2b"], osm = "node/9919651242", interchange = ["Phase 3: J.P. Nagar 4th Phase – Kempapura"], note = "the Phase 3 corridor's end station, built \"including Phase 2B Station platforms\" (dpr3)" },
+  { name = "Hebbal", source = ["bmrcl", "eia2b"], osm = "node/9919651220" },
+  { name = "Kodigehalli", source = ["bmrcl", "eia2b"], osm = "node/9919741631" },
+  { name = "Jakkur Cross", source = ["bmrcl", "eia2b"], osm = "node/11023074908" },
+  { name = "Yelahanka", source = ["bmrcl", "eia2b"], osm = "node/9919741629" },
+  { name = "Bagalur Cross", source = ["bmrcl", "eia2b"], osm = "node/9919741628" },
+  { name = "Bettahalasuru", source = ["bmrcl", "eia2b"], between = true, after_km = 3.797, after_source = "rp2b", note = "no station node on OpenStreetMap; BMRCL's Resettlement Plan puts it 3.797 km past Bagalur Cross (chainage 23,819 m against 20,022 m)" },
+  { name = "Doddajala", source = ["bmrcl", "eia2b"], osm = "node/9919741626", note = "\"Trumpet Junction\" in rp2b" },
+  { name = "Airport City", source = ["bmrcl", "eia2b"], osm = "node/9919741625" },
+  { name = "KIA Terminal", source = ["bmrcl"], osm = "node/9919741624", note = "\"KIA Terminals\" in eia2b; \"KIAL Terminals\" on OpenStreetMap" },
+]
+
+[[lines.marks]]
+id = "p1-p2"
+kind = "boundary"
+name = "chainage 9.859 km"
+station = "Kodibeesanahalli"
+offset_km = -0.112
+source = ["rp2a", "pkg"]
+note = "package 2A-P2 runs \"from chainage 9859.000 m\" (pkg), 112 m before Kodibeesanahalli station (chainage 9,970.612 m, rp2a)"
+
+[[lines.packages]]
+code = "2A-P1"
+from = "Central Silk Board"
+to = "p1-p2"
+title = "Central Silk Board to Kadubeesanahalli: viaduct and 6 elevated stations (and the Central Silk Board flyover)"
+km = 9.859
+contractor = "Afcons Infrastructure"
+record = "tmrg:82c1cae32c"
+kind = "elevated"
+source = ["bmrcl", "eia2a", "pkg"]
+
+[[lines.packages]]
+code = "2A-P2"
+from = "p1-p2"
+to = "K.R. Puram"
+title = "Kodibeesanahalli to K.R. Puram: viaduct and 7 elevated stations (on to chainage 18.236 km, toward Baiyappanahalli depot)"
+km = 9.774
+contractor = "Shankaranarayana Constructions"
+record = "tmrg:ab874f7a66"
+kind = "elevated"
+source = ["bmrcl", "eia2a", "pkg"]
+
+[[lines.packages]]
+code = "2B-P1"
+from = "K.R. Puram"
+to = "Kempapura"
+title = "K.R. Puram to Kempapura: viaduct and 8 stations, Kasturi Nagar to Kempapura (and the link to Baiyappanahalli)"
+km = 11.003
+contractor = "NCC Ltd"
+record = "tmrg:f993967319"
+kind = "elevated"
+source = ["bmrcl", "eia2b", "pkg"]
+
+[[lines.packages]]
+code = "2B-P2"
+from = "Kempapura"
+to = "Bagalur Cross"
+title = "Kempapura to Bagalur Cross: viaduct and 5 stations, Hebbal to Bagalur Cross"
+km = 11.678
+contractor = "NCC Ltd"
+record = "tmrg:a3f20efa2f"
+kind = "elevated"
+source = ["bmrcl", "eia2b", "pkg"]
+
+[[lines.packages]]
+code = "2B-P3"
+from = "Bagalur Cross"
+to = "KIA Terminal"
+title = "Bagalur Cross to the airport: viaduct and the stations at Bettahalasuru and Doddajala (BMRCL lists Airport City and KIA Terminal on this stretch; the KIAL Terminals station and its tunnel are a separate contract, AIC Infrastructures)"
+km = 15.011
+contractor = "NCC Ltd"
+record = "tmrg:a510a3e541"
+kind = "elevated"
+source = ["bmrcl", "eia2b", "pkg"]
+
+# official chainages along the line from Central Silk Board: Phase 2A's less 0.414 km (its chainage 0 is 413.840 m
+# before Central Silk Board, rp2a); Phase 2B's plus 18.014 km (K.R. Puram at 16.720 km, and 2B's chainage 0 1.294 km
+# past it, dpr2b). Checks, never forced on the line.
+[[lines.chainages]]
+what = "Kodibeesanahalli"
+km = 9.557
+source = "rp2a"
+note = "9,970.612 m less 413.840 m"
+
+[[lines.chainages]]
+what = "K.R. Puram"
+km = 16.72
+source = "rp2a"
+note = "17,133.392 m less 413.840 m"
+
+[[lines.chainages]]
+what = "Nagawara"
+km = 25.523
+source = ["rp2b", "dpr2b"]
+note = "16.720 + 1.294 + 7.509 km"
+
+[[lines.chainages]]
+what = "Hebbal"
+km = 29.237
+source = ["rp2b", "dpr2b"]
+note = "16.720 + 1.294 + 11.223 km"
+
+[[lines.chainages]]
+what = "Bagalur Cross"
+km = 38.036
+source = ["rp2b", "dpr2b"]
+note = "16.720 + 1.294 + 20.022 km"
+
+[[lines.chainages]]
+what = "KIA Terminal"
+km = 54.281
+source = ["rp2b", "dpr2b"]
+note = "16.720 + 1.294 + 36.267 km"
+
+# ---------------------------------------------------------------------------------------------------------------------
+[[lines]]
+id = "pink"
+name = "Pink Line: Kalena Agrahara – Nagawara (Reach 6)"
+metro_line = "bmrcl-pink-line"
+official_km = 21.255
+km_source = "sia-r6"
+# one track of the line on OpenStreetMap (Kalena Agrahara to Nagawara; the other track's ways where this one is not
+# mapped, 1531451467 and 1578505496), all of it tagged finished subway track: the elevated stretch opened on 13 November
+# 2026 and contributors have tagged the tunnels the same way. Crossovers and the terminal's siding left out.
+osm_ways = [1458248172, 1578505494, 1531451466, 1189299286, 1531451458, 1458248174, 1531451456, 1531451467, 1578505496,
+            1531451472, 1509722640, 1080802067, 1458248170, 1080802068, 1072928584]
+structure = "underground"
+stretches = [
+  { from = "Kalena Agrahara", to = "Hulimavu", structure = "elevated" },
+  { from = "Hulimavu", to = "IIMB", structure = "elevated" },
+  { from = "IIMB", to = "J.P. Nagar 4th Phase", structure = "elevated" },
+  { from = "J.P. Nagar 4th Phase", to = "Jayadeva Hospital", structure = "elevated" },
+  { from = "Jayadeva Hospital", to = "Tavarekere", structure = "elevated" },
+]
+
+stations = [
+  { name = "Kalena Agrahara", source = ["bmrcl", "sia-r6"], osm = "node/9906325548", note = "\"Gottigere\" in the 2017 EIA (eia-r6)" },
+  { name = "Hulimavu", source = ["bmrcl", "sia-r6"], osm = "node/9906325549" },
+  { name = "IIMB", source = ["sia-r6"], osm = "node/9906325550", note = "\"I.I.M.B\" in BMRCL's list; \"Bilekahalli-I.I.M.B\" on OpenStreetMap" },
+  { name = "J.P. Nagar 4th Phase", source = ["bmrcl"], osm = "node/10121124397", interchange = ["Phase 3: J.P. Nagar 4th Phase – Kempapura"], note = "\"JP Nagar-IV Phase\" in sia-r6; \"N.S. Palya - J.P. Nagar 4th Phase\" on OpenStreetMap; Phase 3's first station is a \"Common station with Phase 2 Metro\" here (dpr3)" },
+  { name = "Jayadeva Hospital", source = ["bmrcl", "sia-r6"], osm = "node/3302642058", note = "\"Jayadeva Junction\" in sia-r6; BMRCL lists it with the Yellow Line's stations and builds it under that line's contract; no official document we hold calls it an interchange" },
+  { name = "Tavarekere", source = ["bmrcl", "sia-r6"], osm = "node/9906325542", note = "\"Swagath Road Cross\" in eia-r6; \"S.G. Palya (Suddagunte Palya)\" on OpenStreetMap, which gives Tavarekere as its other name" },
+  { name = "Dairy Circle", source = ["bmrcl", "sia-r6"], osm = "node/4969383807" },
+  { name = "Lakkasandra", source = ["bmrcl", "sia-r6"], osm = "node/1578382496", note = "\"MICO Industries\" in eia-r6" },
+  { name = "Langford Town", source = ["bmrcl", "sia-r6"], osm = "node/4969391953" },
+  { name = "Rashtriya Military School", source = ["bmrcl", "sia-r6"], osm = "node/1578382785", note = "\"Vellara\" in eia-r6" },
+  { name = "M.G. Road", source = ["bmrcl"], osm = "node/4698518654", interchange = ["Purple Line"], note = "\"MG Road\" in sia-r6; \"integrated with the elevated M G Road station of Phase-I\" (eia-r6)" },
+  { name = "Shivajinagar", source = ["bmrcl"], osm = "node/1579059716", note = "\"Shivaji Nagar\" in sia-r6" },
+  { name = "Cantonment Railway Station", source = ["bmrcl", "sia-r6"], osm = "node/13800769520", note = "\"Cantonment\" on OpenStreetMap" },
+  { name = "Pottery Town", source = ["bmrcl", "sia-r6"], osm = "node/13800769513" },
+  { name = "Tannery Road", source = ["bmrcl", "sia-r6"], osm = "node/1578382143" },
+  { name = "Venkateshpura", source = ["bmrcl", "sia-r6"], osm = "node/1579059713", note = "\"Venkateshapura\" on OpenStreetMap" },
+  { name = "Kadugondanahalli", source = ["bmrcl", "sia-r6"], osm = "node/1579059710", note = "\"Kadugundanahalli\" on OpenStreetMap; \"Arabic College\" in eia-r6" },
+  { name = "Nagawara", source = ["bmrcl"], osm = "node/4975616695", interchange = ["Blue Line"], note = "\"Nagavara\" in sia-r6; the Blue Line's Nagawara is \"proposed as interchange station to Reach-6\" (eia2b)" },
+]
+
+# where the line goes underground: OpenStreetMap's viaduct way meets its tunnel way there; BMRCL's elevated stretch
+# is 7.50 km from the start of the corridor (checked below, not forced)
+[[lines.marks]]
+id = "ramp-south"
+kind = "ramp"
+name = "South ramp (Dairy Circle)"
+osm_junction = [1531451472, 1509722640]
+source = ["sia-r6", "pkg"]
+note = "the ramp contract RT-01 starts at: \"South Ramp at Dairy Circle\" (pkg)"
+
+[[lines.marks]]
+id = "rt01-rt02"
+kind = "boundary"
+name = "Vellara Junction"
+station = "Rashtriya Military School"
+offset_km = -0.15
+source = ["bmrcl", "pkg"]
+note = "RT-01 runs to Vellara Junction and RT-02 builds the station there, Rashtriya Military School (bmrcl lists it with RT-02's stations); drawn 150 m short of the station's centre"
+
+[[lines.marks]]
+id = "rt03-rt04"
+kind = "boundary"
+name = "Tannery Road station"
+station = "Tannery Road"
+offset_km = -0.15
+source = ["bmrcl", "pkg"]
+note = "RT-03 runs to Tannery Road and RT-04 builds the station (bmrcl lists it with RT-04's stations); drawn 150 m short of the station's centre"
+
+[[lines.packages]]
+code = "R6-Elevated"
+from = "Kalena Agrahara"
+to = "ramp-south"
+title = "Kalena Agrahara to Tavarekere: viaduct and 5 elevated stations (Jayadeva Hospital, shared with the Yellow Line, under that line's contract)"
+km = 7.37
+contractor = "GR Infraprojects"
+record = "tmrg:4c2a68259d"
+kind = "elevated"
+source = ["bmrcl", "pkg"]
+
+[[lines.packages]]
+code = "RT-01"
+from = "ramp-south"
+to = "rt01-rt02"
+title = "South ramp at Dairy Circle to Vellara Junction: tunnels and 3 underground stations"
+km = 3.65
+contractor = "Afcons Infrastructure"
+record = "tmrg:5706639fab"
+kind = "underground"
+source = ["bmrcl", "pkg"]
+
+[[lines.packages]]
+code = "RT-02"
+from = "rt01-rt02"
+to = "Shivajinagar"
+title = "Vellara Junction to Shivajinagar: tunnels and 3 underground stations"
+km = 2.76
+contractor = "Larsen & Toubro"
+record = "tmrg:211fcedde1"
+kind = "underground"
+source = ["bmrcl", "pkg"]
+
+[[lines.packages]]
+code = "RT-03"
+from = "Shivajinagar"
+to = "rt03-rt04"
+title = "Shivajinagar to Tannery Road: tunnels and 2 underground stations"
+km = 2.88
+contractor = "Larsen & Toubro"
+record = "tmrg:e77198dbd6"
+kind = "underground"
+source = ["bmrcl", "pkg"]
+
+[[lines.packages]]
+code = "RT-04"
+from = "rt03-rt04"
+to = "Nagawara"
+title = "Tannery Road to the north ramp at Nagawara: tunnels and 4 underground stations"
+km = 4.59
+contractor = "ITD Cementation"
+record = "tmrg:430381ee79"
+kind = "underground"
+source = ["bmrcl", "pkg"]
+
+# official chainages along the line from Kalena Agrahara: sia-r6's less 0.411 km (its chainage 0 is the start of the
+# corridor, 411 m before Kalena Agrahara)
+[[lines.chainages]]
+what = "Tavarekere"
+km = 6.366
+source = "sia-r6"
+note = "6,777 m less 411 m"
+
+[[lines.chainages]]
+what = "ramp-south"
+km = 7.089
+source = "sia-r6"
+note = "the elevated stretch's 7.50 km less 411 m"
+
+[[lines.chainages]]
+what = "M.G. Road"
+km = 11.609
+source = "sia-r6"
+note = "12,020 m less 411 m"
+
+[[lines.chainages]]
+what = "Nagawara"
+km = 20.584
+source = "sia-r6"
+note = "20,995 m less 411 m"
+
+# ---------------------------------------------------------------------------------------------------------------------
+[[lines]]
+id = "p3-c1"
+name = "Phase 3: J.P. Nagar 4th Phase – Kempapura"
+metro_line = "bmrcl-p3-jp-nagar-kempapura"
+official_km = 32.15
+km_source = ["pib3", "dpr3"]
+# the corridor as OpenStreetMap contributors propose it (railway=proposed), whose station nodes carry the DPR's names
+osm_ways = [1357778846, 1357778845, 1357778848]
+structure = "elevated"
+
+stations = [
+  { name = "JP Nagar 4th Phase", source = ["dpr3"], osm = "node/10121124397", interchange = ["Pink Line"], note = "a \"Common station with Phase 2 Metro\" (dpr3): placed at the Pink Line's station, \"N.S. Palya - J.P. Nagar 4th Phase\" on OpenStreetMap" },
+  { name = "JP Nagar 5th Phase", source = ["dpr3"], osm = "node/10121124395" },
+  { name = "JP Nagar", source = ["dpr3"], osm = "node/10121124396", interchange = ["Green Line"], note = "\"connectivity through paid concourse) i.e., J P Nagar Metro Station\" (dpr3): the Green Line's Jaya Prakash Nagar station" },
+  { name = "Kadirenahalli", source = ["dpr3"], osm = "node/10121124393" },
+  { name = "Kamakya Junction", source = ["dpr3"], osm = "node/10121124394", note = "\"Kamakhya Junction\" on OpenStreetMap" },
+  { name = "Hosakerehalli", source = ["dpr3"], osm = "node/10121124391" },
+  { name = "Dwaraka Nagar", source = ["dpr3"], osm = "node/10121124392", note = "\"Dwarka Nagar\" on OpenStreetMap" },
+  { name = "Mysore Road", source = ["dpr3"], osm = "node/10121124389", interchange = ["Purple Line"], note = "\"Mysuru Road\" on OpenStreetMap; \"connectivity through Paid Concourse area) i.e., Mysore Road Metro Station\" (dpr3)" },
+  { name = "Nagarbhavi Circle", source = ["dpr3"], osm = "node/10121124390" },
+  { name = "Vinayaka Layout", source = ["dpr3"], osm = "node/10121124387" },
+  { name = "Papireddy Palya", source = ["dpr3"], osm = "node/10121124388", note = "\"Papareddypalya\" on OpenStreetMap" },
+  { name = "BDA Complex Nagarbhavi", source = ["dpr3"], osm = "node/10121124414" },
+  { name = "Sumanahalli Cross", source = ["dpr3"], osm = "node/10121124402", interchange = ["Phase 3: Hosahalli – Kadabagere"], note = "\"Station with common concourse & having connectivity with both corridors\" (dpr3)" },
+  { name = "Chowdeshwari Nagar", source = ["dpr3"], osm = "node/10121124412", note = "\"Chowdeshwari Nagara\" on OpenStreetMap" },
+  { name = "Freedom Fighters Colony", source = ["dpr3"], osm = "node/10121124413" },
+  { name = "Kanteerva Nagar", source = ["dpr3"], osm = "node/10121124410", note = "\"Kanteerava Nagar\" on OpenStreetMap" },
+  { name = "Peenya", source = ["dpr3"], osm = "node/12565499188", interchange = ["Green Line"], note = "\"connectivity through paid concourse) i.e., Peenya Station\" (dpr3); OpenStreetMap's node lies on an alternative alignment at Goraguntepalya (its contributors' note), about 500 m from the Green Line's Peenya station" },
+  { name = "Muthyala Nagar", source = ["dpr3"], osm = "node/10121124386" },
+  { name = "Bel Circle", source = ["dpr3"], osm = "node/10121124409", note = "\"BEL Circle\" on OpenStreetMap" },
+  { name = "Nagashetty Halli", source = ["dpr3"], osm = "node/10121124407", note = "\"Nagashettyhalli\" on OpenStreetMap" },
+  { name = "Hebbal Railway Station", source = ["dpr3"], osm = "node/10121124408", note = "\"Hebbal\" on OpenStreetMap" },
+  { name = "Kempapura", source = ["dpr3", "pib3"], osm = "node/10121124406", interchange = ["Blue Line"], note = "built \"including Phase 2B Station platforms\" (dpr3)" },
+]
+
+# official chainages along the line from JP Nagar 4th Phase: dpr3's less 0.042 km
+[[lines.chainages]]
+what = "Mysore Road"
+km = 10.12
+source = "dpr3"
+note = "10,162 m less 42 m"
+
+[[lines.chainages]]
+what = "Sumanahalli Cross"
+km = 17.248
+source = "dpr3"
+note = "17,290 m less 42 m"
+
+[[lines.chainages]]
+what = "Peenya"
+km = 22.755
+source = "dpr3"
+note = "22,797 m less 42 m"
+
+[[lines.chainages]]
+what = "Kempapura"
+km = 31.539
+source = "dpr3"
+note = "31,581 m less 42 m"
+
+# ---------------------------------------------------------------------------------------------------------------------
+[[lines]]
+id = "p3-c2"
+name = "Phase 3: Hosahalli – Kadabagere"
+metro_line = "bmrcl-p3-hosahalli-kadabagere"
+official_km = 12.5
+km_source = ["pib3", "dpr3"]
+# the corridor as OpenStreetMap contributors propose it; it shares 0.65 km at Sumanahalli Cross with corridor 1's way
+# (1357778845), where the two cross at different levels. The depot lines at Sunkadakatte (1357778840-1357778842) are
+# left out.
+osm_ways = [1106083177, 1357778845, 1357778844]
+structure = "elevated"
+
+stations = [
+  { name = "Hosahalli", source = ["dpr3", "pib3"], osm = "node/10121124385", interchange = ["Purple Line"], note = "the corridor runs \"from Hosahalli Metro station\" (dpr3), the Purple Line's, about 250 m east of this node" },
+  { name = "KHB Colony", source = ["dpr3"], osm = "node/10121124404" },
+  { name = "Kamakshipalya", source = ["dpr3"], osm = "node/10121124405" },
+  { name = "Sumanahalli Cross", source = ["dpr3"], osm = "node/10121124402", interchange = ["Phase 3: J.P. Nagar 4th Phase – Kempapura"], note = "\"Station with common concourse & having connectivity with both corridors\" (dpr3)" },
+  { name = "Sunkadakatte", source = ["dpr3"], osm = "node/10121124403", note = "beside the depot for both corridors (dpr3)" },
+  { name = "Herohalli", source = ["dpr3"], osm = "node/10121124400" },
+  { name = "Byadarahalli", source = ["dpr3"], osm = "node/10121124401" },
+  { name = "Kamath Layout", source = ["dpr3"], osm = "node/10121124398" },
+  { name = "Kadabagere", source = ["dpr3", "pib3"], osm = "node/10121124399" },
+]
+
+[[lines.chainages]]
+what = "Sumanahalli Cross"
+km = 3.907
+source = "dpr3"
+
+[[lines.chainages]]
+what = "Sunkadakatte"
+km = 5.66
+source = "dpr3"
+
+[[lines.chainages]]
+what = "Kadabagere"
+km = 11.59
+source = "dpr3"

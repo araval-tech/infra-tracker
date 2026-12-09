@@ -130,6 +130,7 @@ from = "Delhi Aerocity"
 to = "IGD T-1"
 title = "Twin tunnel to IGD-1 and one underground station (and on to the dead end)"
 kind = "underground"
+not_stations = ["Delhi Aerocity"]   # the Golden Line's station (DC-08); EC-06 builds "One Underground Station", IGD T-1
 source = ["t-ec06"]
 
 # ---------------------------------------------------------------------------------------------------------------------

@@ -7,22 +7,27 @@ from official documents only; nothing is read off anyone else's map, a blog's in
 Each station is placed, in this order of preference (the spec says which, per station):
 
   lonlat + position_source   coordinates from an agency drawing (DWG or PDF) or a DPR / EIA / SIA coordinate table
-  osm = "node/<id>"          an OpenStreetMap station node (railway=station, construction / proposed station) matched
-                             by hand to the official name and order: the position is credited to OpenStreetMap, the
-                             name to the agency
+  osm = "node/<id>"          an OpenStreetMap station node (railway=station, construction / proposed station, or a
+                             station under works tagged construction:railway=station / proposed:railway=station only)
+                             matched by hand to the official name and order: the position is credited to
+                             OpenStreetMap, the name to the agency
   near = "<osm id>"          an estimate: at a named place of the OpenStreetMap gazetteer (a locality, a landmark the
                              station is named after), projected onto the line where the line is mapped there
-  between = true             an estimate: halfway along the line between its placed neighbours
+  between = true             an estimate: halfway along the line between its placed neighbours (with after_km =
+                             <km> and after_source: that official distance along the line after the station before it)
 
 The line between the stations, in this order: the agency's drawing (not yet in this module: corridor_cad.py extracts
 them for the specs that draw), OpenStreetMap ways of the line whatever their railway tag (construction, proposed, or
-finished subway / light_rail / monorail track: `osm_ways`), and our estimate where neither reaches: a smooth,
-near-straight curve through the stations for an underground stretch, the wide-road viaduct routing for an elevated one
-(corridor_viaduct.py). The pieces meet end to end; a visible gap over 300 m (GAP_M) is flagged.
+finished subway / light_rail / monorail track: `osm_ways`; joined end to end whatever their tag, each stretch keeping
+its kind, since contributors re-tag a line's finished stretches one by one), and our estimate where neither reaches:
+a smooth, near-straight curve through the stations for an underground stretch, the wide-road viaduct routing for an
+elevated one (corridor_viaduct.py). The pieces meet end to end; a visible gap over 300 m (GAP_M) is flagged.
 
-Marks (ramps, depots) and packages (contract codes with their ends at stations or marks, length, contractor) come from
-official documents and our package records; chainages the documents give are compared with the drawn line's (they
-are checks, never forced on the line). The drawn length is checked against the official route length (15 %).
+Marks (ramps, depots, package boundaries: at a tender's chainage, or at the station a package builds) and packages
+(contract codes with their ends at stations or marks, length, contractor; `not_stations`: a station at the package's
+end that another package builds) come from official documents and our package records; chainages the documents give
+are compared with the drawn line's (they are checks, never forced on the line). The drawn length is checked against
+the official route length (15 %).
 
 Output (one GeoJSON file per spec, written by `tracker corridors draw`): features with `feature` = "segment" (a piece
 of line: kind "official" | "track" | "osm" | "estimate"), "station", "mark" and "package"; the collection's `lines`
@@ -140,20 +145,50 @@ def catmull_rom(ctrl: list, before=None, after=None, step_m: float = STEP_M) -> 
 # ---------------------------------------------------------------------------------------------- OpenStreetMap ways
 
 def osm_parts(ids: list[int], metro: dict) -> tuple[list[dict], list[int]]:
-    """The spec's ways as parts of one track, kept apart by kind (finished track or works / proposal): [{coords,
-    kind, ways}], and the ids the scan does not hold."""
+    """The spec's ways joined into the line's track, finished track and works / proposal ways together (contributors
+    re-tag a finished stretch, so a line under works alternates between the two): [{coords, kind, ways, tags, runs}],
+    `runs` the stretches of one kind along the part, [(from km, to km, kind, [way ids], [railway tags])], and the ids
+    the scan does not hold."""
     ways = {w["id"]: w for w in metro.get("ways") or []}
     missing = [i for i in ids if i not in ways]
+    mine = [i for i in ids if i in ways]
+    if not mine:
+        return [], missing
+    seg_kind: dict = {}          # an edge of a way (its two vertices) -> (kind, way id)
+
+    def key(a, b):
+        ka, kb = (round(a[0], 6), round(a[1], 6)), (round(b[0], 6), round(b[1], 6))
+        return (ka, kb) if ka <= kb else (kb, ka)
+
+    for i in mine:
+        c = ways[i]["coords"]
+        for a, b in zip(c, c[1:]):
+            seg_kind.setdefault(key(a, b), (_way_kind(ways[i]["tags"]), i))
+    raw = D.drop_parallel([ways[i]["coords"] for i in mine])
     out = []
-    for kind in ("track", "osm"):
-        mine = [i for i in ids if i in ways and _way_kind(ways[i]["tags"]) == kind]
-        if not mine:
-            continue
-        raw = D.drop_parallel([ways[i]["coords"] for i in mine])
-        for coords in D.join_parts(raw):
-            used = [i for i in mine if _overlaps(ways[i]["coords"], coords)]
-            out.append({"coords": [list(c) for c in coords], "kind": kind, "ways": used,
-                        "tags": sorted({ways[i]["tags"].get("railway", "") for i in used})})
+    for coords in D.join_parts(raw):
+        cum = cumulative(coords)
+        runs: list[list] = []
+        for k, (a, b) in enumerate(zip(coords, coords[1:])):
+            hit = seg_kind.get(key(a, b))
+            # an edge no way has (where two ways' ends were joined) takes its neighbour's kind
+            kind, wid = hit if hit else ((runs[-1][2], None) if runs else (None, None))
+            if runs and (runs[-1][2] == kind or kind is None):
+                runs[-1][1] = cum[k + 1]
+                if wid is not None and wid not in runs[-1][3]:
+                    runs[-1][3].append(wid)
+            else:
+                runs.append([cum[k], cum[k + 1], kind, [wid] if wid is not None else []])
+        order = {i: n for n, i in enumerate(mine)}
+        for r in runs:
+            r[2] = r[2] or "osm"
+            r[3].sort(key=order.get)     # the spec's order, as the source line names them
+            r.append(sorted({ways[i]["tags"].get("railway", "") for i in r[3]}))
+        used = [i for i in mine if _overlaps(ways[i]["coords"], coords)]
+        kinds = {r[2] for r in runs}
+        out.append({"coords": [list(c) for c in coords], "kind": kinds.pop() if len(kinds) == 1 else "mixed",
+                    "ways": used, "tags": sorted({ways[i]["tags"].get("railway", "") for i in used}),
+                    "runs": [tuple(r) for r in runs]})
     return out, missing
 
 
@@ -189,8 +224,10 @@ def resolve(line: dict, metro: dict, points: dict[str, dict], sources: dict) -> 
             if not o:
                 raise ValueError(f"station {s['name']!r}: {s['osm']} is not in the OpenStreetMap scan")
             tags = o.get("tags") or {}
+            life = next((f"{k}=station" for k in ("construction:railway", "proposed:railway") if tags.get(k) == "station"),
+                        None)
             what = "/".join(x for x in (tags.get("railway"), tags.get("construction") or tags.get("station"))
-                            if x) or o.get("tag") or "station"
+                            if x) if tags.get("railway") else (life or o.get("tag") or "station")
             row.update(lon=o["lon"], lat=o["lat"], confidence="osm",
                        position_source=f"OpenStreetMap {s['osm']} ({what}, named “{tags.get('name') or o.get('name')}”)")
         elif s.get("near"):
@@ -202,6 +239,13 @@ def resolve(line: dict, metro: dict, points: dict[str, dict], sources: dict) -> 
                                        f"(“{o.get('name') or (o.get('tags') or {}).get('name')}”, {o.get('tag') or 'place'})")
         elif s.get("between"):
             row.update(confidence="estimate", position_source="estimate: spaced evenly between its neighbours on the line")
+            if s.get("after_km") is not None:
+                # an official distance from the station before it (a DPR's or EIA's station chainages): placed that
+                # far along the drawn line, still an estimate
+                for sid in D._as_list(s.get("after_source")):
+                    if sid not in sources:
+                        raise ValueError(f"station {s.get('name')!r} cites unknown source {sid!r}")
+                row.update(after_km=float(s["after_km"]), after_source=D._as_list(s.get("after_source")))
         elif s.get("unplaced"):
             row.update(confidence="not placed", unplaced=True,
                        position_source=f"not placed: {s.get('why') or 'no position in any source we hold'}")
@@ -250,10 +294,22 @@ def assemble(line: dict, stations: list[dict], parts: list[dict], graph=None, rt
         return 0.0 if D.km_between(c[0], toward_pt) < D.km_between(c[-1], toward_pt) else cumulative(c)[-1]
 
     def osm(k: int, a_km: float, b_km: float, fa: str, fb: str) -> None:
-        c = sub(parts[k]["coords"], a_km, b_km)
-        if len(c) >= 2 and D.line_km(c) > 0.001:
-            pieces.append({"kind": parts[k]["kind"], "coords": c, "from": fa, "to": fb, "ways": parts[k]["ways"],
-                           "railway": parts[k]["tags"]})
+        """the mapped part k from a_km to b_km: one piece per stretch of one kind (finished track, works)"""
+        lo, hi = sorted((a_km, b_km))
+        runs = [r for r in parts[k].get("runs") or [(0.0, math.inf, parts[k]["kind"], parts[k]["ways"],
+                                                      parts[k]["tags"])] if r[1] > lo + 1e-6 and r[0] < hi - 1e-6]
+        if a_km > b_km:
+            runs = runs[::-1]
+        for n, (r0, r1, kind, wids, rw) in enumerate(runs):
+            x, y = (max(r0, lo), min(r1, hi)) if a_km <= b_km else (min(r1, hi), max(r0, lo))
+            c = sub(parts[k]["coords"], x, y)
+            if len(c) < 2 or D.line_km(c) <= 0.001:
+                continue
+            last = n == len(runs) - 1
+            pieces.append({"kind": kind, "coords": c,
+                           "from": fa if n == 0 else f"OpenStreetMap way {wids[0] if wids else '?'} starts",
+                           "to": fb if last else f"OpenStreetMap way {wids[-1] if wids else '?'} ends",
+                           "ways": wids or parts[k]["ways"], "railway": rw})
 
     def open_run(pt, name, before, structure) -> dict:
         return {"ctrl": [list(pt)], "names": [name], "before": before, "structure": structure}
@@ -438,6 +494,20 @@ def place_marks(line: dict, stations: list[dict], coords: list, points: dict, so
             row.update(lon=p[0], lat=p[1], chainage_km=round(at, 3), on_line=True,
                        position_source=f"estimate: {float(m['km']):g} km along the line from {prev['name']}"
                                        f"{' (' + m['km_note'] + ')' if m.get('km_note') else ''}{note}")
+        elif m.get("station"):
+            # a package boundary at a station: the official documents give the station a package starts or ends at,
+            # and which package builds it; the boundary is drawn just short of (or past) its centre so the station
+            # falls in the package that builds it
+            st = by.get(m["station"])
+            if not st or st.get("chainage_km") is None:
+                raise ValueError(f"mark {m['id']!r}: station {m['station']!r} is not placed on the line")
+            off = float(m.get("offset_km", 0.0))
+            at = max(0.0, min(cum[-1], st["chainage_km"] + off))
+            p = point_at(coords, cum, at)
+            row.update(lon=p[0], lat=p[1], chainage_km=round(at, 3), on_line=True,
+                       position_source=f"estimate: at {st['name']} station"
+                                       + (f", {abs(off) * 1000:.0f} m {'short of' if off < 0 else 'past'} its centre "
+                                          f"along the line" if off else ""))
         elif m.get("osm"):
             o = points.get(m["osm"])
             if not o:
@@ -465,7 +535,7 @@ def place_marks(line: dict, stations: list[dict], coords: list, points: dict, so
                                        f"the drawn line ({cum[-1]:.2f} of {official:g} km)" if scale != 1.0 else
                                        f"official chainage km {'–'.join(f'{k:g}' for k in ks)} along the drawn line")
         else:
-            raise ValueError(f"mark {m['id']!r} has no position (osm or at_km)")
+            raise ValueError(f"mark {m['id']!r} has no position (osm_junction, after_mark, station, osm or at_km)")
         out.append(row)
     return out
 
@@ -474,6 +544,8 @@ def cut_packages(line: dict, stations: list[dict], marks: list[dict], coords: li
     cum = cumulative(coords)
     where = {s["name"]: s for s in stations}
     where.update({m["id"]: m for m in marks})
+    # where the line's first station is (a node a few metres off the line's start projects a little way along it)
+    first = min((s["chainage_km"] for s in stations if s.get("chainage_km") is not None), default=0.0)
     out = []
     for p in line.get("packages") or []:
         ends = []
@@ -490,9 +562,11 @@ def cut_packages(line: dict, stations: list[dict], marks: list[dict], coords: li
                     "record_km": p.get("km"), "contractor": p.get("contractor"), "record": p.get("record"),
                     "source": D._as_list(p.get("source")), "kind": p.get("kind"), "coords": part,
                     # a station at a package boundary belongs to the package that ends there (the line's first
-                    # station to the first package)
+                    # station to the first package), unless the spec names it as another package's (`not_stations`:
+                    # an extension's package that starts at the line's existing end station)
                     "stations": [s["name"] for s in stations if s.get("chainage_km") is not None and
-                                 (a < s["chainage_km"] <= b or (s["chainage_km"] == a and a <= 0.0005))]})
+                                 s["name"] not in D._as_list(p.get("not_stations")) and
+                                 (a < s["chainage_km"] <= b or (s["chainage_km"] == a and a <= first + 0.0005))]})
     return out
 
 
@@ -527,6 +601,14 @@ def build_line(spec: dict, line: dict, metro: dict, points: dict, graph=None, rt
         for k in range(i, j):
             at = lo["chainage_km"] + (hi["chainage_km"] - lo["chainage_km"]) * (k - i + 1) / (j - i + 1)
             s = stations[k]
+            if s.get("after_km") is not None:
+                prev = next(x for x in reversed(stations[:k]) if x.get("chainage_km") is not None)
+                at = min(prev["chainage_km"] + s["after_km"], hi["chainage_km"] - 0.05)
+                cited = ", ".join(D._as_list(s.get("after_source")))
+                s["position_source"] = (f"estimate: {s['after_km']:g} km along the drawn line after {prev['name']}, the "
+                                        f"official distance between them{' (' + cited + ')' if cited else ''}"
+                                        + (f", held short of {hi['name']}" if at < prev["chainage_km"] + s["after_km"]
+                                           else ""))
             s["lon"], s["lat"] = point_at(coords, cum, at)
             s["chainage_km"], s["off_line_m"] = round(at, 3), 0
         i = j
@@ -755,7 +837,8 @@ def propose(names: list[str], metro: dict, points: dict, bbox: tuple, max_hop_km
 
     nodes = [o for o in metro.get("stations") or [] if inside(o) and
              (o["tags"].get("railway") in ("station", "halt", "construction", "proposed")
-              or o["tags"].get("public_transport") == "station")]
+              or o["tags"].get("public_transport") == "station"
+              or "station" in (o["tags"].get("construction:railway"), o["tags"].get("proposed:railway")))]
     places = [p for p in points.values() if inside(p)]
     # a node matched exactly by one name is not offered to another by a looser match
     exact = {o["id"] for o in nodes for nm in names
@@ -768,11 +851,17 @@ def propose(names: list[str], metro: dict, points: dict, bbox: tuple, max_hop_km
             if o["id"] in used:
                 continue
             sc = _name_score(name, o["tags"].get("name") or o["tags"].get("name:en") or "")
+            if sc is None:
+                # an earlier or other name the node carries ("Gottigere" of "Kalena Agrahara"): a weaker match
+                alts = [x for k in ("alt_name", "old_name", "official_name") for x in (o["tags"].get(k) or "").split(";")]
+                scores = [v for v in (_name_score(name, x) for x in alts if x.strip()) if v is not None]
+                sc = min(scores) + 1 if scores else None
             if sc and o["id"] in exact:
                 continue
             if sc is not None:
                 rw = o["tags"].get("railway")
-                kind = "works" if rw in ("construction", "proposed") else "running"
+                kind = "works" if rw in ("construction", "proposed") or "station" in (
+                    o["tags"].get("construction:railway"), o["tags"].get("proposed:railway")) else "running"
                 cands.append((sc, kind, o))
         pick = None
         if cands:

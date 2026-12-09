@@ -32,9 +32,18 @@ _EVENT = re.compile(r"open|inaugurat|launch|commenc|start|deadline|delay|target|
 
 
 def page_text(html: str, limit: int = 40000) -> str:
+    text = _page_text(html, limit, drop_forms=True)
+    if len(text) < 200:
+        # an ASP.NET page wraps its whole body in one <form> (punemetrorail.org): read it with its forms kept
+        text = max(text, _page_text(html, limit, drop_forms=False), key=len)
+    return text
+
+
+def _page_text(html: str, limit: int, drop_forms: bool) -> str:
     tree = LexborHTMLParser(html)
-    for bad in tree.css("script, style, noscript, nav, header, footer, form, svg, iframe"):
-        bad.decompose()
+    bad = "script, style, noscript, nav, header, footer, svg, iframe" + (", form" if drop_forms else "")
+    for node in tree.css(bad):
+        node.decompose()
     root = tree.body
     if root is None:
         return ""

@@ -1,0 +1,449 @@
+{
+ "type": "FeatureCollection",
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "estimated": true,
+ "method": "stations",
+ "spec": "config/corridor_drawings/pune-metro-lines.toml",
+ "names_credit": "Maha-Metro (its Pune Metro pages and tenders)",
+ "lines": [
+  {
+   "id": "1a",
+   "metro_line": "pune-purple-ext-nigdi",
+   "name": "Purple Line extension (Line 1A): PCMC – Nigdi (Bhakti Shakti)",
+   "official_km": 4.4,
+   "km_source": [
+    "ls1943"
+   ],
+   "drawn_km": 4.764,
+   "diff_pct": 8.3,
+   "check": "ok",
+   "km_by_kind": {
+    "track": 0.61,
+    "osm": 4.154
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "PCMC",
+     "name_source": [
+      "tenders"
+     ],
+     "position_source": "OpenStreetMap node/10214268972 (station/subway, named “Pimpri Chinchwad Municipal Corporation (PCMC)”)",
+     "confidence": "osm",
+     "chainage_km": 0.0,
+     "off_line_m": 2
+    },
+    {
+     "order": 2,
+     "name": "Chinchwad",
+     "name_source": [
+      "tenders"
+     ],
+     "position_source": "OpenStreetMap node/13647412355 (station/yes, named “Chinchwad”)",
+     "confidence": "osm",
+     "chainage_km": 1.401,
+     "off_line_m": 1
+    },
+    {
+     "order": 3,
+     "name": "Akurdi",
+     "name_source": [
+      "tenders"
+     ],
+     "position_source": "OpenStreetMap node/13647412354 (station/yes, named “Akurdi”)",
+     "confidence": "osm",
+     "chainage_km": 3.111,
+     "off_line_m": 5
+    },
+    {
+     "order": 4,
+     "name": "Nigdi",
+     "name_source": [
+      "tenders"
+     ],
+     "position_source": "OpenStreetMap node/13647412352 (station/yes, named “Nigdi”)",
+     "confidence": "osm",
+     "chainage_km": 4.16,
+     "off_line_m": 0
+    },
+    {
+     "order": 5,
+     "name": "Bhakti Shakti",
+     "name_source": [
+      "tenders"
+     ],
+     "position_source": "OpenStreetMap node/13647412351 (station/yes, named “Bhakti Shakti”)",
+     "confidence": "osm",
+     "chainage_km": 4.762,
+     "off_line_m": 14
+    }
+   ]
+  },
+  {
+   "id": "1b",
+   "metro_line": "pune-purple-ext-katraj",
+   "name": "Purple Line extension (Line 1B): Swargate – Katraj",
+   "official_km": 5.46,
+   "km_source": [
+    "pib1b",
+    "page1b"
+   ],
+   "drawn_km": 5.97,
+   "diff_pct": 9.3,
+   "check": "ok",
+   "km_by_kind": {
+    "track": 0.265,
+    "osm": 5.705
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Swargate",
+     "name_source": [
+      "pib1b",
+      "page1b"
+     ],
+     "position_source": "OpenStreetMap node/7944597710 (station/subway, named “Swargate”)",
+     "confidence": "osm",
+     "chainage_km": 0.0,
+     "off_line_m": 35
+    },
+    {
+     "order": 2,
+     "name": "Market Yard",
+     "name_source": [
+      "tenders",
+      "page1b"
+     ],
+     "position_source": "OpenStreetMap node/13659087340 (proposed/subway, named “Market Yard”)",
+     "confidence": "osm",
+     "chainage_km": 1.305,
+     "off_line_m": 6
+    },
+    {
+     "order": 3,
+     "name": "Bibwewadi",
+     "name_source": [
+      "tenders"
+     ],
+     "position_source": "OpenStreetMap node/13659087365 (proposed/subway, named “Bibwewadi”)",
+     "confidence": "osm",
+     "chainage_km": 2.729,
+     "off_line_m": 6
+    },
+    {
+     "order": 4,
+     "name": "Padmavati",
+     "name_source": [
+      "tenders",
+      "page1b"
+     ],
+     "position_source": "OpenStreetMap node/13659087385 (proposed/subway, named “Padmavati”)",
+     "confidence": "osm",
+     "chainage_km": 4.33,
+     "off_line_m": 6
+    },
+    {
+     "order": 5,
+     "name": "Balaji Nagar",
+     "name_source": [
+      "tenders"
+     ],
+     "position_source": "OpenStreetMap node/13659087397 (proposed/subway, named “Balaji Nagar”)",
+     "confidence": "osm",
+     "chainage_km": 5.204,
+     "off_line_m": 12
+    },
+    {
+     "order": 6,
+     "name": "Katraj",
+     "name_source": [
+      "tenders",
+      "page1b"
+     ],
+     "position_source": "OpenStreetMap node/13659088612 (proposed/subway, named “Katraj”)",
+     "confidence": "osm",
+     "chainage_km": 5.965,
+     "off_line_m": 7
+    }
+   ]
+  },
+  {
+   "id": "2a",
+   "metro_line": "pune-aqua-ext-chandani-chowk",
+   "name": "Aqua Line extension (Line 2A): Vanaz – Chandani Chowk",
+   "official_km": 1.12,
+   "km_source": [
+    "page2ab"
+   ],
+   "drawn_km": 1.978,
+   "diff_pct": 76.6,
+   "check": "fail",
+   "km_by_kind": {
+    "track": 0.711,
+    "osm": 1.267
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Vanaz",
+     "name_source": [
+      "page2ab"
+     ],
+     "position_source": "OpenStreetMap node/9599243853 (station/subway, named “Vanaz”)",
+     "confidence": "osm",
+     "chainage_km": 0.002,
+     "off_line_m": 2
+    },
+    {
+     "order": 2,
+     "name": "Kothrud Bus Depot",
+     "name_source": [
+      "page2ab",
+      "tenders"
+     ],
+     "position_source": "OpenStreetMap node/7944597709 (proposed/subway, named “Kothrud Bus Depot”)",
+     "confidence": "osm",
+     "chainage_km": 1.307,
+     "off_line_m": 4
+    },
+    {
+     "order": 3,
+     "name": "Chandani Chowk",
+     "name_source": [
+      "page2ab",
+      "tenders"
+     ],
+     "position_source": "OpenStreetMap node/13654973659 (proposed/subway, named “Chandani Chowk”)",
+     "confidence": "osm",
+     "chainage_km": 1.979,
+     "off_line_m": 4
+    }
+   ]
+  },
+  {
+   "id": "2b",
+   "metro_line": "pune-aqua-ext-wagholi",
+   "name": "Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi",
+   "official_km": 11.63,
+   "km_source": [
+    "page2ab"
+   ],
+   "drawn_km": 11.628,
+   "diff_pct": -0.0,
+   "check": "ok",
+   "km_by_kind": {
+    "track": 0.484,
+    "osm": 11.143
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Ramwadi",
+     "name_source": [
+      "page2ab"
+     ],
+     "position_source": "OpenStreetMap node/11699340657 (station/subway, named “Ramwadi”)",
+     "confidence": "osm",
+     "chainage_km": 0.0,
+     "off_line_m": 4
+    },
+    {
+     "order": 2,
+     "name": "Viman Nagar",
+     "name_source": [
+      "page2ab"
+     ],
+     "position_source": "OpenStreetMap node/13651468961 (proposed/subway, named “Viman Nagar”)",
+     "confidence": "osm",
+     "chainage_km": 1.349,
+     "off_line_m": 2
+    },
+    {
+     "order": 3,
+     "name": "Somnath Nagar",
+     "name_source": [
+      "page2ab"
+     ],
+     "position_source": "OpenStreetMap node/13651468960 (proposed/subway, named “Somnath Nagar”)",
+     "confidence": "osm",
+     "chainage_km": 2.211,
+     "off_line_m": 2
+    },
+    {
+     "order": 4,
+     "name": "Kharadi Bypass",
+     "name_source": [
+      "page2ab"
+     ],
+     "position_source": "OpenStreetMap node/13650679304 (proposed/subway, named “Kharadi Bypass”)",
+     "confidence": "osm",
+     "chainage_km": 3.223,
+     "off_line_m": 2
+    },
+    {
+     "order": 5,
+     "name": "Tulaja Bhavani",
+     "name_source": [
+      "page2ab",
+      "tenders"
+     ],
+     "position_source": "OpenStreetMap node/13650679303 (proposed/subway, named “Tuljabhavani Nagar”)",
+     "confidence": "osm",
+     "chainage_km": 4.357,
+     "off_line_m": 3
+    },
+    {
+     "order": 6,
+     "name": "Ubale Nagar",
+     "name_source": [
+      "page2ab"
+     ],
+     "position_source": "OpenStreetMap node/13650679302 (proposed/subway, named “Ubale Nagar”)",
+     "confidence": "osm",
+     "chainage_km": 5.5,
+     "off_line_m": 2
+    },
+    {
+     "order": 7,
+     "name": "Upper Kharadi Road",
+     "name_source": [
+      "page2ab"
+     ],
+     "position_source": "OpenStreetMap node/13650679301 (proposed/subway, named “Upper Kharadi Rd”)",
+     "confidence": "osm",
+     "chainage_km": 6.287,
+     "off_line_m": 3
+    },
+    {
+     "order": 8,
+     "name": "Wagheshwar Temple",
+     "name_source": [
+      "page2ab"
+     ],
+     "position_source": "OpenStreetMap node/13650652500 (proposed/subway, named “Wagheshwar Temple”)",
+     "confidence": "osm",
+     "chainage_km": 8.119,
+     "off_line_m": 4
+    },
+    {
+     "order": 9,
+     "name": "Wagholi",
+     "name_source": [
+      "page2ab"
+     ],
+     "position_source": "OpenStreetMap node/13650652499 (proposed/subway, named “Wagholi”)",
+     "confidence": "osm",
+     "chainage_km": 8.614,
+     "off_line_m": 2
+    },
+    {
+     "order": 10,
+     "name": "Siddharth Nagar",
+     "name_source": [
+      "page2ab"
+     ],
+     "position_source": "OpenStreetMap node/13650652498 (proposed/subway, named “Siddharth Nagar”)",
+     "confidence": "osm",
+     "chainage_km": 9.196,
+     "off_line_m": 2
+    },
+    {
+     "order": 11,
+     "name": "Bakori Phata",
+     "name_source": [
+      "page2ab"
+     ],
+     "position_source": "OpenStreetMap node/13650652440 (proposed/subway, named “Bakori Phata”)",
+     "confidence": "osm",
+     "chainage_km": 10.481,
+     "off_line_m": 3
+    },
+    {
+     "order": 12,
+     "name": "Vitthalwadi",
+     "name_source": [
+      "page2ab"
+     ],
+     "position_source": "OpenStreetMap node/13650652439 (proposed/subway, named “Vitthalwadi”)",
+     "confidence": "osm",
+     "chainage_km": 11.624,
+     "off_line_m": 2
+    }
+   ]
+  }
+ ],
+ "features": [
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.803271,18.629307],[73.802392,18.630348],[73.799633,18.63357]]},"properties":{"metro_line":"pune-purple-ext-nigdi","line":"1a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Purple Line extension (Line 1A): PCMC – Nigdi (Bhakti Shakti)","feature":"segment","piece":1,"kind":"track","from":"PCMC","to":"OpenStreetMap way 1039598117 ends","source":"OpenStreetMap contributors (finished track): way 1039598117","structure":null,"estimated":true,"basis":"osm","drawn_km":0.61}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.799633,18.63357],[73.798867,18.634487],[73.797779,18.635814],[73.796388,18.637469],[73.794951,18.63914]]},"properties":{"metro_line":"pune-purple-ext-nigdi","line":"1a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Purple Line extension (Line 1A): PCMC – Nigdi (Bhakti Shakti)","feature":"segment","piece":2,"kind":"osm","from":"OpenStreetMap way 1488808250 starts","to":"Chinchwad","source":"OpenStreetMap contributors (works or proposal): way 1488808250","structure":null,"estimated":true,"basis":"osm","drawn_km":0.792}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.794951,18.63914],[73.794824,18.639288],[73.793442,18.640917],[73.791075,18.643711],[73.788273,18.646973],[73.786903,18.648536],[73.784853,18.650962],[73.784764,18.651066]]},"properties":{"metro_line":"pune-purple-ext-nigdi","line":"1a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Purple Line extension (Line 1A): PCMC – Nigdi (Bhakti Shakti)","feature":"segment","piece":3,"kind":"osm","from":"Chinchwad","to":"Akurdi","source":"OpenStreetMap contributors (works or proposal): way 1488808250","structure":null,"estimated":true,"basis":"osm","drawn_km":1.706}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.784764,18.651066],[73.78313,18.652994],[73.781903,18.654439],[73.780474,18.656204],[73.779261,18.657493],[73.778476,18.658316]]},"properties":{"metro_line":"pune-purple-ext-nigdi","line":"1a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Purple Line extension (Line 1A): PCMC – Nigdi (Bhakti Shakti)","feature":"segment","piece":4,"kind":"osm","from":"Akurdi","to":"Nigdi","source":"OpenStreetMap contributors (works or proposal): way 1488808250","structure":null,"estimated":true,"basis":"osm","drawn_km":1.044}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.778476,18.658316],[73.778379,18.658418],[73.777121,18.659725],[73.77592,18.660972],[73.775126,18.661952],[73.774664,18.662467]]},"properties":{"metro_line":"pune-purple-ext-nigdi","line":"1a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Purple Line extension (Line 1A): PCMC – Nigdi (Bhakti Shakti)","feature":"segment","piece":5,"kind":"osm","from":"Nigdi","to":"Bhakti Shakti","source":"OpenStreetMap contributors (works or proposal): way 1488808250","structure":null,"estimated":true,"basis":"osm","drawn_km":0.612}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.8032857,18.6293185]},"properties":{"metro_line":"pune-purple-ext-nigdi","line":"1a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Purple Line extension (Line 1A): PCMC – Nigdi (Bhakti Shakti)","feature":"station","name":"PCMC","order":1,"name_source":[{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"}],"position_source":"OpenStreetMap node/10214268972 (station/subway, named “Pimpri Chinchwad Municipal Corporation (PCMC)”)","confidence":"osm","chainage_km":0.0,"interchange":[],"note":"the Purple Line's end station today, \"Pimpri Chinchwad Municipal Corporation (PCMC)\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.7949314,18.6391732]},"properties":{"metro_line":"pune-purple-ext-nigdi","line":"1a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Purple Line extension (Line 1A): PCMC – Nigdi (Bhakti Shakti)","feature":"station","name":"Chinchwad","order":2,"name_source":[{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"}],"position_source":"OpenStreetMap node/13647412355 (station/yes, named “Chinchwad”)","confidence":"osm","chainage_km":1.401,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.7847467,18.65116]},"properties":{"metro_line":"pune-purple-ext-nigdi","line":"1a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Purple Line extension (Line 1A): PCMC – Nigdi (Bhakti Shakti)","feature":"station","name":"Akurdi","order":3,"name_source":[{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"}],"position_source":"OpenStreetMap node/13647412354 (station/yes, named “Akurdi”)","confidence":"osm","chainage_km":3.111,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.778398,18.6583986]},"properties":{"metro_line":"pune-purple-ext-nigdi","line":"1a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Purple Line extension (Line 1A): PCMC – Nigdi (Bhakti Shakti)","feature":"station","name":"Nigdi","order":4,"name_source":[{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"}],"position_source":"OpenStreetMap node/13647412352 (station/yes, named “Nigdi”)","confidence":"osm","chainage_km":4.16,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.7745745,18.6625606]},"properties":{"metro_line":"pune-purple-ext-nigdi","line":"1a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Purple Line extension (Line 1A): PCMC – Nigdi (Bhakti Shakti)","feature":"station","name":"Bhakti Shakti","order":5,"name_source":[{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"}],"position_source":"OpenStreetMap node/13647412351 (station/yes, named “Bhakti Shakti”)","confidence":"osm","chainage_km":4.762,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.7996435,18.6335577]},"properties":{"metro_line":"pune-purple-ext-nigdi","line":"1a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Purple Line extension (Line 1A): PCMC – Nigdi (Bhakti Shakti)","feature":"mark","id":"ch-1080","kind":"boundary","name":"chainage (-)1.080 km","source":[{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"}],"position_source":"OpenStreetMap: where way 1039598117 (railway=subway, bridge=viaduct) meets way 1488808250 (railway=construction, bridge=viaduct)","chainage_km":0.608,"on_line":true,"note":"the viaduct contract runs \"from CH: (-)1079.899m\": where OpenStreetMap's running track beyond PCMC ends and the extension's works begin"}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.799643,18.633559],[73.799633,18.63357],[73.798867,18.634487],[73.797779,18.635814],[73.796388,18.637469],[73.794951,18.63914],[73.794824,18.639288],[73.793442,18.640917],[73.791075,18.643711],[73.788273,18.646973],[73.786903,18.648536],[73.784853,18.650962],[73.784764,18.651066],[73.78313,18.652994],[73.781903,18.654439],[73.780474,18.656204],[73.779261,18.657493],[73.778476,18.658316],[73.778379,18.658418],[73.777121,18.659725],[73.77592,18.660972],[73.775126,18.661952],[73.774674,18.662456]]},"properties":{"metro_line":"pune-purple-ext-nigdi","line":"1a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Purple Line extension (Line 1A): PCMC – Nigdi (Bhakti Shakti)","feature":"package","code":"P1A-C-01","title":"Elevated viaduct of 4.519 km from chainage (-)1.080 km to (-)5.599 km, PCMC to Nigdi (Bhakti Shakti) (the four stations are contract P1A-C02/2024, YFC – BBG JV)","from":"ch-1080","to":"Bhakti Shakti","from_name":"chainage (-)1.080 km","to_name":"Bhakti Shakti","from_km":0.608,"to_km":4.762,"drawn_km":4.154,"record_km":4.519,"contractor":"Rail Vikas Nigam","record":null,"kind":"elevated","stations":["Chinchwad","Akurdi","Nigdi","Bhakti Shakti"],"source":[{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"}]}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.857339,18.499455],[73.857216,18.498914],[73.856835,18.497118]]},"properties":{"metro_line":"pune-purple-ext-katraj","line":"1b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Purple Line extension (Line 1B): Swargate – Katraj","feature":"segment","piece":1,"kind":"track","from":"Swargate","to":"OpenStreetMap way 1319646963 ends","source":"OpenStreetMap contributors (finished track): way 1319646963","structure":null,"estimated":true,"basis":"osm","drawn_km":0.265}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.856835,18.497118],[73.857673,18.492283],[73.857638,18.491152],[73.857412,18.489229],[73.857469,18.487548]]},"properties":{"metro_line":"pune-purple-ext-katraj","line":"1b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Purple Line extension (Line 1B): Swargate – Katraj","feature":"segment","piece":2,"kind":"osm","from":"OpenStreetMap way 1490250077 starts","to":"Market Yard","source":"OpenStreetMap contributors (works or proposal): way 1490250077","structure":null,"estimated":true,"basis":"osm","drawn_km":1.073}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.857469,18.487548],[73.857553,18.48504],[73.857479,18.484189],[73.85718,18.482237],[73.857198,18.478455],[73.857167,18.477783],[73.8571,18.477424],[73.856966,18.477147],[73.856773,18.476895],[73.856427,18.476424],[73.856247,18.476081],[73.856183,18.475671],[73.856198,18.475064]]},"properties":{"metro_line":"pune-purple-ext-katraj","line":"1b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Purple Line extension (Line 1B): Swargate – Katraj","feature":"segment","piece":3,"kind":"osm","from":"Market Yard","to":"Bibwewadi","source":"OpenStreetMap contributors (works or proposal): way 1490250077","structure":null,"estimated":true,"basis":"osm","drawn_km":1.418}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.856198,18.475064],[73.856202,18.474916],[73.85629,18.473655],[73.856504,18.472683],[73.856815,18.471579],[73.857304,18.469968],[73.857483,18.469273],[73.857682,18.468211],[73.858099,18.463807],[73.858116,18.462721],[73.85804,18.460919]]},"properties":{"metro_line":"pune-purple-ext-katraj","line":"1b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Purple Line extension (Line 1B): Swargate – Katraj","feature":"segment","piece":4,"kind":"osm","from":"Bibwewadi","to":"Padmavati","source":"OpenStreetMap contributors (works or proposal): way 1490250077","structure":null,"estimated":true,"basis":"osm","drawn_km":1.593}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.85804,18.460919],[73.857957,18.458924],[73.858519,18.455577],[73.858562,18.455095],[73.858524,18.454629],[73.858425,18.454054],[73.858263,18.453199]]},"properties":{"metro_line":"pune-purple-ext-katraj","line":"1b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Purple Line extension (Line 1B): Swargate – Katraj","feature":"segment","piece":5,"kind":"osm","from":"Padmavati","to":"Balaji Nagar","source":"OpenStreetMap contributors (works or proposal): way 1490250077","structure":null,"estimated":true,"basis":"osm","drawn_km":0.866}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.858263,18.453199],[73.858106,18.452374],[73.857972,18.451231],[73.857982,18.450402],[73.858196,18.448978],[73.858551,18.44778],[73.858952,18.446546]]},"properties":{"metro_line":"pune-purple-ext-katraj","line":"1b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Purple Line extension (Line 1B): Swargate – Katraj","feature":"segment","piece":6,"kind":"osm","from":"Balaji Nagar","to":"Katraj","source":"OpenStreetMap contributors (works or proposal): way 1490250077","structure":null,"estimated":true,"basis":"osm","drawn_km":0.755}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.8574604,18.4997453]},"properties":{"metro_line":"pune-purple-ext-katraj","line":"1b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Purple Line extension (Line 1B): Swargate – Katraj","feature":"station","name":"Swargate","order":1,"name_source":[{"id":"pib1b","title":"PIB, 16 August 2024: Cabinet approves Pune Metro Phase-1 project extension towards south from Swargate to Katraj spanning 5.46 km","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2046088"},{"id":"page1b","title":"Maha-Metro, Pune Metro Rail Project: Line 1 B Extension (Swargate – Katraj)","url":"https://www.punemetrorail.org/Line_b.aspx"}],"position_source":"OpenStreetMap node/7944597710 (station/subway, named “Swargate”)","confidence":"osm","chainage_km":0.0,"interchange":[],"note":"the Purple Line's end station today"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.8575177,18.4877859]},"properties":{"metro_line":"pune-purple-ext-katraj","line":"1b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Purple Line extension (Line 1B): Swargate – Katraj","feature":"station","name":"Market Yard","order":2,"name_source":[{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"},{"id":"page1b","title":"Maha-Metro, Pune Metro Rail Project: Line 1 B Extension (Swargate – Katraj)","url":"https://www.punemetrorail.org/Line_b.aspx"}],"position_source":"OpenStreetMap node/13659087340 (proposed/subway, named “Market Yard”)","confidence":"osm","chainage_km":1.305,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.8562486,18.4752329]},"properties":{"metro_line":"pune-purple-ext-katraj","line":"1b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Purple Line extension (Line 1B): Swargate – Katraj","feature":"station","name":"Bibwewadi","order":3,"name_source":[{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"}],"position_source":"OpenStreetMap node/13659087365 (proposed/subway, named “Bibwewadi”)","confidence":"osm","chainage_km":2.729,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.8580973,18.4610069]},"properties":{"metro_line":"pune-purple-ext-katraj","line":"1b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Purple Line extension (Line 1B): Swargate – Katraj","feature":"station","name":"Padmavati","order":4,"name_source":[{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"},{"id":"page1b","title":"Maha-Metro, Pune Metro Rail Project: Line 1 B Extension (Swargate – Katraj)","url":"https://www.punemetrorail.org/Line_b.aspx"}],"position_source":"OpenStreetMap node/13659087385 (proposed/subway, named “Padmavati”)","confidence":"osm","chainage_km":4.33,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.8583793,18.4532267]},"properties":{"metro_line":"pune-purple-ext-katraj","line":"1b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Purple Line extension (Line 1B): Swargate – Katraj","feature":"station","name":"Balaji Nagar","order":5,"name_source":[{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"}],"position_source":"OpenStreetMap node/13659087397 (proposed/subway, named “Balaji Nagar”)","confidence":"osm","chainage_km":5.204,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.8590089,18.4465735]},"properties":{"metro_line":"pune-purple-ext-katraj","line":"1b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Purple Line extension (Line 1B): Swargate – Katraj","feature":"station","name":"Katraj","order":6,"name_source":[{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"},{"id":"page1b","title":"Maha-Metro, Pune Metro Rail Project: Line 1 B Extension (Swargate – Katraj)","url":"https://www.punemetrorail.org/Line_b.aspx"}],"position_source":"OpenStreetMap node/13659088612 (proposed/subway, named “Katraj”)","confidence":"osm","chainage_km":5.965,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.857339,18.499455],[73.857216,18.498914],[73.856835,18.497118],[73.857673,18.492283],[73.857638,18.491152],[73.857412,18.489229],[73.857469,18.487548],[73.857553,18.48504],[73.857479,18.484189],[73.85718,18.482237],[73.857198,18.478455],[73.857167,18.477783],[73.8571,18.477424],[73.856966,18.477147],[73.856773,18.476895],[73.856427,18.476424],[73.856247,18.476081],[73.856183,18.475671],[73.856198,18.475064],[73.856202,18.474916],[73.85629,18.473655],[73.856504,18.472683],[73.856815,18.471579],[73.857304,18.469968],[73.857483,18.469273],[73.857682,18.468211],[73.858099,18.463807],[73.858116,18.462721],[73.85804,18.460919],[73.857957,18.458924],[73.858519,18.455577],[73.858562,18.455095],[73.858524,18.454629],[73.858425,18.454054],[73.858263,18.453199],[73.858106,18.452374],[73.857972,18.451231],[73.857982,18.450402],[73.858196,18.448978],[73.858551,18.44778],[73.858937,18.446592]]},"properties":{"metro_line":"pune-purple-ext-katraj","line":"1b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Purple Line extension (Line 1B): Swargate – Katraj","feature":"package","code":"P1A-UGC(R)","title":"Underground stations at Market Yard, Padmavati and Katraj and the tunnels (stage I), and stations at Bibwewadi and Balaji Nagar (stage II), Swargate – Katraj (P1A-UGC(R)/2025)","from":"Swargate","to":"Katraj","from_name":"Swargate","to_name":"Katraj","from_km":0.0,"to_km":5.965,"drawn_km":5.965,"record_km":null,"contractor":"Cemindia Projects","record":null,"kind":"underground","stations":["Market Yard","Bibwewadi","Padmavati","Balaji Nagar","Katraj"],"source":[{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"}]}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.805216,18.507173],[73.804129,18.507063],[73.803244,18.506962],[73.803111,18.506949],[73.802983,18.506941],[73.802763,18.50694],[73.802633,18.50695],[73.802483,18.506974],[73.802363,18.507003],[73.802252,18.507034],[73.801862,18.507164],[73.801762,18.507191],[73.80165,18.507217],[73.801534,18.507244],[73.801394,18.507268],[73.801056,18.507311],[73.800411,18.507387],[73.800235,18.507407],[73.799813,18.507455],[73.799307,18.507513],[73.798551,18.5076]]},"properties":{"metro_line":"pune-aqua-ext-chandani-chowk","line":"2a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2A): Vanaz – Chandani Chowk","feature":"segment","piece":1,"kind":"track","from":"Vanaz","to":"OpenStreetMap way 1039564319 ends","source":"OpenStreetMap contributors (finished track): way 1039564319","structure":null,"estimated":true,"basis":"osm","drawn_km":0.711}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.798551,18.5076],[73.798405,18.507665],[73.796632,18.507856],[73.795987,18.507911],[73.794665,18.507971],[73.792965,18.508165]]},"properties":{"metro_line":"pune-aqua-ext-chandani-chowk","line":"2a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2A): Vanaz – Chandani Chowk","feature":"segment","piece":2,"kind":"osm","from":"OpenStreetMap way 1489774107 starts","to":"Kothrud Bus Depot","source":"OpenStreetMap contributors (works or proposal): way 1489774107","structure":null,"estimated":true,"basis":"osm","drawn_km":0.594}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.792965,18.508165],[73.792482,18.50822],[73.790883,18.508408],[73.790417,18.508406],[73.789958,18.508337],[73.789545,18.508248],[73.789194,18.508123],[73.788652,18.507953],[73.788113,18.507826],[73.787464,18.507727],[73.786697,18.507674]]},"properties":{"metro_line":"pune-aqua-ext-chandani-chowk","line":"2a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2A): Vanaz – Chandani Chowk","feature":"segment","piece":3,"kind":"osm","from":"Kothrud Bus Depot","to":"Chandani Chowk","source":"OpenStreetMap contributors (works or proposal): way 1489774107","structure":null,"estimated":true,"basis":"osm","drawn_km":0.673}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.8051948,18.5071853]},"properties":{"metro_line":"pune-aqua-ext-chandani-chowk","line":"2a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2A): Vanaz – Chandani Chowk","feature":"station","name":"Vanaz","order":1,"name_source":[{"id":"page2ab","title":"Maha-Metro, Pune Metro Rail Project: Line 2A & 2B","url":"https://www.punemetrorail.org/Line_2a_b.aspx"}],"position_source":"OpenStreetMap node/9599243853 (station/subway, named “Vanaz”)","confidence":"osm","chainage_km":0.002,"interchange":[],"note":"the Aqua Line's end station today"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.7929525,18.5081264]},"properties":{"metro_line":"pune-aqua-ext-chandani-chowk","line":"2a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2A): Vanaz – Chandani Chowk","feature":"station","name":"Kothrud Bus Depot","order":2,"name_source":[{"id":"page2ab","title":"Maha-Metro, Pune Metro Rail Project: Line 2A & 2B","url":"https://www.punemetrorail.org/Line_2a_b.aspx"},{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"}],"position_source":"OpenStreetMap node/7944597709 (proposed/subway, named “Kothrud Bus Depot”)","confidence":"osm","chainage_km":1.307,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.7866978,18.5076364]},"properties":{"metro_line":"pune-aqua-ext-chandani-chowk","line":"2a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2A): Vanaz – Chandani Chowk","feature":"station","name":"Chandani Chowk","order":3,"name_source":[{"id":"page2ab","title":"Maha-Metro, Pune Metro Rail Project: Line 2A & 2B","url":"https://www.punemetrorail.org/Line_2a_b.aspx"},{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"}],"position_source":"OpenStreetMap node/13654973659 (proposed/subway, named “Chandani Chowk”)","confidence":"osm","chainage_km":1.979,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.798414,18.507661]},"properties":{"metro_line":"pune-aqua-ext-chandani-chowk","line":"2a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2A): Vanaz – Chandani Chowk","feature":"mark","id":"vanaz-track-end","kind":"boundary","name":"end of the running track west of Vanaz","source":[{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"}],"position_source":"OpenStreetMap: where way 1039564319 (railway=subway, bridge=yes) meets way 1489774107 (railway=proposed, bridge=viaduct)","chainage_km":0.727,"on_line":true,"note":"where OpenStreetMap's running track beyond Vanaz ends and the extension's way begins; the contract's 1.123 km viaduct runs on from there"}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.798418,18.507659],[73.798405,18.507665],[73.796632,18.507856],[73.795987,18.507911],[73.794665,18.507971],[73.792965,18.508165],[73.792482,18.50822],[73.790883,18.508408],[73.790417,18.508406],[73.789958,18.508337],[73.789545,18.508248],[73.789194,18.508123],[73.788652,18.507953],[73.788113,18.507826],[73.787464,18.507727],[73.786697,18.507674],[73.786697,18.507674]]},"properties":{"metro_line":"pune-aqua-ext-chandani-chowk","line":"2a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2A): Vanaz – Chandani Chowk","feature":"package","code":"P2-C01","title":"Elevated viaduct of 1.123 km and two stations, Kothrud Bus Depot and Chandani Chowk, with a double-decker flyover at Kothrud Depot (P2-C01/2025)","from":"vanaz-track-end","to":"Chandani Chowk","from_name":"end of the running track west of Vanaz","to_name":"Chandani Chowk","from_km":0.727,"to_km":1.979,"drawn_km":1.252,"record_km":1.123,"contractor":"T & T – Univastu JV","record":null,"kind":"elevated","stations":["Kothrud Bus Depot","Chandani Chowk"],"source":[{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"}]}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.9086,18.557038],[73.909128,18.557383],[73.90913,18.557445],[73.909495,18.557671],[73.9098,18.557832],[73.910401,18.558141],[73.911021,18.558472],[73.911236,18.558577],[73.911451,18.558665],[73.911725,18.558747],[73.912629,18.55901]]},"properties":{"metro_line":"pune-aqua-ext-wagholi","line":"2b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi","feature":"segment","piece":1,"kind":"track","from":"Ramwadi","to":"OpenStreetMap way 1260594561 ends","source":"OpenStreetMap contributors (finished track): ways 1489080775, 1260594561","structure":null,"estimated":true,"basis":"osm","drawn_km":0.484}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.912629,18.55901],[73.912854,18.559038],[73.913337,18.559184],[73.913853,18.559375],[73.915951,18.560164],[73.917395,18.560613],[73.918426,18.560938],[73.919594,18.561213],[73.920432,18.561479]]},"properties":{"metro_line":"pune-aqua-ext-wagholi","line":"2b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi","feature":"segment","piece":2,"kind":"osm","from":"OpenStreetMap way 1490541622 starts","to":"Viman Nagar","source":"OpenStreetMap contributors (works or proposal): ways 1490541622, 1489088560","structure":null,"estimated":true,"basis":"osm","drawn_km":0.868}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.920432,18.561479],[73.920949,18.561643],[73.921565,18.561804],[73.92273,18.562071],[73.92406,18.562411],[73.924621,18.562533],[73.925136,18.562612],[73.927814,18.562792],[73.928451,18.562846]]},"properties":{"metro_line":"pune-aqua-ext-wagholi","line":"2b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi","feature":"segment","piece":3,"kind":"osm","from":"Viman Nagar","to":"Somnath Nagar","source":"OpenStreetMap contributors (works or proposal): ways 1490541622, 1489088560","structure":null,"estimated":true,"basis":"osm","drawn_km":0.862}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.928451,18.562846],[73.929071,18.562899],[73.932083,18.563174],[73.933634,18.563284],[73.934753,18.563302],[73.935135,18.563271],[73.935501,18.5632],[73.93593,18.563066],[73.937251,18.562543],[73.93782,18.562336],[73.937856,18.562327]]},"properties":{"metro_line":"pune-aqua-ext-wagholi","line":"2b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi","feature":"segment","piece":4,"kind":"osm","from":"Somnath Nagar","to":"Kharadi Bypass","source":"OpenStreetMap contributors (works or proposal): ways 1490541622, 1489088560","structure":null,"estimated":true,"basis":"osm","drawn_km":1.013}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.937856,18.562327],[73.938316,18.562211],[73.938574,18.562181],[73.938812,18.562201],[73.939069,18.562263],[73.93975,18.562497],[73.940201,18.562692],[73.941854,18.563517],[73.942177,18.563695],[73.942494,18.563894],[73.942766,18.564104],[73.943003,18.56431],[73.943227,18.564519],[73.943408,18.56473],[73.944067,18.565527],[73.944507,18.566009],[73.944736,18.566213],[73.944994,18.566389],[73.945302,18.566538],[73.945657,18.56667],[73.946892,18.567089]]},"properties":{"metro_line":"pune-aqua-ext-wagholi","line":"2b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi","feature":"segment","piece":5,"kind":"osm","from":"Kharadi Bypass","to":"Tulaja Bhavani","source":"OpenStreetMap contributors (works or proposal): ways 1490541622, 1489088560","structure":null,"estimated":true,"basis":"osm","drawn_km":1.135}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.946892,18.567089],[73.947078,18.567152],[73.947632,18.567357],[73.948153,18.567611],[73.94868,18.567897],[73.949207,18.568226],[73.950401,18.568918],[73.951578,18.569629],[73.952152,18.569967],[73.952488,18.570196],[73.95429,18.571516],[73.955445,18.572292],[73.955964,18.572646]]},"properties":{"metro_line":"pune-aqua-ext-wagholi","line":"2b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi","feature":"segment","piece":6,"kind":"osm","from":"Tulaja Bhavani","to":"Ubale Nagar","source":"OpenStreetMap contributors (works or proposal): ways 1490541622, 1489088560","structure":null,"estimated":true,"basis":"osm","drawn_km":1.142}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.955964,18.572646],[73.956441,18.572972],[73.956885,18.573226],[73.957335,18.573456],[73.958787,18.574124],[73.959848,18.574611],[73.961196,18.575093],[73.961665,18.575276],[73.962443,18.575611],[73.96267,18.575696]]},"properties":{"metro_line":"pune-aqua-ext-wagholi","line":"2b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi","feature":"segment","piece":7,"kind":"osm","from":"Ubale Nagar","to":"Upper Kharadi Road","source":"OpenStreetMap contributors (works or proposal): ways 1490541622, 1489088560","structure":null,"estimated":true,"basis":"osm","drawn_km":0.786}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.96267,18.575696],[73.962842,18.57576],[73.964184,18.576169],[73.965219,18.576446],[73.966351,18.576745],[73.966789,18.576843],[73.967196,18.576913],[73.968152,18.577022],[73.968722,18.577072],[73.969095,18.577134],[73.969426,18.577224],[73.969756,18.577362],[73.970921,18.577901],[73.972246,18.578403],[73.972486,18.578517],[73.97272,18.578675],[73.972897,18.578816],[73.97311,18.578965],[73.973342,18.579093],[73.973626,18.579204],[73.97392,18.579275],[73.97484,18.579483],[73.975333,18.579653],[73.977291,18.580477],[73.977585,18.580587],[73.977896,18.580667],[73.978233,18.580705],[73.978628,18.580729],[73.979047,18.580737]]},"properties":{"metro_line":"pune-aqua-ext-wagholi","line":"2b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi","feature":"segment","piece":8,"kind":"osm","from":"Upper Kharadi Road","to":"Wagheshwar Temple","source":"OpenStreetMap contributors (works or proposal): ways 1490541622, 1489088560","structure":null,"estimated":true,"basis":"osm","drawn_km":1.833}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.979047,18.580737],[73.980631,18.580766],[73.981202,18.580743],[73.981741,18.580673],[73.982249,18.580568],[73.982617,18.58049],[73.982864,18.580466],[73.9831,18.580477],[73.983341,18.580535],[73.983694,18.580642]]},"properties":{"metro_line":"pune-aqua-ext-wagholi","line":"2b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi","feature":"segment","piece":9,"kind":"osm","from":"Wagheshwar Temple","to":"Wagholi","source":"OpenStreetMap contributors (works or proposal): ways 1490541622, 1489088560","structure":null,"estimated":true,"basis":"osm","drawn_km":0.495}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.983694,18.580642],[73.98448,18.580882],[73.985136,18.581079],[73.985992,18.581329],[73.986322,18.581441],[73.986621,18.581573],[73.986933,18.581724],[73.987759,18.58213],[73.988038,18.582284],[73.988744,18.582706]]},"properties":{"metro_line":"pune-aqua-ext-wagholi","line":"2b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi","feature":"segment","piece":10,"kind":"osm","from":"Wagholi","to":"Siddharth Nagar","source":"OpenStreetMap contributors (works or proposal): ways 1490541622, 1489088560","structure":null,"estimated":true,"basis":"osm","drawn_km":0.583}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.988744,18.582706],[73.989571,18.5832],[73.99046,18.583751],[73.992471,18.584954],[73.992897,18.585214],[73.993221,18.585439],[73.993519,18.585679],[73.994687,18.586696],[73.995034,18.587027],[73.995818,18.587877],[73.997053,18.589236],[73.997794,18.590258]]},"properties":{"metro_line":"pune-aqua-ext-wagholi","line":"2b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi","feature":"segment","piece":11,"kind":"osm","from":"Siddharth Nagar","to":"Bakori Phata","source":"OpenStreetMap contributors (works or proposal): ways 1490541622, 1489088560","structure":null,"estimated":true,"basis":"osm","drawn_km":1.284}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.997794,18.590258],[73.997928,18.590445],[73.99819,18.590873],[73.999109,18.592475],[73.999417,18.592937],[74.000458,18.594399],[74.001182,18.595429],[74.001504,18.595833],[74.001919,18.596243],[74.002354,18.596642],[74.002834,18.59699],[74.003515,18.59743],[74.004563,18.598055]]},"properties":{"metro_line":"pune-aqua-ext-wagholi","line":"2b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi","feature":"segment","piece":12,"kind":"osm","from":"Bakori Phata","to":"Vitthalwadi","source":"OpenStreetMap contributors (works or proposal): ways 1490541622, 1489088560","structure":null,"estimated":true,"basis":"osm","drawn_km":1.142}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.9085628,18.557028]},"properties":{"metro_line":"pune-aqua-ext-wagholi","line":"2b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi","feature":"station","name":"Ramwadi","order":1,"name_source":[{"id":"page2ab","title":"Maha-Metro, Pune Metro Rail Project: Line 2A & 2B","url":"https://www.punemetrorail.org/Line_2a_b.aspx"}],"position_source":"OpenStreetMap node/11699340657 (station/subway, named “Ramwadi”)","confidence":"osm","chainage_km":0.0,"interchange":[],"note":"the Aqua Line's end station today"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.9203877,18.5614823]},"properties":{"metro_line":"pune-aqua-ext-wagholi","line":"2b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi","feature":"station","name":"Viman Nagar","order":2,"name_source":[{"id":"page2ab","title":"Maha-Metro, Pune Metro Rail Project: Line 2A & 2B","url":"https://www.punemetrorail.org/Line_2a_b.aspx"}],"position_source":"OpenStreetMap node/13651468961 (proposed/subway, named “Viman Nagar”)","confidence":"osm","chainage_km":1.349,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.9284008,18.562864]},"properties":{"metro_line":"pune-aqua-ext-wagholi","line":"2b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi","feature":"station","name":"Somnath Nagar","order":3,"name_source":[{"id":"page2ab","title":"Maha-Metro, Pune Metro Rail Project: Line 2A & 2B","url":"https://www.punemetrorail.org/Line_2a_b.aspx"}],"position_source":"OpenStreetMap node/13651468960 (proposed/subway, named “Somnath Nagar”)","confidence":"osm","chainage_km":2.211,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.9378087,18.5623586]},"properties":{"metro_line":"pune-aqua-ext-wagholi","line":"2b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi","feature":"station","name":"Kharadi Bypass","order":4,"name_source":[{"id":"page2ab","title":"Maha-Metro, Pune Metro Rail Project: Line 2A & 2B","url":"https://www.punemetrorail.org/Line_2a_b.aspx"}],"position_source":"OpenStreetMap node/13650679304 (proposed/subway, named “Kharadi Bypass”)","confidence":"osm","chainage_km":3.223,"interchange":["Line 4 (Kharadi – Khadakwasla)"],"note":"Line 4 will \"integrate with operational and sanctioned corridors at Kharadi Bypass & Nal Stop (Line 2)\" (pib4)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.946837,18.5670968]},"properties":{"metro_line":"pune-aqua-ext-wagholi","line":"2b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi","feature":"station","name":"Tulaja Bhavani","order":5,"name_source":[{"id":"page2ab","title":"Maha-Metro, Pune Metro Rail Project: Line 2A & 2B","url":"https://www.punemetrorail.org/Line_2a_b.aspx"},{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"}],"position_source":"OpenStreetMap node/13650679303 (proposed/subway, named “Tuljabhavani Nagar”)","confidence":"osm","chainage_km":4.357,"interchange":[],"note":"\"Tuljabhavani\" in the tender; \"Tuljabhavani Nagar\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.9559404,18.5726091]},"properties":{"metro_line":"pune-aqua-ext-wagholi","line":"2b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi","feature":"station","name":"Ubale Nagar","order":6,"name_source":[{"id":"page2ab","title":"Maha-Metro, Pune Metro Rail Project: Line 2A & 2B","url":"https://www.punemetrorail.org/Line_2a_b.aspx"}],"position_source":"OpenStreetMap node/13650679302 (proposed/subway, named “Ubale Nagar”)","confidence":"osm","chainage_km":5.5,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.9626406,18.5756576]},"properties":{"metro_line":"pune-aqua-ext-wagholi","line":"2b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi","feature":"station","name":"Upper Kharadi Road","order":7,"name_source":[{"id":"page2ab","title":"Maha-Metro, Pune Metro Rail Project: Line 2A & 2B","url":"https://www.punemetrorail.org/Line_2a_b.aspx"}],"position_source":"OpenStreetMap node/13650679301 (proposed/subway, named “Upper Kharadi Rd”)","confidence":"osm","chainage_km":6.287,"interchange":[],"note":"\"Upper Kharadi Rd\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.978999,18.5806958]},"properties":{"metro_line":"pune-aqua-ext-wagholi","line":"2b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi","feature":"station","name":"Wagheshwar Temple","order":8,"name_source":[{"id":"page2ab","title":"Maha-Metro, Pune Metro Rail Project: Line 2A & 2B","url":"https://www.punemetrorail.org/Line_2a_b.aspx"}],"position_source":"OpenStreetMap node/13650652500 (proposed/subway, named “Wagheshwar Temple”)","confidence":"osm","chainage_km":8.119,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.9836486,18.58061]},"properties":{"metro_line":"pune-aqua-ext-wagholi","line":"2b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi","feature":"station","name":"Wagholi","order":9,"name_source":[{"id":"page2ab","title":"Maha-Metro, Pune Metro Rail Project: Line 2A & 2B","url":"https://www.punemetrorail.org/Line_2a_b.aspx"}],"position_source":"OpenStreetMap node/13650652499 (proposed/subway, named “Wagholi”)","confidence":"osm","chainage_km":8.614,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.9887086,18.5826643]},"properties":{"metro_line":"pune-aqua-ext-wagholi","line":"2b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi","feature":"station","name":"Siddharth Nagar","order":10,"name_source":[{"id":"page2ab","title":"Maha-Metro, Pune Metro Rail Project: Line 2A & 2B","url":"https://www.punemetrorail.org/Line_2a_b.aspx"}],"position_source":"OpenStreetMap node/13650652498 (proposed/subway, named “Siddharth Nagar”)","confidence":"osm","chainage_km":9.196,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.9978013,18.5902162]},"properties":{"metro_line":"pune-aqua-ext-wagholi","line":"2b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi","feature":"station","name":"Bakori Phata","order":11,"name_source":[{"id":"page2ab","title":"Maha-Metro, Pune Metro Rail Project: Line 2A & 2B","url":"https://www.punemetrorail.org/Line_2a_b.aspx"}],"position_source":"OpenStreetMap node/13650652440 (proposed/subway, named “Bakori Phata”)","confidence":"osm","chainage_km":10.481,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[74.0045739,18.598036]},"properties":{"metro_line":"pune-aqua-ext-wagholi","line":"2b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi","feature":"station","name":"Vitthalwadi","order":12,"name_source":[{"id":"page2ab","title":"Maha-Metro, Pune Metro Rail Project: Line 2A & 2B","url":"https://www.punemetrorail.org/Line_2a_b.aspx"}],"position_source":"OpenStreetMap node/13650652439 (proposed/subway, named “Vitthalwadi”)","confidence":"osm","chainage_km":11.624,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.9086,18.557038],[73.909128,18.557383],[73.90913,18.557445],[73.909495,18.557671],[73.9098,18.557832],[73.910401,18.558141],[73.911021,18.558472],[73.911236,18.558577],[73.911451,18.558665],[73.911725,18.558747],[73.912629,18.55901],[73.912854,18.559038],[73.913337,18.559184],[73.913853,18.559375],[73.915951,18.560164],[73.917395,18.560613],[73.918426,18.560938],[73.919594,18.561213],[73.920432,18.561479],[73.920949,18.561643],[73.921565,18.561804],[73.92273,18.562071],[73.92406,18.562411],[73.924621,18.562533],[73.925136,18.562612],[73.927814,18.562792],[73.928451,18.562846],[73.929071,18.562899],[73.932083,18.563174],[73.933634,18.563284],[73.934753,18.563302],[73.935135,18.563271],[73.935501,18.5632],[73.93593,18.563066],[73.937251,18.562543],[73.93782,18.562336],[73.937856,18.562327],[73.938316,18.562211],[73.938574,18.562181],[73.938812,18.562201],[73.939069,18.562263],[73.93975,18.562497],[73.940201,18.562692],[73.941854,18.563517],[73.942177,18.563695],[73.942494,18.563894],[73.942766,18.564104],[73.943003,18.56431],[73.943227,18.564519],[73.943408,18.56473],[73.944067,18.565527],[73.944507,18.566009],[73.944736,18.566213],[73.944994,18.566389],[73.945302,18.566538],[73.945657,18.56667],[73.946836,18.56707]]},"properties":{"metro_line":"pune-aqua-ext-wagholi","line":"2b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi","feature":"package","code":"P2-C02","title":"Elevated viaduct of 4.8 km with a six-lane elevated road above the road and four elevated stations, Ramwadi to Tuljabhavani (P2-C02/2026)","from":"Ramwadi","to":"Tulaja Bhavani","from_name":"Ramwadi","to_name":"Tulaja Bhavani","from_km":0.0,"to_km":4.357,"drawn_km":4.357,"record_km":4.8,"contractor":"Afcons Infrastructure","record":null,"kind":"elevated","stations":["Viman Nagar","Somnath Nagar","Kharadi Bypass","Tulaja Bhavani"],"source":[{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"}]}}
+ ]
+}

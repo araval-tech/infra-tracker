@@ -1208,7 +1208,8 @@ def join_parts(lines: list[list], gap_km: float = 0.05) -> list[list]:
                 if i == j:
                     continue
                 a, b = parts[i], parts[j]
-                for x, y in ((a, b), (a, b[::-1])):
+                # end to start, end to end, and start to start (two ways mapped outward from one point)
+                for x, y in ((a, b), (a, b[::-1]), (a[::-1], b)):
                     if km_between(x[-1], y[0]) <= gap_km:
                         parts[i] = x + y[1:]
                         parts.pop(j)

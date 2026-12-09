@@ -1,0 +1,204 @@
+# Pune Metro lines being built, mapped station by station (src/infra_tracker/corridor_mapped.py), the way the owner
+# approved for Delhi's Golden Line (config/corridor_drawings/delhi-golden-line.toml). Held off the site until the owner
+# approves the city (TRACKER_CORRIDOR_PREVIEW=pune-metro-lines shows them in a local review build). Replaces the traced
+# lines of pune-metro.toml (held back since 9 December 2026).
+#
+# Names: Maha-Metro's own pages for Pune (punemetrorail.org: the Line 2A & 2B station list, the Line 1B page) and its
+# awarded tenders (station contracts naming each station). Positions: OpenStreetMap station nodes matched by hand to the
+# official names. Lines: the OpenStreetMap ways of each extension (works and proposal) and of the running line from its
+# end station to where the extension's ways begin.
+#
+# Not here: Line 4 (Kharadi – Khadakwasla) and Line 4A (Nal Stop – Warje – Manik Baug). Maha-Metro gives their length
+# and station count (25.52 km with 22 stations, 6.12 km with 6) but no station list we could find in any official page,
+# tender or release; OpenStreetMap's proposed station names are not used.
+id = "pune-metro-lines"
+title = "Pune Metro lines being built, station by station"
+city = "Pune"
+area = "pune"
+system = "pune-metro"
+agency = "Maha-Metro"
+method = "stations"
+names_credit = "Maha-Metro (its Pune Metro pages and tenders)"
+out = "data/corridors/pune-metro-lines.geojson"
+publish = false
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "tenders"
+title = "Maha-Metro, Pune Metro Rail Project: awarded tenders"
+url = "https://punemetrorail.org/tenders"
+where = "P1A-C-01/2023: \"Design and Construction of Elevated Viaduct of Length 4.519 Kms from CH: (-)1079.899m to CH: (-)5599.298m between PCMC and NIGDI (Bhakti Shakti) on the North-South Corridor of Pune Metro Rail Project- Reach1 – Extension.\" (M/s Rail Vikas Nigam Limited); P1A-C02/2024: \"Construction of four (04) nos Elevated Metro Stations viz. Chinchwad, Akurdi, Nigdi & Bhakti Shakti\" (M/S YFC - BBG(JV)); P1A-UGC(R)/2025: \"Design and Construction of Underground Stations at Market Yard, Padmavati, Katraj stations & Associated Tunnels in Stage -I and stations at Bibwewadi & Balaji Nagar in Stage -II of Swargate-Katraj Section\" (M/s Cemindia Projects Limited); P2-C01/2025: \"Design & Construction of Elevated Metro Viaduct of Length 1.123 Km, Two Metro Stations viz. Kothrud Bus Depot & Chandani Chowk ... - Vanaz to Chandani Chowk Corridor (Line-2A)\" (M/s T & T - Univastu JV); P2-C02/2026: \"Design & Construction of Elevated Metro Viaduct of Length 4.8 Km and 1st Level Six Lane Elevated Road of length 4.7 Km including Solid Ramp along with structural work of four Elevated Stations from Ramwadi to Tuljabhavani as a part of Corridor-2B\" (M/s Afcons Infrastructure Limited)"
+
+[[sources]]
+id = "page2ab"
+title = "Maha-Metro, Pune Metro Rail Project: Line 2A & 2B"
+url = "https://www.punemetrorail.org/Line_2a_b.aspx"
+where = "\"The Metro Corridor for Vanaz–Chandani Chowk (1.12 Km & 2 Stations) and Ramwadi–Wagholi/Vitthalwadi (11.63 Km & 11 Stations)\"; \"Line 2A Vanaz to Chandani Chowk Corridor Western Extension 1. Kothrud Bus Depot Station 2. Chandani Chowk Station\"; \"Line 2B Ramwadi to Wagholi/Vitthalwadi Corridor – Eastern Extension 1. Viman Nagar Station ... 2. Somnath Nagar Station 3. Kharadi Bypass Station 4. Tulaja Bhavani Station 5. Ubale Nagar Station 6. Upper Kharadi Road Station 7. Wagheshwar Temple Station 8. Wagholi Station 9. Siddharth Nagar Station 10. Bakori Phata Station 11. Vitthalwadi Station\""
+
+[[sources]]
+id = "page1b"
+title = "Maha-Metro, Pune Metro Rail Project: Line 1 B Extension (Swargate – Katraj)"
+url = "https://www.punemetrorail.org/Line_b.aspx"
+where = "\"Swargate - Katraj | 5.46 KM | 5\"; \"This 5.46 KM completely underground Metro line extends the PCMC–Swargate corridor to Katraj.\""
+
+[[sources]]
+id = "pib1b"
+title = "PIB, 16 August 2024: Cabinet approves Pune Metro Phase-1 project extension towards south from Swargate to Katraj spanning 5.46 km"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2046088"
+where = "\"Swargate to Katraj Underground Line Extension of the existing PCMC-Swargate Metro Line ... will span 5.46 km\""
+
+[[sources]]
+id = "pib4"
+title = "PIB, 26 November 2025: Cabinet approves Pune Metro Rail Project Phase-2: Kharadi–Khadakwasla (Line 4) & Nal Stop–Warje–Manik Baug (Line 4A)"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2194691"
+where = "\"will seamlessly integrate with operational and sanctioned corridors at Kharadi Bypass & Nal Stop (Line 2), and Swargate(Line 1)\""
+
+[[sources]]
+id = "ls1943"
+title = "Lok Sabha 18 Unstarred Q.1943 (30 July 2026): Status of Metro Rail Projects"
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU1943_vmUqd2.pdf?source=lsapps"
+where = "\"Pune Metro Rail Project Phase- 1 Extension (PCMC to Nigdi) 4.40\""
+
+# ---------------------------------------------------------------------------------------------------------------------
+[[lines]]
+id = "1a"
+name = "Purple Line extension (Line 1A): PCMC – Nigdi (Bhakti Shakti)"
+metro_line = "pune-purple-ext-nigdi"
+official_km = 4.4
+km_source = "ls1943"
+# the running line's stub beyond PCMC (to where its track ends), then the extension's works: one track (the other
+# track's ways, 1039598118 and 1488808251, run beside them)
+osm_ways = [1039598117, 1488808250]
+structure = "elevated"
+
+stations = [
+  { name = "PCMC", source = "tenders", osm = "node/10214268972", note = "the Purple Line's end station today, \"Pimpri Chinchwad Municipal Corporation (PCMC)\" on OpenStreetMap" },
+  { name = "Chinchwad", source = "tenders", osm = "node/13647412355" },
+  { name = "Akurdi", source = "tenders", osm = "node/13647412354" },
+  { name = "Nigdi", source = "tenders", osm = "node/13647412352" },
+  { name = "Bhakti Shakti", source = "tenders", osm = "node/13647412351" },
+]
+
+[[lines.marks]]
+id = "ch-1080"
+kind = "boundary"
+name = "chainage (-)1.080 km"
+osm_junction = [1039598117, 1488808250]
+source = ["tenders"]
+note = "the viaduct contract runs \"from CH: (-)1079.899m\": where OpenStreetMap's running track beyond PCMC ends and the extension's works begin"
+
+[[lines.packages]]
+code = "P1A-C-01"
+from = "ch-1080"
+to = "Bhakti Shakti"
+title = "Elevated viaduct of 4.519 km from chainage (-)1.080 km to (-)5.599 km, PCMC to Nigdi (Bhakti Shakti) (the four stations are contract P1A-C02/2024, YFC – BBG JV)"
+km = 4.519
+contractor = "Rail Vikas Nigam"
+kind = "elevated"
+source = ["tenders"]
+
+# ---------------------------------------------------------------------------------------------------------------------
+[[lines]]
+id = "1b"
+name = "Purple Line extension (Line 1B): Swargate – Katraj"
+metro_line = "pune-purple-ext-katraj"
+official_km = 5.46
+km_source = ["pib1b", "page1b"]
+# the running line's tunnels south of Swargate to where they end, then the extension's proposal
+osm_ways = [1319646962, 1319646963, 1490250076, 1490250077]
+structure = "underground"
+
+# the tender lists the stations by construction stage (Market Yard, Padmavati, Katraj; then Bibwewadi, Balaji Nagar):
+# they are in the order they lie on the line
+stations = [
+  { name = "Swargate", source = ["pib1b", "page1b"], osm = "node/7944597710", note = "the Purple Line's end station today" },
+  { name = "Market Yard", source = ["tenders", "page1b"], osm = "node/13659087340" },
+  { name = "Bibwewadi", source = "tenders", osm = "node/13659087365" },
+  { name = "Padmavati", source = ["tenders", "page1b"], osm = "node/13659087385" },
+  { name = "Balaji Nagar", source = "tenders", osm = "node/13659087397" },
+  { name = "Katraj", source = ["tenders", "page1b"], osm = "node/13659088612" },
+]
+
+[[lines.packages]]
+code = "P1A-UGC(R)"
+from = "Swargate"
+to = "Katraj"
+title = "Underground stations at Market Yard, Padmavati and Katraj and the tunnels (stage I), and stations at Bibwewadi and Balaji Nagar (stage II), Swargate – Katraj (P1A-UGC(R)/2025)"
+contractor = "Cemindia Projects"
+kind = "underground"
+not_stations = ["Swargate"]   # Phase 1's station
+source = ["tenders"]
+
+# ---------------------------------------------------------------------------------------------------------------------
+[[lines]]
+id = "2a"
+name = "Aqua Line extension (Line 2A): Vanaz – Chandani Chowk"
+metro_line = "pune-aqua-ext-chandani-chowk"
+official_km = 1.12
+km_source = "page2ab"
+# the 1.12 km (and the tender's 1.123 km viaduct) is the new line beyond the running track's end, 0.7 km west of
+# Vanaz: station to station the line is about 2 km, and the length check fails for that reason
+# the running line's track beyond Vanaz, then the extension's proposal
+osm_ways = [1039564319, 1039564320, 1489774106, 1489774107]
+structure = "elevated"
+
+stations = [
+  { name = "Vanaz", source = "page2ab", osm = "node/9599243853", note = "the Aqua Line's end station today" },
+  { name = "Kothrud Bus Depot", source = ["page2ab", "tenders"], osm = "node/7944597709" },
+  { name = "Chandani Chowk", source = ["page2ab", "tenders"], osm = "node/13654973659" },
+]
+
+[[lines.marks]]
+id = "vanaz-track-end"
+kind = "boundary"
+name = "end of the running track west of Vanaz"
+osm_junction = [1039564319, 1489774107]
+source = ["tenders"]
+note = "where OpenStreetMap's running track beyond Vanaz ends and the extension's way begins; the contract's 1.123 km viaduct runs on from there"
+
+[[lines.packages]]
+code = "P2-C01"
+from = "vanaz-track-end"
+to = "Chandani Chowk"
+title = "Elevated viaduct of 1.123 km and two stations, Kothrud Bus Depot and Chandani Chowk, with a double-decker flyover at Kothrud Depot (P2-C01/2025)"
+km = 1.123
+contractor = "T & T – Univastu JV"
+kind = "elevated"
+source = ["tenders"]
+
+# ---------------------------------------------------------------------------------------------------------------------
+[[lines]]
+id = "2b"
+name = "Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi"
+metro_line = "pune-aqua-ext-wagholi"
+official_km = 11.63
+km_source = "page2ab"
+# the running line's track beyond Ramwadi, then the extension's works (to Tulaja Bhavani) and proposal
+osm_ways = [1489080775, 1489080776, 1489080774, 1260594561, 1260594562, 1490541622, 1490541623, 1489088560, 1489088561]
+structure = "elevated"
+
+stations = [
+  { name = "Ramwadi", source = "page2ab", osm = "node/11699340657", note = "the Aqua Line's end station today" },
+  { name = "Viman Nagar", source = "page2ab", osm = "node/13651468961" },
+  { name = "Somnath Nagar", source = "page2ab", osm = "node/13651468960" },
+  { name = "Kharadi Bypass", source = "page2ab", osm = "node/13650679304", interchange = ["Line 4 (Kharadi – Khadakwasla)"], note = "Line 4 will \"integrate with operational and sanctioned corridors at Kharadi Bypass & Nal Stop (Line 2)\" (pib4)" },
+  { name = "Tulaja Bhavani", source = ["page2ab", "tenders"], osm = "node/13650679303", note = "\"Tuljabhavani\" in the tender; \"Tuljabhavani Nagar\" on OpenStreetMap" },
+  { name = "Ubale Nagar", source = "page2ab", osm = "node/13650679302" },
+  { name = "Upper Kharadi Road", source = "page2ab", osm = "node/13650679301", note = "\"Upper Kharadi Rd\" on OpenStreetMap" },
+  { name = "Wagheshwar Temple", source = "page2ab", osm = "node/13650652500" },
+  { name = "Wagholi", source = "page2ab", osm = "node/13650652499" },
+  { name = "Siddharth Nagar", source = "page2ab", osm = "node/13650652498" },
+  { name = "Bakori Phata", source = "page2ab", osm = "node/13650652440" },
+  { name = "Vitthalwadi", source = "page2ab", osm = "node/13650652439" },
+]
+
+[[lines.packages]]
+code = "P2-C02"
+from = "Ramwadi"
+to = "Tulaja Bhavani"
+title = "Elevated viaduct of 4.8 km with a six-lane elevated road above the road and four elevated stations, Ramwadi to Tuljabhavani (P2-C02/2026)"
+km = 4.8
+contractor = "Afcons Infrastructure"
+kind = "elevated"
+not_stations = ["Ramwadi"]   # Phase 1's station
+source = ["tenders"]

@@ -9,6 +9,8 @@ agency = "MahaMetro"
 out = "data/corridors/pune-metro.geojson"
 # Held back from the site (owner, 2026-12-09: "redo his way"): a bare traced line, to be redone with every station
 # named and placed from official sources before it is shown again (corridor_lines.held_back).
+# Redone station by station in pune-metro-lines.toml (Lines 1A, 1B, 2A, 2B); Lines 4 and 4A wait for an official
+# station list.
 publish = false
 png_dir = "data/corridors/check"
 

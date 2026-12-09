@@ -577,6 +577,37 @@ pages = 20
   quote = "The Metro R6 line of Phase II of Bengaluru Metro Rail Corporation Limited (BMRCL) from Kalena Agrahara to Nagavara, covering 21.255 kms"
   note = "section 1.2: the elevated stretch is 7.50 km and the underground stretch 13.755 km; Table 1 lists the 18 stations"
 
+# --- Pune Metro Lines 2A and 2B: Maha-Metro's own page for Pune's Phase 2 extensions (the Cabinet's release and the
+# Ministry's answers give only their combined 12.75 km) -------------------------------------------------------------
+[[doc]]
+url = "https://www.punemetrorail.org/Line_2a_b.aspx"
+source = "corp"
+title = "Maha-Metro (Pune Metro Rail Project): Line 2A & 2B"
+
+  [[doc.fact]]
+  subject = "line:pune-aqua-ext-chandani-chowk"
+  field = "length_km"
+  value = { number = 1.12 }
+  quote = "The Metro Corridor for Vanaz–Chandani Chowk (1.12 Km & 2 Stations)"
+
+  [[doc.fact]]
+  subject = "line:pune-aqua-ext-chandani-chowk"
+  field = "stations"
+  value = { number = 2 }
+  quote = "The Metro Corridor for Vanaz–Chandani Chowk (1.12 Km & 2 Stations)"
+
+  [[doc.fact]]
+  subject = "line:pune-aqua-ext-wagholi"
+  field = "length_km"
+  value = { number = 11.63 }
+  quote = "Ramwadi–Wagholi/Vitthalwadi (11.63 Km & 11 Stations)"
+
+  [[doc.fact]]
+  subject = "line:pune-aqua-ext-wagholi"
+  field = "stations"
+  value = { number = 11 }
+  quote = "Ramwadi–Wagholi/Vitthalwadi (11.63 Km & 11 Stations)"
+
 # --- Delhi Metro: line lengths and running status in official text we hold -----------------------------------------
 [[doc]]
 url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1774960"

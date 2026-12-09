@@ -7,6 +7,9 @@ area = "patna"
 system = "patna-metro"
 agency = "PMRCL"
 out = "data/corridors/patna-metro.geojson"
+# Held back from the site (owner, 2026-12-09: "redo his way"): a bare traced line, to be redone with every station
+# named and placed from official sources before it is shown again (corridor_lines.held_back).
+publish = false
 png_dir = "data/corridors/check"
 
 [[lines]]

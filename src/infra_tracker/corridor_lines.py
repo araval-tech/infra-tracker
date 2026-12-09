@@ -7,6 +7,10 @@ false`) and the parts we estimated from the stations it names, kept apart so a p
 second dashed (and, apart, lines taken as OpenStreetMap contributors propose them: dashed too), and the drawing's
 stations (name, position, confidence). The registry stores the route with source
 "corridor" (route status "corridor"); the export's line card carries the two kinds of parts in map.route.corridor.
+
+A spec (config/corridor_drawings/*.toml) with `publish = false`, or one of its lines with `publish = false`, is held
+back: its drawing stays on disk and in the check pictures, but no line takes it as its route until it is redone and
+the flag is lifted.
 """
 from __future__ import annotations
 
@@ -17,7 +21,24 @@ from pathlib import Path
 from . import config
 
 CORRIDOR_DIR = config.REPO_ROOT / "data" / "corridors"
+SPEC_DIR = config.REPO_ROOT / "config" / "corridor_drawings"
 SOURCE = "corridor"
+
+
+def held_back(spec_dir: Path | None = None) -> tuple[set[str], set[str]]:
+    """(file names, metro line ids) the specs hold back from the site (`publish = false` on the spec or a line)."""
+    import tomllib
+    files: set[str] = set()
+    lines: set[str] = set()
+    d = Path(spec_dir or SPEC_DIR)
+    for p in sorted(d.glob("*.toml")) if d.exists() else []:
+        spec = tomllib.loads(p.read_text(encoding="utf-8"))
+        if spec.get("publish", True) is False and spec.get("out"):
+            files.add(Path(spec["out"]).name)
+        for line in spec.get("lines") or []:
+            if line.get("publish", True) is False and line.get("metro_line"):
+                lines.add(line["metro_line"])
+    return files, lines
 
 
 def _km(coords) -> float:
@@ -25,21 +46,24 @@ def _km(coords) -> float:
     return sum(km_between(a, b) for a, b in zip(coords, coords[1:]))
 
 
-def load(directory: Path | None = None) -> dict[str, dict]:
+def load(directory: Path | None = None, spec_dir: Path | None = None) -> dict[str, dict]:
     """{metro line id: {official [parts], estimate [parts], stations [...], agency, files [...], sources [...],
-    length_km, official_km}} from every corridor file (the *-official.geojson extracts are inputs, not routes)."""
+    length_km, official_km}} from every corridor file (the *-official.geojson extracts are inputs, not routes), less
+    what the specs hold back (held_back: those in spec_dir, by default config/corridor_drawings when reading the
+    default directory)."""
     d = Path(directory or CORRIDOR_DIR)
     out: dict[str, dict] = {}
     if not d.exists():
         return out
+    files, lines = held_back(spec_dir) if (spec_dir or directory is None) else (set(), set())
     for p in sorted(d.glob("*.geojson")):
-        if p.name.endswith("-official.geojson"):
+        if p.name.endswith("-official.geojson") or p.name in files:
             continue
         fc = json.loads(p.read_text(encoding="utf-8"))
         for f in fc.get("features") or []:
             pr = f.get("properties") or {}
             lid, g = pr.get("metro_line"), f.get("geometry")
-            if not lid or not g or not g.get("coordinates"):
+            if not lid or lid in lines or not g or not g.get("coordinates"):
                 continue
             parts = [g["coordinates"]] if g["type"] == "LineString" else list(g["coordinates"])
             c = out.setdefault(lid, {"official": [], "estimate": [], "osm": [], "stations": [], "agency": pr.get("agency"),

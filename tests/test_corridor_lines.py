@@ -50,3 +50,20 @@ def test_drawing_stands_in_only_where_osm_has_no_route(tmp_path):
     works = {"line-a": {"source": "osm_construction"}}
     L.merge(works, {}, corr)
     assert works["line-a"]["source"] == "corridor"         # only works mapped, the agency's drawing goes first
+
+
+def test_specs_hold_back_unpublished_drawings(tmp_path):
+    d = _fc(tmp_path)
+    (d / "other.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": [
+        {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[72.4, 23.1], [72.5, 23.1]]},
+         "properties": {"metro_line": "line-c", "estimated": True}},
+        {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[72.4, 23.2], [72.5, 23.2]]},
+         "properties": {"metro_line": "line-d", "estimated": True}}]}), encoding="utf-8")
+    specs = tmp_path / "specs"
+    specs.mkdir()
+    (specs / "city.toml").write_text('out = "data/corridors/city.geojson"\npublish = false\n', encoding="utf-8")
+    (specs / "other.toml").write_text('out = "data/corridors/other.geojson"\n[[lines]]\nmetro_line = "line-c"\n'
+                                      'publish = false\n[[lines]]\nmetro_line = "line-d"\n', encoding="utf-8")
+    assert set(L.load(d)) == {"line-a", "line-c", "line-d"}          # no spec dir given: nothing held back
+    assert set(L.load(d, spec_dir=specs)) == {"line-d"}               # the whole file and one line held back
+    assert L.held_back(specs) == ({"city.geojson"}, {"line-c"})

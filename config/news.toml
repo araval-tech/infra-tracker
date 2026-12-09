@@ -27,6 +27,7 @@ minutes = 12              # one call's time limit
 [write]
 model = "opus"            # writer and checker: no tools, JSON out
 check_model = "opus"
+write_minutes = 25       # one writer call's time limit
 fallback_model = "sonnet"
 parallel = 2              # `claude -p` calls at a time (owner's limit)
 per_run = 8               # stories researched and written in one daily run
@@ -42,3 +43,592 @@ enabled = false           # metro corporations' press-release lists (sources/met
 
 [digest]
 dir = "~/Workspace/araval/reports/kaamchaluhai-news"
+
+# Company and agency newsrooms (sources/newsrooms.py, `tracker news newsrooms`): their own releases about Indian
+# projects are primary sources for construction milestones (a TBM launched or breaking through, a girder, a trainset)
+# and may be named and linked; news outlets never are. Survey of 09-Dec-2026: robots.txt, an RSS / Atom feed at the
+# usual paths, posts about India (UA infra-tracker/0.1, >= 3 s between requests to a host). Only `enabled` entries are
+# read. photos: what the site says about media use of its press photos ("not stated" = never used; we draw our own).
+
+[[newsroom]]
+key = "terratec"
+name = "TERRATEC"
+kind = "tbm_maker"
+site = "https://terratec.co"
+feed = "https://terratec.co/feed/"
+enabled = true
+status = "usable"
+note = "TBM maker: factory acceptance, launch and breakthrough of its TBMs on Indian metro and tunnel works (Delhi Phase IV, Indore, Mumbai) (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "herrenknecht"
+name = "Herrenknecht"
+kind = "tbm_maker"
+site = "https://www.herrenknecht.com"
+feed = ""
+enabled = false
+status = "list_only"
+note = "newsroom page https://www.herrenknecht.com/en/newsroom/ readable, no feed; needs a list reader (later) (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "robbins"
+name = "The Robbins Company"
+kind = "tbm_maker"
+site = "https://www.therobbinscompany.com"
+feed = "https://www.robbinstbm.com/feed/"
+enabled = true
+status = "usable"
+note = "TBM maker: launches and breakthroughs of its TBMs (Delhi Metro DC-07) (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "crchi"
+name = "China Railway Construction Heavy Industry"
+kind = "tbm_maker"
+site = "https://www.crchi.com"
+feed = ""
+enabled = false
+status = "unreachable"
+note = "site did not answer (robots.txt: ConnectError) (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "creg"
+name = "China Railway Engineering Equipment Group"
+kind = "tbm_maker"
+site = "https://www.creg.com.cn"
+feed = ""
+enabled = false
+status = "unreachable"
+note = "site did not answer (robots.txt: ConnectError) (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "alstom"
+name = "Alstom"
+kind = "rolling_stock"
+site = "https://www.alstom.com"
+feed = ""
+enabled = false
+status = "no_feed"
+note = "no feed or plain news list at the usual paths; likely JavaScript-only (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "siemens-mobility"
+name = "Siemens Mobility"
+kind = "rolling_stock"
+site = "https://www.mobility.siemens.com"
+feed = ""
+enabled = false
+status = "no_feed"
+note = "no feed or plain news list at the usual paths; likely JavaScript-only (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "hitachi-rail"
+name = "Hitachi Rail"
+kind = "rolling_stock"
+site = "https://www.hitachirail.com"
+feed = ""
+enabled = false
+status = "no_feed"
+note = "no feed or plain news list at the usual paths; likely JavaScript-only (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "beml"
+name = "BEML"
+kind = "rolling_stock"
+site = "https://www.bemlindia.in"
+feed = "https://www.bemlindia.in/feed/"
+enabled = true
+status = "usable"
+note = "BEML's releases: metro and rail trainsets among defence and mining news (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "titagarh"
+name = "Titagarh Rail Systems"
+kind = "rolling_stock"
+site = "https://titagarh.in"
+feed = ""
+enabled = false
+status = "no_feed"
+note = "no feed or plain news list at the usual paths; likely JavaScript-only (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "medha"
+name = "Medha"
+kind = "rolling_stock"
+site = "https://www.medha.com"
+feed = ""
+enabled = false
+status = "unreachable"
+note = "site did not answer (robots.txt: ConnectError) (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "caf"
+name = "CAF"
+kind = "rolling_stock"
+site = "https://www.caf.net"
+feed = ""
+enabled = false
+status = "no_feed"
+note = "no feed or plain news list at the usual paths; likely JavaScript-only (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "hyundai-rotem"
+name = "Hyundai Rotem"
+kind = "rolling_stock"
+site = "https://www.hyundai-rotem.co.kr"
+feed = ""
+enabled = false
+status = "no_feed"
+note = "no feed or plain news list at the usual paths; likely JavaScript-only (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "thales"
+name = "Thales"
+kind = "signalling"
+site = "https://www.thalesgroup.com"
+feed = ""
+enabled = false
+status = "no_feed"
+note = "no feed or plain news list at the usual paths; likely JavaScript-only (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "kyosan"
+name = "Kyosan"
+kind = "signalling"
+site = "https://www.kyosan.co.jp"
+feed = ""
+enabled = false
+status = "no_feed"
+note = "no feed or plain news list at the usual paths; likely JavaScript-only (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "lt"
+name = "Larsen & Toubro"
+kind = "contractor"
+site = "https://www.larsentoubro.com"
+feed = ""
+enabled = false
+status = "list_only"
+note = "news page https://www.larsentoubro.com/news readable as HTML, no feed; needs a list reader (later) (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "afcons"
+name = "Afcons Infrastructure"
+kind = "contractor"
+site = "https://www.afcons.com"
+feed = ""
+enabled = false
+status = "not_used"
+note = "feed https://afcons.com/feed/ works; recent posts are awards and international work, rarely Indian project steps (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "jkumar"
+name = "J Kumar Infraprojects"
+kind = "contractor"
+site = "https://www.jkumar.com"
+feed = ""
+enabled = false
+status = "no_feed"
+note = "no feed or plain news list at the usual paths; likely JavaScript-only (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "tata-projects"
+name = "Tata Projects"
+kind = "contractor"
+site = "https://www.tataprojects.com"
+feed = ""
+enabled = false
+status = "not_used"
+note = "pages answer with a bot challenge: not read (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "ncc"
+name = "NCC Limited"
+kind = "contractor"
+site = "https://ncclimited.com"
+feed = ""
+enabled = false
+status = "no_feed"
+note = "no feed or plain news list at the usual paths; likely JavaScript-only (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "kec"
+name = "KEC International"
+kind = "contractor"
+site = "https://www.kecrpg.com"
+feed = ""
+enabled = false
+status = "no_feed"
+note = "no feed or plain news list at the usual paths; likely JavaScript-only (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "kalpataru"
+name = "Kalpataru Projects International"
+kind = "contractor"
+site = "https://www.kalpataruprojects.com"
+feed = ""
+enabled = false
+status = "no_feed"
+note = "no feed or plain news list at the usual paths; likely JavaScript-only (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "hcc"
+name = "Hindustan Construction Company"
+kind = "contractor"
+site = "https://www.hccindia.com"
+feed = ""
+enabled = false
+status = "no_feed"
+note = "no feed or plain news list at the usual paths; likely JavaScript-only (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "itd"
+name = "ITD Cementation"
+kind = "contractor"
+site = "https://www.itdcem.co.in"
+feed = ""
+enabled = false
+status = "no_feed"
+note = "no feed or plain news list at the usual paths; likely JavaScript-only (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "meil"
+name = "Megha Engineering & Infrastructures"
+kind = "contractor"
+site = "https://www.meil.in"
+feed = ""
+enabled = false
+status = "no_feed"
+note = "no feed or plain news list at the usual paths; likely JavaScript-only (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "shapoorji"
+name = "Shapoorji Pallonji"
+kind = "contractor"
+site = "https://www.shapoorjipallonji.com"
+feed = ""
+enabled = false
+status = "no_feed"
+note = "no feed or plain news list at the usual paths; likely JavaScript-only (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "gulermak"
+name = "Gulermak"
+kind = "contractor"
+site = "https://www.gulermak.com.tr"
+feed = ""
+enabled = false
+status = "no_feed"
+note = "no feed or plain news list at the usual paths; likely JavaScript-only (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "dilip"
+name = "Dilip Buildcon"
+kind = "contractor"
+site = "https://www.dilipbuildcon.com"
+feed = ""
+enabled = false
+status = "not_used"
+note = "feed works; corporate posts only lately (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "gr"
+name = "G R Infraprojects"
+kind = "contractor"
+site = "https://www.grinfra.com"
+feed = ""
+enabled = false
+status = "not_used"
+note = "feed works; corporate posts only lately (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "hg"
+name = "H.G. Infra Engineering"
+kind = "contractor"
+site = "https://hginfra.com"
+feed = ""
+enabled = false
+status = "no_feed"
+note = "no feed or plain news list at the usual paths; likely JavaScript-only (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "pnc"
+name = "PNC Infratech"
+kind = "contractor"
+site = "https://www.pncinfratech.com"
+feed = ""
+enabled = false
+status = "no_feed"
+note = "no feed or plain news list at the usual paths; likely JavaScript-only (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "ceigall"
+name = "Ceigall India"
+kind = "contractor"
+site = "https://www.ceigall.com"
+feed = ""
+enabled = false
+status = "not_used"
+note = "feed works; corporate posts only lately (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "dmrc"
+name = "Delhi Metro Rail Corporation (DMRC)"
+kind = "public_body"
+site = "https://www.delhimetrorail.com"
+feed = ""
+enabled = false
+status = "no_feed"
+note = "no feed or plain news list at the usual paths; likely JavaScript-only (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "mmrcl"
+name = "Mumbai Metro Rail Corporation (MMRCL)"
+kind = "public_body"
+site = "https://www.mmrcl.com"
+feed = ""
+enabled = false
+status = "no_feed"
+note = "no feed or plain news list at the usual paths; likely JavaScript-only (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "mmrda"
+name = "MMRDA"
+kind = "public_body"
+site = "https://mmrda.maharashtra.gov.in"
+feed = ""
+enabled = false
+status = "unreachable"
+note = "site did not answer (robots.txt: ConnectError) (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "bmrcl"
+name = "Bangalore Metro Rail Corporation (BMRCL)"
+kind = "public_body"
+site = "https://english.bmrc.co.in"
+feed = ""
+enabled = false
+status = "no_feed"
+note = "no feed or plain news list at the usual paths; likely JavaScript-only (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "cmrl"
+name = "Chennai Metro Rail (CMRL)"
+kind = "public_body"
+site = "https://chennaimetrorail.org"
+feed = "https://chennaimetrorail.org/feed/"
+enabled = true
+status = "usable"
+note = "Chennai Metro Rail's own posts (Phase II) (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "gmrc"
+name = "Gujarat Metro Rail Corporation (GMRC)"
+kind = "public_body"
+site = "https://www.gujaratmetrorail.com"
+feed = ""
+enabled = false
+status = "unreachable"
+note = "site did not answer (robots.txt: ReadTimeout) (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "upmrc"
+name = "Uttar Pradesh Metro Rail Corporation (UPMRC)"
+kind = "public_body"
+site = "https://www.upmetrorail.com"
+feed = ""
+enabled = false
+status = "no_feed"
+note = "no feed or plain news list at the usual paths; likely JavaScript-only (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "mahametro"
+name = "Maharashtra Metro Rail Corporation (MahaMetro)"
+kind = "public_body"
+site = "https://www.mahametro.org"
+feed = ""
+enabled = false
+status = "no_feed"
+note = "no feed or plain news list at the usual paths; likely JavaScript-only (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "kmrl"
+name = "Kochi Metro Rail (KMRL)"
+kind = "public_body"
+site = "https://kochimetro.org"
+feed = "https://kochimetro.org/feed/"
+enabled = true
+status = "usable"
+note = "Kochi Metro Rail's own releases (Phase II, feeder services) (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "hmrl"
+name = "Hyderabad Metro Rail (HMRL)"
+kind = "public_body"
+site = "https://www.hmrl.co.in"
+feed = "https://hmrl.co.in/feed/"
+enabled = true
+status = "usable"
+note = "Hyderabad Metro Rail's own releases (Phase II steps, services) (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "ncrtc"
+name = "National Capital Region Transport Corporation (NCRTC)"
+kind = "public_body"
+site = "https://ncrtc.in"
+feed = ""
+enabled = false
+status = "not_used"
+note = "feed https://ncrtc.in/feed/ works but lists media coverage (outlet names), not NCRTC's own releases: not used (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "nhsrcl"
+name = "National High Speed Rail Corporation (NHSRCL)"
+kind = "public_body"
+site = "https://nhsrcl.in"
+feed = ""
+enabled = false
+status = "list_only"
+note = "press-release page https://www.nhsrcl.in/press-release readable as HTML, no feed; needs a list reader (later) (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "rvnl"
+name = "Rail Vikas Nigam (RVNL)"
+kind = "public_body"
+site = "https://rvnl.org"
+feed = ""
+enabled = false
+status = "no_feed"
+note = "no feed or plain news list at the usual paths; likely JavaScript-only (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "ircon"
+name = "IRCON International"
+kind = "public_body"
+site = "https://www.ircon.org"
+feed = ""
+enabled = false
+status = "no_feed"
+note = "no feed or plain news list at the usual paths; likely JavaScript-only (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "dfccil"
+name = "Dedicated Freight Corridor Corporation (DFCCIL)"
+kind = "public_body"
+site = "https://dfccil.com"
+feed = ""
+enabled = false
+status = "not_used"
+note = "robots.txt disallows the paths tried (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "nhai"
+name = "National Highways Authority of India (NHAI)"
+kind = "public_body"
+site = "https://nhai.gov.in"
+feed = ""
+enabled = false
+status = "no_feed"
+note = "no feed or plain news list at the usual paths; likely JavaScript-only (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "systra"
+name = "SYSTRA"
+kind = "consultant"
+site = "https://www.systra.com"
+feed = ""
+enabled = false
+status = "not_used"
+note = "feed works; no Indian project posts in it (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "aecom"
+name = "AECOM"
+kind = "consultant"
+site = "https://aecom.com"
+feed = ""
+enabled = false
+status = "not_used"
+note = "feed works; no Indian project posts in it (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "egis"
+name = "Egis"
+kind = "consultant"
+site = "https://www.egis-group.com"
+feed = ""
+enabled = false
+status = "no_feed"
+note = "no feed or plain news list at the usual paths; likely JavaScript-only (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "ayesa"
+name = "Ayesa"
+kind = "consultant"
+site = "https://www.ayesa.com"
+feed = ""
+enabled = false
+status = "no_feed"
+note = "no feed or plain news list at the usual paths; likely JavaScript-only (checked 09-Dec-2026)"
+photos = "not stated"
+
+[[newsroom]]
+key = "rites"
+name = "RITES"
+kind = "consultant"
+site = "https://www.rites.com"
+feed = ""
+enabled = false
+status = "unreachable"
+note = "site did not answer (robots.txt: ConnectError) (checked 09-Dec-2026)"
+photos = "not stated"

@@ -28,7 +28,10 @@ What counts as a story (thresholds in config/news.toml [detect]); one story per 
   cancelled        a contract cancelled (status or event)
   delayed          a due date pushed back by >= delay_min_days
   newly_late       a highway being built whose scheduled date passed in the window (cost >= late_min_cost_cr)
-  press_release    a metro corporation's press release first seen in the window (config/news.toml [press] enabled)
+  milestone        a company's or agency's own release (config/news.toml [[newsroom]], sources/newsrooms.py) about a
+                   construction milestone of an Indian project: TBM factory acceptance, launch, breakthrough, girder,
+                   first trainset, trial run
+  press_release    a public body's other release from its newsroom
 
 "In the window": the change feed's `seen` (the day the tracker first recorded the fact) or the tender's / filing's own
 date is within the last `window_days`, and the event itself is recent (`max_age_days`; a month-dated figure from a
@@ -57,7 +60,7 @@ DETECTOR_VERSION = "news-1.0"
 CONFIG_FILE = config.REPO_ROOT / "config" / "news.toml"
 LANGS = ("hi", "bn", "mr", "te", "ta", "gu")
 
-TYPES = ("tender", "tender_extended", "bids_closed", "lowest_bidder", "award", "cost_revised", "work_started", "trial_run", "opened",
+TYPES = ("milestone", "tender", "tender_extended", "bids_closed", "lowest_bidder", "award", "cost_revised", "work_started", "trial_run", "opened",
          "completed", "cancelled", "delayed", "newly_late", "press_release")
 FACT_LABEL = {
     "tender_value": "Tender value", "contract_value": "Contract value", "bid_value": "Lowest bid",
@@ -74,12 +77,13 @@ LABEL = {
     "award": "Contract awarded", "cost_revised": "Cost revised", "work_started": "Work started",
     "trial_run": "Trial run", "opened": "Opened", "completed": "Completed", "cancelled": "Contract cancelled",
     "delayed": "Deadline pushed back", "newly_late": "Past its deadline", "press_release": "Press release",
+    "milestone": "Construction milestone",
 }
 # stories of one family about the same project are one story (a status change and a reported completion of one road)
 FAMILY = {"work_started": "progress", "opened": "open", "trial_run": "open", "completed": "done", "cancelled": "cancel",
           "delayed": "schedule", "newly_late": "late", "cost_revised": "cost"}
 # importance, for the order of the digest and the per-run cap
-WEIGHT = {"award": 9, "lowest_bidder": 8, "opened": 8, "cancelled": 8, "completed": 7, "work_started": 7,
+WEIGHT = {"milestone": 7, "award": 9, "lowest_bidder": 8, "opened": 8, "cancelled": 8, "completed": 7, "work_started": 7,
           "trial_run": 7, "bids_closed": 7, "cost_revised": 6, "delayed": 6, "tender": 5, "newly_late": 5, "tender_extended": 4,
           "press_release": 3}
 
@@ -264,6 +268,7 @@ class Story:
     map: dict | None = None
     weight: float = 0.0
     chart: dict | None = None
+    material: list = field(default_factory=list)  # pages already read for the research (a release's own text)
 
     @property
     def id(self) -> str:
@@ -357,7 +362,10 @@ class Ctx:
     def metro_cities(self) -> list[dict]:
         if self._metro_cities is None:
             ix = self.files.get("metro/index.json") or {}
-            self._metro_cities = [c for c in ix.get("cities") or [] if c.get("slug") and c.get("name")]
+            # cities[] carry `city` and `state`; their pages are /metro/<slug of the city>/ (app/src/lib/paths.ts)
+            self._metro_cities = [{"slug": c.get("slug") or slug(c.get("city") or c.get("name")),
+                                   "name": c.get("name") or c.get("city"), "state": c.get("state")}
+                                  for c in ix.get("cities") or [] if c.get("city") or c.get("name")]
         return self._metro_cities
 
     def project(self, kind: str, pid: str, name: str | None = None) -> dict:
@@ -1213,58 +1221,94 @@ def d_late(ctx: Ctx) -> list[Story]:
     return out
 
 
-# ------------------------------------------------------------------------------------------------ press releases
-def d_press(ctx: Ctx) -> list[Story]:
-    if ctx.engine is None or not (ctx.cfg.get("press") or {}).get("enabled"):
+# ------------------------------------------------------------------------------------------------ newsrooms
+def _city_of(ctx: Ctx, text: str) -> dict | None:
+    return _metro_city_for(ctx, text)
+
+
+def match_metro_line(ctx: Ctx, city: dict | None, text: str) -> list[dict]:
+    """Our metro line pages a post is about: lines of its city whose two ends (or colour and phase) the text names."""
+    if not city:
         return []
-    try:
-        from .sources import metro_press
-        corps = {c["key"]: c for c in metro_press.load_config().get("corp", [])}
-    except Exception:  # noqa: BLE001 - the module is optional
-        corps = {}
+    rows = (ctx.files.get("metro/lines.min.json") or {}).get("rows") or []
+    low = text.lower()
+    hits = []
+    for r in rows:
+        rc = slug(r.get("city") or "")
+        if not rc or not (rc == city.get("slug") or city.get("slug", "").startswith(rc) or rc.startswith(city.get("slug", "@"))
+                          or (r.get("state") and r.get("state") == city.get("state"))):
+            continue
+        card = ctx.card("metro", r["id"]) or {}
+        ends = [e for e in ((card.get("facts") or {}).get("termini") or []) if e and e != "several"]
+        if len(ends) >= 2 and all(re.search(r"\b" + re.escape(e.lower().split(" (")[0]) + r"\b", low) for e in ends[:2]):
+            hits.append(r)
+    return hits
+
+
+def d_newsroom(ctx: Ctx, *, sample_ids: Iterable[str] = (), fetch=None) -> list[Story]:
+    """Posts of the newsrooms in config/news.toml [[newsroom]] (news_press, corp = the newsroom's key): a construction
+    milestone (TBM factory acceptance / launch / breakthrough, girder, trainset, trial run) is a `milestone` story; a
+    public body's other release a `press_release`. `sample_ids`: posts to use whatever their date (a sample)."""
+    if ctx.engine is None:
+        return []
+    from .sources import newsrooms as NR
+    rooms = {r["key"]: r for r in NR.load()}
+    if not rooms:
+        return []
     with ctx.engine.connect() as conn:
         if not _has_table(conn, "news_press"):
             return []
         rows = _q(conn, "select * from news_press")
     out = []
+    sample = set(sample_ids)
     for r in rows:
-        first = iso10(r.get("first_seen_at"))
-        when = iso10(r.get("published")) or first
-        if not ctx.in_window(first) or not ctx.recent(when) or not ctx.in_window(when):
+        room = rooms.get(r["corp"])
+        if not room:
             continue
-        corp = corps.get(r["corp"]) or {"name": r["corp"].upper()}
-        if not official_source(r["url"], None, (*ctx.extra_hosts, host(corp.get("site")))):
-            ctx.skip("press: release not on an official host")
+        when = iso10(r.get("published")) or iso10(r.get("first_seen_at"))
+        if r["id"] not in sample and not (ctx.in_window(when) and ctx.recent(when)):
             continue
+        kind = NR.milestone_kind(r["title"])
+        typ = "milestone" if kind else ("press_release" if room.get("kind") == "public_body" else None)
+        if not typ:
+            continue
+        text = ""
+        if fetch is not None:
+            try:
+                text = fetch(r["url"])
+            except Exception:  # noqa: BLE001 - the title alone still makes the story
+                text = ""
+        city = _city_of(ctx, r["title"] + " " + text[:3000])
+        lines_ = match_metro_line(ctx, city, r["title"] + " " + text)
+        projects = [ctx.project("metro", x["id"], x.get("name")) for x in lines_[:3]]
+        if not projects and city:
+            projects = [ctx.project("metro_city", city["slug"], city["name"])]
+        st = sorted({slug(x.get("state")) for x in lines_ if x.get("state")}) or (
+            [slug(city["state"])] if city and city.get("state") else [])
         title = clean(r["title"], 300)
-        projects = []
-        if corp.get("city"):
-            city = next((c for c in ctx.metro_cities() if c["slug"] == corp["city"]), None)
-            if city:
-                projects.append(ctx.project("metro_city", city["slug"], city["name"]))
-        st = [slug(corp["state"])] if corp.get("state") else []
-        lines = [f"Story type: {LABEL['press_release']}",
-                 f"Published by: {corp.get('name')}",
-                 f"Title of the press release: {title}",
-                 f"Date of the press release: {date_text(when)}" if r.get("published") else
-                 f"First seen on the corporation's website: {date_text(when)}",
-                 "Only the title and date are known; say nothing about the release beyond its title."]
+        lines = [f"Story type: {LABEL[typ]}" + (f" ({kind.replace('_', ' ')})" if kind else ""),
+                 f"Published by: {room['name']}, on its own newsroom ({room.get('kind', '').replace('_', ' ')})",
+                 f"Title of the release: {title}",
+                 f"Date of the release: {date_text(when)}"]
         for p in projects:
             lines.append(f"Project page on Kaam Chalu Hai: {p['name']}")
-        src = {"url": r["url"], "label": f"Press release: {title}", "publisher": corp.get("name"), "date": when}
-        lines.append(f"Source: {corp.get('name')}, press release")
-        out.append(Story(
-            key=f"press:{r['id']}", subject=f"press:{r['id']}", type="press_release", sector="metro", states=st,
-            event_date=when, items=[fact("release", "text", title), fact("agency", "text", corp.get("name")),
-                                    fact("date", "date", when)],
-            lines=lines, sources=[src], panel=["agency", "date"], projects=projects,
-            map=map_for([], kind="metro", states=st), weight=WEIGHT["press_release"]))
+        src = {"url": r["url"], "label": title, "publisher": room["name"], "date": when}
+        lines.append(f"Source: {room['name']}, its own release")
+        geoms = [ctx.geometry(p["kind"], p["id"]) for p in projects if p["kind"] == "metro"]
+        story = Story(key=f"newsroom:{r['id']}", subject=f"newsroom:{r['id']}", type=typ, sector="metro" if city else "rail",
+                      states=st, event_date=when, items=[fact("release", "text", title),
+                                                         fact("agency", "text", room["name"]), fact("date", "date", when)],
+                      lines=lines, sources=[src], panel=["agency", "date"], projects=projects,
+                      map=map_for(geoms, kind="metro", states=st), weight=WEIGHT.get(typ, 5))
+        story.material = [{"url": r["url"], "title": title, "date": when, "tier": "filing", "publisher": room["name"],
+                           "text": text[:6000]}] if text else []
+        out.append(story)
     return out
 
 
 # ------------------------------------------------------------------------------------------------ all
 DETECTORS = (("tender", d_tenders), ("tender_extended", d_extensions), ("bids_closed", d_bids_closed), ("awards", d_awards),
-             ("changes", d_changes), ("newly_late", d_late), ("press", d_press))
+             ("changes", d_changes), ("newly_late", d_late), ("newsrooms", d_newsroom))
 
 
 def no_private_names(s: Story) -> bool:

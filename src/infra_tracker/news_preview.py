@@ -20,7 +20,7 @@ from . import config, news_ai, news_geocode, news_pictures as P
 from .news_detect import LABEL, Ctx, date_text
 
 SECTOR = {"road": "Highways", "metro": "Metro", "rail": "Rail"}
-TIER_WORD = {"official": "Official", "court": "Court", "filing": "Company filing", "news": "News report"}
+TIER_WORD = {"official": "Official", "court": "Court", "filing": "Company filing", "tracker": "Kaam Chalu Hai"}
 LIVE = "https://kaamchaluhai.in"
 
 
@@ -62,6 +62,12 @@ aside.facts dl{display:grid;grid-template-columns:minmax(120px,40%) 1fr;gap:4px 
 .sources li,.pages li{font-size:15px;margin:3px 0}.tier{font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px;color:var(--muted)}
 details.review{margin-top:22px;background:#f2efe2;border-radius:8px;padding:10px 14px;font-size:14px}details.review summary{cursor:pointer;font-weight:700}
 .ok{color:#2f855a;font-weight:700}.bad{color:#a8231f;font-weight:700}
+.bul{margin:4px 0 12px;padding-left:22px}.bul li{margin:2px 0}
+.tbl{overflow-x:auto;margin:8px 0 16px}.tbl table{border-collapse:collapse;font-size:16px;min-width:100%}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;white-space:nowrap}
+.tbl th{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.signoff{font-style:italic;color:#3c4a35}
+.dropped{background:#fbe3dc;border:1px solid #e3a08c;border-radius:8px;padding:10px 14px;font-size:15px;margin-bottom:14px}
 @media (max-width:600px){body{font-size:17px}article{padding:16px 14px;border-radius:0;margin:22px -16px}article h1{font-size:28px}.dek{font-size:19px}figure{margin:14px -14px}}
 """
 
@@ -104,6 +110,16 @@ def _facts_for_panel(story: dict, article: dict) -> list[tuple[str, str]]:
             val = str(v)
         if val:
             label = FACT_LABEL.get(k, k) + (f" ({it['note']})" if it.get("note") else "")
+            if k == "date" and story["type"] in ("delayed", "cost_revised", "work_started") and len(str(v)) == 7:
+                label = "Reported for"
+            elif k == "date" and story["type"] in ("cancelled", "completed", "opened", "work_started", "delayed",
+                                                   "cost_revised"):
+                label = "Recorded on"
+            elif k == "date" and story["type"] in ("award", "lowest_bidder"):
+                label = "Announced"
+            if story["type"] == "bids_closed":  # the stated estimates of all packages, and the last closing day
+                n = sum(1 for ln in story["facts"]["lines"] if re.match(r"Package \d+ estimated cost", ln))
+                label = {"tender_value": f"Estimated cost, {n} packages", "bids_due": "Bids closed by"}.get(k, label)
             out.append((label, val))
     if not out:
         out = [(k["label"], k["value"]) for k in (article.get("key_facts") or [])][:3]
@@ -153,9 +169,10 @@ def pictures(ctx: Ctx, engine, story: dict, article: dict, *, log=print) -> dict
             context = ()
         svg = P.package_map(export_dir=ex, main=main, neighbours=neighbours, tag=tag, facts=facts, title=title,
                             context=context)
-        cap = ("Map: Kaam Chalu Hai, from our project records (lines from NHAI's Data Lake, MoRTH and OpenStreetMap), "
-               "state boundaries and GeoNames places. The colours of the neighbouring packages are their status in "
-               "the record.")
+        cap = ("Map: Kaam Chalu Hai, drawn from our project records (lines from NHAI's Data Lake, MoRTH and "
+               "OpenStreetMap), with state boundaries and GeoNames places. The story's own work is in orange; "
+               + ("other packages of the same road in blue." if mains[0]["kind"] != "metro" else
+                  "the city's other metro lines in blue."))
         out["map"] = {"svg": svg, "caption": cap}
     # an estimated map from the tenders' stretch names (or a metro line's two ends when it is not mapped yet)
     segs = m.get("segments") or []
@@ -187,15 +204,18 @@ def pictures(ctx: Ctx, engine, story: dict, article: dict, *, log=print) -> dict
                      "pb": [found[s["b"]]["lon"], found[s["b"]]["lat"]] if found.get(s["b"]) else None} for s in segs]
         missing = [n for n in names if not found.get(n)]
         drawn = [s for s in segments if s["pa"] and s["pb"]]
-        svg = P.estimated_map(export_dir=ex, segments=segments, tag=tag, facts=facts, title=title,
-                              context_lines=city_lines, stations=stations)
-        how = sorted({v["how"] for v in found.values() if v})
-        cap = (f"Estimated map: {len(drawn)} of {len(segs)} packages drawn as straight lines between the end points the "
-               f"tenders name, looked up in {', '.join(how)}. Approximate route from the tender's stretch names, not "
-               f"the official alignment.")
-        if missing:
-            cap += f" Not found, so left off: {', '.join(missing)}."
-        out["estimated_map"] = {"svg": svg, "caption": cap, "found": found}
+        if not drawn:  # one end alone is no map
+            log(f"preview: no estimated map for {story['id']} (no stretch with both ends found: {', '.join(missing)})")
+        else:
+            svg = P.estimated_map(export_dir=ex, segments=segments, tag=tag, facts=facts, title=title,
+                                  context_lines=city_lines, stations=stations)
+            how = sorted({v["how"] for v in found.values() if v})
+            cap = (f"Estimated map: {len(drawn)} of {len(segs)} packages drawn as straight lines between the end "
+                   f"points the tenders name, looked up in {', '.join(how)}. Approximate route from the tender's "
+                   f"stretch names, not the official alignment.")
+            if missing:
+                cap += f" Not found, so left off: {', '.join(missing)}."
+            out["estimated_map"] = {"svg": svg, "caption": cap, "found": found}
     ch = (story["facts"].get("chart") or {})
     if ch.get("bars"):
         out["chart"] = {"svg": P.chart(ch["bars"], title=ch["title"], unit=ch["unit"], total=ch.get("total")),
@@ -220,7 +240,13 @@ def article_html(story: dict, row: dict, research: dict | None, pics: dict, *, a
     order = [hero_kind] if hero_kind in pics else []
     order += [k for k in ("estimated_map", "map", "chart") if k in pics and k not in order]
     hero = order[0] if order else None
-    out = [f'<article id="{esc(story["id"]) if anchor else ""}">', f'<div class="kick">{esc(kick)}</div>',
+    out = [f'<article id="{esc(story["id"]) if anchor else ""}">']
+    if row["status"] != "ok":
+        probs = (row.get("check") or {}).get("problems") or []
+        out.append(f'<div class="dropped"><b>Not passed.</b> The checker still found {len(probs)} problem(s) after the '
+                   f'rewrite, so the pipeline dropped this draft (it would not be published). It is shown so you can '
+                   f'see how close it came; the problems are listed in the review notes below.</div>')
+    out += [f'<div class="kick">{esc(kick)}</div>',
            f'<h1>{esc(a["headline"])}</h1>', f'<p class="dek">{esc(a["dek"])}</p>',
            f'<div class="dateline">Draft · {esc(date_text(story.get("event_date")) or "")} · Kaam Chalu Hai · '
            f'{esc(a.get("size", ""))} story · {sum(len(" ".join(s.get("paragraphs") or []).split()) for s in a.get("sections") or []) + len(a["lede"].split())} words</div>']
@@ -235,6 +261,13 @@ def article_html(story: dict, row: dict, research: dict | None, pics: dict, *, a
     for i, s in enumerate(a.get("sections") or []):
         out.append(f"<h2>{esc(s['subhead'])}</h2>")
         out += [_p(p) for p in s.get("paragraphs") or []]
+        if s.get("bullets"):
+            out.append("<ul class=\"bul\">" + "".join(f"<li>{esc(b)}</li>" for b in s["bullets"]) + "</ul>")
+        t = s.get("table") or {}
+        if t.get("rows"):
+            out.append('<div class="tbl"><table><thead><tr>' + "".join(f"<th>{esc(c)}</th>" for c in t.get("columns") or [])
+                       + "</tr></thead><tbody>" + "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in r) + "</tr>"
+                                                          for r in t["rows"]) + "</tbody></table></div>")
         if i == 0 and "timeline" in pics:
             out.append(f'<figure>{pics["timeline"]["svg"]}<figcaption>{esc(pics["timeline"]["caption"])}</figcaption></figure>')
         if i == 0 and rest:
@@ -242,8 +275,20 @@ def article_html(story: dict, row: dict, research: dict | None, pics: dict, *, a
             out.append(f'<figure>{pics[k]["svg"]}<figcaption>{esc(pics[k]["caption"])}</figcaption></figure>')
     for k in rest:
         out.append(f'<figure>{pics[k]["svg"]}<figcaption>{esc(pics[k]["caption"])}</figcaption></figure>')
-    srcs = sorted(a.get("sources") or [], key=lambda s: ("official", "court", "filing", "news").index(s.get("tier"))
-                  if s.get("tier") in ("official", "court", "filing", "news") else 9)
+    from .news_detect import official_source
+    # primary or official documents and our own pages only; a news site is never shown (owner, 09-Dec-2026)
+    so = a.get("sign_off") or {}
+    if so.get("text"):
+        href = so.get("href") or next((p["href"] for p in story.get("projects") or [] if p.get("href")), None)
+        txt = esc(so["text"])
+        if href:
+            txt = re.sub(r"(the .+? page on Kaam Chalu Hai)", lambda m: f'<a href="{LIVE}{esc(href)}" target="_blank" '
+                         f'rel="noopener">{m.group(1)}</a>', txt, count=1)
+        out.append(f'<p class="signoff">{txt}</p>')
+    srcs = [x for x in a.get("sources") or [] if x.get("tier") in ("official", "court", "filing", "tracker")
+            and (official_source(x.get("url"), "award") or "kaamchaluhai.in" in (x.get("url") or "")
+                 or x.get("tier") in ("court", "filing"))]
+    srcs = sorted(srcs, key=lambda s: ("official", "court", "filing", "tracker").index(s.get("tier")))
     out.append('<div class="sources"><h4>Sources</h4><ol>' + "".join(
         f'<li><a href="{esc(s["url"])}" rel="noopener noreferrer" target="_blank">{esc(s["name"])}</a>'
         f'{" · " + esc(date_text(s.get("date")) or s.get("date")) if s.get("date") else ""}'
@@ -264,8 +309,10 @@ def article_html(story: dict, row: dict, research: dict | None, pics: dict, *, a
     for p in (chk.get("problems") or [])[:10]:
         rv.append(f"<p>· {esc(p.get('text'))}: {esc(p.get('why'))}</p>")
     if research:
-        rv.append(f"<p>Research: {len(research.get('facts') or [])} facts found.</p>")
-        for c in research.get("conflicts") or []:
+        nf = sum(1 for f in research.get("facts") or [] if f.get("tier") == "news" or f.get("unconfirmed"))
+        rv.append(f"<p>Research: {len(research.get('facts') or [])} facts found, {nf} of them only in media reports "
+                  f"(their outlets are kept in the research record, never shown).</p>")
+        for c in news_ai.writer_input(story, research, "")["conflicts"]:
             vs = "; ".join(f"{v.get('source_name')}: {v.get('claim')}" for v in c.get("versions") or [])
             rv.append(f"<p>Conflict, {esc(c.get('about'))}: {esc(vs)}</p>")
         for q in research.get("open_questions") or []:
@@ -307,7 +354,9 @@ def render(engine, ctx: Ctx, stories: list[dict], out_dir: Path, *, notes: list[
         a = row["article"]
         items.append(f'<li><a href="#{esc(s["id"])}"><div class="kick">{esc(SECTOR.get(s["sector"]))} · '
                      f'{esc(LABEL.get(s["type"]))}</div><h3>{esc(a["headline"])}</h3><p>{esc(a["dek"])}</p>'
-                     f'<p>{esc(date_text(s.get("event_date")))} · {esc(row["status"])}</p></a></li>')
+                     f'<p>{esc(date_text(s.get("event_date")))} · '
+                     f'{"checked, passed" if row["status"] == "ok" else "dropped by the checker (shown for review)"}'
+                     f'</p></a></li>')
     note = ('<div class="note">Draft articles written by the pipeline from this week\'s tracker events: detected by '
             'rules, researched, written and checked by Claude Code, pictures drawn by code from our own data. Nothing '
             'here is published; each article waits for the owner\'s approval.</div>')

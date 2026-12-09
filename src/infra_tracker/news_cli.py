@@ -40,10 +40,35 @@ def detect_cmd(today: Optional[str] = typer.Option(None, help="YYYY-MM-DD (defau
         S.save(eng, ctx, stories, log=typer.echo)
 
 
+@app.command("newsrooms")
+def newsrooms_cmd(only: Optional[List[str]] = typer.Option(None, help="newsroom keys (config/news.toml [[newsroom]])")):
+    """Read the enabled company and agency newsrooms' feeds; keep their posts about Indian projects (title, date,
+    address) as story triggers."""
+    from .sources import newsrooms
+    stats = newsrooms.crawl(db.get_engine(), only=only, log=typer.echo)
+    typer.echo(json.dumps(stats))
+
+
+@app.command("sample-release")
+def sample_release_cmd(post_id: str, today: Optional[str] = typer.Option(None),
+                       export_dir: Path = typer.Option(config.CITIZEN_OUT)):
+    """Make a draft from one stored newsroom post whatever its date (a sample for the owner's review)."""
+    from . import news_detect as N, news_store as S
+    from .sources import newsrooms
+    eng = db.get_engine()
+    ctx = N.Ctx(export_dir, eng, _today(today))
+    stories = N.d_newsroom(ctx, sample_ids=[post_id], fetch=newsrooms.post_text)
+    stories = [s for s in stories if s.key == f"newsroom:{post_id}"]
+    for s in stories:
+        typer.echo(f"{s.id}  {s.type}  {s.event_date}  {s.lines[2][:100]}  {[p['name'] for p in s.projects]}")
+    S.save(eng, ctx, stories, log=typer.echo)
+
+
 @app.command("run")
 def run_cmd(story: List[str] = typer.Option(..., help="story ids to research and write"),
             today: Optional[str] = typer.Option(None), force_research: bool = typer.Option(False),
-            parallel: Optional[int] = typer.Option(None, help="stories at a time (1 or 2; default config)")):
+            parallel: Optional[int] = typer.Option(None, help="stories at a time (1 or 2; default config)"),
+            export_dir: Path = typer.Option(config.CITIZEN_OUT, help="the citizen export (our analysis reads it)")):
     """Research, write and check the given drafts with headless Claude Code (no paid API; at most 2 at a time)."""
     from . import news_ai, news_detect as N, news_store as S
     eng = db.get_engine()
@@ -51,7 +76,8 @@ def run_cmd(story: List[str] = typer.Option(..., help="story ids to research and
     cfg = N.load_config()
     if parallel:
         cfg["write"]["parallel"] = max(1, min(2, parallel))
-    stats = news_ai.pipeline(eng, rows, today=_today(today), cfg=cfg, force_research=force_research,
+    ctx = N.Ctx(export_dir, eng, _today(today), cfg=cfg)
+    stats = news_ai.pipeline(eng, rows, today=_today(today), cfg=cfg, force_research=force_research, ctx=ctx,
                              log=typer.echo)
     typer.echo(json.dumps(stats))
 

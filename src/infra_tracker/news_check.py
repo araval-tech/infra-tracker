@@ -2,18 +2,23 @@
 
 Runs before the checker prompt (news_ai.run_write). Deterministic, no model:
   numbers  every figure written with digits ("1,465", "4.85", "18", "2028") must be a number the facts give, in any
-           of the ways the facts write it (commas or none; ₹ bn / mn / tn / lakh crore given as crore and back; a
-           percentage with or without the sign). Numbers that are part of a date are checked as dates
+           of the ways the facts write it (commas or none; rounded to fewer decimals; ₹ bn / mn / tn / lakh crore given
+           as crore and back; a percentage with or without the sign); a sum or a difference the facts do not state is
+           refused. Numbers that are part of a date are checked as dates
   dates    every date ("20 November 2026", "13 January", "November 2026", "2026-11-20") must be a date the facts give:
            the same day and month (and year, when the draft names one); a month and year must be the month of a fact
            or be written in the facts; a year alone must appear in the facts
   privacy  the draft must not carry the withheld-name marker ("[name withheld]")
+  outlets  no news outlet the research read is named or linked anywhere (text, key facts, timeline, sources);
+           a reported (unconfirmed) claim is not the headline's main fact; every source is a primary or official
+           document or our own page
 The answer is a list of problems {text, why}; empty means the draft passed.
 """
 from __future__ import annotations
 
 import json
 import re
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Iterable
 
 from . import names
@@ -34,8 +39,12 @@ _DATE_PATTERNS = (
     re.compile(r"\b(\d{4})-(\d{2})(?:-(\d{2}))?\b"),
     # 20.11.2026 / 20/11/2026 / 20-11-2026
     re.compile(r"\b(\d{1,2})[./-](\d{1,2})[./-](\d{4})\b"),
+    # 01/2029 (a month and year, as MoSPI's report writes them)
+    re.compile(r"(?<![\d./-])(0?[1-9]|1[0-2])/(\d{4})\b"),
 )
 _NUM = re.compile(r"(?<![\w.])(\d{1,3}(?:,\d{2,3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?![\w])")
+# in the facts a number may be glued to its unit or code ("33kV", "15.4km", "D2C-05")
+_NUM_LOOSE = re.compile(r"(?<![\d.,])(\d{1,3}(?:,\d{2,3})+(?:\.\d+)?|\d+(?:\.\d+)?)")
 _SCALE = re.compile(r"(?i)(\d[\d,]*(?:\.\d+)?)\s*(lakh crore|trillion|tn|billion|bn|million|mn|crore|cr|lakh)\b")
 _TO_CRORE = {"lakh crore": 1e5, "trillion": 1e5, "tn": 1e5, "billion": 100.0, "bn": 100.0, "million": 0.1,
              "mn": 0.1, "crore": 1.0, "cr": 1.0, "lakh": 0.01}
@@ -86,8 +95,10 @@ def find_dates(text: str) -> list[tuple[int | None, int | None, int | None, int,
                     y, mo, d = int(g[1]), _month(g[0]), None
                 elif i == 3:
                     y, mo, d = int(g[0]), int(g[1]), (int(g[2]) if g[2] else None)
-                else:
+                elif i == 4:
                     y, mo, d = int(g[2]), int(g[1]), int(g[0])
+                else:
+                    y, mo, d = int(g[1]), int(g[0]), None
             except (KeyError, ValueError):
                 continue
             if not (1 <= mo <= 12) or (d is not None and not 1 <= d <= 31):
@@ -107,7 +118,7 @@ class Corpus:
             self.dates.add((y, mo, d))
             if y:
                 self.years.add(y)
-        for m in _NUM.finditer(self.text):
+        for m in _NUM_LOOSE.finditer(self.text):
             self.numbers.add(_norm(m.group(1)))
             v = m.group(1).replace(",", "")
             if re.fullmatch(r"(19|20)\d\d", v):
@@ -128,11 +139,21 @@ class Corpus:
         k = _norm(n)
         if k in self.numbers:
             return True
-        try:  # "1,465.00" written "1,465"; "4.85" written "4.9"? no: only trailing zeros are free
+        try:
             f = float(k)
         except ValueError:
             return False
-        return any(abs(float(x) - f) < 1e-9 for x in self.numbers if re.fullmatch(r"\d+(\.\d+)?", x))
+        nd = len(k.split(".")[1]) if "." in k else 0
+        for x in self.numbers:
+            if not re.fullmatch(r"\d+(\.\d+)?", x):
+                continue
+            xd = len(x.split(".")[1]) if "." in x else 0
+            # the same number, or a fact rounded to fewer decimals ("70.42%" written "70%", "₹4,920.97 crore" written
+            # "₹4,921 crore", "km 13.829" written "km 13.8"); never a number made by sums or differences
+            if abs(float(x) - f) < 1e-9 or (xd > nd and float(x) >= 1 and abs(float(
+                    Decimal(x).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP)) - f) < 1e-9):
+                return True
+        return False
 
     def has_date(self, y, mo, d) -> bool:
         for (fy, fm, fd) in self.dates:
@@ -161,16 +182,23 @@ def article_texts(article: dict) -> list[tuple[str, str]]:
         out.append((f"section {i} subhead", s.get("subhead") or ""))
         for j, p in enumerate(s.get("paragraphs") or [], 1):
             out.append((f"section {i} paragraph {j}", p))
+        for j, b in enumerate(s.get("bullets") or [], 1):
+            out.append((f"section {i} bullet {j}", b))
+        for j, row in enumerate(((s.get("table") or {}).get("rows")) or [], 1):
+            out.append((f"section {i} table row {j}", " | ".join(str(c) for c in row)))
+    if (article.get("sign_off") or {}).get("text"):
+        out.append(("sign-off", article["sign_off"]["text"]))
     for k in article.get("key_facts") or []:
         out.append(("key fact", f"{k.get('label', '')}: {k.get('value', '')}"))
     for e in article.get("timeline") or []:
         out.append(("timeline", f"{e.get('date', '')}: {e.get('event', '')}"))
-    pic = article.get("picture") or {}
-    out.append(("picture", " ".join([pic.get("title") or "", *(pic.get("labels") or []), pic.get("caption") or ""])))
+    pic = article.get("picture")
+    if pic:
+        out.append(("picture", " ".join([pic.get("title") or "", *(pic.get("labels") or []), pic.get("caption") or ""])))
     return out
 
 
-def check_article(article: dict, facts: Corpus) -> list[dict]:
+def check_article(article: dict, facts: Corpus, outlets: Iterable[str] = ()) -> list[dict]:
     problems: list[dict] = []
     seen = set()
 
@@ -179,6 +207,29 @@ def check_article(article: dict, facts: Corpus) -> list[dict]:
         if k not in seen:
             seen.add(k)
             problems.append({"where": where, "text": text, "why": why})
+
+    # news outlets are read, never named or linked (owner, 09-Dec-2026)
+    names_rx = [(o, re.compile(r"(?i)(?<![\w.])" + re.escape(o) + r"(?![\w])")) for o in outlets if o and len(o) > 3]
+    for where, text in article_texts(article) + [("source", f"{s.get('name', '')} {s.get('url', '')}")
+                                                  for s in article.get("sources") or []]:
+        for o, rx in names_rx:
+            if rx.search(text):
+                bad(where, o, "a news outlet is named or linked")
+        if where == "headline" and re.search(r"(?i)media reports?|reportedly|according to reports", text):
+            bad(where, text[:120], "an unconfirmed (reported) claim as the headline's main fact")
+    if ":" in (article.get("headline") or ""):
+        bad("headline", article["headline"], "a colon-and-clause headline (house style)")
+    for i, s in enumerate(article.get("sections") or [], 1):
+        for j, p in enumerate(s.get("paragraphs") or [], 1):
+            n = sentences(p)
+            if n > 3:
+                bad(f"section {i} paragraph {j}", p[:100], f"a paragraph of {n} sentences (at most 3)")
+    from .news_detect import official_source
+    for s in article.get("sources") or []:
+        u = s.get("url") or ""
+        if u.startswith("http") and not official_source(u, "award") and "kaamchaluhai.in" not in u \
+                and s.get("tier") not in ("court", "filing", "tracker"):
+            bad("source", u, "a source that is not a primary or official document")
 
     for where, text in article_texts(article):
         if names.MARKER in text or "name withheld" in text.lower():
@@ -201,6 +252,21 @@ def check_article(article: dict, facts: Corpus) -> list[dict]:
                 ctx = text[max(0, m.start() - 30): m.end() + 30]
                 bad(where, ctx.strip(), f"number {n} not in the facts")
     return problems
+
+
+_ABBR = frozenset("no nos rs ltd pvt ch km dr mr mrs ms smt shri sh st vs co sr jr nh sh. govt dept approx etc".split())
+
+
+def sentences(p: str) -> int:
+    """Sentences in a paragraph: an end mark followed by a capital, a digit, ₹ or a quote (or the end), not after an
+    abbreviation ("No. 2062", "Ltd. Its")."""
+    n = 0
+    for m in re.finditer(r"[.!?][\"”’)]*(?=\s+[A-Z₹\d\"“]|\s*$)", p.strip()):
+        word = re.search(r"([A-Za-z]+)\.?$", p.strip()[:m.start() + 1])
+        if m.group(0).startswith(".") and word and word.group(1).lower() in _ABBR:
+            continue
+        n += 1
+    return n
 
 
 def summary(problems: list[dict]) -> str:

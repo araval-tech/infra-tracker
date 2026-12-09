@@ -54,6 +54,10 @@ def save(engine, ctx: Ctx, stories: list[Story], *, log=print) -> dict:
                 projects=_json(s.projects), tender=_json(s.tender) if s.tender else None,
                 map=_json(s.map) if s.map else None, status="draft", status_at=now, detector_version=DETECTOR_VERSION,
                 detected_at=now, updated_at=now))
+            for i, m in enumerate(getattr(s, "material", None) or [], 1):  # a release's own text, for the research
+                d = MATERIAL_DIR / s.id
+                d.mkdir(parents=True, exist_ok=True)
+                (d / f"release-{i:02d}.json").write_text(_json(m), encoding="utf-8")
             res = conn.execute(update(t).where(t.c.subject == s.subject, t.c.status == "draft", t.c.id != s.id)
                                .values(status="superseded", status_at=now, status_note=f"superseded by {s.id}"))
             sup += res.rowcount or 0

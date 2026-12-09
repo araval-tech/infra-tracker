@@ -108,6 +108,8 @@ def test_check_numbers_and_dates():
             "lede": "On 20 November 2026 NHAI issued the letter; the notice of 23 December 2025; 4.85% done; "
                     "bids closed on 3 December.", "sections": [], "key_facts": [], "timeline": []}
     assert news_check.check_article(good, facts) == []
+    rounded = dict(good, lede="About 4.9% done; ₹1,465 crore; 14.8 bn")
+    assert news_check.check_article(rounded, facts) == []
     bad = dict(good, lede="In 2027 about 99 km and on 21 November 2026", sections=[{"subhead": "x", "paragraphs": []}])
     whys = {p["why"] for p in news_check.check_article(bad, facts)}
     assert {"year not in the facts", "number 99 not in the facts", "date not in the facts"} <= whys
@@ -199,3 +201,33 @@ def test_pictures_are_svg(tmp_path):
     assert "Terminated" in tl
     ch = P.chart([{"label": "A to B", "value": 10.0, "text": "₹10 cr"}], title="Cost", unit="₹ crore")
     assert "A to B" in ch
+
+
+# ------------------------------------------------------------------------------------------------ newsrooms, style checks
+def test_newsroom_feed_and_milestones():
+    from infra_tracker.sources import newsrooms as NR
+    rss = """<?xml version="1.0"?><rss><channel><title>X</title>
+      <item><title><![CDATA[TERRATEC EPB TBM breaks through on Delhi Metro Phase-IV Silver Line]]></title>
+        <link>https://terratec.co/a/</link><pubDate>Fri, 31 Jul 2026 08:00:00 +0000</pubDate></item>
+      <item><title>Long Haul TBM at the DigIndy Tunnel System in Indianapolis, IN</title>
+        <link>https://example.com/b/</link><pubDate>Fri, 16 Aug 2024 08:00:00 +0000</pubDate></item>
+    </channel></rss>"""
+    items = NR.parse_feed(rss)
+    assert items[0] == {"title": "TERRATEC EPB TBM breaks through on Delhi Metro Phase-IV Silver Line",
+                        "url": "https://terratec.co/a/", "published": "2026-07-31"}
+    assert NR.INDIA.search(items[0]["title"]) and not NR.INDIA.search(items[1]["title"])  # not "Indianapolis"
+    assert NR.milestone_kind(items[0]["title"]) == "tbm_breakthrough"
+    assert NR.milestone_kind("EPB TBM for the metro passes Factory Acceptance Test") == "fat_passed"
+    assert NR.milestone_kind("BEML wins award for MSEs") is None
+    assert any(r["enabled"] for r in NR.load())  # config/news.toml [[newsroom]]
+
+
+def test_style_checks_and_outlets():
+    from infra_tracker.news_check import sentences
+    assert sentences("In Lok Sabha Unstarred Question No. 2062, the ministry said so. It cost ₹1,465 crore.") == 2
+    facts = news_check.Corpus(["Ashoka Buildcon", "1,465"])
+    art = {"headline": "Ashoka Buildcon Wins: A Story", "dek": "", "lede": "", "sections": [
+        {"subhead": "x", "paragraphs": ["One. Two. Three. Four."], "bullets": [], "table": None}],
+        "sources": [{"name": "DeshGujarat", "url": "https://deshgujarat.com/x", "tier": "official", "date": None}]}
+    whys = " ".join(p["why"] for p in news_check.check_article(art, facts, outlets=["DeshGujarat", "deshgujarat.com"]))
+    assert "colon" in whys and "4 sentences" in whys and "news outlet" in whys and "not a primary" in whys

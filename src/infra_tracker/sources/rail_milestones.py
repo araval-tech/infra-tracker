@@ -28,11 +28,13 @@ Facts from community sources (OpenStreetMap, Wikipedia) never reach a step; news
 from __future__ import annotations
 
 from collections import defaultdict
+from datetime import date
 
 from sqlalchemy import select
 
 from .. import db, milestones as M, plain
 from . import rail_plain as rp
+from ..tender_status import row_status, run_day
 
 LINKER = "rail"
 NOTE_KEYS = {"not_finalised": "ms.note.not_finalised", "none_sanctioned": "ms.note.none_sanctioned",
@@ -256,7 +258,7 @@ def block(r: dict, facts: list[dict], *, tenders: list[dict] | None = None, cura
 # loaders (read-only)
 # ---------------------------------------------------------------------------
 
-def linked_tenders(conn) -> dict[str, list[dict]]:
+def linked_tenders(conn, today: date | None = None) -> dict[str, list[dict]]:
     """public project id -> linked tenders about building it (accepted "rail" links), oldest first."""
     from .metro_milestones import _value_cr, is_build_tender
     l, t, m = db.tender_project_links, db.tenders, db.tender_meta
@@ -276,7 +278,8 @@ def linked_tenders(conn) -> dict[str, list[dict]]:
         out[r.project_id].append({"tender_id": r.tender_id, "title": r.title, "org": r.org, "kind": r.kind,
                                   "published_at": (r.published_at or "")[:10] or None,
                                   "closing_at": (r.closing_at or "")[:10] or None,
-                                  "status": "live" if r.status == "live" else "closed", "value_cr": _value_cr(d),
+                                  "status": row_status(r.status, r.closing_at, r.published_at, today or run_day()),
+                                  "value_cr": _value_cr(d),
                                   "url": None})
     for v in out.values():
         v.sort(key=lambda x: (x["published_at"] or "", x["tender_id"]))

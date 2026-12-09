@@ -1,4 +1,4 @@
-# Citizen data contract v2.37
+# Citizen data contract v2.38
 
 Written by the backend (`uv run tracker citizen-export`, daily via `scripts/daily.sh`) into `app/public/data/`.
 This document is kept in git as `docs/data-contract.md`; every export copies it to `app/public/data/DATA_CONTRACT.md`
@@ -182,6 +182,13 @@ per portal.
 2.37 (2026-12-06), additive only (see "2.37: tender titles in the site's other languages"): `title_plain` gains
 bn / mr / te / ta / gu (and hi where there was no checked Hindi title) by default; more names and places in
 `i18n/names.<lang>.json`.
+2.38 (2026-12-09), changed meaning (issue #65): a tender is `live` only while its closing date has not passed on the
+run date (`today`), whatever its source last gave; a tender with no closing date is `live` only when published in the
+last 90 days (`tender_status.py`). Every count of live tenders follows (index / state / district `live`,
+`extended_live`, agency pages, NH pages, project stories, milestones, metro packages `tendered`, state-highway works
+`tender_out`). Project tender history gains the outcome `bids_closed` (the closing date passed; an award, lowest bid
+or re-tender still comes first); `closed` now means the source delisted the tender before its closing date (or gave
+none). The site says "Bids closed <date>" and keeps the closing date.
 The NHAI records change (no version change) is in "NHAI records (no version change)".
 
 New values in existing fields on 2026-11-26 (no new field, no version change):
@@ -523,7 +530,10 @@ row = {
   est_cost_is_estimate   false: the published Tender Value; true: derived from the EMD with the median EMD / value
                      ratio of tenders of the same portal, organisation and contract mode (show as "≈ … (estimate)")
   est_cost_basis     tender_value | emd_derived | null
-  status             live | closed (left the live list: closed, cancelled or under evaluation; results are not public)
+  status             live | closed: live while the source lists it and its closing date has not passed on the run date
+                     (`today`; no closing date: published in the last 90 days); closed otherwise: bids closed (the
+                     closing date passed, whatever the source last said: the site says "Bids closed <date>"), or it
+                     left the live list (closed, cancelled or under evaluation; results are not public) (2.38)
   project            the citizen project id (projects/<id>.json) the tender is linked to, or null
   url                the portal's public "Tenders by Organisation" page (GePNIC links only work inside one session)
 }
@@ -1102,8 +1112,10 @@ tenders[]     tender rows as in tenders/<state>.json (id, title, org, portal, st
                           project's own NH (a range written next to another road is left out); never guessed
               award       null | {contractor, date (LoA), start (appointed date), amount_cr, source (nhai_mis |
                           curated), source_label, source_url, list, list_month, lowest_bid?}
-              outcome     {key, date?, contractor?, amount_cr?}: open (bids due `date`) | closed (deadline `date`
-                          passed; no result published) | awarded (contract signed `date` with `contractor`) | l1
+              outcome     {key, date?, contractor?, amount_cr?}: open (bids due `date`) | bids_closed (2.38: the
+                          closing `date` passed on the run date, whatever the source last said; no result
+                          published) | closed (the source delisted it before its closing `date`, or gave none; no
+                          result published) | awarded (contract signed `date` with `contractor`) | l1
                           (lowest bid, contract not signed yet) | retendered (put out to bid again: a later tender
                           for the same work, `date`) | to_award (on NHAI's "to be awarded" list; `date`: the
                           latest list month, YYYY-MM, that still shows it)
@@ -1841,9 +1853,10 @@ also any other status but ok, blocked included, once its last good read is two d
 
 Everything is worked out from the stored portal statuses on each export; no date is configured. Readers: while
 `outage` is set, say when the tenders were last read rather than "as of today" (where `tenders >= others`, use
-`outage.read` for the page's date), and do not call a tender closed whose deadline fell on or after its portal's
-`last_read` and has passed since: the portals extend the tenders an outage affects. An export without the fields
-(before 2.29) means nothing is known about an outage.
+`outage.read` for the page's date). Until 2.38 readers were not to call a tender closed whose deadline fell on or after
+its portal's `last_read` and had passed since; since 2.38 (issue #65) the export closes every tender whose closing
+date has passed on the run date (`status` closed, history outcome `bids_closed`): show "Bids closed <date>". An export
+without the fields (before 2.29) means nothing is known about an outage.
 
 ## 2.30: an NH number from MoSPI's report
 

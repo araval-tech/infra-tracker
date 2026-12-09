@@ -941,6 +941,7 @@
   "tender.portal.punemetro": "Pune Metro টেন্ডার",
   "tender.portal.cmrl": "CMRL টেন্ডার",
   "tender.portal.other": "{portal} eProcurement পোর্টাল",
+  "tender.portal.site": "{name}-এর ওয়েবসাইট",
   "tender.portal.none": "টেন্ডার পোর্টাল",
   "tender.source.news": "সংবাদমাধ্যমের খবর",
   "tender.work.new_road": "নতুন রাস্তা",

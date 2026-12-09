@@ -585,12 +585,12 @@ def build(eng, today: date | None = None, cat: mc.Catalogue | None = None) -> di
         stations = [dict(s) for s in conn.execute(select(ms.metro_stations)).mappings().all()]
         awards = award_rows(conn, cat)
         raw_held: set[str] = set()  # names withheld in a row: withheld in every other row and string too (metro_names)
-        packages = [package_row(p, cat) for p in mp.load(conn, cat, raw_held)]
+        packages = [package_row(p, cat) for p in mp.load(conn, cat, raw_held, today)]
         held = mn.Held(mn.raw_names(conn) | raw_held, " ".join([*(l.name for l in cat.lines.values()),
                                                                 *(p.name for p in cat.projects.values()),
                                                                 *(s["name"] or "" for s in stations)]))
         mn.withhold(packages, awards, held)
-        tenders_by_line = mm.linked_tenders(conn)
+        tenders_by_line = mm.linked_tenders(conn, today)
         snaps = conn.execute(select(ms.metro_snapshots.c.snapshot_date).order_by(ms.metro_snapshots.c.snapshot_date)).fetchall()
         osm = conn.execute(select(ms.metro_osm).where(ms.metro_osm.c.status == "ok")
                            .order_by(ms.metro_osm.c.fetched_at.desc()).limit(1)).first()

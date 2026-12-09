@@ -13,7 +13,9 @@ annual maintenance, safety works, re-tenders. A project card lists every one we 
 Each entry: `entry` (tender | award | curated), `date` (published, else the award date) and the citizen tender row
 keys, plus `work` / `work_label` (tender_class.work_type), `km` [from, to] (tender_link.stretch_ranges; None when not
 stated), `award` ({contractor, date, start, amount_cr, source, source_url, list} or None), `outcome` ({key, date,
-contractor, amount_cr}: open | closed | awarded | l1 | retendered | to_award | cancelled) and `sources` [{label, url}].
+contractor, amount_cr}: open | bids_closed (the closing date passed on the run date, 2.38) | closed | awarded | l1 |
+retendered | to_award | cancelled; an award, lowest bid or re-tender comes before bids_closed) and `sources`
+[{label, url}].
 Only what a source states: a field the source does not give stays None.
 """
 
@@ -23,6 +25,7 @@ import hashlib
 import re
 from collections import defaultdict
 from datetime import date
+from functools import lru_cache
 
 from sqlalchemy import inspect, select
 
@@ -30,6 +33,7 @@ from . import db, names, plain
 from .tender_class import WORK_LABELS, simple_kind, work_type
 from .sources import award_store
 from .tender_link import SAME_STRETCH, RegistryMatcher, TenderView, _nhkey, load_registry, stretch_ranges
+from .tender_status import bids_closed
 
 NHAI = "National Highways Authority of India"
 # labels from the strings file (2.19): tender.list.<list>, tender.portal.<portal>, tender.work.<work>
@@ -204,16 +208,43 @@ def _award_view(g: dict) -> dict:
             "list": g["list"], "list_month": g["month"]}
 
 
+@lru_cache(maxsize=1)
+def _site_portals() -> dict:
+    from .sources.state_tender_pages import site_portals
+    try:
+        return site_portals()
+    except OSError:
+        return {}
+
+
+def _portal_label(portal: str) -> str:
+    """The source a tender row links to: the portal's name, an agency's own website by the agency's short name
+    (config/state_tender_pages.toml `short`), else "<KEY> eProcurement portal"."""
+    if portal in PORTAL_LABEL:
+        return PORTAL_LABEL[portal]
+    if not portal:
+        return plain.t("tender.portal.none")
+    site = _site_portals().get(portal)
+    if site is not None:
+        return plain.t("tender.portal.site", name=re.sub(r"\s+website$", "", site.short or site.name))
+    return plain.t("tender.portal.other", portal=portal.upper())
+
+
 def _tender_entry(row: dict, today: date, road: set[str] | None = None) -> dict:
+    """A tender we hold. Outcome: open while the row is live (tender_status: its closing date not passed on the run
+    date); bids_closed once its closing date has passed, whatever its source last said (issue #65); closed when its
+    source delisted it before its closing date (or gave none). An award, a lowest bid or a re-tender found later
+    (project_history) replaces the outcome: those come before "bids closed"."""
     title = row.get("title")
     due = (row.get("closing_current") or "")[:10] or None
-    if row.get("status") == "live" and due and due >= today.isoformat():
+    if row.get("status") == "live" and not bids_closed(due, today):
         outcome = {"key": "open", "date": due}
+    elif bids_closed(due, today):
+        outcome = {"key": "bids_closed", "date": due}
     else:
         outcome = {"key": "closed", "date": due}
     portal = row.get("portal") or ""
-    label = PORTAL_LABEL.get(portal) or (plain.t("tender.portal.other", portal=portal.upper()) if portal
-                                         else plain.t("tender.portal.none"))
+    label = _portal_label(portal)
     srcs = [{"label": label, "url": row.get("url")}] if row.get("url") else []
     return {**row, "entry": "tender", "date": row.get("published"), "work": work_type(title),
             "work_label": WORK_LABEL[work_type(title)], "km": _km(title, road), "award": None, "outcome": outcome,

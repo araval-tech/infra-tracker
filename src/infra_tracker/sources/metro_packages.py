@@ -28,10 +28,12 @@ from __future__ import annotations
 import json
 import re
 from collections import defaultdict
+from datetime import date
 
 from sqlalchemy import inspect, select
 
 from .. import db
+from ..tender_status import is_open, run_day
 from . import metro_catalogue as mc
 from . import metro_store as ms
 
@@ -267,7 +269,7 @@ def _tender_rule(t: dict, rules: list[dict]) -> dict | None:
 
 
 def from_tenders(cat: mc.Catalogue, tenders: list[dict], links: dict[str, list[str]], stations: dict,
-                 rules: list[dict] = ()) -> list[dict]:
+                 rules: list[dict] = (), today: date | None = None) -> list[dict]:
     """Package rows from tenders (dicts of the `tenders` table; detail parsed). `links`: tender_id -> line ids the
     metro tender linker accepted; `rules`: config/metro_packages.toml [[tender]] (a body that tenders for another
     city's metro, and corridors its titles name in words the catalogue does not know), with or without a link."""
@@ -298,7 +300,10 @@ def from_tenders(cat: mc.Catalogue, tenders: list[dict], links: dict[str, list[s
         url = d.get("url") or d.get("detail_url") or (docs[0].get("url") if docs else None) or d.get("page")
         out.append({
             "id": f"tender:{t['tender_id']}", "code": package_code(t.get("ref_no"), t.get("title")), "kind": kind,
-            "status": "tendered" if t.get("status") == "live" else "tender_closed", "title": _trim(t.get("title")),
+            # tendered while open on the run date (tender_status: closing date not passed), else tender_closed
+            "status": "tendered" if is_open(t.get("status"), t.get("closing_at"), t.get("published_at"),
+                                            today or run_day()) else "tender_closed",
+            "title": _trim(t.get("title")),
             "ref_no": t.get("ref_no"), "contractor": None, "award_date": None, "award_date_kind": None,
             "value_inr": est, "value_cr": round(est / 1e7, 2) if est else None,
             "value_kind": "estimate" if est else None, "incl_gst": None,
@@ -340,7 +345,7 @@ def merge(awards: list[dict], tenders: list[dict]) -> list[dict]:
     return out
 
 
-def load(conn, cat: mc.Catalogue, held: set | None = None) -> list[dict]:
+def load(conn, cat: mc.Catalogue, held: set | None = None, today: date | None = None) -> list[dict]:
     """Every package the stored awards, tenders, filings and specialist pages describe (see the module text)."""
     from . import metro_package_sources as more  # 2.28: filings and The Metro Rail Guy's contract tables
 
@@ -369,7 +374,7 @@ def load(conn, cat: mc.Catalogue, held: set | None = None) -> list[dict]:
             if det.get("metro_system") or t["tender_id"] in links or _tender_rule(dict(t), cfg["tender"]):
                 tenders.append({**dict(t), "detail": det})
     return more.combine(merge(from_awards(cat, facts, stations),
-                              from_tenders(cat, tenders, links, stations, cfg["tender"])),
+                              from_tenders(cat, tenders, links, stations, cfg["tender"], today)),
                         more.load(conn, cat, stations, cfg, held=held))
 
 

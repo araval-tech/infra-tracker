@@ -153,10 +153,10 @@ def tender_value_cr(detail: dict | None) -> float | None:
 
 
 def tender_status(t: dict, today: date) -> str:
-    closing = (t.get("closing_at") or "")[:10]
-    if t.get("status") == "live" and (not closing or closing >= today.isoformat()):
-        return "tender_out"
-    return "bids_closed"
+    """tender_out while the tender is open on the run date (tender_status.is_open: closing date not passed; none:
+    published in the last 90 days), else bids_closed."""
+    from ..tender_status import is_open
+    return "tender_out" if is_open(t.get("status"), t.get("closing_at"), t.get("published_at"), today) else "bids_closed"
 
 
 def _norm_title(title: str) -> str:

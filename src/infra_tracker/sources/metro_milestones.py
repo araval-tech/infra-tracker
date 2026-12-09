@@ -33,6 +33,7 @@ from sqlalchemy import select
 
 from .. import db, milestones, plain
 from ..dates import to_date
+from ..tender_status import row_status, run_day
 
 MODE = "metro"
 LINKER = "metro_tenders"
@@ -107,7 +108,7 @@ def is_build_tender(title: str | None, kind: str | None) -> bool:
     return (kind in BUILD_KINDS or kind is None) and not NOT_BUILD.search(title or "")
 
 
-def linked_tenders(conn) -> dict[str, list[dict]]:
+def linked_tenders(conn, today: date | None = None) -> dict[str, list[dict]]:
     """public line id -> linked construction / design / systems tenders, oldest first."""
     l, t = db.tender_project_links, db.tenders
     m = db.tender_meta
@@ -127,7 +128,8 @@ def linked_tenders(conn) -> dict[str, list[dict]]:
         out[r.project_id].append({"tender_id": r.tender_id, "title": r.title, "org": r.org, "kind": r.kind,
                                   "published_at": (r.published_at or "")[:10] or None,
                                   "closing_at": (r.closing_at or "")[:10] or None,
-                                  "status": "live" if r.status == "live" else "closed", "value_cr": _value_cr(d),
+                                  "status": row_status(r.status, r.closing_at, r.published_at, today or run_day()),
+                                  "value_cr": _value_cr(d),
                                   "url": None})
     for v in out.values():
         v.sort(key=lambda x: (x["published_at"] or "", x["tender_id"]))

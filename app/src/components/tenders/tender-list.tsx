@@ -18,7 +18,7 @@ import {glossOf} from './gloss';
 import {External} from '../icons';
 import {DeadlineSlide} from '../hubs/deadline-slide';
 import {TenderDetailToggle} from './tender-detail';
-import {ListOutageNote, passedUnseen, useTenderOutage} from './outage';
+import {ListOutageNote} from './outage';
 
 /** c and d[][2] count LIVE tenders (the files also list those closed in the last 60 days) */
 type DirState = {n: string; s: string; sp: 0 | 1; c: number; x: number; d: [name: string, slug: string, live: number, x: number, file: 0 | 1][]};
@@ -131,9 +131,15 @@ const PORTAL_LABEL: Record<string, string> = {
   cmrl: 'CMRL (Chennai Metro)',
   cgpwd: 'Chhattisgarh PWD',
   apcrda: 'APCRDA (Amaravati)',
+  // the central agencies' own websites (since 09-Dec-2026, while the GePNIC portals are behind a captcha)
+  nhai_web: 'nhai.gov.in',
+  nhidcl_web: 'nhidcl.com',
+  nhsrcl_web: 'nhsrcl.in',
+  rvnl_web: 'rvnl.org',
+  kride_web: 'kride.in',
 };
 // the publishers' own pages: a row there is found by its reference, not by a GePNIC Tender ID
-const OWN_PAGE = new Set(['gmrc', 'punemetro', 'cmrl', 'cgpwd', 'apcrda']);
+const OWN_PAGE = new Set(['gmrc', 'punemetro', 'cmrl', 'cgpwd', 'apcrda', 'nhai_web', 'nhidcl_web', 'nhsrcl_web', 'rvnl_web', 'kride_web']);
 const idHint = (t: ReturnType<typeof useT>, r: TenderRow) => (r.tid && !OWN_PAGE.has(r.portal ?? '') ? t('tenders.portal_hint', {id: r.tid}) : undefined);
 
 /** A portal's name: its own for the ones we know, else "<ID> eProcurement" */
@@ -170,9 +176,6 @@ function TenderItemShort({r, t, asOf, names, timeline}: {r: TenderRow; t: Return
   const cost = r.cost !== null && r.cost !== undefined ? (r.est ? t('tenders.history.est', {amount: money(t, r.cost * 1e7, true)}) : money(t, r.cost * 1e7, true)) : null;
   const lead = dots(t, [place, roadNo(r.title), r.sector ? t('tenders.sector.' + r.sector) : null, cost]);
   const portal = portalName(t, r.portal);
-  // a deadline that passed after we last read its portal (now down) may have been extended: never "Closed"
-  const down = useTenderOutage();
-  const unseen = r.status === 'live' && passedUnseen(down, r.portal, due, asOf);
   return (
     <li className="tn tn-short" data-slot="tender-row" data-link={r.url ? 'true' : undefined} data-ext={r.ext && r.ext > 0 ? 'true' : undefined}>
       <p className="tn-lead">{lead}</p>
@@ -180,7 +183,8 @@ function TenderItemShort({r, t, asOf, names, timeline}: {r: TenderRow; t: Return
       {/* one muted line: the deadline and how often it moved, who put it out, where to open it (the tender ID is in
           the link's tooltip), and the project page when there is one */}
       <p className="tn-meta tn-src">
-        {due ? <span className="tn-due">{unseen ? t('tenders.due_passed', {date: date(t, due)}) : due < asOf ? t('tenders.history.closed', {date: date(t, due)}) : t('tenders.due', {date: date(t, due)})}</span> : null}
+        {/* a closing date passed on the export's run date: bids closed, whatever the source last said (issue #65) */}
+        {due ? <span className="tn-due">{due < asOf ? t('tenders.history.bids_closed', {date: date(t, due)}) : t('tenders.due', {date: date(t, due)})}</span> : null}
         {r.ext && r.ext > 0 ? (
           <>
             {due ? t('list.dot') : ''}
@@ -226,7 +230,6 @@ function TenderItemShort({r, t, asOf, names, timeline}: {r: TenderRow; t: Return
 }
 
 export function TenderItem({r, t, asOf, names, short, timeline}: {r: TenderRow; t: ReturnType<typeof useT>; asOf: string; names?: Record<string, string>; short?: boolean; /** the tender hubs: draw a pushed-back deadline's slide (short rows) */ timeline?: boolean}) {
-  const o = useTenderOutage();
   if (short) return <TenderItemShort r={r} t={t} asOf={asOf} names={names} timeline={timeline} />;
   const due = r.due?.slice(0, 10) ?? null;
   const due0 = r.due0?.slice(0, 10) ?? null;
@@ -258,7 +261,7 @@ export function TenderItem({r, t, asOf, names, short, timeline}: {r: TenderRow; 
         {due0 && due0 !== due
           ? rich(t, 'list.paren', {text: <span className="tn-due">{due ? t('tenders.due', {date: date(t, due)}) : ''}</span>}, {note: t('tenders.due_first', {date: date(t, due0)})})
           : <span className="tn-due">{due ? t('tenders.due', {date: date(t, due)}) : ''}</span>}
-        {due && due < asOf ? t('list.dot') + (r.status === 'live' && passedUnseen(o, r.portal, due, asOf) ? t('tenders.passed_maybe') : t('tenders.closed')) : ''}
+        {due && due < asOf ? t('list.dot') + t('tenders.bids_closed') : ''}
         {t('list.dot')}
         <span className="tn-cost">{cost}</span>
       </p>

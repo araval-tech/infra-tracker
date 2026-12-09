@@ -81,6 +81,8 @@ from .. import config, db
 from ..dates import day
 from ..http import Blocked, FetchError, PoliteClient, RobotsDisallowed
 from ..money import parse_amounts
+from ..tender_status import UNDATED_OPEN_DAYS
+from ..tender_status import undated_old as _undated_old
 from .base import BLOCKED, ROBOTS, UNREACHABLE, CrawlContext, SourceResult, emit_event
 from .gepnic import PortalCrawler, PortalsConfig, keep_row, load_portals, scrub
 from .metro_corp_tenders import _CORR_DOC, _CPPP_ID, CorpPortal, _cells, _norm, cell_text, clean_contractor, \
@@ -378,20 +380,13 @@ def clean_title(title: str | None) -> str:
     return t.strip()
 
 
-UNDATED_OPEN_DAYS = 90
-
-
 def undated_old(r: dict, observed: str) -> bool:
     """A listed notice with no closing day is taken as open only when it was published in the last UNDATED_OPEN_DAYS
     days: an agency's list keeps old notices (K-RIDE's of 2024 and 2025 with an empty last-date cell, two with no date
-    at all), and a notice we cannot date is not an open tender."""
-    if r.get("closing_at"):
-        return False
-    pub = r.get("published_at")
-    if not pub:
-        return True
-    from datetime import date, timedelta
-    return pub[:10] < (date.fromisoformat(observed[:10]) - timedelta(days=UNDATED_OPEN_DAYS)).isoformat()
+    at all), and a notice we cannot date is not an open tender (the export applies the same rule:
+    tender_status.undated_old)."""
+    from datetime import date
+    return _undated_old(r.get("closing_at"), r.get("published_at"), date.fromisoformat(observed[:10]))
 
 
 def corrigenda_of(labels: list[str]) -> list[dict]:

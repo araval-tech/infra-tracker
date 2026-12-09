@@ -31,6 +31,7 @@ from datetime import date
 from sqlalchemy import select
 
 from . import corridors as C
+from .tender_status import row_status
 from . import db, export, geo, names, plain, registry, rejected_links, tender_history
 from .enrich_extract import planned_label
 from . import milestones, road_milestones as RM
@@ -777,7 +778,8 @@ def tender_index(conn, today: date) -> tuple[dict[str, list[dict]], dict[str, di
             t = basic[tid]
             out_rows[tid] = {"id": slug, "tender_id": tid.split(":", 1)[-1], "title": t.title, "org": t.org,
                              "published": (t.published_at or "")[:10] or None,
-                             "closing_current": t.closing_at, "status": "live" if t.status == "live" else "closed",
+                             "closing_current": t.closing_at,
+                             "status": row_status(t.status, t.closing_at, t.published_at, today),
                              "portal": (tid.split(":", 1)[0] if ":" in tid else "cppp"), "url": None}
     return dict(links), out_rows
 

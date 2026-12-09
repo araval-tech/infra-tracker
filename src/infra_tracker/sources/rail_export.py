@@ -397,7 +397,7 @@ def build_files(eng, today: date, contract_version: str) -> dict:
             if _dgc.get(r["public_id"]):
                 lineage[r["id"]] = sorted(lineage[r["id"]] + _dgc[r["public_id"]], key=lambda c: c.get("as_of") or "")
         from . import rail_milestones as rm
-        tlinks = rm.linked_tenders(conn)
+        tlinks = rm.linked_tenders(conn, today)
         cur = rm.curated_events(conn, {r["public_id"] for r in rows})
         doc_counts = dict(conn.execute(select(db.documents.c.source, func.count()).where(
             db.documents.c.source.like("rail_%")).group_by(db.documents.c.source)).fetchall())

@@ -33,7 +33,7 @@ export function MostExtended({rows, t, asOf, limit, clip}: {rows: Row[]; t: T; a
           </p>
           <p className="tn-meta">
             {t('list.paren', {text: t('tenders.due', {date: date(t, r.due?.slice(0, 10))}), note: t('tenders.due_first', {date: date(t, r.due0?.slice(0, 10))})})}
-            {r.due && r.due.slice(0, 10) < asOf ? t('list.dot') + t('tenders.closed') : ''}
+            {r.due && r.due.slice(0, 10) < asOf ? t('list.dot') + t('tenders.bids_closed') : ''}
             {r.project ? (
               <>
                 {t('list.dot')}

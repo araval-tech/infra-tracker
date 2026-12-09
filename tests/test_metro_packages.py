@@ -163,7 +163,9 @@ def test_packages_on_cards_and_awards(meng, cat, tmp_path):
             quote="awaiting final approval", verified=True, mapping="curated", extractor="curated", confidence=0.9,
             created_at="2026-11-25"))
     with meng.connect() as conn:
-        pk = mp.load(conn, cat)
+        pk = mp.load(conn, cat, today=date(2026, 11, 25))  # the run date: the tender closes on 01-Dec-2026
+        later = {p["id"]: p for p in mp.load(conn, cat, today=date(2026, 12, 9))}
+    assert later["tender:gmrc:t1"]["status"] == "tender_closed"  # its closing date passed on the run date (#65)
     assert {p["id"] for p in pk} == {"award:a1", "award:a2", "tender:gmrc:t1"}  # routine rows are not packages
     by_id = {p["id"]: p for p in pk}
     assert by_id["award:a1"]["code"] == "C3" and by_id["award:a1"]["kind"] == "civil"

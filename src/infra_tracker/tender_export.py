@@ -11,7 +11,9 @@
     tenders/d/<id>.json        one detail file per listed tender (tender_detail.py, contract 2.22; served from R2)
 
 Rows: live tenders of every selected org on every crawled GePNIC portal, plus tenders that left the live list in
-the last CLOSED_DAYS days (status "closed"). The index, its states and the state / district files say when their
+the last CLOSED_DAYS days (status "closed"). Since 2.38 (issue #65) a tender is "live" only while its closing date
+has not passed on the run date (no closing date: published in the last 90 days), whatever its source last gave
+(tender_status.py); the site says "Bids closed <date>" for the others. The index, its states and the state / district files say when their
 tenders were last really read and whether the portals are down (contract 2.29, `portals_out`, `reading`). Tenders of
 a selected org that are not transport (a PWD's building works) are counted in the index (`non_transport`) but not
 listed. Read-only on the DB (in-memory copy); every file is written atomically, index last; state files that are no
@@ -37,6 +39,7 @@ from . import config, db, export, plain
 from .costs import calibrate_emd, calibration_org, rupees
 from .tender_class import RULES_VERSION, SECTORS, SIMPLE_KINDS, TRANSPORT_SECTORS
 from .tender_geo import canon_district, official_districts, slug
+from .tender_status import row_status
 from .names import MARKER
 from .title_mask import mask
 
@@ -132,8 +135,8 @@ def extension_view(t, detail: dict, corrs: list, diffs: list[dict]) -> dict:
 def site_closed(p, closing: str | None, last_seen: str | None) -> bool:
     """A tender on an agency's own website (a metro corporation's or a state department's page: CorpPortal) whose
     closing day had passed on the day the page was last read. Those pages keep old notices (GMRC's from 2024, Pune
-    Metro's from 2022: 123 of 142 "live" rows on 05-Dec-2026), so a listing there is not an open tender; a GePNIC
-    portal's live list is (it drops a tender when bidding closes)."""
+    Metro's from 2022: 123 of 142 "live" rows on 05-Dec-2026). The export no longer needs it (since 2.38 every tender
+    past its closing date on the run date is closed, tender_status.row_status); the audit's check uses it."""
     from .sources.metro_corp_tenders import CorpPortal
     if not isinstance(p, CorpPortal) or not closing:
         return False
@@ -198,9 +201,10 @@ def build_rows(conn, today: date, keep: set[str] | None = None) -> tuple[list[di
             continue  # the org's decision changed to exclude since it was crawled
         d = db.loads(t.detail, {}) or {}
         ext = extension_view(t, d, corr.get(t.tender_id, []), diffs.get(t.tender_id, []))
-        status = "live" if t.status == "live" else "closed"
-        if status == "live" and site_closed(p, ext["current"], t.last_seen_at):
-            status = "closed"
+        # open only while its closing date has not passed on the run date (issue #65): a portal behind its captcha
+        # (or an agency's page that keeps old notices) still lists it "live" as last read; no closing date: the
+        # 90-day rule (tender_status.py)
+        status = row_status(t.status, ext["current"], t.published_at, today)
         if status != "live" and (ext["current"] or "") < cutoff and t.tender_id not in (keep or ()):
             continue
         cost = export.est_cost(d, costs.get(t.tender_id, []), cal, calibration_org(t.source, t.org), t.title)

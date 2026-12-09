@@ -24,6 +24,15 @@ that refuses us (HTTP 401/403/451) is recorded as blocked and is not retried; ro
 A portal that serves its maintenance notice (a redirect to /Announcement.html, "Portal Under Maintenance") is recorded
 as `maintenance`: the run stops there, stored tenders stay as they are, last_ok_at does not move, and the next daily
 run tries again as usual.
+
+Captcha (since ~24-Nov-2026): the redesigned NIC portals (eprocure.gov.in / etenders.gov.in, now an Angular app, and
+the state /nicgep/app portals) put a captcha in front of every published tender list; the Tapestry list URLs answer
+"session expired", a maintenance notice or 403. We never get past a captcha. A portal marked `captcha_since` in
+config/portals.toml is not crawled: each run only probes it (`PortalCrawler.probe`: its home page and its
+organisation list, two requests) to notice when the list is served without a captcha again, and records
+portal_status `captcha` ("captcha (since <date>)"); its stored tenders stay as they were last read. A probe that
+finds the list says so in the log (`captcha_gone`); crawling resumes only when the mark is removed from the config.
+A portal that refused us (blocked) is not probed either, unless --retry-blocked.
 """
 
 from __future__ import annotations
@@ -44,7 +53,7 @@ from sqlalchemy import select
 from .. import config, db, linking
 from ..http import Blocked, FetchError, PoliteClient, RobotsDisallowed
 from ..tender_class import RULES_VERSION, sector, simple_kind, simple_mode
-from .base import BLOCKED, MAINTENANCE, ROBOTS, UNREACHABLE, CrawlContext, SourceResult, emit_event
+from .base import BLOCKED, CAPTCHA, MAINTENANCE, ROBOTS, UNREACHABLE, CrawlContext, SourceResult, emit_event
 from .cppp import (
     CORR_MODES,
     _norm_title,
@@ -130,6 +139,7 @@ class Portal:
     max_minutes: float | None = 110
     org_page_retries: int = 1
     compress_raw: bool = True
+    captcha_since: str | None = None  # the day its tender lists went behind a captcha: probed, not crawled
 
     @property
     def source(self) -> str:
@@ -186,6 +196,11 @@ def parse_portals(raw: dict) -> PortalsConfig:
         key = p["key"]
         if key in portals:
             raise ValueError(f"duplicate portal key {key!r}")
+        since = p.get("captcha_since")
+        if since is not None:
+            since = str(since)
+            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", since):
+                raise ValueError(f"portal {key}: captcha_since must be a date (YYYY-MM-DD)")
         over = {d: [_rule(x, d, f"{key}:{d}") for x in p.get(d, [])] for d in ("include", "transport_only", "exclude", "umbrella")}
         portals[key] = Portal(
             key=key, name=p["name"], app=p["app"].rstrip("/"), state=p.get("state") or None, short=p.get("short", ""),
@@ -193,7 +208,7 @@ def parse_portals(raw: dict) -> PortalsConfig:
             min_interval=max(config.DEFAULT_MIN_INTERVAL, float(p.get("min_interval", defaults.get("min_interval", 1.5)))),
             max_minutes=p.get("max_minutes", defaults.get("max_minutes", 110)),
             org_page_retries=int(p.get("org_page_retries", defaults.get("org_page_retries", 1))),
-            compress_raw=bool(p.get("compress_raw", defaults.get("compress_raw", True))))
+            compress_raw=bool(p.get("compress_raw", defaults.get("compress_raw", True))), captcha_since=since)
     return PortalsConfig(portals, rules, raw.get("linking", {}))
 
 
@@ -503,7 +518,64 @@ class PortalCrawler:
 
     # -- crawl ------------------------------------------------------------
     def crawl(self, ctx: CrawlContext) -> SourceResult:
-        return self.run(ctx)
+        return self.probe(ctx) if self.portal.captcha_since else self.run(ctx)
+
+    def probe(self, ctx: CrawlContext) -> SourceResult:
+        """A portal behind its captcha (`captcha_since`): not crawled. Its home page and its organisation list are
+        asked for once (nothing stored, no listing, no detail page); the run says plainly whether the list is still
+        not served or answers again (then the captcha may be gone: remove `captcha_since` to crawl it)."""
+        p = self.portal
+        engine = ctx.engine
+        t0 = time.monotonic()
+        mark = f"captcha (since {p.captcha_since})"
+        config.HOST_MIN_INTERVAL[p.host] = max(config.HOST_MIN_INTERVAL.get(p.host, config.DEFAULT_MIN_INTERVAL),
+                                               p.min_interval)
+        client = PoliteClient(p.source, ctx.run_id, store=False, transport=self.transport, sleep=self.sleep,
+                              respect_robots=self.respect_robots, max_retries=0, timeout=45)
+        any_status = tuple(range(200, 600))
+        counts = {"probe_requests": 0}
+
+        def ask(url: str) -> tuple[str, object]:
+            f = client.get(url, ok_statuses=any_status)
+            counts["probe_requests"] += 1
+            why = maintenance_notice(f.url, f.text)
+            if why:
+                return "its maintenance notice", f
+            return f"HTTP {f.status}", f
+
+        try:
+            try:
+                home, _ = ask(p.app)
+                said, f = ask(p.org_page)
+            except RobotsDisallowed as exc:
+                self._record_status(engine, "robots", f"{mark}; robots.txt disallows the probe: {exc}")
+                return SourceResult("blocked", f"{p.name}: {mark}; {exc}", counts, reason=ROBOTS)
+            except Blocked as exc:
+                self._record_status(engine, "blocked", f"{mark}; the probe was refused: {exc}")
+                return SourceResult("blocked", f"{p.name}: {mark}; the probe was refused ({exc})", counts,
+                                    reason=BLOCKED)
+            except FetchError as exc:
+                why = f"{mark}; probe: {str(exc)[:200]}"
+                self._record_status(engine, "captcha", why, seconds=time.monotonic() - t0, counts=counts)
+                return SourceResult("gated", f"{p.name}: {mark}, not crawled; probe failed ({str(exc)[:160]})",
+                                    counts, reason=CAPTCHA)
+        finally:
+            client.close()
+        orgs = parse_org_list(f.text) if f.status == 200 else []
+        seconds = time.monotonic() - t0
+        if orgs:
+            why = (f"{mark}: the probe found the organisation list served again ({len(orgs)} organisations) on "
+                   f"{db.now_iso()[:10]}; not crawled until captcha_since is removed from config/portals.toml")
+            self._record_status(engine, "captcha_gone", why, seconds=seconds, counts=counts)
+            return SourceResult("partial", f"{p.name}: captcha gone? the organisation list answered with {len(orgs)} "
+                                f"organisations (home page {home}); not crawled until captcha_since is removed",
+                                {**counts, "captcha_gone": 1}, reason="captcha gone? not crawled until the config says")
+        if said == "HTTP 200":
+            said = "a page with no organisation list" + (" (session expired)" if is_stale_session(f.text) else "")
+        why = f"{mark}; probe: home page {home}, organisation list: {said}"
+        self._record_status(engine, "captcha", why, seconds=seconds, counts=counts)
+        return SourceResult("gated", f"{p.name}: {mark}, not crawled; probe: home page {home}, organisation list "
+                            f"not served ({said})", counts, reason=CAPTCHA)
 
     def run(self, ctx: CrawlContext) -> SourceResult:
         p = self.portal
@@ -905,10 +977,14 @@ class GepnicPortals:
             prev = last.get(k)
             if prev is not None and prev.status == "blocked" and not ctx.options.get("retry_blocked"):
                 skipped[k] = "blocked"  # refused us before: not retried
+                if p.captcha_since:
+                    ctx.log(f"[{p.source}] captcha (since {p.captcha_since}), not crawled; not probed either: it "
+                            f"refused us on {(prev.checked_at or '')[:10]} ({(prev.reason or '')[:60]}); "
+                            "--retry-blocked to probe it")
                 continue
             run.append(p)
         from ..tender_geo import gazetteer
-        gaz = gazetteer(ctx.engine)
+        gaz = gazetteer(ctx.engine) if any(not p.captcha_since for p in run) else None  # (a probe needs none)
         by_host: dict[str, list[Portal]] = {}
         for p in run:
             by_host.setdefault(p.host, []).append(p)
@@ -921,7 +997,7 @@ class GepnicPortals:
                                   corrigenda=ctx.options.get("corrigenda", "auto"), transport=self.transport,
                                   sleep=self.sleep, respect_robots=self.respect_robots, gazetteer=gaz)
                 try:
-                    res = c.run(ctx)
+                    res = c.crawl(ctx)  # a portal behind its captcha is only probed
                 except Exception as exc:  # noqa: BLE001 - one broken portal must not stop the others
                     res = SourceResult("error", f"{p.name}: {type(exc).__name__}: {exc}", {}, reason=UNREACHABLE)
                     ctx.log(f"[{p.source}] error: {type(exc).__name__}: {exc}")
@@ -936,20 +1012,47 @@ class GepnicPortals:
         for res in results.values():
             for k, v in (res.counts or {}).items():
                 counts[k] = counts.get(k, 0) + int(v or 0)
-        ok = [k for k, r in results.items() if r.status == "works"]
-        maint = [k for k, r in results.items() if r.reason == MAINTENANCE]
-        part = [k for k, r in results.items() if r.status == "partial" and k not in maint]
-        bad = [k for k, r in results.items() if r.status not in ("works", "partial")]
+        probed = {k for k in results if cfg.portals[k].captcha_since}
+        crawled = {k: r for k, r in results.items() if k not in probed}
+        gone = sorted(k for k in probed if (results[k].counts or {}).get("captcha_gone"))
+        gated = sorted(k for k in probed if results[k].status == "gated")
+        refused = sorted(k for k in probed if k not in gone and k not in gated)  # the probe was refused / robots
+        not_probed = sorted(k for k, v in skipped.items() if v == "blocked" and cfg.portals[k].captcha_since)
+        ok = [k for k, r in crawled.items() if r.status == "works"]
+        maint = [k for k, r in crawled.items() if r.reason == MAINTENANCE]
+        part = [k for k, r in crawled.items() if r.status == "partial" and k not in maint]
+        bad = [k for k, r in crawled.items() if r.status not in ("works", "partial")]
         counts.update(portals_ok=len(ok), portals_partial=len(part), portals_failed=len(bad), portals_skipped=len(skipped),
-                      portals_maintenance=len(maint))
-        detail = (f"{len(run)} portals crawled: {len(ok)} complete, {len(part)} partial ({', '.join(part) or '-'}), "
-                  f"{len(bad)} failed ({', '.join(f'{k}: {results[k].status}' for k in bad) or '-'}), "
-                  f"{len(maint)} under maintenance ({', '.join(maint) or '-'}); skipped "
-                  f"{', '.join(f'{k} ({v})' for k, v in skipped.items()) or '-'}; {counts.get('kept', 0)} tenders kept, "
-                  f"{counts.get('details_fetched', 0)} detail pages, {counts.get('histories_fetched', 0)} histories")
-        status = "works" if not part and not bad and not maint else ("partial" if ok or part or maint else "error")
-        if status == "works":
+                      portals_maintenance=len(maint), portals_captcha=len(probed) + len(not_probed),
+                      portals_captcha_gone=len(gone))
+        parts = []
+        if probed or not_probed:
+            since = sorted({cfg.portals[k].captcha_since for k in (*probed, *not_probed)})
+            parts.append(f"{len(probed) + len(not_probed)} portals behind a captcha since {', '.join(since)}, not "
+                         f"crawled: {len(probed)} probed (home page + organisation list): the list still not served "
+                         f"on {len(gated)}" + (f", the probe refused on {len(refused)} ({', '.join(refused)})" if refused
+                                               else "")
+                         + (f", CAPTCHA GONE? the list answered on {len(gone)} ({', '.join(gone)}): remove captcha_since "
+                            "in config/portals.toml to crawl" if gone else ", captcha gone on none")
+                         + (f"; not probed, they refused us before: {', '.join(not_probed)}" if not_probed else ""))
+        others = {k: v for k, v in skipped.items() if k not in not_probed}
+        if crawled or not parts:
+            parts.append(f"{len(crawled)} portals crawled: {len(ok)} complete, {len(part)} partial ({', '.join(part) or '-'}), "
+                         f"{len(bad)} failed ({', '.join(f'{k}: {results[k].status}' for k in bad) or '-'}), "
+                         f"{len(maint)} under maintenance ({', '.join(maint) or '-'}); {counts.get('kept', 0)} tenders kept, "
+                         f"{counts.get('details_fetched', 0)} detail pages, {counts.get('histories_fetched', 0)} histories")
+        parts.append(f"skipped {', '.join(f'{k} ({v})' for k, v in others.items()) or '-'}")
+        detail = "; ".join(parts)
+        if crawled:
+            status = "works" if not part and not bad and not maint else ("partial" if ok or part or maint else "error")
+        else:
+            status = "gated" if probed or not_probed else "error"
+        if gone:
+            status, reason = "partial", f"captcha gone? {len(gone)} portal{'' if len(gone) == 1 else 's'} answered the probe"
+        elif status == "works":
             reason = None
+        elif status == "gated":
+            reason = CAPTCHA
         elif status == "error":
             reason = UNREACHABLE
         elif maint:

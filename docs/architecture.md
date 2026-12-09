@@ -181,7 +181,7 @@ uv run tracker awards status --notable   # counts, unlinked reasons, LLM spend; 
 uv run tracker awards relink             # offline: re-extract filings (rules), re-link, re-publish events / costs
 uv run tracker tenders crawl             # every GePNIC state / central portal except CPPP etenders, in parallel (see below)
 uv run tracker tenders crawl -p rj -p tn # some portals; `-p all` adds cppp; --max-minutes N per portal (default 110)
-uv run tracker tenders sites             # state departments' own tender pages, not GePNIC (CG PWD, APCRDA; daily, see below)
+uv run tracker tenders sites             # agencies' own tender pages, not GePNIC (CG PWD, APCRDA, NHAI, NHIDCL, NHSRCL, RVNL, K-RIDE)
 uv run tracker tenders portals           # per portal: status, orgs total / selected, tenders kept, corrigendum histories
 uv run tracker tenders orgs -p hr        # every org seen with its tender count and include / exclude decision (review)
 uv run tracker tenders classify          # re-run sector / kind / mode / state / district rules over stored tenders (offline)
@@ -278,6 +278,16 @@ disallow, or an API that redirects us away) is recorded as blocked and is not re
 No captcha is solved or bypassed. Downloaded content is treated as data only.
 
 ## GePNIC tender portals (CPPP + state / UT eProcurement)
+
+**Behind a captcha since ~24-Nov-2026.** The redesigned portals (eprocure.gov.in / etenders.gov.in, an Angular app at
+`/nggepnic/#/ActiveTenders`, and every state `/nicgep/app`) put a captcha in front of every published tender list; the
+old list URLs answer "session expired", a maintenance notice or 403. Every portal is marked `captcha_since =
+"2026-11-24"` in `config/portals.toml`: not crawled; each run only probes it (`PortalCrawler.probe`: home page and
+organisation list, two requests; a portal that refused us is not probed, `--retry-blocked` to probe it) and records
+portal_status `captcha`; the log says "N portals behind a captcha since 2026-11-24, not crawled: … the list still not
+served on …, captcha gone on none" (a probe that finds the list says "CAPTCHA GONE?"; remove the mark to crawl again).
+The stored tenders stay as last read (28-Nov-2026); the tender files count a `captcha` portal as not read ("could not
+be read"). The agencies that publish their own lists are read from their websites instead (next section but one).
 
 CPPP and about 30 state / UT portals run NIC's GePNIC software, so one crawler (`sources/gepnic.py`) serves them all,
 configured in `config/portals.toml` (key, base URL, state, per-portal org overrides; global org rules). Source names:
@@ -418,6 +428,35 @@ config): BSRDCL (Bihar: an Angular site whose tender API answers with no rows), 
 scanned PDFs). First run 2026-12-04: CG PWD 14 rows (13 transport, all with the published estimate), APCRDA 9 notices
 (none transport) and 32 awarded works (none on a record of ours); `docs/research/new-sources-2026-12.md`, "From the
 Hisaab registry".
+
+### Central agencies' own tender pages (since 09-Dec-2026)
+
+Same module, config and step as the state departments' pages, for the central agencies whose tenders the captcha
+hid (survey of 09-Dec-2026; every verdict, built or not, is a `[[site]]` note in `config/state_tender_pages.toml`).
+`central = true`: no state of their own (a row's state column, else the title, as for CPPP). Readers besides HTML
+tables: `nhai_api` (the JSON NHAI's Angular Tenders page loads, `POST /nhai/api/tenderlist` with the page's own form,
+`captcha_page=0`: the list and its paging carry no captcha, only its search form does; plus the detail call for open
+tenders: publication day, documents by name), `rvnl_api` (the page's JSON; only tender code / number / work / type /
+sale dates are read, the estimate and bid due date from the notice summary, which is never stored; the record's
+uploader and contact names, e-mail and phone are never read), `nhsrcl_list` (the Active Tenders tab's items), and
+for tables, the row's own link (`link_text`) and the corrigenda / addenda by link text, also from the continuation
+rows a merged-cell table puts under a row (K-RIDE). NHIDCL's server leaves out its intermediate: `tls = "pinned"`
+(config/tls, as for its status register). Lists that keep old notices: a row past its closing day, or with no closing
+day and published over 90 days ago (or not dated), is stored as closed. `org_match` finds the same tender held from
+CPPP / GePNIC (CPPP tender id or reference number): stored with `same_as`, and the tender files list one copy, the
+website's, unless the portal's last read gave a later closing date (NHAI's website keeps a tender's first closing
+date). ≥ 2.5 s between requests to one host; about 30 requests a day.
+
+- **NHAI** (`nhai_web`): 289 listed on 09-Dec-2026, 7 open; the website's own notices (NIQs, PIU / RO works,
+  services), not the e-tenders NHAI puts on CPPP (448 live there on 28-Nov-2026). No value published.
+- **NHIDCL** (`nhidcl_web`, www.nhidcl.com/en/tender): 5 current (state, bid due date, CPPP tender id); each open
+  tender's page gives the NIT date, revised dates and the corrigenda by name.
+- **NHSRCL** (`nhsrcl_web`): 2 active (date of NIT, last date of submission, addenda). **RVNL** (`rvnl_web`): 3 active
+  (never on CPPP: IREPS / rvnl.ewizard.in). **K-RIDE** (`kride_web`): 43 listed, 6 open, K-RIDE's and Bi-RIDE's
+  (Bengaluru suburban rail), with their corrigenda.
+- Not built (links to CPPP / GePNIC only, robots, TLS, no list): MoRTH, IRCON, NCRTC (live tenders), UPEIDA, DFCCIL
+  (robots), KRCL, MRVC, RITES, MSRDC, GSRDC, TNRDC, KRDCL, APRDC, MPRDC, HSRDC, RSRDC, RBDCK, KSHIP; metro corporations
+  in `config/metro_tender_pages.toml` (KMRL usable, not built; Bhubaneswar's API needs a key).
 
 ### Readable tender titles (contract 2.34)
 

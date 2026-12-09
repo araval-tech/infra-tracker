@@ -33,7 +33,8 @@ def crawl(
     retry_blocked: bool = typer.Option(False, help="Also try portals recorded as blocked (HTTP 401/403/451)."),
     workers: int = typer.Option(12, help="Hosts crawled in parallel (one thread per host)."),
 ):
-    """Crawl the GePNIC portals in parallel (one thread per host, >= 1.5 s between requests to one host)."""
+    """Crawl the GePNIC portals in parallel (one thread per host, >= 1.5 s between requests to one host). A portal
+    behind its captcha (config/portals.toml captcha_since) is only probed: home page + organisation list."""
     from . import pipeline
     from .sources.gepnic import load_portals
 
@@ -59,7 +60,8 @@ def sites(
     site: list[str] = typer.Option(None, "--site", "-s", help="Site key(s) from config/state_tender_pages.toml "
                                    "(default: every enabled one)."),
 ):
-    """State departments' own tender pages (not GePNIC): live notices -> tenders, award lists -> award_items."""
+    """Agencies' own tender pages (not GePNIC): state departments' and the central agencies' (NHAI, NHIDCL, NHSRCL,
+    RVNL, K-RIDE): live notices -> tenders, award lists -> award_items."""
     from .sources import state_tender_pages
 
     res = state_tender_pages.crawl(db.get_engine(), {"sites": site or None}, log=_log)

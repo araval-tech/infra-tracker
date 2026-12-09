@@ -141,6 +141,31 @@ def site_closed(p, closing: str | None, last_seen: str | None) -> bool:
     return bool(read) and closing[:10] < read
 
 
+def _twins_not_listed(conn, cfg) -> set[str]:
+    """A tender an agency's own website lists (config/state_tender_pages.toml) that a GePNIC portal also gave us
+    (`same_as`) is listed once: the website's copy, unless the portal's last read gave a later closing date (NHAI's
+    website keeps a tender's first closing date: Kharar-Ludhiana NH-95 reads 29-Jun-2026 there, 29-Dec-2026 on CPPP).
+    The portals are behind a captcha since 24-Nov-2026, their copies frozen at the last read. Returns the tender ids
+    not to list."""
+    from .sources.state_tender_pages import SitePortal
+    site_sources = [p.source for p in cfg.portals.values() if isinstance(p, SitePortal)]
+    pairs = []
+    for t in conn.execute(select(db.tenders.c.tender_id, db.tenders.c.closing_at, db.tenders.c.detail).where(
+            db.tenders.c.source.in_(site_sources), db.tenders.c.detail.like('%"same_as"%'))):
+        twin = (db.loads(t.detail, {}) or {}).get("same_as")
+        if twin:
+            pairs.append((t.tender_id, t.closing_at, twin))
+    held = {r.tender_id: r.closing_at for r in conn.execute(select(db.tenders.c.tender_id, db.tenders.c.closing_at)
+                                                            .where(db.tenders.c.tender_id.in_([p[2] for p in pairs])))}
+    out = set()
+    for tid, closing, twin in pairs:
+        if twin not in held:
+            continue
+        later = held[twin] and (not closing or held[twin][:10] > closing[:10])
+        out.add(tid if later else twin)
+    return out
+
+
 def build_rows(conn, today: date, keep: set[str] | None = None) -> tuple[list[dict], dict]:
     """(rows of every exported tender incl. non-transport, context) from a DB connection. `keep`: tender ids to
     return whatever their age (a project's tender history, contract 2.11), not only the live ones and those closed in
@@ -162,11 +187,12 @@ def build_rows(conn, today: date, keep: set[str] | None = None) -> tuple[list[di
         .where(db.portal_orgs.c.decision == "exclude"))}
     cutoff = (today - timedelta(days=CLOSED_DAYS)).isoformat()
     official = official_districts()  # one spelling per district; another state's district is "not known"
+    superseded = _twins_not_listed(conn, cfg)
     rows = []
     for t in conn.execute(select(db.tenders).where(db.tenders.c.tender_id.in_(select(db.tender_meta.c.tender_id)))):
         m = meta.get(t.tender_id)
         p = by_source.get(t.source)
-        if m is None or p is None:
+        if m is None or p is None or t.tender_id in superseded:
             continue
         if m.org_decision == "exclude" or (m.portal, m.org_unit or t.org) in excluded_orgs:
             continue  # the org's decision changed to exclude since it was crawled
@@ -226,8 +252,9 @@ def build_rows(conn, today: date, keep: set[str] | None = None) -> tuple[list[di
 # ---------------------------------------------------------------------------
 
 # portal_status of a run that read no list. "blocked" is not one: the portal refused us, which is not an outage.
-# ("robots" on an enabled portal is a robots.txt that answered with a server error.)
-NOT_READ = ("maintenance", "unreachable", "unsupported", "robots")
+# ("robots" on an enabled portal is a robots.txt that answered with a server error; "captcha": a portal behind its
+# captcha, only probed, config/portals.toml `captcha_since`.)
+NOT_READ = ("maintenance", "unreachable", "unsupported", "robots", "captcha")
 STALE_AFTER = timedelta(days=2)  # a portal not read for this long before its last check is down on its own
 
 

@@ -14,7 +14,9 @@
 #   match      the records' agency key(s) (metro: the `corp` values; rail: rail | hsr | dfc)
 #   state      the state of a state body (shown under the name)
 #   tenders    the organisations whose tenders are this agency's: {portal, org} where org is a regular expression
-#              matched against the tender row's `org` (portal = the row's `portal`)
+#              matched against the tender row's `org` (portal = the row's `portal`: a GePNIC portal, or an agency's own
+#              website, config/state_tender_pages.toml; a tender held from both is listed once: the website's copy,
+#              unless the portal's last read gave a later closing date)
 #
 #   sourced_only  count only the records with a published status (MoRTH: its 1,584 records in the NHAI GeoServer were
 #              last updated in 2016-18 and carry no status; /agencies/ names them in a separate "older records" note,
@@ -29,7 +31,8 @@ label = "NHAI"
 long = "National Highways Authority of India"
 kind = "road"
 match = ["NHAI"]
-tenders = [{portal = "cppp", org = '(?i)^national highways authority of india$'}]
+tenders = [{portal = "cppp", org = '(?i)^national highways authority of india$'},
+           {portal = "nhai_web", org = '(?i)^national highways authority of india$'}]  # its website's own list (since 09-Dec-2026)
 
 [[agency]]
 slug = "nhidcl"
@@ -37,7 +40,8 @@ label = "NHIDCL"
 long = "National Highways and Infrastructure Development Corporation"
 kind = "road"
 match = ["NHIDCL"]
-tenders = [{portal = "eprocure", org = '(?i)^national highways and infrastructure development corporation'}]
+tenders = [{portal = "eprocure", org = '(?i)^national highways and infrastructure development corporation'},
+           {portal = "nhidcl_web", org = '(?i)^national highways and infrastructure development corporation'}]
 
 # MoRTH (works the state PWDs' NH wings build for it): the records with a published status, almost all from MoSPI's
 # monthly Flash Report (Rs 150 crore and above). The home page counts them ("MoRTH and NHIDCL add ..."); until
@@ -322,7 +326,8 @@ label = "NHSRCL"
 long = "National High Speed Rail Corporation Limited (bullet train)"
 kind = "rail"
 match = ["hsr"]
-tenders = [{portal = "cppp", org = '(?i)^national high speed rail corporation'}]
+tenders = [{portal = "cppp", org = '(?i)^national high speed rail corporation'},
+           {portal = "nhsrcl_web", org = '(?i)^national high speed rail corporation'}]
 
 [[agency]]
 slug = "dfccil"

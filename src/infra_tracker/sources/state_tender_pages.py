@@ -1,10 +1,36 @@
-"""State departments' and authorities' own tender pages (not GePNIC): live notices -> `tenders`, award lists -> award
+"""Agencies' own tender pages (not GePNIC): state departments' and authorities', and since 09-Dec-2026 the central
+highway and rail agencies' (NHAI, NHIDCL, NHSRCL, RVNL, K-RIDE): live notices -> `tenders`, award lists -> award
 evidence (`award_items`).
 
 Driven by config/state_tender_pages.toml ([[site]], one per publisher; the verdicts of the pages read and not built
 are kept there too). `tracker tenders sites` reads every enabled site (daily, before `tracker tenders link`).
-The pages were found in the state-development source registry of Hisaab (https://github.com/theadiram/Hisaab, MIT
-licence, (c) 2026 theadiram and Hisaab contributors; data/state-development-sources.json). No Hisaab code is used.
+The state pages were found in the state-development source registry of Hisaab (https://github.com/theadiram/Hisaab,
+MIT licence, (c) 2026 theadiram and Hisaab contributors; data/state-development-sources.json). No Hisaab code is used.
+The central agencies' pages were surveyed on 09-Dec-2026 (the verdicts, built or not, are the config's notes), when
+the GePNIC portals (CPPP and the state portals) had put a captcha in front of every tender list (since 24-Nov-2026).
+
+A page is read by a reader (`reader` in the config):
+  table        (default) an HTML table, its columns recognised by their header text; links in a row (and in the
+               continuation rows a merged-cell table puts under it: K-RIDE's documents) are kept: the row's own page
+               (`link_text`) and the corrigenda / addenda by their link text
+  nhai_api     NHAI's tender list: the JSON its Angular page loads (POST /nhai/api/tenderlist, the page's own form
+               with captcha_page=0: the list and its paging carry no captcha; only the search form has one, never
+               used), paged as the page pages it (`per_page` up to the page's own 50)
+  rvnl_api     RVNL's active tenders: the JSON its page loads (GET /RVNL_cms/frontend/getActiveTenders/en); only
+               the tender code, number, work, type and the sale dates are read (the record also carries the
+               uploader's and the contact officer's names, e-mail and phone: never read or stored); the estimate and
+               the bid due date are read out of the notice summary, which is not stored
+  nhsrcl_list  NHSRCL's "Active Tenders" tab (a list of tender items, not a table): number, work, date of NIT, last
+               date of submission, the addenda by name
+and a live row may get its own page read too (`detail`): nhai_api (NHAI's tender detail call: dates, corrigendum
+documents by name) or nhidcl_page (NHIDCL's tender page: NIT date, revised dates, the corrigenda by name), for open
+rows only, at most `max_details` a run.
+
+A central agency's site (`central = true`) has no state of its own: a row's state is its state column (NHIDCL) or is
+read from the title like a CPPP tender's. `org_match` names the agency's tenders held from another source (CPPP /
+GePNIC, frozen since the captcha): a row with the same reference number or CPPP tender id is stored with
+`same_as` = that tender, and the citizen export lists one copy: the agency's own, unless the portal's last read gave
+a later closing date (tender_export._twins_not_listed).
 
 Per site, one polite session (the shared client: UA infra-tracker/0.1, robots.txt per origin, >= 2 s between requests
 to one host, retries with backoff, TLS verified; a refusal (401/403/451) or robots.txt stops the site for the run):
@@ -27,19 +53,26 @@ to one host, retries with backoff, TLS verified; a refusal (401/403/451) or robo
      value), each with the reason it links to no record of ours (`unlinked` in the config). Individuals named as
      contractors are not stored by name (metro_corp_tenders.clean_contractor).
 
+A JSON reader's evidence copy in the raw store holds the whitelisted fields of its rows only. A list that keeps old
+notices (NHAI's goes back a year) stores a row whose closing day has passed as closed, as the metro corporations'
+pages do; a closing date printed before the publication date is not taken (kept as printed in the detail).
+
 Rules only, no LLM.
 """
 
 from __future__ import annotations
 
+import base64
 import hashlib
+import json
 import os
 import re
 import time
 import tomllib
 from dataclasses import dataclass, field
+from html import unescape
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import quote, urljoin, urlsplit
 
 from selectolax.lexbor import LexborHTMLParser
 from sqlalchemy import select
@@ -50,15 +83,23 @@ from ..http import Blocked, FetchError, PoliteClient, RobotsDisallowed
 from ..money import parse_amounts
 from .base import BLOCKED, ROBOTS, UNREACHABLE, CrawlContext, SourceResult, emit_event
 from .gepnic import PortalCrawler, PortalsConfig, keep_row, load_portals, scrub
-from .metro_corp_tenders import CorpPortal, _cells, _norm, cell_text, clean_contractor, expired, listing_events, \
-    own_rows, parse_dates
+from .metro_corp_tenders import _CORR_DOC, _CPPP_ID, CorpPortal, _cells, _norm, cell_text, clean_contractor, \
+    expired, listing_events, norm_ref, own_rows, parse_dates, weak_ref
 
 PAGES_FILE = Path(os.environ.get("TRACKER_STATE_TENDER_PAGES_FILE",
                                  config.REPO_ROOT / "config" / "state_tender_pages.toml"))
 RUN_SOURCE = "state_tender_pages"  # source_status key of the run
 KINDS = ("live", "awarded")
-FIELDS = ("ref", "nit_no", "tender_no", "unit", "title", "cost", "period", "tenderer_class", "published", "sale_to",
-          "closing", "opening", "contractor")
+FIELDS = ("ref", "nit_no", "tender_no", "node", "unit", "title", "cost", "period", "tenderer_class", "published",
+          "sale_to", "closing", "opening", "contractor", "state", "category")
+# the fields each non-table reader gives a row (its `ref` / `ident` templates may name these)
+READER_FIELDS = {
+    "nhai_api": {"node", "ref", "title", "published", "closing", "opening"},
+    "rvnl_api": {"node", "ref", "title", "category", "published", "sale_to", "closing", "cost"},
+    "nhsrcl_list": {"ref", "title", "published", "closing"},
+}
+READERS = ("table", *READER_FIELDS)
+DETAILS = ("nhai_api", "nhidcl_page")
 MIN_INTERVAL = 2.0
 
 # ---------------------------------------------------------------------------
@@ -77,6 +118,12 @@ class Page:
     ref: str = "{ref}"
     ident: str = "{ref}"
     unlinked: str = ""
+    reader: str = "table"
+    link_text: str = ""  # regex of the link text that opens the row's own page ("View Details"); "" = none
+    detail: str = ""  # reader of a row's own page (DETAILS), open rows only
+    max_details: int = 40
+    per_page: int = 50  # rows asked for per request (paged readers)
+    max_pages: int = 20
 
 
 @dataclass
@@ -92,6 +139,9 @@ class Site:
     enabled: bool = True
     status: str = "usable"
     note: str = ""
+    central: bool = False  # a central agency: no state of its own (a row's state column, else the title)
+    org_match: str = ""  # regex: the agency's tenders held from another source (CPPP / GePNIC)
+    tls: str = ""  # "pinned": certifi roots + the CA-published intermediates in config/tls (nhidcl_status.ssl_context)
     pages: list[Page] = field(default_factory=list)
 
     @property
@@ -127,6 +177,11 @@ def parse_config(raw: dict) -> SitesConfig:
         for p in s.get("pages", []):
             if p.get("kind") not in KINDS:
                 raise ValueError(f"{key}: page kind must be one of {KINDS}")
+            reader = p.get("reader", "table")
+            if reader not in READERS:
+                raise ValueError(f"{key}: unknown reader {reader!r}; known: {READERS}")
+            if p.get("detail") and p["detail"] not in DETAILS:
+                raise ValueError(f"{key}: unknown detail reader {p['detail']!r}; known: {DETAILS}")
             cols = dict(p.get("columns") or {})
             bad = [f for f in cols if f not in FIELDS]
             if bad:
@@ -134,18 +189,25 @@ def parse_config(raw: dict) -> SitesConfig:
             page = Page(kind=p["kind"], url=p["url"], columns=cols, table=p.get("table", ""),
                         list_marker=p.get("list_marker", ""), cost_unit=p.get("cost_unit", ""),
                         ref=p.get("ref", "{ref}"), ident=p.get("ident", p.get("ref", "{ref}")),
-                        unlinked=p.get("unlinked", ""))
-            missing = (_fields_of(page.ref) | _fields_of(page.ident) | {"title"}) - set(cols)
+                        unlinked=p.get("unlinked", ""), reader=reader, link_text=p.get("link_text", ""),
+                        detail=p.get("detail", ""), max_details=int(p.get("max_details", 40)),
+                        per_page=int(p.get("per_page", 50)), max_pages=int(p.get("max_pages", 20)))
+            have = set(cols) if reader == "table" else READER_FIELDS[reader]
+            missing = (_fields_of(page.ref) | _fields_of(page.ident) | {"title"}) - have
             if missing:
                 raise ValueError(f"{key}: {page.kind} page needs column(s) {sorted(missing)}")
-            if page.kind == "awarded" and "contractor" not in cols:
+            if page.kind == "awarded" and (reader != "table" or "contractor" not in cols):
                 raise ValueError(f"{key}: an awarded page needs a contractor column")
             pages.append(page)
-        if enabled and not (s.get("org") and s.get("state") and pages):
-            raise ValueError(f"{key}: an enabled site needs org, state and pages")
+        central = bool(s.get("central", False))
+        if enabled and not (s.get("org") and (s.get("state") or central) and pages):
+            raise ValueError(f"{key}: an enabled site needs org, state and pages (or central = true)")
+        if s.get("tls") not in (None, "", "pinned"):
+            raise ValueError(f"{key}: tls must be \"pinned\" or absent")
         sites[key] = Site(key=key, name=s["name"], site=s["site"], org=s.get("org", ""), short=s.get("short", ""),
                           state=s.get("state") or None, location=s.get("location", ""), via=s.get("via", ""),
-                          enabled=enabled, status=s.get("status", "usable"), note=s.get("note", ""), pages=pages)
+                          enabled=enabled, status=s.get("status", "usable"), note=s.get("note", ""), central=central,
+                          org_match=s.get("org_match", ""), tls=s.get("tls", ""), pages=pages)
     return SitesConfig(sites, defaults)
 
 
@@ -183,7 +245,7 @@ def with_site_pages(cfg: PortalsConfig, path: Path | None = None) -> PortalsConf
 
 
 def site_states(path: Path | None = None) -> dict[str, str]:
-    """{site key: state} of the enabled sites (sh_tenders.portal_states)."""
+    """{site key: state} of the enabled sites (sh_tenders.portal_states; "" for a central agency's)."""
     try:
         return {k: s.state or "" for k, s in load_config(path).sites.items() if s.enabled}
     except OSError:
@@ -194,10 +256,23 @@ def site_states(path: Path | None = None) -> dict[str, str]:
 # table parsing (pure)
 # ---------------------------------------------------------------------------
 
+def _row_links(row, base: str) -> list[list[str]]:
+    """[[link text, absolute URL]] of a table row's links (javascript: and empty links left out)."""
+    out = []
+    for a in row.css("a"):
+        href = (a.attributes.get("href") or "").strip()
+        if not href or href.startswith(("javascript:", "#", "mailto:")):
+            continue
+        out.append([_norm(a.text(separator=" ")), urljoin(base, href)])
+    return out
+
+
 def read_table(html: str, page: Page) -> tuple[list[dict[str, str]], str | None]:
     """(rows as {field: cell text}, html of the table read) from one page: the table `page.table` names (else the
     first table whose header row names the title column), its header row the first of its first three rows that maps
-    the title column. Only the configured fields are read; empty rows and repeated header rows are skipped."""
+    the title column. Only the configured fields are read; empty rows and repeated header rows are skipped. A row's
+    links go to `_links`, with those of the continuation rows under it (a row with fewer cells than the header and no
+    title: K-RIDE lists each tender's documents and corrigenda in rows below the tender's merged cells)."""
     tree = LexborHTMLParser(html)
     tables = tree.css(page.table) if page.table else tree.css("table")
     pats = {f: re.compile(p, re.I) for f, p in page.columns.items()}
@@ -219,7 +294,10 @@ def read_table(html: str, page: Page) -> tuple[list[dict[str, str]], str | None]
                 cells = _cells(r2)
                 vals = {f: cell_text(cells[j]) for j, f in cols.items() if j < len(cells)}
                 if not vals.get("title") or [cell_text(c) for c in cells] == heads:
+                    if out and not vals.get("title") and 0 < len(cells) < len(heads):
+                        out[-1]["_links"] += _row_links(r2, page.url)
                     continue
+                vals["_links"] = _row_links(r2, page.url)
                 out.append(vals)
             return out, tb.html
     return [], None
@@ -289,29 +367,85 @@ def parse_period(text: str | None) -> tuple[int | None, str | None]:
     return mo * 30 + d, words
 
 
-def live_row(vals: dict[str, str], page: Page) -> dict | None:
-    """One live notice from a table row's fields (None without a title or an identity)."""
-    title = _norm(vals.get("title"))
+_ISO_DAY = re.compile(r"\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2})?")
+_TITLE_LEAD = re.compile(r"^(?:tender\s+details?|tender\s+title|name\s+of\s+work)\s*[:\-–]\s*", re.I)
+def clean_title(title: str | None) -> str:
+    """A work as listed, without a leading label ("Tender Details : ...") or the quotes around it
+    ('"Providing of Skilled Manpower ... (Offices/Field Works)".' -> 'Providing of ... (Offices/Field Works)')."""
+    t = _TITLE_LEAD.sub("", _norm(title)).strip()
+    if len(t) > 1 and t[0] in "\"“'‘":
+        t = re.sub(r"[\"”'’]\s*\.?\s*$", "", t[1:])
+    return t.strip()
+
+
+UNDATED_OPEN_DAYS = 90
+
+
+def undated_old(r: dict, observed: str) -> bool:
+    """A listed notice with no closing day is taken as open only when it was published in the last UNDATED_OPEN_DAYS
+    days: an agency's list keeps old notices (K-RIDE's of 2024 and 2025 with an empty last-date cell, two with no date
+    at all), and a notice we cannot date is not an open tender."""
+    if r.get("closing_at"):
+        return False
+    pub = r.get("published_at")
+    if not pub:
+        return True
+    from datetime import date, timedelta
+    return pub[:10] < (date.fromisoformat(observed[:10]) - timedelta(days=UNDATED_OPEN_DAYS)).isoformat()
+
+
+def corrigenda_of(labels: list[str]) -> list[dict]:
+    """Corrigenda / addenda by name, in the shape of a GePNIC detail's list: {type: Date | Other, title}."""
+    out, seen = [], set()
+    for x in labels:
+        x = _norm(x)
+        if not x or not _CORR_DOC.search(x) or x.lower() in seen:
+            continue
+        seen.add(x.lower())
+        out.append({"type": "Date" if re.search(r"(?i)extension|\bdate", x) else "Other", "title": x[:160]})
+    return out
+
+
+def live_row(vals: dict, page: Page) -> dict | None:
+    """One live notice from a row's fields (a table row's, or a reader's; None without a title or an identity)."""
+    title = clean_title(vals.get("title"))
     ident = _fill(page.ident, vals)
     if not title or not ident:
         return None
-    ref = _fill(page.ref, vals) or ident
-    cost, cost_text = parse_cost(vals.get("cost"), page.cost_unit) if "cost" in page.columns else (None, None)
-    cost_label = "cost column"
+    # no number of its own (NHIDCL's NIQs): the identity, unless that is the work itself
+    ref = _fill(page.ref, vals) or (ident if len(ident) <= 60 else "")
+    cost, cost_text = parse_cost(vals.get("cost"), page.cost_unit) if vals.get("cost") else (None, None)
+    cost_label = vals.get("_cost_label") or "cost column"
     if cost is None:
         cost, cost_text = title_estimate(title)
         cost_label = "description"
     period_days, period_text = parse_period(vals.get("period"))
 
     def one(f):
-        d = parse_dates(vals.get(f))
+        v = _norm(vals.get(f))
+        if _ISO_DAY.fullmatch(v):
+            return v
+        d = parse_dates(v)
         return d[0] if d else None
 
+    links = vals.get("_links") or []
+    url = vals.get("url")
+    if not url and page.link_text:
+        url = next((h for t, h in links if re.search(page.link_text, t, re.I)), None)
+    published, closing = one("published"), one("closing")
+    closing_text = None
+    if closing and published and closing[:10] < published[:10]:  # K-RIDE: published 07.12.2026, last date 06.01.2026
+        closing_text, closing = _norm(vals.get("closing")), None
     return {"ident": ident, "ref": ref, "title": title, "unit": _norm(vals.get("unit")) or None,
-            "published_at": one("published"), "sale_to": one("sale_to"), "closing_at": one("closing"),
+            "node": _norm(vals.get("node")) or None,
+            "published_at": published, "sale_to": one("sale_to"), "closing_at": closing,
+            "closing_text": closing_text, "closing_from": vals.get("_closing_from"),
             "opening_at": one("opening"), "cost_inr": cost, "cost_text": cost_text,
             "cost_from": cost_label if cost else None, "period_days": period_days, "period_text": period_text,
-            "tenderer_class": _norm(vals.get("tenderer_class")) or None}
+            "tenderer_class": _norm(vals.get("tenderer_class")) or None,
+            "state": _norm(vals.get("state")) or None, "category": _norm(vals.get("category")) or None,
+            "url": url, "tender_no": _norm(vals.get("tender_no")) or None,
+            "corrigenda": corrigenda_of(list(vals.get("_corrigenda") or []) + [t for t, _ in links])}
 
 
 def award_row(vals: dict[str, str], page: Page) -> dict | None:
@@ -339,6 +473,222 @@ def dedupe(rows: list[dict]) -> list[dict]:
         seen.setdefault(k, r)
         out.append(r)
     return out
+
+
+# ---------------------------------------------------------------------------
+# the agencies' own lists that are not an HTML table (pure parsers + the requests their pages make)
+# ---------------------------------------------------------------------------
+
+@dataclass
+class PageRead:
+    rows: list[dict]  # {field: text} (+ url, _corrigenda, _cost_label, _closing_from)
+    evidence: bytes | None  # what goes to the raw store: the whitelisted rows (JSON) or the list's own html
+    ext: str
+    url: str
+    is_list: bool  # the answer was the list (an empty list included), not an error or another page
+    complete: bool = True  # every row of the list was read (else nothing is delisted)
+
+
+def _text_of(html_text: str | None) -> str:
+    """Plain text of an HTML fragment (RVNL's rich-text fields)."""
+    if not html_text:
+        return ""
+    node = LexborHTMLParser(f"<div>{html_text}</div>").css_first("div")
+    return _norm(unescape(node.text(separator=" "))) if node is not None else ""
+
+
+def _evidence(rows: list[dict]) -> bytes:
+    keep = [{k: v for k, v in r.items() if not k.startswith("_") or k == "_corrigenda"} for r in rows]
+    return json.dumps(keep, ensure_ascii=False, indent=0).encode()
+
+
+# -- NHAI (nhai.gov.in -> Tenders: the Angular page's own call) -------------------------------------------------------
+
+NHAI_FORM = {"language": "en", "tender_no": "", "title": "", "bid_from_date": "", "bid_to_date": "", "category_id": "",
+             "department_id": "", "captcha_page": "0", "verification": ""}  # the page's form as it loads and pages
+
+
+def nhai_tender_url(node: str) -> str:
+    """The tender's own page as NHAI's list opens it: "/#/tender-detail/" + encodeURI(btoa(id))."""
+    return "https://nhai.gov.in/#/tender-detail/" + quote(base64.b64encode(node.encode()).decode(), safe="=+/")
+
+
+def nhai_rows(data: dict) -> list[dict]:
+    """Rows of one answer of NHAI's tender list: {node, ref, title, published, closing, opening, url}. The list's
+    publish times read "05:30:00" (midnight UTC shown in IST): the day only is kept."""
+    out = []
+    for x in data.get("list") or []:
+        node = str(x.get("id") or "").strip()
+        if not node.isdigit():
+            continue
+        day_of = lambda k: (_norm(x.get(k)) or "")[:10]  # noqa: E731
+        out.append({"node": node, "ref": _norm(unescape(x.get("tender_no") or "")),
+                    "title": _norm(unescape(x.get("title") or "")), "published": day_of("publish_date"),
+                    "closing": day_of("bid_submission_end_date"), "opening": day_of("bid_opening_date"),
+                    "url": nhai_tender_url(node)})
+    return out
+
+
+def read_nhai(client: PoliteClient, page: Page) -> PageRead:
+    rows: list[dict] = []
+    total = listed = n = 0
+    while n < page.max_pages:
+        form = {**NHAI_FORM, "index": str(n), "totalrecord": str(page.per_page)}
+        f = client.post(page.url, files={k: (None, v) for k, v in form.items()})
+        try:
+            data = json.loads(f.content)
+        except ValueError:
+            return PageRead(rows, None, "json", page.url, is_list=False)
+        if not isinstance(data, dict) or not data.get("_resultflag"):
+            return PageRead(rows, None, "json", page.url, is_list=False)
+        total = int(data.get("total_count") or 0)
+        listed += len(data.get("list") or [])
+        rows += nhai_rows(data)
+        n += 1
+        if not data.get("list") or n * page.per_page >= total:
+            break
+    return PageRead(rows, _evidence(rows), "json", page.url, is_list=True, complete=listed >= total)
+
+
+def nhai_detail(data: dict) -> dict:
+    """What a tender's detail adds to its list row: the publication day and the corrigenda / addenda by name."""
+    d = data.get("detail") or {}
+    dates = (d.get("important_dates") or [{}])[0] or {}
+    labels = [_norm(x.get("description")) for x in d.get("other_documents") or [] if isinstance(x, dict)]
+    pub = _norm(dates.get("Date Published"))[:10]
+    return {"published_at": pub if _ISO_DAY.fullmatch(pub) else None, "corrigenda": [x for x in labels if x]}
+
+
+def fetch_nhai_detail(client: PoliteClient, page: Page, row: dict) -> dict:
+    f = client.post(urljoin(page.url, "tenderdetail"), files={"language": (None, "en"), "nid": (None, row["node"])})
+    data = json.loads(f.content)
+    if not isinstance(data, dict) or not data.get("_resultflag"):
+        raise FetchError(f"NHAI tender detail {row['node']}: {str(data)[:80]}")
+    return nhai_detail(data)
+
+
+# -- RVNL (rvnl.org -> Tenders -> Active Tenders: the page's own JSON) -----------------------------------------------
+
+_ESTIMATE_RVNL = re.compile(r"(?:estimated|approximate)\s+cost(?:\s+of\s+(?:the\s+)?work)?\s*[:\-]?\s*"
+                            r"((?:₹|rs\.?|inr)\s*[\d,]+(?:\.\d+)?(?:\s*(?:/-|lakhs?|crores?|cr))?)", re.I)
+_BID_DUE_RVNL = re.compile(r"submi\w*.{0,140}?(\d{1,2}/\d{1,2}/\d{4})", re.I | re.S)
+
+
+def rvnl_rows(data: list) -> list[dict]:
+    """Rows of RVNL's active tenders: {node, ref, title, category, published, sale_to, closing, cost}. Only these are
+    read; the notice summary is read for the estimate and the bid due date and then dropped (it carries the contact
+    officer's e-mail and phone). The page's own dates are the document sale's ("Opening / Closing Date of Sale");
+    the bid due date is the summary's ("Dead-line for submission of bids ... 18/12/2026"), else the sale's close."""
+    out = []
+    for x in data if isinstance(data, list) else []:
+        if not isinstance(x, dict) or str(x.get("is_active", "1")) != "1":
+            continue
+        summary = re.sub(r"\s*/\s*", "/", _text_of(x.get("Summary")))
+        est = _ESTIMATE_RVNL.search(summary)
+        due = _BID_DUE_RVNL.search(summary)
+        due_iso = parse_dates(due.group(1)) if due else []
+        row = {"node": _norm(str(x.get("Tendercode") or "")), "ref": _norm(x.get("Tenderno")),
+               "title": _text_of(x.get("Tender_Detail")), "category": _norm(x.get("Tender_Item")),
+               "published": _norm(x.get("ODOS")), "sale_to": _norm(x.get("CDOS")),
+               "closing": due_iso[0] if due_iso else _norm(x.get("CDOS")),
+               "_closing_from": "the notice" if due_iso else "the closing date of sale",
+               "cost": est.group(1) if est else "", "_cost_label": "notice"}
+        if row["node"] and row["title"]:
+            out.append(row)
+    return out
+
+
+def read_rvnl(client: PoliteClient, page: Page) -> PageRead:
+    f = client.get(page.url)
+    try:
+        data = json.loads(f.content)
+    except ValueError:
+        return PageRead([], None, "json", page.url, is_list=False)
+    if not isinstance(data, list):
+        return PageRead([], None, "json", page.url, is_list=False)
+    rows = rvnl_rows(data)
+    for r in rows:
+        r["url"] = "https://rvnl.org/active-tenders"
+    return PageRead(rows, _evidence(rows), "json", page.url, is_list=True)
+
+
+# -- NHSRCL (nhsrcl.in -> Tenders -> Active Tenders: one tab of tender items) ---------------------------------------
+
+_NHSRCL_NIT = re.compile(r"date\s+of\s+nit\s*:?\s*(.+)", re.I)
+_NHSRCL_DUE = re.compile(r"last\s+date\s+of\s+submission\s*:?\s*(.+)", re.I)
+
+
+def nhsrcl_rows(html: str) -> tuple[list[dict], bool]:
+    """(rows, is the list) of NHSRCL's "Active Tenders" tab (#tab1): {ref, title, published, closing, _corrigenda}
+    (the addenda by name from the item's document list)."""
+    tree = LexborHTMLParser(html)
+    tab = tree.css_first("#tab1")
+    if tab is None or "active tenders" not in _norm(tab.text(separator=" ")).lower():
+        return [], False
+    out = []
+    for item in tab.css(".tender-item"):
+        h3 = item.css_first("h3")
+        p = item.css_first("p")
+        if h3 is None or p is None:
+            continue
+        ptxt = _norm(p.text(separator=" "))
+        title = re.split(r"(?i)for detailed tender document", re.sub(r"(?i)^tender title\s*-\s*", "", ptxt))[0]
+        row = {"ref": _norm(h3.text()), "title": _norm(title).strip(" -")}
+        for span in item.css(".tender-meta span"):
+            t = _norm(span.text(separator=" "))
+            if m := _NHSRCL_NIT.search(t):
+                row["published"] = m.group(1)
+            elif m := _NHSRCL_DUE.search(t):
+                row["closing"] = m.group(1)
+        docs = []
+        for a in item.css("[data-pdfs]"):
+            try:
+                docs += [d.get("name") or "" for d in json.loads(a.attributes.get("data-pdfs") or "[]")]
+            except ValueError:
+                pass
+        row["_corrigenda"] = docs
+        if row["ref"] and row["title"]:
+            out.append(row)
+    return out, True
+
+
+def read_nhsrcl(client: PoliteClient, page: Page) -> PageRead:
+    f = client.get(page.url)
+    rows, is_list = nhsrcl_rows(f.text)
+    for r in rows:
+        r["url"] = str(f.url)
+    return PageRead(rows, _evidence(rows) if is_list else None, "json", str(f.url), is_list=is_list)
+
+
+# -- NHIDCL (nhidcl.com -> a tender's own page: key dates and corrigenda) -------------------------------------------
+
+def nhidcl_detail(html: str) -> dict:
+    """{published_at (the NIT date), corrigenda (the additional documents by name), dates: {what: (date, revised)}}
+    from an NHIDCL tender page."""
+    tree = LexborHTMLParser(html)
+    out: dict = {"published_at": None, "corrigenda": [], "dates": {}}
+    for tb in tree.css("table"):
+        heads = [cell_text(c).lower() for c in tb.css("th")]
+        if heads[:3] == ["title", "date", "revised date"]:
+            cells = [cell_text(c) for c in tb.css("td")]
+            for i in range(0, len(cells) - 2, 3):
+                what, d0, d1 = cells[i:i + 3]
+                p0, p1 = parse_dates(d0), parse_dates(d1)
+                out["dates"][what] = (p0[0] if p0 else None, p1[0] if p1 else None)
+                if re.fullmatch(r"(?i)nit", what) and p0:
+                    out["published_at"] = p0[0]
+        elif heads and "additional documents" in heads[0]:
+            out["corrigenda"] += [_norm(a.text()) for a in tb.css("a") if _norm(a.text())]
+    return out
+
+
+def fetch_detail(client: PoliteClient, page: Page, row: dict) -> dict:
+    if page.detail == "nhai_api":
+        return fetch_nhai_detail(client, page, row)
+    return nhidcl_detail(client.get(row["url"]).text)
+
+
+API_READERS = {"nhai_api": read_nhai, "rvnl_api": read_rvnl, "nhsrcl_list": read_nhsrcl}
 
 
 # ---------------------------------------------------------------------------
@@ -385,13 +735,99 @@ class SiteCrawler:
             host = urlsplit(p.url).netloc
             if config.HOST_MIN_INTERVAL.get(host, 0) < iv:
                 config.HOST_MIN_INTERVAL[host] = iv
-        return PoliteClient(self.site.key, run_id, engine=eng, store=False, transport=self.transport, sleep=self.sleep,
+        transport = self.transport
+        if transport is None and self.site.tls == "pinned":
+            import httpx
+
+            from .nhidcl_status import ssl_context
+            transport = httpx.HTTPTransport(verify=ssl_context(), retries=0)
+        return PoliteClient(self.site.key, run_id, engine=eng, store=False, transport=transport, sleep=self.sleep,
                             respect_robots=self.respect_robots, max_retries=2, timeout=60)
+
+    def _read_api(self, eng, client, page: Page, counts: dict) -> tuple[list[dict], bool, object]:
+        """(rows, is the list, stored evidence) of a page read by a non-table reader."""
+        got = API_READERS[page.reader](client, page)
+        counts["pages"] += 1
+        stored = None
+        if got.is_list and got.evidence is not None:
+            blob, n = (got.evidence, 0) if got.ext == "json" else _clean_table_html(got.evidence.decode(), self.site.name)
+            counts["redacted_values"] += n
+            stored = client.store_content(got.url, blob, status=200, content_type=f"application/{got.ext}",
+                                          ext=got.ext, compress=True, engine=eng)
+        if got.is_list and not got.complete:
+            counts["incomplete_lists"] = counts.get("incomplete_lists", 0) + 1
+        return got.rows, got.is_list and got.complete, stored
+
+    def _details(self, eng, ctx, client, rows: list[dict], counts: dict) -> None:
+        """A live row's own page (page.detail), for open rows only: publication day, corrigenda, revised dates. A row
+        whose page is not read this run keeps what the last read gave (carried from the stored detail)."""
+        s = self.site
+        with eng.connect() as conn:
+            held = {t.tender_id: db.loads(t.detail, {}) or {} for t in conn.execute(
+                select(db.tenders.c.tender_id, db.tenders.c.detail).where(db.tenders.c.source == s.key))}
+        observed = db.now_iso()
+        budget: dict[int, int] = {}
+        for r in rows:
+            page: Page = r["_page"]
+            if not page.detail:
+                continue
+            prev = held.get(self.tid(r)) or {}
+            fetch = (not expired(r.get("closing_at"), observed) and (r.get("url") or r.get("node"))
+                     and budget.get(id(page), 0) < page.max_details)
+            got = None
+            if fetch:
+                budget[id(page)] = budget.get(id(page), 0) + 1
+                try:
+                    got = fetch_detail(client, page, r)
+                    counts["details"] = counts.get("details", 0) + 1
+                except (Blocked, RobotsDisallowed):
+                    raise
+                except (FetchError, ValueError, KeyError) as exc:
+                    counts["detail_errors"] = counts.get("detail_errors", 0) + 1
+                    ctx.log(f"[{s.key}] detail of {r['ref']}: {str(exc)[:120]}")
+            if got is None:  # not read this run: what the last read gave
+                if prev.get("corrigenda") and not r["corrigenda"]:
+                    r["corrigenda"] = prev["corrigenda"]
+                r["published_at"] = r.get("published_at") or prev.get("published_at")
+                continue
+            r["published_at"] = r.get("published_at") or got.get("published_at")
+            r["corrigenda"] = corrigenda_of([c["title"] for c in r["corrigenda"]] + list(got.get("corrigenda") or []))
+
+    def _twins(self, eng) -> dict[str, str]:
+        """{reference number or CPPP tender id: tender id} of the agency's tenders held from other sources (org_match)."""
+        if not self.site.org_match:
+            return {}
+        rx = re.compile(self.site.org_match)
+        out: dict[str, str] = {}
+        with eng.connect() as conn:
+            for t in conn.execute(select(db.tenders.c.tender_id, db.tenders.c.org, db.tenders.c.ref_no)
+                                  .where(db.tenders.c.source != self.site.key)):
+                if not rx.search(t.org or ""):
+                    continue
+                native = t.tender_id.split(":", 1)[-1]
+                if _CPPP_ID.fullmatch(native):
+                    out.setdefault(native, t.tender_id)
+                if t.ref_no and not weak_ref(t.ref_no):
+                    out.setdefault(norm_ref(t.ref_no), t.tender_id)
+        return out
+
+    @staticmethod
+    def twin_of(r: dict, twins: dict[str, str]) -> str | None:
+        """The held tender a row is the same as: its CPPP tender id (a column, or printed in the reference or the
+        title), else its reference number."""
+        for text in (r.get("tender_no"), r.get("ref"), r.get("title")):
+            for m in _CPPP_ID.finditer(text or ""):
+                hit = twins.get(m.group(0).replace(" ", ""))
+                if hit:
+                    return hit
+        ref = r.get("ref")
+        return twins.get(norm_ref(ref)) if ref and not weak_ref(ref) else None
 
     def run(self, eng, ctx: CrawlContext, opts: dict | None = None) -> SourceResult:
         s = self.site
         counts = {k: 0 for k in ("pages", "listed", "kept", "not_transport_dropped", "new_tenders", "new_versions",
-                                 "delisted", "with_cost", "awards", "redacted_values", "errors")}
+                                 "delisted", "with_cost", "awards", "redacted_values", "errors", "expired_on_page",
+                                 "same_as_held")}
         t0 = time.monotonic()
         fetched: dict[str, object] = {}
         live_rows: list[dict] = []
@@ -400,6 +836,32 @@ class SiteCrawler:
         client = self._client(eng, ctx.run_id)
         try:
             for page in s.pages:
+                if page.reader != "table":
+                    try:
+                        vals, whole, stored = self._read_api(eng, client, page, counts)
+                    except RobotsDisallowed as exc:
+                        self._status(eng, "robots", str(exc), counts, t0)
+                        return SourceResult("blocked", f"{s.key}: {exc}", counts, reason=ROBOTS)
+                    except Blocked as exc:
+                        self._status(eng, "blocked", str(exc), counts, t0)
+                        return SourceResult("blocked", f"{s.key}: {exc}", counts, reason=BLOCKED)
+                    except FetchError as exc:
+                        counts["errors"] += 1
+                        live_failed = True
+                        ctx.log(f"[{s.key}] {page.url}: {str(exc)[:160]}")
+                        continue
+                    if not whole:
+                        counts["errors"] += 1
+                        live_failed = True
+                        ctx.log(f"[{s.key}] {page.url}: the answer was not the whole list ({len(vals)} rows read)")
+                        if not vals:
+                            continue
+                    live_read = True
+                    rows = [r for r in (live_row(v, page) for v in vals) if r]
+                    for r in rows:
+                        r["_page"], r["_fetch_id"] = page, stored.id if stored else None
+                    live_rows += rows
+                    continue
                 f = fetched.get(page.url)
                 if f is None:
                     try:
@@ -440,6 +902,8 @@ class SiteCrawler:
                 else:
                     awards.append((page, str(f.url), [r for r in (award_row(v, page) for v in vals) if r], stored))
             live_complete = live_read and not live_failed
+            if any(p.detail for p in s.pages):
+                self._details(eng, ctx, client, live_rows, counts)
             if s.live_url:
                 self._store_live(eng, ctx, live_rows, live_complete, counts)
             for page, url, rows, stored in awards:
@@ -452,10 +916,17 @@ class SiteCrawler:
             "partial" if counts["pages"] else "unreachable")
         reason = None if status == "open" else (f"{counts['errors']} page errors" if counts["errors"] else UNREACHABLE)
         self._status(eng, status, reason, counts, t0, read=live_complete)
-        detail = (f"{s.key}: {counts['kept']} live tenders kept of {counts['listed']} listed ({counts['new_tenders']} new, "
+        old = counts["expired_on_page"]
+        detail = (f"{s.key}: {counts['kept'] - old} live tenders kept of {counts['listed']} listed ({counts['new_tenders']} new, "
                   f"{counts['delisted']} delisted, {counts['not_transport_dropped']} not transport, "
-                  f"{counts['with_cost']} with a published estimate); {counts['awards']} awards; "
-                  f"{time.monotonic() - t0:.0f} s")
+                  f"{counts['with_cost']} with a published estimate"
+                  + (f", {old - counts.get('undated_old', 0)} listed past their closing day" if old else "")
+                  + (f", {counts['undated_old']} with no closing day and published over {UNDATED_OPEN_DAYS} days ago or "
+                     "not dated" if counts.get("undated_old") else "") + (" (stored as closed)" if old else "")
+                  + (f", {counts['same_as_held']} also held from CPPP / GePNIC" if counts["same_as_held"] else "")
+                  + f"); {counts['awards']} awards; "
+                  + (f"{counts.get('details', 0)} tender pages read; " if any(p.detail for p in s.pages) else "")
+                  + f"{time.monotonic() - t0:.0f} s")
         res = "works" if status == "open" else ("partial" if status == "partial" else "unreachable")
         return SourceResult(res, detail, counts, reason=None if res == "works" else (reason or UNREACHABLE))
 
@@ -497,6 +968,7 @@ class SiteCrawler:
                     db.tender_versions.c.tender_id.in_(select(db.tenders.c.tender_id).where(db.tenders.c.source == src)))):
                 if v.tender_id not in last or v.version > last[v.tender_id][0]:
                     last[v.tender_id] = (v.version, db.loads(v.snapshot))
+        twins = self._twins(eng)
         observed = db.now_iso()
         seen: set[str] = set()
         for r in rows:
@@ -509,18 +981,27 @@ class SiteCrawler:
             seen.add(tid)
             page: Page = r["_page"]
             chain = f"{s.org}||{r['unit']}" if r.get("unit") else s.org
+            same_as = self.twin_of(r, twins)
+            counts["same_as_held"] += bool(same_as)
             detail = {
-                "source_kind": "site", "source_page": page.url, "source_label": s.label,
-                "work_description": r["title"], "ref_no": r["ref"], "location": s.location or None,
+                "source_kind": "site", "source_page": r.get("url") or page.url, "source_label": s.label,
+                "work_description": r["title"], "ref_no": r["ref"] or None, "location": r.get("state") or s.location or None,
                 "office": r.get("unit"), "published_at": r.get("published_at"), "sale_to": r.get("sale_to"),
                 "bid_submission_end_at": r.get("closing_at"), "bid_opening_at": r.get("opening_at"),
+                "closing_as_printed": r.get("closing_text"), "closing_from": r.get("closing_from"),
                 "tender_value": r.get("cost_inr"), "tender_value_text": r.get("cost_text"),
                 "tender_value_from": r.get("cost_from"), "period_days": r.get("period_days"),
-                "period_text": r.get("period_text"), "tenderer_class": r.get("tenderer_class"), "corrigenda": [],
+                "period_text": r.get("period_text"), "tenderer_class": r.get("tenderer_class"),
+                "tender_category": r.get("category"), "cppp_tender_id": r.get("tender_no"), "same_as": same_as,
+                "corrigenda": r.get("corrigenda") or [],
             }
             detail = {k: v for k, v in detail.items() if v is not None}
             status = "closed" if expired(r.get("closing_at"), observed) else "live"  # an old notice still listed
-            listing = {"title": r["title"], "ref_no": r["ref"], "published_at": r.get("published_at"),
+            if status == "live" and undated_old(r, observed):  # no closing day, and old or undated (K-RIDE's 2024-25)
+                status = "closed"
+                counts["undated_old"] = counts.get("undated_old", 0) + 1
+            counts["expired_on_page"] += status == "closed"
+            listing = {"title": r["title"], "ref_no": r["ref"] or None, "published_at": r.get("published_at"),
                        "closing_at": r.get("closing_at"), "opening_at": r.get("opening_at"), "org_chain": chain,
                        "status": status}
             last_v = last.get(tid)
@@ -530,7 +1011,7 @@ class SiteCrawler:
             stage, kind_label = tender_stage(r["title"])
             prow = prev.get(tid)
             with eng.begin() as conn:
-                values = dict(source=src, org=s.org, org_chain=chain, ref_no=r["ref"], title=r["title"],
+                values = dict(source=src, org=s.org, org_chain=chain, ref_no=r["ref"] or None, title=r["title"],
                               published_at=r.get("published_at"), closing_at=r.get("closing_at"),
                               opening_at=r.get("opening_at"), status=status, last_seen_at=observed,
                               detail=db.dumps(detail))
@@ -553,7 +1034,8 @@ class SiteCrawler:
                     ev["title"] = ev["title"].replace(" — detected by crawl", f" — seen on the {s.label}")
                     emit_event(conn, ctx, item_type="tender", item_id=tid, source=src, source_url=page.url, **ev)
                 period = {"period_days": r.get("period_days"), "nit": {"period_text": r.get("period_text")}}
-                for ev in listing_events(tid, r, period if r.get("period_days") else {}, s.label, stage, kind_label):
+                for ev in listing_events(tid, {**r, "ref": r["ref"] or "no reference number"},
+                                         period if r.get("period_days") else {}, s.label, stage, kind_label):
                     ev["evidence"] = ev["evidence"].replace("live tenders row", "list row").replace(
                         "NIT →", f"{s.label} list row → Time Allowed:")
                     emit_event(conn, ctx, item_type="tender", item_id=tid, source=src, source_url=page.url,

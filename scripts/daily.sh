@@ -2,11 +2,16 @@
 # Daily run of the tracker (installed as the systemd user timer infra-tracker-daily.timer, ~06:30 IST):
 #   1. tracker crawl           every source: CPPP (auto corrigenda), NHAI Data Lake snapshot, PIB, Parliament, news, ...
 #   1b. tracker tenders crawl  in the background beside step 1: every other GePNIC portal (config/portals.toml), one
-#                              thread per host, >= 1.5 s per host, <= 110 min per portal; own log tenders-YYYY-MM-DD.log
+#                              thread per host, >= 1.5 s per host, <= 110 min per portal; own log tenders-YYYY-MM-DD.log.
+#                              Since ~24-Nov-2026 every GePNIC tender list (CPPP's too) is behind a captcha: the portals
+#                              marked `captcha_since` are not crawled, only probed (home page + organisation list, two
+#                              requests each), and the log says "behind a captcha since <date>" and whether the list
+#                              answers again; the one-line result is copied into this log
 #   2. tracker link            rule-based linking + registry links; the LLM step is opt-in and never runs here
 #   2a. tracker metro daily    metro / RRTS: PIB, Parliament, corporation pages, news, OSM -> rule facts -> snapshot
 #       tracker metro tenders-crawl  metro corporations' own tender pages (config/metro_tender_pages.toml) -> tenders + award facts
-#       tracker tenders sites  state departments' own tender pages (config/state_tender_pages.toml) -> tenders + award_items
+#       tracker tenders sites  agencies' own tender pages (config/state_tender_pages.toml: state departments', and the
+#                              central agencies' since 09-Dec-2026: NHAI, NHIDCL, NHSRCL, RVNL, K-RIDE) -> tenders + award_items
 #   2a'. tracker rail run      rail: PIB, Lok Sabha answers, NHSRCL / RVNL / IRCON / K-RIDE -> rail snapshot (+ history,
 #                              events, costs, approximate lines) -> "rail" tender links
 #   2a''. tracker sx run       state-built expressways (UPEIDA, HSIIDC, ...): agency pages + progress PDFs (re-read at
@@ -122,6 +127,8 @@ TLOG="$LOG_DIR/tenders-$(date +%F).log"
   echo "=== $(date -Is) tenders: tracker tenders crawl" >> "$TLOG"
   if "$UV" run --frozen tracker tenders crawl >> "$TLOG" 2>&1; then
     echo "$(date -Is) tenders ok ($((SECONDS - t0)) s); log $TLOG" | tee -a "$LOG"
+    # the run's one-line result ("tenders crawl gated in 17s: 31 portals behind a captcha since 2026-11-24, ...")
+    grep -a '^tenders crawl ' "$TLOG" | tail -1 | cut -c1-600 | sed 's/^/    /' >> "$LOG"
   else
     rc=$?
     echo "$(date -Is) tenders FAILED (exit $rc, $((SECONDS - t0)) s); see $TLOG" | tee -a "$LOG"
@@ -146,9 +153,12 @@ step mospi   "$UV" run --frozen tracker mospi run
 step mmrda   "$UV" run --frozen tracker metro mmrda
 step metro   "$UV" run --frozen tracker metro daily
 step metro-tenders "$UV" run --frozen tracker metro tenders-crawl
-# 2a-sites. state departments' own tender pages that are not GePNIC (config/state_tender_pages.toml: Chhattisgarh PWD's
-#      road works list, APCRDA's notices and awarded works; found in Hisaab's source registry): one GET per page, about
-#      4 requests a day -> tenders (+ versions, events, published estimate) and award_items; before `tenders link`
+# 2a-sites. agencies' own tender pages that are not GePNIC (config/state_tender_pages.toml): Chhattisgarh PWD's road
+#      works list, APCRDA's notices and awarded works (found in Hisaab's source registry), and since 09-Dec-2026 the
+#      central agencies' lists while the GePNIC portals are behind a captcha: NHAI (the JSON its tenders page loads, ~6
+#      requests + the open tenders' details), NHIDCL (table + the open tenders' pages), NHSRCL, RVNL, K-RIDE (one request
+#      each); >= 2.5 s between requests to one host, about 30 requests a day -> tenders (+ versions, events, published
+#      estimate, corrigenda by name) and award_items; before `tenders link`
 step tender-sites "$UV" run --frozen tracker tenders sites
 step rail   "$UV" run --frozen tracker rail run
 step sx      "$UV" run --frozen tracker sx run

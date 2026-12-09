@@ -31,10 +31,13 @@ def test_portals_config(cfg):
         assert p.app.startswith("https://") and p.app.endswith("/app"), p.key
         assert p.min_interval >= 1.5
         assert p.state is None or p.state in STATES, p.key
-        assert p.status in ("open", "robots", "unreachable", "unsupported"), p.key
+        assert p.status in ("open", "robots", "unreachable", "unsupported", "captcha"), p.key
+        # behind a captcha since ~24-Nov-2026: every enabled portal, CPPP's too (probed daily, not crawled)
+        assert (p.status == "captcha") == bool(p.captcha_since) == p.enabled, p.key
     assert cfg.portals["cppp"].state is None and cfg.portals["eprocure"].state is None
     assert cfg.portals["mh"].enabled is False and cfg.portals["mh"].status == "robots"
     assert cfg.portals["mn"].enabled is False
+    assert cfg.portals["cppp"].captcha_since == cfg.portals["up"].captcha_since == "2026-11-24"
     assert cfg.portals["dnh"].state == cfg.portals["dd"].state == "Dadra and Nagar Haveli and Daman and Diu"
     # CPPP keeps its own ids (existing NHAI rows); other portals' ids are prefixed (unique only per portal)
     assert cfg.portals["cppp"].tender_id("2026_NHAI_283507_1") == "2026_NHAI_283507_1"
@@ -49,6 +52,8 @@ def test_portals_config(cfg):
 def test_parse_portals_rejects_bad_config():
     with pytest.raises(ValueError):
         gepnic.parse_portals({"rule": [{"id": "x", "decision": "maybe", "pattern": "x"}]})
+    with pytest.raises(ValueError, match="captcha_since"):
+        gepnic.parse_portals({"portal": [{"key": "a", "name": "A", "app": "https://a/app", "captcha_since": "Nov"}]})
     with pytest.raises(ValueError):
         gepnic.parse_portals({"portal": [{"key": "a", "name": "A", "app": "https://a/app"},
                                          {"key": "a", "name": "B", "app": "https://b/app"}]})
@@ -294,8 +299,10 @@ class MockPortal:
     """Serves the saved Rajasthan org page, the PWD listing (4 rows), an empty listing for every other org, and the
     saved detail page for any tender link. Records every URL requested."""
 
-    def __init__(self, status_for_org_page: int = 200, robots: str | None = None, maintenance: str | None = None):
+    def __init__(self, status_for_org_page: int = 200, robots: str | None = None, maintenance: str | None = None,
+                 captcha: bool = False):
         self.urls: list[str] = []
+        self.captcha = captcha  # the redesigned portal: the old org-list URL answers "session expired"
         self.org_html = fixture_text("gepnic_rj_orgs.html")
         self.listing_html = fixture_text("gepnic_rj_listing.html")
         self.empty_html = fixture_text("gepnic_empty_listing.html")
@@ -316,6 +323,11 @@ class MockPortal:
         assert request.headers["user-agent"] == "infra-tracker/0.1" and "referer" not in request.headers
         if url.endswith("/robots.txt"):
             return httpx.Response(200, text=self.robots) if self.robots else httpx.Response(404, text="")
+        if url == RJ_APP:  # the portal's home page
+            return httpx.Response(200, text="<html><title>eProcurement System</title></html>",
+                                  headers={"content-type": "text/html"})
+        if self.captcha and "FrontEndTendersByOrganisation&service=page" in url:
+            return httpx.Response(200, text=fixture_text("cppp_stale.html"), headers={"content-type": "text/html"})
         notice = "https://eproc.rajasthan.gov.in/Announcement.html"
         if url == notice:
             return httpx.Response(200, text=self.notice_html, headers={"content-type": "text/html"})
@@ -335,6 +347,15 @@ class MockPortal:
         if url in self.detail_urls:
             return httpx.Response(200, text=self.detail_html, headers={"content-type": "text/html"})
         return httpx.Response(404, text="not found")
+
+
+def _no_captcha(tmp_path):
+    """config/portals.toml as it was before the captcha (every portal crawled)."""
+    import re as _re
+    out = tmp_path / "portals.toml"
+    out.write_text(_re.sub(r"(?m)^captcha_since = .*$", "", gepnic.PORTALS_FILE.read_text(encoding="utf-8")),
+                   encoding="utf-8")
+    return out
 
 
 def _crawl(engine, cfg, mock, **opts):
@@ -447,7 +468,7 @@ def _state(engine):
 
 
 @pytest.mark.parametrize("where", ["org", "words", "listing"])
-def test_maintenance_keeps_the_tenders_and_the_last_good_read(engine, cfg, where):
+def test_maintenance_keeps_the_tenders_and_the_last_good_read(engine, cfg, where, tmp_path):
     res, _, _ = _crawl(engine, cfg, MockPortal())
     assert res.status == "works"
     before, n_versions, ok = _state(engine)
@@ -465,18 +486,98 @@ def test_maintenance_keeps_the_tenders_and_the_last_good_read(engine, cfg, where
     assert sum(1 for u in mock.urls if u.endswith("/Announcement.html")) <= 1
     assert not any(u in mock.detail_urls for u in mock.urls)
     # the next daily run crawls it as usual (maintenance is not a reason to skip a portal), and it is read again
-    src = gepnic.GepnicPortals(transport=httpx.MockTransport(MockPortal()), sleep=lambda s: None)
+    src = gepnic.GepnicPortals(transport=httpx.MockTransport(MockPortal()), sleep=lambda s: None,
+                               config_path=_no_captcha(tmp_path))
     logs: list[str] = []
     out = src.crawl(CrawlContext(run_id="t3", engine=engine, projects=[], options={"portals": ["rj"]}, log=logs.append))
     assert out.status == "works" and out.counts["portals_skipped"] == 0 and out.counts["portals_maintenance"] == 0
     assert _state(engine)[2].status == "open"
 
 
-def test_crawl_summary_counts_portals_under_maintenance(engine, cfg):
-    src = gepnic.GepnicPortals(transport=httpx.MockTransport(MockPortal(maintenance="org")), sleep=lambda s: None)
+def test_crawl_summary_counts_portals_under_maintenance(engine, cfg, tmp_path):
+    src = gepnic.GepnicPortals(transport=httpx.MockTransport(MockPortal(maintenance="org")), sleep=lambda s: None,
+                               config_path=_no_captcha(tmp_path))
     logs: list[str] = []
     out = src.crawl(CrawlContext(run_id="t4", engine=engine, projects=[], options={"portals": ["rj"]}, log=logs.append))
     assert out.status == "partial" and out.reason == "1 portal under maintenance"
     assert "1 under maintenance (rj)" in out.detail and "0 partial" in out.detail and "0 failed" in out.detail
     assert out.counts["portals_maintenance"] == 1
     assert any(x.startswith("[gepnic_rj] -> partial: ") and "under maintenance" in x for x in logs)
+
+
+# ---------------------------------------------------------------------------
+# portals behind a captcha (since 24-Nov-2026): probed, never crawled
+# ---------------------------------------------------------------------------
+
+def _probe_run(engine, mock, **opts):
+    src = gepnic.GepnicPortals(transport=httpx.MockTransport(mock), sleep=lambda s: None)  # the real config
+    logs: list[str] = []
+    out = src.crawl(CrawlContext(run_id="tp" + str(len(mock.urls)), engine=engine, projects=[],
+                                 options={"portals": ["rj"], **opts}, log=logs.append))
+    return out, logs
+
+
+def test_captcha_portal_is_probed_not_crawled(engine, cfg):
+    res, _, _ = _crawl(engine, cfg, MockPortal())  # what the portal gave before the captcha
+    assert res.status == "works"
+    before, n_versions, ok = _state(engine)
+    mock = MockPortal(captcha=True)
+    out, logs = _probe_run(engine, mock)
+    # two requests (home page, organisation list) besides robots.txt; no listing, no detail page
+    asked = [u for u in mock.urls if not u.endswith("/robots.txt")]
+    assert asked == [RJ_APP, RJ_APP + gepnic.ORG_PAGE_QUERY]
+    assert (out.status, out.reason) == ("gated", "captcha-gated")
+    assert out.detail.startswith("1 portals behind a captcha since 2026-11-24, not crawled: 1 probed (home page + "
+                                 "organisation list): the list still not served on 1, captcha gone on none")
+    assert "partial" not in out.detail and out.counts["portals_captcha"] == 1
+    assert any(x.startswith("[gepnic_rj] -> gated: Rajasthan eProcurement: captcha (since 2026-11-24), not crawled; "
+                            "probe: home page HTTP 200, organisation list not served (a page with no organisation "
+                            "list (session expired))") for x in logs), logs
+    after, n_versions2, st = _state(engine)
+    assert after == before and n_versions2 == n_versions  # the tenders stay as last read; nothing delisted
+    assert st.status == "captcha" and st.reason.startswith("captcha (since 2026-11-24); probe: home page HTTP 200")
+    assert st.last_ok_at == ok.last_ok_at  # a probe is not a read
+
+
+def test_probe_notices_when_the_list_is_served_again(engine, cfg):
+    mock = MockPortal()  # the organisation list answers without a captcha
+    out, logs = _probe_run(engine, mock)
+    assert out.status == "partial" and out.reason.startswith("captcha gone?")
+    assert "CAPTCHA GONE? the list answered on 1 (rj): remove captcha_since in config/portals.toml" in out.detail
+    assert not any(u in mock.org_hrefs.values() for u in mock.urls)  # still not crawled: the config decides
+    with engine.connect() as conn:
+        st = conn.execute(select(db.portal_status).where(db.portal_status.c.portal == "rj")).one()
+        assert conn.execute(select(db.tenders)).fetchall() == []
+    assert st.status == "captcha_gone" and "6 organisations" in st.reason
+
+
+def test_a_captcha_portal_that_refused_us_is_not_probed(engine, cfg):
+    with engine.begin() as conn:
+        conn.execute(db.portal_status.insert().values(portal="rj", status="blocked", checked_at="2026-12-05T04:27:00",
+                                                      reason="HTTP 403 for https://eproc.rajasthan.gov.in/nicgep/app"))
+    mock = MockPortal(captcha=True)
+    out, logs = _probe_run(engine, mock)
+    assert mock.urls == [] and out.status == "gated"
+    assert "not probed, they refused us before: rj" in out.detail
+    assert any("captcha (since 2026-11-24), not crawled; not probed either: it refused us on 2026-12-05" in x
+               for x in logs)
+    out, _ = _probe_run(engine, mock, retry_blocked=True)  # the owner's choice: probe it anyway
+    assert len([u for u in mock.urls if not u.endswith("/robots.txt")]) == 2 and out.counts["portals_captcha"] == 1
+
+
+def test_cppp_in_the_main_crawl_is_probed(engine):
+    calls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(str(request.url))
+        if str(request.url).endswith("/robots.txt"):
+            return httpx.Response(404, text="")
+        if "FrontEndTendersByOrganisation" in str(request.url):
+            return httpx.Response(302, headers={"location": "https://etenders.gov.in/Announcement.html"})
+        return httpx.Response(200, text="<html><title>Server Down</title></html>", headers={"content-type": "text/html"})
+    src = gepnic.CpppNhai(transport=httpx.MockTransport(handler), sleep=lambda s: None)
+    res = src.crawl(CrawlContext(run_id="tc", engine=engine, projects=[]))
+    assert (res.status, res.reason) == ("gated", "captcha-gated")
+    assert res.detail == ("CPPP etenders.gov.in (central PSUs): captcha (since 2026-11-24), not crawled; probe: home "
+                          "page HTTP 200, organisation list not served (its maintenance notice)")
+    assert not any("FrontEndListTendersbyDate" in u or "DirectLink" in u for u in calls)

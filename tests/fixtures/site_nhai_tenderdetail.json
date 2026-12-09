@@ -1,0 +1,70 @@
+{
+ "_resultflag": 1,
+ "message": "success",
+ "detail": {
+  "title": "Supply, Installation, Testing, Commissioning, Operation & Maintenance of Centralized Control & Monitoring System (CCMS) for Street Lighting on highways under PIU-Bathinda in the State of Haryana on Five (05) Year Contract Basis.",
+  "body": "",
+  "basic_information": [
+   {
+    "Tender No": "NHAI/RO-CHD/2026-2027/BTD/31",
+    "Section": "",
+    "Department": "",
+    "Procurement Category": "",
+    "Tender Type": "",
+    "Evaluation Type": "",
+    "Application Fee": "",
+    "EMD Value": ""
+   }
+  ],
+  "documents": [
+   {
+    "Notice Inviting Tender": "",
+    "Tender Document": "",
+    "Pre Bid Query Response": "",
+    "Result": "",
+    "Agreement Rate Contract": ""
+   }
+  ],
+  "important_dates": [
+   {
+    "Date Published": "2026-12-07 05:30 AM",
+    "Tender Document Sales Start Date": "",
+    "Tender Document Sales End Date": "",
+    "Pre Bid Clarification Start Date": "",
+    "Pre Bid Clarification End Date": "",
+    "Pre Bid Meeting Date": "",
+    "Bid Submission Start Date": "2026-12-07 05:30 AM",
+    "Bid Submission End Date": "2026-12-22 05:30 AM",
+    "Bid Opening Date Time": "2026-12-23 06:00 AM",
+    "Priced Bid Opening Date": ""
+   }
+  ],
+  "other_documents": [
+   {
+    "file": "https://nhai.gov.in/nhai/sites/default/files/2020/BOQ_Bathinda_CCMS_0.xlsx",
+    "description": "BOQ Bathinda",
+    "path": "http://nhai.gov.in/nhai/sites/default/files/2020/BOQ_Bathinda_CCMS_0.xlsx",
+    "filesize": "80.25 KB"
+   },
+   {
+    "file": "https://nhai.gov.in/nhai/sites/default/files/2020/NIT_1402.pdf",
+    "description": "NIT",
+    "path": "http://nhai.gov.in/nhai/sites/default/files/2020/NIT_1402.pdf",
+    "filesize": "154.31 KB"
+   },
+   {
+    "file": "https://nhai.gov.in/nhai/sites/default/files/2020/RFP_822.pdf",
+    "description": "RFP",
+    "path": "http://nhai.gov.in/nhai/sites/default/files/2020/RFP_822.pdf",
+    "filesize": "756.55 KB"
+   },
+   {
+    "file": "https://nhai.gov.in/nhai/sites/default/files/2020/Corrigendum_1.pdf",
+    "description": "Corrigendum-1 (date extension)",
+    "path": "",
+    "filesize": "90 KB"
+   }
+  ]
+ },
+ "_fixture_note": "real answer of 2026-12-09 for nid 59357; the last other_documents entry (Corrigendum-1) is synthetic"
+}

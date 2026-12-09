@@ -131,7 +131,7 @@ site = "https://hmrl.co.in/tenders/"
 system = "hyderabad-metro"
 enabled = false
 status = "usable (not built)"
-note = "WordPress / Elementor list (tender name, start / close date, PDF), ~6 per page over 2 pages, no <table>; awards page has no list; left for a later pass (low volume)"
+note = "WordPress / Elementor list (tender name, start / close date, PDF), ~6 per page over 2 pages, no <table>; awards page has no list; left for a later pass (low volume). 9 December 2026: 4 listed on page 1, 1 open (the O&M independent engineer RFP, closing 31-Dec-2026), no reference numbers"
 
 [[corp_tender_page]]
 key = "ltmrhl"
@@ -166,8 +166,8 @@ name = "Kochi Metro Rail Limited"
 site = "https://kochimetro.org/tenders/"
 system = "kochi-metro"
 enabled = false
-status = "unreachable"
-note = "timed out twice (robots.txt and page); KMRL tenders are held from Kerala eTenders (12)"
+status = "usable (not built)"
+note = "timed out twice in Nov-2026 (robots.txt and page); KMRL tenders were held from Kerala eTenders (12, last read 28-Nov-2026; the portal is behind a captcha since 24-Nov-2026). 9 December 2026: answers; robots.txt allows /tenders/; its tabs load tender_data.php?action=view_tenders&tender_status=New|Evaluation|Archive (5 a page, a table with a nested document table per row): 12 live, the first five store purchases (batteries, cables, displays; GeM bid numbers). Not built in this pass: no line works among them"
 
 [[corp_tender_page]]
 key = "mpmrcl"
@@ -219,3 +219,12 @@ system = "noida-metro"
 enabled = false
 status = "unreachable"
 note = "the server sends a malformed HTTP header (space before the colon); NMRC tenders are held from UP eTenders (6)"
+
+[[corp_tender_page]]
+key = "bmrc_odisha"
+name = "Bhubaneswar Metro Rail Corporation"
+site = "https://www.bhubaneswarmetro.in/"
+system = "bhubaneswar-metro"
+enabled = false
+status = "blocked"
+note = "9 December 2026: an Angular page whose tender API (POST /api/...) needs an ApiKey header carried in the page's script: not sent (no credentials)"

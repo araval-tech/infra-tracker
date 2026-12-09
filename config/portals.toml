@@ -18,6 +18,15 @@
 # order; the first match wins; no match = exclude. Patterns are Python regexes, matched case-insensitively.
 #
 # `enabled = false` portals are never fetched; `status`/`note` record why (checked 2026-11-08).
+#
+# Captcha (since ~24-Nov-2026): the redesigned portals (eprocure.gov.in / etenders.gov.in, now an Angular app at
+# /nggepnic/#/ActiveTenders, and every state /nicgep/app portal) put a captcha in front of every published tender list;
+# the old list URLs answer "session expired", a maintenance notice or 403, and eprocure.gov.in/cppp/ says "Server Down".
+# We never get past a captcha. `captcha_since = "<date>"` marks such a portal (status "captcha"): it is not crawled;
+# each daily run only probes it (its home page and its organisation list, two requests) and the log says whether the
+# list is still not served or answers again. Remove the line to crawl the portal again. Its stored tenders stay as last
+# read (28-Nov-2026); the tenders of the agencies that publish their own lists come from their websites instead
+# (config/state_tender_pages.toml: NHAI, NHIDCL, NHSRCL, RVNL, K-RIDE).
 # Tender ids: the `cppp` portal keeps CPPP's own Tender ID (2026_NHAI_283507_1, as before); every other portal's
 # tenders are stored as "<key>:<Tender ID>" (e.g. "rj:2026_CEPWD_605686_1") because ids are only unique per portal.
 
@@ -113,7 +122,8 @@ name = "CPPP etenders.gov.in (central PSUs)"
 short = "CPPP"
 app = "https://etenders.gov.in/eprocure/app"
 state = ""
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 note = "77 orgs / 1,945 tenders on 2026-11-08; NHAI, DMRC, BMRCL, MPMRCL, UPMRC, NCRTC, NHSRCL, IRCON, K-RIDE, Indian Port Rail"
 compress_raw = false
 
@@ -123,7 +133,8 @@ name = "CPPP eprocure.gov.in (central ministries and departments)"
 short = "CPPP eProcure"
 app = "https://eprocure.gov.in/eprocure/app"
 state = ""
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 note = "254 orgs / 2,807 tenders on 2026-11-08; MoRTH (503), NHIDCL, DMRC, CMRL, Ministry of Railways (World Bank)"
 transport_only = [
   { pattern = 'Ministry of Development of North Eastern Region', reason = "DoNER World Bank projects (some roads)" },
@@ -135,7 +146,8 @@ name = "Rajasthan eProcurement"
 short = "Rajasthan eProc"
 app = "https://eproc.rajasthan.gov.in/nicgep/app"
 state = "Rajasthan"
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 
 [[portal]]
 key = "jh"
@@ -143,7 +155,8 @@ name = "Jharkhand Tenders"
 short = "Jharkhand Tenders"
 app = "https://jharkhandtenders.gov.in/nicgep/app"
 state = "Jharkhand"
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 exclude = [ { pattern = '^JRDA', reason = "Jharkhand Renewable Energy Development Agency" } ]
 
 [[portal]]
@@ -152,7 +165,8 @@ name = "HP Tenders"
 short = "HP Tenders"
 app = "https://hptenders.gov.in/nicgep/app"
 state = "Himachal Pradesh"
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 include = [ { pattern = '^Ropeway and Rapid Transport', sector = "other_transport", reason = "ropeways and rapid transport (HP RTDC)" } ]
 
 [[portal]]
@@ -161,7 +175,8 @@ name = "Delhi eTendering"
 short = "Delhi eTendering"
 app = "https://govtprocurement.delhi.gov.in/nicgep/app"
 state = "Delhi"
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 transport_only = [ { pattern = '^DTTDC$', reason = "Delhi Tourism and Transportation Development Corp (bridges, flyovers; also tourism)" } ]
 
 [[portal]]
@@ -170,7 +185,8 @@ name = "Ladakh eProcurement"
 short = "Ladakh eProc"
 app = "https://tenders.ladakh.gov.in/nicgep/app"
 state = "Ladakh"
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 
 [[portal]]
 key = "ch"
@@ -178,7 +194,8 @@ name = "Chandigarh eTenders"
 short = "Chandigarh eTenders"
 app = "https://etenders.chd.nic.in/nicgep/app"
 state = "Chandigarh"
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 umbrella = [ { pattern = '^Chandigarh Administration$', reason = "one umbrella org; departments are the second level of the org chain" } ]
 
 [[portal]]
@@ -187,7 +204,8 @@ name = "Haryana eProcurement"
 short = "Haryana eProc"
 app = "https://etenders.hry.nic.in/nicgep/app"
 state = "Haryana"
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 note = "two umbrella orgs on the org page; departments are the second level of the org chain"
 umbrella = [ { pattern = '^Haryana Government$' }, { pattern = '^Haryana Board Corporation$' } ]
 
@@ -207,7 +225,8 @@ name = "Tamil Nadu Tenders"
 short = "TN Tenders"
 app = "https://tntenders.gov.in/nicgep/app"
 state = "Tamil Nadu"
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 transport_only = [ { pattern = '^PWD$', reason = "TN PWD builds government buildings; roads are under the Highways department" } ]
 
 [[portal]]
@@ -216,7 +235,8 @@ name = "Kerala eTenders"
 short = "Kerala eTenders"
 app = "https://etenders.kerala.gov.in/nicgep/app"
 state = "Kerala"
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 
 [[portal]]
 key = "ga"
@@ -224,7 +244,8 @@ name = "Goa eProcurement"
 short = "Goa eProc"
 app = "https://eprocure.goa.gov.in/nicgep/app"
 state = "Goa"
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 note = "the directory's etender.goa.gov.in is unreachable; eprocure.goa.gov.in is Goa's GePNIC host"
 
 [[portal]]
@@ -233,7 +254,8 @@ name = "Puducherry eProcurement"
 short = "Puducherry eProc"
 app = "https://pudutenders.gov.in/nicgep/app"
 state = "Puducherry"
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 
 [[portal]]
 key = "ld"
@@ -241,7 +263,8 @@ name = "Lakshadweep eProcurement"
 short = "Lakshadweep eProc"
 app = "https://tendersutl.gov.in/nicgep/app"
 state = "Lakshadweep"
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 umbrella = [ { pattern = '^Lakshadweep District$', reason = "one umbrella org; departments are the second level of the org chain" } ]
 
 [[portal]]
@@ -250,7 +273,8 @@ name = "Dadra and Nagar Haveli eProcurement"
 short = "DNH eProc"
 app = "https://dnhtenders.gov.in/nicgep/app"
 state = "Dadra and Nagar Haveli and Daman and Diu"
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 umbrella = [ { pattern = '^UT Administration of Dadra and Nagar Haveli$', reason = "one umbrella org; departments are the second level of the org chain" } ]
 
 [[portal]]
@@ -259,7 +283,8 @@ name = "Daman and Diu eProcurement"
 short = "DD eProc"
 app = "https://ddtenders.gov.in/nicgep/app"
 state = "Dadra and Nagar Haveli and Daman and Diu"
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 umbrella = [ { pattern = '^(?:Daman|Diu) District$', reason = "one umbrella org; departments are the second level of the org chain" } ]
 
 [[portal]]
@@ -268,7 +293,8 @@ name = "Assam Tenders"
 short = "Assam Tenders"
 app = "https://assamtenders.gov.in/nicgep/app"
 state = "Assam"
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 
 [[portal]]
 key = "ar"
@@ -276,7 +302,8 @@ name = "Arunachal Tenders"
 short = "Arunachal Tenders"
 app = "https://arunachaltenders.gov.in/nicgep/app"
 state = "Arunachal Pradesh"
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 
 [[portal]]
 key = "ml"
@@ -284,7 +311,8 @@ name = "Meghalaya Tenders"
 short = "Meghalaya Tenders"
 app = "https://meghalayatenders.gov.in/nicgep/app"
 state = "Meghalaya"
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 
 [[portal]]
 key = "mz"
@@ -292,7 +320,8 @@ name = "Mizoram Tenders"
 short = "Mizoram Tenders"
 app = "https://mizoramtenders.gov.in/nicgep/app"
 state = "Mizoram"
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 
 [[portal]]
 key = "nl"
@@ -300,7 +329,8 @@ name = "Nagaland Tenders"
 short = "Nagaland Tenders"
 app = "https://nagalandtenders.gov.in/nicgep/app"
 state = "Nagaland"
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 
 [[portal]]
 key = "sk"
@@ -308,7 +338,8 @@ name = "Sikkim Tender"
 short = "Sikkim Tender"
 app = "https://sikkimtender.gov.in/nicgep/app"
 state = "Sikkim"
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 
 [[portal]]
 key = "tr"
@@ -316,7 +347,8 @@ name = "Tripura Tenders"
 short = "Tripura Tenders"
 app = "https://tripuratenders.gov.in/nicgep/app"
 state = "Tripura"
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 
 [[portal]]
 key = "an"
@@ -324,7 +356,8 @@ name = "Andaman and Nicobar eProcurement"
 short = "A&N eProc"
 app = "https://eprocure.andamannicobar.gov.in/nicgep/app"
 state = "Andaman and Nicobar Islands"
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 note = "the CPPP directory lists A&N as ePublishing only; this GePNIC route is A&N's own"
 
 [[portal]]
@@ -333,7 +366,8 @@ name = "Uttar Pradesh eTender"
 short = "UP eTender"
 app = "https://etender.up.nic.in/nicgep/app"
 state = "Uttar Pradesh"
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 note = "unreachable in the 2026-11-07 survey; org page answered once and timed out twice on 2026-11-08, crawled by the 2026-11-09 daily run (132 orgs, 60 selected, 4,322 tenders; the first crawl used the whole time budget)"
 include = [ { pattern = '^U\.P\. Expressways Industrial Development Authority$', sector = "road", reason = "UPEIDA builds UP's expressways" } ]
 
@@ -343,7 +377,8 @@ name = "Uttarakhand Tenders"
 short = "UK Tenders"
 app = "https://uktenders.gov.in/nicgep/app"
 state = "Uttarakhand"
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 note = "listing timed out in the 2026-11-07 survey; open on 2026-11-08 (82 orgs)"
 
 [[portal]]
@@ -352,7 +387,8 @@ name = "Odisha Tenders"
 short = "Odisha Tenders"
 app = "https://tendersodisha.gov.in/nicgep/app"
 state = "Odisha"
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 note = "home page is a 'KPPP Portal' shell, but the GePNIC route /nicgep/app still serves the open org list (66 orgs, 2026-11-08)"
 include = [
   { pattern = '^CE RW', sector = "road", reason = "Chief Engineer, Rural Works (rural roads and bridges)" },
@@ -366,7 +402,8 @@ name = "Punjab eProcurement"
 short = "Punjab eProc"
 app = "https://eproc.punjab.gov.in/nicgep/app"
 state = "Punjab"
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 note = "not in the first survey's list; GePNIC with an open org list (32 orgs, 2026-11-08)"
 
 [[portal]]
@@ -375,7 +412,8 @@ name = "MP Tenders"
 short = "MP Tenders"
 app = "https://mptenders.gov.in/nicgep/app"
 state = "Madhya Pradesh"
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 note = "server disconnected on the first 2026-11-08 retry; answered later that evening (99 orgs). Slow, with timeouts: the first crawl ran into the time budget and finished on 2026-11-09"
 
 [[portal]]
@@ -384,7 +422,8 @@ name = "JK Tenders"
 short = "JK Tenders"
 app = "https://jktenders.gov.in/nicgep/app"
 state = "Jammu and Kashmir"
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 note = "org page timed out on 2026-11-07 and the first 2026-11-08 retry; answered later that evening (32 orgs; PW R&B Kashmir / Jammu)"
 
 [[portal]]
@@ -393,7 +432,8 @@ name = "West Bengal Tenders"
 short = "WB Tenders"
 app = "https://wbtenders.gov.in/nicgep/app"
 state = "West Bengal"
-status = "open"
+status = "captcha"
+captcha_since = "2026-11-24"  # every tender list behind a captcha: probed daily, not crawled
 note = "home page meta-refreshes to the GePNIC route /nicgep/app; timed out in the survey and the first 2026-11-08 retry, answered later that evening (92 orgs; WB PWD is not on this portal)"
 transport_only = [
   { pattern = '^WB HIDCO', reason = "New Town housing and infrastructure (roads, bridges; also buildings)" },

@@ -145,8 +145,9 @@ export default async function MetroPage({params}: {params: Promise<{id: string; 
   const fx: TransitData = {fam: fast ? 'fast' : 'metro', lines: metroLines(l, [t.official(l.name) ? t.named(l.name) : l.short, t('metro.status.' + l.status.key)].join(t('list.dot')), 0, fast ? 'fast' : 'metro'), points: metroOverlay([l], t).points ?? null};
   // a drawn corridor (backend corridor_lines.py): what is the agency's own route and what is our estimate
   const cor = l.route.status === 'corridor' ? l.route.corridor : null;
+  const mappedLine = !!cor?.stations?.length; // mapped station by station (backend corridor_mapped.py)
   const corridorNote = cor
-    ? [cor.official.length ? 'drawn' : null, cor.estimate.length ? 'estimate' : null, cor.osm?.length ? 'osm' : null, 'credit']
+    ? [cor.official.length ? 'drawn' : null, cor.estimate.length ? 'estimate' : null, cor.osm?.length ? (mappedLine ? 'works' : 'osm') : null, mappedLine ? 'stations' : null, 'credit']
         .filter(Boolean)
         .map((k) => t('metro.corridor_note.' + k, {agency: cor.agency ?? l.system}))
         .join(' ')
@@ -295,7 +296,10 @@ export default async function MetroPage({params}: {params: Promise<{id: string; 
             stations
             run={fast}
             caption={corridorNote}
-            footRoom={corridorNote ? 64 : 0}
+            footRoom={corridorNote ? (cor?.packages?.length ? 110 : 64) : 0}
+            context={cor?.context ?? null}
+            packages={cor?.packages?.length ? cor.packages : undefined}
+            colour={l.colour}
             cards={{[l.id]: {title: t.official(l.name) ? t.named(l.name) : l.short, sub: [f.length_km ? t('frame.list.km', {km: num(f.length_km, f.length_km % 1 ? 1 : 0)}) : null, f.stations ? t('metro.stations_n', {n: f.stations}) : null].filter(Boolean).join(' · ') || null, chip: {kind: 'metro', status: l.status.key, late: l.status.late}, fact: openKm, cost: null, href: null, self: true}}}
           />
           {l.route.status === 'none' ? <p className="map-banner">{t('metro.no_route')}</p> : null}

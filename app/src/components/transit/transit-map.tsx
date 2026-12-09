@@ -17,6 +17,8 @@ import {previousCamera} from '@/lib/camera';
 import {currentTier, type Tier} from '@/lib/tier';
 import {prefersReduced} from '@/lib/motion';
 import type {TransitData} from '@/lib/transit';
+import type {MappedPackage} from '@/lib/model-extra';
+import {asset} from '@/lib/paths';
 import {TransitScene} from './fx';
 import './transit.css';
 
@@ -83,9 +85,66 @@ export type TransitMapProps = {
   banner?: string | null;
   /** extra room (px) kept clear at the foot when framing the lines, for a caption over the map's foot */
   footRoom?: number;
+  /** a line mapped station by station: the streets and locality names around it (data path of the export) */
+  context?: string | null;
+  /** its contract packages: a close-up of each (in the URL as ?pkg=<code>), its ends named on the map */
+  packages?: MappedPackage[];
+  /** the line's own colour (the package close-up's highlight) */
+  colour?: string | null;
 };
 
-export function TransitMap({data, bbox, name, legend, cards, stations, highways = false, run, caption, banner, footRoom = 0}: TransitMapProps) {
+type Ctx = {roads: [number, string, [number, number][]][]; places: [string, number, number, number][]};
+type CtxPlace = {name: string; rank: number; lon: number; lat: number};
+const CTX_LAYERS = ['w2t-ctx-case', 'w2t-ctx-road'];
+const PKG_LAYERS = ['w2t-pkg-glow'];
+const cssVar = (n: string) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#888';
+
+/** the streets under a mapped line: OpenStreetMap's major roads, light lines with a soft edge, under every line */
+function addContext(map: ReturnType<NonNullable<MapApi['map']>>, ctx: Ctx) {
+  if (!map || map.getSource('w2t-ctx')) return;
+  const feats: GeoJSON.Feature[] = ctx.roads.map(([cls, name, coords]) => ({type: 'Feature', properties: {cls, name}, geometry: {type: 'LineString', coordinates: coords}}));
+  map.addSource('w2t-ctx', {type: 'geojson', data: {type: 'FeatureCollection', features: feats}});
+  const before = ['w2t-casing', 'ov-casing', 'hover-casing'].find((id) => map.getLayer(id));
+  // widths by class (0 trunk ... 3 tertiary) and zoom; the casing a little wider than the road
+  const w = (k: number) => ['interpolate', ['linear'], ['zoom'], 10, ['match', ['get', 'cls'], 0, 1.6 * k, 1, 1.2 * k, 2, 0.8 * k, 0.4 * k], 13, ['match', ['get', 'cls'], 0, 5 * k, 1, 4 * k, 2, 3 * k, 1.8 * k], 15, ['match', ['get', 'cls'], 0, 11 * k, 1, 9 * k, 2, 7 * k, 5 * k]];
+  map.addLayer({id: 'w2t-ctx-case', type: 'line', source: 'w2t-ctx', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': cssVar('--map-relief-shadow'), 'line-width': w(1.35) as never, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0.35, 13, 0.75]}} as never, before);
+  map.addLayer({id: 'w2t-ctx-road', type: 'line', source: 'w2t-ctx', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': cssVar('--map-relief-highlight'), 'line-width': w(1) as never, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0.55, 13, 1]}} as never, before);
+}
+
+/** a name as compared for repeats: "Chhattarpur" = "Chhatarpur" = "Chattarpur" */
+const nameKey = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '').replace(/h/g, '').replace(/(.)\1+/g, '$1');
+
+/** locality names, and each long named major road once (at its middle), for the map's own label layer: a name the
+ *  line's stations already carry, or one spelt twice, is named once */
+function contextPlaces(ctx: Ctx, stationNames: string[]): CtxPlace[] {
+  const seen = new Set(stationNames.map(nameKey));
+  const out: CtxPlace[] = [];
+  for (const [name, rank, lon, lat] of ctx.places) {
+    const k = nameKey(name);
+    if (!k || seen.has(k) || /^(sector|pocket|block|phase)\b|^[a-z]{1,2}[- ]?\d+[a-z]?$/i.test(name)) continue;
+    seen.add(k);
+    out.push({name, rank, lon, lat});
+  }
+  const best = new Map<string, {len: number; at: [number, number]}>();
+  for (const [cls, name, coords] of ctx.roads) {
+    if (cls > 1 || !name || coords.length < 2) continue;
+    let len = 0;
+    for (let i = 1; i < coords.length; i++) len += Math.hypot(coords[i][0] - coords[i - 1][0], coords[i][1] - coords[i - 1][1]);
+    const mid = coords[Math.floor(coords.length / 2)];
+    if (len > (best.get(name)?.len ?? 0)) best.set(name, {len, at: mid});
+  }
+  for (const [name, b] of best) if (b.len > 0.006) out.push({name, rank: 2, lon: b.at[0], lat: b.at[1]});
+  return out;
+}
+
+/** the package of the URL (?pkg=dc-09), when the line has it */
+function urlPackage(pkgs: MappedPackage[] | undefined): string | null {
+  if (!pkgs?.length || typeof location === 'undefined') return null;
+  const q = new URLSearchParams(location.search).get('pkg');
+  return q ? pkgs.find((k) => k.code.toLowerCase() === q.toLowerCase())?.code ?? null : null;
+}
+
+export function TransitMap({data, bbox, name, legend, cards, stations, highways = false, run, caption, banner, footRoom = 0, context, packages, colour}: TransitMapProps) {
   const t = useT();
   const [api, setApi] = useState<MapApi | null>(null);
   const [failed, setFailed] = useState(false);
@@ -96,6 +155,11 @@ export function TransitMap({data, bbox, name, legend, cards, stations, highways 
   const [trains, setTrains] = useState<'running' | 'paused' | 'none'>('none');
   const [riding, setRiding] = useState(false);
   const scene = useRef<TransitScene | null>(null);
+  const [ctxPlaces, setCtxPlaces] = useState<CtxPlace[] | null>(null);
+  const [pkg, setPkg] = useState<string | null>(null);
+  const [ends, setEnds] = useState<{x: number; y: number; text: string; side: 'l' | 'r'; v?: 'b'}[]>([]);
+  const endsHost = useRef<HTMLDivElement | null>(null);
+  const focus = packages?.find((k) => k.code === pkg) ?? null;
   const env = useRef<{tier: Tier; reduced: boolean; handOver: boolean}>({tier: 'mid', reduced: false, handOver: false});
   const pick = useMapPick(t, cards);
 
@@ -113,19 +177,21 @@ export function TransitMap({data, bbox, name, legend, cards, stations, highways 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /** frame the lines closely (the shell's own fit stops at zoom 9.6, too far out for a short metro line) */
-  const frameLines = (how: 'ease' | 'jump') => {
+  /** frame the lines closely (the shell's own fit stops at zoom 9.6, too far out for a short metro line); with a
+   *  package chosen, that package */
+  const frameLines = (how: 'ease' | 'jump', only: MappedPackage | null = focus) => {
     const map = api?.map?.();
-    if (!map || !bbox) return;
+    const box = only?.bbox ?? bbox;
+    if (!map || !box) return;
     const wide = map.getContainer().clientWidth >= 700;
     // phones: room at the sides for the end stations' names (the map is in view from the start on the shell's band)
     const pad = wide ? {top: 64, bottom: 64 + footRoom, left: 72, right: 84} : {top: 52, bottom: 56 + footRoom * 1.4, left: 64, right: 96};
     const cam = map.cameraForBounds(
       [
-        [bbox[0], bbox[1]],
-        [bbox[2], bbox[3]],
+        [box[0], box[1]],
+        [box[2], box[3]],
       ],
-      {padding: pad, maxZoom: 12},
+      {padding: only ? {top: pad.top + 40, bottom: pad.bottom + 40, left: pad.left + (wide ? 70 : 24), right: pad.right + (wide ? 70 : 24)} : pad, maxZoom: only ? 14.5 : 12},
     );
     if (!cam?.center) return;
     const high = env.current.tier === 'high';
@@ -196,6 +262,112 @@ export function TransitMap({data, bbox, name, legend, cards, stations, highways 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api, data]);
 
+  // the streets around a mapped line: drawn under the lines once the map is up; their names to the label layer
+  useEffect(() => {
+    const map = api?.map?.();
+    if (!map || !context) return;
+    let gone = false;
+    fetch(asset('data/' + context.replace(/^\/?(data\/)?/, '')))
+      .then((r) => (r.ok ? r.json() : null))
+      .then((ctx: Ctx | null) => {
+        if (gone || !ctx?.roads) return;
+        const go = () => {
+          if (gone) return;
+          addContext(map, ctx);
+          const names = (data?.points?.features ?? []).map((f) => String(f.properties?.n ?? ''));
+          setCtxPlaces(contextPlaces(ctx, names));
+        };
+        if (map.isStyleLoaded()) go();
+        else map.once('idle', go);
+      })
+      .catch(() => {});
+    return () => {
+      gone = true;
+      try {
+        for (const id of CTX_LAYERS) if (map.getLayer(id)) map.removeLayer(id);
+        if (map.getSource('w2t-ctx')) map.removeSource('w2t-ctx');
+      } catch {}
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [api, context]);
+
+  // the package close-up: from the URL once, then from the chips (kept in the URL)
+  useEffect(() => {
+    const p = urlPackage(packages);
+    if (p) setPkg(p);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const choose = (code: string | null) => {
+    setPkg(code);
+    const u = new URL(location.href);
+    if (code) u.searchParams.set('pkg', code.toLowerCase());
+    else u.searchParams.delete('pkg');
+    history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    if (!code) frameLines('ease', null);
+  };
+  useEffect(() => {
+    const map = api?.map?.();
+    if (!map) return;
+    const clear = () => {
+      try {
+        for (const id of PKG_LAYERS) if (map.getLayer(id)) map.removeLayer(id);
+        if (map.getSource('w2t-pkg')) map.removeSource('w2t-pkg');
+      } catch {}
+    };
+    clear();
+    if (!focus) {
+      setEnds([]);
+      return;
+    }
+    const before = ['w2t-casing', 'ov-casing'].find((id) => map.getLayer(id));
+    map.addSource('w2t-pkg', {type: 'geojson', data: {type: 'Feature', properties: {}, geometry: {type: 'MultiLineString', coordinates: focus.parts}}});
+    map.addLayer({id: 'w2t-pkg-glow', type: 'line', source: 'w2t-pkg', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': colour || cssVar('--ink'), 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 9, 14, 22], 'line-opacity': 0.24}} as never, before);
+    // the package's ends, named beside them; kept in place as the map moves
+    const place = () => {
+      const [a, b] = focus.ends;
+      if (!a || !b) return;
+      // the map's box may reach beyond this page's slot (the shell's full-bleed map): place the names in the slot's
+      // own coordinates
+      const r0 = map.getContainer().getBoundingClientRect();
+      const r1 = endsHost.current?.getBoundingClientRect() ?? r0;
+      const dx = r0.left - r1.left;
+      const dy = r0.top - r1.top;
+      const pa = map.project(a as [number, number]);
+      const pb = map.project(b as [number, number]);
+      const left = pa.x <= pb.x;
+      // each name on the package's own side of its end (inside the view, toward the other end); when the two names
+      // would cover each other (a short package, a phone), the second goes below its end
+      const a1 = {x: pa.x + dx, y: pa.y + dy, text: t('metro.pkg.starts', {code: focus.code, place: focus.from ?? ''}), side: (left ? 'r' : 'l') as 'l' | 'r'};
+      const b1 = {x: pb.x + dx, y: pb.y + dy, text: t('metro.pkg.ends', {code: focus.code, place: focus.to ?? ''}), side: (left ? 'l' : 'r') as 'l' | 'r'};
+      const box = (e: typeof a1, below: boolean) => {
+        const w = 7.4 * e.text.length + 18;
+        const x0 = e.side === 'r' ? e.x + 8 : e.x - 8 - w;
+        const y0 = below ? e.y + 10 : e.y - 30;
+        return [x0, y0, x0 + w, y0 + 22];
+      };
+      const hit = (p: number[], q: number[]) => !(p[2] < q[0] || q[2] < p[0] || p[3] < q[1] || q[3] < p[1]);
+      setEnds([a1, hit(box(a1, false), box(b1, false)) ? {...b1, v: 'b' as const} : b1]);
+    };
+    // the ends' names go to the map's own label layer (placed first, clear of the station names); the ticks stay here
+    if (data) {
+      const base = overlayOf(data, t('map.osm_credit'));
+      const endPts: GeoJSON.Feature[] = [
+        {type: 'Feature', properties: {n: t('metro.pkg.starts', {code: focus.code, place: focus.from ?? ''}), mk: 'end', c: colour ?? '', o: 0, ln: '', lid: ''}, geometry: {type: 'Point', coordinates: focus.ends[0]}},
+        {type: 'Feature', properties: {n: t('metro.pkg.ends', {code: focus.code, place: focus.to ?? ''}), mk: 'end', c: colour ?? '', o: 0, ln: '', lid: ''}, geometry: {type: 'Point', coordinates: focus.ends[1]}},
+      ];
+      setOverlay({...base, points: {type: 'FeatureCollection', features: [...endPts, ...(base.points?.features ?? [])]}});
+    }
+    place();
+    map.on('move', place);
+    frameLines('ease', focus);
+    return () => {
+      map.off('move', place);
+      clear();
+      if (data) setOverlay(overlayOf(data, t('map.osm_credit')));
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [api, focus, colour]);
+
   const tools = (
     <>
       <button type="button" className="map-tool" onClick={() => (bbox ? frameLines('ease') : api?.fit(null))} aria-label={bbox ? t('project.reset_view') : t('project.reset_india')} title={bbox ? t('project.reset_view') : t('project.reset_india')}>
@@ -236,6 +408,8 @@ export function TransitMap({data, bbox, name, legend, cards, stations, highways 
       picked: pick.picked,
       ...pick.handlers,
       stationLabels: stations ? 'always' : null,
+      contextPlaces: ctxPlaces,
+      ...(context ? {maxZoom: 15} : {}),
       tools,
       ariaLabel: t('list.label', {label: t('project.on_map'), text: name}),
       onApi: setApi,
@@ -250,10 +424,19 @@ export function TransitMap({data, bbox, name, legend, cards, stations, highways 
         {legend.map((l, i) => (
           <span key={i} className="legend-pill">
             <svg width="22" height="8" viewBox="0 0 22 8" aria-hidden="true">
-              {l.kind === 'station' ? (
-                <circle cx="11" cy="4" r="3" fill="var(--surface)" stroke={l.colour ?? 'var(--ink-2)'} strokeWidth="1.6" />
+              {l.kind === 'station' || l.kind === 'station-est' ? (
+                <circle cx="11" cy="4" r="3" fill="var(--surface)" stroke={l.colour ?? 'var(--ink-2)'} strokeWidth="1.6" strokeOpacity={l.kind === 'station-est' ? 0.45 : 1} />
+              ) : l.kind === 'interchange' ? (
+                <>
+                  <circle cx="11" cy="4" r="3.6" fill="var(--surface)" stroke="var(--ink)" strokeWidth="1.1" />
+                  <circle cx="11" cy="4" r="2" fill="var(--surface)" stroke={l.colour ?? 'var(--ink-2)'} strokeWidth="1.2" />
+                </>
+              ) : l.kind === 'ramp' ? (
+                <circle cx="11" cy="4" r="2.6" fill="var(--ink)" stroke="var(--surface)" strokeWidth="1" />
+              ) : l.kind === 'depot' ? (
+                <circle cx="11" cy="4" r="2.8" fill="var(--surface)" stroke="var(--ink)" strokeWidth="1.6" />
               ) : (
-                <line x1="2" y1="4" x2="20" y2="4" stroke={l.colour ?? 'var(--ink)'} strokeWidth={l.kind === 'approx' ? 2 : 3} strokeLinecap="round" strokeOpacity={l.kind === 'approx' ? 0.7 : 1} strokeDasharray={l.kind === 'approx' ? '1.6 3' : l.kind === 'dash' ? '5 3' : l.kind === 'dot' ? '0.5 3' : undefined} />
+                <line x1="2" y1="4" x2="20" y2="4" stroke={l.colour ?? 'var(--ink)'} strokeWidth={l.kind === 'approx' ? 2 : 3} strokeLinecap="round" strokeOpacity={l.kind === 'approx' ? 0.7 : 1} strokeDasharray={l.kind === 'approx' ? '1.6 3' : l.kind === 'dash' ? '5 3' : l.kind === 'long' ? '8 2.6' : l.kind === 'dot' ? '0.5 3' : undefined} />
               )}
             </svg>
             {l.label}
@@ -278,8 +461,33 @@ export function TransitMap({data, bbox, name, legend, cards, stations, highways 
         </p>
       ) : null}
       {banner ? <p className="map-banner">{banner}</p> : null}
-      {caption || trains !== 'none' ? (
+      <div className="w2t-pkgends" ref={endsHost} aria-hidden="true">
+        {ends.map((e, i) => (
+          <span key={i} className="w2t-pkgend" data-side={e.side} data-v={e.v} style={{transform: `translate(${Math.round(e.x)}px, ${Math.round(e.y)}px)`}}>
+            <i />
+          </span>
+        ))}
+      </div>
+      {caption || trains !== 'none' || packages?.length ? (
         <div className="w2t-mapfoot">
+          {packages?.length ? (
+            <div className="w2t-pkgbar" role="group" aria-label={t('metro.pkg.bar')}>
+              <button type="button" className="w2t-pkgchip" aria-pressed={!focus} onClick={() => choose(null)}>
+                {t('metro.pkg.whole')}
+              </button>
+              {packages.map((k) => (
+                <button key={k.code} type="button" className="w2t-pkgchip" aria-pressed={focus?.code === k.code} onClick={() => choose(k.code)}>
+                  {k.code}
+                </button>
+              ))}
+            </div>
+          ) : null}
+          {focus ? (
+            <div className="w2t-caption w2t-pkgcard">
+              <b>{t('metro.pkg.title', {code: focus.code, from: focus.from ?? '', to: focus.to ?? ''})}</b>{' '}
+              {[focus.km !== null ? t('metro.pkg.km', {km: focus.km.toFixed(1)}) + (focus.record_km ? ' ' + t('metro.pkg.record', {km: String(focus.record_km)}) : '') : null, focus.stations.length ? t('metro.pkg.stations', {names: focus.stations.join(', ')}) : null, focus.contractor ? t('metro.pkg.contractor', {name: focus.contractor}) : null].filter(Boolean).join(' · ')}. {t('metro.corridor_note.credit')}
+            </div>
+          ) : null}
           {trains !== 'none' ? (
             <p className="w2t-trains">
               <button type="button" className="w2t-trains-btn" aria-pressed={trains === 'running'} onClick={() => scene.current?.setPaused(trains === 'running')} aria-label={trains === 'running' ? t('w2t.trains_pause') : t('w2t.trains_play')} title={trains === 'running' ? t('w2t.trains_pause') : t('w2t.trains_play')}>
@@ -288,7 +496,7 @@ export function TransitMap({data, bbox, name, legend, cards, stations, highways 
               <span>{t('w2t.trains_note')}</span>
             </p>
           ) : null}
-          {caption ? <div className="w2t-caption">{caption}</div> : null}
+          {caption && !focus ? <div className="w2t-caption">{caption}</div> : null}
         </div>
       ) : null}
     </MapSlot>

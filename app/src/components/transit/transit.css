@@ -181,3 +181,28 @@ a.w2t-row:hover .w2t-row-name { text-decoration: underline; text-decoration-thic
 
 /* ---------------------------------------------------------------- the count tiles: numbers tick, words stay */
 .w2t-facts .f-val { font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- a line mapped station by station: its packages */
+.w2t-pkgbar { display: flex; flex-wrap: wrap; gap: 6px; }
+.w2t-pkgchip {
+  min-height: 34px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line-strong); cursor: pointer;
+  background: var(--panel); color: var(--ink); font: 600 13px/1.2 var(--font); box-shadow: var(--shadow);
+}
+.w2t-pkgchip[aria-pressed='true'] { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+.w2t-pkgchip:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.w2t-pkgcard { max-width: 100%; }
+/* a package's ends on the map: a tick and its name, beside the end, kept in place as the map moves */
+.w2t-pkgends { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.w2t-pkgend { position: absolute; left: 0; top: 0; pointer-events: none; width: 0; height: 0; }
+.w2t-pkgend i { position: absolute; left: -2px; top: -11px; width: 4px; height: 22px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 2px var(--map-halo); }
+.w2t-pkgend b {
+  position: absolute; top: -30px; white-space: nowrap; font: 700 13px/1.2 var(--font); color: var(--ink);
+  padding: 2px 7px; border-radius: 6px; background: color-mix(in srgb, var(--panel) 92%, transparent); border: 1px solid var(--line);
+}
+.w2t-pkgend[data-side='l'] b { right: 8px; }
+.w2t-pkgend[data-side='r'] b { left: 8px; }
+.w2t-pkgend[data-v='b'] b { top: 10px; }
+@media (max-width: 719px) {
+  .w2t-pkgchip { min-height: 32px; padding: 3px 10px; font-size: 12.5px; }
+  .w2t-pkgend b { font-size: 12.5px; }
+}

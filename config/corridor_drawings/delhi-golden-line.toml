@@ -1,0 +1,175 @@
+# Delhi Metro Golden Line (Line 10), Aerocity – Tughlakabad, mapped station by station (owner, 9 December 2026:
+# "redo his way"; src/infra_tracker/corridor_mapped.py). The sample for the redo of the held-back lines.
+#
+# Names: the official list and order from DMRC as the Minister gave it to the Rajya Sabha (18 March 2020), the
+# corridor's revised alignment through Chhatarpur, IGNOU and Neb Sarai (the 2019 Cabinet list named the first one,
+# through Mehrauli and Lado Sarai). Positions: OpenStreetMap station nodes matched by hand to each official name,
+# else an estimate marked as such. Line: the OpenStreetMap ways of the corridor (works and proposal tags). No
+# agency drawing with coordinates is public for this line; DMRC's tender documents were not reachable (its tender
+# page's API refused us on 2 December 2026; CPPP's archive is behind a captcha), so the package ends come from
+# DMRC's environmental monitoring reports and our package records.
+id = "delhi-golden-line"
+title = "Delhi Metro Golden Line: Aerocity – Tughlakabad, station by station"
+city = "Delhi"
+area = "ncr"
+system = "delhi-metro"
+agency = "DMRC"
+method = "stations"
+names_credit = "DMRC, as given to the Rajya Sabha (18 March 2020)"
+out = "data/corridors/delhi-golden-line.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "rs2794"
+title = "Rajya Sabha Unstarred Q.2794 (18 March 2020): Expansion of Delhi Metro"
+url = "https://bucketapi.rajyasabha.digital/public-bucket/rsdebate/assetstore/13/76/45/137645122387903914136178710025044215170?response-content-type=application%2Fpdf&response-content-disposition=inline%3B+filename%3D%22137645122387903914136178710025044215170.pdf%22"
+where = "\"Metro stations on this corridor are planned at Delhi Aerocity, Mahipalpur, Vasant Kunj, Kishangarh, Chhatarpur, Chhatarpur Mandir, IGNOU, Neb Sarai, Saket G Block, Ambedkar Nagar, Khanpur-Deoli, Sangam Vihar-Tigri, Maa Anandmayee Marg, Tughlakabad Railway Colony and Tughlakabad.\""
+
+[[sources]]
+id = "pib2019"
+title = "PIB, 7 March 2019: Cabinet approves Delhi Metro's Phase-4 project"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1567786"
+where = "\"Aerocity to Tughlakabad - 15 Stations (Aerocity, Mahipalpur, Vasantkunj Sector-D, Masoodpur, Kishangarh, Mehrauli, Lado Sarai, Saket, Saket G Block, Ambedkar Nagar, Khanpur, Tigri, Anandmayee Marg Junction, Tughlakabad Rly. Colony, Tughlakabad)\" (the first alignment)"
+
+[[sources]]
+id = "rs2648"
+title = "Rajya Sabha Unstarred Q.2648 (11 December 2019): Phase 4 of Delhi Metro project"
+url = "https://bucketapi.rajyasabha.digital/public-bucket/rsdebate/assetstore/40/20/67/40206753830172326246621765151680635338?response-content-type=application%2Fpdf&response-content-disposition=inline%3B+filename%3D%2240206753830172326246621765151680635338.pdf%22"
+where = "\"Aerocity to Tughlakabad (20.201 km.)\" (the length sanctioned in March 2019, before the realignment)"
+
+[[sources]]
+id = "eia2020"
+title = "DMRC: Revised Environmental Impact Assessment for Phase IV Priority Corridors of Delhi Metro (June 2020), disclosed by JICA"
+url = "https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/c8h0vm0000f88o6o-att/c8h0vm0000f88o9f.pdf"
+where = "Table 2.2: \"Aero City to Tughlakabad 23.622\"; Table 2.3: underground 19.343 km, elevated 4.279 km; section 2.1.3: \"It emerges out from underground section to elevated section between km 11.715 and km 11.866\""
+
+[[sources]]
+id = "eia2020add"
+title = "DMRC: Addendum to the Revised EIA for Priority Corridors of Delhi Metro Phase IV (JICA environmental review)"
+url = "https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/c8h0vm0000f88o6o-att/c8h0vm0000fgpcf4.pdf"
+where = "2.2.3 Alternative 1: \"originates from Aero City; adjacent to an existing station on the Airport Express line ... terminates at Tughlakabad where it has passenger interchange with existing Tughlakabad Station of Line-6 ... It emerges out from underground section to elevated section after Neb Sarai Station. The first elevated station is Saket-G Block ... The existing depot at Sarita Vihar will be augmented\""
+
+[[sources]]
+id = "pib2024"
+title = "PIB, 13 March 2024: Cabinet approves two corridors of Delhi Metro Phase-IV (Lajpat Nagar to Saket G-Block, Inderlok to Indraprastha)"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2014128"
+where = "\"Eight new interchange stations will come up on these corridors at Inderlok, Nabi Karim, New Delhi, Delhi Gate, Indraprastha, Lajpat Nagar, Chirag Dilli and Saket G Block\""
+
+[[sources]]
+id = "mon2024q3"
+title = "DMRC: Result of Environmental Monitoring, Delhi MRTS Phase 4 (2024 Q3), disclosed by JICA"
+url = "https://www.jica.go.jp/english/about/policy/environment/id/asia/south/a_b_fi/india/__icsFiles/afieldfile/2025/02/28/DelhiMetroPhase4_ResulfofMonitoring2024Q3.pdf"
+where = "package locations: \"DC-08 (Aerocity to Kishangarh)(UG)\", \"DC-09 (Hauz Rani Ramp to Chhatarpur)(UG)\", \"DC-04 (Sangam Vihar to Saket G Block) (Elevated)\", \"DC-07 (Airforce station to Tuglakabad) (UG)\""
+
+[[sources]]
+id = "pkg"
+title = "Our package records (config/metro_packages.toml: the Phase 4 contract table of The Metro Rail Guy, tier \"specialist\"): package titles and contractors, text only"
+where = "DC-08 \"Aerocity to Kishangarh, 6.11 km underground section with 4 stations\" (J Kumar Infraprojects); DC-09 \"Kishangarh – Saket Ramp, 6.88 km underground section with 4 stations\" (Larsen & Toubro); DC-04 \"Sangam Vihar to Saket G-Block, 4.280 km double-decker viaduct with 4 stations\" (YFC Projects); DC-07 \"Sangam Vihar to Sarita Vihar Depot, 6.981 km underground section with 3 stations\" (Afcons Infrastructure)"
+
+[[lines]]
+id = "golden"
+name = "Golden Line: Aerocity – Tughlakabad"
+metro_line = "dmrc-golden-line"
+official_km = 23.622
+km_source = "eia2020"
+# the corridor's ways on OpenStreetMap, whatever their railway tag: proposed (Domestic Airport – Chhatarpur), works
+# in tunnel (Chhatarpur – Saket ramp), works on viaduct (Saket ramp – Tughlakabad). The stretch beyond Aerocity to
+# Terminal 1 (Phase V-A) is left off: the line is taken between its own end stations only.
+osm_ways = [538930435, 1572095327, 538930436]
+structure = "underground"
+
+stations = [
+  { name = "Delhi Aerocity", source = ["rs2794", "eia2020add"], osm = "node/5215706930", interchange = ["Airport Express Line"], note = "the corridor \"originates from Aero City; adjacent to an existing station on the Airport Express line\" (eia2020add)" },
+  { name = "Mahipalpur", source = ["rs2794", "pib2019"], osm = "node/5215706939" },
+  { name = "Vasant Kunj", source = ["rs2794"], osm = "node/5215706463", note = "named \"Vasantkunj Sector D\" on OpenStreetMap; \"Vasantkunj Sector-D\" in pib2019" },
+  { name = "Kishangarh", source = ["rs2794", "pib2019"], near = "node/2691322825" },
+  { name = "Chhatarpur", source = ["rs2794"], near = "node/7018316592", note = "placed from the Yellow Line's Chhatarpur station on OpenStreetMap (no official document in our records calls it an interchange)" },
+  { name = "Chhatarpur Mandir", source = ["rs2794"], near = "node/11690659985" },
+  { name = "IGNOU", source = ["rs2794"], near = "way/263675056", snap_m = 1200, note = "the line runs under IGNOU Road; placed at the point of the line nearest the university's grounds (about 1 km away)" },
+  { name = "Neb Sarai", source = ["rs2794"], near = "node/5975711575" },
+  { name = "Saket G Block", source = ["rs2794", "pib2019", "pib2024"], osm = "node/5215706162", interchange = ["Lajpat Nagar – Saket G Block line (Phase IV)"] },
+  { name = "Ambedkar Nagar", source = ["rs2794", "pib2019"], osm = "node/5215706466" },
+  { name = "Khanpur-Deoli", source = ["rs2794"], near = "node/786590778", note = "\"Khanpur\" in pib2019" },
+  { name = "Sangam Vihar-Tigri", source = ["rs2794"], osm = "node/5215707001", note = "named \"Tigri\" on OpenStreetMap and in pib2019" },
+  { name = "Maa Anandmayee Marg", source = ["rs2794"], osm = "node/5215707036", note = "\"Anandmayee Marg Junction\" in pib2019; \"Anandamayee Marg\" on OpenStreetMap" },
+  { name = "Tughlakabad Railway Colony", source = ["rs2794", "pib2019"], osm = "node/5215707045" },
+  { name = "Tughlakabad", source = ["rs2794", "pib2019", "eia2020add"], near = "node/1835677720", interchange = ["Violet Line"], note = "placed from the Violet Line's Tughlakabad station on OpenStreetMap; \"passenger interchange with existing Tughlakabad Station of Line-6\" (eia2020add)" },
+]
+
+# where the line leaves the tunnel for the viaduct: OpenStreetMap's tunnel way meets its viaduct way there, and DMRC
+# puts it between km 11.715 and km 11.866 (checked below, not forced)
+[[lines.marks]]
+id = "ramp-saket"
+kind = "ramp"
+name = "Saket ramp"
+osm_junction = [1572095327, 538930436]
+source = ["eia2020", "eia2020add"]
+note = "DMRC's monitoring report calls it the \"Hauz Rani Ramp\" (mon2024q3)"
+
+[[lines.marks]]
+id = "ramp-tigri"
+kind = "ramp"
+name = "Sangam Vihar ramp"
+after_mark = "ramp-saket"
+km = 4.279
+km_note = "the elevated length in DMRC's EIA, Table 2.3"
+between = ["Sangam Vihar-Tigri", "Maa Anandmayee Marg"]
+source = ["eia2020"]
+
+[[lines.marks]]
+id = "depot"
+kind = "depot"
+name = "Sarita Vihar Depot"
+osm = "way/158400679"
+source = ["eia2020add"]
+note = "the existing Violet Line depot, augmented for this line (eia2020add)"
+
+[[lines.packages]]
+code = "DC-08"
+from = "Delhi Aerocity"
+to = "Kishangarh"
+title = "Aerocity to Kishangarh, underground section with 4 stations"
+km = 6.11
+contractor = "J Kumar Infraprojects"
+record = "tmrg:9a4e5cbe86"
+kind = "underground"
+source = ["mon2024q3", "pkg"]
+
+[[lines.packages]]
+code = "DC-09"
+from = "Kishangarh"
+to = "ramp-saket"
+title = "Kishangarh to the Saket ramp, underground section with 4 stations"
+km = 6.88
+contractor = "Larsen & Toubro"
+record = "tmrg:f97398f554"
+kind = "underground"
+source = ["mon2024q3", "pkg"]
+
+[[lines.packages]]
+code = "DC-04"
+from = "ramp-saket"
+to = "ramp-tigri"
+title = "Saket G Block to Sangam Vihar, double-decker viaduct with 4 stations"
+km = 4.28
+contractor = "YFC Projects"
+record = "tmrg:cf04f43efb"
+kind = "elevated"
+source = ["mon2024q3", "pkg"]
+
+[[lines.packages]]
+code = "DC-07"
+from = "ramp-tigri"
+to = "Tughlakabad"
+title = "Sangam Vihar to Tughlakabad (and on to Sarita Vihar Depot), underground section with 3 stations"
+km = 6.981
+contractor = "Afcons Infrastructure"
+record = "tmrg:c249e6bf2e"
+kind = "underground"
+source = ["mon2024q3", "pkg"]
+
+[[lines.chainages]]
+what = "ramp-saket"
+km = 11.79
+source = "eia2020"
+note = "between km 11.715 and km 11.866"

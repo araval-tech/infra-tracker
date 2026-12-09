@@ -204,7 +204,9 @@ def metro_way(tags) -> bool:
     if rw in ("construction", "proposed", "planned", "abandoned_construction"):
         kind = tags.get("construction") or tags.get("proposed") or tags.get("construction:railway") or \
             tags.get("proposed:railway") or ""
-        return kind in METRO_KINDS or _metroish(tags)
+        # works of no stated kind are kept when named ("Tughlakabad to Domestic Airport (Phase-4)", the Golden
+        # Line's underground stretch): a spec ties them to its line by name and position, never the scan
+        return kind in METRO_KINDS or _metroish(tags) or (not kind and bool(tags.get("name") or tags.get("name:en")))
     return rw == "rail" and _metroish(tags)
 
 

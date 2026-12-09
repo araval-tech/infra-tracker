@@ -1716,7 +1716,20 @@
       "drawn": "Solid: route from {agency}’s tender drawings.",
       "estimate": "Dashed: our estimate from the stations {agency} names.",
       "osm": "Dashed: the line as OpenStreetMap contributors propose it.",
-      "credit": "Map data © OpenStreetMap contributors."
+      "credit": "Map data © OpenStreetMap contributors.",
+      "works": "Long dashes: the line as OpenStreetMap contributors map its works.",
+      "stations": "Station names from {agency}; positions from OpenStreetMap, faint rings where we estimated them."
+    },
+    "pkg": {
+      "bar": "Contract packages",
+      "whole": "Whole line",
+      "starts": "{code} starts: {place}",
+      "ends": "{code} ends: {place}",
+      "title": "Package {code}: {from} – {to}.",
+      "km": "{km} km as drawn",
+      "record": "(our records: {km} km)",
+      "stations": "Stations: {names}",
+      "contractor": "Contractor: {name}"
     }
   },
   "rail": {
@@ -3469,7 +3482,13 @@
       "planned": "Not started",
       "fast": "Fast train",
       "drawn": "Route from tender drawings",
-      "est": "Our estimate"
+      "est": "Our estimate",
+      "track": "Track in place (OpenStreetMap)",
+      "works": "Being built, as mapped on OpenStreetMap",
+      "interchange": "Interchange",
+      "station_est": "Station, position estimated",
+      "ramp": "Ramp",
+      "depot": "Depot"
     },
     "fill": {
       "all": "Open end to end.",

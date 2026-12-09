@@ -16,7 +16,7 @@ import type {Tier} from '@/lib/tier';
 import {km, type FxLine, type LL, type TransitData} from '@/lib/transit';
 
 const SRC = {lines: 'w2t-lines', stn: 'w2t-stn', trains: 'w2t-trains'} as const;
-const LAYERS = ['w2t-casing', 'w2t-done', 'w2t-approx', 'w2t-unk', 'w2t-plan', 'w2t-build', 'w2t-open', 'w2t-ties', 'w2t-stn', 'w2t-trains'];
+const LAYERS = ['w2t-casing', 'w2t-done', 'w2t-approx', 'w2t-unk', 'w2t-plan', 'w2t-build', 'w2t-est', 'w2t-drawn', 'w2t-works', 'w2t-open', 'w2t-ties', 'w2t-stn-x', 'w2t-mark', 'w2t-stn', 'w2t-trains'];
 /** the overlay's own strokes (kept for taps, hover and labels, drawn here instead) */
 const OV_HIDE: [string, string[]][] = [
   ['ov-casing', ['line-opacity']],
@@ -265,7 +265,7 @@ export class TransitScene {
     };
     const sf = cssVar('--surface');
     const kIs = (...k: string[]) => ['in', ['get', 'k'], ['literal', k]];
-    add({id: 'w2t-casing', type: 'line', source: SRC.lines, filter: ['all', kIs('open', 'build', 'late', 'drawn', 'est'), ['!=', ['get', 'a'], 1]], layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': sf, 'line-width': zw(3.6), 'line-opacity': 0.92}});
+    add({id: 'w2t-casing', type: 'line', source: SRC.lines, filter: ['all', kIs('open', 'build', 'late', 'drawn', 'est', 'track', 'works'), ['!=', ['get', 'a'], 1]], layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': sf, 'line-width': zw(3.6), 'line-opacity': 0.92}});
     add({id: 'w2t-done', type: 'line', source: SRC.lines, filter: kIs('done'), layout: {'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': zw(1), 'line-dasharray': [2.5, 2.5], 'line-opacity': 0.55}});
     add({id: 'w2t-approx', type: 'line', source: SRC.lines, filter: kIs('approx'), layout: {'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': zw(1.6), 'line-dasharray': [0.9, 1.4], 'line-opacity': 0.6}});
     add({id: 'w2t-unk', type: 'line', source: SRC.lines, filter: kIs('unk'), layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': zw(1.5), 'line-dasharray': [0.1, 2], 'line-opacity': 0.85}});
@@ -273,14 +273,45 @@ export class TransitScene {
     add({id: 'w2t-build', type: 'line', source: SRC.lines, filter: kIs('build', 'late'), layout: {'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': zw(2), 'line-dasharray': [2, 1.3], 'line-opacity': ['case', ['==', ['get', 'a'], 1], 0.55, 0.95]}});
     // a drawn corridor: the agency's tender drawings solid, our estimate dashed (corridor_lines.py)
     add({id: 'w2t-est', type: 'line', source: SRC.lines, filter: kIs('est'), layout: {'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': zw(2), 'line-dasharray': [2, 1.3], 'line-opacity': 0.95}});
-    add({id: 'w2t-drawn', type: 'line', source: SRC.lines, filter: kIs('drawn'), layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': zw(2)}});
+    add({id: 'w2t-drawn', type: 'line', source: SRC.lines, filter: kIs('drawn', 'track'), layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': zw(2)}});
+    // a line mapped station by station: works or a proposal as OpenStreetMap contributors map them, in long dashes
+    add({id: 'w2t-works', type: 'line', source: SRC.lines, filter: kIs('works'), layout: {'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': zw(2.2), 'line-dasharray': [3.4, 1.4], 'line-opacity': 0.95}});
     add({id: 'w2t-open', type: 'line', source: SRC.lines, filter: kIs('open'), layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': zw(2), 'line-opacity': ['case', ['==', ['get', 'a'], 1], 0.6, 1]}});
     // the railway symbol on fast-train lines: --surface ties along the middle of the open stretch
     add({id: 'w2t-ties', type: 'line', source: SRC.lines, filter: ['all', kIs('open'), ['==', ['get', 'fam'], 'fast'], ['!=', ['get', 'a'], 1]], layout: {'line-join': 'round'}, paint: {'line-color': sf, 'line-width': zw(0.75), 'line-dasharray': [2, 2]}});
+    // interchanges (a line mapped station by station): an ink ring around the station's own
+    add({
+      id: 'w2t-stn-x',
+      type: 'circle',
+      source: SRC.stn,
+      filter: ['==', ['get', 'x'], 1],
+      paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, ['*', 3, ['get', 'r']], 10.5, ['*', 4.6, ['get', 'r']], 13, ['*', 7.2, ['get', 'r']]],
+        'circle-color': sf,
+        'circle-stroke-color': colourOf('--ink'),
+        'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 8, 1.2, 12, 2],
+      },
+    });
+    // ramps (a filled ink dot on the line) and depots (an ink ring beside it), where official documents give them
+    add({
+      id: 'w2t-mark',
+      type: 'circle',
+      source: SRC.stn,
+      filter: ['has', 'mk'],
+      paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, ['*', 1.6, ['get', 'r']], 12, ['*', 3.4, ['get', 'r']], 14, ['*', 5, ['get', 'r']]],
+        'circle-color': ['case', ['==', ['get', 'mk'], 'ramp'], colourOf('--ink'), sf],
+        'circle-stroke-color': ['case', ['==', ['get', 'mk'], 'ramp'], sf, colourOf('--ink')],
+        'circle-stroke-width': ['case', ['==', ['get', 'mk'], 'ramp'], 1.5, 2.4],
+        'circle-opacity': ['step', ['zoom'], 0, 10.5, 1],
+        'circle-stroke-opacity': ['step', ['zoom'], 0, 10.5, 1],
+      },
+    });
     add({
       id: 'w2t-stn',
       type: 'circle',
       source: SRC.stn,
+      filter: ['!', ['has', 'mk']],
       paint: {
         // interchanges and end stations from the city view, every station from 10 (the names follow the same zooms)
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, ['*', 1.8, ['get', 'r']], 10.5, ['*', 2.8, ['get', 'r']], 13, ['*', 4.8, ['get', 'r']]],
@@ -352,9 +383,14 @@ export class TransitScene {
       const k = t === Infinity ? 1 : spring((now - t) / 1000, SPRING.pop);
       const pr = (st.f.properties ?? {}) as Record<string, unknown>;
       const lines = String(pr.ln ?? '').split('|').filter(Boolean).length;
-      const key = Number(pr.t ?? 0) === 1 || lines > 1 || this.data.fam === 'fast';
+      const x = Number(pr.x ?? 0) === 1;
+      const key = Number(pr.t ?? 0) === 1 || lines > 1 || x || this.data.fam === 'fast';
       const col = fast ?? (String(pr.c ?? '') || neutral);
-      feats.push({type: 'Feature', properties: {c: col, r: Math.max(0, k), kz: key ? 1 : 0, so: Number(pr.o ?? 1) === 1 ? 1 : 0.5}, geometry: st.f.geometry});
+      // a mapped line's estimated station positions: a fainter ring (the legend says so)
+      const so = pr.e === 1 ? 0.45 : Number(pr.o ?? 1) === 1 ? 1 : 0.5;
+      const props: Record<string, unknown> = {c: col, r: Math.max(0, k), kz: key ? 1 : 0, so, x: x ? 1 : 0};
+      if (pr.mk) props.mk = pr.mk;
+      feats.push({type: 'Feature', properties: props, geometry: st.f.geometry});
     });
     return {type: 'FeatureCollection', features: feats};
   }
@@ -580,6 +616,10 @@ export class TransitScene {
     this.map.setPaintProperty('w2t-casing', 'line-color', sf);
     this.map.setPaintProperty('w2t-ties', 'line-color', sf);
     this.map.setPaintProperty('w2t-stn', 'circle-color', sf);
+    this.map.setPaintProperty('w2t-stn-x', 'circle-color', sf);
+    this.map.setPaintProperty('w2t-stn-x', 'circle-stroke-color', colourOf('--ink'));
+    this.map.setPaintProperty('w2t-mark', 'circle-color', ['case', ['==', ['get', 'mk'], 'ramp'], colourOf('--ink'), sf]);
+    this.map.setPaintProperty('w2t-mark', 'circle-stroke-color', ['case', ['==', ['get', 'mk'], 'ramp'], sf, colourOf('--ink')]);
     this.map.setPaintProperty('w2t-trains', 'circle-color', colourOf('--ink'));
     this.map.setPaintProperty('w2t-trains', 'circle-stroke-color', sf);
     for (const [id, props] of OV_HIDE) if (this.map.getLayer(id)) for (const p of props) this.map.setPaintProperty(id, p as 'line-opacity', 0);

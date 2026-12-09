@@ -1,0 +1,173 @@
+"""A metro line mapped station by station (corridor_mapped.py): official names, positions by preference, the line
+from OpenStreetMap ways whatever their tag with estimates between, packages and marks. Synthetic data only."""
+import json
+
+import pytest
+
+from infra_tracker import corridor_draw as D
+from infra_tracker import corridor_lines as L
+from infra_tracker import corridor_mapped as M
+
+LAT = 28.5
+DX = 0.01  # about 0.98 km of longitude at this latitude
+
+
+def _xy(k):  # a point k steps east along the line
+    return [77.0 + k * DX, LAT]
+
+
+def _metro():
+    return {
+        "ways": [
+            # proposed, from a stub beyond the first station (an extension the line leaves off) to station 2
+            {"id": 1, "tags": {"railway": "proposed", "proposed": "subway", "name": "A to C (Phase 4)"},
+             "coords": [_xy(-1), _xy(0), _xy(1), _xy(2)]},
+            # works in tunnel, station 2 to the ramp (a way of no stated kind: kept because it is named)
+            {"id": 2, "tags": {"railway": "construction", "tunnel": "yes", "name": "A to C (Phase 4)"},
+             "coords": [_xy(2), _xy(3)]},
+            # works on viaduct, the ramp to a little short of station 5: the last stretch is not mapped
+            {"id": 3, "tags": {"railway": "construction", "bridge": "construction", "name": "A to C (Phase 4)"},
+             "coords": [_xy(3), _xy(4), _xy(4.5)]},
+        ],
+        "stations": [
+            {"id": "node/10", "tags": {"railway": "construction", "construction": "station", "name": "Alpha"},
+             "lon": _xy(0)[0], "lat": LAT},
+            {"id": "node/11", "tags": {"railway": "construction", "construction": "station", "name": "Bravo stn"},
+             "lon": _xy(1)[0], "lat": LAT},
+        ],
+    }
+
+
+def _points():
+    return {
+        "node/20": {"id": "node/20", "name": "Charlie", "tag": "place=suburb", "lon": _xy(2)[0], "lat": LAT + 0.004},
+        "node/21": {"id": "node/21", "name": "Echo", "tag": "place=suburb", "lon": _xy(6)[0], "lat": LAT},
+        "way/30": {"id": "way/30", "name": "Echo Depot", "tag": "railway=depot", "lon": _xy(6.3)[0], "lat": LAT - 0.004},
+    }
+
+
+def _spec(**over):
+    line = {
+        "id": "l", "name": "Golden Line: Alpha – Echo", "metro_line": "test-line", "official_km": 5.9,
+        "km_source": "doc", "osm_ways": [1, 2, 3], "structure": "underground",
+        "stations": [
+            {"name": "Alpha", "source": "doc", "osm": "node/10", "interchange": ["Blue Line"]},
+            {"name": "Bravo", "source": "doc", "osm": "node/11"},
+            {"name": "Charlie", "source": "doc", "near": "node/20"},
+            {"name": "Delta", "source": "doc", "between": True},
+            {"name": "Echo", "source": "doc", "near": "node/21"},
+        ],
+        "marks": [{"id": "ramp", "kind": "ramp", "name": "Charlie ramp", "osm_junction": [2, 3], "source": "doc"},
+                  {"id": "depot", "kind": "depot", "name": "Echo Depot", "osm": "way/30", "source": "doc"}],
+        "packages": [{"code": "P-1", "from": "Alpha", "to": "Bravo", "km": 1.0, "source": "doc"},
+                     {"code": "P-2", "from": "Bravo", "to": "ramp", "km": 2.0, "contractor": "Builder Ltd",
+                      "source": "doc"},
+                     {"code": "P-3", "from": "ramp", "to": "Echo", "km": 3.0, "source": "doc"}],
+        "chainages": [{"what": "ramp", "km": 2.9, "source": "doc"}],
+    }
+    line.update(over)
+    return {"id": "test", "agency": "AG", "sources": [{"id": "doc", "title": "An official answer"}], "lines": [line]}
+
+
+def _build(**over):
+    fc, built = M.build(_spec(**over), _metro(), _points())
+    return fc, built[0]
+
+
+def test_curve_passes_through_every_station():
+    ctrl = [[77.0, 28.5], [77.01, 28.505], [77.02, 28.5], [77.03, 28.507]]
+    c = M.catmull_rom(ctrl)
+    for p in ctrl:
+        assert min(D.km_between(p, q) for q in c) < 0.001
+    assert D.line_km(c) < 1.3 * D.line_km(ctrl)
+
+
+def test_line_from_ways_whatever_the_tag_then_estimated_to_the_end():
+    fc, b = _build()
+    s = b["summary"]
+    kinds = [p["kind"] for p in b["pieces"]]
+    assert kinds[:-1] == ["osm"] * (len(kinds) - 1) and kinds[-1] == "estimate"
+    assert b["pieces"][-1]["from"].startswith("end of OpenStreetMap way") and b["pieces"][-1]["to"] == "Echo"
+    # the stub beyond Alpha is left off: the line starts at its first station
+    assert b["stations"][0]["chainage_km"] == 0.0
+    assert s["gaps"] == [] and s["check"] == "ok" and abs(s["diff_pct"]) < 15
+    assert s["km_by_kind"]["estimate"] == pytest.approx(1.47, abs=0.05)
+
+
+def test_positions_by_preference_and_sources_kept():
+    _fc, b = _build()
+    st = {s["name"]: s for s in b["stations"]}
+    assert st["Alpha"]["confidence"] == "osm" and "node/10" in st["Alpha"]["position_source"]
+    assert "Bravo stn" in st["Bravo"]["position_source"]       # OSM's own name kept beside the official one
+    assert st["Charlie"]["confidence"] == "estimate" and "put on the mapped line" in st["Charlie"]["position_source"]
+    assert st["Charlie"]["lat"] == pytest.approx(LAT, abs=1e-6)  # moved onto the way, not left at the suburb
+    assert st["Delta"]["confidence"] == "estimate"
+    lo, hi = st["Charlie"]["chainage_km"], st["Echo"]["chainage_km"]
+    assert st["Delta"]["chainage_km"] == pytest.approx((lo + hi) / 2, abs=0.002)
+    assert [s["order"] for s in b["stations"]] == [1, 2, 3, 4, 5]
+    assert st["Alpha"]["interchange"] == ["Blue Line"]
+
+
+def test_every_name_needs_an_official_source():
+    sp = _spec()
+    sp["lines"][0]["stations"][1]["source"] = "blog"
+    with pytest.raises(ValueError, match="unknown source"):
+        M.build(sp, _metro(), _points())
+    sp = _spec()
+    del sp["lines"][0]["stations"][1]["source"]
+    with pytest.raises(ValueError, match="no official source"):
+        M.build(sp, _metro(), _points())
+
+
+def test_marks_packages_and_chainage_checks():
+    fc, b = _build()
+    marks = {m["id"]: m for m in b["marks"]}
+    assert marks["ramp"]["chainage_km"] == pytest.approx(3 * 0.977, abs=0.03)   # where tunnel way meets viaduct way
+    assert "way 2" in marks["ramp"]["position_source"] and "tunnel=yes" in marks["ramp"]["position_source"]
+    assert marks["depot"]["on_line"] is False
+    pk = {p["code"]: p for p in b["packages"]}
+    # a station at a boundary belongs to the package that ends there; the first station to the first package
+    assert pk["P-1"]["stations"] == ["Alpha", "Bravo"]
+    assert pk["P-2"]["stations"] == ["Charlie"]
+    assert pk["P-2"]["to_name"] == "Charlie ramp" and pk["P-2"]["contractor"] == "Builder Ltd"
+    assert pk["P-3"]["stations"][-1] == "Echo"
+    assert sum(p["drawn_km"] for p in b["packages"]) == pytest.approx(b["summary"]["drawn_km"], abs=0.01)
+    c = b["summary"]["chainage_checks"][0]
+    assert c["what"] == "ramp" and c["diff_km"] == pytest.approx(c["drawn_km"] - 2.9)
+    feats = {f["properties"]["feature"] for f in fc["features"]}
+    assert feats == {"segment", "station", "mark", "package"}
+
+
+def test_visible_gaps_are_flagged():
+    a = [[77.0, LAT], [77.01, LAT]]
+    b = [[77.016, LAT], [77.03, LAT]]     # about 590 m on
+    g = M.gaps([a, b])
+    assert len(g) == 1 and 550 < g[0]["m"] < 650
+    assert M.gaps([a, [[77.0101, LAT], [77.02, LAT]]]) == []
+
+
+def test_corridor_lines_reads_a_mapped_line(tmp_path):
+    fc, _b = _build()
+    D.write(fc, tmp_path / "mapped.geojson")
+    c = L.load(tmp_path)["test-line"]
+    assert c["mapped"] and len(c["osm"]) >= 3 and len(c["estimate"]) == 1
+    assert [s["name"] for s in c["stations"]] == ["Alpha", "Bravo", "Charlie", "Delta", "Echo"]
+    assert [p["code"] for p in c["packages"]] == ["P-1", "P-2", "P-3"] and len(c["marks"]) == 2
+    g = L.as_geom("test-line", c)
+    assert g["corridor"]["mapped"] and g["corridor"]["stations"][0]["interchange"] == ["Blue Line"]
+
+
+def test_street_context_keeps_roads_and_places_near_the_line():
+    osm = {"roads": [{"id": 1, "hw": "primary", "name": "Main Road", "nodes": [[1, 77.0, 28.49], [2, 77.05, 28.49]]},
+                     {"id": 2, "hw": "residential", "name": "Lane", "nodes": [[3, 77.0, 28.5], [4, 77.01, 28.5]]},
+                     {"id": 3, "hw": "trunk", "name": "Far Road", "nodes": [[5, 78.0, 29.0], [6, 78.1, 29.0]]}],
+           "points": [{"name": "Charlie", "tag": "place=suburb", "lon": 77.02, "lat": 28.5},
+                      {"name": "Cafe", "tag": "amenity=cafe", "lon": 77.02, "lat": 28.5}]}
+    ctx = M.context([_xy(0), _xy(5)], osm)
+    assert [r[1] for r in ctx["roads"]] == ["Main Road"] and ctx["roads"][0][0] == 1
+    assert ctx["places"] == [["Charlie", 0, 77.02, 28.5]]
+
+
+def test_write_context(tmp_path):
+    p = M.write_context("x", {"roads": [], "places": []}, tmp_path)
+    assert json.loads(p.read_text()) == {"roads": [], "places": []}

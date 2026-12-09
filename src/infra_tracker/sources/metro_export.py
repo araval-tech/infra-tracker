@@ -38,6 +38,8 @@ DIR = "metro"
 INDEX = f"{DIR}/index.json"
 LINES_MIN = f"{DIR}/lines.min.json"
 CARD = DIR + "/lines/{id}.json"
+CONTEXT = DIR + "/context/{id}.json"  # streets and locality names around a line mapped station by station
+CONTEXT_SRC = config.REPO_ROOT / "data" / "corridors" / "context"
 PACKAGES = f"{DIR}/packages.json"  # contract 2.13: contract packages per line (sources/metro_packages.py)
 AWARDS = f"{DIR}/awards.json"  # contract 2.9: metro corporations' awarded-tenders pages (sources/metro_corp_tenders.py)
 GEO_LINES = "geo/metro.geojson"
@@ -397,21 +399,51 @@ def card(r: dict, a: dict, hist: list, events: list, stations: list, cat: mc.Cat
                       "length_km": a.get("route_length_km"), **(ODBL if a.get("route") != "none" else {}),
                       "osm_data_as_of": (freshness.get("osm") or {}).get("osm_base"),
                       # a drawn corridor (corridor_lines.py): the agency's tender-drawing parts and our estimate
-                      **({"corridor": _corridor_block(a["route_corridor"])} if a.get("route_corridor") else {})},
+                      **({"corridor": _corridor_block(a["route_corridor"], r.get("native_id"))} if a.get("route_corridor") else {})},
             "unverified": [{**u, "note": plain.t("metro.unverified")} for u in a.get("unverified") or []],
         },
     }
 
 
-def _corridor_block(c: dict) -> dict:
-    """map.route.corridor: official parts (solid) and estimated parts (dashed), simplified for display."""
+def _corridor_block(c: dict, line_id: str | None = None) -> dict:
+    """map.route.corridor: official parts (solid) and estimated parts (dashed), simplified for display. A line mapped
+    station by station (corridor_mapped.py) adds finished track (solid), its stations with where each position comes
+    from, ramps and depots, its contract packages (ends, length, contractor, box) and the street context file."""
     def parts(xs):
         g = geo.simplify_lines({"type": "MultiLineString", "coordinates": xs}, 2e-5, 6) if xs else None
         return [list(p) for p in geo.line_parts(g)] if g else []
-    return {"official": parts(c.get("official") or []), "estimate": parts(c.get("estimate") or []),
-            "osm": parts(c.get("osm") or []),
-            "agency": c.get("agency"), "official_km": c.get("official_km"), "sources": c.get("sources") or [],
-            "files": c.get("files") or []}
+    out = {"official": parts(c.get("official") or []), "estimate": parts(c.get("estimate") or []),
+           "osm": parts(c.get("osm") or []),
+           "agency": c.get("agency"), "official_km": c.get("official_km"), "sources": c.get("sources") or [],
+           "files": c.get("files") or []}
+    if not c.get("mapped"):
+        return out
+    r5 = lambda v: round(v, 5)  # noqa: E731
+
+    def box(pts):
+        xs, ys = [q[0] for q in pts], [q[1] for q in pts]
+        return [r5(min(xs)), r5(min(ys)), r5(max(xs)), r5(max(ys))]
+    out["track"] = parts(c.get("track") or [])
+    out["stations"] = [{"name": s["name"], "lon": r5(s["lon"]), "lat": r5(s["lat"]), "conf": s.get("confidence"),
+                        "km": s.get("chainage_km"), "x": s.get("interchange") or [],
+                        "pos": s.get("position_source")} for s in c.get("stations") or []]
+    out["marks"] = [{"id": m.get("id"), "kind": m.get("kind"), "name": m.get("name"), "lon": r5(m["lon"]),
+                     "lat": r5(m["lat"]), "km": m.get("chainage_km"), "on_line": m.get("on_line")}
+                    for m in c.get("marks") or []]
+    out["packages"] = []
+    for k in c.get("packages") or []:
+        pts = k.get("coords") or []
+        if len(pts) < 2:
+            continue
+        out["packages"].append({"code": k["code"], "title": k.get("title"), "from": k.get("from"), "to": k.get("to"),
+                                "km": k.get("drawn_km"), "record_km": k.get("tender_km"),
+                                "contractor": k.get("contractor"), "stations": k.get("stations") or [],
+                                "kind": k.get("kind"), "bbox": box(pts),
+                                "ends": [[r5(pts[0][0]), r5(pts[0][1])], [r5(pts[-1][0]), r5(pts[-1][1])]],
+                                "parts": parts([pts])})
+    if line_id and (CONTEXT_SRC / f"{line_id}.json").exists():
+        out["context"] = CONTEXT.format(id=line_id)
+    return out
 
 
 def min_row(r: dict, a: dict, c: dict) -> dict:
@@ -643,6 +675,9 @@ def build(eng, today: date | None = None, cat: mc.Catalogue | None = None) -> di
                                    tenders=tenders_by_line.get(r["public_id"], []))
         cards[r["id"]] = c
         files[CARD.format(id=r["public_id"])] = c
+        ctx = ((c["metro"].get("route") or {}).get("corridor") or {}).get("context")
+        if ctx and ctx not in files:  # the streets around a line mapped station by station (corridor_mapped.py)
+            files[ctx] = json.loads((CONTEXT_SRC / Path(ctx).name).read_text(encoding="utf-8"))
     order = sorted(rows, key=lambda r: ((r.get("attrs") or {}).get("city") or "", r.get("name") or ""))
     mins = [min_row(r, r.get("attrs") or {}, cards[r["id"]]) for r in order]
     files[LINES_MIN] = {"contract_version": contract_version(), "generated_at": _iso_now(), "count": len(mins), "rows": mins}

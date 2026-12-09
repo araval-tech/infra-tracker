@@ -48,7 +48,7 @@ export function metroOverlay(lines: MetroLine[], t: T): Overlay {
     if (l.route.status === 'corridor' && l.route.corridor) {
       // a drawn corridor: the agency's tender-drawing parts drawn plain, our estimate as an approximate line
       const tip = [l.short, t('metro.status.' + l.status.key)].join(t('list.dot'));
-      const {official} = l.route.corridor;
+      const official = [...l.route.corridor.official, ...(l.route.corridor.track ?? [])];
       const estimate = [...l.route.corridor.estimate, ...(l.route.corridor.osm ?? [])];
       if (official.length) features.push({type: 'Feature', properties: {id: l.id, c: l.colour ?? '', a: 0, d: 1, tip}, geometry: {type: 'MultiLineString', coordinates: official}});
       if (estimate.length) features.push({type: 'Feature', properties: {id: l.id, c: l.colour ?? '', a: 1, d: 1, tip: [tip, t('map.approx_tip')].join(t('list.dot'))}, geometry: {type: 'MultiLineString', coordinates: estimate}});
@@ -57,6 +57,18 @@ export function metroOverlay(lines: MetroLine[], t: T): Overlay {
       features.push({type: 'Feature', properties: {id: l.id, c: l.colour ?? '', a: l.route.status === 'approximate' ? 1 : 0, d, tip: [l.short, t('metro.status.' + l.status.key), l.route.status === 'approximate' ? t('map.approx_tip') : null].filter(Boolean).join(t('list.dot'))}, geometry: l.geometry});
     }
     const ends = terminalNames(l);
+    const mapped = l.route.status === 'corridor' ? l.route.corridor : null;
+    if (mapped?.stations?.length) {
+      // a line mapped station by station: its own stations in order (interchanges ringed, estimated positions
+      // fainter), then its ramps and depots
+      const st = mapped.stations;
+      st.forEach((s, i) => {
+        const end = i === 0 || i === st.length - 1;
+        points.push({type: 'Feature', properties: {n: s.name, c: l.colour ?? '', o: 0, ln: l.short, lc: l.colour ?? '', lid: l.id, t: end ? 1 : 0, x: s.x.length ? 1 : 0, xs: s.x.join('|'), e: s.conf === 'estimate' ? 1 : 0}, geometry: {type: 'Point', coordinates: [s.lon, s.lat]}});
+      });
+      for (const m of mapped.marks ?? []) points.push({type: 'Feature', properties: {n: m.name, c: l.colour ?? '', o: 0, ln: l.short, lc: l.colour ?? '', lid: l.id, t: 0, mk: m.kind}, geometry: {type: 'Point', coordinates: [m.lon, m.lat]}});
+      continue;
+    }
     for (const [x, y, n, o] of l.stations_geo) {
       // one dot per station: an interchange lists every line it serves (hover / tap shows them)
       const k = n.toLowerCase() + '|' + x.toFixed(2) + '|' + y.toFixed(2);

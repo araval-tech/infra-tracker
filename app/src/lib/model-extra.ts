@@ -275,7 +275,23 @@ export type MetroLine = {
     km: number | null;
     /** a drawn corridor: parts from the agency's tender drawings (solid), our estimate and OpenStreetMap contributors'
      *  proposed line (both dashed) */
-    corridor?: {official: [number, number][][]; estimate: [number, number][][]; osm?: [number, number][][]; agency: string | null} | null;
+    corridor?: {
+      official: [number, number][][];
+      estimate: [number, number][][];
+      osm?: [number, number][][];
+      agency: string | null;
+      /** a line mapped station by station (backend corridor_mapped.py): finished track as OpenStreetMap maps it */
+      track?: [number, number][][];
+      /** its stations in order: conf 'official' | 'osm' | 'estimate' (where the position comes from), x the lines it
+       *  meets (an interchange) */
+      stations?: {name: string; lon: number; lat: number; conf: string | null; km: number | null; x: string[]}[];
+      /** ramps (tunnel to viaduct) and depots, where official documents give them */
+      marks?: {id: string; kind: 'ramp' | 'depot'; name: string; lon: number; lat: number; on_line: boolean}[];
+      /** contract packages: their ends, drawn length, contractor and box (the close-up view) */
+      packages?: MappedPackage[];
+      /** the streets and locality names around the line (data path, fetched by the map) */
+      context?: string | null;
+    } | null;
   };
   unverified: {field: string; value: string; note: Msg | null; kind: string | null; url: string | null}[];
   dq: {headline: Msg | null; flags: Msg[]} | null;
@@ -508,3 +524,18 @@ export type TenderSummary = {
 export type CorridorRow = {slug: string; name: string; kind: string; kind_label: Msg | null; parent: string | null; states: string[]; packages: number; works: number; parts: RollupPart[]; late: number; recon: boolean; aliases: string[]};
 
 export type Pages = {p: string[]; c: string[]; m: string[]; mc: string[]; r: string[]; t: string[]};
+
+/** One contract package of a line mapped station by station (map.route.corridor.packages). */
+export type MappedPackage = {
+  code: string;
+  title: string | null;
+  from: string | null;
+  to: string | null;
+  km: number | null;
+  record_km: number | null;
+  contractor: string | null;
+  stations: string[];
+  bbox: [number, number, number, number];
+  ends: [number, number][];
+  parts: [number, number][][];
+};

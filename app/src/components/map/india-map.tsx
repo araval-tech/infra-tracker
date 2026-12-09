@@ -99,6 +99,12 @@ type Props = {
   onClosePopup?: () => void;
   /** station names: 'always' on metro pages (from zoom 10.5), 'zoom' on the home map (from zoom 11.5) */
   stationLabels?: 'always' | 'zoom' | null;
+  /** locality names around a line mapped station by station (its street context): placed with the towns, from
+   *  zoom 11 (rank 0) to 12.5 (rank 2) */
+  contextPlaces?: {name: string; rank: number; lon: number; lat: number}[] | null;
+  /** how far in the reader may zoom (default 12.5: there is no street basemap; a page that draws its own streets
+   *  allows more) */
+  maxZoom?: number;
   /** device tier (src/lib/tier.ts): 'high' with `relief` adds the globe and terrain */
   tier?: Tier;
   /** globe projection, terrain and hillshade (high tier only; the living map on the home page) */
@@ -320,7 +326,7 @@ export default function IndiaMap(props: Props) {
   live.current = props;
   const ready = useRef(false);
   const [isReady, setIsReady] = useState(false);
-  const [zoom, setZoom] = useState<{z: number; min: number; max: number}>({z: 0, min: 0, max: MAX_ZOOM});
+  const [zoom, setZoom] = useState<{z: number; min: number; max: number}>({z: 0, min: 0, max: props.maxZoom ?? MAX_ZOOM});
   const introState = useRef<{running: boolean; raf: number; timers: number[]}>({running: false, raf: 0, timers: []});
   const routeTowns = useRef<[number, number][]>([]); // project page: towns near the route, framed with it
   const lastFit = useRef<[number, number, number, number] | null>(null);
@@ -656,7 +662,7 @@ export default function IndiaMap(props: Props) {
         ...(relief ? {maxPitch: 60} : {maxBounds: boundsFor(live.current.insets, live.current.stage, live.current.topClear)}),
         cooperativeGestures: false,
         fadeDuration: 0,
-        maxZoom: MAX_ZOOM,
+        maxZoom: props.maxZoom ?? MAX_ZOOM,
         locale: {
           'CooperativeGesturesHandler.WindowsHelpText': t('map.hint_ctrl'),
           'CooperativeGesturesHandler.MacHelpText': t('map.hint_cmd'),
@@ -1993,10 +1999,15 @@ export default function IndiaMap(props: Props) {
       seen.add(k);
       // interchanges first (they matter most), then end stations, then open stations
       const lines = String(pr.ln ?? '').split('|').filter(Boolean).length;
-      const key = Number(pr.fast ?? 0) === 1 || lines > 1 || Number(pr.t ?? 0) === 1;
+      // a mapped line's interchanges (x) count as key stations; its ramps and depots (mk) are named last, closer in
+      const xc = Number(pr.x ?? 0) === 1;
+      // a package close-up's two ends ("DC-09 starts: Kishangarh"): named before everything else, at every zoom
+      const end = pr.mk === 'end';
+      const mk = !!pr.mk && !end;
+      const key = end || (!mk && (Number(pr.fast ?? 0) === 1 || lines > 1 || xc || Number(pr.t ?? 0) === 1));
       // OSM names some stations once per line ("Rajouri Garden (Pink Line)"): the dot already says which line
-      const text = stationLabel(n);
-      items.push({id: 'st:' + i, kind: 'station', text, lon: x, lat: y, minZoom: key ? keyZoom : minZoom, cls: 5, key, order: (lines > 1 ? 0 : Number(pr.t ?? 0) === 1 ? 500 : 1000) + (Number(pr.o ?? 1) === 1 ? 0 : 2000) + i});
+      const text = mk || end ? n : stationLabel(n);
+      items.push({id: 'st:' + i, kind: 'station', text, lon: x, lat: y, minZoom: end ? 0 : mk ? 12.5 : key ? keyZoom : minZoom, cls: 5, key, order: end ? -10 + i : mk ? 6000 + i : (lines > 1 || xc ? 0 : Number(pr.t ?? 0) === 1 ? 500 : 1000) + (Number(pr.o ?? 1) === 1 ? 0 : 2000) + i});
     });
     labels.setItems('station', items);
     labels.update(true);
@@ -2008,6 +2019,21 @@ export default function IndiaMap(props: Props) {
 
   // ---------------------------------------------------------------- labels: state names + cities and towns
   const stateFilterRef = useRef<((name: string | null) => ML.FilterSpecification) | null>(null);
+  const placeBase = useRef<LabelItem[]>([]);
+  /** the towns, and a mapped line's locality names (street context) after them: towns win a clash */
+  function withContext(base: LabelItem[]): LabelItem[] {
+    const ctx = live.current.contextPlaces ?? [];
+    if (!ctx.length) return base;
+    const n = base.length;
+    return [...base, ...ctx.map((c, i) => ({id: 'cx:' + i, kind: 'place' as const, text: c.name, lon: c.lon, lat: c.lat, minZoom: 11 + 0.75 * c.rank, cls: 4, order: n + i}))];
+  }
+  useEffect(() => {
+    const labels = labelsRef.current;
+    if (!labels || !placeBase.current.length) return;
+    labels.setItems('place', withContext(placeBase.current));
+    labels.update(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.contextPlaces]);
   function loadLabelData(labels: LabelLayer) {
     fetch(asset('geo/states.json'))
       .then((r) => (r.ok ? r.json() : []))
@@ -2039,7 +2065,8 @@ export default function IndiaMap(props: Props) {
           if (mine) local[lab] = mine;
           items.push({id: 'p:' + i, kind: 'place', text: pl.name[i], local, lon: pl.lon[i], lat: pl.lat[i], minZoom: pl.minZoom[i], cls: pl.cls[i], order: i});
         }
-        labels.setItems('place', items);
+        placeBase.current = items;
+        labels.setItems('place', withContext(items));
         applyRoute(labels);
         labels.update(true);
       })

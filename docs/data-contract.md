@@ -1,4 +1,4 @@
-# Citizen data contract v2.39
+# Citizen data contract v2.40
 
 Written by the backend (`uv run tracker citizen-export`, daily via `scripts/daily.sh`) into `app/public/data/`.
 This document is kept in git as `docs/data-contract.md`; every export copies it to `app/public/data/DATA_CONTRACT.md`
@@ -189,6 +189,10 @@ last 90 days (`tender_status.py`). Every count of live tenders follows (index / 
 `tender_out`). Project tender history gains the outcome `bids_closed` (the closing date passed; an award, lowest bid
 or re-tender still comes first); `closed` now means the source delisted the tender before its closing date (or gave
 none). The site says "Bids closed <date>" and keeps the closing date.
+2.40 (2026-12-09), additive only: metro lines mapped station by station (`corridor_mapped.py`, owner: "redo his
+way"): `metro.route.corridor` gains `track`, `stations`, `marks`, `packages` and `context`, and the export gains
+`metro/context/<line>.json` (see "Metro and RRTS (2.4)", `route`). Lines held back by their spec (`publish = false`)
+are not exported as routes.
 2.39 (2026-12-09), additive only (see "2.39: news articles and drawn metro corridors"): `news/` (the news articles
 the owner approved, their pictures; contract "news 2.0"), and metro routes drawn from `data/corridors/` where
 OpenStreetMap maps no line (`route` "corridor", `metro.route.corridor`).
@@ -835,7 +839,16 @@ metro {
                    attribution, osm_data_as_of, corridor?}   status "corridor": a line OpenStreetMap does not map, drawn
                    from data/corridors/ (corridor_lines.py); corridor {official [[[lon, lat]]] (the agency's tender
                    drawings: solid), estimate [[[lon, lat]]] (our estimate from the stations it names: dashed), agency,
-                   official_km, sources, files}
+                   official_km, sources, files}; 2.40, a line mapped station by station (corridor_mapped.py) adds
+                   track [[[lon, lat]]] (finished track as OpenStreetMap maps it: solid), osm (its works or proposal as
+                   OpenStreetMap contributors map them: dashed), stations [{name (from the official document the spec
+                   cites), lon, lat, conf ("official" agency coordinates | "osm" an OpenStreetMap station node | "estimate"),
+                   km (chainage along the drawn line), x [lines it meets: an interchange], pos (where the position comes
+                   from)}] in official order, marks [{id, kind "ramp" | "depot", name, lon, lat, km, on_line}],
+                   packages [{code, title, from, to, km (as drawn), record_km (our package record's length), contractor,
+                   stations [names], kind, bbox, ends [[lon, lat], [lon, lat]], parts}] and context (the path of
+                   metro/context/<line>.json: {bbox, roads [[class 0 trunk … 3 tertiary, name, [[lon, lat]]]],
+                   places [[name, rank 0-2, lon, lat]], attribution, source, made_at}, OpenStreetMap, ODbL)
   unverified      [{field, value, source, note}]          Wikipedia / OSM only: not shown as fact
   awards          [award] (2.9)   contracts on this line, newest first (see "Metro contract awards (2.9)")
   awards_wider    {project, system} (2.9)   how many more awards are recorded for the line's whole project(s) and

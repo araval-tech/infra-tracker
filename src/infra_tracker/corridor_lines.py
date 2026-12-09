@@ -65,9 +65,11 @@ def load(directory: Path | None = None, spec_dir: Path | None = None) -> dict[st
             lid, g = pr.get("metro_line"), f.get("geometry")
             if not lid or lid in lines or not g or not g.get("coordinates"):
                 continue
+            if pr.get("feature"):           # a line mapped station by station (corridor_mapped.py)
+                _mapped(out.setdefault(lid, _blank(pr)), pr, g, p)
+                continue
             parts = [g["coordinates"]] if g["type"] == "LineString" else list(g["coordinates"])
-            c = out.setdefault(lid, {"official": [], "estimate": [], "osm": [], "stations": [], "agency": pr.get("agency"),
-                                     "files": [], "sources": [], "packages": []})
+            c = out.setdefault(lid, _blank(pr))
             kind = "official" if not pr.get("estimated", True) else "osm" if pr.get("basis") == "osm" else "estimate"
             c[kind].extend(parts)
             rel = str(p.relative_to(config.REPO_ROOT)) if p.is_relative_to(config.REPO_ROOT) else str(p)
@@ -85,21 +87,64 @@ def load(directory: Path | None = None, spec_dir: Path | None = None) -> dict[st
                                           "confidence": s.get("confidence")})
     for c in out.values():
         c["official_km"] = round(sum(_km(x) for x in c["official"]), 2)
-        c["length_km"] = round(c["official_km"] + sum(_km(x) for x in c["estimate"] + c["osm"]), 2)
+        c["length_km"] = round(c["official_km"] + sum(_km(x) for x in c["estimate"] + c["osm"] + c["track"]), 2)
+        c["stations"].sort(key=lambda x: x.get("order") or 0)
     return out
+
+
+def _blank(pr: dict) -> dict:
+    return {"official": [], "estimate": [], "osm": [], "track": [], "stations": [], "agency": pr.get("agency"),
+            "files": [], "sources": [], "packages": [], "marks": [], "mapped": False}
+
+
+def _rel(p: Path) -> str:
+    return str(p.relative_to(config.REPO_ROOT)) if p.is_relative_to(config.REPO_ROOT) else str(p)
+
+
+def _mapped(c: dict, pr: dict, g: dict, path: Path) -> None:
+    """One feature of a station-by-station drawing: a piece of line (by kind), a station, a mark or a package."""
+    c["mapped"] = True
+    if _rel(path) not in c["files"]:
+        c["files"].append(_rel(path))
+    kind = pr["feature"]
+    if kind == "segment":
+        k = pr.get("kind")
+        c[{"official": "official", "track": "track", "osm": "osm"}.get(k, "estimate")].append(g["coordinates"])
+        if k in ("official", "track", "osm") and pr.get("source") and pr["source"] not in c["sources"]:
+            c["sources"].append(pr["source"])
+    elif kind == "station":
+        lon, lat = g["coordinates"]
+        c["stations"].append({"name": pr["name"], "lon": lon, "lat": lat, "confidence": pr.get("confidence"),
+                              "order": pr.get("order"), "chainage_km": pr.get("chainage_km"),
+                              "interchange": pr.get("interchange") or [],
+                              "position_source": pr.get("position_source"),
+                              "name_source": [x.get("title") for x in pr.get("name_source") or []]})
+    elif kind == "mark":
+        lon, lat = g["coordinates"]
+        c["marks"].append({"id": pr.get("id"), "kind": pr.get("kind"), "name": pr.get("name"), "lon": lon, "lat": lat,
+                           "chainage_km": pr.get("chainage_km"), "on_line": pr.get("on_line"),
+                           "position_source": pr.get("position_source")})
+    elif kind == "package":
+        c["packages"].append({"package": pr.get("code"), "code": pr.get("code"), "title": pr.get("title"),
+                              "from": pr.get("from_name"), "to": pr.get("to_name"),
+                              "from_km": pr.get("from_km"), "to_km": pr.get("to_km"),
+                              "drawn_km": pr.get("drawn_km"), "tender_km": pr.get("record_km"),
+                              "contractor": pr.get("contractor"), "stations": pr.get("stations") or [],
+                              "kind": pr.get("kind"), "coords": g["coordinates"], "estimated": True})
 
 
 def as_geom(line_id: str, c: dict) -> dict:
     """A metro_line_geoms-shaped record (what metro_registry reads) for one line's corridor drawing."""
-    geom = {"type": "MultiLineString", "coordinates": c["official"] + c["estimate"] + c.get("osm", [])}
+    geom = {"type": "MultiLineString", "coordinates": c["official"] + c.get("track", []) + c["estimate"] + c.get("osm", [])}
     text = json.dumps(geom, separators=(",", ":"))
     return {"line_id": line_id, "source": SOURCE, "osm_ids": [], "geometry": geom, "length_km": c["length_km"],
             "points": sum(len(x) for x in geom["coordinates"]), "geom_sha": hashlib.sha256(text.encode()).hexdigest(),
             "snapshot_id": None, "updated_at": None,
             "corridor": {"official": c["official"], "estimate": c["estimate"], "osm": c.get("osm", []),
-                         "agency": c.get("agency"),
+                         "track": c.get("track", []), "agency": c.get("agency"),
                          "official_km": c["official_km"], "files": c["files"], "sources": c["sources"],
-                         "packages": c["packages"]}}
+                         "packages": c["packages"], "stations": c["stations"] if c.get("mapped") else [],
+                         "marks": c.get("marks", []), "mapped": c.get("mapped", False)}}
 
 
 def as_stations(line_id: str, c: dict, status: str = "construction") -> list[dict]:
@@ -114,7 +159,7 @@ def merge(geoms: dict, stations: dict, corridors: dict | None = None) -> None:
     has the agency's own parts; its stations where OpenStreetMap lists none (in place)."""
     for lid, c in (load() if corridors is None else corridors).items():
         g = geoms.get(lid)
-        if g is None or (c["official"] and g.get("source") != "osm_route"):
+        if g is None or ((c["official"] or c.get("mapped")) and g.get("source") != "osm_route"):
             geoms[lid] = as_geom(lid, c)
             if c["stations"] and not stations.get(lid):
                 stations[lid] = as_stations(lid, c)

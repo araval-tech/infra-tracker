@@ -140,6 +140,32 @@ def draw_cmd(spec: Path = typer.Argument(..., help="a corridor spec (config/corr
     """Place the spec's stations, join them along roads, check lengths, write the GeoJSON and the check pictures."""
     from . import corridor_draw as D, corridor_osm as O
     sp = D.load_spec(spec)
+    if sp.get("method") == "stations":     # a line mapped station by station (corridor_mapped.py)
+        from . import corridor_mapped as M
+        res = M.run(spec, log=typer.echo)
+        if out:
+            D.write(res["fc"], out)
+        typer.echo(f"wrote {out or res['out']}")
+        for s in res["fc"]["lines"]:
+            typer.echo(f"{'#':>2}  {'station':28} {'confidence':10} {'km':>7}  position")
+            for st in s["stations"]:
+                typer.echo(f"{st['order']:>2}  {st['name']:28} {st['confidence']:10} {st['chainage_km']:>7.3f}  "
+                           f"{st['position_source']}")
+            for c in s["chainage_checks"]:
+                typer.echo(f"chainage {c['what']}: official km {c['official_km']}, drawn km {c['drawn_km']} "
+                           f"({c['diff_km']:+.3f})" + (f" [{c['note']}]" if c.get("note") else ""))
+        for f in res["fc"]["features"]:
+            pr = f["properties"]
+            if pr["feature"] == "package":
+                typer.echo(f"package {pr['code']}: {pr['from_name']} (km {pr['from_km']}) – {pr['to_name']} "
+                           f"(km {pr['to_km']}): drawn {pr['drawn_km']} km, record {pr.get('record_km')} km; "
+                           f"stations {', '.join(pr['stations'])}")
+        if not no_png:
+            from . import corridor_pictures as Pic
+            pd = png_dir or (config.REPO_ROOT / sp.get("png_dir", "data/corridors/check"))
+            for p in Pic.render_mapped(res["fc"], O.load(sp["area"]), pd, sp.get("title") or sp["id"]):
+                typer.echo(f"picture {p}")
+        return
     osm = O.load(sp["area"])
     existing = D.existing_stations(export_dir, sp.get("system"))
     if not existing:

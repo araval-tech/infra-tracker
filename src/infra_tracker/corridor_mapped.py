@@ -1,0 +1,674 @@
+"""A metro line mapped station by station, the way a hand mapper works (owner, 9 December 2026: "redo his way").
+
+A spec with `method = "stations"` (config/corridor_drawings/*.toml) lists, per line, every station in the official
+order, each with the official document its name comes from (`source`, ids of the spec's [[sources]]). Names come
+from official documents only; nothing is read off anyone else's map, a blog's included.
+
+Each station is placed, in this order of preference (the spec says which, per station):
+
+  lonlat + position_source   coordinates from an agency drawing (DWG or PDF) or a DPR / EIA / SIA coordinate table
+  osm = "node/<id>"          an OpenStreetMap station node (railway=station, construction / proposed station) matched
+                             by hand to the official name and order: the position is credited to OpenStreetMap, the
+                             name to the agency
+  near = "<osm id>"          an estimate: at a named place of the OpenStreetMap gazetteer (a locality, a landmark the
+                             station is named after), projected onto the line where the line is mapped there
+  between = true             an estimate: halfway along the line between its placed neighbours
+
+The line between the stations, in this order: the agency's drawing (not yet in this module: corridor_cad.py extracts
+them for the specs that draw), OpenStreetMap ways of the line whatever their railway tag (construction, proposed, or
+finished subway / light_rail / monorail track: `osm_ways`), and our estimate where neither reaches: a smooth,
+near-straight curve through the stations for an underground stretch, the wide-road viaduct routing for an elevated one
+(corridor_viaduct.py). The pieces meet end to end; a visible gap over 300 m (GAP_M) is flagged.
+
+Marks (ramps, depots) and packages (contract codes with their ends at stations or marks, length, contractor) come from
+official documents and our package records; chainages the documents give are compared with the drawn line's (they
+are checks, never forced on the line). The drawn length is checked against the official route length (15 %).
+
+Output (one GeoJSON file per spec, written by `tracker corridors draw`): features with `feature` = "segment" (a piece
+of line: kind "official" | "track" | "osm" | "estimate"), "station", "mark" and "package"; the collection's `lines`
+summarises each line (length check, gaps, chainage checks, station table).
+"""
+from __future__ import annotations
+
+import math
+from pathlib import Path
+
+from . import corridor_draw as D
+from . import corridor_viaduct as V
+
+GAP_M = 300.0             # a break in the drawn line longer than this is a visible gap: flagged
+SNAP_M = 120.0            # a station this close to an OpenStreetMap way of the line is on it
+NEAR_M = 900.0            # an estimated station (`near` a place) this close to a mapped way is put on the way
+JOIN_M = 40.0             # pieces whose ends are this close meet without an estimated link
+FINISHED = {"subway", "light_rail", "monorail", "rail", "narrow_gauge"}
+STEP_M = 20.0             # spacing of an estimated curve's points
+
+
+def _local(pts) -> V.Local:
+    lon = sum(p[0] for p in pts) / len(pts)
+    lat = sum(p[1] for p in pts) / len(pts)
+    return V.Local(lon, lat)
+
+
+def cumulative(coords: list) -> list[float]:
+    """km from the start at each vertex."""
+    out = [0.0]
+    for a, b in zip(coords, coords[1:]):
+        out.append(out[-1] + D.km_between(a, b))
+    return out
+
+
+def project(coords: list, p) -> tuple[float, float]:
+    """(km along the polyline of the point nearest p, its distance in metres)."""
+    loc = V.Local(p[0], p[1])
+    best = (math.inf, 0.0)
+    acc = 0.0
+    for a, b in zip(coords, coords[1:]):
+        xa, xb = loc.xy(a), loc.xy(b)
+        dx, dy = xb[0] - xa[0], xb[1] - xa[1]
+        L2 = dx * dx + dy * dy
+        t = 0.0 if L2 == 0 else max(0.0, min(1.0, -(xa[0] * dx + xa[1] * dy) / L2))
+        d = math.hypot(xa[0] + t * dx, xa[1] + t * dy)
+        seg = math.sqrt(L2) / 1000.0
+        if d < best[0]:
+            best = (d, acc + t * seg)
+        acc += seg
+    return best[1], best[0]
+
+
+def point_at(coords: list, cum: list, km: float) -> list[float]:
+    km = max(0.0, min(cum[-1], km))
+    for k in range(1, len(cum)):
+        if cum[k] >= km:
+            t = 0.0 if cum[k] == cum[k - 1] else (km - cum[k - 1]) / (cum[k] - cum[k - 1])
+            return [round(coords[k - 1][0] + t * (coords[k][0] - coords[k - 1][0]), 7),
+                    round(coords[k - 1][1] + t * (coords[k][1] - coords[k - 1][1]), 7)]
+    return list(coords[-1])
+
+
+def sub(coords: list, a: float, b: float) -> list:
+    """The polyline between km a and km b along it, in that direction (b < a: reversed)."""
+    if a <= b:
+        return D.slice_line(coords, cumulative(coords), a, b) if b > a else [point_at(coords, cumulative(coords), a)]
+    return D.slice_line(coords, cumulative(coords), b, a)[::-1]
+
+
+def catmull_rom(ctrl: list, before=None, after=None, step_m: float = STEP_M) -> list:
+    """A centripetal Catmull-Rom curve through the control points (lon, lat), every step_m; `before` / `after` are
+    points the curve should seem to come from / go on to (the mapped line's direction where it joins), else the ends
+    are mirrored. The curve passes through every control point: stations stay on the line."""
+    if len(ctrl) < 2:
+        return [list(c) for c in ctrl]
+    loc = _local(ctrl)
+    P = [loc.xy(c) for c in ctrl]
+    b = loc.xy(before) if before is not None else (2 * P[0][0] - P[1][0], 2 * P[0][1] - P[1][1])
+    a = loc.xy(after) if after is not None else (2 * P[-1][0] - P[-2][0], 2 * P[-1][1] - P[-2][1])
+    pts = [b] + P + [a]
+    out = [P[0]]
+    for i in range(1, len(pts) - 2):
+        p0, p1, p2, p3 = pts[i - 1], pts[i], pts[i + 1], pts[i + 2]
+
+        def tj(ti, pa, pb):
+            return ti + max(math.dist(pa, pb), 1e-6) ** 0.5
+
+        t0 = 0.0
+        t1 = tj(t0, p0, p1)
+        t2 = tj(t1, p1, p2)
+        t3 = tj(t2, p2, p3)
+        n = max(1, round(math.dist(p1, p2) / step_m))
+        for k in range(1, n + 1):
+            t = t1 + (t2 - t1) * k / n
+
+            def lerp(pa, pb, ta, tb):
+                if tb == ta:
+                    return pa
+                return ((tb - t) / (tb - ta) * pa[0] + (t - ta) / (tb - ta) * pb[0],
+                        (tb - t) / (tb - ta) * pa[1] + (t - ta) / (tb - ta) * pb[1])
+
+            A1, A2, A3 = lerp(p0, p1, t0, t1), lerp(p1, p2, t1, t2), lerp(p2, p3, t2, t3)
+            B1, B2 = lerp(A1, A2, t0, t2), lerp(A2, A3, t1, t3)
+            out.append(lerp(B1, B2, t1, t2))
+        out[-1] = p2
+    return [loc.lonlat(q) for q in out]
+
+
+# ---------------------------------------------------------------------------------------------- OpenStreetMap ways
+
+def osm_parts(ids: list[int], metro: dict) -> tuple[list[dict], list[int]]:
+    """The spec's ways as parts of one track, kept apart by kind (finished track or works / proposal): [{coords,
+    kind, ways}], and the ids the scan does not hold."""
+    ways = {w["id"]: w for w in metro.get("ways") or []}
+    missing = [i for i in ids if i not in ways]
+    out = []
+    for kind in ("track", "osm"):
+        mine = [i for i in ids if i in ways and _way_kind(ways[i]["tags"]) == kind]
+        if not mine:
+            continue
+        raw = D.drop_parallel([ways[i]["coords"] for i in mine])
+        for coords in D.join_parts(raw):
+            used = [i for i in mine if _overlaps(ways[i]["coords"], coords)]
+            out.append({"coords": [list(c) for c in coords], "kind": kind, "ways": used,
+                        "tags": sorted({ways[i]["tags"].get("railway", "") for i in used})})
+    return out, missing
+
+
+def _way_kind(tags: dict) -> str:
+    return "track" if tags.get("railway") in FINISHED and "construction" not in tags.get("railway", "") else "osm"
+
+
+def _overlaps(way: list, part: list) -> bool:
+    keys = {(round(c[0], 6), round(c[1], 6)) for c in part}
+    return any((round(c[0], 6), round(c[1], 6)) in keys for c in way)
+
+
+# ---------------------------------------------------------------------------------------------- stations
+
+def resolve(line: dict, metro: dict, points: dict[str, dict], sources: dict) -> list[dict]:
+    """The line's stations in official order with their positions (None for `between`, placed later)."""
+    st_by_id = {s["id"]: s for s in metro.get("stations") or []}
+    out = []
+    for i, s in enumerate(line.get("stations") or []):
+        for sid in D._as_list(s.get("source")):
+            if sid not in sources:
+                raise ValueError(f"station {s.get('name')!r} cites unknown source {sid!r}")
+        if not D._as_list(s.get("source")):
+            raise ValueError(f"station {s.get('name')!r} names no official source")
+        row = {"name": s["name"], "order": i + 1, "name_source": D._as_list(s.get("source")),
+               "interchange": D._as_list(s.get("interchange")), "lon": None, "lat": None,
+               "position_source": None, "confidence": None, "note": s.get("note")}
+        if s.get("lonlat"):
+            row.update(lon=float(s["lonlat"][0]), lat=float(s["lonlat"][1]), confidence="official",
+                       position_source=s.get("position_source") or "agency document")
+        elif s.get("osm"):
+            o = st_by_id.get(s["osm"]) or points.get(s["osm"])
+            if not o:
+                raise ValueError(f"station {s['name']!r}: {s['osm']} is not in the OpenStreetMap scan")
+            tags = o.get("tags") or {}
+            what = "/".join(x for x in (tags.get("railway"), tags.get("construction") or tags.get("station"))
+                            if x) or o.get("tag") or "station"
+            row.update(lon=o["lon"], lat=o["lat"], confidence="osm",
+                       position_source=f"OpenStreetMap {s['osm']} ({what}, named “{tags.get('name') or o.get('name')}”)")
+        elif s.get("near"):
+            o = points.get(s["near"]) or st_by_id.get(s["near"])
+            if not o:
+                raise ValueError(f"station {s['name']!r}: {s['near']} is not in the OpenStreetMap area file")
+            row.update(lon=o["lon"], lat=o["lat"], confidence="estimate", near=s["near"], snap_m=s.get("snap_m"),
+                       position_source=f"estimate: near OpenStreetMap {s['near']} "
+                                       f"(“{o.get('name') or (o.get('tags') or {}).get('name')}”, {o.get('tag') or 'place'})")
+        elif s.get("between"):
+            row.update(confidence="estimate", position_source="estimate: halfway between its neighbours on the line")
+        else:
+            raise ValueError(f"station {s['name']!r} has no position rule (lonlat, osm, near or between)")
+        out.append(row)
+    return out
+
+
+# ---------------------------------------------------------------------------------------------- the line
+
+def _stretch(line: dict, a: str, b: str) -> str:
+    for st in line.get("stretches") or []:
+        if {st.get("from"), st.get("to")} == {a, b}:
+            return st.get("structure", "underground")
+    return line.get("structure", "underground")
+
+
+def assemble(line: dict, stations: list[dict], parts: list[dict], graph=None, rt=None) -> list[dict]:
+    """Pieces of line station to station: [{kind, coords, from, to, ways?, structure?}] (kind track | osm |
+    estimate). Where both stations lie on one mapped way the way between them is taken; where a mapped way runs on
+    from a station toward the next (or reaches the next from its far side), the way is taken that far; the rest is
+    estimated, one curve through each run of stations the ways do not reach."""
+    placed = [s for s in stations if s["lon"] is not None]
+    if len(placed) < 2:
+        raise ValueError(f"{line.get('id')}: fewer than two placed stations")
+    for s in placed:
+        best = None
+        snap = (s.get("snap_m") or NEAR_M) if s["confidence"] == "estimate" and s.get("near") else SNAP_M
+        for k, p in enumerate(parts):
+            at, d = project(p["coords"], (s["lon"], s["lat"]))
+            if d <= snap and (best is None or d < best[2]):
+                best = (k, at, d)
+        s["_on"] = best
+        if best and best[2] > 1 and s["confidence"] == "estimate" and s.get("near"):
+            # an estimated station where the line is mapped: on the line, at the point nearest the place it is
+            # named after (how far that place is from the line is kept: a reader can judge the estimate)
+            s["lon"], s["lat"] = point_at(parts[best[0]]["coords"], cumulative(parts[best[0]]["coords"]), best[1])
+            s["position_source"] += f", put on the mapped line {round(best[2])} m from it"
+            s["_on"] = (best[0], best[1], 0.0)
+    pieces: list[dict] = []
+    pending: dict | None = None     # an open estimated run: control points so far, the direction it comes from
+
+    def way_end(k: int, at: float, toward_pt) -> float:
+        c = parts[k]["coords"]
+        return 0.0 if D.km_between(c[0], toward_pt) < D.km_between(c[-1], toward_pt) else cumulative(c)[-1]
+
+    def osm(k: int, a_km: float, b_km: float, fa: str, fb: str) -> None:
+        c = sub(parts[k]["coords"], a_km, b_km)
+        if len(c) >= 2 and D.line_km(c) > 0.001:
+            pieces.append({"kind": parts[k]["kind"], "coords": c, "from": fa, "to": fb, "ways": parts[k]["ways"],
+                           "railway": parts[k]["tags"]})
+
+    def open_run(pt, name, before, structure) -> dict:
+        return {"ctrl": [list(pt)], "names": [name], "before": before, "structure": structure}
+
+    def close(run: dict, after=None) -> None:
+        if len(run["ctrl"]) >= 2:
+            pieces.append({"kind": "estimate", "from": run["names"][0], "to": run["names"][-1],
+                           "via": run["names"][1:-1], "structure": run["structure"],
+                           "coords": _estimate(run["ctrl"], run["names"], run["before"], after, run["structure"],
+                                               graph, rt)})
+
+    def behind(k: int, at: float, away_from) -> list | None:
+        """a point on way k a little way back from `at`, on the side away from `away_from` (the curve's tangent)"""
+        e = way_end(k, at, away_from)
+        far = cumulative(parts[k]["coords"])[-1] - e
+        return _toward(parts[k]["coords"], at, far)
+
+    for a, b in zip(placed, placed[1:]):
+        pa, pb = [a["lon"], a["lat"]], [b["lon"], b["lat"]]
+        oa, ob = a["_on"], b["_on"]
+        structure = _stretch(line, a["name"], b["name"])
+        if oa and ob and oa[0] == ob[0]:
+            c = sub(parts[oa[0]]["coords"], oa[1], ob[1])
+            if D.line_km(c) <= 2.0 * max(D.km_between(pa, pb), 0.05) + 0.3:
+                if pending:
+                    close(pending, after=_toward(parts[oa[0]]["coords"], oa[1], ob[1]))
+                    pending = None
+                osm(oa[0], oa[1], ob[1], a["name"], b["name"])
+                continue
+        if pending and pending["structure"] != structure:
+            last = pieces[-1]["coords"][-2] if pieces and len(pieces[-1]["coords"]) > 1 else None
+            close(pending)
+            pending = open_run(pa, a["name"], pieces[-1]["coords"][-2] if pieces else last, structure)
+        # leaving a: along its way as far as the way goes toward b
+        if oa:
+            k = oa[0]
+            e_km = way_end(k, oa[1], pb)
+            e = point_at(parts[k]["coords"], cumulative(parts[k]["coords"]), e_km)
+            if abs(e_km - oa[1]) > 0.02 and D.km_between(e, pb) < D.km_between(pa, pb) - 0.05:
+                if pending:
+                    close(pending, after=_toward(parts[k]["coords"], oa[1], e_km))
+                end_name = f"end of OpenStreetMap way {parts[k]['ways'][0]}"
+                osm(k, oa[1], e_km, a["name"], end_name)
+                pending = open_run(e, end_name, _toward(parts[k]["coords"], e_km, oa[1]), structure)
+            elif pending is None:
+                pending = open_run(pa, a["name"], behind(k, oa[1], pb), structure)
+        elif pending is None:
+            pending = open_run(pa, a["name"], None, structure)
+        # arriving at b
+        here = pending["ctrl"][-1]
+        if ob:
+            k = ob[0]
+            f_km = way_end(k, ob[1], here)
+            f = point_at(parts[k]["coords"], cumulative(parts[k]["coords"]), f_km)
+            if abs(f_km - ob[1]) > 0.02 and D.km_between(f, here) < D.km_between(pb, here) - 0.05:
+                name = f"end of OpenStreetMap way {parts[k]['ways'][0]}"
+                pending["ctrl"].append(list(f))
+                pending["names"].append(name)
+                close(pending, after=_toward(parts[k]["coords"], f_km, ob[1]))
+                pending = None
+                osm(k, f_km, ob[1], name, b["name"])
+            else:
+                pending["ctrl"].append(pb)
+                pending["names"].append(b["name"])
+                close(pending, after=behind(k, ob[1], here))
+                pending = None
+        else:
+            pending["ctrl"].append(pb)
+            pending["names"].append(b["name"])
+    if pending:
+        close(pending)
+    return _join(pieces)
+
+
+def _toward(coords: list, from_km: float, to_km: float, step_km: float = 0.15) -> list | None:
+    """A point step_km along the polyline from from_km toward to_km (a curve's direction where it joins the line)."""
+    L = cumulative(coords)
+    if to_km == from_km:
+        return None
+    km = from_km + math.copysign(min(step_km, abs(to_km - from_km)), to_km - from_km)
+    if not 0 <= km <= L[-1]:
+        return None
+    return point_at(coords, L, km)
+
+
+def _estimate(ctrl, names, before, after, structure, graph, rt) -> list:
+    """An estimated stretch through its control points: a smooth curve underground (or with no road graph), the
+    wide-road viaduct routing where elevated."""
+    if structure == "elevated" and graph is not None:
+        out = []
+        for (p, n), (q, m) in zip(zip(ctrl, names), zip(ctrl[1:], names[1:])):
+            seg = D.connect(graph, {"name": n, "lon": p[0], "lat": p[1]}, {"name": m, "lon": q[0], "lat": q[1]}, rt=rt)
+            out.extend(seg.coords if not out else seg.coords[1:])
+        return [[round(x, 7), round(y, 7)] for x, y in out]
+    return catmull_rom(ctrl, before, after)
+
+
+def _join(pieces: list[dict]) -> list[dict]:
+    """Pieces in order, each starting where the last ended: a short break (JOIN_M) is closed by moving the next
+    piece's first point; a longer one is left and reported by gaps()."""
+    out = []
+    for p in pieces:
+        if out:
+            prev = out[-1]["coords"][-1]
+            if D.km_between(prev, p["coords"][0]) * 1000 <= JOIN_M:
+                p["coords"][0] = list(prev)
+        out.append(p)
+    return out
+
+
+def gaps(parts: list[list], limit_m: float = GAP_M) -> list[dict]:
+    """Breaks between consecutive parts of a drawn line longer than limit_m: [{at: [lon, lat], m}]."""
+    out = []
+    for a, b in zip(parts, parts[1:]):
+        if not a or not b:
+            continue
+        d = min(D.km_between(a[-1], b[0]), D.km_between(a[-1], b[-1]), D.km_between(a[0], b[0]),
+                D.km_between(a[0], b[-1])) * 1000
+        if d > limit_m:
+            out.append({"at": [round((a[-1][0] + b[0][0]) / 2, 6), round((a[-1][1] + b[0][1]) / 2, 6)],
+                        "m": round(d)})
+    return out
+
+
+def whole(pieces: list[dict]) -> list:
+    out: list = []
+    for p in pieces:
+        c = p["coords"]
+        out.extend(c if not out else (c[1:] if D.km_between(out[-1], c[0]) < 1e-6 else c))
+    return out
+
+
+# ---------------------------------------------------------------------------------------------- marks and packages
+
+def _brief(tags: dict) -> str:
+    return ", ".join(f"{k}={tags[k]}" for k in ("railway", "tunnel", "bridge") if tags.get(k))
+
+
+def place_marks(line: dict, stations: list[dict], coords: list, points: dict, sources: dict,
+                metro: dict | None = None) -> list[dict]:
+    """Ramps and depots: where two OpenStreetMap ways of the line meet (a tunnel way and a viaduct way), a length
+    along the line after another mark, an official chainage (scaled to the drawn line and kept between the stations
+    the spec says it lies between), or at an OpenStreetMap feature (a depot)."""
+    cum = cumulative(coords)
+    ways = {w["id"]: w for w in (metro or {}).get("ways") or []}
+    official = line.get("official_km")
+    by = {s["name"]: s for s in stations}
+    out = []
+    for m in line.get("marks") or []:
+        for sid in D._as_list(m.get("source")):
+            if sid not in sources:
+                raise ValueError(f"mark {m.get('id')!r} cites unknown source {sid!r}")
+        row = {"id": m["id"], "kind": m.get("kind", "ramp"), "name": m.get("name") or m["id"],
+               "source": D._as_list(m.get("source")), "note": m.get("note")}
+        if m.get("osm_junction"):
+            a_id, b_id = (int(x) for x in m["osm_junction"])
+            wa, wb = ways.get(a_id), ways.get(b_id)
+            if not wa or not wb:
+                raise ValueError(f"mark {m['id']!r}: way {a_id if not wa else b_id} is not in the metro scan")
+            ends = [(D.km_between(x, y), x) for x in (wa["coords"][0], wa["coords"][-1])
+                    for y in (wb["coords"][0], wb["coords"][-1])]
+            d, x = min(ends)
+            if d > 0.05:
+                raise ValueError(f"mark {m['id']!r}: ways {a_id} and {b_id} do not meet")
+            at, _off = project(coords, x)
+            p = point_at(coords, cum, at)
+            ta, tb = (_brief(w["tags"]) for w in (wa, wb))
+            row.update(lon=p[0], lat=p[1], chainage_km=round(at, 3), on_line=True,
+                       position_source=f"OpenStreetMap: where way {a_id} ({ta}) meets way {b_id} ({tb})")
+        elif m.get("after_mark"):
+            prev = next((x for x in out if x["id"] == m["after_mark"]), None)
+            if not prev:
+                raise ValueError(f"mark {m['id']!r}: after_mark {m['after_mark']!r} is not placed before it")
+            at = prev["chainage_km"] + float(m["km"])
+            lo, hi = (by.get(n) for n in D._as_list(m.get("between"))) if m.get("between") else (None, None)
+            note = ""
+            if lo and lo.get("chainage_km") is not None and at < lo["chainage_km"] + 0.05:
+                at, note = lo["chainage_km"] + 0.05, f", moved to just past {lo['name']}"
+            if hi and hi.get("chainage_km") is not None and at > hi["chainage_km"] - 0.05:
+                at, note = hi["chainage_km"] - 0.05, f", moved to just before {hi['name']}"
+            p = point_at(coords, cum, at)
+            row.update(lon=p[0], lat=p[1], chainage_km=round(at, 3), on_line=True,
+                       position_source=f"estimate: {float(m['km']):g} km along the line from {prev['name']}"
+                                       f"{' (' + m['km_note'] + ')' if m.get('km_note') else ''}{note}")
+        elif m.get("osm"):
+            o = points.get(m["osm"])
+            if not o:
+                raise ValueError(f"mark {m['id']!r}: {m['osm']} is not in the OpenStreetMap area file")
+            row.update(lon=o["lon"], lat=o["lat"], position_source=f"OpenStreetMap {m['osm']} (“{o.get('name')}”)",
+                       chainage_km=None, on_line=False)
+            at, d = project(coords, (o["lon"], o["lat"]))
+            if d <= SNAP_M:
+                row.update(chainage_km=round(at, 3), on_line=True)
+        elif m.get("at_km") is not None:
+            ks = [float(x) for x in D._as_list(m["at_km"])]
+            km = sum(ks) / len(ks)
+            scale = cum[-1] / official if official else 1.0
+            at = km * scale
+            lo, hi = (by.get(n) for n in D._as_list(m.get("between")) or [None, None]) if m.get("between") else (None, None)
+            if lo and lo.get("chainage_km") is not None:
+                at = max(at, lo["chainage_km"] + 0.05)
+            if hi and hi.get("chainage_km") is not None:
+                at = min(at, hi["chainage_km"] - 0.05)
+            p = point_at(coords, cum, at)
+            row.update(lon=p[0], lat=p[1], chainage_km=round(at, 3), official_km=ks, on_line=True,
+                       position_source=f"estimate: official chainage km {'–'.join(f'{k:g}' for k in ks)}, scaled to "
+                                       f"the drawn line ({cum[-1]:.2f} of {official:g} km)" if official else
+                                       f"official chainage km {'–'.join(f'{k:g}' for k in ks)}")
+        else:
+            raise ValueError(f"mark {m['id']!r} has no position (osm or at_km)")
+        out.append(row)
+    return out
+
+
+def cut_packages(line: dict, stations: list[dict], marks: list[dict], coords: list, sources: dict) -> list[dict]:
+    cum = cumulative(coords)
+    where = {s["name"]: s for s in stations}
+    where.update({m["id"]: m for m in marks})
+    out = []
+    for p in line.get("packages") or []:
+        ends = []
+        for e in (p["from"], p["to"]):
+            w = where.get(e)
+            if not w or w.get("chainage_km") is None:
+                raise ValueError(f"package {p['code']}: end {e!r} is no placed station or mark on the line")
+            ends.append(w)
+        a, b = sorted((ends[0]["chainage_km"], ends[1]["chainage_km"]))
+        part = D.slice_line(coords, cum, a, b)
+        out.append({"code": p["code"], "title": p.get("title"), "from": p["from"], "to": p["to"],
+                    "from_name": ends[0].get("name"), "to_name": ends[1].get("name"),
+                    "from_km": round(a, 3), "to_km": round(b, 3), "drawn_km": round(b - a, 3),
+                    "record_km": p.get("km"), "contractor": p.get("contractor"), "record": p.get("record"),
+                    "source": D._as_list(p.get("source")), "kind": p.get("kind"), "coords": part,
+                    # a station at a package boundary belongs to the package that ends there (the line's first
+                    # station to the first package)
+                    "stations": [s["name"] for s in stations if s.get("chainage_km") is not None and
+                                 (a < s["chainage_km"] <= b or (s["chainage_km"] == a and a <= 0.0005))]})
+    return out
+
+
+# ---------------------------------------------------------------------------------------------- build
+
+def build_line(spec: dict, line: dict, metro: dict, points: dict, graph=None, rt=None) -> dict:
+    sources = {s["id"]: s for s in spec.get("sources", [])}
+    stations = resolve(line, metro, points, sources)
+    parts, missing = osm_parts([int(i) for i in line.get("osm_ways") or []], metro)
+    pieces = assemble(line, stations, parts, graph, rt)
+    coords = whole(pieces)
+    cum = cumulative(coords)
+    for s in stations:
+        if s["lon"] is not None:
+            at, d = project(coords, (s["lon"], s["lat"]))
+            s["chainage_km"], s["off_line_m"] = round(at, 3), round(d)
+    # `between` stations: halfway along the line between their placed neighbours
+    for i, s in enumerate(stations):
+        if s["lon"] is None:
+            lo = next((x for x in reversed(stations[:i]) if x.get("chainage_km") is not None), None)
+            hi = next((x for x in stations[i + 1:] if x.get("chainage_km") is not None), None)
+            if not lo or not hi:
+                raise ValueError(f"station {s['name']!r}: `between` needs placed stations on both sides")
+            at = (lo["chainage_km"] + hi["chainage_km"]) / 2
+            s["lon"], s["lat"] = point_at(coords, cum, at)
+            s["chainage_km"], s["off_line_m"] = round(at, 3), 0
+    for s in stations:
+        s.pop("_on", None)
+    marks = place_marks(line, stations, coords, points, sources, metro)
+    packages = cut_packages(line, stations, marks, coords, sources)
+    drawn = round(cum[-1], 3)
+    official = line.get("official_km")
+    diff = round(100 * (drawn - official) / official, 1) if official else None
+    seg_parts = [p["coords"] for p in pieces]
+    checks = []
+    names = {s["name"]: s for s in stations}
+    names.update({m["id"]: m for m in marks})
+    for c in line.get("chainages") or []:
+        w = names.get(c["what"])
+        ours = w.get("chainage_km") if w else None
+        checks.append({"what": c["what"], "official_km": c["km"], "drawn_km": ours,
+                       "diff_km": round(ours - c["km"], 3) if ours is not None else None,
+                       "source": D._as_list(c.get("source")), "note": c.get("note")})
+    km_by_kind: dict[str, float] = {}
+    for p in pieces:
+        km_by_kind[p["kind"]] = round(km_by_kind.get(p["kind"], 0) + D.line_km(p["coords"]), 3)
+    return {"line": line, "stations": stations, "pieces": pieces, "marks": marks, "packages": packages,
+            "summary": {"id": line["id"], "metro_line": line.get("metro_line"), "name": line.get("name"),
+                        "official_km": official, "km_source": D._as_list(line.get("km_source")),
+                        "drawn_km": drawn, "diff_pct": diff,
+                        "check": None if official is None else ("ok" if abs(diff) <= 100 * D.TOLERANCE else "fail"),
+                        "km_by_kind": km_by_kind, "gaps": gaps(seg_parts), "osm_missing": missing,
+                        "chainage_checks": checks,
+                        "stations": [{k: s.get(k) for k in ("order", "name", "name_source", "position_source",
+                                                            "confidence", "chainage_km", "off_line_m")}
+                                     for s in stations]}}
+
+
+def features(spec: dict, built: list[dict]) -> dict:
+    srcs = {s["id"]: s for s in spec.get("sources", [])}
+
+    def cite(ids):
+        return [{"id": i, "title": srcs[i].get("title"), "url": srcs[i].get("url")} for i in ids if i in srcs]
+
+    feats = []
+    for b in built:
+        line = b["line"]
+        base = {"metro_line": line.get("metro_line"), "line": line["id"], "agency": spec.get("agency"),
+                "corridor": spec["id"], "corridor_name": line.get("name")}
+        for k, p in enumerate(b["pieces"]):
+            src = {"track": "OpenStreetMap contributors (finished track)",
+                   "osm": "OpenStreetMap contributors (works or proposal)",
+                   "official": "agency drawing", "estimate": "our estimate"}[p["kind"]]
+            if p.get("ways"):
+                src += f": way{'s' if len(p['ways']) > 1 else ''} {', '.join(map(str, p['ways']))}"
+            feats.append({"type": "Feature", "geometry": {"type": "LineString", "coordinates": p["coords"]},
+                          "properties": {**base, "feature": "segment", "piece": k + 1, "kind": p["kind"],
+                                         "from": p["from"], "to": p["to"], "source": src,
+                                         "structure": p.get("structure"),
+                                         "estimated": p["kind"] != "official",
+                                         "basis": {"osm": "osm", "track": "osm"}.get(p["kind"], p["kind"]),
+                                         "drawn_km": round(D.line_km(p["coords"]), 3)}})
+        for s in b["stations"]:
+            feats.append({"type": "Feature", "geometry": {"type": "Point", "coordinates": [s["lon"], s["lat"]]},
+                          "properties": {**base, "feature": "station", "name": s["name"], "order": s["order"],
+                                         "name_source": cite(s["name_source"]),
+                                         "position_source": s["position_source"], "confidence": s["confidence"],
+                                         "chainage_km": s.get("chainage_km"), "interchange": s["interchange"],
+                                         "note": s.get("note")}})
+        for m in b["marks"]:
+            feats.append({"type": "Feature", "geometry": {"type": "Point", "coordinates": [m["lon"], m["lat"]]},
+                          "properties": {**base, "feature": "mark", "id": m["id"], "kind": m["kind"],
+                                         "name": m["name"], "source": cite(m["source"]),
+                                         "position_source": m["position_source"],
+                                         "chainage_km": m.get("chainage_km"), "on_line": m.get("on_line"),
+                                         "note": m.get("note")}})
+        for p in b["packages"]:
+            feats.append({"type": "Feature", "geometry": {"type": "LineString", "coordinates": p["coords"]},
+                          "properties": {**base, "feature": "package",
+                                         **{k: v for k, v in p.items() if k not in ("coords", "source")},
+                                         "source": cite(p["source"])}})
+    return {"type": "FeatureCollection", "attribution": D.ATTRIBUTION, "licence": D.LICENCE,
+            "estimated": True, "method": "stations", "spec": D._rel(spec.get("_path")),
+            "names_credit": spec.get("names_credit"),
+            "lines": [b["summary"] for b in built], "features": feats}
+
+
+def build(spec: dict, metro: dict, points: dict, graph=None, rt=None) -> tuple[dict, list[dict]]:
+    built = [build_line(spec, line, metro, points, graph, rt) for line in spec.get("lines", [])]
+    return features(spec, built), built
+
+
+def area_points(area: str) -> dict[str, dict]:
+    """The named points of an OpenStreetMap area file by id (places, landmarks, stations, depots)."""
+    from . import corridor_osm as O
+    return {p["id"]: p for p in O.load(area).get("points") or []}
+
+
+def run(spec_path: Path, log=print) -> dict:
+    from . import corridor_osm as O
+    spec = D.load_spec(spec_path)
+    metro = O.load_metro()
+    points = area_points(spec["area"])
+    fc, built = build(spec, metro, points)
+    out = Path(spec["out"]) if Path(spec["out"]).is_absolute() else D.config.REPO_ROOT / spec["out"]
+    D.write(fc, out)
+    area = O.load(spec["area"])
+    for b in built:
+        if b["line"].get("metro_line"):
+            ctx = write_context(b["line"]["metro_line"], context(whole(b["pieces"]), area))
+            log(f"street context {ctx} ({ctx.stat().st_size // 1024} KB)")
+    for s in fc["lines"]:
+        log(f"{s['id']}: drawn {s['drawn_km']} km against {s['official_km']} km official "
+            f"({s['diff_pct']:+.1f} %, {s['check']}); by kind {s['km_by_kind']}; gaps {s['gaps'] or 'none'}")
+    return {"out": out, "fc": fc, "built": built}
+
+
+# ---------------------------------------------------------------------------------------------- the street context
+
+CONTEXT_DIR = D.config.REPO_ROOT / "data" / "corridors" / "context"
+CONTEXT_ROADS = {"motorway": 0, "trunk": 0, "primary": 1, "secondary": 2, "tertiary": 3,
+                 "motorway_link": 3, "trunk_link": 3, "primary_link": 3}
+CONTEXT_PLACES = {"place=suburb": 0, "place=quarter": 1, "place=neighbourhood": 1, "place=village": 1,
+                  "place=town": 0, "place=city": 0, "place=locality": 2}
+
+
+def context(coords: list, osm: dict, margin_km: float = 2.0, tol_m: float = 8.0) -> dict:
+    """The streets and locality names around a drawn line, for the line page's map (which has no street basemap):
+    {bbox, roads [[class 0-3, name, [[lon, lat]...]]], places [[name, rank 0-2, lon, lat]], attribution}. From the
+    OpenStreetMap area file; written beside the drawing (data/corridors/context/<metro line>.json) because the export
+    runs where the extract is not."""
+    lons = [c[0] for c in coords]
+    lats = [c[1] for c in coords]
+    dlat = margin_km / 110.574
+    dlon = margin_km / (111.320 * math.cos(math.radians(sum(lats) / len(lats))))
+    w, s, e, n = min(lons) - dlon, min(lats) - dlat, max(lons) + dlon, max(lats) + dlat
+
+    def inside(x, y):
+        return w <= x <= e and s <= y <= n
+
+    loc = V.Local((w + e) / 2, (s + n) / 2)
+    roads = []
+    for r in osm.get("roads") or []:
+        cls = CONTEXT_ROADS.get(r.get("hw"))
+        if cls is None:
+            continue
+        pts = [(x, y) for _i, x, y in r["nodes"]]
+        if not any(inside(x, y) for x, y in pts):
+            continue
+        xy = [loc.xy(p) for p in pts]
+        keep = V.simplify(xy, tol_m) if len(xy) > 2 else list(range(len(xy)))
+        roads.append([cls, r.get("name") or "", [[round(pts[i][0], 5), round(pts[i][1], 5)] for i in keep]])
+    places, seen = [], set()
+    for p in osm.get("points") or []:
+        rank = CONTEXT_PLACES.get(p.get("tag"))
+        if rank is None or not inside(p["lon"], p["lat"]) or (p["name"], rank) in seen:
+            continue
+        seen.add((p["name"], rank))
+        places.append([p["name"], rank, round(p["lon"], 5), round(p["lat"], 5)])
+    return {"bbox": [round(w, 5), round(s, 5), round(e, 5), round(n, 5)], "roads": roads, "places": places,
+            "attribution": D.ATTRIBUTION, "source": osm.get("source"), "made_at": osm.get("made_at")}
+
+
+def write_context(metro_line: str, ctx: dict, directory: Path | None = None) -> Path:
+    import json
+    out = Path(directory or CONTEXT_DIR) / f"{metro_line}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(ctx, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    return out

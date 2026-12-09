@@ -211,7 +211,7 @@ export class LabelLayer {
   private ensureEl(it: Live) {
     if (it.el) return false;
     const el = document.createElement('span');
-    el.className = it.kind === 'state' ? 'ml ml-state' : it.kind === 'station' ? 'ml ml-stn' : it.mr ? 'ml c1 ml-mk nodot' : 'ml c' + it.cls;
+    el.className = it.kind === 'state' ? 'ml ml-state' : it.kind === 'station' ? 'ml ml-stn' + (it.key ? ' key' : '') : it.mr ? 'ml c1 ml-mk nodot' : 'ml c' + it.cls;
     if (it.kind === 'place') {
       const dot = document.createElement('i');
       dot.className = 'ml-dot';

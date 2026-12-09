@@ -11,8 +11,10 @@ import type {MetroLine, RailView} from './model-extra';
 export type LL = [number, number];
 /** how a stretch is drawn: open (solid), being built (dashed), not confirmed (dotted), approximate (faded, dashed),
  *  late (rail being built past its target), planned (announced / study stage), done (rail commissioned, receding),
- *  drawn (solid: the route from the agency's tender drawings), est (dashed: our estimate from the stations it names) */
-export type FxKind = 'open' | 'build' | 'unk' | 'approx' | 'late' | 'plan' | 'done' | 'drawn' | 'est';
+ *  drawn (solid: the route from the agency's tender drawings), est (dashed: our estimate from the stations it names),
+ *  track (solid: finished track as OpenStreetMap maps it), works (long dashes: works or a proposal as OpenStreetMap
+ *  contributors map them, on a line mapped station by station) */
+export type FxKind = 'open' | 'build' | 'unk' | 'approx' | 'late' | 'plan' | 'done' | 'drawn' | 'est' | 'track' | 'works';
 export type FxFam = 'metro' | 'rail' | 'fast';
 /** One line of a page, as drawn: `c` is a colour ("#2e9a4a") or a theme token ("--rail"), resolved in the browser. */
 export type FxLine = {id: string; k: FxKind; c: string; parts: LL[][]; tip: string; /** draw-in order */ o: number; /** a fast train among other lines (drawn as the railway symbol) */ f?: FxFam};
@@ -115,8 +117,16 @@ export function metroLines(l: MetroLine, tip: string, order: number, fam: FxFam 
   if (l.route.status === 'corridor' && l.route.corridor) {
     // a drawn corridor: the agency's tender drawings solid, our estimate dashed (no trains: nothing runs yet)
     const out: FxLine[] = [];
-    if (l.route.corridor.official.length) out.push({...base, k: 'drawn', parts: l.route.corridor.official.map(rnd), o: order + 50});
-    const est = [...l.route.corridor.estimate, ...(l.route.corridor.osm ?? [])];
+    const cor = l.route.corridor;
+    if (cor.official.length) out.push({...base, k: 'drawn', parts: cor.official.map(rnd), o: order + 50});
+    if (cor.stations?.length) {
+      // mapped station by station: finished track solid, mapped works long-dashed, our estimate dashed
+      if (cor.track?.length) out.push({...base, k: 'track', parts: cor.track.map(rnd), o: order + 60});
+      if (cor.osm?.length) out.push({...base, k: 'works', parts: cor.osm.map(rnd), o: order + 100});
+      if (cor.estimate.length) out.push({...base, k: 'est', parts: cor.estimate.map(rnd), o: order + 150});
+      if (out.length) return out;
+    }
+    const est = [...cor.estimate, ...(cor.osm ?? [])];
     if (est.length) out.push({...base, k: 'est', parts: est.map(rnd), o: order + 150});
     if (out.length) return out;
   }

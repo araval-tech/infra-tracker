@@ -77,7 +77,19 @@ const titleCase = (w) => (/^[a-z][a-z'-]*$/.test(w) && !/^(of|and|the|to|on|at|i
 function corridorParts(c) {
   if (!c) return null;
   const r = (xs) => (xs ?? []).map((p) => p.map(([x, y]) => [Math.round(x * 1e5) / 1e5, Math.round(y * 1e5) / 1e5]));
-  return {official: r(c.official), estimate: r(c.estimate), osm: r(c.osm), agency: c.agency ?? null};
+  const out = {official: r(c.official), estimate: r(c.estimate), osm: r(c.osm), agency: c.agency ?? null};
+  if (!c.mapped && !c.stations?.length) return out;
+  // a line mapped station by station (backend corridor_mapped.py): finished track, its stations (where each
+  // position comes from), ramps and depots, contract packages (ends, length, contractor) and the streets around it
+  const num = (v) => (typeof v === 'number' ? v : null);
+  return {
+    ...out,
+    track: r(c.track),
+    stations: (c.stations ?? []).filter((s) => typeof s.lon === 'number').map((s) => ({name: String(s.name), lon: s.lon, lat: s.lat, conf: s.conf ?? null, km: num(s.km), x: Array.isArray(s.x) ? s.x.map(String) : []})),
+    marks: (c.marks ?? []).filter((m) => typeof m.lon === 'number').map((m) => ({id: String(m.id), kind: m.kind === 'depot' ? 'depot' : 'ramp', name: String(m.name ?? ''), lon: m.lon, lat: m.lat, on_line: !!m.on_line})),
+    packages: (c.packages ?? []).filter((k) => k.code && Array.isArray(k.bbox)).map((k) => ({code: String(k.code), title: k.title ?? null, from: k.from ?? null, to: k.to ?? null, km: num(k.km), record_km: num(k.record_km), contractor: k.contractor ?? null, stations: (k.stations ?? []).map(String), bbox: k.bbox, ends: k.ends ?? [], parts: r(k.parts)})),
+    context: typeof c.context === 'string' ? c.context : null,
+  };
 }
 
 export function cleanPlace(raw) {

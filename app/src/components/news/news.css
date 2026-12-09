@@ -12,7 +12,7 @@
 .nw-row h3 a:hover { text-decoration: underline; }
 .nw-row p { margin: 0; color: var(--ink-2); font-size: 16px; }
 .nw-meta { display: block; margin-top: 6px; font-size: 14px; color: var(--muted); }
-.nw-thumb { width: 168px; aspect-ratio: 1200 / 640; object-fit: cover; border-radius: var(--radius, 8px); border: 1px solid var(--line); background: var(--surface-2); }
+.nw-thumb { width: 168px; aspect-ratio: 1200 / 640; object-fit: cover; object-position: left center; border-radius: var(--radius, 8px); border: 1px solid var(--line); background: var(--surface-2); }
 .nw-empty { padding: 22px 0; color: var(--ink-2); }
 .nw-empty strong { display: block; font-size: 18px; color: var(--ink); margin-bottom: 6px; }
 @media (max-width: 719px) {
@@ -35,6 +35,10 @@
 .nw-facts dl { display: grid; grid-template-columns: minmax(120px, 38%) 1fr; gap: 6px 14px; margin: 0; font-size: 16px; }
 .nw-facts dt { color: var(--muted); }
 .nw-facts dd { margin: 0; font-weight: 600; }
+@media (max-width: 559px) {
+  .nw-facts dl { grid-template-columns: 1fr; gap: 2px; }
+  .nw-facts dd { margin-bottom: 10px; }
+}
 .nw-table { overflow-x: auto; margin: 4px 0 18px; }
 .nw-table table { border-collapse: collapse; min-width: 100%; font-size: 15.5px; font-variant-numeric: tabular-nums; }
 .nw-table th, .nw-table td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }

@@ -40,6 +40,8 @@ fi
 files=$(find "$DATA" -type f | wc -l)
 [ "$files" -ge 1000 ] || die "only $files files in $DATA; refusing (export incomplete?)"
 [ -z "$(find "$DATA" -type l | head -1)" ] || die "$DATA holds symbolic links; refusing"
+# news drafts never leave this machine: an export made with `tracker news export --preview-drafts` (local preview only)
+! grep -qs '"preview_drafts": *true' "$DATA/news/index.json" || die "$DATA/news holds unapproved drafts (a --preview-drafts export); run tracker news export again"
 bytes=$(du -sb "$DATA" | cut -f1)
 
 stamp=$(date -u +%Y%m%dT%H%M%SZ)

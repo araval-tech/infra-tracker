@@ -244,3 +244,33 @@ def test_reads_like_a_person():
     whys = " | ".join(p["why"] for p in news_check.reads_like_a_person(art))
     assert "brand attributions" in whys and "lede of 40 words" in whys and "hedges" in whys
     assert "process or database talk" in whys and "same sentence shape 3 times" in whys
+
+
+def test_export_writes_only_approved_articles(tmp_path, monkeypatch):
+    import json as _json
+    from infra_tracker import db as _db, news_export, news_store
+    eng = _db.get_engine(f"sqlite:///{tmp_path / 't.db'}")
+    monkeypatch.setattr(news_store, "MATERIAL_DIR", tmp_path / "material")
+    art = {"headline": "Ashoka Buildcon Wins Package VIII", "dek": "d", "lede": "l", "sections": [], "key_facts": [],
+           "timeline": [], "picture": {"kind": "map", "title": "", "labels": [], "caption": ""}, "size": "small",
+           "sources": [{"name": "Lok Sabha answer", "url": "https://sansad.in/x.pdf", "tier": "official", "date": None},
+                       {"name": "A paper", "url": "https://example-news.in/x", "tier": "official", "date": None}],
+           "sign_off": {"text": "For more updates, see the X page on Kaam Chalu Hai.", "href": "/p/x/"}}
+    with eng.begin() as conn:
+        for sid, status in (("aaa", "approved"), ("bbb", "draft")):
+            conn.execute(_db.news_stories.insert().values(
+                id=sid, key=sid, subject=sid, type="award", sector="road", states="[]", event_date="2026-11-20",
+                facts=_json.dumps({"items": [], "lines": ["Story type: x", "y"]}), sources="[]",
+                projects=_json.dumps([{"kind": "highway", "id": "x", "href": "/p/x/", "name": "X"}]),
+                status=status, status_at="2026-12-09T00:00:00+00:00", detector_version="t", detected_at="t"))
+            conn.execute(_db.news_articles.insert().values(
+                id=f"{sid}:en:1", story_id=sid, lang="en", attempt=1, article=_json.dumps(art), mech_check="[]",
+                check='{"ok": true, "problems": []}', status="ok", prompt_hash="h", written_at="t"))
+    ctx = N.Ctx(tmp_path, eng, date(2026, 12, 9), cfg={"detect": dict(N.DEFAULTS), "official_hosts": []})
+    news_export.build(eng, ctx, tmp_path, log=lambda *_: None)
+    ix = _json.loads((tmp_path / "news" / "index.json").read_text())
+    assert [r["id"] for r in ix["rows"]] == ["aaa"] and ix["by_project"] == {"x": [ix["rows"][0]["slug"]]}
+    full = _json.loads((tmp_path / "news" / "s" / (ix["rows"][0]["slug"] + ".json")).read_text())
+    assert [s["url"] for s in full["sources"]] == ["https://sansad.in/x.pdf"]  # never a news site
+    news_export.build(eng, ctx, tmp_path, preview_drafts=True, log=lambda *_: None)
+    assert len(_json.loads((tmp_path / "news" / "index.json").read_text())["rows"]) == 2

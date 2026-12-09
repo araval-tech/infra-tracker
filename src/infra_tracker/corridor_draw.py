@@ -1032,7 +1032,8 @@ def _station_props(spec: dict, d: Drawn, i: int, order: int) -> dict:
     return out
 
 
-def features(spec: dict, drawn: list[Drawn], osm_meta: dict, routing: dict | None = None) -> dict:
+def features(spec: dict, drawn: list[Drawn], osm_meta: dict, routing: dict | None = None,
+             official: dict[int, dict] | None = None) -> dict:
     feats = []
     for d in drawn:
         line = d.line
@@ -1076,10 +1077,13 @@ def features(spec: dict, drawn: list[Drawn], osm_meta: dict, routing: dict | Non
                                         "length is not a check")
             if pkg.get("note"):
                 props["note"] = pkg["note"]
-            feats.append({"type": "Feature", "id": props["id"],
-                          "geometry": {"type": "LineString", "coordinates": pk["coords"]} if pk["coords"] else None,
-                          "properties": props})
-    return {"type": "FeatureCollection", "name": spec["id"], "title": spec.get("title"), "estimated": True,
+            geometry = {"type": "LineString", "coordinates": pk["coords"]} if pk["coords"] else None
+            off = (official or {}).get(pkg["number"])
+            if off:
+                geometry, props = _official_props(spec, props, off, pk["coords"], d)
+            feats.append({"type": "Feature", "id": props["id"], "geometry": geometry, "properties": props})
+    return {"type": "FeatureCollection", "name": spec["id"], "title": spec.get("title"),
+            "estimated": not official or len(official) < len(feats),
             "attribution": ATTRIBUTION, "licence": LICENCE, "spec": _rel(spec.get("_path")),
             "osm_extract": osm_meta,
             "tolerance_pct": TOLERANCE * 100,
@@ -1087,8 +1091,108 @@ def features(spec: dict, drawn: list[Drawn], osm_meta: dict, routing: dict | Non
             "curves": {d.line["id"]: d.curves for d in drawn},
             "sources": [{k: x[k] for k in ("id", "title", "date", "url", "where") if k in x}
                         for x in spec.get("sources", [])],
-            "checks": [{"corridor": d.line["id"], **c} for d in drawn for c in d.checks],
+            "checks": [_official_check(d, c, feats) for d in drawn for c in d.checks],
             "features": feats}
+
+
+def _official_check(d: Drawn, c: dict, feats: list[dict]) -> dict:
+    """A chainage check on a line GMRC's drawing gives is measured on the drawing (its stations and ends)."""
+    out = {"corridor": d.line["id"], **c}
+    fs = [f for f in feats if f["properties"]["corridor"] == d.line["id"]]
+    if len(fs) != 1 or fs[0]["properties"].get("estimated", True):
+        return out
+    from .corridor_cad import length, project
+    p = fs[0]["properties"]
+    coords = fs[0]["geometry"]["coordinates"]
+    loc = V.Local(coords[0][0], coords[0][1])
+    xy = [loc.xy(c) for c in coords]
+
+    def at(name: str) -> float | None:
+        if squash(name) == squash(p["from"]["name"]):
+            return 0.0
+        if squash(name) == squash(p["to"]["name"]):
+            return length(xy) / 1000
+        st = next((s for s in p["stations"] if squash(s["name"]) == squash(name)), None)
+        return None if not st else project(xy, loc.xy((st["lon"], st["lat"])))[1] / 1000
+
+    a, b = at(c["from"]), at(c["to"])
+    if a is None or b is None:
+        return {**out, "note": "superseded by GMRC's drawing; a point of the check is not on it"}
+    km, ref = abs(b - a), c["official_km"]
+    return {**out, "drawn_km": round(km, 2), "off_pct": round((km - ref) / ref * 100, 1),
+            "ok": abs(km - ref) / ref <= TOLERANCE, "note": "measured on GMRC's drawing"}
+
+
+def distances_m(line: list, ref: list, step_m: float = 25.0) -> dict | None:
+    """How far one lon/lat line sits from another: median and maximum over points every step_m along it."""
+    if not line or not ref or len(ref) < 2:
+        return None
+    loc = V.Local(ref[0][0], ref[0][1])
+    R = [loc.xy(p) for p in ref]
+    pts = V.resample([loc.xy(p) for p in line], [], step_m)[0] if len(line) >= 2 else [loc.xy(line[0])]
+    ds = []
+    for p in pts:
+        best = math.inf
+        for a, b in zip(R, R[1:]):
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            L2 = dx * dx + dy * dy
+            t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2))
+            best = min(best, math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy))
+        ds.append(best)
+    ds.sort()
+    return {"median_m": round(ds[len(ds) // 2]), "max_m": round(ds[-1]), "samples": len(ds)}
+
+
+def _official_props(spec: dict, props: dict, off: dict, estimate: list, d: Drawn) -> tuple[dict, dict]:
+    """A package GMRC's own drawing gives: its centre line and stations replace the estimate (estimated: false); the
+    estimate is kept only as the distance it sat from the drawing."""
+    op = off["properties"]
+    coords = off["geometry"]["coordinates"]
+    first = props["from"]
+    if first.get("lon") is not None and km_between(coords[-1], (first["lon"], first["lat"])) < \
+            km_between(coords[0], (first["lon"], first["lat"])):
+        coords = coords[::-1]  # the drawing runs the other way
+    total = op["length_km"]
+    src = _source(spec, op["source"]) if op.get("source") else {}
+    stations = []
+    for n, st in enumerate(sorted(op["stations"], key=lambda x: km_between(coords[0], (x["lon"], x["lat"])))):
+        stations.append({"order": n + 1, "name": st["name"], "role": "station", "placed": True, "lon": st["lon"],
+                         "lat": st["lat"], "confidence": "official", "chainage_m": st["chainage_m"],
+                         "placed_by": {"method": f"GMRC drawing ({st['placed_by']})"}, "sources": [src]})
+    def same(a: str, b: str) -> bool:  # "DPS Bopal" is the drawing's "DPS Bopal Road"
+        ta, tb = tokens(a), tokens(b)
+        return squash(a) == squash(b) or (bool(ta) and bool(tb) and (ta <= tb or tb <= ta))
+
+    est = [s for s in props["stations"] if s.get("placed") and s["role"] == "station"]
+    moved = {}
+    for e in est:
+        m = next((o for o in stations if same(e["name"], o["name"])), None)
+        if m:
+            moved[f"{e['name']} → {m['name']}" if e["name"] != m["name"] else e["name"]] = \
+                round(km_between((e["lon"], e["lat"]), (m["lon"], m["lat"])) * 1000)
+    tender = props["tender_km"]
+    off_pct = round((total - tender) / tender * 100, 1)
+    new = {**props,
+           "from": {**props["from"], "lon": coords[0][0], "lat": coords[0][1], "confidence": "official", "cut": "drawing"},
+           "to": {**props["to"], "lon": coords[-1][0], "lat": coords[-1][1], "confidence": "official", "cut": "drawing"},
+           "stations": stations, "stations_named": len(stations), "stations_placed": len(stations),
+           "drawn_km": total, "off_pct": off_pct, "length_ok": abs(off_pct) <= TOLERANCE * 100,
+           "segments": [{"from": props["from"]["name"], "to": props["to"]["name"], "method": "official",
+                         "km": total}],
+           "straight": [], "fallback": [],
+           "estimated": False,
+           "source": f"GMRC tender drawing {op['drawing']}",
+           "source_document": src,
+           "method": "track centre line and stations taken from GMRC's tender CAD drawing (tracker corridors "
+                     "cad-extract); OpenStreetMap only for the check of its coordinates",
+           "drawing": {k: op.get(k) for k in ("drawing", "layer", "crs", "length_km", "chainage", "datum_check")},
+           "estimate_vs_official": {"distance": distances_m(estimate, coords), "estimate_km": props["drawn_km"],
+                                    "station_moves_m": moved,
+                                    "estimate_names_not_in_drawing": sorted(
+                                        e["name"] for e in est if not any(same(e["name"], o["name"]) for o in stations))},
+           }
+    new.pop("length_note", None)
+    return {"type": "LineString", "coordinates": coords}, new
 
 
 def package_name(title: str | None) -> str | None:
@@ -1116,7 +1220,9 @@ def build(spec: dict, osm: dict, existing: dict[str, dict]) -> tuple[dict, list[
     gaz = Gazetteer(osm["points"], tuple(spec["bbox"]) if spec.get("bbox") else None)
     drawn = [draw_line(line, graphs, gaz, existing, rt) for line in spec["lines"]]
     meta = {k: osm.get(k) for k in ("source", "sha256", "bytes", "made_at")}
-    return features(spec, drawn, meta, rt.as_dict()), drawn
+    from . import corridor_cad as C
+    official = C.load_official(spec) if spec.get("official") else {}
+    return features(spec, drawn, meta, rt.as_dict(), official), drawn
 
 
 def write(fc: dict, out: Path) -> None:

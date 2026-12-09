@@ -22,7 +22,7 @@ PAL = dict(ground="#f5f2e4", ink="#243922", cap="#e2a400", late="#983d1f", open=
 PKG_COLOURS = {1: PAL["ontime"], 2: PAL["late"], 3: PAL["open"], 4: PAL["cap"], 5: "#7b4fa1", 6: "#0f8b8d",
                7: "#c2547e"}
 FONT = "Barlow, 'Noto Sans', 'Segoe UI', system-ui, sans-serif"
-HOLLOW = ("locality", "estimate")
+HOLLOW = ("locality", "estimate")   # "official" (GMRC's drawing), "exact" and "landmark" are filled
 MAJOR = ("trunk", "trunk_link", "primary", "primary_link", "secondary", "secondary_link")
 
 
@@ -115,22 +115,35 @@ def _metro(v: View, lines: list[list], stations: list[dict]) -> list[str]:
     return out
 
 
+DASH = {"estimate": "14 7", "fallback": "5 5", "straight": "1.5 7"}   # GMRC's drawing: solid
+
+
 def _package(v: View, f: dict, width: float = 6.0) -> list[str]:
+    """GMRC's own drawing solid; our estimate dashed (long dashes on wide roads, short on narrower roads, dots where
+    it is a straight line)."""
     g = f.get("geometry")
     if not g or not g.get("coordinates"):
         return []
     p = f["properties"]
     col = colour(p["package"])
     line = g["coordinates"]
-    out = [f'<path d="{v.path(line)}" fill="none" stroke="{PAL["panel"]}" stroke-width="{width + 4}" '
-           f'stroke-linecap="round" stroke-linejoin="round"/>',
-           f'<path d="{v.path(line)}" fill="none" stroke="{col}" stroke-width="{width}" stroke-linecap="round" '
-           f'stroke-linejoin="round"/>']
-    for part in p.get("straight") or []:  # straight stretches: dashed over a pale core
-        d = v.path(part)
-        out.append(f'<path d="{d}" fill="none" stroke="{PAL["panel"]}" stroke-width="{width}" stroke-linecap="butt"/>'
-                   f'<path d="{d}" fill="none" stroke="{col}" stroke-width="{width}" stroke-dasharray="9 6" '
-                   f'stroke-linecap="butt"/>')
+    d = v.path(line)
+    out = [f'<path d="{d}" fill="none" stroke="{PAL["panel"]}" stroke-width="{width + 4}" stroke-linecap="round" '
+           f'stroke-linejoin="round" stroke-opacity="0.9"/>']
+    if not p.get("estimated", True):
+        out.append(f'<path d="{d}" fill="none" stroke="{col}" stroke-width="{width}" stroke-linecap="round" '
+                   f'stroke-linejoin="round"/>')
+        return out
+    special = [(part, "straight") for part in p.get("straight") or []] + \
+              [(part, "fallback") for part in p.get("fallback") or []]
+    out.append(f'<path d="{d}" fill="none" stroke="{col}" stroke-width="{width}" stroke-dasharray="{DASH["estimate"]}" '
+               f'stroke-linecap="butt" stroke-linejoin="round"/>')
+    for part, kind in special:  # blank the long dashes there, then draw that stretch's own pattern
+        dp = v.path(part)
+        cap = "round" if kind == "straight" else "butt"
+        out.append(f'<path d="{dp}" fill="none" stroke="{PAL["ground"]}" stroke-width="{width + 1}" '
+                   f'stroke-linecap="butt"/><path d="{dp}" fill="none" stroke="{col}" stroke-width="{width}" '
+                   f'stroke-dasharray="{DASH[kind]}" stroke-linecap="{cap}"/>')
     return out
 
 
@@ -224,7 +237,9 @@ def _scale(v: View, x: float, y: float) -> str:
 def _pct(p: dict) -> str:
     if p.get("off_pct") is None:
         return "not drawn"
-    s = f"{p['drawn_km']:.2f} km drawn ({p['off_pct']:+.0f}%)"
+    if not p.get("estimated", True):
+        return f"{p['drawn_km']:.3f} km in GMRC's drawing ({p['off_pct']:+.1f}%)"
+    s = f"{p['drawn_km']:.2f} km estimated ({p['off_pct']:+.0f}%)"
     if p.get("length_note"):
         s += ", set by length"
     return s
@@ -291,8 +306,11 @@ def _panel(fc: dict, feats: list[dict], x0: int, w: int, h: int, title: str, onl
     for i, ln in enumerate(_wrap(title, 28)):
         out.append(f'<text x="{x}" y="{y + i * 28}" font-size="23" font-weight="800" fill="{PAL["ink"]}">{esc(ln)}</text>')
     y += 28 * len(_wrap(title, 28)) + 4
-    for ln in _wrap("Estimated: GMRC's station names placed on OpenStreetMap and joined along major roads. "
-                    "Not GMRC's alignment.", 52):
+    official = [f for f in feats if not f["properties"].get("estimated", True)]
+    blurb = ("Solid: GMRC's own tender drawing. " if official else "") + (
+        "Dashed: our estimate, GMRC's station names placed on OpenStreetMap and joined along wide roads."
+        if len(official) < len(feats) else "")
+    for ln in _wrap(blurb, 52):
         out.append(f'<text x="{x}" y="{y}" font-size="14" fill="{PAL["muted"]}">{esc(ln)}</text>')
         y += 19
     y += 14
@@ -324,18 +342,28 @@ def _panel(fc: dict, feats: list[dict], x0: int, w: int, h: int, title: str, onl
                 y += 18
             y += 8
     # symbols
-    y = max(y + 6, h - 192)
-    rows = [("metro", "Existing metro lines (our data)"), ("road", "Major roads (OpenStreetMap)"),
-            ("dash", "Straight stretch: no road, or roads detour"), ("full", "Station on an existing station or landmark"),
-            ("hollow", "Station on a locality only, or estimated"),
-            ("split", "(split): package end not found, put by chainage")]
+    rows = [("metro", "Existing metro lines (our data)"), ("road", "Major roads (OpenStreetMap)")]
+    if official:
+        rows.append(("solid", "GMRC's tender drawing (official)"))
+    if len(official) < len(feats):
+        rows += [("estimate", "Estimate along wide roads"), ("fallback", "Estimate on narrower roads"),
+                 ("straight", "Estimate as a straight line (river, no road)")]
+    rows += [("full", "Station: GMRC drawing, existing station or landmark"),
+             ("hollow", "Station placed on a locality only, or estimated")]
+    if any("(split)" in t for t in body_texts(feats)):
+        rows.append(("split", "(split): package end not found, put by chainage"))
+    y = max(y + 6, h - 24 - 22 * len(rows) - 10)
     for kind, text in rows:
         if kind == "metro":
             out.append(f'<path d="M{x},{y - 5}h34" stroke="{PAL["metro"]}" stroke-width="4"/>')
         elif kind == "road":
             out.append(f'<path d="M{x},{y - 5}h34" stroke="{PAL["road"]}" stroke-width="3"/>')
-        elif kind == "dash":
-            out.append(f'<path d="M{x},{y - 5}h34" stroke="{PAL["ink"]}" stroke-width="4" stroke-dasharray="7 5"/>')
+        elif kind == "solid":
+            out.append(f'<path d="M{x},{y - 5}h34" stroke="{PAL["ink"]}" stroke-width="5"/>')
+        elif kind in DASH:
+            cap = "round" if kind == "straight" else "butt"
+            out.append(f'<path d="M{x},{y - 5}h34" stroke="{PAL["ink"]}" stroke-width="5" '
+                       f'stroke-dasharray="{DASH[kind]}" stroke-linecap="{cap}"/>')
         elif kind == "split":
             out.append(f'<text x="{x}" y="{y}" font-size="13" font-weight="700" fill="{PAL["ink"]}">( )</text>')
         elif kind == "full":
@@ -348,6 +376,12 @@ def _panel(fc: dict, feats: list[dict], x0: int, w: int, h: int, title: str, onl
     out.append(f'<text x="{x}" y="{h - 18}" font-size="13" font-weight="700" fill="{PAL["ink"]}">'
                f'{esc(fc.get("attribution") or "Map data © OpenStreetMap contributors")}</text>')
     return out
+
+
+def body_texts(feats: list[dict]) -> list[str]:
+    """The end labels a picture shows (to know which legend rows it needs)."""
+    return [e["name"] + (" (split)" if e.get("confidence") == "cut" else "")
+            for f in feats for e in (f["properties"]["from"], f["properties"]["to"])]
 
 
 def _wrap(s: str, n: int) -> list[str]:

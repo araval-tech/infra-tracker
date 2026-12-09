@@ -2,6 +2,7 @@
 
     uv run --frozen tracker corridors osm-extract data/osm/gujarat-latest.osm.pbf --area ahmedabad
     uv run --frozen tracker corridors draw config/corridor_drawings/ahmedabad-phase3.toml
+    uv run --frozen --group cad tracker corridors cad-extract config/corridor_drawings/ahmedabad-phase3.toml
 
 No network: the OpenStreetMap extract is downloaded by hand (see corridor_osm.py) and read from disk.
 """
@@ -28,6 +29,29 @@ def osm_extract_cmd(pbf: Path = typer.Argument(..., help="an OpenStreetMap extra
         raise typer.BadParameter(f"unknown area {area!r}: give --bbox")
     res = O.extract(pbf, area, bbox=box)
     typer.echo(f"{res['out']}: {res['roads']} roads, {res['points']} named points (sha256 {res['sha256'][:12]})")
+
+
+@app.command("cad-extract")
+def cad_extract_cmd(spec: Path = typer.Argument(..., help="a corridor spec with [[official]] drawings"),
+                    out: Optional[Path] = typer.Option(None, help="GeoJSON to write (default: the spec's official_out)")):
+    """Take the track centre lines and stations from GMRC's CAD drawings (DXF) into data/corridors/<id>-official.geojson
+    (needs ezdxf: uv run --frozen --group cad ...)."""
+    from . import corridor_cad as C, corridor_draw as D, corridor_osm as O
+    sp = D.load_spec(spec)
+    try:
+        osm = O.load(sp["area"])
+    except FileNotFoundError:
+        osm = None
+        typer.echo("warning: no OpenStreetMap extract: datum check skipped", err=True)
+    fc = C.extract(sp, osm)
+    dest = out or C.official_path(sp)
+    D.write(fc, dest)
+    typer.echo(f"wrote {dest}")
+    for f in fc["features"]:
+        p = f["properties"]
+        dc = "; ".join(f"{k}: median {v.get('median_m')} m, offset E {v.get('mean_offset_east_m')} N "
+                       f"{v.get('mean_offset_north_m')} m" for k, v in p["datum_check"].items()) or "no check"
+        typer.echo(f"package {p['package']}: {p['length_km']} km, {len(p['stations'])} stations, {p['drawing']} ({dc})")
 
 
 @app.command("draw")

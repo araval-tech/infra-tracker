@@ -561,6 +561,8 @@ def place_points(points: list[Point], gaz: Gazetteer, existing: dict[str, dict],
                      {"method": "existing station", "station": st["name"], "id": st.get("id")})
             else:
                 pt.reason = f"existing station {s['existing']!r} not in our metro data"
+        elif s.get("skip"):
+            pt.reason = "not placed: named for the record only"
         elif not s.get("estimate"):
             for q in _as_list(s.get("match")) or [pt.name]:
                 pt.candidates = gaz.match(q)
@@ -964,8 +966,8 @@ def _cut_packages(d: Drawn) -> list[dict]:
         a, how_a = _boundary(d, si)
         b, how_b = _boundary(d, ei)
         drawn = (b - a) if a is not None and b is not None and b > a else 0.0
-        tender = float(pkg["km"])
-        off = (drawn - tender) / tender * 100 if drawn else None
+        tender = float(pkg["km"]) if pkg.get("km") else None  # no official length on record: no check
+        off = (drawn - tender) / tender * 100 if drawn and tender else None
         own = [i for i, p in enumerate(d.points) if p.pkg == k and not p.closing]
         straight, fallback = [], []
         for sg, (x, y) in zip(d.segments, d.seg_span):
@@ -1170,6 +1172,55 @@ def chain_ways(lines: list[list]) -> list:
     return out
 
 
+def drop_parallel(lines: list[list], gap_m: float = 25.0, share: float = 0.6) -> list[list]:
+    """Ways of one line mapped twice (one per track): keep the longest, and drop a way most of whose points lie within
+    gap_m of one already kept."""
+    kept: list[list] = []
+    loc = None
+    for l in sorted((l for l in lines if len(l) >= 2), key=line_km, reverse=True):
+        loc = loc or V.Local(l[0][0], l[0][1])
+        pts = V.resample([loc.xy(p) for p in l], [], 20.0)[0]
+        if kept:
+            segs = [(loc.xy(a), loc.xy(b)) for k in kept for a, b in zip(k, k[1:])]
+            near = 0
+            for p in pts:
+                for a, b in segs:
+                    dx, dy = b[0] - a[0], b[1] - a[1]
+                    L2 = dx * dx + dy * dy
+                    t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2))
+                    if math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy) <= gap_m:
+                        near += 1
+                        break
+            if near >= share * len(pts):
+                continue
+        kept.append(l)
+    return kept
+
+
+def join_parts(lines: list[list], gap_km: float = 0.05) -> list[list]:
+    """Ways joined where their ends meet (within gap_km): as few parts as the line really has."""
+    parts = [list(l) for l in lines]
+    joined = True
+    while joined and len(parts) > 1:
+        joined = False
+        for i in range(len(parts)):
+            for j in range(len(parts)):
+                if i == j:
+                    continue
+                a, b = parts[i], parts[j]
+                for x, y in ((a, b), (a, b[::-1])):
+                    if km_between(x[-1], y[0]) <= gap_km:
+                        parts[i] = x + y[1:]
+                        parts.pop(j)
+                        joined = True
+                        break
+                if joined:
+                    break
+            if joined:
+                break
+    return parts
+
+
 def osm_features(spec: dict, metro: dict, existing: dict[str, dict]) -> dict[int, dict]:
     """Packages whose spec lists `osm_ways`: the line as OpenStreetMap contributors map it (railway=construction /
     proposed ways, from the metro scan), with the spec's existing stations on it. Not the agency's and not ours:
@@ -1182,9 +1233,12 @@ def osm_features(spec: dict, metro: dict, existing: dict[str, dict]) -> dict[int
             if not ids:
                 continue
             missing = [i for i in ids if i not in ways]
-            coords = chain_ways([ways[i]["coords"] for i in ids if i in ways])
-            if len(coords) < 2:
+            raw = [ways[i]["coords"] for i in ids if i in ways]
+            parts = join_parts(drop_parallel(raw) if pkg.get("osm_one_track", True) else raw)
+            if not parts:
                 continue
+            geom = ({"type": "LineString", "coordinates": parts[0]} if len(parts) == 1 else
+                    {"type": "MultiLineString", "coordinates": parts})
             stations = []
             for pt in pkg.get("points", []):
                 st = existing.get(squash(pt["existing"])) if pt.get("existing") else None
@@ -1192,32 +1246,52 @@ def osm_features(spec: dict, metro: dict, existing: dict[str, dict]) -> dict[int
                     stations.append({"name": pt["name"], "chainage_m": None, "lon": st["lon"], "lat": st["lat"],
                                      "placed_by": "existing station", "confidence": "exact"})
             kinds = sorted({ways[i]["tags"].get("railway", "") for i in ids if i in ways})
-            out[pkg["number"]] = {"type": "Feature", "geometry": {"type": "LineString", "coordinates": coords},
+            out[pkg["number"]] = {"type": "Feature", "geometry": geom,
                                   "properties": {
                                       "package": pkg["number"], "estimated": True, "basis": "osm",
                                       "source": f"OpenStreetMap way{'s' if len(ids) > 1 else ''} "
                                                 f"{', '.join(map(str, ids))} (railway={'/'.join(kinds)})",
-                                      "drawing": None, "length_km": round(line_km(coords), 3), "stations": stations,
+                                      "drawing": None, "length_km": round(sum(line_km(p) for p in parts), 3),
+                                      "stations": stations, "parts": len(parts),
                                       "osm_ways": [{"id": i, **ways[i]["tags"]} for i in ids if i in ways],
                                       "osm_missing": missing, "chainage": {}, "datum_check": {}}}
     return out
+
+
+def _line_end(end: dict, at: list, osm: bool) -> dict:
+    """A line end as the drawing has it; on an OpenStreetMap line only an end placed by name (an existing station)
+    keeps its name at the line's end: the way's own end may be short of the terminus (Narela for Kundli)."""
+    if osm and not end.get("placed"):
+        return {k: v for k, v in end.items() if k not in ("lon", "lat", "confidence")} | {"cut": "osm", "lon": None,
+                                                                                        "lat": None}
+    return {**end, "lon": at[0], "lat": at[1], "confidence": "osm" if osm else "official",
+            "cut": "osm" if osm else "drawing"}
 
 
 def _official_props(spec: dict, props: dict, off: dict, estimate: list, d: Drawn) -> tuple[dict, dict]:
     """A package GMRC's own drawing gives: its centre line and stations replace the estimate (estimated: false); the
     estimate is kept only as the distance it sat from the drawing."""
     op = off["properties"]
+    multi = off["geometry"]["type"] == "MultiLineString"
     coords = off["geometry"]["coordinates"]
     first = props["from"]
-    if first.get("lon") is not None and km_between(coords[-1], (first["lon"], first["lat"])) < \
-            km_between(coords[0], (first["lon"], first["lat"])):
-        coords = coords[::-1]  # the drawing runs the other way
-    total = op["length_km"]
     osm = op.get("basis") == "osm"
+    last = props["to"]
+    # turn the line to run like the spec: from its placed first end (else toward its placed last end); an OSM way's
+    # direction says nothing
+    ref, at_start = ((first, True) if first.get("placed") and first.get("lon") is not None else
+                     (last, False) if last.get("placed") and last.get("lon") is not None else (None, True))
+    if ref is not None:
+        r = (ref["lon"], ref["lat"])
+        head, tail = (coords[0][0], coords[-1][-1]) if multi else (coords[0], coords[-1])
+        if (km_between(tail, r) < km_between(head, r)) == at_start:
+            coords = [part[::-1] for part in coords[::-1]] if multi else coords[::-1]
+    flat = [p for part in coords for p in part] if multi else coords
+    total = op["length_km"]
     src = ({"id": "osm", "title": op["source"], "url": "https://www.openstreetmap.org/copyright"} if osm
            else _source(spec, op["source"]) if op.get("source") else {})
     stations = []
-    for n, st in enumerate(sorted(op["stations"], key=lambda x: km_between(coords[0], (x["lon"], x["lat"])))):
+    for n, st in enumerate(sorted(op["stations"], key=lambda x: km_between(flat[0], (x["lon"], x["lat"])))):
         stations.append({"order": n + 1, "name": st["name"], "role": "station", "placed": True, "lon": st["lon"],
                          "lat": st["lat"], "confidence": st.get("confidence", "official"), "chainage_m": st["chainage_m"],
                          "placed_by": {"method": st["placed_by"] if osm else f"GMRC drawing ({st['placed_by']})"},
@@ -1234,12 +1308,12 @@ def _official_props(spec: dict, props: dict, off: dict, estimate: list, d: Drawn
             moved[f"{e['name']} → {m['name']}" if e["name"] != m["name"] else e["name"]] = \
                 round(km_between((e["lon"], e["lat"]), (m["lon"], m["lat"])) * 1000)
     tender = props["tender_km"]
-    off_pct = round((total - tender) / tender * 100, 1)
+    off_pct = round((total - tender) / tender * 100, 1) if tender else None
     new = {**props,
-           "from": {**props["from"], "lon": coords[0][0], "lat": coords[0][1], "confidence": "official", "cut": "drawing"},
-           "to": {**props["to"], "lon": coords[-1][0], "lat": coords[-1][1], "confidence": "official", "cut": "drawing"},
+           "from": _line_end(props["from"], flat[0], osm),
+           "to": _line_end(props["to"], flat[-1], osm),
            "stations": stations, "stations_named": len(stations), "stations_placed": len(stations),
-           "drawn_km": total, "off_pct": off_pct, "length_ok": abs(off_pct) <= TOLERANCE * 100,
+           "drawn_km": total, "off_pct": off_pct, "length_ok": None if off_pct is None else abs(off_pct) <= TOLERANCE * 100,
            "segments": [{"from": props["from"]["name"], "to": props["to"]["name"], "method": "official",
                          "km": total}],
            "straight": [], "fallback": [],
@@ -1253,13 +1327,15 @@ def _official_props(spec: dict, props: dict, off: dict, estimate: list, d: Drawn
                       "cad-extract); OpenStreetMap only for the check of its coordinates"),
            **({"osm_ways": op.get("osm_ways")} if osm else
               {"drawing": {k: op.get(k) for k in ("drawing", "layer", "crs", "length_km", "chainage", "datum_check")}}),
-           "estimate_vs_official": {"distance": distances_m(estimate, coords), "estimate_km": props["drawn_km"],
+           "estimate_vs_official": {"distance": None if multi else distances_m(estimate, coords), "estimate_km": props["drawn_km"],
                                     "station_moves_m": moved,
                                     "estimate_names_not_in_drawing": sorted(
                                         e["name"] for e in est if not any(same(e["name"], o["name"]) for o in stations))},
            }
     new.pop("length_note", None)
-    return {"type": "LineString", "coordinates": coords}, new
+    if osm:
+        new.pop("estimate_vs_official", None)  # nothing official to compare with
+    return {"type": "MultiLineString" if multi else "LineString", "coordinates": coords}, new
 
 
 def package_name(title: str | None) -> str | None:

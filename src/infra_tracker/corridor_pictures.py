@@ -30,6 +30,12 @@ def esc(s) -> str:
     return html.escape(str(s if s is not None else ""), quote=True)
 
 
+def parts_of(g: dict | None) -> list[list]:
+    if not g or not g.get("coordinates"):
+        return []
+    return [g["coordinates"]] if g["type"] == "LineString" else list(g["coordinates"])
+
+
 def colour(n: int) -> str:
     return PKG_COLOURS.get(n, PKG_COLOURS[(n - 1) % len(PKG_COLOURS) + 1])
 
@@ -121,13 +127,12 @@ DASH = {"estimate": "14 7", "fallback": "5 5", "straight": "1.5 7"}   # GMRC's d
 def _package(v: View, f: dict, width: float = 6.0) -> list[str]:
     """GMRC's own drawing solid; our estimate dashed (long dashes on wide roads, short on narrower roads, dots where
     it is a straight line)."""
-    g = f.get("geometry")
-    if not g or not g.get("coordinates"):
+    parts = parts_of(f.get("geometry"))
+    if not parts:
         return []
     p = f["properties"]
     col = colour(p["package"])
-    line = g["coordinates"]
-    d = v.path(line)
+    d = "".join(v.path(x) for x in parts)
     out = [f'<path d="{d}" fill="none" stroke="{PAL["panel"]}" stroke-width="{width + 4}" stroke-linecap="round" '
            f'stroke-linejoin="round" stroke-opacity="0.9"/>']
     if not p.get("estimated", True):
@@ -199,10 +204,10 @@ class Labels:
 
 
 def _badge(v: View, f: dict, lab: Labels) -> str:
-    g = f.get("geometry")
-    if not g or not g.get("coordinates"):
+    parts = parts_of(f.get("geometry"))
+    if not parts:
         return ""
-    line = g["coordinates"]
+    line = max(parts, key=len)
     # a point on the line as near halfway as leaves the station dots and other badges clear
     pts, total = [v.P(line[0])], 0.0
     acc = [0.0]
@@ -235,6 +240,9 @@ def _scale(v: View, x: float, y: float) -> str:
 
 
 def _pct(p: dict) -> str:
+    if p.get("drawn_km") and p.get("off_pct") is None:  # no official length on record
+        where = "on OpenStreetMap" if p.get("basis") == "osm" else "estimated"
+        return f"{p['drawn_km']:.2f} km {where} (no official length on record)"
     if p.get("off_pct") is None:
         return "not drawn"
     if not p.get("estimated", True):
@@ -253,7 +261,7 @@ def picture(fc: dict, osm: dict, metro_lines: list[list], metro_stations: list[d
     """The SVG of all packages (only=None) or of one corridor (only=corridor id), with its legend panel."""
     feats = [f for f in fc["features"] if f.get("geometry") and (only is None or f["properties"]["corridor"] == only)]
     others = [f for f in fc["features"] if f.get("geometry") and f not in feats]
-    pts = [c for f in feats for c in f["geometry"]["coordinates"]]
+    pts = [c for f in feats for part in parts_of(f["geometry"]) for c in part]
     pts += [(s["lon"], s["lat"]) for f in feats for s in f["properties"]["stations"] if s["placed"]]
     box = _grow(_bbox([pts]), 1.2 if only else 1.0)
     h = fit_height(box, w_map)
@@ -263,10 +271,10 @@ def picture(fc: dict, osm: dict, metro_lines: list[list], metro_stations: list[d
     body += _roads(v, osm["roads"])
     body += _metro(v, metro_lines, metro_stations)
     for f in others:  # the other corridors, faint, for context
-        g = f["geometry"]["coordinates"]
-        if v.hits(g):
-            body.append(f'<path d="{v.path(g)}" fill="none" stroke="{colour(f["properties"]["package"])}" '
-                        f'stroke-width="3" stroke-opacity="0.35" stroke-linecap="round"/>')
+        for g in parts_of(f["geometry"]):
+            if v.hits(g):
+                body.append(f'<path d="{v.path(g)}" fill="none" stroke="{colour(f["properties"]["package"])}" '
+                            f'stroke-width="3" stroke-opacity="0.35" stroke-linecap="round"/>')
     for f in feats:
         body += _package(v, f, width=6.5 if only else 6.0)
     lab = Labels(w_map, h)
@@ -328,7 +336,7 @@ def _panel(fc: dict, feats: list[dict], x0: int, w: int, h: int, title: str, onl
                    f'{esc(name if len(name) <= 46 else name[:45] + "…")}</text>')
         ok = p.get("length_ok")
         mark = "" if ok is None else (" ✓" if ok else f" off by more than {p['tolerance_pct']:g}%")
-        line2 = f"tender {p['tender_km']:g} km · {_pct(p)}{mark}"
+        line2 = (f"tender {p['tender_km']:g} km · " if p.get("tender_km") else "") + f"{_pct(p)}{mark}"
         out.append(f'<text x="{x + 36}" y="{y + 15}" font-size="13" fill="{PAL["muted"]}">{esc(line2)}</text>')
         y += 44
         if only:
@@ -349,10 +357,12 @@ def _panel(fc: dict, feats: list[dict], x0: int, w: int, h: int, title: str, onl
     rows = [("metro", "Existing metro lines (our data)"), ("road", "Major roads (OpenStreetMap)")]
     if official:
         rows.append(("solid", "GMRC's tender drawing (official)"))
-    if len(official) < len(feats):
+    if ours:
         rows += [("estimate", "Estimate along wide roads"), ("fallback", "Estimate on narrower roads"),
                  ("straight", "Estimate as a straight line (river, no road)")]
-    rows += [("full", "Station: GMRC drawing, existing station or landmark"),
+    if osm:
+        rows.append(("estimate", "OpenStreetMap contributors' line (works or proposal)"))
+    rows += [("full", "Station: agency drawing, existing station or landmark"),
              ("hollow", "Station placed on a locality only, or estimated")]
     if any("(split)" in t for t in body_texts(feats)):
         rows.append(("split", "(split): package end not found, put by chainage"))

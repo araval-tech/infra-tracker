@@ -69,6 +69,36 @@ def city_picture_cmd(system: str = typer.Argument(..., help="a metro system id o
     typer.echo(f"picture {dest if Pic.svg_to_png(svg, dest) else dest.with_suffix('.svg')}")
 
 
+@app.command("osm-candidates")
+def osm_candidates_cmd(area: str = typer.Argument(..., help="an area of corridor_osm.CITY_AREAS / AREAS"),
+                       all_kinds: bool = typer.Option(False, "--all", help="running lines too (default: being built / proposed)")):
+    """The metro scan's ways in an area, grouped by name: kind, length on one track, way ids (for a spec's osm_ways)."""
+    from collections import defaultdict
+    from . import corridor_draw as D, corridor_osm as O
+    box = O.CITY_AREAS.get(area) or O.AREAS.get(area)
+    if not box:
+        raise typer.BadParameter(f"unknown area {area!r}")
+    w, s_, e, n = box
+    metro = O.load_metro()
+    groups = defaultdict(list)
+    for way in metro["ways"]:
+        c = way["coords"]
+        if len(c) < 2 or not any(w <= x <= e and s_ <= y <= n for x, y in c):
+            continue
+        t = way["tags"]
+        if not all_kinds and t.get("railway") in ("subway", "light_rail", "monorail", "rail"):
+            continue
+        groups[(t.get("railway"), t.get("construction") or t.get("proposed") or "", t.get("name") or t.get("network") or "")].append(way)
+    for (rw, kind, name), ws in sorted(groups.items(), key=lambda kv: -sum(D.line_km(x["coords"]) for x in kv[1])):
+        one = D.drop_parallel([x["coords"] for x in ws])
+        typer.echo(f"{sum(D.line_km(x) for x in one):6.2f} km on one track ({len(ws)} ways) {rw}/{kind} {name!r}: "
+                   f"{[x['id'] for x in ws]}")
+    for r in metro["relations"]:
+        ids = set(r["ways"])
+        if any(x["id"] in ids for x in metro["ways"] if any(w <= c[0] <= e and s_ <= c[1] <= n for c in x["coords"][:1])):
+            typer.echo(f"relation {r['id']}: {r['tags']}")
+
+
 @app.command("osm-metro")
 def osm_metro_cmd(pbf: Path = typer.Argument(..., help="a country / state extract (*.osm.pbf), read in place")):
     """Every metro / light-rail / monorail / RRTS way, route and station in the extract (built, being built or
@@ -122,7 +152,7 @@ def draw_cmd(spec: Path = typer.Argument(..., help="a corridor spec (config/corr
     for r in D.summary_rows(fc):
         off = "" if r["off_pct"] is None else f"{r['off_pct']:+.1f}%"
         flag = "" if r["length_ok"] is None else ("ok" if r["length_ok"] else "OVER")
-        typer.echo(f"{r['package']:>3}  {r['tender_km']:>9g}  {r['drawn_km']:>8.2f}  {off:>7} {flag:4} "
+        typer.echo(f"{r['package']:>3}  {r['tender_km'] or '-':>9}  {r['drawn_km']:>8.2f}  {off:>7} {flag:4} "
                    f"{r['placed']}/{r['points']}  low: {', '.join(r['low_confidence']) or '-'}; "
                    f"not placed: {', '.join(r['unplaced']) or '-'}")
     for c in fc["checks"]:

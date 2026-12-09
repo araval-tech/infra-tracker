@@ -1,0 +1,83 @@
+# Delhi Metro lines OpenStreetMap does not map as routes (#68), from the contributors' construction / proposed ways
+# (`osm_ways`; `tracker corridors osm-candidates ncr`). Dashed on the site; never called DMRC's route.
+id = "delhi-metro"
+title = "Delhi Metro: lines OpenStreetMap maps only as works or proposals"
+city = "Delhi"
+area = "ncr"
+system = "delhi-metro"
+agency = "DMRC"
+out = "data/corridors/delhi-metro.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "ls1943"
+title = "Lok Sabha 18 Unstarred Q.1943: Status of Metro Rail Projects"
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU1943_vmUqd2.pdf?source=lsapps"
+where = "\"Delhi Metro Rithala Kundli 26.43\""
+
+[[sources]]
+id = "cab4"
+title = "PIB: Cabinet approves two corridors of Delhi Metro Phase-IV projects"
+where = "\"Lajpat Nagar - Saket G Block 8.385 km\"; \"Inderlok - Indraprastha 12.377 km\""
+
+[[sources]]
+id = "cab4gold"
+title = "PIB: Cabinet approves Delhi Metro's Phase-4 project"
+where = "\"Aerocity to Tughlakabad - 15 Stations\" (no length in our records)"
+
+[[lines]]
+id = "rithala-narela-kundli"
+name = "Red Line extension: Rithala – Narela – Kundli"
+metro_line = "dmrc-red-ext-rithala-kundli"
+[[lines.packages]]
+number = 1
+title = "Red Line extension Rithala – Narela – Kundli (Phase IV), 26.43 km"
+km = 26.43
+osm_ways = [538930430]
+note = "OpenStreetMap maps Rithala – Bawana – Narela only (way 538930430, proposed); Narela – Kundli is not mapped"
+points = [{ name = "Rithala", role = "end", existing = "Rithala", source = "ls1943" }, { name = "Kundli", role = "end", skip = true, source = "ls1943" }]
+
+[[lines]]
+id = "golden-line"
+name = "Golden Line: Aerocity – Tughlakabad"
+metro_line = "dmrc-golden-line"
+[[lines.packages]]
+number = 2
+title = "Golden Line Aerocity – Tughlakabad (Phase IV), 15 stations"
+stations = 15
+osm_ways = [538930436, 538930435]
+note = "OpenStreetMap: \"Tughlakabad to Domestic Airport (Phase-4)\", one way under construction and one proposed; no official length in our records"
+points = [{ name = "Aerocity", role = "end", existing = "Delhi Aerocity", source = "cab4gold" }, { name = "Tughlakabad", role = "end", existing = "Tughlakabad", source = "cab4gold" }]
+
+[[lines]]
+id = "lajpat-nagar-saket"
+name = "Lajpat Nagar – Saket G Block"
+metro_line = "dmrc-p4-lajpat-nagar-saket"
+[[lines.packages]]
+number = 3
+title = "Lajpat Nagar – Saket G Block corridor (Phase IV), 8.385 km"
+km = 8.385
+osm_ways = [538930423]
+points = [{ name = "Lajpat Nagar", role = "end", existing = "Lajpat Nagar", source = "cab4" }, { name = "Saket G Block", role = "end", skip = true, source = "cab4" }]
+
+[[lines]]
+id = "inderlok-indraprastha"
+name = "Inderlok – Indraprastha"
+metro_line = "dmrc-p4-inderlok-indraprastha"
+[[lines.packages]]
+number = 4
+title = "Inderlok – Indraprastha corridor (Phase IV), 12.377 km"
+km = 12.377
+osm_ways = [538930433]
+points = [{ name = "Inderlok", role = "end", existing = "Inderlok", source = "cab4" }, { name = "Indraprastha", role = "end", existing = "Indraprastha", source = "cab4" }]
+
+[[lines]]
+id = "magenta-rk-ashram-indraprastha"
+name = "Magenta Line extension: R.K. Ashram Marg – Indraprastha"
+metro_line = "dmrc-magenta-ext-p5a"
+[[lines.packages]]
+number = 5
+title = "Magenta Line extension R.K. Ashram Marg – Indraprastha (Phase V-A)"
+osm_ways = [1571169662]
+note = "no official length in our records"
+points = [{ name = "R.K. Ashram Marg", role = "end", existing = "R K Ashram Marg" }, { name = "Indraprastha", role = "end", existing = "Indraprastha" }]

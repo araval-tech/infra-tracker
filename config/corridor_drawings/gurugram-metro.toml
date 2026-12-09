@@ -1,0 +1,27 @@
+# Gurugram Metro (#68): Millennium City Centre – Cyber City from OpenStreetMap's construction way.
+id = "gurugram-metro"
+title = "Gurugram Metro: Millennium City Centre – Cyber City"
+city = "Gurugram"
+area = "ncr"
+system = "gurugram-metro"
+agency = "GMRL"
+out = "data/corridors/gurugram-metro.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "ls1943"
+title = "Lok Sabha 18 Unstarred Q.1943: Status of Metro Rail Projects"
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU1943_vmUqd2.pdf?source=lsapps"
+where = "\"Millennium City Centre to Cyber City Gurugram 28.50\""
+
+[[lines]]
+id = "mcc-cyber-city"
+name = "Millennium City Centre – Cyber City"
+metro_line = "gmrl-mcc-cyber-city"
+[[lines.packages]]
+number = 1
+title = "Millennium City Centre – Cyber City, with spur to Dwarka Expressway, 28.5 km"
+km = 28.5
+osm_ways = [538930414]
+note = "OpenStreetMap way 538930414 (construction): the main line; the spur to Dwarka Expressway is not mapped"
+points = [{ name = "Millennium City Centre", role = "end", skip = true, source = "ls1943" }, { name = "Cyber City", role = "end", skip = true, source = "ls1943" }]

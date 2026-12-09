@@ -1,0 +1,87 @@
+{
+ "type": "FeatureCollection",
+ "name": "ncrtc-rrts",
+ "title": "Namo Bharat RRTS: Delhi – Gurugram – SNB and Delhi – Panipat – Karnal",
+ "estimated": false,
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "spec": "config/corridor_drawings/ncrtc-rrts.toml",
+ "osm_extract": {
+  "source": "india-261208.osm.pbf",
+  "sha256": null,
+  "bytes": 1720504904,
+  "made_at": "2026-12-09T14:05:31+00:00"
+ },
+ "tolerance_pct": 15.0,
+ "routing": {
+  "wide_classes": [
+   "trunk",
+   "trunk_link",
+   "primary",
+   "primary_link"
+  ],
+  "wide_secondary": {
+   "classes": [
+    "secondary",
+    "secondary_link"
+   ],
+   "lanes": 4,
+   "width_m": 30.0,
+   "dual_carriageway": true,
+   "names": [
+    "ring road",
+    "highway"
+   ]
+  },
+  "fallback_classes": [
+   "trunk",
+   "trunk_link",
+   "primary",
+   "primary_link",
+   "secondary",
+   "secondary_link",
+   "tertiary",
+   "tertiary_link"
+  ],
+  "narrow_factor": 2.5,
+  "max_detour_ratio": 1.5,
+  "max_detour_extra_km": 0.5,
+  "turn_penalty_km": [
+   [
+    20,
+    0.05
+   ],
+   [
+    45,
+    0.25
+   ],
+   [
+    90,
+    0.6
+   ],
+   [
+    150,
+    2.0
+   ]
+  ],
+  "road_change_penalty_km": 0.3,
+  "min_radius_m": 300.0,
+  "station_radius_km": 0.4,
+  "exact_radius_km": 0.3,
+  "rail_radius_km": 1.0,
+  "step_m": 20.0,
+  "max_shift_m": 200.0,
+  "existing_shift_m": 150.0,
+  "max_iterations": 6000
+ },
+ "curves": {
+  "delhi-gurugram-snb": {},
+  "delhi-panipat-karnal": {}
+ },
+ "sources": [],
+ "checks": [],
+ "features": [
+{"type":"Feature","id":"ncrtc-rrts-pkg-1","geometry":{"type":"LineString","coordinates":[[76.5206398,28.0492593],[76.6157574,28.1123303],[76.655839,28.1401222],[76.6985602,28.1697364],[76.7415381,28.1995203],[76.7502272,28.2038646],[76.7533707,28.2052798],[76.7579117,28.2056147],[76.7633969,28.2053443],[76.77072,28.2041593],[76.7822639,28.2050977],[76.790139,28.2070414],[76.7923818,28.2082967],[76.7938895,28.2122522],[76.795054,28.2161322],[76.796291,28.2197471],[76.8016056,28.2271429],[76.8067066,28.2339962],[76.8116411,28.2405693],[76.8182444,28.249609],[76.8302407,28.2641435],[76.8323151,28.2687458],[76.8521581,28.280453],[76.8659266,28.2948706],[76.9466534,28.3711102],[76.979762,28.3931302],[76.9894564,28.4039875],[76.9956138,28.4152699],[77.0020299,28.4258727],[77.0094564,28.4350757],[77.0132336,28.4394263],[77.0135374,28.4397867],[77.0174905,28.4437422],[77.019038,28.4445503],[77.0209275,28.4448788],[77.0305419,28.4449807],[77.0341159,28.4453658],[77.0364024,28.4465809],[77.0389818,28.448691],[77.0402032,28.4496902],[77.056956,28.4681624],[77.057097,28.4706076],[77.0561376,28.4727357],[77.051109,28.4784777],[77.0499682,28.4811229],[77.0510288,28.4832002],[77.0647106,28.4992306],[77.0661668,28.5009242],[77.0731715,28.5090707],[77.0749129,28.5120672],[77.0759981,28.5136409],[77.0803449,28.5174772],[77.0820757,28.5201123],[77.0837783,28.5221469],[77.087033,28.5239937],[77.0991319,28.5287629],[77.1015454,28.5301212],[77.105119,28.5321322],[77.1063645,28.5328331],[77.1090024,28.5341542],[77.11566,28.5374883],[77.11763,28.5395409],[77.1175935,28.5395896],[77.1196988,28.5431989],[77.1241673,28.5478536],[77.131376,28.552636],[77.134466,28.5544536],[77.1382427,28.5552157],[77.1521698,28.5551269],[77.1617083,28.555308],[77.1653618,28.5555868],[77.1690153,28.5563933],[77.1698675,28.5569234],[77.1762586,28.5608984],[77.1806837,28.5648015],[77.1840798,28.5671969],[77.1898767,28.5692052],[77.2078623,28.5730216],[77.2106312,28.572952],[77.2159674,28.5729404],[77.2247967,28.5740889],[77.2287194,28.5750235],[77.2339298,28.5768185],[77.236798,28.5792052],[77.2370045,28.5796175],[77.2402461,28.5860887],[77.2427504,28.5928214],[77.2433819,28.5946805],[77.244688,28.5961002],[77.2468057,28.5970925],[77.2492715,28.5975015],[77.2516417,28.5975836],[77.2540333,28.597204],[77.2549229,28.5968903],[77.2555764,28.5962941],[77.25632,28.5940106],[77.2573111,28.5911727],[77.2573625,28.5909713],[77.2574322,28.5906618],[77.2575136,28.5903402],[77.2576841,28.589835],[77.2583212,28.5878963],[77.2583651,28.5877664],[77.2584703,28.5874849],[77.2586312,28.587134],[77.2587114,28.5869493],[77.2589775,28.5863359]]},"properties":{"id":"ncrtc-rrts-pkg-1","corridor":"delhi-gurugram-snb","corridor_name":"Delhi – Gurugram – SNB","metro_line":"ncrtc-delhi-gurugram-snb","agency":"NCRTC","package":1,"name":null,"tender_no":null,"title":"Delhi – Gurugram – SNB Namo Bharat (RRTS)","from":{"name":"Sarai Kale Khan","placed":false,"cut":"osm","lon":null,"lat":null},"to":{"name":"SNB","placed":false,"cut":"osm","lon":null,"lat":null},"stations":[],"stations_official":null,"stations_named":0,"stations_placed":0,"tender_km":null,"drawn_km":100.906,"off_pct":null,"length_ok":null,"tolerance_pct":15.0,"segments":[{"from":"Sarai Kale Khan","to":"SNB","method":"official","km":100.906}],"straight":[],"fallback":[],"estimated":true,"basis":"osm","method":"the line as OpenStreetMap contributors map it (proposed / construction ways), not the agency's drawing","attribution":"Map data © OpenStreetMap contributors","licence":"ODbL","osm_extract":{"source":"india-261208.osm.pbf","sha256":null,"bytes":1720504904,"made_at":"2026-12-09T14:05:31+00:00"},"note":"OpenStreetMap names the ways \"Delhi–Alwar RRTS\" (construction); which stretch is the SNB phase is not split there","source":"OpenStreetMap ways 1150222011, 1465368139, 1465368140, 1507428307 (railway=construction)","source_document":{"id":"osm","title":"OpenStreetMap ways 1150222011, 1465368139, 1465368140, 1507428307 (railway=construction)","url":"https://www.openstreetmap.org/copyright"},"osm_ways":[{"id":1150222011,"name":"Delhi–Alwar RRTS","railway":"construction","network":"RRTS","operator":"National Capital Region Transport Corporation","layer":"-1","tunnel":"yes","opening_date":"2030-03-01"},{"id":1465368139,"name":"Delhi–Alwar RRTS","railway":"construction","network":"RRTS","operator":"National Capital Region Transport Corporation","layer":"2","bridge":"viaduct","opening_date":"2030-03-01"},{"id":1465368140,"name":"Delhi–Alwar RRTS","railway":"construction","network":"RRTS","operator":"National Capital Region Transport Corporation","layer":"2","bridge":"viaduct","opening_date":"2030-03-01"},{"id":1507428307,"name":"Delhi–Alwar RRTS","railway":"construction","network":"RRTS","operator":"National Capital Region Transport Corporation","layer":"2","bridge":"viaduct","opening_date":"2030-03-01"}]}},
+{"type":"Feature","id":"ncrtc-rrts-pkg-2","geometry":{"type":"LineString","coordinates":[[77.2590322,28.5863517],[77.2588807,28.586988],[77.2588324,28.5871834],[77.2587519,28.5875503],[77.2586862,28.5878352],[77.2586382,28.5879789],[77.2579801,28.5899105],[77.2578029,28.5904325],[77.2576842,28.5907215],[77.2575348,28.5910141],[77.2574601,28.5911829],[77.2573998,28.591346],[77.2567228,28.5933188],[77.2548678,28.5998974],[77.246452,28.6267721],[77.2449881,28.648044],[77.2443128,28.648897],[77.2319604,28.6644992],[77.2291013,28.6681101],[77.2213693,28.6918479],[77.210814,28.7143806],[77.1913269,28.7299862],[77.1702001,28.735904],[77.1557805,28.7380112],[77.1520039,28.7450853],[77.1435925,28.7730759],[77.1410176,28.7861656],[77.1400137,28.7948963],[77.1398798,28.7960603],[77.138786,28.8055716],[77.1273791,28.8414311],[77.127113,28.8422676],[77.125503,28.8521799],[77.1245958,28.8577717],[77.1221349,28.872938],[77.1140668,28.8953336],[77.1046254,28.9165224],[77.0944974,28.9543809],[77.0867726,28.982165],[77.0611951,29.0699738],[77.0450589,29.1244228],[77.0250218,29.1941742],[77.0074651,29.2552522],[76.9733044,29.3800808],[76.9695279,29.3889059],[76.9684979,29.398777],[76.9690578,29.4094615],[76.9698712,29.4228526],[76.9703862,29.4325709]]},"properties":{"id":"ncrtc-rrts-pkg-2","corridor":"delhi-panipat-karnal","corridor_name":"Delhi – Panipat – Karnal","metro_line":"ncrtc-delhi-panipat-karnal","agency":"NCRTC","package":2,"name":null,"tender_no":null,"title":"Delhi – Panipat – Karnal Namo Bharat (RRTS)","from":{"name":"Sarai Kale Khan","placed":false,"cut":"osm","lon":null,"lat":null},"to":{"name":"Karnal","placed":false,"cut":"osm","lon":null,"lat":null},"stations":[],"stations_official":null,"stations_named":0,"stations_placed":0,"tender_km":null,"drawn_km":100.929,"off_pct":null,"length_ok":null,"tolerance_pct":15.0,"segments":[{"from":"Sarai Kale Khan","to":"Karnal","method":"official","km":100.929}],"straight":[],"fallback":[],"estimated":true,"basis":"osm","method":"the line as OpenStreetMap contributors map it (proposed / construction ways), not the agency's drawing","attribution":"Map data © OpenStreetMap contributors","licence":"ODbL","osm_extract":{"source":"india-261208.osm.pbf","sha256":null,"bytes":1720504904,"made_at":"2026-12-09T14:05:31+00:00"},"note":"OpenStreetMap maps Delhi – Panipat (proposed); Panipat – Karnal is not mapped","source":"OpenStreetMap ways 1150224999, 1465368134 (railway=proposed)","source_document":{"id":"osm","title":"OpenStreetMap ways 1150224999, 1465368134 (railway=proposed)","url":"https://www.openstreetmap.org/copyright"},"osm_ways":[{"id":1150224999,"name":"Delhi–Panipat RRTS","railway":"proposed","network":"RRTS","operator":"National Capital Region Transport Corporation","layer":"2","bridge":"viaduct"},{"id":1465368134,"name":"Delhi–Panipat RRTS","railway":"proposed","network":"RRTS","operator":"National Capital Region Transport Corporation","layer":"2","bridge":"viaduct"}]}}
+ ]
+}

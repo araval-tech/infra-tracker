@@ -287,3 +287,104 @@ def load_metro(path: Path | None = None) -> dict:
         path = found[-1]
     with gzip.open(path, "rt", encoding="utf-8") as f:
         return json.load(f)
+
+
+# ------------------------------------------------------------------------------------------------ many areas, one pass
+MAJOR_ROADS = {"motorway", "motorway_link", "trunk", "trunk_link", "primary", "primary_link", "secondary",
+               "secondary_link", "tertiary", "tertiary_link"}
+CITY_AREAS = {  # [west, south, east, north]: the cities (and RRTS corridors) of the metro lines OSM routes miss
+    "ncr": (76.70, 28.25, 77.60, 29.00), "rrts-panipat": (76.85, 28.55, 77.30, 29.75),
+    "rrts-snb": (76.35, 27.85, 77.30, 28.70), "mumbai": (72.75, 18.85, 73.25, 19.35),
+    "pune": (73.70, 18.40, 74.05, 18.70), "bengaluru": (77.40, 12.80, 77.80, 13.25),
+    "kanpur": (80.20, 26.35, 80.45, 26.55), "bhopal": (77.30, 23.15, 77.50, 23.35),
+    "patna": (84.95, 25.55, 85.25, 25.68), "jammu": (74.75, 32.62, 74.98, 32.80),
+    "srinagar": (74.70, 34.00, 74.90, 34.15), "gorakhpur": (83.30, 26.70, 83.45, 26.82),
+    "lucknow": (80.85, 26.75, 81.05, 26.95), "kolkata": (88.25, 22.45, 88.55, 22.85),
+    "hyderabad": (78.25, 17.15, 78.70, 17.60), "jaipur": (75.65, 26.78, 75.95, 27.05),
+    "nagpur": (78.95, 21.02, 79.22, 21.25), "nashik": (73.68, 19.90, 73.92, 20.10),
+    "bhubaneswar": (85.70, 20.18, 85.95, 20.40), "surat": (72.72, 21.08, 72.98, 21.26),
+}
+
+
+def extract_areas(pbf: Path, areas: dict | None = None, classes=MAJOR_ROADS, log=print) -> dict:
+    """Several areas of a large extract in one read (node locations in a temporary file index, so a whole country
+    needs little memory): data/osm/<area>.json.gz each, as extract() writes, with the major roads only."""
+    import tempfile
+    import osmium
+
+    areas = areas or CITY_AREAS
+    roads = {a: [] for a in areas}
+    points = {a: [] for a in areas}
+
+    def where(lon, lat):
+        return [a for a, (w, s, e, n) in areas.items() if w <= lon <= e and s <= lat <= n]
+
+    def add(oid, tags, lon, lat):
+        hit = where(lon, lat)
+        if not hit:
+            return
+        nm = tags.get("name") or tags.get("name:en")
+        recs = []
+        if nm:
+            others = [x.strip() for k in NAME_KEYS for x in (tags.get(k) or "").split(";") if x.strip() and x.strip() != nm]
+            k, v = _kind(tags)
+            recs.append({"id": oid, "name": nm, "names": others, "kind": k, "tag": f"{k}={v}" if k else "",
+                         "lon": round(lon, 7), "lat": round(lat, 7)})
+        for part, key in address_parts(tags):
+            recs.append({"id": oid, "name": part, "names": [], "kind": "address", "tag": key,
+                         "lon": round(lon, 7), "lat": round(lat, 7)})
+        for a in hit:
+            points[a].extend(recs)
+
+    class H(osmium.SimpleHandler):
+        def node(self, o):
+            if o.location.valid() and (o.tags.get("name") or any(o.tags.get(k) for k in ADDR_KEYS)):
+                add(f"node/{o.id}", o.tags, o.location.lon, o.location.lat)
+
+        def way(self, o):
+            tags = o.tags
+            hw = tags.get("highway")
+            rail = tags.get("railway") == "rail" and tags.get("service") not in RAIL_SERVICE_SKIP
+            named = tags.get("name") and not hw
+            if not (hw in classes or rail or named):
+                return
+            try:
+                pts = [(nd.ref, nd.location.lon, nd.location.lat) for nd in o.nodes if nd.location.valid()]
+            except osmium.InvalidLocationError:
+                return
+            if not pts:
+                return
+            hit = set()
+            for _r, x, y in pts[:: max(1, len(pts) // 8)] + [pts[-1]]:
+                hit.update(where(x, y))
+            if not hit:
+                return
+            if hw in classes or rail:
+                rec = {"id": o.id, "hw": hw if hw in classes else ("rail_freight" if tags.get("usage") == "freight" or
+                                                                    "freight" in (tags.get("name") or "").lower() else "rail"),
+                       "name": tags.get("name") or "", "ref": tags.get("ref") or "",
+                       "nodes": [[r, round(x, 7), round(y, 7)] for r, x, y in pts]}
+                for k in WIDTH_KEYS:
+                    if tags.get(k):
+                        rec[k] = tags.get(k)
+                for a in hit:
+                    roads[a].append(rec)
+            elif named:
+                ring = pts[:-1] if len(pts) > 2 and pts[0][0] == pts[-1][0] else pts
+                add(f"way/{o.id}", tags, sum(p[1] for p in ring) / len(ring), sum(p[2] for p in ring) / len(ring))
+
+    with tempfile.TemporaryDirectory() as td:
+        H().apply_file(str(pbf), locations=True, idx=f"sparse_file_array,{td}/nodes.idx",
+                       filters=[osmium.filter.EmptyTagFilter()])
+    out = {}
+    for a, box in areas.items():
+        data = {"source": Path(pbf).name, "bytes": Path(pbf).stat().st_size, "sha256": None, "bbox": list(box),
+                "made_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "licence": "ODbL",
+                "attribution": "Map data © OpenStreetMap contributors", "roads": roads[a], "points": points[a]}
+        p = area_path(a)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with gzip.open(p, "wt", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+        out[a] = {"roads": len(roads[a]), "points": len(points[a])}
+        log(f"{a}: {out[a]}")
+    return out

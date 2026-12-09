@@ -1,0 +1,125 @@
+{
+ "type": "FeatureCollection",
+ "name": "delhi-metro",
+ "title": "Delhi Metro: lines OpenStreetMap maps only as works or proposals",
+ "estimated": false,
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "spec": "config/corridor_drawings/delhi-metro.toml",
+ "osm_extract": {
+  "source": "india-261208.osm.pbf",
+  "sha256": null,
+  "bytes": 1720504904,
+  "made_at": "2026-12-09T14:05:31+00:00"
+ },
+ "tolerance_pct": 15.0,
+ "routing": {
+  "wide_classes": [
+   "trunk",
+   "trunk_link",
+   "primary",
+   "primary_link"
+  ],
+  "wide_secondary": {
+   "classes": [
+    "secondary",
+    "secondary_link"
+   ],
+   "lanes": 4,
+   "width_m": 30.0,
+   "dual_carriageway": true,
+   "names": [
+    "ring road",
+    "highway"
+   ]
+  },
+  "fallback_classes": [
+   "trunk",
+   "trunk_link",
+   "primary",
+   "primary_link",
+   "secondary",
+   "secondary_link",
+   "tertiary",
+   "tertiary_link"
+  ],
+  "narrow_factor": 2.5,
+  "max_detour_ratio": 1.5,
+  "max_detour_extra_km": 0.5,
+  "turn_penalty_km": [
+   [
+    20,
+    0.05
+   ],
+   [
+    45,
+    0.25
+   ],
+   [
+    90,
+    0.6
+   ],
+   [
+    150,
+    2.0
+   ]
+  ],
+  "road_change_penalty_km": 0.3,
+  "min_radius_m": 300.0,
+  "station_radius_km": 0.4,
+  "exact_radius_km": 0.3,
+  "rail_radius_km": 1.0,
+  "step_m": 20.0,
+  "max_shift_m": 200.0,
+  "existing_shift_m": 150.0,
+  "max_iterations": 6000
+ },
+ "curves": {
+  "rithala-narela-kundli": {},
+  "golden-line": {
+   "iterations": 1039,
+   "min_radius_m": 46,
+   "tightest_at_fixed_m": 398,
+   "tight_points_left": 5
+  },
+  "lajpat-nagar-saket": {},
+  "inderlok-indraprastha": {
+   "iterations": 239,
+   "min_radius_m": 301,
+   "tightest_at_fixed_m": 341,
+   "tight_points_left": 0
+  },
+  "magenta-rk-ashram-indraprastha": {
+   "iterations": 283,
+   "min_radius_m": 300,
+   "tightest_at_fixed_m": 305,
+   "tight_points_left": 0
+  }
+ },
+ "sources": [
+  {
+   "id": "ls1943",
+   "title": "Lok Sabha 18 Unstarred Q.1943: Status of Metro Rail Projects",
+   "url": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU1943_vmUqd2.pdf?source=lsapps",
+   "where": "\"Delhi Metro Rithala Kundli 26.43\""
+  },
+  {
+   "id": "cab4",
+   "title": "PIB: Cabinet approves two corridors of Delhi Metro Phase-IV projects",
+   "where": "\"Lajpat Nagar - Saket G Block 8.385 km\"; \"Inderlok - Indraprastha 12.377 km\""
+  },
+  {
+   "id": "cab4gold",
+   "title": "PIB: Cabinet approves Delhi Metro's Phase-4 project",
+   "where": "\"Aerocity to Tughlakabad - 15 Stations\" (no length in our records)"
+  }
+ ],
+ "checks": [],
+ "features": [
+{"type":"Feature","id":"delhi-metro-pkg-1","geometry":{"type":"LineString","coordinates":[[77.1011111,28.7253188],[77.0981584,28.7273157],[77.094186,28.7300023],[77.090112,28.7328492],[77.086623,28.7352873],[77.0825226,28.7381302],[77.0816843,28.7386587],[77.0799866,28.7393808],[77.0744858,28.7417204],[77.0708249,28.743238],[77.0694742,28.7437979],[77.0617356,28.7478945],[77.0594553,28.749156],[77.0593587,28.7492034],[77.0573735,28.7502036],[77.0556696,28.7510784],[77.055296,28.7513517],[77.0550499,28.751616],[77.0549133,28.7519258],[77.0548404,28.7522721],[77.0549133,28.7527003],[77.0560234,28.7548507],[77.0575193,28.7577484],[77.0589827,28.7607161],[77.0601253,28.7630333],[77.0618475,28.7662863],[77.062048,28.7671793],[77.0620388,28.7675893],[77.061811,28.7682089],[77.0613646,28.7688377],[77.0604898,28.7692477],[77.0595968,28.7696395],[77.0588314,28.7700496],[77.0583576,28.7702409],[77.0576286,28.770332],[77.0569452,28.7705234],[77.0565443,28.7708423],[77.0561707,28.7712979],[77.0558427,28.771954],[77.0557333,28.7724734],[77.0557655,28.7737756],[77.0558336,28.7765282],[77.0558791,28.777895],[77.0557971,28.7781684],[77.0555967,28.7783415],[77.0553324,28.7785055],[77.0546763,28.7786604],[77.0502661,28.7786878],[77.0494641,28.7787097],[77.0459379,28.7788062],[77.0451907,28.7789702],[77.0447078,28.7792162],[77.044316,28.7796536],[77.0437237,28.7809111],[77.041956,28.7846288],[77.0413755,28.7857695],[77.0409081,28.7866881],[77.0394411,28.7897042],[77.0392224,28.7901598],[77.0390766,28.7907885],[77.0390766,28.7910983],[77.0391313,28.7915539],[77.0404434,28.7933307],[77.0421371,28.7955226],[77.0424571,28.7959368],[77.043669,28.7980143],[77.0441338,28.7989802],[77.0446258,28.8002194],[77.0462386,28.8032082],[77.0469076,28.8043048],[77.0476783,28.8055682],[77.0486624,28.8067436],[77.0505851,28.8085022],[77.0539474,28.8113816],[77.0582118,28.8151813],[77.0602802,28.8169764],[77.0619022,28.8181701],[77.0621814,28.8183675],[77.0646084,28.8200836],[77.0666313,28.8216144],[77.0674969,28.8225165],[77.0716338,28.8270907],[77.0730443,28.8285418],[77.073848,28.8293687],[77.0750052,28.8303528],[77.0760531,28.8311273],[77.0787594,28.8324941],[77.0814383,28.8334144],[77.0858212,28.834353],[77.092637,28.8357836],[77.0948546,28.8364317],[77.0984049,28.8374693],[77.1009562,28.8382165],[77.101749,28.838581],[77.1021681,28.8390092],[77.1023595,28.8394648],[77.1022957,28.8399751],[77.0992796,28.8469002],[77.0978672,28.8500894],[77.0977488,28.8504812],[77.0977397,28.8510371],[77.0977876,28.8529685],[77.0978308,28.8547092]]},"properties":{"id":"delhi-metro-pkg-1","corridor":"rithala-narela-kundli","corridor_name":"Red Line extension: Rithala – Narela – Kundli","metro_line":"dmrc-red-ext-rithala-kundli","agency":"DMRC","package":1,"name":null,"tender_no":null,"title":"Red Line extension Rithala – Narela – Kundli (Phase IV), 26.43 km","from":{"name":"Rithala","placed":true,"cut":"osm","lon":77.1011111,"lat":28.7253188,"confidence":"osm"},"to":{"name":"Kundli","placed":false,"cut":"osm","lon":null,"lat":null},"stations":[],"stations_official":null,"stations_named":0,"stations_placed":0,"tender_km":26.43,"drawn_km":21.71,"off_pct":-17.9,"length_ok":false,"tolerance_pct":15.0,"segments":[{"from":"Rithala","to":"Kundli","method":"official","km":21.71}],"straight":[],"fallback":[],"estimated":true,"basis":"osm","method":"the line as OpenStreetMap contributors map it (proposed / construction ways), not the agency's drawing","attribution":"Map data © OpenStreetMap contributors","licence":"ODbL","osm_extract":{"source":"india-261208.osm.pbf","sha256":null,"bytes":1720504904,"made_at":"2026-12-09T14:05:31+00:00"},"note":"OpenStreetMap maps Rithala – Bawana – Narela only (way 538930430, proposed); Narela – Kundli is not mapped","source":"OpenStreetMap way 538930430 (railway=proposed)","source_document":{"id":"osm","title":"OpenStreetMap way 538930430 (railway=proposed)","url":"https://www.openstreetmap.org/copyright"},"osm_ways":[{"id":538930430,"name":"Rithala Bawana to Narela (Phase-4)","railway":"proposed","proposed":"subway","usage":"main"}]}},
+{"type":"Feature","id":"delhi-metro-pkg-2","geometry":{"type":"MultiLineString","coordinates":[[[77.1214673,28.5680456],[77.1215115,28.5639175],[77.1215308,28.5632525],[77.1215585,28.561166],[77.1214491,28.560109],[77.1211605,28.5588156],[77.1184148,28.5545598],[77.1170845,28.5526554],[77.1166744,28.5517624],[77.1166562,28.5508968],[77.1170298,28.5500585],[77.1177679,28.5494115],[77.1189706,28.5488466],[77.1212395,28.54799],[77.1237818,28.5471426],[77.1251759,28.5465412],[77.1275177,28.5454296],[77.1278913,28.54522],[77.1280918,28.5449375],[77.1287265,28.5431242],[77.1288572,28.5427506],[77.1291761,28.5419852],[77.129413,28.5417301],[77.1296793,28.5414989],[77.1298959,28.5413109],[77.1305338,28.540664],[77.131044,28.5401082],[77.1324017,28.5392334],[77.1334587,28.5385227],[77.1339872,28.538304],[77.1347162,28.5381946],[77.1363928,28.5380033],[77.1373678,28.5378302],[77.1384612,28.5375112],[77.1392904,28.5372561],[77.1398007,28.5369554],[77.140393,28.5363813],[77.1415411,28.5351057],[77.142188,28.5343676],[77.1429443,28.5335111],[77.1435731,28.5329735],[77.1444934,28.5322718],[77.1462702,28.5311055],[77.1473181,28.5301852],[77.1483477,28.5292831],[77.1497966,28.528463],[77.1512271,28.5275883],[77.1526122,28.5268229],[77.1538696,28.5259481],[77.1553367,28.5247909],[77.1562114,28.5237977],[77.1568766,28.5231052],[77.157899,28.5217619],[77.1591904,28.51962],[77.1600491,28.518408],[77.1606213,28.5177751],[77.1617727,28.5168492],[77.1623808,28.5163536],[77.1633891,28.5155076],[77.164072,28.514882],[77.1646802,28.5142961],[77.1652982,28.5136188],[77.1660495,28.5126014],[77.1674398,28.5107598],[77.16871,28.5094598],[77.1693152,28.508731],[77.1700965,28.5076068],[77.1712279,28.5069085]],[[77.2073609,28.517087],[77.2083253,28.5178149],[77.2090764,28.5181895],[77.2099779,28.5184905],[77.2115698,28.5185856],[77.2131614,28.5183122],[77.2158856,28.5178182],[77.2167789,28.5176562],[77.2182186,28.5173464],[77.2199219,28.5169652],[77.2222917,28.5164443],[77.2259547,28.5157427],[77.2278226,28.51536],[77.2295995,28.514959],[77.2334174,28.5141116],[77.2377365,28.5130728],[77.2409166,28.5124897],[77.2418551,28.5123257],[77.2439236,28.5122163],[77.2471082,28.5120614],[77.2486117,28.5119976],[77.2500878,28.5119885],[77.2516961,28.5118473],[77.2548671,28.5116104],[77.2568626,28.5114236],[77.2572225,28.5113643],[77.2574731,28.5114236],[77.2583889,28.5117972],[77.2589584,28.5120158],[77.259373,28.512107],[77.2597374,28.5120751],[77.2603753,28.5118564],[77.2609721,28.5115785],[77.2615553,28.5111684],[77.2620701,28.510845],[77.2624346,28.5105716],[77.2632775,28.509952],[77.2638788,28.5096285],[77.2645941,28.5092549],[77.265519,28.5090089],[77.2671045,28.5086171],[77.2684941,28.508207],[77.2693096,28.5079473],[77.2696969,28.5078562],[77.2699748,28.5078289],[77.270403,28.5078608],[77.2706582,28.5078425],[77.2709725,28.507756],[77.2719749,28.5073323],[77.2737927,28.5065669],[77.2756288,28.5059381],[77.2763258,28.5056557],[77.2777929,28.504913],[77.2792918,28.5042205],[77.2801574,28.5037421],[77.2814923,28.502995],[77.2823443,28.5025849],[77.282727,28.5024528],[77.2831325,28.5024346],[77.2841075,28.5024619],[77.2853376,28.5023389],[77.2878343,28.5019516],[77.290823,28.5015735],[77.2917297,28.501414],[77.293101,28.5012455],[77.293338,28.5011589],[77.2935612,28.5009812],[77.2942902,28.5001885],[77.2950601,28.4993274],[77.295657,28.4989583],[77.2963677,28.4987715],[77.2970238,28.498808],[77.2980853,28.4990404],[77.2984316,28.4991588],[77.2986411,28.4994048],[77.2987414,28.4996417],[77.2987505,28.499988],[77.2987231,28.5004892],[77.2987414,28.5009812],[77.2989783,28.5016828]]]},"properties":{"id":"delhi-metro-pkg-2","corridor":"golden-line","corridor_name":"Golden Line: Aerocity – Tughlakabad","metro_line":"dmrc-golden-line","agency":"DMRC","package":2,"name":null,"tender_no":null,"title":"Golden Line Aerocity – Tughlakabad (Phase IV), 15 stations","from":{"name":"Aerocity","placed":true,"cut":"osm","lon":77.1214673,"lat":28.5680456,"confidence":"osm"},"to":{"name":"Tughlakabad","placed":true,"cut":"osm","lon":77.2989783,"lat":28.5016828,"confidence":"osm"},"stations":[],"stations_official":15,"stations_named":0,"stations_placed":0,"tender_km":null,"drawn_km":19.256,"off_pct":null,"length_ok":null,"tolerance_pct":15.0,"segments":[{"from":"Aerocity","to":"Tughlakabad","method":"official","km":19.256}],"straight":[],"fallback":[],"estimated":true,"basis":"osm","method":"the line as OpenStreetMap contributors map it (proposed / construction ways), not the agency's drawing","attribution":"Map data © OpenStreetMap contributors","licence":"ODbL","osm_extract":{"source":"india-261208.osm.pbf","sha256":null,"bytes":1720504904,"made_at":"2026-12-09T14:05:31+00:00"},"note":"OpenStreetMap: \"Tughlakabad to Domestic Airport (Phase-4)\", one way under construction and one proposed; no official length in our records","source":"OpenStreetMap ways 538930436, 538930435 (railway=construction/proposed)","source_document":{"id":"osm","title":"OpenStreetMap ways 538930436, 538930435 (railway=construction/proposed)","url":"https://www.openstreetmap.org/copyright"},"osm_ways":[{"id":538930436,"name":"Tughlakabad to Domestic Airport (Phase-4)","railway":"construction","proposed":"subway","layer":"4","bridge":"construction","usage":"main"},{"id":538930435,"name":"Tughlakabad to Domestic Airport (Phase-4)","railway":"proposed","proposed":"subway","usage":"main"}]}},
+{"type":"Feature","id":"delhi-metro-pkg-3","geometry":{"type":"LineString","coordinates":[[77.2361692,28.5706151],[77.2348207,28.5681998],[77.2346302,28.5678583],[77.2344632,28.5673972],[77.2341705,28.5658002],[77.2338151,28.5648966],[77.2330529,28.5635214],[77.2323923,28.5623116],[77.232242,28.5620362],[77.2316907,28.5611341],[77.2313991,28.5606739],[77.2306109,28.559134],[77.2285698,28.5546327],[77.2281871,28.5537579],[77.2281871,28.5528467],[77.2285151,28.549129],[77.2287156,28.5483454],[77.2297726,28.5462314],[77.2317226,28.5420946],[77.2320688,28.5412563],[77.2321782,28.5401264],[77.2320962,28.535379],[77.2320324,28.5330099],[77.2319413,28.5296931],[77.2318957,28.5289733],[77.2315677,28.527889],[77.2314583,28.5276885],[77.2313399,28.5275609],[77.2311212,28.5274789],[77.2307567,28.5275154],[77.2305091,28.5275384],[77.2295813,28.5276247],[77.2279476,28.5277837],[77.2267132,28.527903],[77.2259182,28.5279801],[77.225326,28.5279436],[77.2248299,28.5278267],[77.2234307,28.5274971],[77.2209704,28.5268046],[77.2167789,28.5256474],[77.2164509,28.5255107],[77.2163051,28.5253376],[77.2162048,28.5251645],[77.2162231,28.5249184],[77.2162797,28.5247313],[77.2164326,28.5242259],[77.2165146,28.5235972],[77.2165693,28.5229503],[77.2164509,28.5219206],[77.2161228,28.5205902],[77.215469,28.5184261],[77.215485,28.5181961],[77.2155397,28.5180685],[77.2156331,28.517966],[77.2158856,28.5178182]]},"properties":{"id":"delhi-metro-pkg-3","corridor":"lajpat-nagar-saket","corridor_name":"Lajpat Nagar – Saket G Block","metro_line":"dmrc-p4-lajpat-nagar-saket","agency":"DMRC","package":3,"name":null,"tender_no":null,"title":"Lajpat Nagar – Saket G Block corridor (Phase IV), 8.385 km","from":{"name":"Lajpat Nagar","placed":true,"cut":"osm","lon":77.2361692,"lat":28.5706151,"confidence":"osm"},"to":{"name":"Saket G Block","placed":false,"cut":"osm","lon":null,"lat":null},"stations":[],"stations_official":null,"stations_named":0,"stations_placed":0,"tender_km":8.385,"drawn_km":7.428,"off_pct":-11.4,"length_ok":true,"tolerance_pct":15.0,"segments":[{"from":"Lajpat Nagar","to":"Saket G Block","method":"official","km":7.428}],"straight":[],"fallback":[],"estimated":true,"basis":"osm","method":"the line as OpenStreetMap contributors map it (proposed / construction ways), not the agency's drawing","attribution":"Map data © OpenStreetMap contributors","licence":"ODbL","osm_extract":{"source":"india-261208.osm.pbf","sha256":null,"bytes":1720504904,"made_at":"2026-12-09T14:05:31+00:00"},"source":"OpenStreetMap way 538930423 (railway=proposed)","source_document":{"id":"osm","title":"OpenStreetMap way 538930423 (railway=proposed)","url":"https://www.openstreetmap.org/copyright"},"osm_ways":[{"id":538930423,"name":"Saket G Block to Lajpat Nagar (Phase-4)","railway":"proposed","proposed":"subway","usage":"main"}]}},
+{"type":"Feature","id":"delhi-metro-pkg-4","geometry":{"type":"LineString","coordinates":[[77.1702502,28.6735078],[77.1705852,28.6728165],[77.170928,28.67221],[77.171474,28.671886],[77.1804922,28.6676302],[77.1824266,28.6666921],[77.1829005,28.6660725],[77.1850951,28.6598426],[77.1862901,28.6564502],[77.1868915,28.6560129],[77.1879121,28.6554661],[77.191812,28.6532793],[77.1925956,28.652933],[77.1935797,28.6528783],[77.195888,28.6533053],[77.2042681,28.6548556],[77.2055711,28.6546916],[77.2112115,28.6527507],[77.2128243,28.6520947],[77.2136808,28.6515935],[77.2140113,28.6513458],[77.2180455,28.6483223],[77.2228566,28.6456434],[77.2233486,28.6452789],[77.2237769,28.6445955],[77.224269,28.6440214],[77.2256084,28.643338],[77.2269934,28.6426364],[77.2313672,28.6404587],[77.2325427,28.640322],[77.2338415,28.6402258],[77.2342694,28.6401953],[77.2350485,28.6401397],[77.238429,28.6399119],[77.2402059,28.6400213],[77.24131,28.6401317],[77.2415727,28.640158],[77.2427481,28.6399119],[77.2437686,28.6397206],[77.2458188,28.6395748],[77.2462836,28.6394108],[77.2466207,28.6390736],[77.2468029,28.6386363],[77.2468485,28.6382262],[77.2469396,28.6353742],[77.2468303,28.6316109],[77.2469068,28.6276238],[77.2469214,28.6268635],[77.2469761,28.6257792],[77.2471674,28.6248498],[77.2484745,28.6208489]]},"properties":{"id":"delhi-metro-pkg-4","corridor":"inderlok-indraprastha","corridor_name":"Inderlok – Indraprastha","metro_line":"dmrc-p4-inderlok-indraprastha","agency":"DMRC","package":4,"name":null,"tender_no":null,"title":"Inderlok – Indraprastha corridor (Phase IV), 12.377 km","from":{"name":"Inderlok","placed":true,"cut":"osm","lon":77.1702502,"lat":28.6735078,"confidence":"osm"},"to":{"name":"Indraprastha","placed":true,"cut":"osm","lon":77.2484745,"lat":28.6208489,"confidence":"osm"},"stations":[],"stations_official":null,"stations_named":0,"stations_placed":0,"tender_km":12.377,"drawn_km":11.239,"off_pct":-9.2,"length_ok":true,"tolerance_pct":15.0,"segments":[{"from":"Inderlok","to":"Indraprastha","method":"official","km":11.239}],"straight":[],"fallback":[],"estimated":true,"basis":"osm","method":"the line as OpenStreetMap contributors map it (proposed / construction ways), not the agency's drawing","attribution":"Map data © OpenStreetMap contributors","licence":"ODbL","osm_extract":{"source":"india-261208.osm.pbf","sha256":null,"bytes":1720504904,"made_at":"2026-12-09T14:05:31+00:00"},"source":"OpenStreetMap way 538930433 (railway=proposed)","source_document":{"id":"osm","title":"OpenStreetMap way 538930433 (railway=proposed)","url":"https://www.openstreetmap.org/copyright"},"osm_ways":[{"id":538930433,"name":"Magenta Line extension, Indraprastha to Inderlok (Phase-4)","railway":"proposed","proposed":"subway","layer":"-1","usage":"main"}]}},
+{"type":"Feature","id":"delhi-metro-pkg-5","geometry":{"type":"LineString","coordinates":[[77.2078694,28.6395116],[77.2074016,28.638909],[77.206862,28.6374521],[77.2065859,28.6365478],[77.2062064,28.635981],[77.2057183,28.6353493],[77.2055798,28.6350719],[77.2055288,28.6345575],[77.2055288,28.6341897],[77.2058422,28.6333915],[77.2066507,28.6322925],[77.2078353,28.6314385],[77.2116062,28.6284901],[77.2119611,28.6280045],[77.2121842,28.6275388],[77.21216,28.6270433],[77.2117873,28.6264371],[77.2106887,28.6255481],[77.2080425,28.6234316],[77.2070641,28.6222563],[77.2062176,28.620538],[77.2061079,28.6186129],[77.2060212,28.617413],[77.2060637,28.6172416],[77.20651,28.6165507],[77.2073588,28.6158512],[77.2082077,28.615166],[77.210109,28.6146292],[77.21977,28.6141984],[77.2220376,28.6138089],[77.2242954,28.6133675],[77.2260208,28.6127703],[77.2280618,28.611546],[77.2298266,28.6105679],[77.2309112,28.610239],[77.2317788,28.6103256],[77.2328337,28.6106199],[77.2339495,28.6112112],[77.2348347,28.6119441],[77.235268,28.6127969],[77.2352083,28.6137545],[77.234872,28.6147516],[77.2329571,28.6158189],[77.2322099,28.6162977],[77.2316495,28.6171439],[77.2316794,28.6180753],[77.2317448,28.6188774],[77.2319364,28.6201872],[77.2325024,28.6212587],[77.2331698,28.6219106],[77.2343797,28.6222189],[77.2359794,28.6221655],[77.237035,28.6219405],[77.2381422,28.6214508],[77.2400562,28.6205466],[77.2412925,28.6195596],[77.2423482,28.6190774],[77.2434367,28.6189838],[77.2445884,28.6190172],[77.2461509,28.6191002],[77.247222,28.6191531],[77.247926,28.619264],[77.2484258,28.6195137],[77.2485787,28.6197831],[77.2486263,28.6201246],[77.2484745,28.6208489]]},"properties":{"id":"delhi-metro-pkg-5","corridor":"magenta-rk-ashram-indraprastha","corridor_name":"Magenta Line extension: R.K. Ashram Marg – Indraprastha","metro_line":"dmrc-magenta-ext-p5a","agency":"DMRC","package":5,"name":null,"tender_no":null,"title":"Magenta Line extension R.K. Ashram Marg – Indraprastha (Phase V-A)","from":{"name":"R.K. Ashram Marg","placed":true,"cut":"osm","lon":77.2078694,"lat":28.6395116,"confidence":"osm"},"to":{"name":"Indraprastha","placed":true,"cut":"osm","lon":77.2484745,"lat":28.6208489,"confidence":"osm"},"stations":[],"stations_official":null,"stations_named":0,"stations_placed":0,"tender_km":null,"drawn_km":9.164,"off_pct":null,"length_ok":null,"tolerance_pct":15.0,"segments":[{"from":"R.K. Ashram Marg","to":"Indraprastha","method":"official","km":9.164}],"straight":[],"fallback":[],"estimated":true,"basis":"osm","method":"the line as OpenStreetMap contributors map it (proposed / construction ways), not the agency's drawing","attribution":"Map data © OpenStreetMap contributors","licence":"ODbL","osm_extract":{"source":"india-261208.osm.pbf","sha256":null,"bytes":1720504904,"made_at":"2026-12-09T14:05:31+00:00"},"note":"no official length in our records","source":"OpenStreetMap way 1571169662 (railway=construction)","source_document":{"id":"osm","title":"OpenStreetMap way 1571169662 (railway=construction)","url":"https://www.openstreetmap.org/copyright"},"osm_ways":[{"id":1571169662,"name":"Delhi Metro Magenta Line Extension (RK Ashram Marg - Indraprastha)","railway":"construction","layer":"-5","tunnel":"yes"}]}}
+ ]
+}

@@ -1,0 +1,26 @@
+# Noida Metro (#68): the Aqua Line extension to Boraki (Bodaki) from OpenStreetMap's proposed ways.
+id = "noida-metro"
+title = "Noida Metro: Aqua Line extension Depot – Boraki"
+city = "Noida"
+area = "ncr"
+system = "noida-metro"
+agency = "NMRC"
+out = "data/corridors/noida-metro.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "ls1943"
+title = "Lok Sabha 18 Unstarred Q.1943: Status of Metro Rail Projects"
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU1943_vmUqd2.pdf?source=lsapps"
+where = "\"Extension of Noida Metro Aqua line from Depot Station to Boraki MMTH 2.6\""
+
+[[lines]]
+id = "aqua-boraki"
+name = "Aqua Line extension: Depot – Boraki"
+metro_line = "nmrc-aqua-ext-boraki"
+[[lines.packages]]
+number = 1
+title = "Aqua Line extension Depot Station – Boraki MMTH, 2.6 km"
+km = 2.6
+osm_ways = [1466455080, 1466455081]
+points = [{ name = "Depot", role = "end", existing = "Depot Station", source = "ls1943" }, { name = "Boraki", role = "end", skip = true, source = "ls1943" }]

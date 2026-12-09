@@ -276,3 +276,15 @@ def test_check_picture_has_the_credit_and_hollow_low_confidence_dots():
     svg = Pic.picture(fc, _osm([]), [[[X0, Y0 + 0.01], [X0 + 0.04, Y0 + 0.01]]], [], title="Test")
     assert "Map data © OpenStreetMap contributors" in svg and svg.startswith("<svg")
     assert f'fill="{Pic.PAL["panel"]}" stroke="{Pic.colour(1)}"' in svg   # B: locality, hollow
+
+
+def test_osm_line_mapped_twice_keeps_one_track_and_joins_its_ways():
+    a = [[X0, Y0], [X0 + 0.02, Y0]]
+    b = [[X0 + 0.02, Y0], [X0 + 0.04, Y0]]
+    twin = [[X0, Y0 + 0.0001], [X0 + 0.04, Y0 + 0.0001]]      # the other track, 11 m away
+    kept = D.drop_parallel([a, b, twin])
+    assert len(kept) == 1 and kept[0] == twin                     # the longest way covers both others
+    parts = D.join_parts(D.drop_parallel([a, b]))
+    assert len(parts) == 1 and parts[0][0] == [X0, Y0] and parts[0][-1] == [X0 + 0.04, Y0]
+    far = [[X0, Y0 + 0.05], [X0 + 0.01, Y0 + 0.05]]
+    assert len(D.join_parts([a, far])) == 2

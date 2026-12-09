@@ -1,0 +1,92 @@
+{
+ "type": "FeatureCollection",
+ "name": "noida-metro",
+ "title": "Noida Metro: Aqua Line extension Depot – Boraki",
+ "estimated": false,
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "spec": "config/corridor_drawings/noida-metro.toml",
+ "osm_extract": {
+  "source": "india-261208.osm.pbf",
+  "sha256": null,
+  "bytes": 1720504904,
+  "made_at": "2026-12-09T14:05:31+00:00"
+ },
+ "tolerance_pct": 15.0,
+ "routing": {
+  "wide_classes": [
+   "trunk",
+   "trunk_link",
+   "primary",
+   "primary_link"
+  ],
+  "wide_secondary": {
+   "classes": [
+    "secondary",
+    "secondary_link"
+   ],
+   "lanes": 4,
+   "width_m": 30.0,
+   "dual_carriageway": true,
+   "names": [
+    "ring road",
+    "highway"
+   ]
+  },
+  "fallback_classes": [
+   "trunk",
+   "trunk_link",
+   "primary",
+   "primary_link",
+   "secondary",
+   "secondary_link",
+   "tertiary",
+   "tertiary_link"
+  ],
+  "narrow_factor": 2.5,
+  "max_detour_ratio": 1.5,
+  "max_detour_extra_km": 0.5,
+  "turn_penalty_km": [
+   [
+    20,
+    0.05
+   ],
+   [
+    45,
+    0.25
+   ],
+   [
+    90,
+    0.6
+   ],
+   [
+    150,
+    2.0
+   ]
+  ],
+  "road_change_penalty_km": 0.3,
+  "min_radius_m": 300.0,
+  "station_radius_km": 0.4,
+  "exact_radius_km": 0.3,
+  "rail_radius_km": 1.0,
+  "step_m": 20.0,
+  "max_shift_m": 200.0,
+  "existing_shift_m": 150.0,
+  "max_iterations": 6000
+ },
+ "curves": {
+  "aqua-boraki": {}
+ },
+ "sources": [
+  {
+   "id": "ls1943",
+   "title": "Lok Sabha 18 Unstarred Q.1943: Status of Metro Rail Projects",
+   "url": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU1943_vmUqd2.pdf?source=lsapps",
+   "where": "\"Extension of Noida Metro Aqua line from Depot Station to Boraki MMTH 2.6\""
+  }
+ ],
+ "checks": [],
+ "features": [
+{"type":"Feature","id":"noida-metro-pkg-1","geometry":{"type":"LineString","coordinates":[[77.5496899,28.49225],[77.5548686,28.4952031],[77.5608001,28.498602],[77.5614063,28.4988024],[77.5620259,28.4989226],[77.564574,28.4992172],[77.5658507,28.4995025],[77.5670443,28.4999986],[77.5675646,28.5003428],[77.5679214,28.5008189],[77.5680904,28.501354],[77.5681252,28.5017842],[77.5680609,28.5022356],[77.567865,28.5026174],[77.5653411,28.5055779],[77.5631403,28.5081247]]},"properties":{"id":"noida-metro-pkg-1","corridor":"aqua-boraki","corridor_name":"Aqua Line extension: Depot – Boraki","metro_line":"nmrc-aqua-ext-boraki","agency":"NMRC","package":1,"name":null,"tender_no":null,"title":"Aqua Line extension Depot Station – Boraki MMTH, 2.6 km","from":{"name":"Depot","placed":true,"cut":"osm","lon":77.5496899,"lat":28.49225,"confidence":"osm"},"to":{"name":"Boraki","placed":false,"cut":"osm","lon":null,"lat":null},"stations":[],"stations_official":null,"stations_named":0,"stations_placed":0,"tender_km":2.6,"drawn_km":3.03,"off_pct":16.5,"length_ok":false,"tolerance_pct":15.0,"segments":[{"from":"Depot","to":"Boraki","method":"official","km":3.03}],"straight":[],"fallback":[],"estimated":true,"basis":"osm","method":"the line as OpenStreetMap contributors map it (proposed / construction ways), not the agency's drawing","attribution":"Map data © OpenStreetMap contributors","licence":"ODbL","osm_extract":{"source":"india-261208.osm.pbf","sha256":null,"bytes":1720504904,"made_at":"2026-12-09T14:05:31+00:00"},"source":"OpenStreetMap ways 1466455080, 1466455081 (railway=proposed)","source_document":{"id":"osm","title":"OpenStreetMap ways 1466455080, 1466455081 (railway=proposed)","url":"https://www.openstreetmap.org/copyright"},"osm_ways":[{"id":1466455080,"name":"Aqua Line - Bodaki extension","railway":"proposed","proposed:railway":"subway","operator":"NMRC","layer":"2","bridge":"viaduct","opening_date":"2028"},{"id":1466455081,"name":"Aqua Line - Bodaki extension","railway":"proposed","proposed:railway":"subway","operator":"NMRC","layer":"2","bridge":"viaduct","opening_date":"2028"}]}}
+ ]
+}

@@ -1,0 +1,32 @@
+# Namo Bharat (RRTS) corridors not yet routes on OpenStreetMap (#68), from the contributors' ways. No official length in
+# our records for either: they are not in the registry yet.
+id = "ncrtc-rrts"
+title = "Namo Bharat RRTS: Delhi – Gurugram – SNB and Delhi – Panipat – Karnal"
+city = "Delhi NCR"
+area = "ncr"
+system = "ncrtc-rrts"
+agency = "NCRTC"
+out = "data/corridors/ncrtc-rrts.geojson"
+png_dir = "data/corridors/check"
+
+[[lines]]
+id = "delhi-gurugram-snb"
+name = "Delhi – Gurugram – SNB"
+metro_line = "ncrtc-delhi-gurugram-snb"
+[[lines.packages]]
+number = 1
+title = "Delhi – Gurugram – SNB Namo Bharat (RRTS)"
+osm_ways = [1150222011, 1465368139, 1465368140, 1507428307]
+note = "OpenStreetMap names the ways \"Delhi–Alwar RRTS\" (construction); which stretch is the SNB phase is not split there"
+points = [{ name = "Sarai Kale Khan", role = "end", skip = true }, { name = "SNB", role = "end", skip = true }]
+
+[[lines]]
+id = "delhi-panipat-karnal"
+name = "Delhi – Panipat – Karnal"
+metro_line = "ncrtc-delhi-panipat-karnal"
+[[lines.packages]]
+number = 2
+title = "Delhi – Panipat – Karnal Namo Bharat (RRTS)"
+osm_ways = [1150224999, 1465368134]
+note = "OpenStreetMap maps Delhi – Panipat (proposed); Panipat – Karnal is not mapped"
+points = [{ name = "Sarai Kale Khan", role = "end", skip = true }, { name = "Karnal", role = "end", skip = true }]

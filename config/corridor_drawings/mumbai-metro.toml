@@ -1,0 +1,76 @@
+# Mumbai Metro lines OpenStreetMap does not map as routes (#68): taken from the contributors' construction / proposed
+# ways (`osm_ways`, `tracker corridors osm-candidates mumbai`); dashed on the site, never called the agency's route.
+id = "mumbai-metro"
+title = "Mumbai Metro: lines OpenStreetMap maps only as works"
+city = "Mumbai"
+area = "mumbai"
+system = "mumbai-metro"
+agency = "MMRDA"
+out = "data/corridors/mumbai-metro.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "mmrda4a"
+title = "MMRDA: Metro Line 4A (Kasarvadavali – Gaimukh)"
+where = "Length 2.668 km (Fully Elevated), Stations 2 Nos."
+
+[[sources]]
+id = "rs6"
+title = "Rajya Sabha / Lok Sabha answers: Mumbai Metro Line 6 - Swamisamarth Nagar to Vikhroli 14.5 km"
+where = "MMRDA's own page gives 15.31 km"
+
+[[sources]]
+id = "mmrda12"
+title = "MMRDA: Metro Line 12 (Kalyan – Taloja)"
+where = "Length: 23.57 Km (Fully Elevated); Stations: 19 Nos."
+
+[[sources]]
+id = "ls10"
+title = "Lok Sabha 18 Unstarred Q.192: Metro Rail Corridor for MMR"
+where = "Mumbai Metro Line 10: Gaimukh – Shivaji Chowk (Mira Road) 9.2 km"
+
+[[lines]]
+id = "line-4a"
+name = "Line 4A: Kasarvadavali – Gaimukh"
+metro_line = "mmrda-line-4a"
+[[lines.packages]]
+number = 1
+title = "Line 4A (Green): Kasarvadavali – Gaimukh, 2.668 km"
+km = 2.668
+stations = 2
+osm_ways = [933209259, 1322610098]
+points = [{ name = "Kasarvadavali", role = "end", skip = true, source = "mmrda4a" }, { name = "Gaimukh", role = "end", existing = "Gaimukh Station", source = "mmrda4a" }]
+
+[[lines]]
+id = "line-6"
+name = "Line 6: Swami Samarth Nagar – Vikhroli"
+metro_line = "mmrda-line-6"
+[[lines.packages]]
+number = 2
+title = "Line 6 (Pink): Swami Samarth Nagar – Vikhroli, 14.5 km"
+km = 14.5
+osm_ways = [539399937, 1320487958]
+points = [{ name = "Swami Samarth Nagar", role = "end", skip = true, source = "rs6" }, { name = "Vikhroli", role = "end", skip = true, source = "rs6" }]
+
+[[lines]]
+id = "line-10"
+name = "Line 10: Gaimukh – Shivaji Chowk (Mira Road)"
+metro_line = "mmrda-line-10"
+[[lines.packages]]
+number = 3
+title = "Line 10: Gaimukh – Shivaji Chowk (Mira Road), 9.2 km"
+km = 9.2
+osm_ways = [988036000, 1390358485]
+points = [{ name = "Gaimukh", role = "end", existing = "Gaimukh Station", source = "ls10" }, { name = "Shivaji Chowk (Mira Road)", role = "end", skip = true, source = "ls10" }]
+
+[[lines]]
+id = "line-12"
+name = "Line 12: Kalyan – Taloja"
+metro_line = "mmrda-line-12"
+[[lines.packages]]
+number = 4
+title = "Line 12 (Orange): Kalyan – Taloja, 23.57 km, 19 elevated stations"
+km = 23.57
+stations = 19
+osm_ways = [1571273829]
+points = [{ name = "Kalyan", role = "end", skip = true, source = "mmrda12" }, { name = "Taloja", role = "end", skip = true, source = "mmrda12" }]

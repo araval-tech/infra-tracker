@@ -1717,8 +1717,9 @@
       "estimate": "तुटक रेषा: {agency} ने सांगितलेल्या स्थानकांवरून आमचा अंदाज.",
       "osm": "तुटक रेषा: OpenStreetMap contributors नी सुचवल्याप्रमाणे मार्ग.",
       "credit": "नकाशाचा डेटा © OpenStreetMap contributors.",
-      "works": "लांब तुटक रेषा: OpenStreetMap contributors नी नोंदवलेल्या बांधकामाप्रमाणे मार्ग.",
-      "stations": "स्थानकांची नावे {agency} कडून; जागा OpenStreetMap वरून, फिकट वर्तुळे जिथे आम्ही अंदाज केला."
+      "works": "सलग रेषा: OpenStreetMap contributors नी नोंदवलेल्या बांधकामाप्रमाणे मार्ग.",
+      "stations": "स्थानकांची नावे {agency} कडून; जागा OpenStreetMap वरून, जिथे आम्ही अंदाज केला तिथे ≈ चिन्ह.",
+      "stations_drawn": "स्थानकांची नावे {agency} कडून; जागा त्यांच्या ड्रॉइंगवरून, बाकी OpenStreetMap वरून, जिथे आम्ही अंदाज केला तिथे ≈ चिन्ह."
     },
     "pkg": {
       "bar": "कंत्राटाची पॅकेजेस",

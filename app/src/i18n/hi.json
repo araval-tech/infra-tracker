@@ -1717,8 +1717,9 @@
       "estimate": "कटी-कटी लाइन: {agency} के बताए स्टेशनों से हमारा अनुमान।",
       "osm": "कटी-कटी लाइन: जैसी OpenStreetMap contributors ने प्रस्तावित की है, वैसी लाइन।",
       "credit": "नक्शे का डेटा © OpenStreetMap contributors।",
-      "works": "लंबी कटी-कटी लाइन: जैसी OpenStreetMap contributors ने इसके निर्माण कार्य मैप किए हैं, वैसी लाइन।",
-      "stations": "स्टेशनों के नाम {agency} से; जगहें OpenStreetMap से, हल्के घेरे वहाँ जहाँ हमने अनुमान लगाया।"
+      "works": "पूरी लाइन: जैसी OpenStreetMap contributors ने इसके निर्माण कार्य मैप किए हैं, वैसी लाइन।",
+      "stations": "स्टेशनों के नाम {agency} से; जगहें OpenStreetMap से, जहाँ हमने अनुमान लगाया वहाँ ≈ का निशान।",
+      "stations_drawn": "स्टेशनों के नाम {agency} से; जगहें उसकी ड्रॉइंग से, बाकी OpenStreetMap से, जहाँ हमने अनुमान लगाया वहाँ ≈ का निशान।"
     },
     "pkg": {
       "bar": "ठेके के पैकेज",

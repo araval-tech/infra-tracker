@@ -7,6 +7,8 @@ from official documents only; nothing is read off anyone else's map, a blog's in
 Each station is placed, in this order of preference (the spec says which, per station):
 
   lonlat + position_source   coordinates from an agency drawing (DWG or PDF) or a DPR / EIA / SIA coordinate table
+  chainage_m = <m>           the drawing's own chainage of the station, on the line from the agency's drawing
+                             (`official_line`, below)
   osm = "node/<id>"          an OpenStreetMap station node (railway=station, construction / proposed station, or a
                              station under works tagged construction:railway=station / proposed:railway=station only)
                              matched by hand to the official name and order: the position is credited to
@@ -18,8 +20,8 @@ Each station is placed, in this order of preference (the spec says which, per st
   between = true             an estimate: halfway along the line between its placed neighbours (with after_km =
                              <km> and after_source: that official distance along the line after the station before it)
 
-The line between the stations, in this order: the agency's drawing (not yet in this module: corridor_cad.py extracts
-them for the specs that draw), OpenStreetMap ways of the line whatever their railway tag (construction, proposed, or
+The line between the stations, in this order: the agency's drawing (`official_line`: a centre line taken from it
+by corridor_cad.py, coordinates only, e.g. `tracker corridors cad-alignment`; the whole line, solid), OpenStreetMap ways of the line whatever their railway tag (construction, proposed, or
 finished subway / light_rail / monorail track: `osm_ways`; joined end to end whatever their tag, each stretch keeping
 its kind, since contributors re-tag a line's finished stretches one by one), and our estimate where neither reaches:
 a smooth, near-straight curve through the stations for an underground stretch, the wide-road viaduct routing for an
@@ -221,6 +223,10 @@ def resolve(line: dict, metro: dict, points: dict[str, dict], sources: dict) -> 
         if s.get("lonlat"):
             row.update(lon=float(s["lonlat"][0]), lat=float(s["lonlat"][1]), confidence="official",
                        position_source=s.get("position_source") or "agency document")
+        elif s.get("chainage_m") is not None:
+            # placed on the agency's own line at the drawing's chainage (build_line)
+            row.update(confidence="official", chainage_m=float(s["chainage_m"]),
+                       position_source=s.get("position_source") or "agency drawing: its chainage of the station")
         elif s.get("osm"):
             o = st_by_id.get(s["osm"]) or points.get(s["osm"])
             if not o:
@@ -266,8 +272,8 @@ def resolve(line: dict, metro: dict, points: dict[str, dict], sources: dict) -> 
             row.update(confidence="not placed", unplaced=True,
                        position_source=f"not placed: {s.get('why') or 'no position in any source we hold'}")
         else:
-            raise ValueError(f"station {s['name']!r} has no position rule (lonlat, osm, near, at_way_end, between or "
-                             f"unplaced)")
+            raise ValueError(f"station {s['name']!r} has no position rule (lonlat, chainage_m, osm, near, at_way_end, "
+                             f"between or unplaced)")
         out.append(row)
     return out
 
@@ -534,6 +540,15 @@ def place_marks(line: dict, stations: list[dict], coords: list, points: dict, so
             at, d = project(coords, (o["lon"], o["lat"]))
             if d <= SNAP_M:
                 row.update(chainage_km=round(at, 3), on_line=True)
+        elif m.get("chainage_m") is not None:
+            # the drawing's own chainage, on the line drawn from that drawing (official_line)
+            if not line.get("official_line"):
+                raise ValueError(f"mark {m['id']!r}: chainage_m needs the line from the agency's drawing (official_line)")
+            ch0 = load_official_line(line)["ch_start_m"]
+            at = (float(m["chainage_m"]) - ch0) / 1000.0
+            p = point_at(coords, cum, at)
+            row.update(lon=p[0], lat=p[1], chainage_km=round(at, 3), on_line=True,
+                       position_source=m.get("position_source") or f"agency drawing: chainage {float(m['chainage_m']):g} m")
         elif m.get("at_km") is not None:
             ks = [float(x) for x in D._as_list(m["at_km"])]
             km = sum(ks) / len(ks)
@@ -552,7 +567,8 @@ def place_marks(line: dict, stations: list[dict], coords: list, points: dict, so
                                        f"the drawn line ({cum[-1]:.2f} of {official:g} km)" if scale != 1.0 else
                                        f"official chainage km {'–'.join(f'{k:g}' for k in ks)} along the drawn line")
         else:
-            raise ValueError(f"mark {m['id']!r} has no position (osm_junction, after_mark, station, osm or at_km)")
+            raise ValueError(f"mark {m['id']!r} has no position (osm_junction, after_mark, station, osm, chainage_m "
+                             f"or at_km)")
         out.append(row)
     return out
 
@@ -587,13 +603,43 @@ def cut_packages(line: dict, stations: list[dict], marks: list[dict], coords: li
     return out
 
 
+def load_official_line(line: dict) -> dict:
+    """The centre line taken from the agency's drawing (`official_line`: a GeoJSON written by corridor_cad, e.g. `tracker
+    corridors cad-alignment`): {coords, ch_start_m, drawing}."""
+    import json
+    path = Path(line["official_line"])
+    path = path if path.is_absolute() else D.config.REPO_ROOT / path
+    fc = json.loads(path.read_text(encoding="utf-8"))
+    f = next(f for f in fc["features"] if f["geometry"]["type"] == "LineString")
+    pr = f.get("properties") or {}
+    return {"coords": [list(c) for c in f["geometry"]["coordinates"]], "ch_start_m": float(pr.get("ch_start_m") or 0.0),
+            "drawing": pr.get("drawing")}
+
+
 # ---------------------------------------------------------------------------------------------- build
 
 def build_line(spec: dict, line: dict, metro: dict, points: dict, graph=None, rt=None) -> dict:
     sources = {s["id"]: s for s in spec.get("sources", [])}
     stations = resolve(line, metro, points, sources)
-    parts, missing = osm_parts([int(i) for i in line.get("osm_ways") or []], metro)
-    pieces = assemble(line, stations, parts, graph, rt)
+    official_line = load_official_line(line) if line.get("official_line") else None
+    if official_line:
+        # the agency's drawing: the whole line, solid; stations it gives a chainage for are placed on it
+        oc, ch0 = official_line["coords"], official_line["ch_start_m"]
+        ocum = cumulative(oc)
+        for st in stations:
+            if st.get("chainage_m") is not None:
+                at = (st["chainage_m"] - ch0) / 1000.0
+                if not 0 <= at <= ocum[-1] + 1e-6:
+                    raise ValueError(f"station {st['name']!r}: chainage {st['chainage_m']} m is off the drawn line")
+                st["lon"], st["lat"] = point_at(oc, ocum, at)
+        parts, missing = [], []
+        placed = [st for st in stations if st["lon"] is not None]
+        pieces = [{"kind": "official", "coords": oc, "from": placed[0]["name"] if placed else "line start",
+                   "to": placed[-1]["name"] if placed else "line end", "structure": line.get("structure"),
+                   "drawing": official_line.get("drawing")}]
+    else:
+        parts, missing = osm_parts([int(i) for i in line.get("osm_ways") or []], metro)
+        pieces = assemble(line, stations, parts, graph, rt)
     coords = whole(pieces)
     cum = cumulative(coords)
     last = 0.0

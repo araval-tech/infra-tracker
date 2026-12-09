@@ -1717,8 +1717,9 @@
       "estimate": "તૂટક રેખા: {agency}એ જણાવેલાં સ્ટેશનો પરથી અમારો અંદાજ.",
       "osm": "તૂટક રેખા: OpenStreetMap contributorsએ સૂચવ્યા મુજબની લાઇન.",
       "credit": "નકશાનો ડેટા © OpenStreetMap contributors.",
-      "works": "લાંબી તૂટક રેખા: OpenStreetMap contributorsએ નોંધેલા બાંધકામ મુજબની લાઇન.",
-      "stations": "સ્ટેશનનાં નામ {agency} પાસેથી; સ્થાન OpenStreetMap પરથી, જ્યાં અમે અંદાજ કર્યો ત્યાં ઝાંખાં વર્તુળ."
+      "works": "સળંગ રેખા: OpenStreetMap contributorsએ નોંધેલા બાંધકામ મુજબની લાઇન.",
+      "stations": "સ્ટેશનનાં નામ {agency} પાસેથી; સ્થાન OpenStreetMap પરથી, જ્યાં અમે અંદાજ કર્યો ત્યાં ≈ નિશાન.",
+      "stations_drawn": "સ્ટેશનનાં નામ {agency} પાસેથી; સ્થાન તેના ડ્રોઇંગ પરથી, બાકીનાં OpenStreetMap પરથી, જ્યાં અમે અંદાજ કર્યો ત્યાં ≈ નિશાન."
     },
     "pkg": {
       "bar": "કોન્ટ્રાક્ટ પેકેજ",

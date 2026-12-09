@@ -351,3 +351,132 @@ def load_official(spec: dict) -> dict[int, dict]:
         return {}
     fc = json.loads(p.read_text(encoding="utf-8"))
     return {f["properties"]["package"]: f for f in fc.get("features") or []}
+
+
+# ------------------------------------------------------------------------------------------------ a Civil 3D plan
+# Some drawings (GMRC's Phase 2A plan and profile) are not drawn in map coordinates: the plan sits rotated and in
+# millimetres in model space. Their alignment labels carry what is needed instead: chainage ticks along the centre
+# line ("0+050", a tick every 10 m) and a curve table giving each curve's intersection point (HIP) in UTM with its
+# chainage and tangent length. The ticks are fitted to the table's tangent points (a similarity transform: rotation,
+# scale, shift), and the centre line taken from the ticks. Only coordinates are taken.
+
+CURVE_RE = re.compile(r"Curve No\.\s*=\s*(\d+)\s*HIP\s*CH:\s*(-?\d+\+[\d.]+)\s*E\s*([\d.]+)\s*m\s*N\s*([\d.]+)\s*m.*?"
+                      r"Ts\s*([\d.]+)\s*m", re.S)
+
+
+def fit_similarity(src: list, dst: list) -> dict:
+    """Least-squares rotation + uniform scale + shift taking src points to dst points (Umeyama): {scale, rotation_deg,
+    residuals_m, apply}."""
+    n = len(src)
+    if n < 2:
+        raise ValueError("a similarity fit needs at least two points")
+    ax, ay = sum(p[0] for p in src) / n, sum(p[1] for p in src) / n
+    bx, by = sum(p[0] for p in dst) / n, sum(p[1] for p in dst) / n
+    sxx = sxy = syx = syy = var = 0.0
+    for (x, y), (u, v) in zip(src, dst):
+        x, y, u, v = x - ax, y - ay, u - bx, v - by
+        sxx += x * u
+        sxy += x * v
+        syx += y * u
+        syy += y * v
+        var += x * x + y * y
+    # rotation angle and scale maximising the fit (2-D closed form)
+    a, b = sxx + syy, sxy - syx
+    theta = math.atan2(b, a)
+    scale = math.hypot(a, b) / var
+    c, s = math.cos(theta), math.sin(theta)
+
+    def apply(p):
+        x, y = p[0] - ax, p[1] - ay
+        return (bx + scale * (c * x - s * y), by + scale * (s * x + c * y))
+    res = [math.dist(apply(p), q) for p, q in zip(src, dst)]
+    return {"scale": scale, "rotation_deg": math.degrees(theta), "residuals_m": res, "apply": apply}
+
+
+def _tick_chain(start: tuple, ticks: list, max_step: float) -> list:
+    """the ticks in order along the line from `start`: nearest neighbour, stopping at a jump over max_step"""
+    left = [t for t in ticks if t != start]
+    out = [start]
+    while left:
+        j = min(range(len(left)), key=lambda k: math.dist(left[k], out[-1]))
+        if math.dist(left[j], out[-1]) > max_step:
+            break
+        out.append(left.pop(j))
+    return out
+
+
+def alignment_from_ticks(dxf: Path, box: tuple, zone: int = 43, unit_m: float = 0.001, tick_m: float = 10.0,
+                         major_layer: str = "C-ALIGN-LABEL_Major", minor_layer: str = "C-ALIGN-LABEL_Minor",
+                         curve_layer: str = "C-ALIGN-LABEL_Geometry", chainage_layer: str = "C-TRACK-TEXT") -> dict:
+    """The centre line of a Civil 3D alignment drawn out of map coordinates (see above), within `box` (x0, y0, x1, y1
+    of model space: the plan, not the profile). Returns {line [[lon, lat]...], ch_start_m, ch_end_m, curves, fit,
+    chainage_labels [[chainage m, lon, lat]] (the drawing's "CH:" labels, e.g. at stations)}."""
+    ezdxf, _ = _ezdxf()
+    msp = ezdxf.readfile(str(dxf)).modelspace()
+    x0, y0, x1, y1 = box
+
+    def inside(p):
+        return x0 <= p[0] <= x1 and y0 <= p[1] <= y1
+    majors, minors, labels, curves, ch_labels = [], [], [], [], []
+    for e in msp.query("INSERT"):
+        p = (e.dxf.insert[0], e.dxf.insert[1])
+        if inside(p) and e.dxf.layer in (major_layer, minor_layer):
+            (majors if e.dxf.layer == major_layer else minors).append(p)
+    for e in msp.query("MTEXT TEXT"):
+        p = (e.dxf.insert[0], e.dxf.insert[1])
+        if not inside(p):
+            continue
+        txt = e.plain_text() if e.dxftype() == "MTEXT" else e.dxf.text
+        if e.dxf.layer == major_layer and parse_chainage(txt) is not None:
+            labels.append((parse_chainage(txt), p))
+        elif e.dxf.layer == curve_layer and (m := CURVE_RE.search(txt)):
+            curves.append({"no": int(m.group(1)), "ch_m": parse_chainage(m.group(2)), "E": float(m.group(3)),
+                           "N": float(m.group(4)), "Ts_m": float(m.group(5))})
+        elif e.dxf.layer == chainage_layer and txt.strip().upper().startswith("CH:"):
+            v = parse_chainage(txt.strip()[3:])
+            if v is not None:
+                ch_labels.append((v, p))
+    if len(labels) < 2 or len(curves) < 3:
+        raise ValueError(f"{dxf}: {len(labels)} chainage labels and {len(curves)} curve table entries in the box")
+    curves.sort(key=lambda c: c["no"])
+    # each label's own tick, then every tick in order from the first label's
+    lab = sorted(((ch, min(majors, key=lambda q: math.dist(q, p))) for ch, p in labels))
+    chain = _tick_chain(lab[0][1], majors + minors, 3 * tick_m / unit_m)
+    # chainage along the ticks from the first label (the line's ends need not fall on a round chainage)
+    ch0 = lab[0][0]
+    chs = [ch0]
+    for a, b in zip(chain, chain[1:]):
+        chs.append(chs[-1] + math.dist(a, b) * unit_m)
+
+    def model_at(ch):
+        i = next((k for k in range(len(chs) - 1) if chs[k + 1] >= ch), len(chs) - 2)
+        t = (ch - chs[i]) / ((chs[i + 1] - chs[i]) or 1.0)
+        a, b = chain[i], chain[i + 1]
+        return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+    worst = max(math.dist(model_at(ch), q) * unit_m for ch, q in lab)
+    if worst > 5.0:
+        raise ValueError(f"{dxf}: the ticks do not follow the chainage labels (worst {worst:.1f} m)")
+    # control points: each curve's tangent point before its HIP (TS: HIP less the tangent length, back toward the
+    # previous HIP), at chainage HIP - Ts
+    src, dst = [], []
+    for prev, c in zip(curves, curves[1:]):
+        dx, dy = c["E"] - prev["E"], c["N"] - prev["N"]
+        L = math.hypot(dx, dy)
+        src.append(model_at(c["ch_m"] - c["Ts_m"]))
+        dst.append((c["E"] - c["Ts_m"] * dx / L, c["N"] - c["Ts_m"] * dy / L))
+    fit = fit_similarity(src, dst)
+    if abs(fit["scale"] / unit_m - 1) > 0.01 or max(fit["residuals_m"]) > 10.0:
+        raise ValueError(f"{dxf}: the ticks do not fit the curve table (scale {fit['scale']:.6f}, residuals up to "
+                         f"{max(fit['residuals_m']):.1f} m)")
+
+    def lonlat(p):
+        E, N = fit["apply"](p)
+        lon, lat = utm_to_lonlat(E, N, zone)
+        return [round(lon, 7), round(lat, 7)]
+    return {"line": [lonlat(p) for p in chain], "ch_start_m": round(chs[0], 3), "ch_end_m": round(chs[-1], 3),
+            "curves": curves,
+            "chainage_labels": [[ch, *lonlat(p)] for ch, p in sorted(ch_labels)],
+            "fit": {"scale": fit["scale"], "rotation_deg": round(fit["rotation_deg"], 4),
+                    "control_points": len(src), "residual_max_m": round(max(fit["residuals_m"]), 1),
+                    "residual_median_m": round(statistics.median(fit["residuals_m"]), 1)},
+            "worst_label_tick_m": round(worst, 1)}

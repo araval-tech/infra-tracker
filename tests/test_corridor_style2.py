@@ -94,3 +94,19 @@ def test_picture_marks_every_station_and_dashes_only_the_estimate():
     assert "P-1 · Alpha – Charlie" in svg and "Map data © OpenStreetMap contributors" in svg
     assert "CHARLIE TOWN" in svg
     json.dumps(ctx)
+
+
+def test_similarity_fit_recovers_rotation_scale_and_shift():
+    import math
+    from infra_tracker import corridor_cad as C
+    src = [(0, 0), (1000, 0), (1000, 2000), (-500, 700)]
+    th = math.radians(-53.5)
+
+    def f(p):
+        return (250000 + 0.001 * (math.cos(th) * p[0] - math.sin(th) * p[1]),
+                2556000 + 0.001 * (math.sin(th) * p[0] + math.cos(th) * p[1]))
+    fit = C.fit_similarity(src, [f(p) for p in src])
+    assert abs(fit["scale"] - 0.001) < 1e-9 and abs(fit["rotation_deg"] + 53.5) < 1e-6
+    assert max(fit["residuals_m"]) < 1e-6
+    x, y = fit["apply"]((300, 400))
+    assert math.dist((x, y), f((300, 400))) < 1e-6

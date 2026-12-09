@@ -108,6 +108,47 @@ def osm_metro_cmd(pbf: Path = typer.Argument(..., help="a country / state extrac
     typer.echo(f"{res['out']}: {res['ways']} ways, {res['relations']} route relations, {res['stations']} stations")
 
 
+@app.command("cad-alignment")
+def cad_alignment_cmd(dxf: Path = typer.Argument(..., help="a Civil 3D plan as DXF (LibreDWG dwg2dxf), git-ignored"),
+                      out: Path = typer.Argument(..., help="the official line to write (data/corridors/*-official.geojson)"),
+                      box: str = typer.Option(..., help="x0,y0,x1,y1 of the plan in the drawing's model space"),
+                      drawing: str = typer.Option(..., help="the drawing's file name as the agency issued it"),
+                      source: str = typer.Option(..., help="the spec's [[sources]] id of where the agency published it"),
+                      area: str = typer.Option("ahmedabad", help="the OpenStreetMap area file for the datum check"),
+                      zone: int = typer.Option(43, help="UTM zone (north) of the curve table's coordinates")):
+    """A centre line from a drawing that is not in map coordinates but labels its chainage ticks and gives a curve
+    table in UTM (corridor_cad.alignment_from_ticks): coordinates only, with the fit and a datum check against
+    OpenStreetMap's roads (needs ezdxf: uv run --frozen --group cad ...)."""
+    import json
+    from . import corridor_cad as C, corridor_draw as D, corridor_osm as O
+    x0, y0, x1, y1 = (float(v) for v in box.split(","))
+    a = C.alignment_from_ticks(dxf, (x0, y0, x1, y1), zone=zone)
+    line = a["line"]
+    lons, lats = [p[0] for p in line], [p[1] for p in line]
+    bb = (min(lons) - 0.01, min(lats) - 0.01, max(lons) + 0.01, max(lats) + 0.01)
+    try:
+        osm = O.load(area)
+        roads = [[(nd[1], nd[2]) for nd in r["nodes"]] for r in osm["roads"]
+                 if r["hw"] in ("trunk", "primary", "secondary", "tertiary", "residential", "unclassified")
+                 and any(bb[0] <= nd[1] <= bb[2] and bb[1] <= nd[2] <= bb[3] for nd in r["nodes"])]
+        datum = C.datum_check([line], roads, lambda x, y: (x, y), max_m=15.0, step=25.0)
+    except FileNotFoundError:
+        datum = None
+    props = {"drawing": drawing, "source": source, "crs": f"WGS84 / UTM {zone}N (the curve table's E, N)",
+             "ch_start_m": a["ch_start_m"], "ch_end_m": a["ch_end_m"], "length_km": round(D.line_km(line), 3),
+             "fit": a["fit"], "worst_label_tick_m": a["worst_label_tick_m"],
+             "datum_check": {"against": "OpenStreetMap road centre lines within 15 m", **(datum or {})},
+             "chainage_labels": a["chainage_labels"],
+             "how": "chainage ticks every 10 m fitted to the curve table's tangent points (rotation, scale, shift); "
+                    "coordinates only, the drawing is not republished"}
+    fc = {"type": "FeatureCollection", "features": [{"type": "Feature", "properties": props,
+                                                     "geometry": {"type": "LineString", "coordinates": line}}]}
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(fc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    typer.echo(f"wrote {out}: {props['length_km']} km, ch {a['ch_start_m']:g} to {a['ch_end_m']:g} m, fit {a['fit']}, "
+               f"datum {datum}, {len(a['chainage_labels'])} chainage labels")
+
+
 @app.command("pictures-v2")
 def pictures_v2_cmd(spec: Path = typer.Argument(..., help="a mapped spec (config/corridor_drawings/*.toml)"),
                     package: list[str] = typer.Option([], "--package", "-p", help="package codes (none: every one)"),

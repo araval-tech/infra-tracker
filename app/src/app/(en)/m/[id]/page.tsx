@@ -147,7 +147,7 @@ export default async function MetroPage({params}: {params: Promise<{id: string; 
   const cor = l.route.status === 'corridor' ? l.route.corridor : null;
   const mappedLine = !!cor?.stations?.length; // mapped station by station (backend corridor_mapped.py)
   const corridorNote = cor
-    ? [cor.official.length ? 'drawn' : null, cor.estimate.length ? 'estimate' : null, cor.osm?.length ? (mappedLine ? 'works' : 'osm') : null, mappedLine ? 'stations' : null, 'credit']
+    ? [cor.official.length ? 'drawn' : null, cor.estimate.length ? 'estimate' : null, cor.osm?.length ? (mappedLine ? 'works' : 'osm') : null, mappedLine ? (cor.stations?.some((s) => s.conf === 'official') ? 'stations_drawn' : 'stations') : null, 'credit']
         .filter(Boolean)
         .map((k) => t('metro.corridor_note.' + k, {agency: cor.agency ?? l.system}))
         .join(' ')

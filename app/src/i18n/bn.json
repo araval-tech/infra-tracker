@@ -1717,8 +1717,9 @@
       "estimate": "কাটা কাটা রেখা: {agency}-র জানানো স্টেশনগুলি থেকে আমাদের আনুমানিক হিসেব।",
       "osm": "কাটা কাটা রেখা: OpenStreetMap contributors যেমন প্রস্তাব করেছেন, সেই রেখা।",
       "credit": "ম্যাপের ডেটা © OpenStreetMap contributors।",
-      "works": "লম্বা কাটা কাটা রেখা: OpenStreetMap contributors যেমন এর নির্মাণকাজ ম্যাপ করেছেন, সেই রেখা।",
-      "stations": "স্টেশনের নাম {agency} থেকে; অবস্থান OpenStreetMap থেকে, হালকা বৃত্ত যেখানে আমরা অনুমান করেছি।"
+      "works": "টানা রেখা: OpenStreetMap contributors যেমন এর নির্মাণকাজ ম্যাপ করেছেন, সেই রেখা।",
+      "stations": "স্টেশনের নাম {agency} থেকে; অবস্থান OpenStreetMap থেকে, যেখানে আমরা অনুমান করেছি সেখানে ≈ চিহ্ন।",
+      "stations_drawn": "স্টেশনের নাম {agency} থেকে; অবস্থান তাদের ড্রয়িং থেকে, বাকিগুলো OpenStreetMap থেকে, যেখানে আমরা অনুমান করেছি সেখানে ≈ চিহ্ন।"
     },
     "pkg": {
       "bar": "চুক্তির প্যাকেজ",

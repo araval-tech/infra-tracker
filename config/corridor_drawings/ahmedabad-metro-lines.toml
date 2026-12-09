@@ -1,0 +1,106 @@
+# Ahmedabad Metro Phase 2A, Koteshwar Road – Airport, mapped station by station (src/infra_tracker/corridor_mapped.py),
+# the way the owner approved for Delhi's Golden Line. Held off the site until the owner approves the city
+# (TRACKER_CORRIDOR_PREVIEW=ahmedabad-metro-lines shows it in a local review build). Replaces the traced line of
+# ahmedabad-metro.toml (held back since 9 December 2026).
+#
+# Line and stations: GMRC's own tender drawing, "1. & 2. PLAN AND ELEVATION.dwg" of Clarification & Addendum 1 to
+# tender GMRC/CONS/STNS+VDCT+UG/PH-2A/2026 (Annexure 5, "AutoCAD Drawings for REFERENCE only"; downloaded once with
+# the owner's go of 9 December 2026, kept in data/gmrc-drawings/ph2a-tender/, git-ignored, never republished). The
+# drawing is not in map coordinates: its chainage ticks were fitted to its own curve table (each curve's intersection
+# point in WGS84 / UTM 43N) by `tracker corridors cad-alignment` (residuals 0.1–0.2 m), and only the centre line's
+# coordinates are kept (data/corridors/gmrc-ahd-2a-official.geojson). Datum check: along Ashram Road and Airport
+# Road the line lies a median 3 m from OpenStreetMap's road centre lines with no common shift (0.4 m east, 1.7 m
+# north); its start is 28 m past OpenStreetMap's Koteshwar Road station, at the dead end of Phase 2's track.
+# Stations sit at the drawing's own chainage labels. Names: the drawing (Ashram Road, Sardar Nagar, Airport), the
+# tender (all four elevated stations, in order) and the Cabinet's release (all five).
+#
+# Not here: Phase 2B, GIFT City – Shahpur (3.33 km, three elevated stations): neither its tender
+# (GMRC/CONS/VDCT+STNS/PH-2B/2026) nor the Cabinet's release names a station.
+id = "ahmedabad-metro-lines"
+title = "Ahmedabad Metro Phase 2A: Koteshwar Road – Airport, station by station"
+city = "Ahmedabad"
+area = "ahmedabad"
+system = "ahmedabad-metro"
+agency = "GMRC"
+method = "stations"
+names_credit = "GMRC (its Phase 2A tender and tender drawing) and the Union Cabinet"
+out = "data/corridors/ahmedabad-metro-lines.geojson"
+publish = false
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "drg2a"
+title = "GMRC tender GMRC/CONS/STNS+VDCT+UG/PH-2A/2026, Clarification & Addendum 1 (17 September 2026), Annexure 5: tender drawings, \"1. & 2. PLAN AND ELEVATION.dwg\" (AutoCAD, for reference only)"
+date = "2026-09-17"
+url = "https://www.gujaratmetrorail.com/wp-content/uploads/2026/09/20260917-Clarification-Addendum-1.zip"
+where = "the curve table (\"Curve No. = 1 HIP CH: 0+240.300 E 254284.90289m N 2556691.10701m\" ... 15 curves), chainage ticks every 10 m, \"START OF PHASE-2A CH: -0+017.050\", \"EXISTING PHASE-2 TRACK\", station labels \"01 ASHRAM ROAD STATION\", \"Sardar Nagar Station\", \"05 AIRPORT STATION\", the stations' chainages \"CH:0+612.926\", \"CH:2+076.623\", \"CH:3+127.734\", \"CH:4+126.502\", \"CH:5+793.391\", and \"DDC (CIVIL) SCOPE OF WORK (AS PER CONTRACT LENGTH) END OF PHASE-2A CH: 4+946.304\" with \"OTHERS SCOPE OF WORK\" beyond"
+
+[[sources]]
+id = "nit2a"
+title = "GMRC, notice inviting tender GMRC/CONS/STNS+VDCT+UG/PH-2A/2026 (21 August 2026)"
+date = "2026-08-21"
+url = "https://www.gujaratmetrorail.com/wp-content/uploads/2026/08/20260821-NIT.pdf"
+where = "\"Construction of 4.97 km Elevated Viaduct from Koteshwar Road Dead End to start of ramp of Underground section, including 4 Nos. elevated Stations viz. Ashram Road, Koteshwar Prachin Mandir, Sabarmati River, Sardar Nagar AND Design, Construction and Completion of 1.01 km of Underground Section comprising of Twin Cut & Cover Tunnel between Ramp to Dead End, including Ramp and 01 no. Underground Metro Station for Ahmedabad Metro Rail Project, Phase-2A\""
+
+[[sources]]
+id = "pib2a"
+title = "PIB: Cabinet approves Ahmedabad Metro Rail project Phase 2A (Koteshwar Road to Airport corridor)"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2271056"
+where = "\"corridor for a length of 6.032 Km with 05 stations (04 Elevated and 01 underground) ... The names of stations in the Phase 2(A) Corridor are- Ashram Road, Koteshwar Prachin Mandir, Sabarmati River, Sardar Nagar and Airport\""
+
+[[sources]]
+id = "pkg"
+title = "Our tender records (GMRC's tender page, read by sources/metro_corp_tenders.py): Phase 2A's civil tender, closed 1 October 2026, not yet awarded in our records"
+where = "tender:gmrc:gmrc-cons-stns-vdct-ug-ph-2a-2026, GMRC/CONS/STNS+VDCT+UG/PH-2A/2026"
+
+[[lines]]
+id = "2a"
+name = "Phase 2A: Koteshwar Road – Airport"
+metro_line = "gmrc-ahd-2a-airport"
+official_km = 6.032
+km_source = "pib2a"
+# the tender's 4.97 km of viaduct and 1.01 km underground make 5.98 km; the drawing's line runs from the dead end of
+# Phase 2's track (chainage -17 m) to the underground dead end past the airport station (5,962 m)
+official_line = "data/corridors/gmrc-ahd-2a-official.geojson"
+# the ramp's place from the drawing (below), checked against the tender's length of viaduct
+chainages = [
+  { what = "ramp-airport", km = 4.97, source = ["nit2a"], note = "the tender's 4.97 km of viaduct from the dead end of Phase 2's track" },
+]
+
+stations = [
+  { name = "Koteshwar Road", source = ["nit2a", "pib2a"], osm = "node/12196641349", note = "the existing Phase 2 station: Phase 2A runs on from the dead end of its track (\"Koteshwar Road Dead End\", nit2a; \"EXISTING PHASE-2 TRACK\", drg2a); not one of Phase 2A's five stations" },
+  { name = "Ashram Road", source = ["drg2a", "nit2a", "pib2a"], chainage_m = 612.926, position_source = "GMRC's tender drawing: chainage 0+612.926 on its centre line (station 01, \"ASHRAM ROAD STATION\")" },
+  { name = "Koteshwar Prachin Mandir", source = ["nit2a", "pib2a"], chainage_m = 2076.623, position_source = "GMRC's tender drawing: chainage 2+076.623 on its centre line (station 02; the name is the tender's second elevated station)" },
+  { name = "Sabarmati River", source = ["nit2a", "pib2a"], chainage_m = 3127.734, position_source = "GMRC's tender drawing: chainage 3+127.734 on its centre line (station 03; the name is the tender's third elevated station)" },
+  { name = "Sardar Nagar", source = ["drg2a", "nit2a", "pib2a"], chainage_m = 4126.502, position_source = "GMRC's tender drawing: chainage 4+126.502 on its centre line (station 04, \"Sardar Nagar Station\")" },
+  { name = "Airport", source = ["drg2a", "pib2a"], chainage_m = 5793.391, position_source = "GMRC's tender drawing: chainage 5+793.391 on its centre line (station 05, \"AIRPORT STATION\", underground)", note = "the drawing places it beside Terminal 2" },
+]
+
+# where the viaduct ends and the ramp to the underground section starts: the drawing's end of the elevated scope,
+# 4,963 m from the dead end (the tender's "4.97 km Elevated Viaduct ... to start of ramp")
+[[lines.marks]]
+id = "ramp-airport"
+kind = "ramp"
+name = "Ramp to the underground section"
+chainage_m = 4946.304
+position_source = "GMRC's tender drawing: chainage 4+946.304, the end of the elevated scope (\"END OF PHASE-2A\" of the design consultant's civil scope; \"OTHERS SCOPE OF WORK\" beyond)"
+source = ["drg2a", "nit2a"]
+
+# the end of the line: the underground section's dead end past the airport station, where the drawing's line ends
+[[lines.marks]]
+id = "dead-end"
+kind = "boundary"
+name = "Underground dead end"
+chainage_m = 5961.9
+position_source = "GMRC's tender drawing: the end of its centre line, chainage 5+961.9 (the tender's \"Twin Cut & Cover Tunnel between Ramp to Dead End\")"
+source = ["drg2a", "nit2a"]
+
+[[lines.packages]]
+code = "PH-2A"
+from = "Koteshwar Road"
+to = "dead-end"
+title = "4.97 km of viaduct with 4 elevated stations, and 1.01 km underground (cut and cover) with the ramp and the airport station"
+km = 5.98
+record = "tender:gmrc:gmrc-cons-stns-vdct-ug-ph-2a-2026"
+not_stations = ["Koteshwar Road"]
+source = ["nit2a", "pkg"]

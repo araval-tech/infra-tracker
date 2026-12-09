@@ -263,3 +263,31 @@ def test_last_station_where_the_mapped_line_ends():
     assert e["confidence"] == "estimate" and "where OpenStreetMap way 3 ends" in e["position_source"]
     assert [e["lon"], e["lat"]] == pytest.approx(_xy(4.5))
     assert e["chainage_km"] == pytest.approx(b["summary"]["drawn_km"], abs=0.01)
+
+
+def test_line_from_the_agency_drawing_with_stations_at_its_chainage(tmp_path):
+    # the drawing's centre line from chainage -20 m, about 5.9 km east; stations and a ramp at the drawing's chainages
+    official = tmp_path / "off.geojson"
+    official.write_text(json.dumps({"type": "FeatureCollection", "features": [
+        {"type": "Feature", "properties": {"ch_start_m": -20.0, "drawing": "plan.dwg"},
+         "geometry": {"type": "LineString", "coordinates": [_xy(k / 10) for k in range(0, 61)]}}]}))
+    st = [{"name": "Alpha", "source": "doc", "osm": "node/10"},
+          {"name": "Bravo", "source": "doc", "chainage_m": 960.0, "position_source": "drawing: CH 0+960"},
+          {"name": "Charlie", "source": "doc", "chainage_m": 3900.0}]
+    marks = [{"id": "ramp", "kind": "ramp", "name": "Ramp", "chainage_m": 2900.0, "source": "doc"}]
+    pk = [{"code": "P", "from": "Alpha", "to": "Charlie", "source": "doc", "not_stations": ["Alpha"]}]
+    _fc, built = M.build(_spec(stations=st, marks=marks, packages=pk, official_line=str(official), osm_ways=[]),
+                         _metro(), _points())
+    b = built[0]
+    assert [p["kind"] for p in b["pieces"]] == ["official"]
+    by = {s["name"]: s for s in b["stations"]}
+    assert by["Bravo"]["confidence"] == "official" and abs(by["Bravo"]["chainage_km"] - 0.98) < 0.005
+    assert abs(by["Charlie"]["chainage_km"] - 3.92) < 0.005 and by["Bravo"]["position_source"] == "drawing: CH 0+960"
+    assert abs(b["marks"][0]["chainage_km"] - 2.92) < 0.005 and b["marks"][0]["on_line"]
+    assert b["packages"][0]["stations"] == ["Bravo", "Charlie"]
+    # a chainage off the drawn line is refused; a mark's chainage needs the drawing's line
+    with pytest.raises(ValueError, match="off the drawn line"):
+        M.build(_spec(stations=st[:2] + [{"name": "Charlie", "source": "doc", "chainage_m": 9000.0}], marks=[],
+                      packages=[], official_line=str(official), osm_ways=[]), _metro(), _points())
+    with pytest.raises(ValueError, match="official_line"):
+        M.build(_spec(marks=marks, packages=[]), _metro(), _points())

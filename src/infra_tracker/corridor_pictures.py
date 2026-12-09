@@ -765,7 +765,11 @@ def mapped_picture(fc: dict, osm: dict, line_id: str, package: str | None = None
             ring = f'<circle cx="46" cy="{yy - 4}" r="10" fill="{SITE["panel"]}" stroke="{SITE["ink"]}" stroke-width="2"/>' if what == "interchange" else ""
             dash = ' stroke-dasharray="3 2.4"' if what == "estimate" else ""
             lg.append(f'{ring}<circle cx="46" cy="{yy - 4}" r="6" fill="{SITE["panel"]}" stroke="{col}" stroke-width="3"{dash}/>')
-            text = {"station": "Station (position from OpenStreetMap)", "estimate": "Station, position estimated",
+            placed = {f["properties"].get("confidence") for f in shown} - {"estimate"}
+            where = ("Station (position from OpenStreetMap)" if placed == {"osm"} else
+                     "Station (position from the agency's drawing)" if placed == {"official"} else
+                     "Station (position from the agency's drawing or OpenStreetMap)")
+            text = {"station": where, "estimate": "Station, position estimated",
                     "interchange": "Interchange with another line"}[what]
         lg.append(f'<text x="76" y="{yy + 1}" font-size="13.5" fill="{SITE["ink"]}">{esc(text)}</text>')
         yy += lh

@@ -1717,8 +1717,9 @@
       "estimate": "Dashed: our estimate from the stations {agency} names.",
       "osm": "Dashed: the line as OpenStreetMap contributors propose it.",
       "credit": "Map data © OpenStreetMap contributors.",
-      "works": "Long dashes: the line as OpenStreetMap contributors map its works.",
-      "stations": "Station names from {agency}; positions from OpenStreetMap, faint rings where we estimated them."
+      "works": "Solid: the line as OpenStreetMap contributors map its works.",
+      "stations": "Station names from {agency}; positions from OpenStreetMap, marked ≈ where we estimated them.",
+      "stations_drawn": "Station names from {agency}; positions from its drawings, else from OpenStreetMap, marked ≈ where we estimated them."
     },
     "pkg": {
       "bar": "Contract packages",

@@ -1852,8 +1852,9 @@ also any other status but ok, blocked included, once its last good read is two d
 - its last good read (`last_ok_at`) is two days or more before that run (`checked_at`).
 
 Everything is worked out from the stored portal statuses on each export; no date is configured. Readers: while
-`outage` is set, say when the tenders were last read rather than "as of today" (where `tenders >= others`, use
-`outage.read` for the page's date). Until 2.38 readers were not to call a tender closed whose deadline fell on or after
+`outage` is set, say when the tenders were last read (until 2.38 also as the page's date where `tenders >= others`;
+since 2.38 a live count and the page's date are the export's `today`: the count is of tenders still open that day,
+and `outage.read` goes in the outage note). Until 2.38 readers were not to call a tender closed whose deadline fell on or after
 its portal's `last_read` and had passed since; since 2.38 (issue #65) the export closes every tender whose closing
 date has passed on the run date (`status` closed, history outcome `bids_closed`): show "Bids closed <date>". An export
 without the fields (before 2.29) means nothing is known about an outage.

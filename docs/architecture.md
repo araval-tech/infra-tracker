@@ -370,11 +370,12 @@ and the state / district files carry `last_read` and `outage`, the portals `last
 when its last run read no list and that run met its maintenance notice, or more than half of the enabled portals read
 no list on their last run (then a 503 or a timeout counts the same), or its last good read is two days or more before
 that run. While some of a page's open tenders come from portals that are down, the tender pages say so and give the
-day they were last read in place of today's (when they are most of the page's). Since contract 2.38 (issue #65) a
-tender whose closing date has passed on the run date is closed whatever its source last gave ("Bids closed <date>";
-no closing date: open only if published in the last 90 days; `src/infra_tracker/tender_status.py`), so every live count
-is of tenders still open that day; until then a deadline that passed after the last read read "may have been
-extended" and the tender stayed live.
+day they were last read (the outage note and the source line). Since contract 2.38 (issue #65) a tender whose closing
+date has passed on the run date is closed whatever its source last gave ("Bids closed <date>"; no closing date: open
+only if published in the last 90 days; `src/infra_tracker/tender_status.py`), so every live count is of tenders still
+open that day and is dated by the export's run date ("1,949 live tenders as of 09-Dec-2026"); until then a deadline
+that passed after the last read read "may have been extended", the tender stayed live and the count was dated by the
+last read.
 `tenders/d/<id>.json` (contract 2.22, `src/infra_tracker/tender_detail.py`; served from R2, `docs/r2.md`) holds one
 listed tender's curated detail page: key dates and the dates corrigenda moved, EMD / fees, terms, location and the
 inviting office's address, documents by name (direct links only for the metro corporations' own pages), the linked

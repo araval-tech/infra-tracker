@@ -45,13 +45,14 @@ export default async function StateTendersPage({params}: {params: Promise<{state
   const live = s.live ?? 0;
   const districts = [...(s.districts ?? [])].filter((d) => d.live > 0).sort((a, x) => x.live - a.live);
   const closed = Math.max(0, s.tenders - live);
-  // some of the state's tenders come from portals that are down (contract 2.29); most of them: the day they were last
-  // read in place of today's
+  // some of the state's tenders come from portals that are down (contract 2.29); most of them: the outage note and the
+  // source line give the day they were last read; the live count is of the run date (contract 2.38, issue #65), so its
+  // "as of" is the export's date
   const o = s.outage?.read ? s.outage : null;
   const out = mostlyUnread(o) ? o : null;
-  const answer: AnswerPart[] = [{text: out ? t('tenders.count_read', {n: live, date: date(t, out.read)}) : t('tenders.count', {n: live})}, ...(closed ? [{text: t('frame.tenders.closed_recent', {n: num(closed), days: all.closed_days})}] : []), ...((s.extended_live ?? s.extended) ? [{text: t('tenders.extended_count', {n: num(s.extended_live ?? s.extended)}), tone: 'late' as const}] : [])];
+  const answer: AnswerPart[] = [{text: out ? t('tenders.count_read', {n: live, date: date(t, all.as_of)}) : t('tenders.count', {n: live})}, ...(closed ? [{text: t('frame.tenders.closed_recent', {n: num(closed), days: all.closed_days})}] : []), ...((s.extended_live ?? s.extended) ? [{text: t('tenders.extended_count', {n: num(s.extended_live ?? s.extended)}), tone: 'late' as const}] : [])];
   return (
-    <PageFrame here={here(tendersHref(state))} t={t} asOf={out ? out.read : all.as_of} fixture={meta.data_mode === 'fixture'} ld={pageLd({path: tendersHref(state), name: t('tenders.state_title', {state: s.name}), description: seo(state).description, crumbs: [{name: t('nav.tenders'), path: '/tenders/'}], type: 'CollectionPage'})}>
+    <PageFrame here={here(tendersHref(state))} t={t} asOf={all.as_of} fixture={meta.data_mode === 'fixture'} ld={pageLd({path: tendersHref(state), name: t('tenders.state_title', {state: s.name}), description: seo(state).description, crumbs: [{name: t('nav.tenders'), path: '/tenders/'}], type: 'CollectionPage'})}>
       <PageHead t={t} crumbs={[{slug: '', name: t('nav.tenders'), href: '/tenders/'}]} here={s.name} title={t('tenders.state_title', {state: s.name})} answer={answer} />
       <HubMotion count="main .f-answer > span > span > span" />
       <WithOutage t={t} info={o}>

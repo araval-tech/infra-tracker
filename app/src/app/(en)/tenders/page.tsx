@@ -39,11 +39,13 @@ export default async function TendersIndex({params}: {params: Promise<{lang?: st
   // the chips add up to the headline: the states' open counts plus those whose state is not known
   const unknown = s.states.filter((x) => !x.name).reduce((a, x) => a + (x.live ?? 0), 0);
   const rest = [...withLive.slice(TOP), ...named.filter((x) => !(x.live ?? 0) && hasPage('t', x.slug))];
-  // the portals are down for most of the tenders (contract 2.29): the day they were last read, not today's
+  // the portals are down for most of the tenders (contract 2.29): the outage note and the day they were last read
   const out = mostlyUnread(s.outage) ? s.outage : null;
+  // the live count is of the run date (contract 2.38, issue #65: a tender past its closing date is closed), so its "as
+  // of" is the export's date; the outage note and the source line keep the day the portals were last read
   return (
-    <PageFrame here={here('/tenders/')} t={t} asOf={out ? out.read : s.as_of} fixture={meta.data_mode === 'fixture'} ld={pageLd({path: '/tenders/', name: t('tenders.title'), description: seo().description, type: 'CollectionPage'})}>
-      <PageHead t={t} crumbs={[]} here={t('nav.tenders')} title={t('tenders.title')} answer={[{text: out ? t('tenders.count_read', {n: s.totals.live, date: date(t, out.read)}) : t('tenders.count', {n: s.totals.live})}, {text: t('tenders.extended_count', {n: num(s.totals.extended_live ?? s.totals.extended)}), tone: (s.totals.extended_live ?? s.totals.extended) ? 'late' : undefined}]} />
+    <PageFrame here={here('/tenders/')} t={t} asOf={s.as_of} fixture={meta.data_mode === 'fixture'} ld={pageLd({path: '/tenders/', name: t('tenders.title'), description: seo().description, type: 'CollectionPage'})}>
+      <PageHead t={t} crumbs={[]} here={t('nav.tenders')} title={t('tenders.title')} answer={[{text: out ? t('tenders.count_read', {n: s.totals.live, date: date(t, s.as_of)}) : t('tenders.count', {n: s.totals.live})}, {text: t('tenders.extended_count', {n: num(s.totals.extended_live ?? s.totals.extended)}), tone: (s.totals.extended_live ?? s.totals.extended) ? 'late' : undefined}]} />
       <HubMotion count="main .f-answer > span > span > span" />
       <WithOutage t={t} info={out}>
         <AsOf>

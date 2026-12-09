@@ -26,6 +26,14 @@ export type LabelItem = {
   key?: boolean;
   /** base priority within its group (lower is placed first) */
   order: number;
+  /** a second line under the name (a mapped line's street context: the local-language name) */
+  sub?: string;
+  /** stations: a mapped line's roundel (a bigger mark, a bigger name) */
+  big?: boolean;
+  /** places: the radius of what marks the point (a landmark's icon), when it is not the small dot */
+  dotR?: number;
+  /** places: a landmark's icon instead of the dot (globals.css .ml.lm-<icon>): it shows only with its name */
+  icon?: string;
 };
 
 /** a marker drawn over the map (Metro mode's city circles): labels keep off its circle, the place labels it sits on
@@ -52,6 +60,13 @@ type Box = [number, number, number, number];
 type Spot = {box: Box; dot: Box | null; dx: number; dy: number};
 
 const DOT_R = [4.5, 4, 3, 2.75, 2.25];
+/** a mapped line's station roundel's radius at a zoom, with its white rim (transit/fx.ts 'w2t-rnd') */
+function roundelR(z: number) {
+  const st: [number, number][] = [[8, 2.4], [10.5, 4.6], [12, 7], [13.5, 9], [15, 10.5]];
+  if (z <= st[0][0]) return st[0][1] + 1;
+  for (let i = 1; i < st.length; i++) if (z <= st[i][0]) return st[i - 1][1] + ((st[i][1] - st[i - 1][1]) * (z - st[i - 1][0])) / (st[i][0] - st[i - 1][0]) + 2;
+  return st[st.length - 1][1] + 2.5;
+}
 const GAP = 3;
 const PAD = 2;
 const CELL = 64;
@@ -205,13 +220,14 @@ export class LabelLayer {
     if (it.kind === 'station') return (phase === 2 || it.key ? 1.3 : 3.5) + it.order / 1e7;
     const base = phase === 0 ? [0, 1.5, 2, 2.5, 3] : [0, 1, 1.2, 1.4, 3];
     if (phase === 2 && it.cls >= 3) return 3 + it.cls / 10 + it.order / 1e6;
-    return base[it.cls] + it.order / 1e6;
+    return (base[it.cls] ?? 3.5) + it.order / 1e6;
   }
 
   private ensureEl(it: Live) {
     if (it.el) return false;
     const el = document.createElement('span');
-    el.className = it.kind === 'state' ? 'ml ml-state' : it.kind === 'station' ? 'ml ml-stn' + (it.key ? ' key' : '') : it.mr ? 'ml c1 ml-mk nodot' : 'ml c' + it.cls;
+    el.className = it.kind === 'state' ? 'ml ml-state' : it.kind === 'station' ? 'ml ml-stn' + (it.key ? ' key' : '') + (it.big ? ' big' : '') : it.mr ? 'ml c1 ml-mk nodot' : 'ml c' + it.cls;
+    if (it.icon) el.classList.add('lm', 'lm-' + it.icon);
     if (it.kind === 'place') {
       const dot = document.createElement('i');
       dot.className = 'ml-dot';
@@ -292,6 +308,12 @@ export class LabelLayer {
       }
       if (it.textNow !== t) {
         it.tx!.textContent = t;
+        if (it.sub && it.sub !== t) {
+          const sub = document.createElement('span');
+          sub.className = 'ml-sub';
+          sub.textContent = it.sub;
+          it.tx!.appendChild(sub);
+        }
         if (this.locale !== 'en' && t !== it.text) it.tx!.lang = this.locale;
         else it.tx!.removeAttribute('lang');
         it.textNow = t;
@@ -369,7 +391,8 @@ export class LabelLayer {
     for (const it of cand) {
       if (it.kind !== 'station') continue;
       const p = pts.get(it)!;
-      const d: Box = [p.x - 4.5, p.y - 4.5, p.x + 4.5, p.y + 4.5];
+      const sr = it.big ? roundelR(z) : 4.5;
+      const d: Box = [p.x - sr, p.y - sr, p.x + sr, p.y + sr];
       this.stnDots.add(d);
       stnDot.set(it, d);
     }
@@ -395,7 +418,7 @@ export class LabelLayer {
           }
         }
       } else {
-        const r = it.mr ?? (it.kind === 'station' ? 4.5 : pinned ? 5 : this.boost.has(it.id) ? 3.5 : DOT_R[it.cls] ?? 2.5);
+        const r = it.mr ?? it.dotR ?? (it.kind === 'station' ? (it.big ? roundelR(z) : 4.5) : pinned ? 5 : this.boost.has(it.id) ? 3.5 : DOT_R[it.cls] ?? 2.5);
         const dot: Box = [p.x - r, p.y - r, p.x + r, p.y + r];
         const noDot = !!it.mr || ends.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 7);
         if (it.noDot !== noDot) {
@@ -415,7 +438,8 @@ export class LabelLayer {
             if (station && this.stnDots.hits(box, stnDot.get(it))) continue;
             // a station name over its own line is the last choice, not a refusal: the first such spot is kept in
             // case no anchor is clear of the line
-            if (this.soft.hits(box) || (station && this.lineSoft.hits(box))) {
+            // a mapped line's street context (cls 6 and up) keeps off the page's lines too, with no fallback
+            if (this.soft.hits(box) || ((station || it.cls >= 6) && this.lineSoft.hits(box))) {
               if ((important || station) && !fallback) fallback = {box, dot, dx, dy};
               continue;
             }

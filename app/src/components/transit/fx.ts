@@ -16,7 +16,7 @@ import type {Tier} from '@/lib/tier';
 import {km, type FxLine, type LL, type TransitData} from '@/lib/transit';
 
 const SRC = {lines: 'w2t-lines', stn: 'w2t-stn', trains: 'w2t-trains'} as const;
-const LAYERS = ['w2t-casing', 'w2t-done', 'w2t-approx', 'w2t-unk', 'w2t-plan', 'w2t-build', 'w2t-est', 'w2t-drawn', 'w2t-works', 'w2t-open', 'w2t-ties', 'w2t-stn-x', 'w2t-mark', 'w2t-stn', 'w2t-trains'];
+const LAYERS = ['w2t-casing', 'w2t-casing-m', 'w2t-done', 'w2t-approx', 'w2t-unk', 'w2t-plan', 'w2t-build', 'w2t-est', 'w2t-drawn', 'w2t-open', 'w2t-ties', 'w2t-stn-x', 'w2t-mark', 'w2t-stn', 'w2t-rnd', 'w2t-rnd-m', 'w2t-trains'];
 /** the overlay's own strokes (kept for taps, hover and labels, drawn here instead) */
 const OV_HIDE: [string, string[]][] = [
   ['ov-casing', ['line-opacity']],
@@ -42,6 +42,33 @@ const colourOf = (c: string) => {
   if (v === undefined) tokens.set(c, (v = cssVar(c)));
   return v;
 };
+/** a mapped line's station roundel: a white "M" (an estimated position: "≈"), drawn once on a canvas and used as an
+ *  icon over the roundel's circle (no glyphs needed). 48 px at twice the pixel ratio; the letter's cap ~14.4 px */
+const RND_PX = 48;
+function roundelIcon(est: boolean): {width: number; height: number; data: Uint8ClampedArray} | null {
+  const c = document.createElement('canvas');
+  c.width = c.height = RND_PX * 2;
+  const g = c.getContext('2d');
+  if (!g) return null;
+  g.scale(2, 2);
+  const font = getComputedStyle(document.documentElement).getPropertyValue('--font').trim() || 'sans-serif';
+  g.fillStyle = '#fff';
+  g.textAlign = 'center';
+  g.textBaseline = 'alphabetic';
+  g.font = `800 20px ${font}`;
+  g.fillText('M', RND_PX / 2, RND_PX / 2 + 7.2);
+  if (est) {
+    // the small "≈" badge at the roundel's upper right
+    g.beginPath();
+    g.arc(RND_PX - 8, 8, 6.5, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#4b4b4b';
+    g.font = `800 11px ${font}`;
+    g.fillText('≈', RND_PX - 8, 12);
+  }
+  return {width: c.width, height: c.height, data: g.getImageData(0, 0, c.width, c.height).data};
+}
+
 const zw = (w: number) => ['interpolate', ['exponential', 1.6], ['zoom'], 3, ['*', w * 1.35, ['get', 'w']], 6, ['*', w * 1.7, ['get', 'w']], 10, ['*', w * 2.6, ['get', 'w']], 13, ['*', w * 3.6, ['get', 'w']]] as unknown as Expr;
 
 // ---------------------------------------------------------------- geometry
@@ -265,17 +292,26 @@ export class TransitScene {
     };
     const sf = cssVar('--surface');
     const kIs = (...k: string[]) => ['in', ['get', 'k'], ['literal', k]];
-    add({id: 'w2t-casing', type: 'line', source: SRC.lines, filter: ['all', kIs('open', 'build', 'late', 'drawn', 'est', 'track', 'works'), ['!=', ['get', 'a'], 1]], layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': sf, 'line-width': zw(3.6), 'line-opacity': 0.92}});
+    // a station of a line mapped station by station (a roundel)
+    const M = ['==', ['get', 'm'], 1];
+    for (const est of [false, true]) {
+      const id = est ? 'w2t-rnd-est' : 'w2t-rnd-m';
+      const img = map.hasImage(id) ? null : roundelIcon(est);
+      if (img) map.addImage(id, img, {pixelRatio: 2});
+    }
+    add({id: 'w2t-casing', type: 'line', source: SRC.lines, filter: ['all', kIs('open', 'build', 'late'), ['!=', ['get', 'a'], 1]], layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': sf, 'line-width': zw(3.6), 'line-opacity': 0.92}});
+    // a drawn or mapped line (tender drawings, or station by station): thicker, on a wider casing
+    add({id: 'w2t-casing-m', type: 'line', source: SRC.lines, filter: ['all', kIs('drawn', 'est', 'track', 'works'), ['!=', ['get', 'a'], 1]], layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': sf, 'line-width': zw(4.6), 'line-opacity': 0.95}});
     add({id: 'w2t-done', type: 'line', source: SRC.lines, filter: kIs('done'), layout: {'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': zw(1), 'line-dasharray': [2.5, 2.5], 'line-opacity': 0.55}});
     add({id: 'w2t-approx', type: 'line', source: SRC.lines, filter: kIs('approx'), layout: {'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': zw(1.6), 'line-dasharray': [0.9, 1.4], 'line-opacity': 0.6}});
     add({id: 'w2t-unk', type: 'line', source: SRC.lines, filter: kIs('unk'), layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': zw(1.5), 'line-dasharray': [0.1, 2], 'line-opacity': 0.85}});
     add({id: 'w2t-plan', type: 'line', source: SRC.lines, filter: kIs('plan'), layout: {'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': zw(1.5), 'line-dasharray': [3.2, 2.4], 'line-opacity': 0.8}});
     add({id: 'w2t-build', type: 'line', source: SRC.lines, filter: kIs('build', 'late'), layout: {'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': zw(2), 'line-dasharray': [2, 1.3], 'line-opacity': ['case', ['==', ['get', 'a'], 1], 0.55, 0.95]}});
     // a drawn corridor: the agency's tender drawings solid, our estimate dashed (corridor_lines.py)
-    add({id: 'w2t-est', type: 'line', source: SRC.lines, filter: kIs('est'), layout: {'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': zw(2), 'line-dasharray': [2, 1.3], 'line-opacity': 0.95}});
-    add({id: 'w2t-drawn', type: 'line', source: SRC.lines, filter: kIs('drawn', 'track'), layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': zw(2)}});
-    // a line mapped station by station: works or a proposal as OpenStreetMap contributors map them, in long dashes
-    add({id: 'w2t-works', type: 'line', source: SRC.lines, filter: kIs('works'), layout: {'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': zw(2.2), 'line-dasharray': [3.4, 1.4], 'line-opacity': 0.95}});
+    add({id: 'w2t-est', type: 'line', source: SRC.lines, filter: kIs('est'), layout: {'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': zw(2.6), 'line-dasharray': [1.8, 1.1], 'line-opacity': 0.95}});
+    // solid wherever the route is drawn (tender drawings) or mapped (OpenStreetMap's track, works or proposal): only
+    // our own estimate is dashed
+    add({id: 'w2t-drawn', type: 'line', source: SRC.lines, filter: kIs('drawn', 'track', 'works'), layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': zw(2.8)}});
     add({id: 'w2t-open', type: 'line', source: SRC.lines, filter: kIs('open'), layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': zw(2), 'line-opacity': ['case', ['==', ['get', 'a'], 1], 0.6, 1]}});
     // the railway symbol on fast-train lines: --surface ties along the middle of the open stretch
     add({id: 'w2t-ties', type: 'line', source: SRC.lines, filter: ['all', kIs('open'), ['==', ['get', 'fam'], 'fast'], ['!=', ['get', 'a'], 1]], layout: {'line-join': 'round'}, paint: {'line-color': sf, 'line-width': zw(0.75), 'line-dasharray': [2, 2]}});
@@ -286,7 +322,7 @@ export class TransitScene {
       source: SRC.stn,
       filter: ['==', ['get', 'x'], 1],
       paint: {
-        'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, ['*', 3, ['get', 'r']], 10.5, ['*', 4.6, ['get', 'r']], 13, ['*', 7.2, ['get', 'r']]],
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, ['*', ['case', M, 3.8, 3], ['get', 'r']], 10.5, ['*', ['case', M, 6.8, 4.6], ['get', 'r']], 12, ['*', ['case', M, 9.6, 6.16], ['get', 'r']], 13.5, ['*', ['case', M, 12, 7.2], ['get', 'r']], 15, ['*', ['case', M, 13.6, 7.2], ['get', 'r']]],
         'circle-color': sf,
         'circle-stroke-color': colourOf('--ink'),
         'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 8, 1.2, 12, 2],
@@ -311,7 +347,7 @@ export class TransitScene {
       id: 'w2t-stn',
       type: 'circle',
       source: SRC.stn,
-      filter: ['!', ['has', 'mk']],
+      filter: ['all', ['!', ['has', 'mk']], ['!', M]],
       paint: {
         // interchanges and end stations from the city view, every station from 10 (the names follow the same zooms)
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, ['*', 1.8, ['get', 'r']], 10.5, ['*', 2.8, ['get', 'r']], 13, ['*', 4.8, ['get', 'r']]],
@@ -321,6 +357,37 @@ export class TransitScene {
         'circle-opacity': ['step', ['zoom'], ['get', 'kz'], 10, 1],
         'circle-stroke-opacity': ['step', ['zoom'], ['*', ['get', 'kz'], ['get', 'so']], 10, ['get', 'so']],
       },
+    });
+    // a mapped line's stations: one roundel each in the line's colour with a white "M"; an estimated position paler,
+    // with a small "≈" (style v2, 9 December 2026)
+    const est = ['==', ['get', 'e'], 1];
+    add({
+      id: 'w2t-rnd',
+      type: 'circle',
+      source: SRC.stn,
+      filter: ['all', ['!', ['has', 'mk']], M],
+      paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, ['*', 2.4, ['get', 'r']], 10.5, ['*', 4.6, ['get', 'r']], 12, ['*', 7, ['get', 'r']], 13.5, ['*', 9, ['get', 'r']], 15, ['*', 10.5, ['get', 'r']]],
+        'circle-color': ['get', 'c'],
+        'circle-stroke-color': '#ffffff',
+        'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 8, 1, 12, 2.2, 15, 2.8],
+        'circle-opacity': ['step', ['zoom'], ['*', ['get', 'kz'], ['case', est, 0.5, 1]], 10, ['case', est, 0.5, 1]],
+        'circle-stroke-opacity': ['step', ['zoom'], ['get', 'kz'], 10, 1],
+      },
+    });
+    add({
+      id: 'w2t-rnd-m',
+      type: 'symbol',
+      source: SRC.stn,
+      filter: ['all', ['!', ['has', 'mk']], M],
+      layout: {
+        'icon-image': ['case', est, 'w2t-rnd-est', 'w2t-rnd-m'],
+        // the letter's cap about the roundel's radius
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 10.5, ['*', 0.32, ['get', 'r']], 12, ['*', 0.49, ['get', 'r']], 13.5, ['*', 0.63, ['get', 'r']], 15, ['*', 0.73, ['get', 'r']]],
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true,
+      },
+      paint: {'icon-opacity': ['step', ['zoom'], 0, 11.2, 1]},
     });
     // trains: small dots, a dark car (light at night) with a --surface rim: on the line, not a gap in it, and never a
     // station's hollow ring. Circles, not icons: no symbol placement on every frame
@@ -388,7 +455,7 @@ export class TransitScene {
       const col = fast ?? (String(pr.c ?? '') || neutral);
       // a mapped line's estimated station positions: a fainter ring (the legend says so)
       const so = pr.e === 1 ? 0.45 : Number(pr.o ?? 1) === 1 ? 1 : 0.5;
-      const props: Record<string, unknown> = {c: col, r: Math.max(0, k), kz: key ? 1 : 0, so, x: x ? 1 : 0};
+      const props: Record<string, unknown> = {c: col, r: Math.max(0, k), kz: key ? 1 : 0, so, x: x ? 1 : 0, m: pr.m === 1 ? 1 : 0, e: pr.e === 1 ? 1 : 0};
       if (pr.mk) props.mk = pr.mk;
       feats.push({type: 'Feature', properties: props, geometry: st.f.geometry});
     });
@@ -614,6 +681,7 @@ export class TransitScene {
     if (this.dead || !this.map.getLayer('w2t-casing')) return;
     const sf = cssVar('--surface');
     this.map.setPaintProperty('w2t-casing', 'line-color', sf);
+    if (this.map.getLayer('w2t-casing-m')) this.map.setPaintProperty('w2t-casing-m', 'line-color', sf);
     this.map.setPaintProperty('w2t-ties', 'line-color', sf);
     this.map.setPaintProperty('w2t-stn', 'circle-color', sf);
     this.map.setPaintProperty('w2t-stn-x', 'circle-color', sf);
@@ -640,6 +708,7 @@ export class TransitScene {
       if (!(this.map as unknown as {_removed?: boolean})._removed) {
         for (const id of LAYERS) if (this.map.getLayer(id)) this.map.removeLayer(id);
         for (const s of Object.values(SRC)) if (this.map.getSource(s)) this.map.removeSource(s);
+        for (const id of ['w2t-rnd-m', 'w2t-rnd-est']) if (this.map.hasImage(id)) this.map.removeImage(id);
       }
     } catch {}
   }

@@ -59,12 +59,12 @@ export function metroOverlay(lines: MetroLine[], t: T): Overlay {
     const ends = terminalNames(l);
     const mapped = l.route.status === 'corridor' ? l.route.corridor : null;
     if (mapped?.stations?.length) {
-      // a line mapped station by station: its own stations in order (interchanges ringed, estimated positions
-      // fainter), then its ramps and depots
+      // a line mapped station by station: its own stations in order (m: drawn as roundels; interchanges ringed,
+      // estimated positions paler with a small ≈), then its ramps and depots
       const st = mapped.stations;
       st.forEach((s, i) => {
         const end = i === 0 || i === st.length - 1;
-        points.push({type: 'Feature', properties: {n: s.name, c: l.colour ?? '', o: 0, ln: l.short, lc: l.colour ?? '', lid: l.id, t: end ? 1 : 0, x: s.x.length ? 1 : 0, xs: s.x.join('|'), e: s.conf === 'estimate' ? 1 : 0}, geometry: {type: 'Point', coordinates: [s.lon, s.lat]}});
+        points.push({type: 'Feature', properties: {n: s.name, c: l.colour ?? '', o: 0, ln: l.short, lc: l.colour ?? '', lid: l.id, t: end ? 1 : 0, x: s.x.length ? 1 : 0, xs: s.x.join('|'), e: s.conf === 'estimate' ? 1 : 0, m: 1}, geometry: {type: 'Point', coordinates: [s.lon, s.lat]}});
       });
       for (const m of mapped.marks ?? []) points.push({type: 'Feature', properties: {n: m.name, c: l.colour ?? '', o: 0, ln: l.short, lc: l.colour ?? '', lid: l.id, t: 0, mk: m.kind}, geometry: {type: 'Point', coordinates: [m.lon, m.lat]}});
       continue;

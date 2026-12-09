@@ -743,7 +743,11 @@ def run(spec_path: Path, log=print) -> dict:
     D.write(fc, out)
     for b in built:
         if b["line"].get("metro_line"):
-            ctx = write_context(b["line"]["metro_line"], context(whole(b["pieces"]), area))
+            from . import corridor_basemap as B
+            own = {int(x) for x in b["line"].get("osm_ways") or []}
+            ctx = write_context(b["line"]["metro_line"], context(whole(b["pieces"]), area,
+                                                                 basemap=B.load(b["line"]["metro_line"]),
+                                                                 metro=metro, skip_ways=own))
             log(f"street context {ctx} ({ctx.stat().st_size // 1024} KB)")
     for s in fc["lines"]:
         check = (f"against {s['official_km']} km official ({s['diff_pct']:+.1f} %, {s['check']})"
@@ -761,7 +765,8 @@ CONTEXT_PLACES = {"place=suburb": 0, "place=quarter": 1, "place=neighbourhood": 
                   "place=town": 0, "place=city": 0, "place=locality": 2}
 
 
-def context(coords: list, osm: dict, margin_km: float = 2.0, tol_m: float = 8.0) -> dict:
+def context(coords: list, osm: dict, margin_km: float = 2.0, tol_m: float = 8.0, basemap: dict | None = None,
+            metro: dict | None = None, skip_ways=None) -> dict:
     """The streets and locality names around a drawn line, for the line page's map (which has no street basemap):
     {bbox, roads [[class 0-3, name, [[lon, lat]...]]], places [[name, rank 0-2, lon, lat]], attribution}. From the
     OpenStreetMap area file; written beside the drawing (data/corridors/context/<metro line>.json) because the export
@@ -794,8 +799,117 @@ def context(coords: list, osm: dict, margin_km: float = 2.0, tol_m: float = 8.0)
             continue
         seen.add((p["name"], rank))
         places.append([p["name"], rank, round(p["lon"], 5), round(p["lat"], 5)])
-    return {"bbox": [round(w, 5), round(s, 5), round(e, 5), round(n, 5)], "roads": roads, "places": places,
-            "attribution": D.ATTRIBUTION, "source": osm.get("source"), "made_at": osm.get("made_at")}
+    out = {"bbox": [round(w, 5), round(s, 5), round(e, 5), round(n, 5)], "roads": roads, "places": places,
+           "attribution": D.ATTRIBUTION, "source": osm.get("source"), "made_at": osm.get("made_at")}
+    if basemap:     # style v2: the street map around the line, and the running metro lines beside it
+        out.update(_richer(coords, basemap, (w, s, e, n), loc, tol_m))
+        if metro:
+            out["metro"] = _metro_around(metro, (w, s, e, n), skip_ways=set(skip_ways or ()), loc=loc, tol_m=tol_m)
+    return out
+
+
+MINOR_NEAR_KM = 1.0      # residential streets are kept this close to the line (the close-up pictures need them)
+LANDMARKS_MAX = 160
+METRO_COLOURS = {"red": "#d6332e", "blue": "#2f6fc0", "yellow": "#f2c200", "green": "#2e9a4a", "violet": "#7d3fb8",
+                 "purple": "#86379d", "pink": "#e0558f", "magenta": "#b8317b", "orange": "#e57d25", "grey": "#8a8a8a",
+                 "gray": "#8a8a8a", "aqua": "#1aa2bf", "brown": "#8b5a2b", "gold": "#b8902a", "golden": "#b8902a",
+                 "silver": "#9a9ea3", "rapid": "#5b6abf"}
+
+
+def _richer(coords: list, bm: dict, box: tuple, loc, tol_m: float) -> dict:
+    """Style v2's street context from the basemap (corridor_basemap.py): residential streets near the line, parks,
+    forests and water, rivers, landmarks and the local-language names of places, landmarks and roads."""
+    w, s, e, n = box
+    line_xy = [loc.xy(c) for c in coords[:: max(1, len(coords) // 400)]]
+
+    def inside(x, y):
+        return w <= x <= e and s <= y <= n
+
+    def near_line(pts, km):
+        lim = km * 1000.0
+        for p in pts[:: max(1, len(pts) // 6)] + pts[-1:]:
+            q = loc.xy(p)
+            if min(math.hypot(q[0] - a[0], q[1] - a[1]) for a in line_xy) <= lim:
+                return True
+        return False
+
+    def simp(pts, tol):
+        xy = [loc.xy(p) for p in pts]
+        keep = V.simplify(xy, tol) if len(xy) > 2 else list(range(len(xy)))
+        return [[round(pts[i][0], 5), round(pts[i][1], 5)] for i in keep]
+
+    roads = []
+    for cls, name, local, pts in bm.get("roads") or []:
+        if cls < 4 or not any(inside(x, y) for x, y in pts):
+            continue
+        if not near_line(pts, MINOR_NEAR_KM):
+            continue
+        roads.append([4, name or "", simp(pts, tol_m + 2)])
+    areas = []
+    for kind, rings in bm.get("areas") or []:
+        if not any(inside(x, y) for r in rings for x, y in r[:: max(1, len(r) // 10)]):
+            continue
+        rs = [simp(r, 10.0) for r in rings]
+        rs = [r for r in rs if len(r) >= 4]
+        if rs:
+            areas.append([kind, rs])
+    waterways = []
+    for name, pts in bm.get("waterways") or []:
+        if any(inside(x, y) for x, y in pts):
+            waterways.append([name, simp(pts, 10.0)])
+    landmarks, seen = [], set()
+    for cat, name, local, x, y, wt in sorted(bm.get("landmarks") or [], key=lambda r: -r[5]):
+        if not inside(x, y) or (cat, name) in seen:
+            continue
+        seen.add((cat, name))
+        landmarks.append([cat, name, local, round(x, 5), round(y, 5), wt])
+        if len(landmarks) >= LANDMARKS_MAX:
+            break
+    local_places = {p[0]: p[4] for p in bm.get("places") or [] if p[4] and inside(p[2], p[3])}
+    return {"roads_minor": roads, "areas": areas, "waterways": waterways, "landmarks": landmarks,
+            "local_names": {"places": local_places}, "lang": bm.get("lang")}
+
+
+def _metro_around(metro: dict, box: tuple, skip_ways: set, loc, tol_m: float) -> dict:
+    """The running metro lines in the box, each in its colour (its OpenStreetMap route's colour), and their stations."""
+    w, s, e, n = box
+    import re
+
+    def by_name(name: str) -> str:
+        m = re.search(r"\b(" + "|".join(METRO_COLOURS) + r")\s+line\b", name or "", re.I)
+        return METRO_COLOURS[m.group(1).lower()] if m else ""
+
+    colour_of: dict[int, tuple[str, str]] = {}
+    for r in sorted(metro.get("relations") or [], key=lambda r: not r["tags"].get("colour")):
+        col = (r["tags"].get("colour") or "").strip().lower()
+        col = METRO_COLOURS.get(col, col if col.startswith("#") else "") or by_name(r["tags"].get("name") or "")
+        if not col:
+            continue
+        for wid in r["ways"]:
+            colour_of.setdefault(wid, (col, r["tags"].get("name") or ""))
+    lines = []
+    for wy in metro.get("ways") or []:
+        t = wy["tags"]
+        if t.get("railway") not in ("subway", "light_rail", "monorail") or t.get("service") or wy["id"] in skip_ways:
+            continue
+        pts = wy["coords"]
+        if not any(w <= x <= e and s <= y <= n for x, y in pts):
+            continue
+        col, name = colour_of.get(wy["id"], (by_name(t.get("name") or "") or "#8a8a8a", t.get("name") or ""))
+        xy = [loc.xy(p) for p in pts]
+        keep = V.simplify(xy, tol_m) if len(xy) > 2 else list(range(len(xy)))
+        lines.append([col, name, [[round(pts[i][0], 5), round(pts[i][1], 5)] for i in keep]])
+    stations, seen = [], set()
+    for st in metro.get("stations") or []:
+        t = st["tags"]
+        if t.get("railway") not in ("station", "halt") or not (w <= st["lon"] <= e and s <= st["lat"] <= n):
+            continue
+        nm = t.get("name:en") or t.get("name")
+        if not nm or nm in seen:
+            continue
+        seen.add(nm)
+        stations.append([nm, round(st["lon"], 5), round(st["lat"], 5)])
+    return {"lines": lines, "stations": stations}
 
 
 def write_context(metro_line: str, ctx: dict, directory: Path | None = None) -> Path:

@@ -101,7 +101,7 @@ type Props = {
   stationLabels?: 'always' | 'zoom' | null;
   /** locality names around a line mapped station by station (its street context): placed with the towns, from
    *  zoom 11 (rank 0) to 12.5 (rank 2) */
-  contextPlaces?: {name: string; rank: number; lon: number; lat: number}[] | null;
+  contextPlaces?: {name: string; rank: number; lon: number; lat: number; cls?: number; sub?: string; minZoom?: number; dotR?: number; icon?: string}[] | null;
   /** how far in the reader may zoom (default 12.5: there is no street basemap; a page that draws its own streets
    *  allows more) */
   maxZoom?: number;
@@ -2007,7 +2007,7 @@ export default function IndiaMap(props: Props) {
       const key = end || (!mk && (Number(pr.fast ?? 0) === 1 || lines > 1 || xc || Number(pr.t ?? 0) === 1));
       // OSM names some stations once per line ("Rajouri Garden (Pink Line)"): the dot already says which line
       const text = mk || end ? n : stationLabel(n);
-      items.push({id: 'st:' + i, kind: 'station', text, lon: x, lat: y, minZoom: end ? 0 : mk ? 12.5 : key ? keyZoom : minZoom, cls: 5, key, order: end ? -10 + i : mk ? 6000 + i : (lines > 1 || xc ? 0 : Number(pr.t ?? 0) === 1 ? 500 : 1000) + (Number(pr.o ?? 1) === 1 ? 0 : 2000) + i});
+      items.push({id: 'st:' + i, kind: 'station', text, big: Number(pr.m ?? 0) === 1 && !mk && !end, lon: x, lat: y, minZoom: end ? 0 : mk ? 12.5 : key ? keyZoom : minZoom, cls: 5, key, order: end ? -10 + i : mk ? 6000 + i : (lines > 1 || xc ? 0 : Number(pr.t ?? 0) === 1 ? 500 : 1000) + (Number(pr.o ?? 1) === 1 ? 0 : 2000) + i});
     });
     labels.setItems('station', items);
     labels.update(true);
@@ -2025,7 +2025,7 @@ export default function IndiaMap(props: Props) {
     const ctx = live.current.contextPlaces ?? [];
     if (!ctx.length) return base;
     const n = base.length;
-    return [...base, ...ctx.map((c, i) => ({id: 'cx:' + i, kind: 'place' as const, text: c.name, lon: c.lon, lat: c.lat, minZoom: 11 + 0.75 * c.rank, cls: 4, order: n + i}))];
+    return [...base, ...ctx.map((c, i) => ({id: 'cx:' + i, kind: 'place' as const, text: c.name, sub: c.sub, lon: c.lon, lat: c.lat, minZoom: c.minZoom ?? 11 + 0.75 * c.rank, cls: c.cls ?? 4, dotR: c.dotR, icon: c.icon, order: n + i}))];
   }
   useEffect(() => {
     const labels = labelsRef.current;

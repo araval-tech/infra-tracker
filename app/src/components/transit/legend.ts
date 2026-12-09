@@ -30,20 +30,25 @@ export function transitLegend(d: TransitData, t: T): LegendItem[] {
     if (line?.k === 'approx') out.push({kind: 'approx', label: t('map.legend_approx'), colour: col(line.c)});
     return out;
   }
+  const pts = d.points?.features ?? [];
+  // a line mapped station by station: solid wherever a drawing or OpenStreetMap gives the route, dashed only where we
+  // estimated it; its stations are roundels (./fx.ts)
+  const mapped = pts.some((f) => f.properties?.m === 1);
   if (has('drawn')) out.push({kind: 'exact', label: t('w2t.legend.drawn'), colour});
   if (has('track')) out.push({kind: 'exact', label: t('w2t.legend.track'), colour});
-  if (has('works')) out.push({kind: 'long', label: t('w2t.legend.works'), colour});
+  if (has('works')) out.push({kind: mapped ? 'exact' : 'long', label: t('w2t.legend.works'), colour});
   if (has('est')) out.push({kind: 'dash', label: t('w2t.legend.est'), colour});
   if (has('open')) out.push({kind: 'exact', label: t('w2t.legend.open'), colour});
   if (has('build')) out.push({kind: 'dash', label: t('metro.status.under_construction'), colour});
   if (has('plan')) out.push({kind: 'dash', label: t('w2t.legend.planned'), colour});
   if (has('unk')) out.push({kind: 'dot', label: t('metro.status.not_confirmed'), colour});
   if (has('approx')) out.push({kind: 'approx', label: t('map.legend_approx'), colour});
-  const pts = d.points?.features ?? [];
-  if (pts.some((f) => !f.properties?.mk)) out.push({kind: 'station', label: t('map.legend_station'), colour});
-  // a line mapped station by station: interchanges, stations placed by estimate, ramps and depots
+  if (pts.some((f) => !f.properties?.mk)) out.push({kind: mapped ? 'roundel' : 'station', label: t('map.legend_station'), colour});
+  // a line mapped station by station: stations placed by estimate; interchanges, ramps and depots are named on the
+  // map itself (style v2: a short key)
+  if (pts.some((f) => f.properties?.e === 1)) out.push({kind: mapped ? 'roundel-est' : 'station-est', label: t('w2t.legend.station_est'), colour});
+  if (mapped) return out;
   if (pts.some((f) => Number(f.properties?.x ?? 0) === 1)) out.push({kind: 'interchange', label: t('w2t.legend.interchange'), colour});
-  if (pts.some((f) => f.properties?.e === 1)) out.push({kind: 'station-est', label: t('w2t.legend.station_est'), colour});
   if (pts.some((f) => f.properties?.mk === 'ramp')) out.push({kind: 'ramp', label: t('w2t.legend.ramp')});
   if (pts.some((f) => f.properties?.mk === 'depot')) out.push({kind: 'depot', label: t('w2t.legend.depot')});
   return out;

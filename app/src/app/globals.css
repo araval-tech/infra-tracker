@@ -409,6 +409,23 @@ p { margin: 0; text-wrap: pretty; }
 .ml.c4 .ml-t { --ml-size: 12px; color: var(--muted); }
 .ml.c4 .ml-dot { left: -2px; top: -2px; width: 4px; height: 4px; background: var(--muted); }
 .ml.nodot .ml-dot { display: none; }
+/* a mapped line's street context (style v2): landmarks (the map draws their icons), locality names in capitals,
+   road names; each with its local-language name under it where OpenStreetMap has one */
+.ml.c6 .ml-dot, .ml.c7 .ml-dot, .ml.c8 .ml-dot { display: none; }
+.ml.c6 .ml-t { --ml-size: 12px; font-weight: 600; color: var(--ink-2); }
+.ml.c7 .ml-t { --ml-size: 11.5px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+.ml.c8 .ml-t { --ml-size: 11.5px; font-style: italic; color: var(--muted); }
+.ml-sub { display: block; font-size: 0.92em; font-weight: 500; letter-spacing: 0; text-transform: none; font-style: normal; font-family: 'Noto Sans Devanagari', 'Noto Sans Kannada', 'Noto Sans Gujarati', 'Noto Sans Bengali', 'Noto Sans Telugu', 'Noto Sans Tamil', var(--font); }
+/* landmarks: our own icons (a coloured disc, a white mark), shown only with their names */
+.ml.c6.lm .ml-dot { display: block; left: -8.5px; top: -8.5px; width: 17px; height: 17px; border: 1.5px solid #fff; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.25); background-repeat: no-repeat; background-position: center; background-size: 11px 11px; }
+.ml.lm-hospital .ml-dot { background-color: #d8473c; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M4.6 1h2.8v3.6H11v2.8H7.4V11H4.6V7.4H1V4.6h3.6z' fill='white'/%3E%3C/svg%3E"); }
+.ml.lm-worship .ml-dot { background-color: #7c55b0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 .8l4 4.6V11H2V5.4z' fill='white'/%3E%3C/svg%3E"); }
+.ml.lm-education .ml-dot { background-color: #2f6fb0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M.4 4.6L6 1.6l5.6 3L6 7.6z M2.6 6.4v2.6c2 1.6 4.8 1.6 6.8 0V6.4L6 8.4z' fill='white'/%3E%3C/svg%3E"); }
+.ml.lm-sight .ml-dot { background-color: #8a5a2e; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 .5l1.6 3.5 3.8.4-2.9 2.6.9 3.8L6 8.8l-3.4 2 .9-3.8L.6 4.4l3.8-.4z' fill='white'/%3E%3C/svg%3E"); }
+.ml.lm-mall .ml-dot { background-color: #c1447e; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1.8 4.2h8.4l-.9 6.8H2.7z' fill='white'/%3E%3Cpath d='M4 4.2V3a2 2 0 0 1 4 0v1.2' fill='none' stroke='white' stroke-width='1.3'/%3E%3C/svg%3E"); }
+.ml.lm-airport .ml-dot { background-color: #3b4a63; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 .6l1 4.2 4.6 2v1.5l-4.6-1-.4 2.5 1.6 1.2v1L6 11.4l-2.2.6v-1l1.6-1.2-.4-2.5-4.6 1V6.8l4.6-2z' fill='white'/%3E%3C/svg%3E"); }
+.ml.lm-bus .ml-dot { background-color: #2f7f8f; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='2' y='1.2' width='8' height='8' rx='1.6' fill='white'/%3E%3Crect x='3.2' y='2.6' width='5.6' height='2.6' fill='black' fill-opacity='.35'/%3E%3Crect x='2.6' y='9.2' width='1.6' height='1.8' fill='white'/%3E%3Crect x='7.8' y='9.2' width='1.6' height='1.8' fill='white'/%3E%3C/svg%3E"); }
+.ml.lm-rail .ml-dot { background-color: #3b4a63; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='2' y='1.2' width='8' height='8' rx='1.6' fill='white'/%3E%3Crect x='3.2' y='2.6' width='5.6' height='2.6' fill='black' fill-opacity='.35'/%3E%3Crect x='2.6' y='9.2' width='1.6' height='1.8' fill='white'/%3E%3Crect x='7.8' y='9.2' width='1.6' height='1.8' fill='white'/%3E%3C/svg%3E"); }
 .ml.near .ml-t { --ml-size: 13.5px; font-weight: 600; color: var(--ink); }
 .ml.near .ml-dot { left: -3.5px; top: -3.5px; width: 7px; height: 7px; background: var(--ink); }
 .ml.pin .ml-t { --ml-size: 14px; font-weight: 700; color: var(--ink); }
@@ -454,6 +471,8 @@ p { margin: 0; text-wrap: pretty; }
 @media (max-width: 719px) { .ml-stn .ml-t { --ml-size: 13.5px; font-weight: 600; } }
 /* interchanges, end stations and a package's two ends: bold, as a transit map sets them */
 .ml-stn.key .ml-t { font-weight: 700; }
+/* a mapped line's stations (roundels): large, bold, dark names on a strong halo, on phones too */
+.ml-stn.big .ml-t, .ml-stn.big.key .ml-t { --ml-size: 15px; font-weight: 750; color: var(--ink); text-shadow: 0 0 2px var(--map-halo), 0 0 2px var(--map-halo), 0 0 3px var(--map-halo), 0 0 4px var(--map-halo), 0 0 6px var(--map-halo); }
 .maplibregl-ctrl-attrib { font: 400 11px/1.4 var(--font) !important; background: color-mix(in srgb, var(--surface) 85%, transparent) !important; color: var(--muted) !important; }
 .maplibregl-ctrl-attrib a { color: var(--ink-2) !important; }
 .maplibregl-ctrl-attrib-button { filter: var(--attrib-filter, none); }

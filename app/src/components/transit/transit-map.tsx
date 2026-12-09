@@ -93,22 +93,93 @@ export type TransitMapProps = {
   colour?: string | null;
 };
 
-type Ctx = {roads: [number, string, [number, number][]][]; places: [string, number, number, number][]};
-type CtxPlace = {name: string; rank: number; lon: number; lat: number};
-const CTX_LAYERS = ['w2t-ctx-case', 'w2t-ctx-road'];
+type LL2 = [number, number];
+/** the street context of a mapped line (corridor_mapped.context); style v2 adds the street map's other layers */
+type Ctx = {
+  roads: [number, string, LL2[]][];
+  places: [string, number, number, number][];
+  roads_minor?: [number, string, LL2[]][];
+  areas?: [string, LL2[][]][];
+  waterways?: [string, LL2[]][];
+  /** category, name, local name, lon, lat, weight */
+  landmarks?: [string, string, string, number, number, number][];
+  local_names?: {places?: Record<string, string>; roads?: Record<string, string>};
+  /** the running metro lines around it, each in its colour, and their stations */
+  metro?: {lines: [string, string, LL2[]][]; stations: [string, number, number][]};
+};
+type CtxPlace = {name: string; rank: number; lon: number; lat: number; cls?: number; sub?: string; minZoom?: number; dotR?: number; icon?: string};
+const CTX_LAYERS = ['w2t-ctx-green', 'w2t-ctx-water', 'w2t-ctx-river', 'w2t-ctx-minor-case', 'w2t-ctx-minor', 'w2t-ctx-case', 'w2t-ctx-road', 'w2t-ctx-metro-case', 'w2t-ctx-metro', 'w2t-ctx-metro-stn'];
+const CTX_SRC = ['w2t-ctx', 'w2t-ctx-area', 'w2t-ctx-river', 'w2t-ctx-minor', 'w2t-ctx-metro', 'w2t-ctx-metro-stn'];
+/** landmarks, most important first (their icons: globals.css .ml.lm-<category>, shown with their names) */
+const LM_RANK: Record<string, number> = {hospital: 0, sight: 1, rail: 1, airport: 1, education: 2, worship: 3, mall: 3, bus: 4};
+const isDark = () => document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+/** street-map colours (light, dark): parks and forests green, water blue, trunk roads orange, main roads yellow */
+const V2 = {
+  green: ['#cfe5bf', '#22382a'],
+  water: ['#a9d4ea', '#1c3447'],
+  trunk: ['#f2a541', '#8a6430'],
+  primary: ['#fbd36b', '#7a6a38'],
+  road: ['#ffffff', '#4a4d4a'],
+  roadCase: ['#c6bea9', '#2a2c2a'],
+};
+const v2 = (k: keyof typeof V2) => V2[k][isDark() ? 1 : 0];
 const PKG_LAYERS = ['w2t-pkg-glow'];
 const cssVar = (n: string) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#888';
 
-/** the streets under a mapped line: OpenStreetMap's major roads, light lines with a soft edge, under every line */
-function addContext(map: ReturnType<NonNullable<MapApi['map']>>, ctx: Ctx) {
+type GMap = NonNullable<ReturnType<NonNullable<MapApi['map']>>>;
+const fc = (features: GeoJSON.Feature[]): GeoJSON.FeatureCollection => ({type: 'FeatureCollection', features});
+const lineF = (coords: LL2[], properties: Record<string, unknown> = {}): GeoJSON.Feature => ({type: 'Feature', properties, geometry: {type: 'LineString', coordinates: coords}});
+
+/** the streets under a mapped line, under every line. Style v2 (the context has `areas`): a street map's worth of
+ *  OpenStreetMap: parks and water, trunk roads orange and main roads yellow, streets white near the line, the running
+ *  metro lines in their colours with their stations, and landmarks with our own icons. Before: the major roads only,
+ *  light lines with a soft edge. */
+function addContext(map: GMap, ctx: Ctx) {
   if (!map || map.getSource('w2t-ctx')) return;
-  const feats: GeoJSON.Feature[] = ctx.roads.map(([cls, name, coords]) => ({type: 'Feature', properties: {cls, name}, geometry: {type: 'LineString', coordinates: coords}}));
-  map.addSource('w2t-ctx', {type: 'geojson', data: {type: 'FeatureCollection', features: feats}});
+  const rich = !!ctx.areas;
+  const feats: GeoJSON.Feature[] = ctx.roads.map(([cls, name, coords]) => lineF(coords, {cls, name}));
+  map.addSource('w2t-ctx', {type: 'geojson', data: fc(feats)});
   const before = ['w2t-casing', 'ov-casing', 'hover-casing'].find((id) => map.getLayer(id));
   // widths by class (0 trunk ... 3 tertiary) and zoom; the casing a little wider than the road
   const w = (k: number) => ['interpolate', ['linear'], ['zoom'], 10, ['match', ['get', 'cls'], 0, 1.6 * k, 1, 1.2 * k, 2, 0.8 * k, 0.4 * k], 13, ['match', ['get', 'cls'], 0, 5 * k, 1, 4 * k, 2, 3 * k, 1.8 * k], 15, ['match', ['get', 'cls'], 0, 11 * k, 1, 9 * k, 2, 7 * k, 5 * k]];
+  if (rich) {
+    map.addSource('w2t-ctx-area', {type: 'geojson', data: fc((ctx.areas ?? []).map(([kind, rings]) => ({type: 'Feature', properties: {kind}, geometry: {type: 'Polygon', coordinates: rings}})))});
+    map.addSource('w2t-ctx-river', {type: 'geojson', data: fc((ctx.waterways ?? []).map(([name, coords]) => lineF(coords, {name})))});
+    map.addSource('w2t-ctx-minor', {type: 'geojson', data: fc((ctx.roads_minor ?? []).map(([, name, coords]) => lineF(coords, {name})))});
+    map.addLayer({id: 'w2t-ctx-green', type: 'fill', source: 'w2t-ctx-area', filter: ['==', ['get', 'kind'], 'green'], paint: {'fill-color': v2('green'), 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0.55, 13, 0.9]}} as never, before);
+    map.addLayer({id: 'w2t-ctx-water', type: 'fill', source: 'w2t-ctx-area', filter: ['==', ['get', 'kind'], 'water'], paint: {'fill-color': v2('water'), 'fill-opacity': 0.95}} as never, before);
+    map.addLayer({id: 'w2t-ctx-river', type: 'line', source: 'w2t-ctx-river', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': v2('water'), 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1.2, 14, 3.5]}} as never, before);
+    // streets near the line, from the close-up zooms
+    map.addLayer({id: 'w2t-ctx-minor-case', type: 'line', source: 'w2t-ctx-minor', minzoom: 11.8, layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': v2('roadCase'), 'line-width': ['interpolate', ['linear'], ['zoom'], 11.8, 1.1, 13, 2.2, 15, 5]}} as never, before);
+    map.addLayer({id: 'w2t-ctx-minor', type: 'line', source: 'w2t-ctx-minor', minzoom: 11.8, layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': v2('road'), 'line-width': ['interpolate', ['linear'], ['zoom'], 11.8, 0.5, 13, 1.2, 15, 3.6]}} as never, before);
+    const road = ['match', ['get', 'cls'], 0, v2('trunk'), 1, v2('primary'), v2('road')];
+    map.addLayer({id: 'w2t-ctx-case', type: 'line', source: 'w2t-ctx', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': v2('roadCase'), 'line-width': w(1.3) as never}} as never, before);
+    map.addLayer({id: 'w2t-ctx-road', type: 'line', source: 'w2t-ctx', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': road as never, 'line-width': w(1) as never}} as never, before);
+    // the running metro lines around, in their colours, with their stations
+    const m = ctx.metro;
+    if (m?.lines.length) {
+      map.addSource('w2t-ctx-metro', {type: 'geojson', data: fc(m.lines.map(([c, name, coords]) => lineF(coords, {c, name})))});
+      map.addLayer({id: 'w2t-ctx-metro-case', type: 'line', source: 'w2t-ctx-metro', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 3, 14, 8]}} as never, before);
+      map.addLayer({id: 'w2t-ctx-metro', type: 'line', source: 'w2t-ctx-metro', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1.6, 14, 5]}} as never, before);
+    }
+    if (m?.stations.length) {
+      map.addSource('w2t-ctx-metro-stn', {type: 'geojson', data: fc(m.stations.map(([n, x, y]) => ({type: 'Feature', properties: {n}, geometry: {type: 'Point', coordinates: [x, y]}})))});
+      map.addLayer({id: 'w2t-ctx-metro-stn', type: 'circle', source: 'w2t-ctx-metro-stn', minzoom: 11, paint: {'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 2.6, 14, 5.5], 'circle-color': '#ffffff', 'circle-stroke-color': '#3b3f45', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 11, 1.2, 14, 2.2]}} as never, before);
+    }
+    return;
+  }
   map.addLayer({id: 'w2t-ctx-case', type: 'line', source: 'w2t-ctx', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': cssVar('--map-relief-shadow'), 'line-width': w(1.35) as never, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0.35, 13, 0.75]}} as never, before);
   map.addLayer({id: 'w2t-ctx-road', type: 'line', source: 'w2t-ctx', layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': cssVar('--map-relief-highlight'), 'line-width': w(1) as never, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0.55, 13, 1]}} as never, before);
+}
+/** a theme change: the street map's colours for the other theme */
+function recolorContext(map: GMap) {
+  if (!map.getLayer('w2t-ctx-green')) return;
+  map.setPaintProperty('w2t-ctx-green', 'fill-color', v2('green'));
+  map.setPaintProperty('w2t-ctx-water', 'fill-color', v2('water'));
+  map.setPaintProperty('w2t-ctx-river', 'line-color', v2('water'));
+  for (const id of ['w2t-ctx-minor-case', 'w2t-ctx-case']) map.setPaintProperty(id, 'line-color', v2('roadCase'));
+  map.setPaintProperty('w2t-ctx-minor', 'line-color', v2('road'));
+  map.setPaintProperty('w2t-ctx-road', 'line-color', ['match', ['get', 'cls'], 0, v2('trunk'), 1, v2('primary'), v2('road')]);
 }
 
 /** a name as compared for repeats: "Chhattarpur" = "Chhatarpur" = "Chattarpur" */
@@ -119,11 +190,30 @@ const nameKey = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '').replace(/h
 function contextPlaces(ctx: Ctx, stationNames: string[]): CtxPlace[] {
   const seen = new Set(stationNames.map(nameKey));
   const out: CtxPlace[] = [];
+  const rich = !!ctx.areas;
+  const local = ctx.local_names?.places ?? {};
   for (const [name, rank, lon, lat] of ctx.places) {
     const k = nameKey(name);
     if (!k || seen.has(k) || /^(sector|pocket|block|phase)\b|^[a-z]{1,2}[- ]?\d+[a-z]?$/i.test(name)) continue;
     seen.add(k);
-    out.push({name, rank, lon, lat});
+    // style v2: locality names in capitals, the local-language name under them
+    out.push(rich ? {name, rank, lon, lat, cls: 7, sub: local[name] || undefined} : {name, rank, lon, lat});
+  }
+  if (rich) {
+    // the running metro lines' stations, then landmarks (the map draws their icons), most important first
+    for (const [name, lon, lat] of ctx.metro?.stations ?? []) {
+      const k = nameKey(name);
+      if (!k || seen.has(k)) continue;
+      seen.add(k);
+      out.push({name, rank: 1, lon, lat, cls: 6, minZoom: 11.5, dotR: 5});
+    }
+    const lms = [...(ctx.landmarks ?? [])].sort((a, b) => (LM_RANK[a[0]] ?? 5) - (LM_RANK[b[0]] ?? 5) || b[5] - a[5]);
+    for (const [cat, name, loc, lon, lat] of lms) {
+      const k = nameKey(name);
+      if (!k || seen.has(cat + k)) continue;
+      seen.add(cat + k);
+      out.push({name, rank: 3, lon, lat, cls: 6, sub: loc && loc !== name ? loc : undefined, minZoom: 12.2, dotR: 9, icon: cat});
+    }
   }
   const best = new Map<string, {len: number; at: [number, number]}>();
   for (const [cls, name, coords] of ctx.roads) {
@@ -133,7 +223,7 @@ function contextPlaces(ctx: Ctx, stationNames: string[]): CtxPlace[] {
     const mid = coords[Math.floor(coords.length / 2)];
     if (len > (best.get(name)?.len ?? 0)) best.set(name, {len, at: mid});
   }
-  for (const [name, b] of best) if (b.len > 0.006) out.push({name, rank: 2, lon: b.at[0], lat: b.at[1]});
+  for (const [name, b] of best) if (b.len > 0.006) out.push(rich ? {name, rank: 2, lon: b.at[0], lat: b.at[1], cls: 8} : {name, rank: 2, lon: b.at[0], lat: b.at[1]});
   return out;
 }
 
@@ -290,11 +380,14 @@ export function TransitMap({data, bbox, name, legend, cards, stations, highways 
         else map.once('idle', go);
       })
       .catch(() => {});
+    const onTheme = () => requestAnimationFrame(() => !gone && recolorContext(map));
+    window.addEventListener('themechange', onTheme);
     return () => {
       gone = true;
+      window.removeEventListener('themechange', onTheme);
       try {
         for (const id of CTX_LAYERS) if (map.getLayer(id)) map.removeLayer(id);
-        if (map.getSource('w2t-ctx')) map.removeSource('w2t-ctx');
+        for (const id of CTX_SRC) if (map.getSource(id)) map.removeSource(id);
       } catch {}
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -432,8 +525,15 @@ export function TransitMap({data, bbox, name, legend, cards, stations, highways 
       <div className="map-legend">
         {legend.map((l, i) => (
           <span key={i} className="legend-pill">
-            <svg width="22" height="8" viewBox="0 0 22 8" aria-hidden="true">
-              {l.kind === 'station' || l.kind === 'station-est' ? (
+            <svg width="22" height={l.kind.startsWith('roundel') ? 14 : 8} viewBox={l.kind.startsWith('roundel') ? '0 -3 22 14' : '0 0 22 8'} aria-hidden="true">
+              {l.kind === 'roundel' || l.kind === 'roundel-est' ? (
+                <>
+                  <circle cx="11" cy="4" r="6" fill={l.colour ?? 'var(--ink-2)'} fillOpacity={l.kind === 'roundel-est' ? 0.5 : 1} stroke="#fff" strokeWidth="1.2" />
+                  <text x="11" y="6.6" textAnchor="middle" fontSize="7.4" fontWeight="800" fill="#fff">
+                    {l.kind === 'roundel-est' ? '≈' : 'M'}
+                  </text>
+                </>
+              ) : l.kind === 'station' || l.kind === 'station-est' ? (
                 <circle cx="11" cy="4" r="3" fill="var(--surface)" stroke={l.colour ?? 'var(--ink-2)'} strokeWidth="1.6" strokeOpacity={l.kind === 'station-est' ? 0.45 : 1} />
               ) : l.kind === 'interchange' ? (
                 <>

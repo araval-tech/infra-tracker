@@ -108,6 +108,44 @@ def osm_metro_cmd(pbf: Path = typer.Argument(..., help="a country / state extrac
     typer.echo(f"{res['out']}: {res['ways']} ways, {res['relations']} route relations, {res['stations']} stations")
 
 
+@app.command("pictures-v2")
+def pictures_v2_cmd(spec: Path = typer.Argument(..., help="a mapped spec (config/corridor_drawings/*.toml)"),
+                    package: list[str] = typer.Option([], "--package", "-p", help="package codes (none: every one)"),
+                    out: Path = typer.Option(config.REPO_ROOT / "data" / "corridors" / "check" / "style-v2")):
+    """Style v2 pictures (corridor_style2) of a drawn spec's packages, from its committed drawing and street context:
+    a sample for review, not yet part of `draw` or the export."""
+    import json
+    from . import corridor_draw as D
+    from . import corridor_style2 as S2
+    sp = D.load_spec(spec)
+    fc = json.loads((config.REPO_ROOT / sp["out"]).read_text(encoding="utf-8"))
+    for line in fc["lines"]:
+        ml = line.get("metro_line")
+        ctx_path = config.REPO_ROOT / "data" / "corridors" / "context" / f"{ml}.json"
+        if not ml or not ctx_path.exists():
+            continue
+        codes = [f["properties"]["code"] for f in fc["features"] if f["properties"].get("feature") == "package"
+                 and f["properties"].get("line") == line["id"]]
+        codes = [c for c in codes if not package or c.lower() in {x.lower() for x in package}]
+        if not codes:
+            continue
+        ctx = json.loads(ctx_path.read_text(encoding="utf-8"))
+        for made in S2.render(fc, ctx, line["id"], ml, out, codes):
+            typer.echo(str(made))
+
+
+@app.command("basemap")
+def basemap_cmd(specs: list[Path] = typer.Argument(..., help="mapped specs (config/corridor_drawings/*.toml)"),
+                pbf: Path = typer.Option(Path.home() / "Downloads" / "india-261208.osm.pbf",
+                                         help="the country extract (*.osm.pbf), read in place")):
+    """A street map around every mapped line of the specs (roads to residential streets, parks, water, landmarks,
+    local-language names) -> data/osm/basemap/<metro line>.json.gz; `draw` then writes the richer street context."""
+    from . import corridor_basemap as B
+    boxes = B.boxes_of(specs)
+    for name, p in B.extract(pbf, boxes, log=lambda m: typer.echo(m, err=True)).items():
+        typer.echo(f"{name}: {p}")
+
+
 @app.command("cad-extract")
 def cad_extract_cmd(spec: Path = typer.Argument(..., help="a corridor spec with [[official]] drawings"),
                     out: Optional[Path] = typer.Option(None, help="GeoJSON to write (default: the spec's official_out)")):

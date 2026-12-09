@@ -20,7 +20,7 @@ import type {T} from '@/i18n';
 
 const IndiaMap = dynamic(() => import('../map/india-map'), {ssr: false});
 
-export type LegendItem = {kind: 'exact' | 'approx' | 'dash' | 'long' | 'dot' | 'station' | 'station-est' | 'interchange' | 'ramp' | 'depot'; label: string; colour?: string};
+export type LegendItem = {kind: 'exact' | 'approx' | 'dash' | 'long' | 'dot' | 'station' | 'station-est' | 'roundel' | 'roundel-est' | 'interchange' | 'ramp' | 'depot'; label: string; colour?: string};
 
 /** A card for one overlay line, built on the server (plain data): what a tap on that line shows. */
 export type OverlayCard = {

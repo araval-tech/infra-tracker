@@ -1716,7 +1716,21 @@
       "drawn": "টানা রেখা: {agency}-র টেন্ডার ড্রয়িং থেকে নেওয়া রুট।",
       "estimate": "কাটা কাটা রেখা: {agency}-র জানানো স্টেশনগুলি থেকে আমাদের আনুমানিক হিসেব।",
       "osm": "কাটা কাটা রেখা: OpenStreetMap contributors যেমন প্রস্তাব করেছেন, সেই রেখা।",
-      "credit": "ম্যাপের ডেটা © OpenStreetMap contributors।"
+      "credit": "ম্যাপের ডেটা © OpenStreetMap contributors।",
+      "works": "লম্বা কাটা কাটা রেখা: OpenStreetMap contributors যেমন এর নির্মাণকাজ ম্যাপ করেছেন, সেই রেখা।",
+      "stations": "স্টেশনের নাম {agency} থেকে; অবস্থান OpenStreetMap থেকে, হালকা বৃত্ত যেখানে আমরা অনুমান করেছি।"
+    },
+    "pkg": {
+      "bar": "চুক্তির প্যাকেজ",
+      "whole": "পুরো লাইন",
+      "starts": "{code} শুরু: {place}",
+      "ends": "{code} শেষ: {place}",
+      "title": "প্যাকেজ {code}: {from} – {to}।",
+      "km": "ম্যাপে {km} কিমি",
+      "record": "(আমাদের নথি: {km} কিমি)",
+      "stations": "স্টেশন: {names}",
+      "contractor": "ঠিকাদার: {name}",
+      "n_stations": "স্টেশন: {n}"
     }
   },
   "rail": {
@@ -3469,7 +3483,13 @@
       "planned": "কাজ শুরু হয়নি",
       "fast": "দ্রুতগতির ট্রেন",
       "drawn": "টেন্ডার ড্রয়িং থেকে রুট",
-      "est": "আমাদের আনুমানিক হিসেব"
+      "est": "আমাদের আনুমানিক হিসেব",
+      "track": "বসানো ট্র্যাক (OpenStreetMap)",
+      "works": "নির্মাণাধীন, OpenStreetMap অনুযায়ী",
+      "interchange": "ইন্টারচেঞ্জ",
+      "station_est": "স্টেশন, অবস্থান আনুমানিক",
+      "ramp": "র‍্যাম্প",
+      "depot": "ডিপো"
     },
     "fill": {
       "all": "শুরু থেকে শেষ পর্যন্ত চালু।",

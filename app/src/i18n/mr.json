@@ -1716,7 +1716,21 @@
       "drawn": "सलग रेषा: {agency} च्या टेंडर ड्रॉइंगवरून घेतलेला मार्ग.",
       "estimate": "तुटक रेषा: {agency} ने सांगितलेल्या स्थानकांवरून आमचा अंदाज.",
       "osm": "तुटक रेषा: OpenStreetMap contributors नी सुचवल्याप्रमाणे मार्ग.",
-      "credit": "नकाशाचा डेटा © OpenStreetMap contributors."
+      "credit": "नकाशाचा डेटा © OpenStreetMap contributors.",
+      "works": "लांब तुटक रेषा: OpenStreetMap contributors नी नोंदवलेल्या बांधकामाप्रमाणे मार्ग.",
+      "stations": "स्थानकांची नावे {agency} कडून; जागा OpenStreetMap वरून, फिकट वर्तुळे जिथे आम्ही अंदाज केला."
+    },
+    "pkg": {
+      "bar": "कंत्राटाची पॅकेजेस",
+      "whole": "संपूर्ण मार्ग",
+      "starts": "{code} सुरू: {place}",
+      "ends": "{code} समाप्त: {place}",
+      "title": "पॅकेज {code}: {from} – {to}.",
+      "km": "नकाशावर {km} किमी",
+      "record": "(आमच्या नोंदी: {km} किमी)",
+      "stations": "स्थानके: {names}",
+      "contractor": "कंत्राटदार: {name}",
+      "n_stations": "स्थानके: {n}"
     }
   },
   "rail": {
@@ -3469,7 +3483,13 @@
       "planned": "काम सुरू झालेले नाही",
       "fast": "जलद गाडी",
       "drawn": "टेंडर ड्रॉइंगवरून मार्ग",
-      "est": "आमचा अंदाज"
+      "est": "आमचा अंदाज",
+      "track": "टाकलेला ट्रॅक (OpenStreetMap)",
+      "works": "बांधकाम सुरू, OpenStreetMap नुसार",
+      "interchange": "इंटरचेंज",
+      "station_est": "स्थानक, जागा अंदाजे",
+      "ramp": "रॅम्प",
+      "depot": "डेपो"
     },
     "fill": {
       "all": "एका टोकापासून दुसऱ्या टोकापर्यंत खुला.",

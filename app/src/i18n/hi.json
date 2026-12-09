@@ -1716,7 +1716,21 @@
       "drawn": "पूरी लाइन: {agency} की टेंडर ड्रॉइंग से लिया गया रूट।",
       "estimate": "कटी-कटी लाइन: {agency} के बताए स्टेशनों से हमारा अनुमान।",
       "osm": "कटी-कटी लाइन: जैसी OpenStreetMap contributors ने प्रस्तावित की है, वैसी लाइन।",
-      "credit": "नक्शे का डेटा © OpenStreetMap contributors।"
+      "credit": "नक्शे का डेटा © OpenStreetMap contributors।",
+      "works": "लंबी कटी-कटी लाइन: जैसी OpenStreetMap contributors ने इसके निर्माण कार्य मैप किए हैं, वैसी लाइन।",
+      "stations": "स्टेशनों के नाम {agency} से; जगहें OpenStreetMap से, हल्के घेरे वहाँ जहाँ हमने अनुमान लगाया।"
+    },
+    "pkg": {
+      "bar": "ठेके के पैकेज",
+      "whole": "पूरी लाइन",
+      "starts": "{code} शुरू: {place}",
+      "ends": "{code} ख़त्म: {place}",
+      "title": "पैकेज {code}: {from} – {to}।",
+      "km": "नक्शे पर {km} किमी",
+      "record": "(हमारे रिकॉर्ड: {km} किमी)",
+      "stations": "स्टेशन: {names}",
+      "contractor": "ठेकेदार: {name}",
+      "n_stations": "स्टेशन: {n}"
     }
   },
   "rail": {
@@ -3469,7 +3483,13 @@
       "planned": "काम शुरू नहीं",
       "fast": "तेज़ ट्रेन",
       "drawn": "टेंडर ड्रॉइंग से रूट",
-      "est": "हमारा अनुमान"
+      "est": "हमारा अनुमान",
+      "track": "बिछा हुआ ट्रैक (OpenStreetMap)",
+      "works": "निर्माणाधीन, OpenStreetMap के अनुसार",
+      "interchange": "इंटरचेंज",
+      "station_est": "स्टेशन, जगह अनुमानित",
+      "ramp": "रैंप",
+      "depot": "डिपो"
     },
     "fill": {
       "all": "शुरू से आख़िर तक खुला।",

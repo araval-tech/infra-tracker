@@ -176,6 +176,7 @@ def research_input(story: dict, today: str) -> dict:
         "our_facts": facts.get("project_facts") or [],
         "sources": story.get("sources") or [],
         "already_read": facts.get("already_read") or [],
+        **({"focus": facts["research_focus"]} if facts.get("research_focus") else {}),
         "note": ("`already_read` lists pages we have already read, with the facts we took from them: do not fetch "
                  "those addresses again; cite them as given."),
     }
@@ -224,6 +225,7 @@ def writer_input(story: dict, research: dict | None, today: str) -> dict:
         "official_sources": story.get("sources") or [],
         "project_pages": [{"name": p["name"], "href": p.get("href")} for p in story.get("projects") or []],
         "pictures_we_can_make": picture_options(story),
+        **({"owners_brief": facts["brief"]} if facts.get("brief") else {}),
     }
 
 
@@ -350,12 +352,19 @@ def run_research(engine, story: dict, *, today: str, cfg: dict, force: bool = Fa
     ih = _hash(research_input(story, today))
     with engine.connect() as conn:
         r = _row(conn, db.news_research, story_id=sid)
-    if r and r["status"] == "ok" and not force and (keep or r["input_hash"] == ih):
+    focus = story["facts"].get("research_focus")
+    if r and r["status"] == "ok" and not force and (r["input_hash"] == ih or (keep and not focus)):
         return json.loads(r["result"])
+    earlier = json.loads(r["result"]) if r and r["status"] == "ok" and r.get("result") and focus else None
     row = {"story_id": sid, "prompt_hash": prompt_hash("research"), "input_hash": ih, "researched_at": db.now_iso()}
     try:
         ans, meta = research(story, today=today, cfg=cfg)
         ans["facts"] = [f for f in ans.get("facts") or [] if f.get("source_url")]
+        if earlier:  # a focused search adds to the earlier research (its new facts and conflicts first)
+            seen = {(f.get("claim"), f.get("source_url")) for f in ans["facts"]}
+            ans["facts"] += [f for f in earlier.get("facts") or [] if (f.get("claim"), f.get("source_url")) not in seen]
+            ans["conflicts"] = (ans.get("conflicts") or []) + (earlier.get("conflicts") or [])
+            ans["open_questions"] = (ans.get("open_questions") or []) + (earlier.get("open_questions") or [])
         row.update(status="ok", result=json.dumps(ans, ensure_ascii=False), error=None, model=meta["model"],
                    seconds=meta["seconds"])
         log(f"research {sid}: {len(ans['facts'])} facts, {len(ans.get('conflicts') or [])} conflicts "

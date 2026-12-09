@@ -42,6 +42,8 @@ import {projectHref, corridorHref} from '@/lib/paths';
 import Link from '@/components/link';
 import {titleOf} from '@/lib/titles';
 import {BName} from '@/components/lang/official';
+import type {NewsRow} from '@/lib/news-types';
+import {InTheNews} from '@/components/news/in-the-news';
 /** a label inside a sentence: its first letter in lower case (scripts without case are unchanged) */
 const lower = (x: string) => x.charAt(0).toLowerCase() + x.slice(1);
 
@@ -59,6 +61,8 @@ export type ProjectModel = {
   builderHref?: string | null;
   /** the living map's extra data (scripts/prepare-w2p.mjs): each moved tender's bid-deadline changes */
   w2?: {moves: Record<string, W2Move[]>} | null;
+  /** the approved news articles about this project (lib/news.ts newsFor; English only for now) */
+  news?: NewsRow[] | null;
 };
 
 export function shareLine(p: ProjectView, t: T) {
@@ -272,6 +276,7 @@ export default function ProjectBody({m, t}: {m: ProjectModel; t: T}) {
           <FollowRow t={t} follow={{id: pid, kind: 'project', title: name, href: projectHref(pid), asOf: p.as_of ?? meta.as_of}} feed={m.feed} />
           <Share text={shareLine(p, t)} path={`p/${pid}/`} ogPath={p.older ? 'og/older.png' : `og/${pid}.png`} />
         </Actions>
+        <InTheNews rows={m.news} />
         <NextSteps t={t} items={[...(p.crumbs?.length && p.crumbs[p.crumbs.length - 1].page !== false ? [{href: corridorHref(p.crumbs[p.crumbs.length - 1].slug), label: t('frame.next_corridor', {name: p.crumbs[p.crumbs.length - 1].name})}] : []), ...stepsWith(t, m.next).slice(0, 1)]} />
       </LiveLayout>
     </PageFrame>

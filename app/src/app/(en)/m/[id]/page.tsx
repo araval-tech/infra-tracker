@@ -31,6 +31,8 @@ import {History, type HistoryItem} from '@/components/frame/history';
 import {pageT, pageLocale} from '@/i18n/page';
 import {here} from '@/lib/lang-links';
 import {agencyOf, agencyHref} from '@/lib/firms';
+import {newsFor} from '@/lib/news';
+import {InTheNews} from '@/components/news/in-the-news';
 
 const corpAgency = (corp: string | null | undefined) => agencyOf(['metro'], corp);
 
@@ -451,6 +453,7 @@ export default async function MetroPage({params}: {params: Promise<{id: string; 
         <FollowRow t={t} follow={{id, kind: 'metro', title: l.name, href: metroHref(id), asOf: l.as_of}} />
         <Share text={shareLine(l)} path={`m/${id}/`} ogPath={`og/${id}.png`} />
       </Actions>
+      <InTheNews rows={newsFor(id)} />
       <NextSteps t={t} items={[l.city_slug && getPages().mc.includes(l.city_slug) ? {href: metroCityHref(l.city_slug), label: t('frame.next_metro_city', {city: l.city})} : null, {href: '/metro/', label: t('frame.next_metro')}, corpAgency(l.corp) ? {href: agencyHref(corpAgency(l.corp)!.slug), label: t('firms.next_agency', {agency: corpAgency(l.corp)!.label})} : {href: '/', label: t('roads.next_map')}]} />
     </PageFrame>
   );

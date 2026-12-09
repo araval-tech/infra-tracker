@@ -27,6 +27,7 @@ import {pageT, pageLocale} from '@/i18n/page';
 import {here} from '@/lib/lang-links';
 import {agencyOf, agencyHref} from '@/lib/firms';
 import type {StepData} from '@/lib/next-steps-data';
+import {newsFor} from '@/lib/news';
 
 /** "All NHSRCL projects": the agency's page (contract 2.21). */
 const agencyStep = (key: string | null | undefined): StepData[] => {
@@ -78,6 +79,7 @@ export default async function RailPage({params}: {params: Promise<{id: string; l
     ld: pageLd({path: railHref(id), name: r.name, description: seo(id).description, crumbs: [{name: t('nav.rail'), path: '/rail/'}], about: {name: r.name, description: r.what ? t.msg(r.what) : null, region: r.states.length === 1 ? r.states[0] : null}}),
     next: [[...stateStepData(r.states[0], ['highways', 'roads', 'tenders', 'map']), ...agencyStep(r.agency)], stateStepData(r.states[0], ['rail', 'roads', 'tenders', 'map'])],
     here: here(railHref(id)),
+    news: newsFor(id),
   };
   const body = <RailBody m={m} t={t} />;
   return MULTI ? (

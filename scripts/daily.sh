@@ -47,10 +47,12 @@
 #                              and the tender titles in hi bn mr te ta gu: the stored translations, and new texts
 #                              translated and judged by headless Claude Code first (capped; no model API call;
 #                              name_i18n.py, i18n_cc.py)
+#   4a. tracker news export   the news articles the owner approved, into the citizen export (drafts never)
 #   5. publish + deploy        the citizen data as a bundle on the GitHub release data-latest (scripts/publish-data.sh),
 #                              then the deploy workflow (.github/workflows/deploy.yml) builds master with it and deploys;
 #                              this job waits for it, then IndexNow. The site is never built or deployed here: if
 #                              publish or the run fails, the live site stays as it is (docs/deploy.md)
+#   6. tracker news daily     news drafts for the owner's review (detect, research, write, check), after the deploy
 # Before step 1 the checkout fast-forwards to origin/master (merged pull requests) when nothing tracked is changed, and
 # the updated script runs; otherwise the run goes on with the code as it is and the log says why.
 # One run at a time (flock on data/daily.lock). Full output in data/logs/daily-YYYY-MM-DD.log; step results also
@@ -221,6 +223,9 @@ step lgd     "$UV" run --frozen tracker i18n lgd
 #    (docs/i18n/data.md); the log gets counts per language only
 step citizen "$UV" run --frozen tracker citizen-export --out app/public/data \
   --i18n-cc-max "${I18N_CC_MAX:-3000}" --i18n-cc-minutes "${I18N_CC_MINUTES:-45}" --i18n-cc-workers "${I18N_CC_WORKERS:-1}"
+# 4a. news: only the articles the owner approved (`tracker news approve`) go into the export, with their pictures
+#     (news_export.py; contract "news 2.0", app/scripts/prepare-news.mjs). Drafts are never written here. Exits 0.
+step news-export "$UV" run --frozen tracker news export
 # 4b. data-gap audit, report only (read-only on the DB, no fetching): data/audit/<date>.json + .md
 step audit "$UV" run --frozen tracker audit run
 # 5. The site. Built and deployed only by GitHub Actions (.github/workflows/deploy.yml, docs/deploy.md) from master and
@@ -325,6 +330,12 @@ else
   echo "$(date -Is) indexnow skipped (deploy did not succeed)" | tee -a "$LOG"
 fi
 step reports "$UV" run --frozen tracker reports pull
+# 6. news drafts for the owner (after the deploy, so they never hold it up): detect today's stories from the export
+#    and the database (rules, no model), research, write and check the most important new ones with headless Claude
+#    Code (`claude -p` under the machine's Claude subscription, never a paid API; at most 2 calls at a time and
+#    config/news.toml [write] per_run stories a day), and render the review page under the reports folder. Drafts
+#    only: an article reaches the site after `tracker news approve <id>` and the next run's `news-export`. Exits 0.
+step news-drafts "$UV" run --frozen tracker news daily
 find "$LOG_DIR" \( -name 'daily-*.log' -o -name 'tenders-*.log' \) -mtime +60 -delete 2>/dev/null
 echo "$(date -Is) daily run done (failed=$failed)" | tee -a "$LOG"
 exit "$failed"

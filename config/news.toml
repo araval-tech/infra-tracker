@@ -31,7 +31,7 @@ write_minutes = 25       # one writer call's time limit
 editor = false           # a desk editor's pass between writer and checker (config/news/prompts/editor.md)
 fallback_model = "sonnet"
 parallel = 2              # `claude -p` calls at a time (owner's limit)
-per_run = 8               # stories researched and written in one daily run
+per_run = 4               # stories researched and written in one daily run (the most important first)
 
 [geocode]
 # end points named in tender titles, for estimated maps (news_geocode.py): our own metro station and GeoNames points,

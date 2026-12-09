@@ -35,6 +35,8 @@ import {TellUs} from '@/components/tellus/tell-us';
 import {feedPath} from '@/lib/feeds';
 import {pageT, pageLocale} from '@/i18n/page';
 import {here} from '@/lib/lang-links';
+import {newsFor} from '@/lib/news';
+import {InTheNews} from '@/components/news/in-the-news';
 
 export const dynamicParams = false;
 const t = pageT;
@@ -554,6 +556,7 @@ export default async function CorridorPage({params}: {params: Promise<{slug: str
           <FollowRow t={t} follow={{id: `corridor-${slug}`, kind: 'corridor', title: c.name, href: corridorHref(slug), asOf: c.as_of}} feed={feedPath('c', slug)} />
           <Share text={shareLine(c)} path={`c/${slug}/`} ogPath={`og/c-${slug}.png`} />
         </Actions>
+        <InTheNews rows={newsFor('corridor-' + slug)} />
         <NextSteps t={t} items={[{href: '/highways/#b-corridors', label: t('frame.next_corridors')}, ...stateSteps(t, c.states?.length === 1 ? c.states[0] : null, ['rail', 'roads', 'map']), {href: '/', label: t('roads.next_map')}]} />
       </LiveLayout>
     </PageFrame>

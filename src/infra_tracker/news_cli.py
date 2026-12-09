@@ -69,11 +69,22 @@ def run_cmd(story: List[str] = typer.Option(..., help="story ids to research and
             today: Optional[str] = typer.Option(None), force_research: bool = typer.Option(False),
             parallel: Optional[int] = typer.Option(None, help="stories at a time (1 or 2; default config)"),
             export_dir: Path = typer.Option(config.CITIZEN_OUT, help="the citizen export (our analysis reads it)"),
-            keep_research: bool = typer.Option(False, help="reuse the stored research even if our facts changed")):
+            keep_research: bool = typer.Option(False, help="reuse the stored research even if our facts changed"),
+            focus: Optional[str] = typer.Option(None, help="a further research question for these stories (adds to "
+                                                           "the stored research)"),
+            brief: Optional[str] = typer.Option(None, help="the owner's outline of the story, kept with it for the "
+                                                           "writer")):
     """Research, write and check the given drafts with headless Claude Code (no paid API; at most 2 at a time)."""
     from . import news_ai, news_detect as N, news_store as S
     eng = db.get_engine()
     rows = S.load(eng, ids=story)
+    for r in rows:  # kept with the story's facts, so later runs see them too
+        if focus is not None:
+            r["facts"]["research_focus"] = focus
+        if brief is not None:
+            r["facts"]["brief"] = brief
+        if focus is not None or brief is not None:
+            news_ai.store_analysis(eng, r)
     cfg = N.load_config()
     if parallel:
         cfg["write"]["parallel"] = max(1, min(2, parallel))
@@ -144,3 +155,53 @@ def reject_cmd(story_id: str, why: str = typer.Option("", help="the reason, kept
     if not S.set_status(db.get_engine(), story_id, "rejected", note=why or None):
         raise typer.Exit(1)
     typer.echo(f"{story_id} rejected")
+
+
+@app.command("export")
+def export_cmd(out: Path = typer.Option(config.CITIZEN_OUT, help="the citizen export folder (news/ goes inside)"),
+               today: Optional[str] = typer.Option(None),
+               preview_drafts: bool = typer.Option(False, help="LOCAL PREVIEW ONLY: also write drafts that passed "
+                                                               "their checks, as if approved (never for publishing)")):
+    """Write the approved articles (and their pictures) into the citizen export for the site."""
+    from . import news_detect as N, news_export
+    eng = db.get_engine()
+    ctx = N.Ctx(out, eng, _today(today))
+    try:
+        news_export.build(eng, ctx, out, preview_drafts=preview_drafts, log=typer.echo)
+    except Exception as exc:  # noqa: BLE001 - the daily run goes on; yesterday's news/ stays
+        typer.echo(f"news export failed: {type(exc).__name__}: {exc}")
+
+
+@app.command("daily")
+def daily_cmd(today: Optional[str] = typer.Option(None),
+              export_dir: Path = typer.Option(config.CITIZEN_OUT),
+              per_run: Optional[int] = typer.Option(None, help="stories researched and written (default config)"),
+              review_dir: Optional[Path] = typer.Option(None, help="where the owner's review page goes (default "
+                                                                   "config/news.toml [digest] dir / daily / <date>)")):
+    """The daily drafts: detect today's stories, research, write and check the most important new ones (headless
+    Claude Code, at most 2 calls at a time, `per_run` a day), and render the owner's review page. Drafts only:
+    nothing is published here (`tracker news approve`, then `tracker news export`). Never fails the run."""
+    import os
+    from . import news_ai, news_detect as N, news_preview, news_store as S
+    d = _today(today)
+    try:
+        eng = db.get_engine()
+        cfg = N.load_config()
+        ctx = N.Ctx(export_dir, eng, d, cfg=cfg)
+        stories = N.detect(ctx)
+        S.save(eng, ctx, stories, log=typer.echo)
+        n = int(per_run if per_run is not None else (cfg.get("write") or {}).get("per_run", 4))
+        drafts = [r for r in S.load(eng, status="draft") if news_ai.latest_article(eng, r["id"]) is None]
+        weight = {s.id: s.weight for s in stories}
+        drafts.sort(key=lambda r: (-weight.get(r["id"], 0), str(r.get("event_date") or "")), reverse=False)
+        todo = drafts[:n]
+        typer.echo(f"news daily: {len(stories)} stories detected, {len(drafts)} drafts not yet written, writing {len(todo)}")
+        if todo:
+            typer.echo(json.dumps(news_ai.pipeline(eng, todo, today=d, cfg=cfg, ctx=ctx, log=typer.echo)))
+        base = review_dir or (Path(os.path.expanduser((cfg.get("digest") or {}).get("dir") or "~/Workspace/araval/reports/kaamchaluhai-news"))
+                              / "daily" / d.isoformat())
+        if todo:
+            path = news_preview.render(eng, ctx, [S.load(eng, ids=[r["id"]])[0] for r in todo], base, log=typer.echo)
+            typer.echo(f"news daily: review page {path}")
+    except Exception as exc:  # noqa: BLE001 - drafts are a side job of the daily run
+        typer.echo(f"news daily failed: {type(exc).__name__}: {exc}")

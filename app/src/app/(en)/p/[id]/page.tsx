@@ -17,6 +17,7 @@ import {titleOf} from '@/lib/titles';
 import {agencyOf, builderFor, agencyHref, builderHref} from '@/lib/firms';
 import type {StepData} from '@/lib/next-steps-data';
 import {movesFor} from '@/lib/w2p-data';
+import {newsFor} from '@/lib/news';
 
 /** "All NHAI projects": the agency's page, when it has one (contract 2.21). */
 const agencyStep = (key: string | null | undefined): StepData[] => {
@@ -96,6 +97,7 @@ function projectModel(id: string): ProjectModel {
     feed: p.state_agency ? feedPath('c', pid) : null,
     here: here(projectHref(id)),
     // the living map: each moved tender's bid-deadline changes (scripts/prepare-w2p.mjs)
+    news: newsFor(pid, ...(p.crumbs ?? []).map((c) => 'corridor-' + c.slug)),
     w2: {moves: movesFor((p.tenders ?? []).filter((x) => (x.ext ?? 0) > 0).map((x) => x.id))},
   };
 }

@@ -7,6 +7,7 @@ out-deploy/
 .cache/
 public/d/
 public/og/
+public/news/
 public/vendor/
 next-env.d.ts
 tsconfig.tsbuildinfo

@@ -1,0 +1,56 @@
+/* News (English only for now): the /news/ list, article pages and "In the news" on project pages. Site tokens only. */
+.nw-intro { color: var(--ink-2); margin: 10px 0 18px; max-width: 70ch; }
+.nw-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0 6px; }
+.nw-list { list-style: none; margin: 0; padding: 0; }
+.nw-month { margin-top: 26px; }
+.nw-month > h2 { font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+.nw-row { display: grid; grid-template-columns: 1fr 168px; gap: 18px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.nw-row:last-child { border-bottom: 0; }
+.nw-kick { font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.nw-row h3 { font-family: var(--font-head); font-size: 21px; line-height: 1.25; margin: 4px 0 6px; }
+.nw-row h3 a { color: var(--ink); text-decoration: none; }
+.nw-row h3 a:hover { text-decoration: underline; }
+.nw-row p { margin: 0; color: var(--ink-2); font-size: 16px; }
+.nw-meta { display: block; margin-top: 6px; font-size: 14px; color: var(--muted); }
+.nw-thumb { width: 168px; aspect-ratio: 1200 / 640; object-fit: cover; border-radius: var(--radius, 8px); border: 1px solid var(--line); background: var(--surface-2); }
+.nw-empty { padding: 22px 0; color: var(--ink-2); }
+.nw-empty strong { display: block; font-size: 18px; color: var(--ink); margin-bottom: 6px; }
+@media (max-width: 719px) {
+  .nw-row { grid-template-columns: 1fr; gap: 10px; }
+  .nw-thumb { width: 100%; order: -1; }
+}
+
+/* the article */
+.nw-art { max-width: 760px; }
+.nw-dateline { font-size: 14.5px; color: var(--muted); margin: 6px 0 0; }
+.nw-fig { margin: 22px 0; }
+.nw-fig img { width: 100%; height: auto; display: block; border-radius: var(--radius, 8px); border: 1px solid var(--line); background: var(--surface-2); }
+.nw-fig figcaption { font-size: 14px; color: var(--muted); margin-top: 6px; }
+.nw-lede { font-size: 19px; line-height: 1.55; color: var(--ink); }
+.nw-body h2 { font-family: var(--font-head); font-size: 22px; margin: 30px 0 8px; }
+.nw-body p { font-size: 17px; line-height: 1.65; margin: 0 0 14px; }
+.nw-body ul { margin: 0 0 14px; padding-left: 22px; }
+.nw-facts { background: var(--surface-2); border-radius: var(--radius, 8px); padding: 14px 18px; margin: 20px 0; }
+.nw-facts h2 { margin: 0 0 8px; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.nw-facts dl { display: grid; grid-template-columns: minmax(120px, 38%) 1fr; gap: 6px 14px; margin: 0; font-size: 16px; }
+.nw-facts dt { color: var(--muted); }
+.nw-facts dd { margin: 0; font-weight: 600; }
+.nw-table { overflow-x: auto; margin: 4px 0 18px; }
+.nw-table table { border-collapse: collapse; min-width: 100%; font-size: 15.5px; font-variant-numeric: tabular-nums; }
+.nw-table th, .nw-table td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.nw-table th { font-size: 12.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.nw-signoff { font-style: italic; color: var(--ink-2); }
+.nw-sources { margin-top: 26px; font-size: 15px; }
+.nw-sources h2, .nw-pages h2 { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+.nw-sources ol { margin: 0; padding-left: 20px; }
+.nw-sources li { margin: 3px 0; }
+.nw-tier { display: inline-block; margin-left: 6px; font-size: 12px; font-weight: 700; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
+.nw-pages { margin-top: 20px; }
+.nw-pages ul { margin: 0; padding-left: 20px; }
+.nw-draft { border: 1px solid var(--late); color: var(--late-text); background: var(--late-wash); border-radius: var(--radius, 8px); padding: 8px 12px; font-size: 14.5px; margin: 10px 0; }
+
+/* "In the news" on a project page */
+.nw-related .nw-rel-list { list-style: none; margin: 0; padding: 0; }
+.nw-related li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.nw-related li:last-child { border-bottom: 0; }
+.nw-related a { font-weight: 600; color: var(--ink); }

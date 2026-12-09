@@ -123,12 +123,12 @@ def test_check_refuses_the_withheld_marker():
 
 # ------------------------------------------------------------------------------------------------ prompts and claude -p
 def test_prompts_load_and_fill():
-    for name in ("research", "writer", "checker"):
+    for name in ("research", "writer", "checker", "editor"):
         t = news_ai.load_prompt(name)
         assert "{{input}}" in t and not t.lstrip().startswith("<!--")
     out = news_ai.fill(news_ai.load_prompt("writer"), today="2026-12-09", payload={"a": 1})
     assert "2026-12-09" in out and '"a": 1' in out and "{{" not in out
-    assert "Under 110 characters" in news_ai.load_prompt("writer")  # the owner's wording is kept
+    assert "under 90 characters" in news_ai.load_prompt("writer")  # the owner's rules are kept
 
 
 class _Run:
@@ -175,6 +175,7 @@ def test_call_refuses_an_api_key_login(monkeypatch):
 # ------------------------------------------------------------------------------------------------ geocoding and pictures
 def test_geocode_variants_and_good_answers():
     assert G.variants("Thaltej Gam Dead End")[:3] == ["thaltej gam dead end", "thaltej gam", "thaltej"]
+    assert not hasattr(G, "try_nominatim")  # Nominatim's robots.txt disallows /search: never asked
     assert "veer savarkar sports complex" in G.variants("Veer Sawarkar Sports Complex")
     assert "kundli" in G.variants("Nathupur (Kundli)")
     area = (22.9, 72.4, 23.2, 72.75)
@@ -231,3 +232,15 @@ def test_style_checks_and_outlets():
         "sources": [{"name": "DeshGujarat", "url": "https://deshgujarat.com/x", "tier": "official", "date": None}]}
     whys = " ".join(p["why"] for p in news_check.check_article(art, facts, outlets=["DeshGujarat", "deshgujarat.com"]))
     assert "colon" in whys and "4 sentences" in whys and "news outlet" in whys and "not a primary" in whys
+
+
+def test_reads_like_a_person():
+    art = {"headline": "X", "dek": "d", "lede": " ".join(["word"] * 40) + ".",
+           "sections": [{"subhead": "s", "paragraphs": [
+               "Kaam Chalu Hai's records show A. Our records show B. By our count C.",
+               "Package 1 runs from Alpha to Beta with 5 stations. Package 2 runs from Gamma to Delta with 7 stations.",
+               "Package 3 runs from Echo to Foxtrot with 3 stations. It reportedly slipped. It reportedly moved.",
+               "It was reportedly late. We began reading this record on 7 November."], "bullets": [], "table": None}]}
+    whys = " | ".join(p["why"] for p in news_check.reads_like_a_person(art))
+    assert "brand attributions" in whys and "lede of 40 words" in whys and "hedges" in whys
+    assert "process or database talk" in whys and "same sentence shape 3 times" in whys

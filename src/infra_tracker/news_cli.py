@@ -68,7 +68,8 @@ def sample_release_cmd(post_id: str, today: Optional[str] = typer.Option(None),
 def run_cmd(story: List[str] = typer.Option(..., help="story ids to research and write"),
             today: Optional[str] = typer.Option(None), force_research: bool = typer.Option(False),
             parallel: Optional[int] = typer.Option(None, help="stories at a time (1 or 2; default config)"),
-            export_dir: Path = typer.Option(config.CITIZEN_OUT, help="the citizen export (our analysis reads it)")):
+            export_dir: Path = typer.Option(config.CITIZEN_OUT, help="the citizen export (our analysis reads it)"),
+            keep_research: bool = typer.Option(False, help="reuse the stored research even if our facts changed")):
     """Research, write and check the given drafts with headless Claude Code (no paid API; at most 2 at a time)."""
     from . import news_ai, news_detect as N, news_store as S
     eng = db.get_engine()
@@ -78,7 +79,7 @@ def run_cmd(story: List[str] = typer.Option(..., help="story ids to research and
         cfg["write"]["parallel"] = max(1, min(2, parallel))
     ctx = N.Ctx(export_dir, eng, _today(today), cfg=cfg)
     stats = news_ai.pipeline(eng, rows, today=_today(today), cfg=cfg, force_research=force_research, ctx=ctx,
-                             log=typer.echo)
+                             keep_research=keep_research, log=typer.echo)
     typer.echo(json.dumps(stats))
 
 

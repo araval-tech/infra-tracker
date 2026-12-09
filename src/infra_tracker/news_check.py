@@ -219,6 +219,10 @@ def check_article(article: dict, facts: Corpus, outlets: Iterable[str] = ()) -> 
             bad(where, text[:120], "an unconfirmed (reported) claim as the headline's main fact")
     if ":" in (article.get("headline") or ""):
         bad("headline", article["headline"], "a colon-and-clause headline (house style)")
+    if len(article.get("headline") or "") > 90:
+        bad("headline", article["headline"], f"a headline of {len(article['headline'])} characters (at most 90)")
+    for p in reads_like_a_person(article):
+        bad(p["where"], p["text"], p["why"])
     for i, s in enumerate(article.get("sections") or [], 1):
         for j, p in enumerate(s.get("paragraphs") or [], 1):
             n = sentences(p)
@@ -252,6 +256,61 @@ def check_article(article: dict, facts: Corpus, outlets: Iterable[str] = ()) -> 
                 ctx = text[max(0, m.start() - 30): m.end() + 30]
                 bad(where, ctx.strip(), f"number {n} not in the facts")
     return problems
+
+
+# reads like a person (owner's review of preview-2026-12-09): brand attributions, lede length, hedges, process talk,
+# repeated templated sentences
+BRAND = re.compile(r"(?i)kaam chalu hai'?s? (?:records?|reading|count|analysis|builder index|calculation)|"
+                   r"\bby our count\b|\bour (?:records?|count|analysis|builder index|calculation|data)\b|"
+                   r"kaam chalu hai (?:works out|puts|counts|finds|found)")
+HEDGE = re.compile(r"(?i)\breportedly\b|according to (?:media |news )?reports|\breports (?:say|said|suggest)|"
+                   r"\bis (?:said|reported) to\b|\bwas reported\b")
+PROCESS = re.compile(r"(?i)\b(?:began|begun|started|start) reading\b|\breading (?:this|the) record\b|\brounds? (?:it|this|the "
+                     r"length|the figure)\b|\bchainage\b|\bdata ?lake\b|\bsnapshot\b|\bcrawl|\bscrap(?:e|ed|ing)\b|"
+                     r"\bdatabase\b|\blook-?ups?\b|\bgeocod|\bnominatim\b|\boverpass\b|\bdata (?:glitch|issue|error)")
+LEDE_MAX = 35
+
+
+def _shape(sentence: str) -> str:
+    """A sentence's shape: numbers and capitalised words (names) blanked, so templated repeats compare equal."""
+    s = re.sub(r"[₹\d][\d,.]*(?:\s*(?:crore|km|cr|%))?", "#", sentence)
+    s = re.sub(r"\b[A-Z][\w'’–-]*(?:\s+[A-Z][\w'’–-]*)*", "N", s)
+    return re.sub(r"\s+", " ", s).strip().lower()
+
+
+def reads_like_a_person(article: dict) -> list[dict]:
+    out = []
+    body = [("dek", article.get("dek") or ""), ("lede", article.get("lede") or "")]
+    for i, s in enumerate(article.get("sections") or [], 1):
+        body += [(f"section {i} paragraph {j}", p) for j, p in enumerate(s.get("paragraphs") or [], 1)]
+        body += [(f"section {i} bullet {j}", b) for j, b in enumerate(s.get("bullets") or [], 1)]
+    text = " ".join(t for _w, t in body)
+    n = len(BRAND.findall(text))
+    if n > 2:
+        out.append({"where": "article", "text": "; ".join(m.group(0) for m in BRAND.finditer(text))[:200],
+                    "why": f"{n} brand attributions (\"our records\", \"Kaam Chalu Hai's records show\"): at most 2"})
+    lede = article.get("lede") or ""
+    if len(lede.split()) > LEDE_MAX:
+        out.append({"where": "lede", "text": lede[:120], "why": f"a lede of {len(lede.split())} words (at most {LEDE_MAX})"})
+    n = len(HEDGE.findall(text))
+    if n > 2:
+        out.append({"where": "article", "text": "reportedly / according to reports", "why": f"{n} hedges (at most 2)"})
+    if re.search(r"(?i)(?:^|[.!?]\s+)according to (?:media |news )?reports", text):
+        out.append({"where": "article", "text": "According to … reports", "why": "a sentence that opens with \"According to reports\""})
+    for where, t in body:
+        m = PROCESS.search(t)
+        if m:
+            out.append({"where": where, "text": t[max(0, m.start() - 40): m.end() + 40], "why": "process or database talk"})
+    shapes: dict[str, list[str]] = {}
+    for _where, t in body:
+        for sent in re.split(r"(?<=[.!?])\s+(?=[A-Z₹\d])", t):
+            if len(sent.split()) >= 6:
+                shapes.setdefault(_shape(sent), []).append(sent)
+    for sh, sents in shapes.items():
+        if len(sents) > 2:
+            out.append({"where": "article", "text": sents[0][:120],
+                        "why": f"the same sentence shape {len(sents)} times (templated); put the items in a table"})
+    return out
 
 
 _ABBR = frozenset("no nos rs ltd pvt ch km dr mr mrs ms smt shri sh st vs co sr jr nh sh. govt dept approx etc".split())

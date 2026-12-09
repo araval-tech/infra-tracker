@@ -260,6 +260,12 @@ _PART = re.compile(r"\bpkg\b|\bpackage\b|\bphase\b|\bsection\b|\bstretch\b|\bpor
 _NOT_DONE = re.compile(r"to\s+be\s+completed|likely|expected|target|will\s+be|not\s+completed|substantially|partially|"
                        r"partly|except|balance|remaining", re.I)
 _TERM = re.compile(r"terminat|foreclos|rescind|contract\s+cancel", re.I)
+# a notice is not a termination ("Intention to Terminate notice issued ... Lenders have exercised their right of
+# substitution", VME Package X, Lok Sabha 30-Jul-2026; "Termination notice issued", Package VIII, 05-Feb-2026)
+_TERM_NOTICE = re.compile(r"intention\s+to\s+terminat|terminat\w*\s+notice|notice\s+(?:of|for)\s+terminat|"
+                          r"show[\s-]*cause|cure\s+period|substitution", re.I)
+_TERM_FIRM = re.compile(r"(?:contract|agreement)\s+(?:has\s+been\s+|was\s+|is\s+|stands\s+)?terminated|"
+                        r"terminated\s+(?:on|due|for|w\.?e\.?f)|stands\s+terminated|foreclos|rescind|contract\s+cancel", re.I)
 _NOT_STARTED = re.compile(r"dpr|bids?\s+(?:invited|received|under)|tender|yet\s+to\s+(?:be\s+)?(?:award|start|commence)|"
                           r"not\s+(?:yet\s+)?(?:awarded|started|commenced)|appointed\s+date\s+(?:yet|awaited|not)|"
                           r"alignment|land\s+acquisition\s+in\s+progress|under\s+bidding", re.I)
@@ -270,8 +276,10 @@ def status_of(text: str) -> str | None:
     t = text or ""
     if not t.strip():
         return None
-    if _TERM.search(t):
+    if _TERM.search(t) and (_TERM_FIRM.search(t) or not _TERM_NOTICE.search(t)):
         return "terminated"
+    if _TERM_NOTICE.search(t):
+        return "under_construction"  # a notice served while the contract stands
     if _DONE.search(t) and not _NOT_DONE.search(t):
         return "completed"
     if _NOT_STARTED.search(t) and not _UC.search(t):

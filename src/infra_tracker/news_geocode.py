@@ -4,10 +4,8 @@ A tender names its stretch ("Construction of 4.62 km Elevated Viaduct from Dudhe
 looked up, in this order, and the first good answer is used:
   own       our own points: metro stations (geo/metro-stations.geojson) and GeoNames places (geo/places.geojson)
   cache     every earlier answer (table geocode_cache): a name is asked of a service once
-  nominatim OpenStreetMap Nominatim (config/news.toml [geocode]): at most 1 request a second, the project's generic
-            user agent, robots.txt respected. Its robots.txt disallows /search for every agent (checked 09-Dec-2026),
-            so the polite client refuses and the step is skipped; answers found earlier by hand can be imported
-            (`import_answers`)
+            (never Nominatim: its robots.txt disallows /search for every agent, checked 09-Dec-2026; nor Wikidata or
+            the GeoNames download server, which disallow automated use too)
   overpass  OpenStreetMap via a public Overpass instance whose robots.txt allows it (config/news.toml [geocode]
             overpass, else OVERPASS): one query per area for all the names still missing, places and named junctions
             first
@@ -117,20 +115,6 @@ def remember(engine, provider: str, query: str, area: str | None, results: list[
                                            "fetched_at": db.now_iso()}, ["id"], ["results", "fetched_at"])
 
 
-def import_answers(engine, path: Path, area: tuple, provider: str = "nominatim") -> int:
-    """Answers looked up earlier (a JSON file {name: [[display name, lat, lon, type], ...]}) into the cache, so they
-    are never asked again."""
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
-    a = ",".join(str(x) for x in area)
-    n = 0
-    for name, rows in data.items():
-        res = [{"name": r[0].split(",")[0].strip(), "display": r[0], "lat": float(r[1]), "lon": float(r[2]),
-                "kind": r[3]} for r in rows]
-        remember(engine, provider, norm(name), None, res)  # a name's answers hold for any area (checked when used)
-        n += 1
-    return n
-
-
 def _good(answer: dict, variant: str, area: tuple) -> bool:
     """An answer whose own name is the place's name (a junction may add "Circle"), of a place kind, in the area."""
     if not _in(area, answer["lat"], answer["lon"]):
@@ -191,31 +175,6 @@ def fetch_overpass(engine, names: list[str], area: tuple, cfg: dict | None = Non
     return []
 
 
-def try_nominatim(engine, name: str, area: tuple, cfg: dict, log=print) -> list[dict] | None:
-    """Nominatim, through the polite client (robots.txt respected). None when not asked."""
-    hit = cached(engine, "nominatim", norm(name), None)
-    if hit is not None:
-        return hit
-    from .http import FetchError, PoliteClient, RobotsDisallowed
-    url = (cfg.get("geocode") or {}).get("url") or "https://nominatim.openstreetmap.org/search"
-    s, w, n, e = area
-    try:
-        with PoliteClient("news_geocode", engine=engine) as c:
-            f = c.get(url, params={"q": name, "format": "jsonv2", "limit": 5, "viewbox": f"{w},{n},{e},{s}",
-                                   "bounded": 1})
-            rows = json.loads(f.content.decode("utf-8"))
-    except RobotsDisallowed:
-        log("geocode: Nominatim's robots.txt disallows /search; not asked")
-        return None
-    except (FetchError, ValueError) as exc:
-        log(f"geocode: Nominatim not read ({type(exc).__name__})")
-        return None
-    res = [{"name": r.get("name") or (r.get("display_name") or "").split(",")[0], "display": r.get("display_name"),
-            "lat": float(r["lat"]), "lon": float(r["lon"]), "kind": r.get("type")} for r in rows]
-    remember(engine, "nominatim", norm(name), None, res)
-    return res
-
-
 # ------------------------------------------------------------------------------------------------ resolve
 def resolve(engine, names: list[str], area: tuple, *, export_dir: Path, cfg: dict | None = None,
             online: bool = True, log=print) -> dict[str, dict | None]:
@@ -237,14 +196,10 @@ def resolve(engine, names: list[str], area: tuple, *, export_dir: Path, cfg: dic
                 break
         if found is None:
             for v in variants(nm):
-                for prov in ("nominatim", "overpass_name"):
-                    hit = cached(engine, prov, v, None)
-                    for ans in hit or []:
-                        if _good(ans, v, area):
-                            found = {"lon": ans["lon"], "lat": ans["lat"], "how": "OpenStreetMap (Nominatim, cached)"
-                                     if prov == "nominatim" else "OpenStreetMap (Overpass)", "matched": ans["name"]}
-                            break
-                    if found:
+                for ans in cached(engine, "overpass_name", v, None) or []:
+                    if _good(ans, v, area):
+                        found = {"lon": ans["lon"], "lat": ans["lat"], "how": "OpenStreetMap (Overpass)",
+                                 "matched": ans["name"]}
                         break
                 if found:
                     break
@@ -252,9 +207,6 @@ def resolve(engine, names: list[str], area: tuple, *, export_dir: Path, cfg: dic
         if found is None:
             missing.append(nm)
     if missing and online:
-        for nm in missing:  # Nominatim first (refused while its robots.txt disallows /search)
-            if try_nominatim(engine, nm, area, cfg, log=log) is None:
-                break
         answers = fetch_overpass(engine, missing, area, cfg, log=log)
         for nm in missing:
             for v in variants(nm):

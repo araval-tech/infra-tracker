@@ -298,6 +298,15 @@ def write(story: dict, research_: dict | None, *, today: str, cfg: dict, problem
                 timeout=float(wc.get("write_minutes", 25)) * 60)
 
 
+def edit(article: dict, story: dict, research_: dict | None, *, today: str, cfg: dict) -> tuple[dict, dict]:
+    """The desk editor's pass (config/news/prompts/editor.md): flow, about 25% shorter, every fact kept."""
+    payload = {"draft": article, "facts": writer_input(story, research_, today)}
+    msg = fill(load_prompt("editor"), today=today, payload=payload)
+    wc = cfg.get("write") or {}
+    return call(msg, ARTICLE_SCHEMA, model=wc.get("model", "opus"), fallback=wc.get("fallback_model"),
+                timeout=float(wc.get("write_minutes", 25)) * 60)
+
+
 def shown(article: dict) -> dict:
     """The parts of a draft a reader sees: the writer's picture request (kind, labels, caption) is not shown (the
     pictures and their captions are made by code), so it is not checked."""
@@ -330,12 +339,13 @@ def stored_research(engine, story_id: str) -> dict | None:
     return json.loads(r["result"]) if r and r["status"] == "ok" and r["result"] else None
 
 
-def run_research(engine, story: dict, *, today: str, cfg: dict, force: bool = False, log=print) -> dict | None:
+def run_research(engine, story: dict, *, today: str, cfg: dict, force: bool = False, keep: bool = False,
+                 log=print) -> dict | None:
     sid = story["id"]
     ih = _hash(research_input(story, today))
     with engine.connect() as conn:
         r = _row(conn, db.news_research, story_id=sid)
-    if r and r["status"] == "ok" and not force and r["input_hash"] == ih:
+    if r and r["status"] == "ok" and not force and (keep or r["input_hash"] == ih):
         return json.loads(r["result"])
     row = {"story_id": sid, "prompt_hash": prompt_hash("research"), "input_hash": ih, "researched_at": db.now_iso()}
     try:
@@ -366,6 +376,11 @@ def run_write(engine, story: dict, research_: dict | None, *, today: str, cfg: d
         except AIError as exc:
             log(f"write {sid} attempt {attempt}: FAILED {exc}")
             return None
+        if (cfg.get("write") or {}).get("editor"):
+            try:
+                art, _m = edit(art, story, research_, today=today, cfg=cfg)
+            except AIError as exc:  # the writer's draft goes to the checks as it is
+                log(f"edit {sid} attempt {attempt}: FAILED {exc}")
         corpus = news_check.corpus(writer_input(story, research_, today))
         mech = news_check.check_article(shown(art), corpus, outlets=news_outlets(story, research_))
         # the checker reads every draft, so a rewrite gets all the problems at once (the code's and the checker's)
@@ -440,7 +455,7 @@ def latest_article(engine, story_id: str, lang: str = "en") -> dict | None:
 
 
 def pipeline(engine, stories: list[dict], *, today: date, cfg: dict, force_research: bool = False, ctx=None,
-             log=print) -> dict:
+             keep_research: bool = False, log=print) -> dict:
     """Research then write each story, `parallel` stories at a time (each story's calls run one after another)."""
     n = int((cfg.get("write") or {}).get("parallel", 2))
     t = today.isoformat()
@@ -452,7 +467,7 @@ def pipeline(engine, stories: list[dict], *, today: date, cfg: dict, force_resea
     stats = {"stories": len(stories), "researched": 0, "ok": 0, "dropped": 0, "failed": 0}
 
     def one(s: dict):
-        r = run_research(engine, s, today=t, cfg=cfg, force=force_research, log=log)
+        r = run_research(engine, s, today=t, cfg=cfg, force=force_research, keep=keep_research, log=log)
         if r is not None:
             stats["researched"] += 1
         art = run_write(engine, s, r, today=t, cfg=cfg, log=log)

@@ -1,7 +1,7 @@
 """Kaam Chalu Hai's own analysis for a news story, computed by code from the tracker's records (no model).
 
 Every article must carry at least one finding of our own (config/news/prompts/writer.md). These are those findings,
-each a plain sentence the writer may state as ours ("Kaam Chalu Hai's records show ..."), with its numbers worked out
+each a plain sentence the writer states as a finding (with "our records" at most twice an article), its numbers worked out
 here so the code check finds them in the facts:
   corridor     the packages of the story's road: how many, their status in the record, kilometres by status, the
                ones being built past their scheduled date, the stretch that is stuck (cancelled or late) around this one
@@ -23,6 +23,7 @@ from .news_detect import Ctx, _trim, crore_text, date_text, iso10, slug
 
 STATUS_WORDS = {"completed": "done", "open_to_traffic": "open with some work left", "partly_open": "partly open",
                 "under_construction": "being built", "terminated": "contract cancelled",
+                "reawarded": "contract cancelled, balance work re-awarded",
                 "awarded_not_started": "builder chosen, not started", "approved_not_awarded": "approved, no builder yet"}
 ROMAN = {"I": 1, "V": 5, "X": 10, "L": 50}
 
@@ -56,20 +57,22 @@ def corridor(ctx: Ctx, pid: str, today: date) -> list[str]:
     if not c.get("id"):
         return []
     cc = ctx.card("corridor", c["id"]) or {}
-    pk = [p for p in cc.get("packages") or [] if p.get("package_label") and p.get("role", "works") == "works"]
+    pk = [dict(p) for p in cc.get("packages") or [] if p.get("package_label") and p.get("role", "works") == "works"]
     if len(pk) < 2:
         return []
+    for p in pk:  # the record's status, corrected by later official evidence (a Parliament answer, a new award)
+        p["status"] = effective_status(ctx, p["id"], p.get("status"))
     name = cc.get("name") or c.get("name")
     out = []
     by: dict[str, list[dict]] = {}
     for p in pk:
         by.setdefault(p.get("status") or "unknown", []).append(p)
     parts = []
-    for st in ("completed", "open_to_traffic", "under_construction", "terminated", "awarded_not_started"):
+    for st in ("completed", "open_to_traffic", "under_construction", "terminated", "reawarded", "awarded_not_started"):
         if by.get(st):
             km = sum(float(p.get("length_km") or 0) for p in by[st])
             parts.append(f"{len(by[st])} {STATUS_WORDS[st]}" + (f" ({_trim(round(km, 1))} km)" if km else ""))
-    out.append(f"Kaam Chalu Hai's records list {len(pk)} works packages on the {name}: " + ", ".join(parts) + ".")
+    out.append(f"The {name} has {len(pk)} works packages: " + ", ".join(parts) + ".")
     late = []
     for p in by.get("under_construction", []):
         sc = iso10(p.get("scheduled_completion"))
@@ -83,7 +86,7 @@ def corridor(ctx: Ctx, pid: str, today: date) -> list[str]:
     # the stuck stretch around this package: neighbours in package order that are cancelled or late
     order = sorted(pk, key=lambda p: _pkg_no(p.get("package_label")))
     idx = next((i for i, p in enumerate(order) if p["id"] == pid), None)
-    stuck_ids = {p["id"] for p in by.get("terminated", [])} | {p["id"] for p, _d, _s in late}
+    stuck_ids = {p["id"] for p in by.get("terminated", []) + by.get("reawarded", [])} | {p["id"] for p, _d, _s in late}
     if idx is not None and pid in stuck_ids:  # only when the story's own package is cancelled or late
         lo = hi = idx
         while lo - 1 >= 0 and order[lo - 1]["id"] in stuck_ids:
@@ -93,8 +96,8 @@ def corridor(ctx: Ctx, pid: str, today: date) -> list[str]:
         run = order[lo:hi + 1]
         if len(run) > 1:
             km = sum(float(p.get("length_km") or 0) for p in run)
-            out.append(f"Kaam Chalu Hai's records show {len(run)} neighbouring packages of the {name} cancelled or "
-                       f"past their date together: " + ", ".join(f"{_label(p)} ({STATUS_WORDS.get(p.get('status'), p.get('status'))}"
+            out.append(f"{len(run)} neighbouring packages of the {name} are cancelled or past their date, side by "
+                       f"side: " + ", ".join(f"{_label(p)} ({STATUS_WORDS.get(p.get('status'), p.get('status'))}"
                                                               f", {_trim(round(float(p.get('length_km') or 0), 1))} km)"
                                                               for p in run) + f", {_trim(round(km, 1))} km in all.")
     # cost per km in the record (NHAI's total project cost / length)
@@ -108,6 +111,34 @@ def corridor(ctx: Ctx, pid: str, today: date) -> list[str]:
                    f"the median of the road's other {len(others)} packages is {crore_text(median(others) * 1e7)} per km, "
                    f"so it ranks {rank} of {len(per)} by cost per km.")
     return out
+
+
+OFFICIAL_EVENT_SOURCES = ("sansad", "pib", "nhai_awards", "nhidcl_status", "mospi_flash", "datagov", "nhai_completed")
+
+
+def effective_status(ctx: Ctx, pid: str, status: str | None) -> str | None:
+    """The record's status unless later official evidence says otherwise: a contract a Parliament answer reports as
+    terminated (not a notice: sansad_annexures.status_of) after the record's own status, and re-awarded when a later
+    award follows (a company's filing or a curated, sourced award). Found 09-Dec-2026: NHAI's Data Lake still showed
+    Vadodara–Mumbai Expressway Package IX as being built after the Lok Sabha answer of 30-Jul-2026 said it was
+    terminated and a new letter of acceptance followed on 09-Nov-2026."""
+    from .sansad_annexures import status_of
+    card = ctx.card("highway", pid) or {}
+    term = None
+    for e in card.get("events") or []:
+        if e.get("type") == "termination" and e.get("source") in OFFICIAL_EVENT_SOURCES and iso10(e.get("date")):
+            if status_of(e.get("quote") or "") == "terminated" or (not e.get("quote") and e.get("source") != "sansad"):
+                term = max(term or "", iso10(e["date"]))
+    if not term and status != "terminated":
+        return status
+    after = [iso10(e.get("date")) for e in card.get("events") or []
+             if e.get("type") == "award" and iso10(e.get("date")) and (not term or iso10(e["date"]) > term)
+             and (e.get("curated") or e.get("source") in ("exchange_filing", "nhai_awards"))]
+    if after:
+        return "reawarded"
+    if term and status in ("under_construction", "awarded_not_started", None):
+        return "terminated"
+    return status
 
 
 def awards_on_road(ctx: Ctx, story: dict) -> list[str]:
@@ -163,8 +194,8 @@ def date_moves(ctx: Ctx, pid: str, today: date) -> list[str]:
     first = (card.get("source") or {}).get("first_seen")
     if moves:
         days = [(date.fromisoformat(n[:10]) - date.fromisoformat(o[:10])).days for _s, o, n in moves]
-        out.append(f"Since Kaam Chalu Hai began reading this record on {date_text(first)}, its scheduled completion date "
-                   f"has moved {len(moves)} time{'s' if len(moves) > 1 else ''}: " + "; ".join(
+        times = {1: "once", 2: "twice"}.get(len(moves), f"{len(moves)} times")
+        out.append(f"The scheduled completion date has moved {times}: " + "; ".join(
                        f"on {date_text(s)} from {date_text(o)} to {date_text(n)}, {d} days later" for (s, o, n), d in
                        zip(moves, days)) + ".")
     st = card.get("status") or {}
@@ -185,7 +216,7 @@ def builder(ctx: Ctx, name: str | None) -> list[str]:
                                                  ("building", "being built"), ("not_started", "not started"))
                      if bs.get(k)]
             km = (r.get("km") or {}).get("km")
-            return [f"Kaam Chalu Hai's builder index lists {r['contracts']} highway contracts for {r['name']}: "
+            return [f"{r['name']} has {r['contracts']} highway contracts in our builder index: "
                     + ", ".join(parts) + (f", {_trim(round(float(km), 1))} km in all" if km else "") + "."]
     return []
 
@@ -214,7 +245,7 @@ def tenders_group(ctx: Ctx, story: dict) -> list[str]:
     lo = min(per, key=lambda x: x[1])
     tot_km = sum(km for _n, km, _s, _c in rows)
     tot_cr = sum(cr for _n, _k, _s, cr in rows)
-    out.append(f"Kaam Chalu Hai's reading of the {len(rows)} tenders: the estimates come to {crore_text(tot_cr / tot_km * 1e7)} "
+    out.append(f"Across the {len(rows)} tenders the estimates come to {crore_text(tot_cr / tot_km * 1e7)} "
                f"per km over {_trim(round(tot_km, 3))} km; per package they range from {crore_text(lo[1] * 1e7)} per km "
                f"(Package {lo[0]}) to {crore_text(hi[1] * 1e7)} per km (Package {hi[0]}).")
     out.append("Per package, estimate per km and per station: " + "; ".join(
@@ -263,9 +294,9 @@ def metro_line(ctx: Ctx, pid: str, today: date) -> list[str]:
         bits.append(f"target {date_text(f['target'])}")
     out = []
     if bits:
-        out.append(f"Kaam Chalu Hai's records for the {name}: " + ", ".join(bits) + f"; status: {(st.get('label') or '').lower()}.")
+        out.append(f"The {name}: " + ", ".join(bits) + f"; status: {(st.get('label') or '').lower()}.")
     if st.get("late_text"):
-        out.append(f"Kaam Chalu Hai's records: {st['late_text']}.")
+        out.append(f"{st['late_text']}.")
     return out
 
 

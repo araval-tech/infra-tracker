@@ -28,15 +28,16 @@ minutes = 12              # one call's time limit
 model = "opus"            # writer and checker: no tools, JSON out
 check_model = "opus"
 write_minutes = 25       # one writer call's time limit
+editor = false           # a desk editor's pass between writer and checker (config/news/prompts/editor.md)
 fallback_model = "sonnet"
 parallel = 2              # `claude -p` calls at a time (owner's limit)
 per_run = 8               # stories researched and written in one daily run
 
 [geocode]
-# OpenStreetMap Nominatim for the end points named in tender titles (estimated maps): at most 1 request a second,
-# a generic user agent, every answer cached in the database (geocode_cache)
-url = "https://nominatim.openstreetmap.org/search"
-min_interval = 1.1
+# end points named in tender titles, for estimated maps (news_geocode.py): our own metro station and GeoNames points,
+# then a public Overpass instance whose robots.txt allows it; every answer cached in the database (geocode_cache).
+# Never Nominatim (its robots.txt disallows /search), Wikidata or the GeoNames download server (they disallow too).
+overpass = ["https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"]
 
 [press]
 enabled = false           # metro corporations' press-release lists (sources/metro_press.py), off until surveyed

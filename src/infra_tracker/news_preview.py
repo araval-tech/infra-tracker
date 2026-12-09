@@ -169,8 +169,7 @@ def pictures(ctx: Ctx, engine, story: dict, article: dict, *, log=print) -> dict
             context = ()
         svg = P.package_map(export_dir=ex, main=main, neighbours=neighbours, tag=tag, facts=facts, title=title,
                             context=context)
-        cap = ("Map: Kaam Chalu Hai, drawn from our project records (lines from NHAI's Data Lake, MoRTH and "
-               "OpenStreetMap), with state boundaries and GeoNames places. The story's own work is in orange; "
+        cap = ("Map: Kaam Chalu Hai. The story's work in orange; "
                + ("other packages of the same road in blue." if mains[0]["kind"] != "metro" else
                   "the city's other metro lines in blue."))
         out["map"] = {"svg": svg, "caption": cap}
@@ -209,21 +208,17 @@ def pictures(ctx: Ctx, engine, story: dict, article: dict, *, log=print) -> dict
         else:
             svg = P.estimated_map(export_dir=ex, segments=segments, tag=tag, facts=facts, title=title,
                                   context_lines=city_lines, stations=stations)
-            how = sorted({v["how"] for v in found.values() if v})
-            cap = (f"Estimated map: {len(drawn)} of {len(segs)} packages drawn as straight lines between the end "
-                   f"points the tenders name, looked up in {', '.join(how)}. Approximate route from the tender's "
-                   f"stretch names, not the official alignment.")
-            if missing:
-                cap += f" Not found, so left off: {', '.join(missing)}."
+            cap = (f"Approximate route from the tenders' stretch names, not the official alignment"
+                   + (f" ({len(drawn)} of {len(segs)} packages)." if len(drawn) < len(segs) else "."))
             out["estimated_map"] = {"svg": svg, "caption": cap, "found": found}
     ch = (story["facts"].get("chart") or {})
     if ch.get("bars"):
         out["chart"] = {"svg": P.chart(ch["bars"], title=ch["title"], unit=ch["unit"], total=ch.get("total")),
-                        "caption": "Chart: Kaam Chalu Hai, from the estimated costs stated in the tender notices."}
+                        "caption": "Chart: Kaam Chalu Hai, from the tender notices."}
     tl = article.get("timeline") or []
     if len(tl) >= 3:
         out["timeline"] = {"svg": P.timeline(tl, title="How it got here"),
-                           "caption": "Timeline: Kaam Chalu Hai, from the dated facts in the sources below."}
+                           "caption": "Timeline: Kaam Chalu Hai, from the sources below."}
     return out
 
 

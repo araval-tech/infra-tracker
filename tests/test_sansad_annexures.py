@@ -127,3 +127,14 @@ def test_annexure_does_not_link_row_on_different_highway():
     assert A._resolve(gazetteer, row, "", set()) == (None, "row highway conflicts with tracked")
     row["nh"] = "730S"
     assert A._resolve(gazetteer, row, "", set())[0].entity == "tracked"
+
+
+def test_a_termination_notice_is_not_a_termination():
+    from infra_tracker.sansad_annexures import status_of
+    # Lok Sabha AU2062, 30-Jul-2026: Package IX terminated; Package X only served a notice (lenders' substitution)
+    assert status_of("Contract terminated on account of poor performance of Contractor. Bids invited for completion "
+                     "of balance work and likely date of completion is 30.06.2028.") == "terminated"
+    assert status_of("Intention to Terminate notice issued to Concessionaire on account of poor performance. Lenders "
+                     "have exercised their right of substitution of Concessionaire.") == "under_construction"
+    assert status_of("Termination notice issued") == "under_construction"
+    assert status_of("Terminated") == "terminated"

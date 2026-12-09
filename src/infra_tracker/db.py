@@ -527,7 +527,7 @@ news_articles = Table(
 geocode_cache = Table(
     "geocode_cache", metadata,
     Column("id", String(40), primary_key=True),  # sha1 of provider + query + area
-    Column("provider", String(20), nullable=False),  # overpass | nominatim | own
+    Column("provider", String(20), nullable=False),  # overpass | overpass_name
     Column("query", Text, nullable=False),
     Column("area", String(80)),  # the bounding box searched (s,w,n,e)
     Column("results", Text),  # JSON list of {name, lat, lon, kind, osm}

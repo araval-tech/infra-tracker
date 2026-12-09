@@ -1,7 +1,6 @@
 # Ahmedabad Metro Phase 2A, Koteshwar Road – Airport, mapped station by station (src/infra_tracker/corridor_mapped.py),
-# the way the owner approved for Delhi's Golden Line. Held off the site until the owner approves the city
-# (TRACKER_CORRIDOR_PREVIEW=ahmedabad-metro-lines shows it in a local review build). Replaces the traced line of
-# ahmedabad-metro.toml (held back since 9 December 2026).
+# the way the owner approved for Delhi's Golden Line. Published with the owner's go of 9 December 2026. Replaces the
+# traced line of ahmedabad-metro.toml (held back since 9 December 2026).
 #
 # Line and stations: GMRC's own tender drawing, "1. & 2. PLAN AND ELEVATION.dwg" of Clarification & Addendum 1 to
 # tender GMRC/CONS/STNS+VDCT+UG/PH-2A/2026 (Annexure 5, "AutoCAD Drawings for REFERENCE only"; downloaded once with
@@ -25,7 +24,6 @@ agency = "GMRC"
 method = "stations"
 names_credit = "GMRC (its Phase 2A tender and tender drawing) and the Union Cabinet"
 out = "data/corridors/ahmedabad-metro-lines.geojson"
-publish = false
 png_dir = "data/corridors/check"
 
 [[sources]]

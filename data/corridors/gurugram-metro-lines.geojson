@@ -1,0 +1,362 @@
+{
+ "type": "FeatureCollection",
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "estimated": true,
+ "method": "stations",
+ "spec": "config/corridor_drawings/gurugram-metro-lines.toml",
+ "names_credit": "the Union Cabinet's approval (7 June 2023)",
+ "lines": [
+  {
+   "id": "main",
+   "metro_line": "gmrl-mcc-cyber-city",
+   "name": "Millennium City Centre – Cyber City",
+   "official_km": 26.65,
+   "km_source": [
+    "cab2023"
+   ],
+   "drawn_km": 25.301,
+   "diff_pct": -5.1,
+   "check": "ok",
+   "km_by_kind": {
+    "osm": 25.302
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "HUDA City Centre",
+     "name_source": [
+      "cab2023"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/7018316590 (“Millennium City Centre Gurugram”, railway=station), put on the mapped line 127 m from it",
+     "confidence": "estimate",
+     "chainage_km": 0.0,
+     "off_line_m": 0
+    },
+    {
+     "order": 2,
+     "name": "Sector 45",
+     "name_source": [
+      "cab2023"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/2718842434 (“Sector 45”, place=suburb), put on the mapped line 529 m from it",
+     "confidence": "estimate",
+     "chainage_km": 1.576,
+     "off_line_m": 0
+    },
+    {
+     "order": 3,
+     "name": "Cyber Park",
+     "name_source": [
+      "cab2023"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/11630908389 (“Unitech Cyber Park (B)”, public_transport=platform), put on the mapped line 26 m from it",
+     "confidence": "estimate",
+     "chainage_km": 2.104,
+     "off_line_m": 0
+    },
+    {
+     "order": 4,
+     "name": "Sector 47",
+     "name_source": [
+      "cab2023"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/312920692 (“Sector 47”, place=suburb), put on the mapped line 634 m from it",
+     "confidence": "estimate",
+     "chainage_km": 4.134,
+     "off_line_m": 0
+    },
+    {
+     "order": 5,
+     "name": "Subhash Chowk",
+     "name_source": [
+      "cab2023"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/6221553473 (“Subhash Chowk”, public_transport=platform), put on the mapped line 104 m from it",
+     "confidence": "estimate",
+     "chainage_km": 4.977,
+     "off_line_m": 0
+    },
+    {
+     "order": 6,
+     "name": "Sector 48",
+     "name_source": [
+      "cab2023"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 5.716,
+     "off_line_m": 0
+    },
+    {
+     "order": 7,
+     "name": "Sector 72A",
+     "name_source": [
+      "cab2023"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/2735894476 (“Sector 72A”, place=suburb), put on the mapped line 597 m from it",
+     "confidence": "estimate",
+     "chainage_km": 6.456,
+     "off_line_m": 0
+    },
+    {
+     "order": 8,
+     "name": "Hero Honda Chowk",
+     "name_source": [
+      "cab2023"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/6088400755 (“Hero Honda Chowk”, highway=crossing), put on the mapped line 22 m from it",
+     "confidence": "estimate",
+     "chainage_km": 7.961,
+     "off_line_m": 0
+    },
+    {
+     "order": 9,
+     "name": "Udyog Vihar Phase 6",
+     "name_source": [
+      "cab2023"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 8.728,
+     "off_line_m": 0
+    },
+    {
+     "order": 10,
+     "name": "Sector 10",
+     "name_source": [
+      "cab2023"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/125982857 (“Sector 10”, place), put on the mapped line 47 m from it",
+     "confidence": "estimate",
+     "chainage_km": 9.495,
+     "off_line_m": 0
+    },
+    {
+     "order": 11,
+     "name": "Sector 37",
+     "name_source": [
+      "cab2023"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 9.884,
+     "off_line_m": 0
+    },
+    {
+     "order": 12,
+     "name": "Basai Village",
+     "name_source": [
+      "cab2023"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 10.272,
+     "off_line_m": 0
+    },
+    {
+     "order": 13,
+     "name": "Sector 9",
+     "name_source": [
+      "cab2023"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/190021168 (“Sector 9”, place), put on the mapped line 631 m from it",
+     "confidence": "estimate",
+     "chainage_km": 10.661,
+     "off_line_m": 0
+    },
+    {
+     "order": 14,
+     "name": "Sector 7",
+     "name_source": [
+      "cab2023"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 12.467,
+     "off_line_m": 0
+    },
+    {
+     "order": 15,
+     "name": "Sector 4",
+     "name_source": [
+      "cab2023"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/189074115 (“Sector 4”, landuse=residential), put on the mapped line 366 m from it",
+     "confidence": "estimate",
+     "chainage_km": 14.274,
+     "off_line_m": 0
+    },
+    {
+     "order": 16,
+     "name": "Sector 5",
+     "name_source": [
+      "cab2023"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/2733423625 (“Sector 5”, place=suburb), put on the mapped line 318 m from it",
+     "confidence": "estimate",
+     "chainage_km": 15.715,
+     "off_line_m": 0
+    },
+    {
+     "order": 17,
+     "name": "Ashok Vihar",
+     "name_source": [
+      "cab2023"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/7622826281 (“Ashok Vihar”, addr:full), put on the mapped line 35 m from it",
+     "confidence": "estimate",
+     "chainage_km": 16.148,
+     "off_line_m": 0
+    },
+    {
+     "order": 18,
+     "name": "Sector 3",
+     "name_source": [
+      "cab2023"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/2733423616 (“Sector 3”, place=suburb), put on the mapped line 178 m from it",
+     "confidence": "estimate",
+     "chainage_km": 17.526,
+     "off_line_m": 0
+    },
+    {
+     "order": 19,
+     "name": "Bajghera Road",
+     "name_source": [
+      "cab2023"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 18.369,
+     "off_line_m": 0
+    },
+    {
+     "order": 20,
+     "name": "Palam Vihar Extension",
+     "name_source": [
+      "cab2023"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/4252796216 (“Palam Vihar Extension”, place=suburb), put on the mapped line 489 m from it",
+     "confidence": "estimate",
+     "chainage_km": 19.212,
+     "off_line_m": 0
+    },
+    {
+     "order": 21,
+     "name": "Palam Vihar",
+     "name_source": [
+      "cab2023"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/6905007361 (“Palam Vihar”, addr:full), put on the mapped line 68 m from it",
+     "confidence": "estimate",
+     "chainage_km": 20.02,
+     "off_line_m": 0
+    },
+    {
+     "order": 22,
+     "name": "Sector 23A",
+     "name_source": [
+      "cab2023"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/2733423613 (“Sector 23A”, place=suburb), put on the mapped line 307 m from it",
+     "confidence": "estimate",
+     "chainage_km": 20.683,
+     "off_line_m": 0
+    },
+    {
+     "order": 23,
+     "name": "Sector 22",
+     "name_source": [
+      "cab2023"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 22.155,
+     "off_line_m": 0
+    },
+    {
+     "order": 24,
+     "name": "Udyog Vihar Phase 4",
+     "name_source": [
+      "cab2023"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/1412971484 (“Udyog Vihar Phase 4”, place=neighbourhood), put on the mapped line 211 m from it",
+     "confidence": "estimate",
+     "chainage_km": 23.628,
+     "off_line_m": 0
+    },
+    {
+     "order": 25,
+     "name": "Udyog Vihar Phase 5",
+     "name_source": [
+      "cab2023"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 24.463,
+     "off_line_m": 0
+    },
+    {
+     "order": 26,
+     "name": "Cyber City",
+     "name_source": [
+      "cab2023"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/13289640468 (“Cyber City”, railway=station), put on the mapped line 22 m from it",
+     "confidence": "estimate",
+     "chainage_km": 25.299,
+     "off_line_m": 0
+    }
+   ]
+  }
+ ],
+ "features": [
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.073163,28.458287],[77.072213,28.45793],[77.071621,28.457725],[77.071205,28.457466],[77.070499,28.456784],[77.068007,28.454093],[77.066984,28.452951],[77.066907,28.452869],[77.066556,28.452503],[77.063643,28.449462],[77.062262,28.448024]]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"segment","piece":1,"kind":"osm","from":"HUDA City Centre","to":"Sector 45","source":"OpenStreetMap contributors (works or proposal): way 538930414","structure":null,"estimated":true,"basis":"osm","drawn_km":1.58}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.062262,28.448024],[77.059296,28.444933],[77.058781,28.444408]]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"segment","piece":2,"kind":"osm","from":"Sector 45","to":"Cyber Park","source":"OpenStreetMap contributors (works or proposal): way 538930414","structure":null,"estimated":true,"basis":"osm","drawn_km":0.527}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.058781,28.444408],[77.053392,28.43891],[77.049353,28.434624],[77.049272,28.434542],[77.04828,28.433534],[77.045637,28.430855],[77.045228,28.430552]]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"segment","piece":3,"kind":"osm","from":"Cyber Park","to":"Sector 47","source":"OpenStreetMap contributors (works or proposal): way 538930414","structure":null,"estimated":true,"basis":"osm","drawn_km":2.033}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.045228,28.430552],[77.045145,28.430491],[77.04438,28.430272],[77.03733,28.428736],[77.036948,28.428651]]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"segment","piece":4,"kind":"osm","from":"Sector 47","to":"Subhash Chowk","source":"OpenStreetMap contributors (works or proposal): way 538930414","structure":null,"estimated":true,"basis":"osm","drawn_km":0.838}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.036948,28.428651],[77.028589,28.426799],[77.027023,28.426427],[77.025392,28.426397],[77.024542,28.426512],[77.023761,28.42693],[77.022617,28.427523],[77.022509,28.427594]]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"segment","piece":5,"kind":"osm","from":"Subhash Chowk","to":"Sector 72A","source":"OpenStreetMap contributors (works or proposal): way 538930414","structure":null,"estimated":true,"basis":"osm","drawn_km":1.478}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.022509,28.427594],[77.022197,28.427802],[77.021495,28.428583],[77.021025,28.428972],[77.019569,28.429754],[77.018041,28.430848],[77.015802,28.432362],[77.01308,28.434038],[77.010292,28.435791]]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"segment","piece":6,"kind":"osm","from":"Sector 72A","to":"Hero Honda Chowk","source":"OpenStreetMap contributors (works or proposal): way 538930414","structure":null,"estimated":true,"basis":"osm","drawn_km":1.508}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.010292,28.435791],[77.007059,28.437824],[77.002608,28.440958],[77.00213,28.441342],[77.00176,28.441752],[77.000761,28.442926],[76.999848,28.443863],[76.999606,28.444214],[76.999054,28.445198]]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"segment","piece":7,"kind":"osm","from":"Hero Honda Chowk","to":"Sector 10","source":"OpenStreetMap contributors (works or proposal): way 538930414","structure":null,"estimated":true,"basis":"osm","drawn_km":1.536}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[76.999054,28.445198],[76.999017,28.445265],[76.998278,28.446227],[76.997651,28.447362],[76.996844,28.448784],[76.995932,28.450439],[76.995199,28.451763],[76.994008,28.453944],[76.993759,28.454395],[76.993618,28.45453]]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"segment","piece":8,"kind":"osm","from":"Sector 10","to":"Sector 9","source":"OpenStreetMap contributors (works or proposal): way 538930414","structure":null,"estimated":true,"basis":"osm","drawn_km":1.168}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[76.993618,28.45453],[76.993473,28.454669],[76.992876,28.454992],[76.991871,28.45553],[76.991452,28.455769],[76.991174,28.45601],[76.99084,28.456421],[76.990517,28.456939],[76.990376,28.457285],[76.990308,28.45787],[76.99043,28.458263],[76.990837,28.459094],[76.991084,28.45954],[76.991208,28.459896],[76.991211,28.46015],[76.99112,28.460503],[76.990741,28.461282],[76.990538,28.462012],[76.99034,28.46279],[76.990437,28.463201],[76.990624,28.463539],[76.991345,28.464114],[76.992757,28.464626],[76.99508,28.465473],[76.999313,28.466967],[77.002189,28.467971],[77.004037,28.468591],[77.005296,28.468931],[77.007448,28.469729],[77.009796,28.470599],[77.012463,28.471506],[77.013496,28.471885]]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"segment","piece":9,"kind":"osm","from":"Sector 9","to":"Sector 4","source":"OpenStreetMap contributors (works or proposal): way 538930414","structure":null,"estimated":true,"basis":"osm","drawn_km":3.613}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.013496,28.471885],[77.013913,28.472038],[77.016878,28.473133],[77.017543,28.473367],[77.017709,28.473475],[77.017783,28.47368],[77.017759,28.473887],[77.017502,28.474767],[77.017269,28.475241],[77.016914,28.475949],[77.016618,28.47656],[77.016284,28.477195],[77.015744,28.47836],[77.015042,28.480028],[77.015002,28.480344],[77.015101,28.480639],[77.015341,28.480906],[77.015672,28.481202],[77.015912,28.48137],[77.01609,28.481565]]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"segment","piece":10,"kind":"osm","from":"Sector 4","to":"Sector 5","source":"OpenStreetMap contributors (works or proposal): way 538930414","structure":null,"estimated":true,"basis":"osm","drawn_km":1.441}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.01609,28.481565],[77.016167,28.481649],[77.01653,28.482221],[77.017607,28.483652],[77.018227,28.48459],[77.01852,28.484756]]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"segment","piece":11,"kind":"osm","from":"Sector 5","to":"Ashok Vihar","source":"OpenStreetMap contributors (works or proposal): way 538930414","structure":null,"estimated":true,"basis":"osm","drawn_km":0.43}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.01852,28.484756],[77.019047,28.485055],[77.019477,28.485269],[77.019637,28.485379],[77.019699,28.485483],[77.019734,28.485894],[77.019844,28.486757],[77.019896,28.487507],[77.019832,28.489213],[77.019757,28.490461],[77.019768,28.491508],[77.019867,28.492494],[77.019877,28.492805],[77.020036,28.493439],[77.020356,28.494202],[77.02048,28.494464],[77.020867,28.495022],[77.021351,28.495637],[77.021795,28.496184]]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"segment","piece":12,"kind":"osm","from":"Ashok Vihar","to":"Sector 3","source":"OpenStreetMap contributors (works or proposal): way 538930414","structure":null,"estimated":true,"basis":"osm","drawn_km":1.383}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.021795,28.496184],[77.021965,28.496393],[77.022382,28.496936],[77.022945,28.497613],[77.023283,28.497896],[77.023865,28.498368],[77.025456,28.499474],[77.027199,28.500713],[77.028213,28.501459],[77.028876,28.501974],[77.029286,28.502353],[77.029649,28.502679],[77.030215,28.502958],[77.030727,28.503175],[77.031162,28.50328],[77.031755,28.503391],[77.032855,28.503506],[77.034018,28.503515],[77.035005,28.503565],[77.035831,28.503615]]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"segment","piece":13,"kind":"osm","from":"Sector 3","to":"Palam Vihar Extension","source":"OpenStreetMap contributors (works or proposal): way 538930414","structure":null,"estimated":true,"basis":"osm","drawn_km":1.681}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.035831,28.503615],[77.035843,28.503616],[77.036226,28.503772],[77.03719,28.504953],[77.038992,28.507076],[77.040818,28.509121],[77.040943,28.509267]]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"segment","piece":14,"kind":"osm","from":"Palam Vihar Extension","to":"Palam Vihar","source":"OpenStreetMap contributors (works or proposal): way 538930414","structure":null,"estimated":true,"basis":"osm","drawn_km":0.808}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.040943,28.509267],[77.041329,28.509719],[77.041498,28.509873],[77.041698,28.509982],[77.041926,28.510027],[77.042181,28.50999],[77.042694,28.509922],[77.043389,28.509715],[77.047016,28.508429]]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"segment","piece":15,"kind":"osm","from":"Palam Vihar","to":"Sector 23A","source":"OpenStreetMap contributors (works or proposal): way 538930414","structure":null,"estimated":true,"basis":"osm","drawn_km":0.662}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.047016,28.508429],[77.047289,28.508333],[77.050668,28.50716],[77.051246,28.506857],[77.053851,28.505249],[77.057034,28.50328],[77.057935,28.502759],[77.058342,28.502694],[77.060245,28.502725],[77.062991,28.502727],[77.065985,28.502773],[77.066768,28.502776],[77.068138,28.50281],[77.06913,28.50279],[77.06983,28.502721],[77.070766,28.502464],[77.071235,28.502173],[77.072083,28.50155],[77.072425,28.501361],[77.073124,28.501195],[77.074347,28.500895],[77.074742,28.50083]]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"segment","piece":16,"kind":"osm","from":"Sector 23A","to":"Udyog Vihar Phase 4","source":"OpenStreetMap contributors (works or proposal): way 538930414","structure":null,"estimated":true,"basis":"osm","drawn_km":2.943}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.074742,28.50083],[77.07506,28.500778],[77.075953,28.500655],[77.076372,28.500632],[77.076938,28.500683],[77.077427,28.50076],[77.078253,28.500834],[77.078963,28.500819],[77.079547,28.500717],[77.080164,28.500224],[77.081506,28.499197],[77.085347,28.49625],[77.085855,28.495908],[77.086216,28.495802],[77.086509,28.495805],[77.086831,28.495956],[77.087367,28.496448],[77.088746,28.497848]]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"segment","piece":17,"kind":"osm","from":"Udyog Vihar Phase 4","to":"Cyber City","source":"OpenStreetMap contributors (works or proposal): way 538930414","structure":null,"estimated":true,"basis":"osm","drawn_km":1.673}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0731634,28.4582875]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"station","name":"HUDA City Centre","order":1,"name_source":[{"id":"cab2023","title":"Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (Prime Minister of India, 7 June 2023)","url":"https://www.pmindia.gov.in/en/news_updates/cabinet-approves-metro-connectivity-from-huda-city-centre-to-cyber-city-gurugram-with-spur-to-dwarka-expressway/"}],"position_source":"estimate: near OpenStreetMap node/7018316590 (“Millennium City Centre Gurugram”, railway=station), put on the mapped line 127 m from it","confidence":"estimate","chainage_km":0.0,"interchange":["Yellow Line"],"note":"the Yellow Line's station, \"Millennium City Centre Gurugram\" since its renaming"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0622622,28.4480237]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"station","name":"Sector 45","order":2,"name_source":[{"id":"cab2023","title":"Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (Prime Minister of India, 7 June 2023)","url":"https://www.pmindia.gov.in/en/news_updates/cabinet-approves-metro-connectivity-from-huda-city-centre-to-cyber-city-gurugram-with-spur-to-dwarka-expressway/"}],"position_source":"estimate: near OpenStreetMap node/2718842434 (“Sector 45”, place=suburb), put on the mapped line 529 m from it","confidence":"estimate","chainage_km":1.576,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0587814,28.4444083]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"station","name":"Cyber Park","order":3,"name_source":[{"id":"cab2023","title":"Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (Prime Minister of India, 7 June 2023)","url":"https://www.pmindia.gov.in/en/news_updates/cabinet-approves-metro-connectivity-from-huda-city-centre-to-cyber-city-gurugram-with-spur-to-dwarka-expressway/"}],"position_source":"estimate: near OpenStreetMap node/11630908389 (“Unitech Cyber Park (B)”, public_transport=platform), put on the mapped line 26 m from it","confidence":"estimate","chainage_km":2.104,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0452279,28.4305521]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"station","name":"Sector 47","order":4,"name_source":[{"id":"cab2023","title":"Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (Prime Minister of India, 7 June 2023)","url":"https://www.pmindia.gov.in/en/news_updates/cabinet-approves-metro-connectivity-from-huda-city-centre-to-cyber-city-gurugram-with-spur-to-dwarka-expressway/"}],"position_source":"estimate: near OpenStreetMap node/312920692 (“Sector 47”, place=suburb), put on the mapped line 634 m from it","confidence":"estimate","chainage_km":4.134,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0369479,28.4286511]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"station","name":"Subhash Chowk","order":5,"name_source":[{"id":"cab2023","title":"Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (Prime Minister of India, 7 June 2023)","url":"https://www.pmindia.gov.in/en/news_updates/cabinet-approves-metro-connectivity-from-huda-city-centre-to-cyber-city-gurugram-with-spur-to-dwarka-expressway/"}],"position_source":"estimate: near OpenStreetMap node/6221553473 (“Subhash Chowk”, public_transport=platform), put on the mapped line 104 m from it","confidence":"estimate","chainage_km":4.977,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0296177,28.4270269]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"station","name":"Sector 48","order":6,"name_source":[{"id":"cab2023","title":"Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (Prime Minister of India, 7 June 2023)","url":"https://www.pmindia.gov.in/en/news_updates/cabinet-approves-metro-connectivity-from-huda-city-centre-to-cyber-city-gurugram-with-spur-to-dwarka-expressway/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":5.716,"interchange":[],"note":"OpenStreetMap's place of this name lies well off the line: spaced between its neighbours"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0225091,28.4275944]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"station","name":"Sector 72A","order":7,"name_source":[{"id":"cab2023","title":"Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (Prime Minister of India, 7 June 2023)","url":"https://www.pmindia.gov.in/en/news_updates/cabinet-approves-metro-connectivity-from-huda-city-centre-to-cyber-city-gurugram-with-spur-to-dwarka-expressway/"}],"position_source":"estimate: near OpenStreetMap node/2735894476 (“Sector 72A”, place=suburb), put on the mapped line 597 m from it","confidence":"estimate","chainage_km":6.456,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0102922,28.4357907]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"station","name":"Hero Honda Chowk","order":8,"name_source":[{"id":"cab2023","title":"Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (Prime Minister of India, 7 June 2023)","url":"https://www.pmindia.gov.in/en/news_updates/cabinet-approves-metro-connectivity-from-huda-city-centre-to-cyber-city-gurugram-with-spur-to-dwarka-expressway/"}],"position_source":"estimate: near OpenStreetMap node/6088400755 (“Hero Honda Chowk”, highway=crossing), put on the mapped line 22 m from it","confidence":"estimate","chainage_km":7.961,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0040524,28.439941]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"station","name":"Udyog Vihar Phase 6","order":9,"name_source":[{"id":"cab2023","title":"Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (Prime Minister of India, 7 June 2023)","url":"https://www.pmindia.gov.in/en/news_updates/cabinet-approves-metro-connectivity-from-huda-city-centre-to-cyber-city-gurugram-with-spur-to-dwarka-expressway/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":8.728,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[76.9990543,28.445198]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"station","name":"Sector 10","order":10,"name_source":[{"id":"cab2023","title":"Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (Prime Minister of India, 7 June 2023)","url":"https://www.pmindia.gov.in/en/news_updates/cabinet-approves-metro-connectivity-from-huda-city-centre-to-cyber-city-gurugram-with-spur-to-dwarka-expressway/"}],"position_source":"estimate: near OpenStreetMap way/125982857 (“Sector 10”, place), put on the mapped line 47 m from it","confidence":"estimate","chainage_km":9.495,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[76.9971593,28.4482285]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"station","name":"Sector 37","order":11,"name_source":[{"id":"cab2023","title":"Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (Prime Minister of India, 7 June 2023)","url":"https://www.pmindia.gov.in/en/news_updates/cabinet-approves-metro-connectivity-from-huda-city-centre-to-cyber-city-gurugram-with-spur-to-dwarka-expressway/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":9.884,"interchange":[],"note":"OpenStreetMap's place of this name lies well off the line: spaced between its neighbours"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[76.9954165,28.45137]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"station","name":"Basai Village","order":12,"name_source":[{"id":"cab2023","title":"Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (Prime Minister of India, 7 June 2023)","url":"https://www.pmindia.gov.in/en/news_updates/cabinet-approves-metro-connectivity-from-huda-city-centre-to-cyber-city-gurugram-with-spur-to-dwarka-expressway/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":10.272,"interchange":[],"note":"where the spur to Dwarka Expressway leaves the main corridor"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[76.9936179,28.4545301]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"station","name":"Sector 9","order":13,"name_source":[{"id":"cab2023","title":"Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (Prime Minister of India, 7 June 2023)","url":"https://www.pmindia.gov.in/en/news_updates/cabinet-approves-metro-connectivity-from-huda-city-centre-to-cyber-city-gurugram-with-spur-to-dwarka-expressway/"}],"position_source":"estimate: near OpenStreetMap way/190021168 (“Sector 9”, place), put on the mapped line 631 m from it","confidence":"estimate","chainage_km":10.661,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[76.9962728,28.465894]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"station","name":"Sector 7","order":14,"name_source":[{"id":"cab2023","title":"Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (Prime Minister of India, 7 June 2023)","url":"https://www.pmindia.gov.in/en/news_updates/cabinet-approves-metro-connectivity-from-huda-city-centre-to-cyber-city-gurugram-with-spur-to-dwarka-expressway/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":12.467,"interchange":[],"note":"OpenStreetMap's place of this name lies well off the line: spaced between its neighbours"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0134964,28.4718849]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"station","name":"Sector 4","order":15,"name_source":[{"id":"cab2023","title":"Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (Prime Minister of India, 7 June 2023)","url":"https://www.pmindia.gov.in/en/news_updates/cabinet-approves-metro-connectivity-from-huda-city-centre-to-cyber-city-gurugram-with-spur-to-dwarka-expressway/"}],"position_source":"estimate: near OpenStreetMap way/189074115 (“Sector 4”, landuse=residential), put on the mapped line 366 m from it","confidence":"estimate","chainage_km":14.274,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.01609,28.4815651]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"station","name":"Sector 5","order":16,"name_source":[{"id":"cab2023","title":"Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (Prime Minister of India, 7 June 2023)","url":"https://www.pmindia.gov.in/en/news_updates/cabinet-approves-metro-connectivity-from-huda-city-centre-to-cyber-city-gurugram-with-spur-to-dwarka-expressway/"}],"position_source":"estimate: near OpenStreetMap node/2733423625 (“Sector 5”, place=suburb), put on the mapped line 318 m from it","confidence":"estimate","chainage_km":15.715,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0185198,28.4847558]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"station","name":"Ashok Vihar","order":17,"name_source":[{"id":"cab2023","title":"Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (Prime Minister of India, 7 June 2023)","url":"https://www.pmindia.gov.in/en/news_updates/cabinet-approves-metro-connectivity-from-huda-city-centre-to-cyber-city-gurugram-with-spur-to-dwarka-expressway/"}],"position_source":"estimate: near OpenStreetMap node/7622826281 (“Ashok Vihar”, addr:full), put on the mapped line 35 m from it","confidence":"estimate","chainage_km":16.148,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0217948,28.4961836]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"station","name":"Sector 3","order":18,"name_source":[{"id":"cab2023","title":"Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (Prime Minister of India, 7 June 2023)","url":"https://www.pmindia.gov.in/en/news_updates/cabinet-approves-metro-connectivity-from-huda-city-centre-to-cyber-city-gurugram-with-spur-to-dwarka-expressway/"}],"position_source":"estimate: near OpenStreetMap node/2733423616 (“Sector 3”, place=suburb), put on the mapped line 178 m from it","confidence":"estimate","chainage_km":17.526,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0279935,28.5012975]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"station","name":"Bajghera Road","order":19,"name_source":[{"id":"cab2023","title":"Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (Prime Minister of India, 7 June 2023)","url":"https://www.pmindia.gov.in/en/news_updates/cabinet-approves-metro-connectivity-from-huda-city-centre-to-cyber-city-gurugram-with-spur-to-dwarka-expressway/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":18.369,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0358308,28.5036154]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"station","name":"Palam Vihar Extension","order":20,"name_source":[{"id":"cab2023","title":"Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (Prime Minister of India, 7 June 2023)","url":"https://www.pmindia.gov.in/en/news_updates/cabinet-approves-metro-connectivity-from-huda-city-centre-to-cyber-city-gurugram-with-spur-to-dwarka-expressway/"}],"position_source":"estimate: near OpenStreetMap node/4252796216 (“Palam Vihar Extension”, place=suburb), put on the mapped line 489 m from it","confidence":"estimate","chainage_km":19.212,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0409429,28.509267]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"station","name":"Palam Vihar","order":21,"name_source":[{"id":"cab2023","title":"Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (Prime Minister of India, 7 June 2023)","url":"https://www.pmindia.gov.in/en/news_updates/cabinet-approves-metro-connectivity-from-huda-city-centre-to-cyber-city-gurugram-with-spur-to-dwarka-expressway/"}],"position_source":"estimate: near OpenStreetMap node/6905007361 (“Palam Vihar”, addr:full), put on the mapped line 68 m from it","confidence":"estimate","chainage_km":20.02,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0470162,28.5084294]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"station","name":"Sector 23A","order":22,"name_source":[{"id":"cab2023","title":"Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (Prime Minister of India, 7 June 2023)","url":"https://www.pmindia.gov.in/en/news_updates/cabinet-approves-metro-connectivity-from-huda-city-centre-to-cyber-city-gurugram-with-spur-to-dwarka-expressway/"}],"position_source":"estimate: near OpenStreetMap node/2733423613 (“Sector 23A”, place=suburb), put on the mapped line 307 m from it","confidence":"estimate","chainage_km":20.683,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0602307,28.5027248]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"station","name":"Sector 22","order":23,"name_source":[{"id":"cab2023","title":"Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (Prime Minister of India, 7 June 2023)","url":"https://www.pmindia.gov.in/en/news_updates/cabinet-approves-metro-connectivity-from-huda-city-centre-to-cyber-city-gurugram-with-spur-to-dwarka-expressway/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":22.155,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0747416,28.5008302]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"station","name":"Udyog Vihar Phase 4","order":24,"name_source":[{"id":"cab2023","title":"Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (Prime Minister of India, 7 June 2023)","url":"https://www.pmindia.gov.in/en/news_updates/cabinet-approves-metro-connectivity-from-huda-city-centre-to-cyber-city-gurugram-with-spur-to-dwarka-expressway/"}],"position_source":"estimate: near OpenStreetMap way/1412971484 (“Udyog Vihar Phase 4”, place=neighbourhood), put on the mapped line 211 m from it","confidence":"estimate","chainage_km":23.628,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0823285,28.4985659]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"station","name":"Udyog Vihar Phase 5","order":25,"name_source":[{"id":"cab2023","title":"Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (Prime Minister of India, 7 June 2023)","url":"https://www.pmindia.gov.in/en/news_updates/cabinet-approves-metro-connectivity-from-huda-city-centre-to-cyber-city-gurugram-with-spur-to-dwarka-expressway/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":24.463,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0887459,28.4978482]},"properties":{"metro_line":"gmrl-mcc-cyber-city","line":"main","agency":"HMRTC","corridor":"gurugram-metro-lines","corridor_name":"Millennium City Centre – Cyber City","feature":"station","name":"Cyber City","order":26,"name_source":[{"id":"cab2023","title":"Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (Prime Minister of India, 7 June 2023)","url":"https://www.pmindia.gov.in/en/news_updates/cabinet-approves-metro-connectivity-from-huda-city-centre-to-cyber-city-gurugram-with-spur-to-dwarka-expressway/"}],"position_source":"estimate: near OpenStreetMap node/13289640468 (“Cyber City”, railway=station), put on the mapped line 22 m from it","confidence":"estimate","chainage_km":25.299,"interchange":[],"note":"placed from Rapid Metro's Cyber City station on OpenStreetMap; the Cabinet's note puts the connection with Rapid Metro \"at Cyber Hub\""}}
+ ]
+}

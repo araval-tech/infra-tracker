@@ -1,0 +1,67 @@
+# Gurugram Metro, Millennium City Centre (HUDA City Centre) – Cyber City, mapped station by station
+# (src/infra_tracker/corridor_mapped.py), the way the owner approved for Delhi's Golden Line; published under the
+# owner's go of 9 December 2026 where it passes the length check. Replaces the traced line of gurugram-metro.toml (held
+# back since 9 December 2026).
+#
+# Names and order: the Union Cabinet's approval (7 June 2023, as the Prime Minister's site publishes it), which lists
+# the main corridor's 26 stations in order. Positions: OpenStreetMap maps no station of this line, so every station is
+# an estimate: at a place of its name on OpenStreetMap, put on the line where the line passes near it, or between its
+# neighbours. Line: the main corridor's works as OpenStreetMap contributors map them. The spur from Basai Village to
+# Dwarka Expressway (1.85 km, one station, Sector 101) is not drawn: the line takes the main corridor.
+id = "gurugram-metro-lines"
+title = "Gurugram Metro: Millennium City Centre – Cyber City, station by station"
+city = "Gurugram"
+area = "ncr"
+system = "gurugram-metro"
+agency = "HMRTC"
+method = "stations"
+names_credit = "the Union Cabinet's approval (7 June 2023)"
+out = "data/corridors/gurugram-metro-lines.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "cab2023"
+title = "Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (Prime Minister of India, 7 June 2023)"
+date = "2023-06-07"
+url = "https://www.pmindia.gov.in/en/news_updates/cabinet-approves-metro-connectivity-from-huda-city-centre-to-cyber-city-gurugram-with-spur-to-dwarka-expressway/"
+where = "\"Huda City Centre to Cyber City – Main corridor 26.65 26 Elevated Basai Village to Dwarka Expressway – Spur 1.85 01 Elevated Total 28.50 27\"; \"Alignment ... HUDA City Centre – Sector 45 – Cyber Park – Sector 47 – Subhash Chowk – Sector 48 – Sector 72A – Hero Honda Chowk – Udyog Vihar Phase 6 – Sector 10 – Sector 37 – Basai Village – Sector 9 – Sector 7 – Sector 4 – Sector 5 – Ashok Vihar – Sector 3 – Bajghera Road – Palam Vihar Extension – Palam Vihar – Sector 23A – Sector 22 – Udyog Vihar Phase 4 – Udyog Vihar Phase 5 – Cyber City Spur to Dwarka Expressway (Sector 101)\"; \"With yellow line station at HUDA City Centre\"; \"Connectivity of proposed line with Rapid Metro Line is at Cyber Hub\""
+
+[[lines]]
+id = "main"
+name = "Millennium City Centre – Cyber City"
+metro_line = "gmrl-mcc-cyber-city"
+official_km = 26.65
+km_source = "cab2023"
+# the main corridor's works as OpenStreetMap contributors map them ("Gurugram Metro (Millenium City Centre-Subhash
+# Chowk-Sector 4-Cyber City)"); the Cabinet's 28.50 km counts the spur too
+osm_ways = [538930414]
+structure = "elevated"
+
+stations = [
+  { name = "HUDA City Centre", source = ["cab2023"], near = "node/7018316590", interchange = ["Yellow Line"], note = "the Yellow Line's station, \"Millennium City Centre Gurugram\" since its renaming" },
+  { name = "Sector 45", source = ["cab2023"], near = "node/2718842434" },
+  { name = "Cyber Park", source = ["cab2023"], near = "node/11630908389" },
+  { name = "Sector 47", source = ["cab2023"], near = "node/312920692" },
+  { name = "Subhash Chowk", source = ["cab2023"], near = "node/6221553473" },
+  { name = "Sector 48", source = ["cab2023"], between = true, note = "OpenStreetMap's place of this name lies well off the line: spaced between its neighbours" },
+  { name = "Sector 72A", source = ["cab2023"], near = "node/2735894476" },
+  { name = "Hero Honda Chowk", source = ["cab2023"], near = "node/6088400755" },
+  { name = "Udyog Vihar Phase 6", source = ["cab2023"], between = true },
+  { name = "Sector 10", source = ["cab2023"], near = "way/125982857" },
+  { name = "Sector 37", source = ["cab2023"], between = true, note = "OpenStreetMap's place of this name lies well off the line: spaced between its neighbours" },
+  { name = "Basai Village", source = ["cab2023"], between = true, note = "where the spur to Dwarka Expressway leaves the main corridor" },
+  { name = "Sector 9", source = ["cab2023"], near = "way/190021168" },
+  { name = "Sector 7", source = ["cab2023"], between = true, note = "OpenStreetMap's place of this name lies well off the line: spaced between its neighbours" },
+  { name = "Sector 4", source = ["cab2023"], near = "way/189074115" },
+  { name = "Sector 5", source = ["cab2023"], near = "node/2733423625" },
+  { name = "Ashok Vihar", source = ["cab2023"], near = "node/7622826281" },
+  { name = "Sector 3", source = ["cab2023"], near = "node/2733423616" },
+  { name = "Bajghera Road", source = ["cab2023"], between = true },
+  { name = "Palam Vihar Extension", source = ["cab2023"], near = "node/4252796216" },
+  { name = "Palam Vihar", source = ["cab2023"], near = "node/6905007361" },
+  { name = "Sector 23A", source = ["cab2023"], near = "node/2733423613" },
+  { name = "Sector 22", source = ["cab2023"], between = true },
+  { name = "Udyog Vihar Phase 4", source = ["cab2023"], near = "way/1412971484" },
+  { name = "Udyog Vihar Phase 5", source = ["cab2023"], between = true },
+  { name = "Cyber City", source = ["cab2023"], near = "node/13289640468", note = "placed from Rapid Metro's Cyber City station on OpenStreetMap; the Cabinet's note puts the connection with Rapid Metro \"at Cyber Hub\"" },
+]

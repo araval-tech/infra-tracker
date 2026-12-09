@@ -12,6 +12,12 @@ wheels/
 
 # Local data (raw snapshots + SQLite DB); regenerate with `tracker crawl`
 data/
+# ... except the corridor drawings (`tracker corridors draw`), reused by stories and project pages; their owner-check
+# pictures and the OpenStreetMap extracts (data/osm/) stay local
+!/data/
+/data/*
+!/data/corridors/
+/data/corridors/check/
 
 # Secrets: never commit API keys (the .env.example files list variable names only)
 .env

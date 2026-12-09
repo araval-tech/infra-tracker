@@ -1,0 +1,305 @@
+# Ahmedabad Metro Phase 3: the corridors GMRC tendered in Sept–Oct 2026, drawn by `tracker corridors draw` from the
+# stations GMRC's own documents name (src/infra_tracker/corridor_draw.py). Estimated alignments, not GMRC's.
+#
+# Points, per package, in line order. A point is placed, most trusted first, by:
+#   lonlat = [lon, lat]       the owner's correction by hand (add `note` saying why)
+#   existing = "<name>"       a station already in our metro data (geo/metro-stations.geojson)
+#   match = ["a", "b"]        names to look up in OpenStreetMap instead of the point's own name
+#   estimate = {along, km, heading}   no name match: the tender length along a named road (flagged)
+#   via = "rail" | "straight"   how the stretch from the previous point is drawn (default: major roads), with
+#                             via_note saying why
+# otherwise by its own name in the local OpenStreetMap extract. `ch` is GMRC's chainage in metres where a document
+# gives one: it places a package boundary that is not found by name, and `checks` compare chainage stretches.
+# role = "end" marks a line end that is not a station ("Dead End"). Every point cites the document its name is from.
+
+id = "ahmedabad-phase3"
+title = "Ahmedabad Metro Phase 3 (estimated alignments)"
+city = "Ahmedabad"
+area = "ahmedabad"                       # data/osm/ahmedabad.json.gz (tracker corridors osm-extract)
+system = "ahmedabad-metro"               # our existing stations and lines
+bbox = [72.38, 22.90, 72.70, 23.12]      # names are matched inside this box only
+out = "data/corridors/ahmedabad-phase3.geojson"
+png_dir = "data/corridors/check"
+
+# ------------------------------------------------------------------------------------------------ documents
+[[sources]]
+id = "t1"
+title = "GMRC tender GMRC/CONS/STNS+VDCT – 1/2026, notice inviting tender"
+date = "2026-09-24"
+url = "https://www.gujaratmetrorail.com/wp-content/uploads/2026/10/20261001-NIT.pdf"
+
+[[sources]]
+id = "c1"
+title = "GMRC tender GMRC/CONS/STNS+VDCT – 1/2026, Clarification and Addendum no. 2"
+date = "2026-11-07"
+url = "https://www.gujaratmetrorail.com/wp-content/uploads/2026/11/20261107-Clarification-and-Addendum-no.-2.zip"
+where = "1. Clarification.pdf, S.N. 68: a bidder's query on General Alignment Sheet 10 (drawing DDC-P3A/B1-03-VIA-DR-50110-01) names \"DPS Bopal Station\"; GMRC answered it"
+
+[[sources]]
+id = "t2"
+title = "GMRC tender GMRC/CONS/STNS+VDCT – 2/2026, notice inviting tender"
+date = "2026-09-25"
+url = "https://www.gujaratmetrorail.com/tenders/"
+
+[[sources]]
+id = "drg2"
+title = "GMRC tender GMRC/CONS/STNS+VDCT – 2/2026, Clarification and Addendum no. 1, Annexure 5 (revised tender drawings)"
+date = "2026-11-07"
+url = "https://www.gujaratmetrorail.com/wp-content/uploads/2026/11/20261107-Clarification-and-Addendum-no.-1.zip"
+where = "drawing title block: \"12.5 km elevated viaduct from Shilaj Circle Station to Badrabad Metro Station, including (07 stations)\""
+
+[[sources]]
+id = "t3"
+title = "GMRC tender GMRC/CONS/STNS+VDCT – 3/2026, notice inviting tender"
+date = "2026-10-10"
+url = "https://www.gujaratmetrorail.com/wp-content/uploads/2026/10/20261010-NIT-STNS-VDCT-3.pdf"
+
+[[sources]]
+id = "a3"
+title = "GMRC tender GMRC/CONS/STNS+VDCT – 3/2026, Addendum no. 1"
+date = "2026-11-19"
+url = "https://www.gujaratmetrorail.com/wp-content/uploads/2026/11/20261119-Clarification-and-Addendum-no.-1-1.zip"
+where = "S.N. 29, Employer's Requirement (Functional) clause 2(i): \"6.56 km elevated viaduct from APMC Station (incl.) to New Faisal nagar Station (incl.), including construction of 05 nos. of elevated stations APMC, Vishala, Gyaspur, Piplaj and New Faisal nagar, including Sabarmati River Bridge\""
+
+[[sources]]
+id = "t4"
+title = "GMRC tender GMRC/CONS/STNS+VDCT – 4/2026, notice inviting tender"
+date = "2026-10-10"
+url = "https://www.gujaratmetrorail.com/wp-content/uploads/2026/10/20261010-NIT-STNS-VDCT-4.pdf"
+
+[[sources]]
+id = "a4"
+title = "GMRC tender GMRC/CONS/STNS+VDCT – 4/2026, Addendum no. 1"
+date = "2026-11-08"
+url = "https://www.gujaratmetrorail.com/wp-content/uploads/2026/11/20261108-Clarification-and-Addendum-no.-1.zip"
+where = "S.N. 25, ER (Functional) clause 2(i): \"11.04 km Elevated Viaduct from New Faizal Nagar station (excl.) to Bapu Nagar North station (incl.), including 10 nos. of elevated Stations viz. Vishal Nagar West, Vishal Nagar East, Prakash Nagar, Maninagar East, Hatkeshwar Circle, Amraiwadi (interchange), Rakhial, Malek Saban Lake, Bapu Nagar South and Bapu Nagar North\""
+
+[[sources]]
+id = "q4"
+title = "GMRC tender GMRC/CONS/STNS+VDCT – 4/2026, clarifications"
+date = "2026-11-08"
+url = "https://www.gujaratmetrorail.com/wp-content/uploads/2026/11/20261108-Clarification-and-Addendum-no.-1.zip"
+where = "S.N. 132: a bidder's query quoting the DPR-stage alignment drawings (DMRC, Oct 2025): \"No.5 'New Faisal Nagar' at Ch. 6370.285 m; No.15 'Bapunagar North' at Ch. 17407.931 m\"; GMRC answered \"Not pertaining to this contract\", so these chainages are used only to cut packages, not as checks"
+
+[[sources]]
+id = "t5"
+title = "GMRC tender GMRC/CONS/STNS+VDCT – 5/2026, notice inviting tender"
+date = "2026-10-10"
+url = "https://www.gujaratmetrorail.com/wp-content/uploads/2026/10/20261010-NIT-STNS-VDCT-5.pdf"
+
+[[sources]]
+id = "a5"
+title = "GMRC tender GMRC/CONS/STNS+VDCT – 5/2026, Addendum no. 1"
+date = "2026-11-19"
+url = "https://www.gujaratmetrorail.com/wp-content/uploads/2026/11/20261119-Clarification-and-Addendum-no.-1-2.zip"
+where = "S.N. 16, ER (Functional) clause 2(i): \"8.68 km Elevated Viaduct from Vadaj station (excl.) to APMC station (excl.), including 05 nos. of elevated Stations viz. Naranpura Station, Gujarat University, IIM Ahmedabad, Bimanagar and Nehru Nagar\""
+
+[[sources]]
+id = "t6"
+title = "GMRC tender GMRC/CONS/STNS+VDCT – 6/2026, notice inviting tender"
+date = "2026-10-10"
+url = "https://www.gujaratmetrorail.com/wp-content/uploads/2026/10/20261010-NIT-STNS-VDCT-6.pdf"
+
+[[sources]]
+id = "a6"
+title = "GMRC tender GMRC/CONS/STNS+VDCT – 6/2026, Addendum no. 1"
+date = "2026-11-19"
+url = "https://www.gujaratmetrorail.com/wp-content/uploads/2026/11/20261119-Clarification-and-Addendum-no.-1.zip"
+where = "S.N. 16, ER (Functional) clause 2(i): \"4.84 km Elevated Viaduct from Bapu Nagar North station (excl.) to Arihant Nagar Station (incl.), including 05 nos. of elevated Stations viz. Veer Savarkar Sports Complex, Meghani Nagar, Meena Bazar, Civil Hospital and Arihant Nagar\""
+
+[[sources]]
+id = "t7"
+title = "GMRC tender GMRC/CONS/STNS+VDCT – 7/2026, notice inviting tender"
+date = "2026-10-10"
+url = "https://www.gujaratmetrorail.com/wp-content/uploads/2026/10/20261010-NIT-STNS-VDCT-7.pdf"
+
+[[sources]]
+id = "a7"
+title = "GMRC tender GMRC/CONS/STNS+VDCT – 7/2026, Addendum no. 1"
+date = "2026-11-19"
+url = "https://www.gujaratmetrorail.com/wp-content/uploads/2026/11/20261119-Clarification-Addendum-1.zip"
+where = "S.N. 16, ER (Functional) clause 2(i): \"4.62 km Elevated Viaduct from Arihant Nagar station (excl.) to Vadaj station (incl.), including 03 nos. of elevated Stations viz. Dudheshwar, Sardar Colony and Vadaj station\", with a river bridge"
+
+[[sources]]
+id = "ddc3a"
+title = "GMRC tender GMRC/DDC/ELEV-VDCT+STNS/PH-3A/2026 (detailed design, Phase 3A), notice inviting tender"
+date = "2026-04-02"
+url = "https://www.gujaratmetrorail.com/wp-content/uploads/2026/04/20260409-NIT-1.pdf"
+where = "\"Thaltej Gam to Canal Road Metro Station, Elevated Viaduct (3.313 km), Elevated Station (3 Stations) and Metro Cum RRTS Hybrid Corridor from Godhavi to Canal Road Metro Station, Elevated Viaduct (7.505 km), Elevated Station (6 Stations)\""
+
+[[sources]]
+id = "topo3ab"
+title = "GMRC tender GMRC/TOPOGRAPHICAL SURVEY/PH-III A & B/2026, notice inviting tender"
+date = "2026-06-03"
+url = "https://www.gujaratmetrorail.com/wp-content/uploads/2026/06/20260603-NIT.pdf"
+where = "\"19.886 Km ... from Godhavi (Chainage (-) 405.00) to Badrabad dead End (Chainage 19481.228), including 12 nos. Elevated Stations ... Phase III(B) and 3.313 Km elevated viaduct from Thaltej Gam to Canal Road (Chainage (-) 540.495 to (-) 3853.547), including 3 nos. Stations ... Phase III(A)\""
+
+[[sources]]
+id = "util3b"
+title = "GMRC tender GMRC/Utility Shifting/Ph-3B/2026, notice inviting tender"
+date = "2026-08-06"
+url = "https://www.gujaratmetrorail.com/wp-content/uploads/2026/08/1.-20260806-NIT.pdf"
+where = "\"12.576 km Elevated Viaduct from Canal road (chainage 6904.984) to Bardabad Dead End (chainage 19481.228)\""
+
+[[sources]]
+id = "topo3c"
+title = "GMRC tender GMRC/TOPOGRAPHICAL SURVEY/PH-III C/2026, notice inviting tender"
+date = "2026-06-03"
+url = "https://www.gujaratmetrorail.com/wp-content/uploads/2026/06/20260603-NIT-1.pdf"
+where = "\"Ring corridor of 36.169 Km Elevated Viaduct from APMC End to APMC End (Chainage 0.000 to 36169.007), including 26 Nos. of Elevated stations\""
+
+[[sources]]
+id = "util3c"
+title = "GMRC tenders GMRC/Utility Shifting-1/Ph-3C/2026 and GMRC/Utility Shifting-2/Ph-3C/2026, notice inviting tender"
+date = "2026-08-05"
+url = "https://www.gujaratmetrorail.com/wp-content/uploads/2026/08/20260805-NIT-1.pdf"
+where = "\"(i) From APMC Station to Prakash Nagar Station (From Chainage 0.00 to 9612.332 M) (ii) From Vadaj Station to APMC Station (From Chainage 27106.277 to 36169.007 M)\"; \"from Prakash Nagar Station to Vadaj Station (From Chainage 9612.332 to 27106.77)\""
+
+# ------------------------------------------------------------------------------------------------ Thaltej Gam – Godhavi
+[[lines]]
+id = "thaltej-gam-godhavi"
+name = "Thaltej Gam – Godhavi"
+
+[[lines.packages]]
+number = 1
+tender_no = "GMRC/CONS/STNS+VDCT – 1/2026"
+title = "Construction of 10.26 km Elevated Viaduct from Thaltej Gam Dead End to Godhavi Dead End, including 8 Nos. Elevated Stations, E&M Works for Ahmedabad Metro Rail Project"
+km = 10.26
+stations = 8
+note = "GMRC names 2 of the 8 stations; the other 6 are not named in any document read"
+points = [
+  { name = "Thaltej Gam Dead End", role = "end", existing = "Thaltej Gam", source = "t1", note = "the end of the viaduct past the Blue Line's Thaltej Gam station: drawn at that station" },
+  { name = "Canal Road", match = ["Shilaj Circle", "Shilaj"], ch = -3853.547, source = ["ddc3a", "topo3ab"], note = "3.313 km from Thaltej Gam (survey chainage); package 2 starts at Shilaj Circle where GMRC's 3B utility tender starts the same stretch at Canal Road, so Canal Road is drawn at Shilaj" },
+  { name = "DPS Bopal", source = "c1", via = "rail", via_note = "GMRC calls Canal Road – Godhavi a \"Metro Cum RRTS Hybrid Corridor\" (ddc3a); the main railway runs from Shilaj past DPS Bopal (Gora Ghuma) to Godhavi" },
+  { name = "Godhavi Dead End", role = "end", source = "t1", via = "rail", via_note = "along the railway, as above" },
+]
+
+[[lines.checks]]
+from = "Thaltej Gam Dead End"
+to = "Canal Road"
+km = 3.313
+source = "topo3ab"
+
+# ------------------------------------------------------------------------------------------------ Shilaj Circle – Badrabad
+[[lines]]
+id = "shilaj-badrabad"
+name = "Shilaj Circle – Badrabad"
+
+[[lines.packages]]
+number = 2
+tender_no = "GMRC/CONS/STNS+VDCT – 2/2026"
+title = "Construction of 12.527 km Elevated Viaduct from Shilaj Circle to Badrabad Dead End, including 7 Nos. elevated Stations of Ahmedabad Metro Rail Project"
+km = 12.527
+stations = 7
+note = "GMRC names only the two ends; Badrabad is in no local map data, so its end is an estimate"
+points = [
+  { name = "Shilaj Circle", source = ["t2", "drg2"] },
+  { name = "Badrabad Dead End", role = "end", source = ["t2", "util3b"], estimate = { along = "Sardar Patel Ring Road", km = 12.527, heading = "south", note = "Badrabad is not in OpenStreetMap or GeoNames; put at the tender length along SP Ring Road from Shilaj, the road news reports say the line follows (Bopal and Shantipura cross roads, toward the Ahmedabad–Dholera Expressway). Not an official position." } },
+]
+
+# ------------------------------------------------------------------------------------------------ the ring
+[[lines]]
+id = "apmc-ring"
+name = "APMC – Vadaj – APMC ring"
+closed = true
+closing_ch = 36169.007
+
+[[lines.packages]]
+number = 3
+tender_no = "GMRC/CONS/STNS+VDCT – 3/2026"
+title = "Construction of 6.56 km Elevated Viaduct from APMC to New Faisal Nagar, including 5 Nos. Elevated Stations of Ahmedabad Metro Rail Project"
+km = 6.56
+stations = 5
+points = [
+  { name = "APMC", existing = "APMC", ch = 0.0, source = ["a3", "util3c"], note = "a new APMC station beside the Red Line's" },
+  { name = "Vishala", source = "a3" },
+  { name = "Gyaspur", source = "a3" },
+  { name = "Piplaj", source = "a3", via = "straight", via_note = "the Sabarmati River Bridge in package 3's scope (a3): the roads cross the river only by a detour" },
+  { name = "New Faisal Nagar", ch = 6370.285, source = ["a3", "q4"] },
+]
+
+[[lines.packages]]
+number = 4
+tender_no = "GMRC/CONS/STNS+VDCT – 4/2026"
+title = "Construction of 11.04 km Elevated Viaduct from Vishal Nagar West to Bapunagar North, including 10 Nos. Elevated Stations of Ahmedabad Metro Rail Project"
+km = 11.04
+stations = 10
+points = [
+  { name = "Vishal Nagar West", source = "a4" },
+  { name = "Vishal Nagar East", source = "a4" },
+  { name = "Prakash Nagar", ch = 9612.332, source = ["a4", "util3c"] },
+  { name = "Maninagar East", source = "a4" },
+  { name = "Hatkeshwar Circle", source = "a4" },
+  { name = "Amraiwadi", existing = "Amraiwadi", source = "a4", note = "interchange with the Blue Line" },
+  { name = "Rakhial", source = "a4" },
+  { name = "Malek Saban Lake", source = "a4" },
+  { name = "Bapu Nagar South", source = "a4" },
+  { name = "Bapu Nagar North", ch = 17407.931, source = ["a4", "q4"] },
+]
+
+[[lines.packages]]
+number = 6
+tender_no = "GMRC/CONS/STNS+VDCT – 6/2026"
+title = "Construction of 4.84 km Elevated Viaduct from Veer Sawarkar Sports Complex to Arihant Nagar, including 5 Nos. Elevated Stations of Ahmedabad Metro Rail Project"
+km = 4.84
+stations = 5
+points = [
+  { name = "Veer Savarkar Sports Complex", source = "a6" },
+  { name = "Meghani Nagar", source = "a6" },
+  { name = "Meena Bazar", source = "a6" },
+  { name = "Civil Hospital", source = "a6" },
+  { name = "Arihant Nagar", ch = 22247.931, source = "a6", note = "chainage derived: Bapu Nagar North's 17407.931 m (q4) plus package 6's 4.84 km; used only to cut packages 6 and 7" },
+]
+
+[[lines.packages]]
+number = 7
+tender_no = "GMRC/CONS/STNS+VDCT – 7/2026"
+title = "Construction of 4.62 km Elevated Viaduct from Dudheshwar to Vadaj, including 3 Nos. Elevated Stations of Ahmedabad Metro Rail Project"
+km = 4.62
+stations = 3
+points = [
+  { name = "Dudheshwar", source = "a7" },
+  { name = "Sardar Colony", source = "a7" },
+  { name = "Vadaj", existing = "Vadaj", ch = 27106.277, source = ["a7", "util3c"], note = "a new Vadaj station beside the Red Line's" },
+]
+
+[[lines.packages]]
+number = 5
+tender_no = "GMRC/CONS/STNS+VDCT – 5/2026"
+title = "Construction of 8.68 km Elevated Viaduct from Naranpura to Nehrunagar, including 5 Nos. Elevated Stations of Ahmedabad Metro Rail Project"
+km = 8.68
+stations = 5
+note = "runs on to APMC (excl.), where the ring closes"
+points = [
+  { name = "Naranpura", source = "a5" },
+  { name = "Gujarat University", existing = "Gujarat University Station", source = "a5", note = "interchange with the Blue Line" },
+  { name = "IIM Ahmedabad", source = "a5" },
+  { name = "Bimanagar", source = "a5" },
+  { name = "Nehru Nagar", source = "a5" },
+]
+
+[[lines.checks]]
+from = "APMC"
+to = "Prakash Nagar"
+km = 9.612
+source = "util3c"
+
+[[lines.checks]]
+from = "Prakash Nagar"
+to = "Vadaj"
+km = 17.494
+source = "util3c"
+
+[[lines.checks]]
+from = "Vadaj"
+to = "APMC"
+to_closing = true
+km = 9.063
+source = "util3c"
+
+[[lines.checks]]
+from = "APMC"
+to = "APMC"
+to_closing = true
+km = 36.169
+source = "topo3c"

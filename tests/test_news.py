@@ -246,6 +246,17 @@ def test_reads_like_a_person():
     assert "process or database talk" in whys and "same sentence shape 3 times" in whys
 
 
+def test_reported_block_note():
+    """A block built on reports carries one note: it is checked against the facts but is not counted as a hedge."""
+    art = {"headline": "X", "dek": "d", "lede": "l.", "sections": [{
+        "subhead": "The Court Fight", "note": "The court steps here come from reports of the hearings; it reportedly "
+        "took 13 months.", "paragraphs": ["It was reportedly stayed.", "The stay was reportedly lifted."],
+        "bullets": [], "table": None}]}
+    assert not [p for p in news_check.reads_like_a_person(art) if "hedges" in p["why"]]
+    probs = news_check.check_article(art, news_check.Corpus(["The stay lasted 11 days."]))
+    assert any(p["where"] == "section 1 note" and "13" in p["why"] for p in probs)
+
+
 def test_export_writes_only_approved_articles(tmp_path, monkeypatch):
     import json as _json
     from infra_tracker import db as _db, news_export, news_store

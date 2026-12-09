@@ -39,6 +39,7 @@
   .nw-facts dl { grid-template-columns: 1fr; gap: 2px; }
   .nw-facts dd { margin-bottom: 10px; }
 }
+.nw-note { font-size: 14px; color: var(--muted); font-style: italic; margin: -4px 0 10px; }
 .nw-table { overflow-x: auto; margin: 4px 0 18px; }
 .nw-table table { border-collapse: collapse; min-width: 100%; font-size: 15.5px; font-variant-numeric: tabular-nums; }
 .nw-table th, .nw-table td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }

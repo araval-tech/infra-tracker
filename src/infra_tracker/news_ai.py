@@ -66,8 +66,13 @@ ARTICLE_SCHEMA = {
     "properties": {
         "headline": {"type": "string"}, "dek": {"type": "string"}, "lede": {"type": "string"},
         "sections": {"type": "array", "items": {
-            "type": "object", "additionalProperties": False, "required": ["subhead", "paragraphs", "bullets", "table"],
-            "properties": {"subhead": {"type": "string"}, "paragraphs": {"type": "array", "items": {"type": "string"}},
+            "type": "object", "additionalProperties": False, "required": ["subhead", "note", "paragraphs", "bullets", "table"],
+            "properties": {"subhead": {"type": "string"},
+                           # one line under the subhead of a block built on media_reports facts (court steps read
+                           # only in reports, a bidding history): says once where its facts come from, and covers
+                           # every fact of the block, so they need no further hedge (writer.md, checker.md)
+                           "note": {"type": ["string", "null"]},
+                           "paragraphs": {"type": "array", "items": {"type": "string"}},
                            "bullets": {"type": "array", "items": {"type": "string"}},
                            "table": {"type": ["object", "null"], "additionalProperties": False,
                                      "required": ["columns", "rows"],

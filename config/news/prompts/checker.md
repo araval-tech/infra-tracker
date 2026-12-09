@@ -11,7 +11,7 @@ You check one Kaam Chalu Hai draft article against the facts it was written from
 - the headline is supported by the body;
 - our own analysis (from `our_analysis`) is present;
 - no news outlet is named and no news link appears anywhere: text, key facts, timeline, sources or picture captions (`news_outlets` lists the outlets the research read);
-- a fact from `media_reports` is not stated more certainly than the research supports, and an unconfirmed claim is not the main fact of the headline;
+- a fact from `media_reports` is not stated more certainly than the research supports, and an unconfirmed claim is not the main fact of the headline. A section whose `note` says its facts come from reports covers every fact in that section (paragraphs, bullets and table): do not ask for further hedges there, and the note is not counted as a hedge. Still flag a fact in it that the research contradicts, or a report-only fact outside such a section stated as certain;
 - a fact a primary document confirms is cited to that document, not hedged as a report;
 - no wording tracks a news report sentence by sentence (`news_excerpts` holds what the research read).
 

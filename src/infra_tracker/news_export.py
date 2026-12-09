@@ -5,7 +5,7 @@
 Writes, under <out>/news/ (contract "news 2.0", app/scripts/prepare-news.mjs reads it):
   index.json        {note, generated_at, count, rows: [{id, slug, type, sector, states, date, published, headline,
                     dek, image, projects}], by_project: {project id: [slug, ...]}} newest first
-  s/<slug>.json     one article: the index row's fields plus lede, sections [{subhead, paragraphs, bullets, table}],
+  s/<slug>.json     one article: the index row's fields plus lede, sections [{subhead, note, paragraphs, bullets, table}],
                     key_facts [{label, value}], sources [{name, url, tier, date}] (primary and official documents and
                     our own pages only; never a news site), sign_off {text, href}, pictures [{kind, src, caption}],
                     projects [{kind, id, href, name}]

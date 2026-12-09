@@ -98,6 +98,7 @@ export default async function Article({params}: {params: Promise<{slug: string; 
           {a.sections.map((sec, i) => (
             <section key={i} aria-labelledby={`s${i}`}>
               <h2 id={`s${i}`}>{sec.subhead}</h2>
+              {sec.note ? <p className="nw-note">{sec.note}</p> : null}
               {sec.paragraphs.map((p, j) => (
                 <p key={j}>{p}</p>
               ))}

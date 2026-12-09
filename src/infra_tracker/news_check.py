@@ -180,6 +180,8 @@ def article_texts(article: dict) -> list[tuple[str, str]]:
            ("lede", article.get("lede") or "")]
     for i, s in enumerate(article.get("sections") or [], 1):
         out.append((f"section {i} subhead", s.get("subhead") or ""))
+        if s.get("note"):
+            out.append((f"section {i} note", s["note"]))
         for j, p in enumerate(s.get("paragraphs") or [], 1):
             out.append((f"section {i} paragraph {j}", p))
         for j, b in enumerate(s.get("bullets") or [], 1):

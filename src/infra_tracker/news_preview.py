@@ -62,7 +62,7 @@ aside.facts dl{display:grid;grid-template-columns:minmax(120px,40%) 1fr;gap:4px 
 .sources li,.pages li{font-size:15px;margin:3px 0}.tier{font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px;color:var(--muted)}
 details.review{margin-top:22px;background:#f2efe2;border-radius:8px;padding:10px 14px;font-size:14px}details.review summary{cursor:pointer;font-weight:700}
 .ok{color:#2f855a;font-weight:700}.bad{color:#a8231f;font-weight:700}
-.bul{margin:4px 0 12px;padding-left:22px}.bul li{margin:2px 0}
+.note{font-size:14px;color:#6b6a5e;font-style:italic;margin:-4px 0 10px}.bul{margin:4px 0 12px;padding-left:22px}.bul li{margin:2px 0}
 .tbl{overflow-x:auto;margin:8px 0 16px}.tbl table{border-collapse:collapse;font-size:16px;min-width:100%}
 .tbl th,.tbl td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;white-space:nowrap}
 .tbl th{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
@@ -255,6 +255,8 @@ def article_html(story: dict, row: dict, research: dict | None, pics: dict, *, a
     rest = [k for k in order[1:]]
     for i, s in enumerate(a.get("sections") or []):
         out.append(f"<h2>{esc(s['subhead'])}</h2>")
+        if s.get("note"):
+            out.append(f"<p class=\"note\">{esc(s['note'])}</p>")
         out += [_p(p) for p in s.get("paragraphs") or []]
         if s.get("bullets"):
             out.append("<ul class=\"bul\">" + "".join(f"<li>{esc(b)}</li>" for b in s["bullets"]) + "</ul>")

@@ -13,7 +13,7 @@ export type NewsRow = {
   image: string | null;
   projects: {kind: string; id: string}[];
 };
-export type NewsSection = {subhead: string; paragraphs: string[]; bullets: string[]; table: {columns: string[]; rows: string[][]} | null};
+export type NewsSection = {subhead: string; /** where a block's facts come from, when they were read only in reports */ note?: string | null; paragraphs: string[]; bullets: string[]; table: {columns: string[]; rows: string[][]} | null};
 export type NewsArticle = Omit<NewsRow, 'projects'> & {
   lede: string;
   sections: NewsSection[];

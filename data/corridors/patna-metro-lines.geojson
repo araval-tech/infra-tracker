@@ -1,0 +1,388 @@
+{
+ "type": "FeatureCollection",
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "estimated": true,
+ "method": "stations",
+ "spec": "config/corridor_drawings/patna-metro-lines.toml",
+ "names_credit": "PMRCL (the EIA DMRC prepared for it, 2020)",
+ "lines": [
+  {
+   "id": "1",
+   "metro_line": "pmrcl-red-line",
+   "name": "Corridor 1 (Red Line): Danapur – Khemni Chak",
+   "official_km": 17.933,
+   "km_source": [
+    "eia2020"
+   ],
+   "drawn_km": 17.103,
+   "diff_pct": -4.6,
+   "check": "ok",
+   "km_by_kind": {
+    "osm": 17.102
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Danapur",
+     "name_source": [
+      "eia2020"
+     ],
+     "position_source": "estimate: where OpenStreetMap way 1580077350 ends (the line as its contributors map it ends there)",
+     "confidence": "estimate",
+     "chainage_km": 0.0,
+     "off_line_m": 0
+    },
+    {
+     "order": 2,
+     "name": "Saguna Mor",
+     "name_source": [
+      "eia2020"
+     ],
+     "position_source": "estimate: 0.939 km along the drawn line after Danapur, the official distance between them (eia2020)",
+     "confidence": "estimate",
+     "chainage_km": 0.939,
+     "off_line_m": 0
+    },
+    {
+     "order": 3,
+     "name": "RPS Mor",
+     "name_source": [
+      "eia2020"
+     ],
+     "position_source": "estimate: 0.853 km along the drawn line after Saguna Mor, the official distance between them (eia2020)",
+     "confidence": "estimate",
+     "chainage_km": 1.792,
+     "off_line_m": 0
+    },
+    {
+     "order": 4,
+     "name": "Patliputra",
+     "name_source": [
+      "eia2020"
+     ],
+     "position_source": "estimate: 0.763 km along the drawn line after RPS Mor, the official distance between them (eia2020)",
+     "confidence": "estimate",
+     "chainage_km": 2.555,
+     "off_line_m": 0
+    },
+    {
+     "order": 5,
+     "name": "Rukanpura",
+     "name_source": [
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944685940 (proposed, named “Rukanpura Station”)",
+     "confidence": "osm",
+     "chainage_km": 4.76,
+     "off_line_m": 0
+    },
+    {
+     "order": 6,
+     "name": "Raja Bazar",
+     "name_source": [
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944686557 (proposed, named “Raja Bazar Station”)",
+     "confidence": "osm",
+     "chainage_km": 6.344,
+     "off_line_m": 0
+    },
+    {
+     "order": 7,
+     "name": "Zoo",
+     "name_source": [
+      "eia2020"
+     ],
+     "position_source": "estimate: 2.23 km along the drawn line after Raja Bazar, the official distance between them (eia2020)",
+     "confidence": "estimate",
+     "chainage_km": 8.574,
+     "off_line_m": 0
+    },
+    {
+     "order": 8,
+     "name": "Vikas Bhawan",
+     "name_source": [
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944685679 (proposed, named “Vikas Bhawan Station”)",
+     "confidence": "osm",
+     "chainage_km": 9.197,
+     "off_line_m": 3
+    },
+    {
+     "order": 9,
+     "name": "Vidyut Bhawan",
+     "name_source": [
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944686142 (proposed, named “Vidyut Bhawan Station”)",
+     "confidence": "osm",
+     "chainage_km": 10.337,
+     "off_line_m": 2
+    },
+    {
+     "order": 10,
+     "name": "Patna Station",
+     "name_source": [
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944686760 (proposed, named “Patna Junction Station”)",
+     "confidence": "osm",
+     "chainage_km": 11.865,
+     "off_line_m": 13
+    },
+    {
+     "order": 11,
+     "name": "Mithapur",
+     "name_source": [
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944685880 (proposed, named “Mithapur Station”)",
+     "confidence": "osm",
+     "chainage_km": 13.943,
+     "off_line_m": 2
+    },
+    {
+     "order": 12,
+     "name": "Ramkrishna Nagar",
+     "name_source": [
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944686341 (proposed, named “Ramkrishna Nagar Station”)",
+     "confidence": "osm",
+     "chainage_km": 14.991,
+     "off_line_m": 21
+    },
+    {
+     "order": 13,
+     "name": "Jaganpura",
+     "name_source": [
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944686960 (proposed, named “Jaganpura Station”)",
+     "confidence": "osm",
+     "chainage_km": 15.954,
+     "off_line_m": 2
+    },
+    {
+     "order": 14,
+     "name": "Khemni Chak",
+     "name_source": [
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944666582 (station/subway, named “Khemnichak”)",
+     "confidence": "osm",
+     "chainage_km": 17.105,
+     "off_line_m": 20
+    }
+   ]
+  },
+  {
+   "id": "2",
+   "metro_line": "pmrcl-blue-line",
+   "name": "Corridor 2 (Blue Line): Patna Station – New ISBT",
+   "official_km": 14.564,
+   "km_source": [
+    "eia2020"
+   ],
+   "drawn_km": 13.793,
+   "diff_pct": -5.3,
+   "check": "ok",
+   "km_by_kind": {
+    "osm": 8.066,
+    "estimate": 0.443,
+    "track": 5.284
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Patna Station",
+     "name_source": [
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944686760 (proposed, named “Patna Junction Station”)",
+     "confidence": "osm",
+     "chainage_km": 0.0,
+     "off_line_m": 17
+    },
+    {
+     "order": 2,
+     "name": "Akashwani",
+     "name_source": [
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944686084 (proposed, named “Akashvani Station”)",
+     "confidence": "osm",
+     "chainage_km": 0.786,
+     "off_line_m": 2
+    },
+    {
+     "order": 3,
+     "name": "Gandhi Maidan",
+     "name_source": [
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944686499 (proposed, named “Gandhi Maidan Station”)",
+     "confidence": "osm",
+     "chainage_km": 2.085,
+     "off_line_m": 0
+    },
+    {
+     "order": 4,
+     "name": "PMCH",
+     "name_source": [
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944687165 (proposed, named “PMCH Station”)",
+     "confidence": "osm",
+     "chainage_km": 3.261,
+     "off_line_m": 3
+    },
+    {
+     "order": 5,
+     "name": "Patna University",
+     "name_source": [
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944685623 (proposed, named “University Station”)",
+     "confidence": "osm",
+     "chainage_km": 4.556,
+     "off_line_m": 1
+    },
+    {
+     "order": 6,
+     "name": "Main Ul Haq",
+     "name_source": [
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944686703 (construction/station, named “Moin-ul-Haq Stadium”)",
+     "confidence": "osm",
+     "chainage_km": 6.153,
+     "off_line_m": 8
+    },
+    {
+     "order": 7,
+     "name": "Rajendra Nagar",
+     "name_source": [
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944686284 (construction/station, named “Rajendra Nagar Station”)",
+     "confidence": "osm",
+     "chainage_km": 7.075,
+     "off_line_m": 11
+    },
+    {
+     "order": 8,
+     "name": "Malahi Pakri",
+     "name_source": [
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/13234324383 (station/subway, named “Malahi Pakri”)",
+     "confidence": "osm",
+     "chainage_km": 8.505,
+     "off_line_m": 0
+    },
+    {
+     "order": 9,
+     "name": "Khemni Chak",
+     "name_source": [
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944666582 (station/subway, named “Khemnichak”)",
+     "confidence": "osm",
+     "chainage_km": 10.026,
+     "off_line_m": 12
+    },
+    {
+     "order": 10,
+     "name": "Bhootnath",
+     "name_source": [
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944687362 (station/subway, named “Bhootnath”)",
+     "confidence": "osm",
+     "chainage_km": 11.039,
+     "off_line_m": 2
+    },
+    {
+     "order": 11,
+     "name": "Zero Mile",
+     "name_source": [
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944685821 (station/subway, named “Zero Mile”)",
+     "confidence": "osm",
+     "chainage_km": 12.362,
+     "off_line_m": 2
+    },
+    {
+     "order": 12,
+     "name": "New ISBT",
+     "name_source": [
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/13234324356 (station/subway, named “Patliputra Bus Terminal”)",
+     "confidence": "osm",
+     "chainage_km": 13.788,
+     "off_line_m": 2
+    }
+   ]
+  }
+ ],
+ "features": [
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[85.041017,25.633297],[85.041085,25.631173],[85.041184,25.629215],[85.041389,25.624173],[85.041525,25.623779],[85.041822,25.62328],[85.042471,25.622728],[85.044776,25.620919],[85.046985,25.619153],[85.050049,25.616728],[85.052599,25.614705],[85.05338,25.614221],[85.053984,25.613861],[85.054746,25.613238],[85.0568,25.611721],[85.057125,25.611576],[85.058456,25.61107],[85.0601,25.610472],[85.061117,25.61001],[85.062787,25.609127],[85.06542,25.608214],[85.069284,25.60674],[85.070065,25.606445],[85.070561,25.606302],[85.07109,25.606222],[85.072043,25.606116]]},"properties":{"metro_line":"pmrcl-red-line","line":"1","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 1 (Red Line): Danapur – Khemni Chak","feature":"segment","piece":1,"kind":"osm","from":"Danapur","to":"Rukanpura","source":"OpenStreetMap contributors (works or proposal): ways 1580077350, 851795113, 1442330706","structure":null,"estimated":true,"basis":"osm","drawn_km":4.76}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[85.072043,25.606116],[85.072134,25.606106],[85.075963,25.605702],[85.078149,25.605468],[85.078285,25.605454],[85.078412,25.605438],[85.086359,25.604592],[85.087637,25.604428]]},"properties":{"metro_line":"pmrcl-red-line","line":"1","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 1 (Red Line): Danapur – Khemni Chak","feature":"segment","piece":2,"kind":"osm","from":"Rukanpura","to":"Raja Bazar","source":"OpenStreetMap contributors (works or proposal): ways 1580077350, 851795113, 1442330706","structure":null,"estimated":true,"basis":"osm","drawn_km":1.575}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[85.087637,25.604428],[85.087712,25.604419],[85.093164,25.604258],[85.097056,25.604094],[85.1005,25.603934],[85.103297,25.603857],[85.108198,25.603608],[85.109024,25.603566],[85.110526,25.603581],[85.111309,25.603656],[85.111835,25.603847],[85.113788,25.605027],[85.115335,25.605937]]},"properties":{"metro_line":"pmrcl-red-line","line":"1","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 1 (Red Line): Danapur – Khemni Chak","feature":"segment","piece":3,"kind":"osm","from":"Raja Bazar","to":"Vikas Bhawan","source":"OpenStreetMap contributors (works or proposal): ways 1580077350, 851795113, 1442330706","structure":null,"estimated":true,"basis":"osm","drawn_km":2.854}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[85.115335,25.605937],[85.116945,25.606884],[85.117435,25.607166],[85.124817,25.610262],[85.125538,25.610445]]},"properties":{"metro_line":"pmrcl-red-line","line":"1","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 1 (Red Line): Danapur – Khemni Chak","feature":"segment","piece":4,"kind":"osm","from":"Vikas Bhawan","to":"Vidyut Bhawan","source":"OpenStreetMap contributors (works or proposal): ways 1580077350, 851795113, 1442330706","structure":null,"estimated":true,"basis":"osm","drawn_km":1.142}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[85.125538,25.610445],[85.125729,25.610494],[85.128143,25.610755],[85.129967,25.610924],[85.131662,25.610784],[85.134591,25.610029],[85.13583,25.609081],[85.136726,25.608017],[85.136951,25.607166],[85.137209,25.606382],[85.13702,25.605459]]},"properties":{"metro_line":"pmrcl-red-line","line":"1","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 1 (Red Line): Danapur – Khemni Chak","feature":"segment","piece":5,"kind":"osm","from":"Vidyut Bhawan","to":"Patna Station","source":"OpenStreetMap contributors (works or proposal): ways 1580077350, 851795113, 1442330706","structure":null,"estimated":true,"basis":"osm","drawn_km":1.528}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[85.13702,25.605459],[85.136908,25.604911],[85.13679,25.604234],[85.136753,25.603713],[85.136802,25.603212],[85.137022,25.598737],[85.13707,25.597755],[85.137083,25.597488],[85.137032,25.596673],[85.136822,25.595584],[85.135481,25.590775],[85.135154,25.589468],[85.134398,25.587092]]},"properties":{"metro_line":"pmrcl-red-line","line":"1","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 1 (Red Line): Danapur – Khemni Chak","feature":"segment","piece":6,"kind":"osm","from":"Patna Station","to":"Mithapur","source":"OpenStreetMap contributors (works or proposal): ways 1580077350, 851795113, 1442330706","structure":null,"estimated":true,"basis":"osm","drawn_km":2.078}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[85.134398,25.587092],[85.134322,25.586855],[85.134088,25.586183],[85.134111,25.585723],[85.134198,25.585292],[85.134531,25.585009],[85.135148,25.584897],[85.135542,25.584852],[85.137699,25.584873],[85.137985,25.584816],[85.138261,25.584772],[85.138794,25.584706],[85.141571,25.584387],[85.142312,25.584305]]},"properties":{"metro_line":"pmrcl-red-line","line":"1","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 1 (Red Line): Danapur – Khemni Chak","feature":"segment","piece":7,"kind":"osm","from":"Mithapur","to":"Ramkrishna Nagar","source":"OpenStreetMap contributors (works or proposal): ways 1580077350, 851795113, 1442330706","structure":null,"estimated":true,"basis":"osm","drawn_km":1.038}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[85.142312,25.584305],[85.143704,25.58415],[85.145614,25.583936],[85.146992,25.583785],[85.147309,25.583759],[85.147602,25.583757],[85.147912,25.583762],[85.14921,25.583859],[85.151651,25.583907],[85.151856,25.583924]]},"properties":{"metro_line":"pmrcl-red-line","line":"1","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 1 (Red Line): Danapur – Khemni Chak","feature":"segment","piece":8,"kind":"osm","from":"Ramkrishna Nagar","to":"Jaganpura","source":"OpenStreetMap contributors (works or proposal): ways 1580077350, 851795113, 1442330706","structure":null,"estimated":true,"basis":"osm","drawn_km":0.961}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[85.151856,25.583924],[85.153271,25.584037],[85.156131,25.584278],[85.157247,25.584362],[85.158892,25.58449],[85.159166,25.584513],[85.162142,25.584755],[85.162616,25.584791],[85.163437,25.58486]]},"properties":{"metro_line":"pmrcl-red-line","line":"1","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 1 (Red Line): Danapur – Khemni Chak","feature":"segment","piece":9,"kind":"osm","from":"Jaganpura","to":"Khemni Chak","source":"OpenStreetMap contributors (works or proposal): ways 1580077350, 851795113, 1442330706","structure":null,"estimated":true,"basis":"osm","drawn_km":1.166}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.0410167,25.6332974]},"properties":{"metro_line":"pmrcl-red-line","line":"1","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 1 (Red Line): Danapur – Khemni Chak","feature":"station","name":"Danapur","order":1,"name_source":[{"id":"eia2020","title":"DMRC for PMRCL: Environmental Impact Assessment of Danapur - Mithapur - Khemni Chak and Patna Station - New ISBT corridors of Patna Metro (Updated, July 2020), disclosed by JICA","url":"https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/tn44q1000001209u-att/tn44q100000120ct.pdf"}],"position_source":"estimate: where OpenStreetMap way 1580077350 ends (the line as its contributors map it ends there)","confidence":"estimate","chainage_km":0.0,"interchange":[],"note":"where OpenStreetMap's ways of the line begin (the dead end is 350 m before the station, eia2020)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.0413611,25.6248582]},"properties":{"metro_line":"pmrcl-red-line","line":"1","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 1 (Red Line): Danapur – Khemni Chak","feature":"station","name":"Saguna Mor","order":2,"name_source":[{"id":"eia2020","title":"DMRC for PMRCL: Environmental Impact Assessment of Danapur - Mithapur - Khemni Chak and Patna Station - New ISBT corridors of Patna Metro (Updated, July 2020), disclosed by JICA","url":"https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/tn44q1000001209u-att/tn44q100000120ct.pdf"}],"position_source":"estimate: 0.939 km along the drawn line after Danapur, the official distance between them (eia2020)","confidence":"estimate","chainage_km":0.939,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.0468064,25.6192958]},"properties":{"metro_line":"pmrcl-red-line","line":"1","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 1 (Red Line): Danapur – Khemni Chak","feature":"station","name":"RPS Mor","order":3,"name_source":[{"id":"eia2020","title":"DMRC for PMRCL: Environmental Impact Assessment of Danapur - Mithapur - Khemni Chak and Patna Station - New ISBT corridors of Patna Metro (Updated, July 2020), disclosed by JICA","url":"https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/tn44q1000001209u-att/tn44q100000120ct.pdf"}],"position_source":"estimate: 0.853 km along the drawn line after Saguna Mor, the official distance between them (eia2020)","confidence":"estimate","chainage_km":1.792,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.0525223,25.6147658]},"properties":{"metro_line":"pmrcl-red-line","line":"1","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 1 (Red Line): Danapur – Khemni Chak","feature":"station","name":"Patliputra","order":4,"name_source":[{"id":"eia2020","title":"DMRC for PMRCL: Environmental Impact Assessment of Danapur - Mithapur - Khemni Chak and Patna Station - New ISBT corridors of Patna Metro (Updated, July 2020), disclosed by JICA","url":"https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/tn44q1000001209u-att/tn44q100000120ct.pdf"}],"position_source":"estimate: 0.763 km along the drawn line after RPS Mor, the official distance between them (eia2020)","confidence":"estimate","chainage_km":2.555,"interchange":[],"note":"elevated, before the ramp down (OpenStreetMap maps the ramp, node/7944685562, not the station)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.0721336,25.6061061]},"properties":{"metro_line":"pmrcl-red-line","line":"1","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 1 (Red Line): Danapur – Khemni Chak","feature":"station","name":"Rukanpura","order":5,"name_source":[{"id":"eia2020","title":"DMRC for PMRCL: Environmental Impact Assessment of Danapur - Mithapur - Khemni Chak and Patna Station - New ISBT corridors of Patna Metro (Updated, July 2020), disclosed by JICA","url":"https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/tn44q1000001209u-att/tn44q100000120ct.pdf"}],"position_source":"OpenStreetMap node/7944685940 (proposed, named “Rukanpura Station”)","confidence":"osm","chainage_km":4.76,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.0877116,25.6044188]},"properties":{"metro_line":"pmrcl-red-line","line":"1","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 1 (Red Line): Danapur – Khemni Chak","feature":"station","name":"Raja Bazar","order":6,"name_source":[{"id":"eia2020","title":"DMRC for PMRCL: Environmental Impact Assessment of Danapur - Mithapur - Khemni Chak and Patna Station - New ISBT corridors of Patna Metro (Updated, July 2020), disclosed by JICA","url":"https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/tn44q1000001209u-att/tn44q100000120ct.pdf"}],"position_source":"OpenStreetMap node/7944686557 (proposed, named “Raja Bazar Station”)","confidence":"osm","chainage_km":6.344,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.109941,25.6035752]},"properties":{"metro_line":"pmrcl-red-line","line":"1","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 1 (Red Line): Danapur – Khemni Chak","feature":"station","name":"Zoo","order":7,"name_source":[{"id":"eia2020","title":"DMRC for PMRCL: Environmental Impact Assessment of Danapur - Mithapur - Khemni Chak and Patna Station - New ISBT corridors of Patna Metro (Updated, July 2020), disclosed by JICA","url":"https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/tn44q1000001209u-att/tn44q100000120ct.pdf"}],"position_source":"estimate: 2.23 km along the drawn line after Raja Bazar, the official distance between them (eia2020)","confidence":"estimate","chainage_km":8.574,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.1153649,25.6059851]},"properties":{"metro_line":"pmrcl-red-line","line":"1","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 1 (Red Line): Danapur – Khemni Chak","feature":"station","name":"Vikas Bhawan","order":8,"name_source":[{"id":"eia2020","title":"DMRC for PMRCL: Environmental Impact Assessment of Danapur - Mithapur - Khemni Chak and Patna Station - New ISBT corridors of Patna Metro (Updated, July 2020), disclosed by JICA","url":"https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/tn44q1000001209u-att/tn44q100000120ct.pdf"}],"position_source":"OpenStreetMap node/7944685679 (proposed, named “Vikas Bhawan Station”)","confidence":"osm","chainage_km":9.197,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.1255896,25.6104744]},"properties":{"metro_line":"pmrcl-red-line","line":"1","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 1 (Red Line): Danapur – Khemni Chak","feature":"station","name":"Vidyut Bhawan","order":9,"name_source":[{"id":"eia2020","title":"DMRC for PMRCL: Environmental Impact Assessment of Danapur - Mithapur - Khemni Chak and Patna Station - New ISBT corridors of Patna Metro (Updated, July 2020), disclosed by JICA","url":"https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/tn44q1000001209u-att/tn44q100000120ct.pdf"}],"position_source":"OpenStreetMap node/7944686142 (proposed, named “Vidyut Bhawan Station”)","confidence":"osm","chainage_km":10.337,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.1371369,25.6053756]},"properties":{"metro_line":"pmrcl-red-line","line":"1","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 1 (Red Line): Danapur – Khemni Chak","feature":"station","name":"Patna Station","order":10,"name_source":[{"id":"eia2020","title":"DMRC for PMRCL: Environmental Impact Assessment of Danapur - Mithapur - Khemni Chak and Patna Station - New ISBT corridors of Patna Metro (Updated, July 2020), disclosed by JICA","url":"https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/tn44q1000001209u-att/tn44q100000120ct.pdf"}],"position_source":"OpenStreetMap node/7944686760 (proposed, named “Patna Junction Station”)","confidence":"osm","chainage_km":11.865,"interchange":["Corridor 2 (Blue Line)"],"note":"\"Patna Junction Station\" on OpenStreetMap; an interchange with Corridor 2 (eia2020)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.1343363,25.5869507]},"properties":{"metro_line":"pmrcl-red-line","line":"1","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 1 (Red Line): Danapur – Khemni Chak","feature":"station","name":"Mithapur","order":11,"name_source":[{"id":"eia2020","title":"DMRC for PMRCL: Environmental Impact Assessment of Danapur - Mithapur - Khemni Chak and Patna Station - New ISBT corridors of Patna Metro (Updated, July 2020), disclosed by JICA","url":"https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/tn44q1000001209u-att/tn44q100000120ct.pdf"}],"position_source":"OpenStreetMap node/7944685880 (proposed, named “Mithapur Station”)","confidence":"osm","chainage_km":13.943,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.1424536,25.5841017]},"properties":{"metro_line":"pmrcl-red-line","line":"1","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 1 (Red Line): Danapur – Khemni Chak","feature":"station","name":"Ramkrishna Nagar","order":12,"name_source":[{"id":"eia2020","title":"DMRC for PMRCL: Environmental Impact Assessment of Danapur - Mithapur - Khemni Chak and Patna Station - New ISBT corridors of Patna Metro (Updated, July 2020), disclosed by JICA","url":"https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/tn44q1000001209u-att/tn44q100000120ct.pdf"}],"position_source":"OpenStreetMap node/7944686341 (proposed, named “Ramkrishna Nagar Station”)","confidence":"osm","chainage_km":14.991,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.1520139,25.5839202]},"properties":{"metro_line":"pmrcl-red-line","line":"1","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 1 (Red Line): Danapur – Khemni Chak","feature":"station","name":"Jaganpura","order":13,"name_source":[{"id":"eia2020","title":"DMRC for PMRCL: Environmental Impact Assessment of Danapur - Mithapur - Khemni Chak and Patna Station - New ISBT corridors of Patna Metro (Updated, July 2020), disclosed by JICA","url":"https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/tn44q1000001209u-att/tn44q100000120ct.pdf"}],"position_source":"OpenStreetMap node/7944686960 (proposed, named “Jaganpura Station”)","confidence":"osm","chainage_km":15.954,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.1635946,25.5847457]},"properties":{"metro_line":"pmrcl-red-line","line":"1","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 1 (Red Line): Danapur – Khemni Chak","feature":"station","name":"Khemni Chak","order":14,"name_source":[{"id":"eia2020","title":"DMRC for PMRCL: Environmental Impact Assessment of Danapur - Mithapur - Khemni Chak and Patna Station - New ISBT corridors of Patna Metro (Updated, July 2020), disclosed by JICA","url":"https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/tn44q1000001209u-att/tn44q100000120ct.pdf"}],"position_source":"OpenStreetMap node/7944666582 (station/subway, named “Khemnichak”)","confidence":"osm","chainage_km":17.105,"interchange":["Corridor 2 (Blue Line)"],"note":"\"Khemnichak\" on OpenStreetMap; an interchange with Corridor 2 (eia2020)"}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[85.137258,25.605487],[85.137525,25.606524],[85.137541,25.60687],[85.137777,25.607872],[85.13782,25.608743],[85.137753,25.609697],[85.137732,25.609935],[85.137858,25.610489],[85.13852,25.611952],[85.138767,25.612463]]},"properties":{"metro_line":"pmrcl-blue-line","line":"2","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 2 (Blue Line): Patna Station – New ISBT","feature":"segment","piece":1,"kind":"osm","from":"Patna Station","to":"Akashwani","source":"OpenStreetMap contributors (works or proposal): way 911898462","structure":null,"estimated":true,"basis":"osm","drawn_km":0.801}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[85.138767,25.612463],[85.139007,25.61296],[85.139293,25.613691],[85.139854,25.615389],[85.140542,25.617471],[85.140902,25.618189],[85.141413,25.618771],[85.141955,25.619242],[85.142334,25.61942],[85.142798,25.619539],[85.143676,25.619583],[85.144638,25.619472],[85.146466,25.619076]]},"properties":{"metro_line":"pmrcl-blue-line","line":"2","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 2 (Blue Line): Patna Station – New ISBT","feature":"segment","piece":2,"kind":"osm","from":"Akashwani","to":"Gandhi Maidan","source":"OpenStreetMap contributors (works or proposal): way 911898462","structure":null,"estimated":true,"basis":"osm","drawn_km":1.296}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[85.146466,25.619076],[85.147409,25.618872],[85.148259,25.618727],[85.148898,25.618741],[85.149515,25.618794],[85.153216,25.619273],[85.154863,25.61946],[85.156016,25.619743],[85.156553,25.619767],[85.157106,25.619755],[85.157838,25.619724],[85.15801,25.619713]]},"properties":{"metro_line":"pmrcl-blue-line","line":"2","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 2 (Blue Line): Patna Station – New ISBT","feature":"segment","piece":3,"kind":"osm","from":"Gandhi Maidan","to":"PMCH","source":"OpenStreetMap contributors (works or proposal): way 911898462","structure":null,"estimated":true,"basis":"osm","drawn_km":1.171}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[85.15801,25.619713],[85.158017,25.619713],[85.158147,25.619704],[85.160264,25.619374],[85.161832,25.619151],[85.161992,25.619128],[85.162395,25.61906],[85.16405,25.618782],[85.165367,25.618485],[85.166485,25.618127],[85.167102,25.617981],[85.169228,25.617479],[85.170593,25.617124]]},"properties":{"metro_line":"pmrcl-blue-line","line":"2","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 2 (Blue Line): Patna Station – New ISBT","feature":"segment","piece":4,"kind":"osm","from":"PMCH","to":"Patna University","source":"OpenStreetMap contributors (works or proposal): way 911898462","structure":null,"estimated":true,"basis":"osm","drawn_km":1.296}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[85.170593,25.617124],[85.172281,25.616685],[85.172541,25.616468],[85.172705,25.616231],[85.172831,25.615907],[85.172882,25.615602],[85.172909,25.614083],[85.17285,25.613611],[85.172625,25.612429],[85.172196,25.612095],[85.171573,25.61179],[85.171123,25.611621],[85.170511,25.611471],[85.16799,25.61119],[85.167446,25.611105],[85.167073,25.610923],[85.166738,25.61065],[85.166553,25.610221],[85.166394,25.609373],[85.166316,25.608144],[85.166313,25.608093]]},"properties":{"metro_line":"pmrcl-blue-line","line":"2","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 2 (Blue Line): Patna Station – New ISBT","feature":"segment","piece":5,"kind":"osm","from":"Patna University","to":"Main Ul Haq","source":"OpenStreetMap contributors (works or proposal): way 911898462","structure":null,"estimated":true,"basis":"osm","drawn_km":1.598}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[85.166313,25.608093],[85.16623,25.606724],[85.165512,25.603081],[85.16541,25.602659],[85.165222,25.602362],[85.164863,25.602191],[85.164439,25.602117],[85.163962,25.60213],[85.163434,25.602176],[85.16339,25.60218],[85.162621,25.602219],[85.162602,25.60222]]},"properties":{"metro_line":"pmrcl-blue-line","line":"2","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 2 (Blue Line): Patna Station – New ISBT","feature":"segment","piece":6,"kind":"osm","from":"Main Ul Haq","to":"Rajendra Nagar","source":"OpenStreetMap contributors (works or proposal): way 911898462","structure":null,"estimated":true,"basis":"osm","drawn_km":0.919}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[85.162602,25.60222],[85.16222,25.60224],[85.161126,25.602357],[85.159364,25.602613],[85.159135,25.60263],[85.158896,25.602618],[85.158536,25.602517],[85.158337,25.602261],[85.158285,25.602099],[85.158255,25.601937],[85.158033,25.600337],[85.157661,25.597463]]},"properties":{"metro_line":"pmrcl-blue-line","line":"2","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 2 (Blue Line): Patna Station – New ISBT","feature":"segment","piece":7,"kind":"osm","from":"Rajendra Nagar","to":"end of OpenStreetMap way 911898462","source":"OpenStreetMap contributors (works or proposal): way 911898462","structure":null,"estimated":true,"basis":"osm","drawn_km":0.985}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[85.157661,25.597463],[85.1576417,25.597325],[85.1576205,25.597175],[85.1575973,25.5970145],[85.1575723,25.5968447],[85.1575458,25.5966669],[85.157518,25.596482],[85.1574892,25.5962913],[85.1574597,25.5960958],[85.1574298,25.5958969],[85.1573996,25.5956955],[85.1573695,25.5954929],[85.1573397,25.5952901],[85.1573105,25.5950884],[85.1572821,25.5948888],[85.1572548,25.5946926],[85.1572289,25.5945008],[85.1572046,25.5943147],[85.1571822,25.5941353],[85.1571619,25.5939638],[85.1571441,25.5938014],[85.1571289,25.5936491],[85.1571167,25.5935082]]},"properties":{"metro_line":"pmrcl-blue-line","line":"2","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 2 (Blue Line): Patna Station – New ISBT","feature":"segment","piece":8,"kind":"estimate","from":"end of OpenStreetMap way 911898462","to":"Malahi Pakri","source":"our estimate","structure":"underground","estimated":true,"basis":"estimate","drawn_km":0.443}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[85.1571167,25.5935082],[85.15708,25.592907],[85.157088,25.591927],[85.157084,25.591357],[85.157036,25.590585],[85.157026,25.590062],[85.157076,25.58899],[85.157105,25.588634],[85.157178,25.588315],[85.157282,25.588004],[85.157665,25.587118],[85.157992,25.586137],[85.158247,25.585343],[85.15832,25.585113],[85.158497,25.584782],[85.158739,25.584604],[85.158988,25.58446],[85.159337,25.584347],[85.159635,25.584323],[85.160014,25.584342],[85.16095,25.584427],[85.162406,25.584536],[85.163601,25.584638],[85.163631,25.58464]]},"properties":{"metro_line":"pmrcl-blue-line","line":"2","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 2 (Blue Line): Patna Station – New ISBT","feature":"segment","piece":9,"kind":"track","from":"Malahi Pakri","to":"Khemni Chak","source":"OpenStreetMap contributors (finished track): ways 1442310561, 1442330712","structure":null,"estimated":true,"basis":"osm","drawn_km":1.524}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[85.163631,25.58464],[85.165263,25.584781],[85.167774,25.584997],[85.16832,25.585043],[85.168591,25.585086],[85.169596,25.585291],[85.170531,25.585438],[85.173576,25.585454],[85.173612,25.585454]]},"properties":{"metro_line":"pmrcl-blue-line","line":"2","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 2 (Blue Line): Patna Station – New ISBT","feature":"segment","piece":10,"kind":"track","from":"Khemni Chak","to":"Bhootnath","source":"OpenStreetMap contributors (finished track): ways 1442310561, 1442330712","structure":null,"estimated":true,"basis":"osm","drawn_km":1.008}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[85.173612,25.585454],[85.180668,25.585504],[85.180955,25.585514],[85.181453,25.585556],[85.182149,25.58562],[85.18253,25.585639],[85.186078,25.585643],[85.186752,25.585648],[85.186803,25.585648]]},"properties":{"metro_line":"pmrcl-blue-line","line":"2","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 2 (Blue Line): Patna Station – New ISBT","feature":"segment","piece":11,"kind":"track","from":"Bhootnath","to":"Zero Mile","source":"OpenStreetMap contributors (finished track): ways 1442310561, 1442330712","structure":null,"estimated":true,"basis":"osm","drawn_km":1.324}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[85.186803,25.585648],[85.187467,25.585653],[85.189654,25.585671],[85.190137,25.585607],[85.190713,25.585327],[85.190957,25.585091],[85.191132,25.584739],[85.191191,25.584125],[85.191136,25.583487],[85.191039,25.583056],[85.190932,25.582507],[85.190481,25.579895],[85.190221,25.57849],[85.190012,25.577254],[85.189915,25.576934],[85.189737,25.576326]]},"properties":{"metro_line":"pmrcl-blue-line","line":"2","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 2 (Blue Line): Patna Station – New ISBT","feature":"segment","piece":12,"kind":"track","from":"Zero Mile","to":"New ISBT","source":"OpenStreetMap contributors (finished track): ways 1442310561, 1442330712","structure":null,"estimated":true,"basis":"osm","drawn_km":1.428}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.1371369,25.6053756]},"properties":{"metro_line":"pmrcl-blue-line","line":"2","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 2 (Blue Line): Patna Station – New ISBT","feature":"station","name":"Patna Station","order":1,"name_source":[{"id":"eia2020","title":"DMRC for PMRCL: Environmental Impact Assessment of Danapur - Mithapur - Khemni Chak and Patna Station - New ISBT corridors of Patna Metro (Updated, July 2020), disclosed by JICA","url":"https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/tn44q1000001209u-att/tn44q100000120ct.pdf"}],"position_source":"OpenStreetMap node/7944686760 (proposed, named “Patna Junction Station”)","confidence":"osm","chainage_km":0.0,"interchange":["Corridor 1 (Red Line)"],"note":"\"Patna Junction Station\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.1387044,25.6123813]},"properties":{"metro_line":"pmrcl-blue-line","line":"2","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 2 (Blue Line): Patna Station – New ISBT","feature":"station","name":"Akashwani","order":2,"name_source":[{"id":"eia2020","title":"DMRC for PMRCL: Environmental Impact Assessment of Danapur - Mithapur - Khemni Chak and Patna Station - New ISBT corridors of Patna Metro (Updated, July 2020), disclosed by JICA","url":"https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/tn44q1000001209u-att/tn44q100000120ct.pdf"}],"position_source":"OpenStreetMap node/7944686084 (proposed, named “Akashvani Station”)","confidence":"osm","chainage_km":0.786,"interchange":[],"note":"\"Akashvani Station\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.1463916,25.6190953]},"properties":{"metro_line":"pmrcl-blue-line","line":"2","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 2 (Blue Line): Patna Station – New ISBT","feature":"station","name":"Gandhi Maidan","order":3,"name_source":[{"id":"eia2020","title":"DMRC for PMRCL: Environmental Impact Assessment of Danapur - Mithapur - Khemni Chak and Patna Station - New ISBT corridors of Patna Metro (Updated, July 2020), disclosed by JICA","url":"https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/tn44q1000001209u-att/tn44q100000120ct.pdf"}],"position_source":"OpenStreetMap node/7944686499 (proposed, named “Gandhi Maidan Station”)","confidence":"osm","chainage_km":2.085,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.1579198,25.6196951]},"properties":{"metro_line":"pmrcl-blue-line","line":"2","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 2 (Blue Line): Patna Station – New ISBT","feature":"station","name":"PMCH","order":4,"name_source":[{"id":"eia2020","title":"DMRC for PMRCL: Environmental Impact Assessment of Danapur - Mithapur - Khemni Chak and Patna Station - New ISBT corridors of Patna Metro (Updated, July 2020), disclosed by JICA","url":"https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/tn44q1000001209u-att/tn44q100000120ct.pdf"}],"position_source":"OpenStreetMap node/7944687165 (proposed, named “PMCH Station”)","confidence":"osm","chainage_km":3.261,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.1704961,25.6171411]},"properties":{"metro_line":"pmrcl-blue-line","line":"2","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 2 (Blue Line): Patna Station – New ISBT","feature":"station","name":"Patna University","order":5,"name_source":[{"id":"eia2020","title":"DMRC for PMRCL: Environmental Impact Assessment of Danapur - Mithapur - Khemni Chak and Patna Station - New ISBT corridors of Patna Metro (Updated, July 2020), disclosed by JICA","url":"https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/tn44q1000001209u-att/tn44q100000120ct.pdf"}],"position_source":"OpenStreetMap node/7944685623 (proposed, named “University Station”)","confidence":"osm","chainage_km":4.556,"interchange":[],"note":"\"University Station\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.1663911,25.6081428]},"properties":{"metro_line":"pmrcl-blue-line","line":"2","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 2 (Blue Line): Patna Station – New ISBT","feature":"station","name":"Main Ul Haq","order":6,"name_source":[{"id":"eia2020","title":"DMRC for PMRCL: Environmental Impact Assessment of Danapur - Mithapur - Khemni Chak and Patna Station - New ISBT corridors of Patna Metro (Updated, July 2020), disclosed by JICA","url":"https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/tn44q1000001209u-att/tn44q100000120ct.pdf"}],"position_source":"OpenStreetMap node/7944686703 (construction/station, named “Moin-ul-Haq Stadium”)","confidence":"osm","chainage_km":6.153,"interchange":[],"note":"\"Moin-ul-Haq Stadium\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.1626345,25.6023197]},"properties":{"metro_line":"pmrcl-blue-line","line":"2","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 2 (Blue Line): Patna Station – New ISBT","feature":"station","name":"Rajendra Nagar","order":7,"name_source":[{"id":"eia2020","title":"DMRC for PMRCL: Environmental Impact Assessment of Danapur - Mithapur - Khemni Chak and Patna Station - New ISBT corridors of Patna Metro (Updated, July 2020), disclosed by JICA","url":"https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/tn44q1000001209u-att/tn44q100000120ct.pdf"}],"position_source":"OpenStreetMap node/7944686284 (construction/station, named “Rajendra Nagar Station”)","confidence":"osm","chainage_km":7.075,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.1571167,25.5935082]},"properties":{"metro_line":"pmrcl-blue-line","line":"2","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 2 (Blue Line): Patna Station – New ISBT","feature":"station","name":"Malahi Pakri","order":8,"name_source":[{"id":"eia2020","title":"DMRC for PMRCL: Environmental Impact Assessment of Danapur - Mithapur - Khemni Chak and Patna Station - New ISBT corridors of Patna Metro (Updated, July 2020), disclosed by JICA","url":"https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/tn44q1000001209u-att/tn44q100000120ct.pdf"}],"position_source":"OpenStreetMap node/13234324383 (station/subway, named “Malahi Pakri”)","confidence":"osm","chainage_km":8.505,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.1635946,25.5847457]},"properties":{"metro_line":"pmrcl-blue-line","line":"2","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 2 (Blue Line): Patna Station – New ISBT","feature":"station","name":"Khemni Chak","order":9,"name_source":[{"id":"eia2020","title":"DMRC for PMRCL: Environmental Impact Assessment of Danapur - Mithapur - Khemni Chak and Patna Station - New ISBT corridors of Patna Metro (Updated, July 2020), disclosed by JICA","url":"https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/tn44q1000001209u-att/tn44q100000120ct.pdf"}],"position_source":"OpenStreetMap node/7944666582 (station/subway, named “Khemnichak”)","confidence":"osm","chainage_km":10.026,"interchange":["Corridor 1 (Red Line)"],"note":"\"Khemnichak\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.1735758,25.5854746]},"properties":{"metro_line":"pmrcl-blue-line","line":"2","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 2 (Blue Line): Patna Station – New ISBT","feature":"station","name":"Bhootnath","order":10,"name_source":[{"id":"eia2020","title":"DMRC for PMRCL: Environmental Impact Assessment of Danapur - Mithapur - Khemni Chak and Patna Station - New ISBT corridors of Patna Metro (Updated, July 2020), disclosed by JICA","url":"https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/tn44q1000001209u-att/tn44q100000120ct.pdf"}],"position_source":"OpenStreetMap node/7944687362 (station/subway, named “Bhootnath”)","confidence":"osm","chainage_km":11.039,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.1867521,25.5856705]},"properties":{"metro_line":"pmrcl-blue-line","line":"2","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 2 (Blue Line): Patna Station – New ISBT","feature":"station","name":"Zero Mile","order":11,"name_source":[{"id":"eia2020","title":"DMRC for PMRCL: Environmental Impact Assessment of Danapur - Mithapur - Khemni Chak and Patna Station - New ISBT corridors of Patna Metro (Updated, July 2020), disclosed by JICA","url":"https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/tn44q1000001209u-att/tn44q100000120ct.pdf"}],"position_source":"OpenStreetMap node/7944685821 (station/subway, named “Zero Mile”)","confidence":"osm","chainage_km":12.362,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.1897525,25.5763224]},"properties":{"metro_line":"pmrcl-blue-line","line":"2","agency":"PMRCL","corridor":"patna-metro-lines","corridor_name":"Corridor 2 (Blue Line): Patna Station – New ISBT","feature":"station","name":"New ISBT","order":12,"name_source":[{"id":"eia2020","title":"DMRC for PMRCL: Environmental Impact Assessment of Danapur - Mithapur - Khemni Chak and Patna Station - New ISBT corridors of Patna Metro (Updated, July 2020), disclosed by JICA","url":"https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/tn44q1000001209u-att/tn44q100000120ct.pdf"}],"position_source":"OpenStreetMap node/13234324356 (station/subway, named “Patliputra Bus Terminal”)","confidence":"osm","chainage_km":13.788,"interchange":[],"note":"\"Patliputra Bus Terminal\" on OpenStreetMap"}}
+ ]
+}

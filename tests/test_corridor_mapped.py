@@ -291,3 +291,12 @@ def test_line_from_the_agency_drawing_with_stations_at_its_chainage(tmp_path):
                       packages=[], official_line=str(official), osm_ways=[]), _metro(), _points())
     with pytest.raises(ValueError, match="official_line"):
         M.build(_spec(marks=marks, packages=[]), _metro(), _points())
+
+
+def test_first_station_where_the_mapped_line_begins():
+    """The line's first station with no node of its name: at the end of the given way away from the next station
+    OpenStreetMap places (way 1 begins at the stub before Alpha)."""
+    st = [{"name": "Start", "source": "doc", "at_way_end": 1}] + _spec()["lines"][0]["stations"][1:3]
+    _fc, b = _build(stations=st, marks=[], packages=[], chainages=[])
+    s = b["stations"][0]
+    assert s["confidence"] == "estimate" and [s["lon"], s["lat"]] == pytest.approx(_xy(-1))

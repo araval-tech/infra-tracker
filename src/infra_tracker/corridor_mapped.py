@@ -251,10 +251,17 @@ def resolve(line: dict, metro: dict, points: dict[str, dict], sources: dict) -> 
             way = next((w for w in metro.get("ways") or [] if w["id"] == int(s["at_way_end"])), None)
             if not way:
                 raise ValueError(f"station {s['name']!r}: way {s['at_way_end']} is not in the metro scan")
-            # the line's direction: from its first placed station on; the way's end farther from it
+            # the line's direction: from its first placed station on; the way's end farther from it (the line's first
+            # station: the end away from the next station OpenStreetMap places)
             ref = next(([x["lon"], x["lat"]] for x in out if x["lon"] is not None), None)
             if ref is None:
-                raise ValueError(f"station {s['name']!r}: at_way_end needs a placed station before it")
+                for nxt in (line.get("stations") or [])[i + 1:]:
+                    o = st_by_id.get(nxt.get("osm")) or points.get(nxt.get("osm")) or points.get(nxt.get("near"))
+                    if o:
+                        ref = [o["lon"], o["lat"]]
+                        break
+            if ref is None:
+                raise ValueError(f"station {s['name']!r}: at_way_end needs a station OpenStreetMap places")
             end = max((way["coords"][0], way["coords"][-1]), key=lambda c: D.km_between(c, ref))
             row.update(lon=end[0], lat=end[1], confidence="estimate",
                        position_source=f"estimate: where OpenStreetMap way {way['id']} ends (the line as its "

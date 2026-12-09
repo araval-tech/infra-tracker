@@ -1,0 +1,81 @@
+# Patna Metro, both corridors, mapped station by station (src/infra_tracker/corridor_mapped.py), the way the owner
+# approved for Delhi's Golden Line; published under the owner's go of 9 December 2026 where a line passes the length
+# check. Replaces the traced line of patna-metro.toml (held back since 9 December 2026).
+#
+# Names and order: the Environmental Impact Assessment DMRC prepared for PMRCL (July 2020, updated), disclosed by JICA,
+# which lends to the project: Tables 2.1 and 2.2 list every station of both corridors with its chainage. Positions:
+# OpenStreetMap station nodes matched by hand to the official names (several under newer names); the stations
+# OpenStreetMap does not map at the official distance from the station before them (an estimate), and Danapur where
+# the line's ways begin (an estimate). Lines: the OpenStreetMap ways of each corridor (proposal, works and, from New ISBT
+# to Malahi Pakri, the finished track), whatever their tag.
+id = "patna-metro-lines"
+title = "Patna Metro, station by station"
+city = "Patna"
+area = "patna"
+system = "patna-metro"
+agency = "PMRCL"
+method = "stations"
+names_credit = "PMRCL (the EIA DMRC prepared for it, 2020)"
+out = "data/corridors/patna-metro-lines.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "eia2020"
+title = "DMRC for PMRCL: Environmental Impact Assessment of Danapur - Mithapur - Khemni Chak and Patna Station - New ISBT corridors of Patna Metro (Updated, July 2020), disclosed by JICA"
+date = "2020-07-01"
+url = "https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/tn44q1000001209u-att/tn44q100000120ct.pdf"
+where = "section 2.1: \"corridor 1 between Danapur and Khemni Chak via Mithapur which is 17.933 km in length and Corridor 2 between Patna Station and New ISBT which is 14.564 km in length\"; E.1.1: \"Two interchange stations, viz., Patna Station and Khemni Chak\"; Table 2.1 (Danapur 349.57, Saguna Mor 1288.73, RPS Mor 2141.88, Patliputra 2905.29, Rukanpura 4784.85, Raja Bazar 5703.36, Zoo 7933.43, Vikas Bhawan 8932.15, Vidyut Bhawan 10400.12, Patna Station 11048.77, Mithapur 14006.66, Ramkrishna Nagar 15234.39, Jaganpura 16217.42, Khemni Chak 17330.00); Table 2.2 (Patna Station 126.36, Akashwani 939.79, Gandhi Maidan 2169.23, PMCH 3356.42, Patna University 4638.96, Main Ul Haq 6320.38, Rajendra Nagar 7214.09, Malahi Pakri 8494.86, Khemni Chak 9991.47, Bhootnath 11006.69, Zero Mile 12324.44, New ISBT 13746.86)"
+
+# ------------------------------------------------------------------------------------------------ Corridor 1 (Red Line)
+[[lines]]
+id = "1"
+name = "Corridor 1 (Red Line): Danapur – Khemni Chak"
+metro_line = "pmrcl-red-line"
+official_km = 17.933
+km_source = "eia2020"
+# the corridor's ways on OpenStreetMap, west to east: proposal (Danapur to the Patliputra ramp, and on to Mithapur),
+# works (Mithapur to Khemni Chak)
+osm_ways = [1580077350, 851795113, 1442330706]
+
+stations = [
+  { name = "Danapur", source = ["eia2020"], at_way_end = 1580077350, note = "where OpenStreetMap's ways of the line begin (the dead end is 350 m before the station, eia2020)" },
+  { name = "Saguna Mor", source = ["eia2020"], between = true, after_km = 0.939, after_source = ["eia2020"] },
+  { name = "RPS Mor", source = ["eia2020"], between = true, after_km = 0.853, after_source = ["eia2020"] },
+  { name = "Patliputra", source = ["eia2020"], between = true, after_km = 0.763, after_source = ["eia2020"], note = "elevated, before the ramp down (OpenStreetMap maps the ramp, node/7944685562, not the station)" },
+  { name = "Rukanpura", source = ["eia2020"], osm = "node/7944685940" },
+  { name = "Raja Bazar", source = ["eia2020"], osm = "node/7944686557" },
+  { name = "Zoo", source = ["eia2020"], between = true, after_km = 2.230, after_source = ["eia2020"] },
+  { name = "Vikas Bhawan", source = ["eia2020"], osm = "node/7944685679" },
+  { name = "Vidyut Bhawan", source = ["eia2020"], osm = "node/7944686142" },
+  { name = "Patna Station", source = ["eia2020"], osm = "node/7944686760", interchange = ["Corridor 2 (Blue Line)"], note = "\"Patna Junction Station\" on OpenStreetMap; an interchange with Corridor 2 (eia2020)" },
+  { name = "Mithapur", source = ["eia2020"], osm = "node/7944685880" },
+  { name = "Ramkrishna Nagar", source = ["eia2020"], osm = "node/7944686341" },
+  { name = "Jaganpura", source = ["eia2020"], osm = "node/7944686960" },
+  { name = "Khemni Chak", source = ["eia2020"], osm = "node/7944666582", interchange = ["Corridor 2 (Blue Line)"], note = "\"Khemnichak\" on OpenStreetMap; an interchange with Corridor 2 (eia2020)" },
+]
+
+# ------------------------------------------------------------------------------------------------ Corridor 2 (Blue Line)
+[[lines]]
+id = "2"
+name = "Corridor 2 (Blue Line): Patna Station – New ISBT"
+metro_line = "pmrcl-blue-line"
+official_km = 14.564
+km_source = "eia2020"
+# the corridor's ways on OpenStreetMap, north to south: works (Patna Junction to Malahi Pakri), then the finished
+# track from Malahi Pakri by Bhootnath to the bus terminal (one track)
+osm_ways = [911898462, 1442310561, 1442330712]
+
+stations = [
+  { name = "Patna Station", source = ["eia2020"], osm = "node/7944686760", interchange = ["Corridor 1 (Red Line)"], note = "\"Patna Junction Station\" on OpenStreetMap" },
+  { name = "Akashwani", source = ["eia2020"], osm = "node/7944686084", note = "\"Akashvani Station\" on OpenStreetMap" },
+  { name = "Gandhi Maidan", source = ["eia2020"], osm = "node/7944686499" },
+  { name = "PMCH", source = ["eia2020"], osm = "node/7944687165" },
+  { name = "Patna University", source = ["eia2020"], osm = "node/7944685623", note = "\"University Station\" on OpenStreetMap" },
+  { name = "Main Ul Haq", source = ["eia2020"], osm = "node/7944686703", note = "\"Moin-ul-Haq Stadium\" on OpenStreetMap" },
+  { name = "Rajendra Nagar", source = ["eia2020"], osm = "node/7944686284" },
+  { name = "Malahi Pakri", source = ["eia2020"], osm = "node/13234324383" },
+  { name = "Khemni Chak", source = ["eia2020"], osm = "node/7944666582", interchange = ["Corridor 1 (Red Line)"], note = "\"Khemnichak\" on OpenStreetMap" },
+  { name = "Bhootnath", source = ["eia2020"], osm = "node/7944687362" },
+  { name = "Zero Mile", source = ["eia2020"], osm = "node/7944685821" },
+  { name = "New ISBT", source = ["eia2020"], osm = "node/13234324356", note = "\"Patliputra Bus Terminal\" on OpenStreetMap" },
+]

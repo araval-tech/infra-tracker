@@ -608,6 +608,39 @@ title = "Maha-Metro (Pune Metro Rail Project): Line 2A & 2B"
   value = { number = 11 }
   quote = "Ramwadi–Wagholi/Vitthalwadi (11.63 Km & 11 Stations)"
 
+# --- Patna Metro: the Environmental Impact Assessment DMRC prepared for PMRCL (July 2020, updated), disclosed by JICA.
+# A PDF: its text is stored (`pages`). Both corridors' lengths and station counts (Tables 2.1 and 2.2 list the stations).
+[[doc]]
+url = "https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/tn44q1000001209u-att/tn44q100000120ct.pdf"
+source = "corp"
+title = "DMRC for PMRCL: Environmental Impact Assessment of the Danapur - Khemni Chak and Patna Station - New ISBT corridors of Patna Metro (July 2020)"
+published = "2020-07-01"
+pages = 60
+
+  [[doc.fact]]
+  subject = "line:pmrcl-red-line"
+  field = "length_km"
+  value = { number = 17.933 }
+  quote = "corridor 1 between Danapur and Khemni Chak via Mithapur which is 17.933 km in length"
+
+  [[doc.fact]]
+  subject = "line:pmrcl-red-line"
+  field = "stations"
+  value = { number = 14 }
+  quote = "The alignment between Danapur and Khemni Chak will have 14 stations including interchange station at Patna station and Khemni Chak."
+
+  [[doc.fact]]
+  subject = "line:pmrcl-blue-line"
+  field = "length_km"
+  value = { number = 14.564 }
+  quote = "Corridor 2 between Patna Station and New ISBT which is 14.564 km in length"
+
+  [[doc.fact]]
+  subject = "line:pmrcl-blue-line"
+  field = "stations"
+  value = { number = 12 }
+  quote = "On Patna Station to New ISBT corridor, 12 stations are proposed."
+
 # --- Delhi Metro: line lengths and running status in official text we hold -----------------------------------------
 [[doc]]
 url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1774960"

@@ -238,6 +238,10 @@ def host(url: str | None) -> str:
     return re.sub(r"^www\.", "", m.group(1).lower()) if m else ""
 
 
+# the bodies that award and run the events a project may be built for (their own announcements are primary sources)
+EVENT_HOSTS = ("commonwealthsport.com", "thecgf.com", "olympics.com", "ocasia.org")
+
+
 def official_source(url: str | None, event: str | None = None, extra_hosts: Iterable[str] = ()) -> bool:
     """A government / agency / portal / Parliament page (changes_export.host_tier), a company's own filing (for its
     own contract or bid), or a host config/news.toml lists (metro corporations' sites)."""
@@ -248,7 +252,7 @@ def official_source(url: str | None, event: str | None = None, extra_hosts: Iter
     h = host(url)
     if event in ("award", "bid_l1", "lowest_bidder") and any(h == c or h.endswith("." + c) for c in company_hosts()):
         return True
-    return any(h == x or h.endswith("." + x) for x in extra_hosts)
+    return any(h == x or h.endswith("." + x) for x in (*extra_hosts, *EVENT_HOSTS))
 
 
 # ------------------------------------------------------------------------------------------------ the story

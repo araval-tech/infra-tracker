@@ -30,8 +30,9 @@ NHIDCL_TENDER = "https://www.nhidcl.com/en/tender/construction-4-lane-highway-ba
 NHSRCL = "https://www.nhsrcl.in/active-tender"
 RVNL = "https://rvnl.org/RVNL_cms/frontend/getActiveTenders/en"
 KRIDE = "https://kride.in/tender/"
+RITES = "https://www.rites.com/Home/GetTenderForPublic"
 NOW = "2026-12-09T03:00:00+00:00"  # the day of the survey (08:30 IST)
-PERSONAL = re.compile(r"9876543210|example\.com|Example Person|Example Uploader")
+PERSONAL = re.compile(r"9876543210|example\.com|Example Person|Example Uploader|192\.0\.2\.")
 
 
 def fx(name: str) -> str:
@@ -57,11 +58,16 @@ class Agencies:
         self.kride = fx("site_kride_tenders.html")
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
+        from urllib.parse import parse_qs
+
         url = str(request.url)
         form = {}
         if request.method == "POST":
             body = request.read().decode()
-            form = dict(re.findall(r'name="([^"]+)"\r\n\r\n([^\r]*)\r\n', body))
+            if "multipart/form-data" in (request.headers.get("content-type") or ""):
+                form = dict(re.findall(r'name="([^"]+)"\r\n\r\n([^\r]*)\r\n', body))
+            else:
+                form = {k: v[0] for k, v in parse_qs(body, keep_blank_values=True).items()}
         self.calls.append((request.method, url, form))
         assert request.headers["user-agent"] == "infra-tracker/0.1" and "referer" not in request.headers
         if url.endswith("/robots.txt"):
@@ -69,6 +75,9 @@ class Agencies:
         if url == NHAI_LIST:
             assert form.get("captcha_page") == "0" and form.get("verification") == ""  # the list as the page loads it
             return httpx.Response(200, text=fx("site_nhai_tenderlist.json"), headers={"content-type": "application/json"})
+        if url == RITES:
+            assert form.get("columns[1][data]") == "tenderId" and form.get("order[0][column]") == "1"
+            return httpx.Response(200, text=fx("site_rites_tenders.json"), headers={"content-type": "application/json"})
         if url == NHAI_DETAIL:
             return httpx.Response(self.detail_status, text=fx("site_nhai_tenderdetail.json"),
                                   headers={"content-type": "application/json"})
@@ -114,9 +123,10 @@ def test_config_central_agencies(cfg):
     p = nhai.pages[0]
     assert (p.reader, p.ident, p.detail, p.per_page) == ("nhai_api", "{node}", "nhai_api", 50)
     assert nhidcl.tls == "pinned" and nhidcl.pages[0].detail == "nhidcl_page"
+    assert cfg.sites["rites_web"].tls == "pinned" and cfg.sites["rites_web"].pages[0].per_page == 100
     assert cfg.defaults["min_interval"] >= 2.5
     assert {s.pages[0].reader for k, s in cfg.sites.items() if s.central and s.enabled} == {
-        "nhai_api", "table", "nhsrcl_list", "rvnl_api"}
+        "nhai_api", "table", "nhsrcl_list", "rvnl_api", "rites_api"}
     portals = m.site_portals()
     assert portals["nhai_web"].state is None and portals["nhai_web"].org_page == NHAI_LIST
     assert m.site_states()["kride_web"] == ""
@@ -206,6 +216,28 @@ def test_kride_documents_in_continuation_rows(cfg):
     assert track["title"].startswith("Linking of BG track work") and track["closing_at"] == "2026-12-22"
     assert [c["title"] for c in rows["Bi-RIDE/BSTP/ST/C2C4/2026"]["corrigenda"]] == ["Corrigendum 1"]
     assert track["corrigenda"] == []
+
+
+def test_rites_rows_and_pinned_tls(cfg):
+    import ssl
+    from infra_tracker.sources.nhidcl_status import ssl_context
+
+    page = cfg.sites["rites_web"].pages[0]
+    rows = m.rites_rows(json.loads(fx("site_rites_tenders.json")))
+    assert len(rows) == 5 and not PERSONAL.search(json.dumps(rows))
+    by_id = {r["node"]: m.live_row(r, page) for r in rows}
+    ohe = by_id["7747"]
+    assert (ohe["ref"], ohe["published_at"], ohe["closing_at"], ohe["opening_at"]) == (
+        "RITES/PU/GHY/NFR/LMG-BPB/OHE/2026/01", "2026-12-09", "2026-12-30T15:00", "2026-12-31T15:30")
+    assert (ohe["cost_inr"], ohe["cost_from"]) == (6541065, "API") and ohe["corrigenda"] == []
+    bal = by_id["7729"]
+    assert (bal["tender_no"], bal["published_at"], bal["cost_inr"]) == ("2026_RITES_298420_1", "2026-11-19", 268685535)
+    assert [c["title"] for c in bal["corrigenda"]] == ["corr-1", "corr-2"]
+    assert [c["title"] for c in by_id["7577"]["corrigenda"]] == ["Corr - 1", "corr-2", "corr-3"]
+    assert [c["title"] for c in by_id["7745"]["corrigenda"]] == ["Bid Corrigendum"]
+    assert by_id["7577"]["cost_inr"] is None  # "00" is no estimate
+    ctx = ssl_context()
+    assert not (ctx.verify_flags & ssl.VERIFY_X509_PARTIAL_CHAIN)
 
 
 # --- crawl -----------------------------------------------------------------------------------------------------------
@@ -323,6 +355,32 @@ def test_crawl_kride_and_nhsrcl_corrigenda_events(engine):
     assert m.undated_old({"closing_at": "2026-12-22"}, NOW) is False
     ts = _tenders(engine, "kride_web")
     assert ts["kride_web:bi-ride-manpower-2026"].status == "live"  # published 07-Dec-2026, its last date a typo
+
+
+def test_crawl_rites_filters_transport_links_twin_and_drops_pii(engine, tmp_path):
+    mock = Agencies()
+    _hold(engine, "2026_RITES_298420_1", "cppp", "RITES Limited", "RITES/SC/BTPS/BALANCE WORK/EW/Manuguru/2026-27",
+          "BALANCE WORKS - Earthwork in formation")
+    res = _crawl(engine, mock, ["rites_web"])
+    r = res["sites"]["rites_web"]
+    assert r["status"] == "works", res
+    c = r["counts"]
+    assert (c["listed"], c["kept"], c["not_transport_dropped"], c["same_as_held"]) == (5, 3, 2, 1)
+    ts = _tenders(engine, "rites_web")
+    assert set(ts) == {"rites_web:7747", "rites_web:7729", "rites_web:7577"}
+    bal = ts["rites_web:7729"]
+    d = json.loads(bal.detail)
+    assert d["same_as"] == "2026_RITES_298420_1" and d["cppp_tender_id"] == "2026_RITES_298420_1"
+    assert d["source_page"] == "https://www.rites.com/tender?TID=7729"
+    assert [x["title"] for x in d["corrigenda"]] == ["corr-1", "corr-2"]
+    with engine.connect() as conn:
+        stored = json.dumps([dict(x._mapping) for x in conn.execute(select(db.tenders))], default=str)
+        cost = conn.execute(select(db.costs).where(db.costs.c.item_id == bal.tender_id)).mappings().one()
+        meta = conn.execute(select(db.tender_meta).where(db.tender_meta.c.tender_id == bal.tender_id)).first()
+    raws = [gzip.decompress(p.read_bytes()).decode() for p in (tmp_path / "raw" / "rites_web").rglob("*.gz")]
+    assert len(raws) == 1 and not PERSONAL.search(stored + raws[0])
+    assert cost["cost_kind"] == "tender_estimate" and cost["amount_inr"] == 268685535
+    assert (meta.org_decision, meta.sector) == ("transport_only", "bridge")  # earthwork + bridges for a rail siding
 
 
 def test_refused_or_not_the_list(engine):

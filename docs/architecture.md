@@ -443,10 +443,13 @@ tables: `nhai_api` (the JSON NHAI's Angular Tenders page loads, `POST /nhai/api/
 `captcha_page=0`: the list and its paging carry no captcha, only its search form does; plus the detail call for open
 tenders: publication day, documents by name), `rvnl_api` (the page's JSON; only tender code / number / work / type /
 sale dates are read, the estimate and bid due date from the notice summary, which is never stored; the record's
-uploader and contact names, e-mail and phone are never read), `nhsrcl_list` (the Active Tenders tab's items), and
-for tables, the row's own link (`link_text`) and the corrigenda / addenda by link text, also from the continuation
-rows a merged-cell table puts under a row (K-RIDE). NHIDCL's server leaves out its intermediate: `tls = "pinned"`
-(config/tls, as for its status register). Lists that keep old notices: a row past its closing day, or with no closing
+uploader and contact names, e-mail and phone are never read), `nhsrcl_list` (the Active Tenders tab's items),
+`rites_api` (the DataTables JSON `www.rites.com/tender` loads via `POST /Home/GetTenderForPublic`; only the tender
+id, ref, CPPP id, English work description, dates, estimate and document labels are read; uploader / IP fields are
+never read), and for tables, the row's own link (`link_text`) and the corrigenda / addenda by link text, also from
+the continuation rows a merged-cell table puts under a row (K-RIDE). NHIDCL's and RITES's servers leave out their
+intermediates: `tls = "pinned"` (config/tls, as for NHIDCL's status register). Lists that keep old notices: a row
+past its closing day, or with no closing
 day and published over 90 days ago (or not dated), is stored as closed. `org_match` finds the same tender held from
 CPPP / GePNIC (CPPP tender id or reference number): stored with `same_as`, and the tender files list one copy, the
 website's, unless the portal's last read gave a later closing date (NHAI's website keeps a tender's first closing
@@ -458,9 +461,11 @@ date). ≥ 2.5 s between requests to one host; about 30 requests a day.
   tender's page gives the NIT date, revised dates and the corrigenda by name.
 - **NHSRCL** (`nhsrcl_web`): 2 active (date of NIT, last date of submission, addenda). **RVNL** (`rvnl_web`): 3 active
   (never on CPPP: IREPS / rvnl.ewizard.in). **K-RIDE** (`kride_web`): 43 listed, 6 open, K-RIDE's and Bi-RIDE's
-  (Bengaluru suburban rail), with their corrigenda.
-- Not built (links to CPPP / GePNIC only, robots, TLS, no list): MoRTH, IRCON, NCRTC (live tenders), UPEIDA, DFCCIL
-  (robots), KRCL, MRVC, RITES, MSRDC, GSRDC, TNRDC, KRDCL, APRDC, MPRDC, HSRDC, RSRDC, RBDCK, KSHIP; metro corporations
+  (Bengaluru suburban rail), with their corrigenda. **RITES** (`rites_web`, `tls = "pinned"`): 26 active on
+  09-Dec-2026 (12 transport kept under `mixed_mandate`; 14 non-transport dropped).
+- Not built (links to CPPP / GePNIC only, robots, TLS, stale, no list): MoRTH, IRCON, NCRTC (live tenders), UPEIDA,
+  DFCCIL (robots), KRCL, MRVC, MSRDC, GSRDC, TNRDC, KRDCL (moved to `krdcl.in`, stale 2021; KPPP timed out), APRDC,
+  MPRDC, HSRDC, RSRDC, RBDCK, KSHIP; metro corporations
   in `config/metro_tender_pages.toml` (KMRL usable, not built; Bhubaneswar's API needs a key).
 
 ### Readable tender titles (contract 2.34)

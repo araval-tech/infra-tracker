@@ -25,7 +25,7 @@
 #                second level), title, cost, period, tenderer_class, published, sale_to (last day to buy / apply for
 #                the form), closing, opening, contractor (awarded pages), state (central agencies), category.
 #                Only these fields are read from a row: nothing else is stored.
-#              reader        table (default) | nhai_api | rvnl_api | nhsrcl_list (the module docstring says what each
+#              reader        table (default) | nhai_api | rvnl_api | nhsrcl_list | rites_api (the module docstring says what each
 #                            reads); a non-table reader needs no columns; node = the publisher's own record id
 #              link_text     regex of the link text that opens a row's own page ("View Details"); the corrigenda /
 #                            addenda are read from a row's link texts (and its continuation rows')
@@ -226,6 +226,28 @@ title = '(?i)tenders?\s*details'
 published = '(?i)publish'
 closing = '(?i)last\s*date'
 
+[[site]]
+key = "rites_web"
+name = "RITES Limited: active tenders on its website"
+short = "RITES website"
+org = "RITES Limited"
+central = true
+org_match = '(?i)\brites\b|rail india technical'
+site = "https://www.rites.com"
+tls = "pinned"          # the server omits its GlobalSign GCC R46 DV TLS CA 2025 intermediate (config/tls)
+via = "survey 2026-12-09: www.rites.com/tender (the page's own DataTables JSON, POST /Home/GetTenderForPublic)"
+status = "usable"
+note = "No robots.txt rules. The Tenders page loads POST /Home/GetTenderForPublic (DataTables JSON, no captcha or login; /tenderstatus holds a filter form, not used). 26 active tenders listed on 2026-12-09 (12 transport kept under config/portals.toml's mixed_mandate rule, 14 non-transport dropped: cab hiring, facility management, office leases, colleges, switches). Only tender id, ref, CPPP id, English work description, dates, estimate and document labels are read (uploader/IP fields are never read or stored); 4 RITES tenders live on CPPP on 28-Nov-2026"
+
+[[site.pages]]
+kind = "live"
+url = "https://www.rites.com/Home/GetTenderForPublic"
+reader = "rites_api"
+per_page = 100          # the page's own choices: 10, 20, 50, 100
+max_pages = 10
+ref = "{ref}"
+ident = "{node}"
+
 # --- read, not built (2026-12-04) ------------------------------------------------------------------------------------
 
 [[site]]
@@ -313,22 +335,13 @@ status = "unreachable"
 note = "TLS handshake failure"
 
 [[site]]
-key = "rites"
-name = "RITES Limited"
-site = "https://www.rites.com"
-via = "survey 2026-12-09"
-enabled = false
-status = "tls"
-note = "the server omits its intermediate (GlobalSign GCC R46 DV TLS CA 2025): certificate does not verify; not pinned in this pass. 4 RITES tenders live on CPPP on 28-Nov-2026"
-
-[[site]]
 key = "msrdc"
 name = "Maharashtra State Road Development Corporation"
 site = "https://msrdc.in"
 via = "survey 2026-12-09"
 enabled = false
 status = "tls"
-note = "the certificate is for another host name (as on 2026-11 surveys); not fetched with verification turned off"
+note = "the certificate is for another host name (as on 2026-11 surveys; timed out on 09-Dec-2026 re-check); not fetched with verification turned off. msrdc.org is an unrelated real-estate blog"
 
 [[site]]
 key = "gsrdc"
@@ -346,16 +359,16 @@ site = "https://tnrdc.com/online-tenders/"
 via = "survey 2026-12-09"
 enabled = false
 status = "empty"
-note = "robots.txt now allows the site (was Disallow: / in Nov-2026), but the tender table does not render (a raw '[table id=130 /]' shortcode)"
+note = "robots.txt now allows the site (was Disallow: / in Nov-2026), but the TablePress shortcodes on /online-tenders/ are commented out in HTML (<!--[table id=112 /] ... [table id=130 /]-->); /tenders-archive/ holds 2015 tables only"
 
 [[site]]
 key = "krdcl"
 name = "Karnataka Road Development Corporation"
-site = "https://krdcl.karnataka.gov.in"
+site = "https://krdcl.in"
 via = "survey 2026-12-09"
 enabled = false
-status = "unreachable"
-note = "DNS does not resolve; KRDCL tenders are on KPPP (not read)"
+status = "stale"
+note = "krdcl.karnataka.gov.in DNS does not resolve; moved to krdcl.in, whose /en/tender-notifications table is stale (newest row 01-07-2021; /en/proc-tenders covers 2018-19 to 2021-22). Current KRDCL tenders run on KPPP (kppp.karnataka.gov.in, timed out on 09-Dec-2026)"
 
 [[site]]
 key = "aprdc"
@@ -378,11 +391,11 @@ note = "TLS handshake refused (server needs unsafe legacy renegotiation)"
 [[site]]
 key = "hsrdc"
 name = "Haryana State Roads and Bridges Development Corporation"
-site = "https://hsrdc.org.in"
+site = "https://hsrdc.org.in/Tenders-detail"
 via = "survey 2026-12-09"
 enabled = false
-status = "empty"
-note = "no tender list on the site (annual reports, an EOI PDF)"
+status = "links_out"
+note = "/Tenders-detail has no tender table of its own and links out to haryanapwd.gov.in and etenders.hry.nic.in (Haryana GePNIC, behind captcha)"
 
 [[site]]
 key = "rsrdc"
@@ -408,5 +421,5 @@ name = "Karnataka State Highways Improvement Project"
 site = "https://kship.in"
 via = "survey 2026-12-09"
 enabled = false
-status = "empty"
-note = "no tender page on the site"
+status = "links_out"
+note = "no tender list on the site; links only to Karnataka eProcurement (//eproc.karnataka.gov.in/eportal/index.seam, superseded by KPPP)"

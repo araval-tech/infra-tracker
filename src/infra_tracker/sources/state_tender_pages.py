@@ -22,6 +22,9 @@ A page is read by a reader (`reader` in the config):
                the bid due date are read out of the notice summary, which is not stored
   nhsrcl_list  NHSRCL's "Active Tenders" tab (a list of tender items, not a table): number, work, date of NIT, last
                date of submission, the addenda by name
+  rites_api    RITES's active tenders: the DataTables JSON its Tenders page loads (POST /Home/GetTenderForPublic);
+               only the tender id, ref, CPPP id, English work description, announcement / submission / opening dates,
+               estimate and document labels (corrigenda) are read; uploader / IP fields are never read or stored
 and a live row may get its own page read too (`detail`): nhai_api (NHAI's tender detail call: dates, corrigendum
 documents by name) or nhidcl_page (NHIDCL's tender page: NIT date, revised dates, the corrigenda by name), for open
 rows only, at most `max_details` a run.
@@ -99,6 +102,7 @@ READER_FIELDS = {
     "nhai_api": {"node", "ref", "title", "published", "closing", "opening"},
     "rvnl_api": {"node", "ref", "title", "category", "published", "sale_to", "closing", "cost"},
     "nhsrcl_list": {"ref", "title", "published", "closing"},
+    "rites_api": {"node", "ref", "tender_no", "title", "published", "closing", "opening", "cost"},
 }
 READERS = ("table", *READER_FIELDS)
 DETAILS = ("nhai_api", "nhidcl_page")
@@ -683,7 +687,89 @@ def fetch_detail(client: PoliteClient, page: Page, row: dict) -> dict:
     return nhidcl_detail(client.get(row["url"]).text)
 
 
-API_READERS = {"nhai_api": read_nhai, "rvnl_api": read_rvnl, "nhsrcl_list": read_nhsrcl}
+# -- RITES (www.rites.com/tender -> POST /Home/GetTenderForPublic) -------------------------------------------------
+
+RITES_FORM = {
+    "columns[0][data]": "", "columns[0][name]": "", "columns[0][searchable]": "true",
+    "columns[0][orderable]": "false", "columns[0][search][value]": "", "columns[0][search][regex]": "false",
+    "columns[1][data]": "tenderId", "columns[1][name]": "", "columns[1][searchable]": "true",
+    "columns[1][orderable]": "true", "columns[1][search][value]": "", "columns[1][search][regex]": "false",
+    "order[0][column]": "1", "order[0][dir]": "desc",
+    "search[value]": "", "search[regex]": "false",
+}
+
+
+def rites_tender_url(node: str) -> str:
+    """The tender's own page as RITES's Tenders list opens it: "/tender?TID=" + tenderId."""
+    return f"https://www.rites.com/tender?TID={quote(node, safe='')}"
+
+
+def _rites_doc_labels(download_html: str | None) -> list[str]:
+    dl = unescape(download_html or "")
+    if not dl:
+        return []
+    tree = LexborHTMLParser(f"<div>{dl}</div>")
+    labels = [_norm(d.text(separator=" ")) for d in tree.css(".row > div:first-child")]
+    if not labels:
+        labels = [_norm(a.text(separator=" ")) for a in tree.css("a")]
+    return [x for x in labels if x and x.lower() not in {"view", "download", "view or download"}]
+
+
+def rites_rows(data: dict) -> list[dict]:
+    """Rows of RITES's DataTables tender list: {node, ref, tender_no, title, published, closing, opening, cost,
+    _corrigenda}. Whitelisted fields only (never createdBy, cipAddress, updatedBy, uipAddress)."""
+    out = []
+    for x in data.get("data") or []:
+        if not isinstance(x, dict):
+            continue
+        node = str(x.get("tenderId") or "").strip()
+        if not node.isdigit():
+            continue
+        title = _norm(unescape(x.get("workDescription") or x.get("tenderTitle") or ""))
+        if not title:
+            continue
+        ref = _norm(unescape(x.get("tenderRefNo") or ""))
+        idnew = _norm(unescape(x.get("tenderidnew") or ""))
+        cppp_m = _CPPP_ID.search(idnew)
+        val = _norm(str(x.get("tenderValue") or ""))
+        vtype = _norm(x.get("tenderValueType") or "") or "INR"
+        cost = f"{vtype} {val}" if val and not re.fullmatch(r"0+(?:\.0+)?", val) else ""
+        labels = _rites_doc_labels(x.get("download"))
+        if ct := _norm(unescape(x.get("corrigendumTitle") or "")):
+            labels.append(ct)
+        out.append({
+            "node": node, "ref": ref, "tender_no": cppp_m.group(0) if cppp_m else "", "title": title,
+            "published": _norm(x.get("firstAnnouncementDate") or x.get("publishedDate") or ""),
+            "closing": _norm(x.get("lastDateForSubmission") or ""),
+            "opening": _norm(x.get("openingDate") or ""),
+            "cost": cost, "_cost_label": "API", "_corrigenda": labels, "url": rites_tender_url(node),
+        })
+    return out
+
+
+def read_rites(client: PoliteClient, page: Page) -> PageRead:
+    rows: list[dict] = []
+    total = listed = n = 0
+    while n < page.max_pages:
+        form = {**RITES_FORM, "draw": str(n + 1), "start": str(n * page.per_page), "length": str(page.per_page)}
+        f = client.post(page.url, data=form)
+        try:
+            data = json.loads(f.content)
+        except ValueError:
+            return PageRead(rows, None, "json", page.url, is_list=False)
+        if not isinstance(data, dict) or not isinstance(data.get("data"), list) or "recordsTotal" not in data:
+            return PageRead(rows, None, "json", page.url, is_list=False)
+        total = int(data.get("recordsTotal") or 0)
+        batch = data["data"]
+        listed += len(batch)
+        rows += rites_rows(data)
+        n += 1
+        if not batch or listed >= total:
+            break
+    return PageRead(rows, _evidence(rows), "json", page.url, is_list=True, complete=listed >= total)
+
+
+API_READERS = {"nhai_api": read_nhai, "rvnl_api": read_rvnl, "nhsrcl_list": read_nhsrcl, "rites_api": read_rites}
 
 
 # ---------------------------------------------------------------------------

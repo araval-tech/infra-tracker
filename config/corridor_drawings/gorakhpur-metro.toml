@@ -1,0 +1,21 @@
+# Gorakhpur Metrolite (#68): lines OpenStreetMap does not map as routes, taken from the contributors' works / proposal
+# ways (`osm_ways`; `tracker corridors osm-candidates`). Dashed on the site; never called the agency's route.
+id = "gorakhpur-metro"
+title = "Gorakhpur Metrolite"
+city = "Gorakhpur"
+area = "gorakhpur"
+system = "gorakhpur-metro"
+agency = "UPMRC"
+out = "data/corridors/gorakhpur-metro.geojson"
+png_dir = "data/corridors/check"
+
+[[lines]]
+id = "upmrc-gorakhpur-metrolite"
+name = "Gorakhpur Metrolite"
+metro_line = "upmrc-gorakhpur-metrolite"
+[[lines.packages]]
+number = 1
+title = "Gorakhpur Metrolite"
+osm_ways = [911898461, 911898469]
+note = "OpenStreetMap: Line 1 Shyam Nagar – Sooba Bazar and Line 2 Gulriha – Kacheri Chauraha, proposed; no official length in our records"
+points = [{ name = "Shyam Nagar / Gorakhnath", role = "end", skip = true }, { name = "MMMUT / Medical College", role = "end", skip = true }]

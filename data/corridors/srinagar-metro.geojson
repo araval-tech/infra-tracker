@@ -1,0 +1,85 @@
+{
+ "type": "FeatureCollection",
+ "name": "srinagar-metro",
+ "title": "Srinagar Metrolite",
+ "estimated": false,
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "spec": "config/corridor_drawings/srinagar-metro.toml",
+ "osm_extract": {
+  "source": "india-261208.osm.pbf",
+  "sha256": null,
+  "bytes": 1720504904,
+  "made_at": "2026-12-09T14:05:46+00:00"
+ },
+ "tolerance_pct": 15.0,
+ "routing": {
+  "wide_classes": [
+   "trunk",
+   "trunk_link",
+   "primary",
+   "primary_link"
+  ],
+  "wide_secondary": {
+   "classes": [
+    "secondary",
+    "secondary_link"
+   ],
+   "lanes": 4,
+   "width_m": 30.0,
+   "dual_carriageway": true,
+   "names": [
+    "ring road",
+    "highway"
+   ]
+  },
+  "fallback_classes": [
+   "trunk",
+   "trunk_link",
+   "primary",
+   "primary_link",
+   "secondary",
+   "secondary_link",
+   "tertiary",
+   "tertiary_link"
+  ],
+  "narrow_factor": 2.5,
+  "max_detour_ratio": 1.5,
+  "max_detour_extra_km": 0.5,
+  "turn_penalty_km": [
+   [
+    20,
+    0.05
+   ],
+   [
+    45,
+    0.25
+   ],
+   [
+    90,
+    0.6
+   ],
+   [
+    150,
+    2.0
+   ]
+  ],
+  "road_change_penalty_km": 0.3,
+  "min_radius_m": 300.0,
+  "station_radius_km": 0.4,
+  "exact_radius_km": 0.3,
+  "rail_radius_km": 1.0,
+  "step_m": 20.0,
+  "max_shift_m": 200.0,
+  "existing_shift_m": 150.0,
+  "max_iterations": 6000
+ },
+ "curves": {
+  "jkmrc-srinagar-metrolite": {}
+ },
+ "sources": [],
+ "checks": [],
+ "features": [
+{"type":"Feature","id":"srinagar-metro-pkg-1","geometry":{"type":"MultiLineString","coordinates":[[[74.7359275,34.1103918],[74.7428627,34.1094522],[74.7453688,34.1091127],[74.7480684,34.1083546],[74.7483887,34.1082505],[74.7485108,34.1082156],[74.7553252,34.10627],[74.7666548,34.1017215],[74.7735213,34.0963199],[74.7762679,34.0931925],[74.7834347,34.0825656],[74.7846364,34.081677],[74.7915672,34.0816059],[74.7926937,34.0815526],[74.7942923,34.0805751],[74.7946357,34.0766296],[74.7956442,34.0751455],[74.7981547,34.0740169],[74.8033904,34.0715818],[74.8087333,34.0716174],[74.8111147,34.0721854],[74.8169516,34.0735725],[74.8224877,34.07503],[74.8276161,34.0762563],[74.8315428,34.0754565],[74.8361348,34.0733415],[74.8392355,34.0712975],[74.8405579,34.0706029],[74.842379,34.0696444],[74.8459745,34.0662442],[74.8499656,34.0625647]],[[74.8084646,34.1661152],[74.8083999,34.1632271],[74.8083036,34.1589333],[74.8083197,34.1550224],[74.8085504,34.1513423],[74.8086577,34.1478529],[74.8084646,34.1458728],[74.8084646,34.1420369],[74.8086362,34.1389112],[74.8086792,34.1377035],[74.808647,34.1373438],[74.8085075,34.1371085],[74.8081427,34.1369442],[74.8071557,34.136851],[74.8050528,34.1362116],[74.8042441,34.1360451],[74.803886,34.1358075],[74.8036634,34.1354745],[74.8036044,34.1350749],[74.8042589,34.1332988],[74.8044605,34.1324965],[74.8053747,34.1297465],[74.806233,34.1273663],[74.8064046,34.1242756],[74.8064583,34.1229699],[74.8067855,34.1219085],[74.8064234,34.1187754],[74.8063188,34.1168325],[74.806351,34.1158377],[74.8065602,34.1145941],[74.8079496,34.1130486],[74.8093229,34.1114141],[74.8094516,34.1108012],[74.8093873,34.109673],[74.8089796,34.1068748],[74.8088401,34.1040321],[74.808832,34.103066],[74.8089849,34.1022509],[74.809398,34.1010293],[74.8097359,34.1000743],[74.8103099,34.0993325],[74.8108679,34.098444],[74.8117583,34.0979288],[74.8126703,34.0968449],[74.8132389,34.0957965],[74.8133569,34.095139],[74.8134857,34.0937352],[74.8137861,34.091434],[74.8140221,34.0911253],[74.8146873,34.0906211],[74.8155885,34.0895948],[74.8159487,34.0891767],[74.8162785,34.088794],[74.8162966,34.0887729],[74.8174554,34.0877911],[74.8182493,34.0867515],[74.8190003,34.0854276],[74.8193436,34.0845657],[74.8195045,34.0836771],[74.8194529,34.0833413],[74.8193597,34.0827352],[74.8193651,34.0820421],[74.8199659,34.0796695],[74.8198801,34.0787053],[74.8203092,34.0772257],[74.8212534,34.0749329],[74.8213392,34.0704006],[74.821425,34.0686942],[74.8217601,34.0663808],[74.821774,34.0661875],[74.8218112,34.066028],[74.8213392,34.0653081],[74.8202234,34.0648015],[74.817906,34.0640726]]]},"properties":{"id":"srinagar-metro-pkg-1","corridor":"jkmrc-srinagar-metrolite","corridor_name":"Srinagar Metrolite","metro_line":"jkmrc-srinagar-metrolite","agency":"JKMRC","package":1,"name":null,"tender_no":null,"title":"Srinagar Metrolite","from":{"name":"Indra Nagar","placed":false,"cut":"osm","lon":null,"lat":null},"to":{"name":"HMT","placed":false,"cut":"osm","lon":null,"lat":null},"stations":[],"stations_official":null,"stations_named":0,"stations_placed":0,"tender_km":null,"drawn_km":25.439,"off_pct":null,"length_ok":null,"tolerance_pct":15.0,"segments":[{"from":"Indra Nagar","to":"HMT","method":"official","km":25.439}],"straight":[],"fallback":[],"estimated":true,"basis":"osm","method":"the line as OpenStreetMap contributors map it (proposed / construction ways), not the agency's drawing","attribution":"Map data © OpenStreetMap contributors","licence":"ODbL","osm_extract":{"source":"india-261208.osm.pbf","sha256":null,"bytes":1720504904,"made_at":"2026-12-09T14:05:46+00:00"},"note":"OpenStreetMap: Line-1 Indra Nagar - HMT Junction and Line-2 Hazuri Bagh - Osmanabad, proposed; no official length in our records","source":"OpenStreetMap ways 911898460, 911898472 (railway=proposed)","source_document":{"id":"osm","title":"OpenStreetMap ways 911898460, 911898472 (railway=proposed)","url":"https://www.openstreetmap.org/copyright"},"osm_ways":[{"id":911898460,"name":"Line-1: Indra Nagar - HMT Junction (12.5 km)","railway":"proposed","proposed":"subway"},{"id":911898472,"name":"Line-2: Hazuri Bagh - Osmanabad (12.5 km)","railway":"proposed","proposed":"subway"}]}}
+ ]
+}

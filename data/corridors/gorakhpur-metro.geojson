@@ -1,0 +1,85 @@
+{
+ "type": "FeatureCollection",
+ "name": "gorakhpur-metro",
+ "title": "Gorakhpur Metrolite",
+ "estimated": false,
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "spec": "config/corridor_drawings/gorakhpur-metro.toml",
+ "osm_extract": {
+  "source": "india-261208.osm.pbf",
+  "sha256": null,
+  "bytes": 1720504904,
+  "made_at": "2026-12-09T14:05:46+00:00"
+ },
+ "tolerance_pct": 15.0,
+ "routing": {
+  "wide_classes": [
+   "trunk",
+   "trunk_link",
+   "primary",
+   "primary_link"
+  ],
+  "wide_secondary": {
+   "classes": [
+    "secondary",
+    "secondary_link"
+   ],
+   "lanes": 4,
+   "width_m": 30.0,
+   "dual_carriageway": true,
+   "names": [
+    "ring road",
+    "highway"
+   ]
+  },
+  "fallback_classes": [
+   "trunk",
+   "trunk_link",
+   "primary",
+   "primary_link",
+   "secondary",
+   "secondary_link",
+   "tertiary",
+   "tertiary_link"
+  ],
+  "narrow_factor": 2.5,
+  "max_detour_ratio": 1.5,
+  "max_detour_extra_km": 0.5,
+  "turn_penalty_km": [
+   [
+    20,
+    0.05
+   ],
+   [
+    45,
+    0.25
+   ],
+   [
+    90,
+    0.6
+   ],
+   [
+    150,
+    2.0
+   ]
+  ],
+  "road_change_penalty_km": 0.3,
+  "min_radius_m": 300.0,
+  "station_radius_km": 0.4,
+  "exact_radius_km": 0.3,
+  "rail_radius_km": 1.0,
+  "step_m": 20.0,
+  "max_shift_m": 200.0,
+  "existing_shift_m": 150.0,
+  "max_iterations": 6000
+ },
+ "curves": {
+  "upmrc-gorakhpur-metrolite": {}
+ },
+ "sources": [],
+ "checks": [],
+ "features": [
+{"type":"Feature","id":"gorakhpur-metro-pkg-1","geometry":{"type":"MultiLineString","coordinates":[[[83.3502219,26.8208454],[83.3501403,26.8204849],[83.3500333,26.8199075],[83.3499322,26.8191028],[83.349825,26.8185284],[83.3498142,26.8179156],[83.3497922,26.8167404],[83.349968,26.8155624],[83.3500717,26.8150718],[83.3503339,26.813657],[83.3503832,26.8135157],[83.3505309,26.8127987],[83.3505417,26.8127489],[83.3506618,26.8121995],[83.3509612,26.810834],[83.3510695,26.8103416],[83.351235,26.8095194],[83.3513419,26.8090113],[83.3515352,26.8081622],[83.3516887,26.8075024],[83.352091,26.8057249],[83.3520969,26.8057052],[83.3521424,26.8053335],[83.3524502,26.8042642],[83.3528235,26.8030723],[83.3537732,26.7996835],[83.3561764,26.7886509],[83.3575385,26.7804437],[83.3577214,26.7793413],[83.3582364,26.7763912],[83.3587943,26.7753184],[83.3592663,26.7744372],[83.3594809,26.7735177],[83.3590947,26.7724449],[83.3580647,26.7702609],[83.3574312,26.7683246],[83.35756,26.7668685],[83.3576887,26.7652592],[83.3579891,26.7645695],[83.3591049,26.7644162],[83.3666024,26.7631991],[83.3671301,26.7631134],[83.3706921,26.7623471],[83.370888,26.7622877],[83.3730953,26.7616196],[83.3740824,26.7608143],[83.379318,26.7592816],[83.3812492,26.7587834],[83.3815496,26.7579787],[83.3809918,26.7551813],[83.3810346,26.7530353],[83.3815818,26.7525372],[83.3897464,26.7510043],[83.3977689,26.7495905],[83.4022574,26.7492944],[83.4028559,26.7492473],[83.4049814,26.7490882],[83.4062559,26.7489733],[83.4073821,26.7488718],[83.4096592,26.7486666],[83.4125774,26.7478618],[83.4140366,26.747057],[83.4154076,26.7461461],[83.4222921,26.741572],[83.4241841,26.7395108],[83.4310539,26.7296307],[83.4379229,26.72021],[83.4404988,26.7165345],[83.445306,26.7138555]],[[83.4077231,26.8235526],[83.402289,26.8195553],[83.4007441,26.8177169],[83.39877,26.8129676],[83.39568,26.808831],[83.392161,26.8025492],[83.3872686,26.7924363],[83.385552,26.7873029],[83.3854375,26.7846439],[83.3853804,26.7833186],[83.385037,26.7807134],[83.3834921,26.7782614],[83.3829771,26.7745833],[83.3816896,26.7715181],[83.380488,26.7692192],[83.3793722,26.7676865],[83.3765827,26.7652342],[83.3737932,26.7629735],[83.3730953,26.7616196],[83.3732353,26.7592566],[83.3731617,26.7575037],[83.3731066,26.756191],[83.3725784,26.75536],[83.3722054,26.7547731],[83.3711164,26.7529142],[83.3702313,26.7500596],[83.3695883,26.748633]]]},"properties":{"id":"gorakhpur-metro-pkg-1","corridor":"upmrc-gorakhpur-metrolite","corridor_name":"Gorakhpur Metrolite","metro_line":"upmrc-gorakhpur-metrolite","agency":"UPMRC","package":1,"name":null,"tender_no":null,"title":"Gorakhpur Metrolite","from":{"name":"Shyam Nagar / Gorakhnath","placed":false,"cut":"osm","lon":null,"lat":null},"to":{"name":"MMMUT / Medical College","placed":false,"cut":"osm","lon":null,"lat":null},"stations":[],"stations_official":null,"stations_named":0,"stations_placed":0,"tender_km":null,"drawn_km":27.187,"off_pct":null,"length_ok":null,"tolerance_pct":15.0,"segments":[{"from":"Shyam Nagar / Gorakhnath","to":"MMMUT / Medical College","method":"official","km":27.187}],"straight":[],"fallback":[],"estimated":true,"basis":"osm","method":"the line as OpenStreetMap contributors map it (proposed / construction ways), not the agency's drawing","attribution":"Map data © OpenStreetMap contributors","licence":"ODbL","osm_extract":{"source":"india-261208.osm.pbf","sha256":null,"bytes":1720504904,"made_at":"2026-12-09T14:05:46+00:00"},"note":"OpenStreetMap: Line 1 Shyam Nagar – Sooba Bazar and Line 2 Gulriha – Kacheri Chauraha, proposed; no official length in our records","source":"OpenStreetMap ways 911898461, 911898469 (railway=proposed)","source_document":{"id":"osm","title":"OpenStreetMap ways 911898461, 911898469 (railway=proposed)","url":"https://www.openstreetmap.org/copyright"},"osm_ways":[{"id":911898461,"name":"Line 1: Shyam Nagar – Sooba Bazar (16.91 km)","railway":"proposed","proposed":"subway"},{"id":911898469,"name":"Line 2: Gulriha – Kacheri Chauraha (10.46 km)","railway":"proposed","proposed":"subway"}]}}
+ ]
+}

@@ -1,0 +1,21 @@
+# Jammu Metrolite (#68): lines OpenStreetMap does not map as routes, taken from the contributors' works / proposal
+# ways (`osm_ways`; `tracker corridors osm-candidates`). Dashed on the site; never called the agency's route.
+id = "jammu-metro"
+title = "Jammu Metrolite"
+city = "Jammu"
+area = "jammu"
+system = "jammu-metro"
+agency = "JKMRC"
+out = "data/corridors/jammu-metro.geojson"
+png_dir = "data/corridors/check"
+
+[[lines]]
+id = "jkmrc-jammu-metrolite"
+name = "Jammu Metrolite"
+metro_line = "jkmrc-jammu-metrolite"
+[[lines.packages]]
+number = 1
+title = "Jammu Metrolite"
+osm_ways = [911898467]
+note = "OpenStreetMap: Bantalab - Bari Brahmana Railway Station, proposed; no official length in our records"
+points = [{ name = "Bantalab", role = "end", skip = true }, { name = "Bari Brahmana", role = "end", skip = true }]

@@ -1,0 +1,75 @@
+# Namma Metro (Bengaluru) (#68): lines OpenStreetMap does not map as routes, taken from the contributors' works / proposal
+# ways (`osm_ways`; `tracker corridors osm-candidates`). Dashed on the site; never called the agency's route.
+id = "namma-metro"
+title = "Namma Metro (Bengaluru)"
+city = "Bengaluru"
+area = "bengaluru"
+system = "namma-metro"
+agency = "BMRCL"
+out = "data/corridors/namma-metro.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "len1"
+title = "Lok Sabha 18 Unstarred Q.1943: Status of Metro Rail Projects"
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU1943_vmUqd2.pdf?source=lsapps"
+where = "Bangalore Metro Rail Project Phase-2A & 2B 58.19 72.75"
+
+[[sources]]
+id = "len2"
+title = "Cabinet approves two corridors of Bangalore Metro Rail Project Phase-3 project for 44.65 km with 31stations"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2046079"
+where = "JP Nagar 4thPhase to Kempapura (along Outer Ring Road West) for a length of 32.15 Km"
+
+[[sources]]
+id = "len3"
+title = "Cabinet approves two corridors of Bangalore Metro Rail Project Phase-3 project for 44.65 km with 31stations"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2046079"
+where = "Hosahalli to Kadabagere (along Magadi Road) for a length of 12.50 Km"
+
+[[lines]]
+id = "bmrcl-blue-line"
+name = "Blue Line: Central Silk Board – K.R. Puram – Airport (Phase 2A and 2B)"
+metro_line = "bmrcl-blue-line"
+[[lines.packages]]
+number = 1
+title = "Blue Line: Central Silk Board – K.R. Puram – Airport (Phase 2A and 2B), 58.19 km"
+km = 58.19
+osm_ways = [1303212363, 1352497601, 1352497602, 1352497603, 1352497604, 1352497611, 1352497612, 1352497615, 1352497616, 1418361938, 1453138174, 1453138175, 1508372377, 1508372378, 1508372405, 1508372406, 1508372407, 1551115534, 1551115535, 1551115536, 1551115537, 1551139140, 1551139141, 1551139142, 1551139143, 1551139144, 1590587951, 1352497596, 1352497597, 1491576190, 1491576192]
+note = "OpenStreetMap maps Phase 2B (K.R. Puram – Airport) as works and only scraps of Phase 2A (Silk Board – K.R. Puram)"
+points = [{ name = "Central Silk Board", role = "end", skip = true, source = "len1" }, { name = "Kempegowda International Airport", role = "end", skip = true, source = "len1" }]
+
+[[lines]]
+id = "bmrcl-p3-jp-nagar-kempapura"
+name = "Phase 3: J.P. Nagar 4th Phase – Kempapura"
+metro_line = "bmrcl-p3-jp-nagar-kempapura"
+[[lines.packages]]
+number = 2
+title = "Phase 3: J.P. Nagar 4th Phase – Kempapura, 32.15 km"
+km = 32.15
+osm_ways = [1357778846, 1357778848, 1357778845, 1357778847]
+note = "OpenStreetMap: ORR-West Line (Orange Line), proposed"
+points = [{ name = "J.P. Nagar 4th Phase", role = "end", skip = true, source = "len2" }, { name = "Kempapura", role = "end", skip = true, source = "len2" }]
+
+[[lines]]
+id = "bmrcl-p3-hosahalli-kadabagere"
+name = "Phase 3: Hosahalli – Kadabagere"
+metro_line = "bmrcl-p3-hosahalli-kadabagere"
+[[lines.packages]]
+number = 3
+title = "Phase 3: Hosahalli – Kadabagere, 12.5 km"
+km = 12.5
+osm_ways = [1106083177, 1357778840, 1357778841, 1357778842, 1357778844]
+note = "OpenStreetMap: Hosahalli-Kadabagere Line, proposed"
+points = [{ name = "Hosahalli", role = "end", skip = true, source = "len3" }, { name = "Kadabagere", role = "end", skip = true, source = "len3" }]
+
+[[lines]]
+id = "bmrcl-phase-3a"
+name = "Phase 3A: Sarjapur – Hebbal"
+metro_line = "bmrcl-phase-3a"
+[[lines.packages]]
+number = 4
+title = "Phase 3A: Sarjapur – Hebbal"
+osm_ways = [1545396723, 1545396724, 1545396725, 1545396726, 1545396753]
+note = "OpenStreetMap: Red Line (Sarjapur ⇔ Hebbal), proposed; no official length in our records"
+points = [{ name = "Sarjapur", role = "end", skip = true }, { name = "Hebbal", role = "end", skip = true }]

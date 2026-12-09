@@ -1,0 +1,90 @@
+# Pune Metro (#68): lines OpenStreetMap does not map as routes, taken from the contributors' works / proposal
+# ways (`osm_ways`; `tracker corridors osm-candidates`). Dashed on the site; never called the agency's route.
+id = "pune-metro"
+title = "Pune Metro"
+city = "Pune"
+area = "pune"
+system = "pune-metro"
+agency = "MahaMetro"
+out = "data/corridors/pune-metro.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "len1"
+title = "Lok Sabha 18 Unstarred Q.1943: Status of Metro Rail Projects"
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU1943_vmUqd2.pdf?source=lsapps"
+where = "Pune Metro Rail Project Phase- 1 Extension (PCMC to Nigdi) 4.40 47.17"
+
+[[sources]]
+id = "len2"
+title = "Lok Sabha 18 Unstarred Q.1943: Status of Metro Rail Projects"
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU1943_vmUqd2.pdf?source=lsapps"
+where = "Pune Metro Rail Project Phase 1 Extension from Swargate to Katraj 5.46 2,954.53"
+
+[[lines]]
+id = "pune-purple-ext-nigdi"
+name = "Purple Line extension: PCMC – Nigdi"
+metro_line = "pune-purple-ext-nigdi"
+[[lines.packages]]
+number = 1
+title = "Purple Line extension: PCMC – Nigdi, 4.4 km"
+km = 4.4
+osm_ways = [1488808250, 1488808251]
+note = "OpenStreetMap: Purple Line (Extension 1A), under construction"
+points = [{ name = "PCMC", role = "end", skip = true, source = "len1" }, { name = "Nigdi", role = "end", skip = true, source = "len1" }]
+
+[[lines]]
+id = "pune-purple-ext-katraj"
+name = "Purple Line extension: Swargate – Katraj"
+metro_line = "pune-purple-ext-katraj"
+[[lines.packages]]
+number = 2
+title = "Purple Line extension: Swargate – Katraj, 5.46 km"
+km = 5.46
+osm_ways = [1490250076, 1490250077]
+note = "OpenStreetMap: Purple Line Extension 1B, proposed"
+points = [{ name = "Swargate", role = "end", skip = true, source = "len2" }, { name = "Katraj", role = "end", skip = true, source = "len2" }]
+
+[[lines]]
+id = "pune-aqua-ext-chandani-chowk"
+name = "Aqua Line extension: Vanaz – Chandani Chowk (Phase 2A)"
+metro_line = "pune-aqua-ext-chandani-chowk"
+[[lines.packages]]
+number = 3
+title = "Aqua Line extension: Vanaz – Chandani Chowk (Phase 2A)"
+osm_ways = [1489774106, 1489774107]
+note = "OpenStreetMap: Aqua Line Extension 2A, proposed; no official length in our records"
+points = [{ name = "Vanaz", role = "end", skip = true }, { name = "Chandani Chowk", role = "end", skip = true }]
+
+[[lines]]
+id = "pune-aqua-ext-wagholi"
+name = "Aqua Line extension: Ramwadi – Wagholi / Vitthalwadi (Phase 2B)"
+metro_line = "pune-aqua-ext-wagholi"
+[[lines.packages]]
+number = 4
+title = "Aqua Line extension: Ramwadi – Wagholi / Vitthalwadi (Phase 2B)"
+osm_ways = [1489088560, 1489088561, 1490541622, 1490541623]
+note = "OpenStreetMap: Aqua Line (Extension 2B), part under construction, part proposed; no official length in our records"
+points = [{ name = "Ramwadi", role = "end", skip = true }, { name = "Wagholi (Vitthalwadi)", role = "end", skip = true }]
+
+[[lines]]
+id = "pune-line-4"
+name = "Line 4: Kharadi – Khadakwasla"
+metro_line = "pune-line-4"
+[[lines.packages]]
+number = 5
+title = "Line 4: Kharadi – Khadakwasla"
+osm_ways = [1489755529, 1489755530]
+note = "OpenStreetMap: Pune Metro Line 4, proposed; no official length in our records"
+points = [{ name = "Kharadi", role = "end", skip = true }, { name = "Khadakwasla", role = "end", skip = true }]
+
+[[lines]]
+id = "pune-line-4a"
+name = "Line 4A: Nal Stop – Warje – Manik Baug"
+metro_line = "pune-line-4a"
+[[lines.packages]]
+number = 6
+title = "Line 4A: Nal Stop – Warje – Manik Baug"
+osm_ways = [1489429535]
+note = "OpenStreetMap: Pune Metro Line 4A, proposed (another way spelt Metreo maps a second version); no official length in our records"
+points = [{ name = "Nal Stop", role = "end", skip = true }, { name = "Manik Baug", role = "end", skip = true }]

@@ -1,0 +1,85 @@
+{
+ "type": "FeatureCollection",
+ "name": "patna-metro",
+ "title": "Patna Metro",
+ "estimated": false,
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "spec": "config/corridor_drawings/patna-metro.toml",
+ "osm_extract": {
+  "source": "india-261208.osm.pbf",
+  "sha256": null,
+  "bytes": 1720504904,
+  "made_at": "2026-12-09T14:05:45+00:00"
+ },
+ "tolerance_pct": 15.0,
+ "routing": {
+  "wide_classes": [
+   "trunk",
+   "trunk_link",
+   "primary",
+   "primary_link"
+  ],
+  "wide_secondary": {
+   "classes": [
+    "secondary",
+    "secondary_link"
+   ],
+   "lanes": 4,
+   "width_m": 30.0,
+   "dual_carriageway": true,
+   "names": [
+    "ring road",
+    "highway"
+   ]
+  },
+  "fallback_classes": [
+   "trunk",
+   "trunk_link",
+   "primary",
+   "primary_link",
+   "secondary",
+   "secondary_link",
+   "tertiary",
+   "tertiary_link"
+  ],
+  "narrow_factor": 2.5,
+  "max_detour_ratio": 1.5,
+  "max_detour_extra_km": 0.5,
+  "turn_penalty_km": [
+   [
+    20,
+    0.05
+   ],
+   [
+    45,
+    0.25
+   ],
+   [
+    90,
+    0.6
+   ],
+   [
+    150,
+    2.0
+   ]
+  ],
+  "road_change_penalty_km": 0.3,
+  "min_radius_m": 300.0,
+  "station_radius_km": 0.4,
+  "exact_radius_km": 0.3,
+  "rail_radius_km": 1.0,
+  "step_m": 20.0,
+  "max_shift_m": 200.0,
+  "existing_shift_m": 150.0,
+  "max_iterations": 6000
+ },
+ "curves": {
+  "pmrcl-red-line": {}
+ },
+ "sources": [],
+ "checks": [],
+ "features": [
+{"type":"Feature","id":"patna-metro-pkg-1","geometry":{"type":"LineString","coordinates":[[85.0410167,25.6332974],[85.0410854,25.6311735],[85.041184,25.6292154],[85.0413895,25.624173],[85.0415249,25.6237789],[85.0418217,25.6232798],[85.0424706,25.6227284],[85.044776,25.6209189],[85.0469853,25.6191534],[85.0500489,25.6167284],[85.0525985,25.6147054],[85.0533797,25.6142209],[85.053984,25.6138614],[85.0547457,25.6132379],[85.0568004,25.611721],[85.057125,25.6115758],[85.0584559,25.6110704],[85.0600996,25.6104724],[85.0611173,25.6100103],[85.0627865,25.609127],[85.0654198,25.6082145],[85.0692844,25.6067399],[85.070065,25.6064448],[85.0705612,25.6063021],[85.0710896,25.6062223],[85.0721336,25.6061061],[85.0759631,25.6057022],[85.0781491,25.6054678],[85.0782847,25.6054543],[85.0784121,25.6054379],[85.0863594,25.604592],[85.0877116,25.6044188],[85.0931641,25.6042582],[85.097056,25.6040937],[85.1005,25.6039341],[85.1032975,25.6038566],[85.1081975,25.6036083],[85.109024,25.6035664],[85.1105261,25.6035809],[85.1113093,25.6036559],[85.111835,25.603847],[85.1137877,25.6050274],[85.1169447,25.6068837],[85.1174355,25.6071656],[85.1248169,25.6102616],[85.1257289,25.6104938],[85.1281428,25.6107551],[85.1299667,25.6109244],[85.1316619,25.6107841],[85.1345909,25.6100294],[85.1358301,25.6090813],[85.1367259,25.608017],[85.1369512,25.6071656],[85.1372086,25.6063819],[85.1369083,25.6049112],[85.1367903,25.604234],[85.1367534,25.6037134],[85.1368024,25.603212],[85.1370215,25.598737],[85.1370696,25.5977546],[85.1370827,25.5974877],[85.1370317,25.5966725],[85.1368225,25.595584],[85.1354813,25.5907748],[85.1351541,25.5894685],[85.1343225,25.5868553],[85.1340878,25.5861827],[85.1341105,25.5857229],[85.1341977,25.5852922],[85.1345309,25.5850091],[85.1351482,25.5848966],[85.1355418,25.5848516],[85.137699,25.5848727],[85.1382481,25.5847283],[85.1387858,25.5846606],[85.141568,25.5843455],[85.1436983,25.5841102],[85.1456134,25.5838925],[85.1469853,25.5837473],[85.1472992,25.5837183],[85.1475942,25.583711],[85.1479027,25.5837183],[85.1492089,25.5838199],[85.1516571,25.5838628],[85.1532731,25.5839904],[85.1572562,25.5843122],[85.1588957,25.5844465],[85.1591787,25.5844694],[85.1600151,25.5845394],[85.1621366,25.5847168],[85.1626173,25.5847501],[85.1652391,25.5849726],[85.1672119,25.5851359],[85.1676786,25.5851771],[85.1685785,25.585246]]},"properties":{"id":"patna-metro-pkg-1","corridor":"pmrcl-red-line","corridor_name":"Corridor 1 (Red, East–West): Danapur – Khemnichak","metro_line":"pmrcl-red-line","agency":"PMRCL","package":1,"name":null,"tender_no":null,"title":"Corridor 1 (Red, East–West): Danapur – Khemnichak","from":{"name":"Danapur","placed":false,"cut":"osm","lon":null,"lat":null},"to":{"name":"Khemnichak","placed":false,"cut":"osm","lon":null,"lat":null},"stations":[],"stations_official":null,"stations_named":0,"stations_placed":0,"tender_km":null,"drawn_km":17.622,"off_pct":null,"length_ok":null,"tolerance_pct":15.0,"segments":[{"from":"Danapur","to":"Khemnichak","method":"official","km":17.622}],"straight":[],"fallback":[],"estimated":true,"basis":"osm","method":"the line as OpenStreetMap contributors map it (proposed / construction ways), not the agency's drawing","attribution":"Map data © OpenStreetMap contributors","licence":"ODbL","osm_extract":{"source":"india-261208.osm.pbf","sha256":null,"bytes":1720504904,"made_at":"2026-12-09T14:05:45+00:00"},"note":"OpenStreetMap: Line-1 / Red Line Danapur Cantonment – Mithapur Bypass Chowk (part proposed, part under construction); no official length in our records","source":"OpenStreetMap ways 851795113, 1580077350, 1442330706, 1442330707 (railway=construction/proposed)","source_document":{"id":"osm","title":"OpenStreetMap ways 851795113, 1580077350, 1442330706, 1442330707 (railway=construction/proposed)","url":"https://www.openstreetmap.org/copyright"},"osm_ways":[{"id":851795113,"name":"Line-1: Danapur Cantonment – Mithapur Bypass Chowk (16.94 km)","railway":"proposed","proposed":"subway"},{"id":1580077350,"name":"Line-1: Danapur Cantonment – Mithapur Bypass Chowk (16.94 km)","railway":"proposed","proposed":"subway"},{"id":1442330706,"name":"Red Line: Danapur Cantonment – Mithapur Bypass Chowk (16.94 km)","railway":"construction","construction":"subway","construction:railway":"subway","layer":"3","bridge":"yes"},{"id":1442330707,"name":"Red Line: Danapur Cantonment – Mithapur Bypass Chowk (16.94 km)","railway":"construction","construction":"subway","construction:railway":"subway","layer":"3","bridge":"yes"}]}}
+ ]
+}

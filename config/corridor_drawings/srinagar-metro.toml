@@ -1,0 +1,21 @@
+# Srinagar Metrolite (#68): lines OpenStreetMap does not map as routes, taken from the contributors' works / proposal
+# ways (`osm_ways`; `tracker corridors osm-candidates`). Dashed on the site; never called the agency's route.
+id = "srinagar-metro"
+title = "Srinagar Metrolite"
+city = "Srinagar"
+area = "srinagar"
+system = "srinagar-metro"
+agency = "JKMRC"
+out = "data/corridors/srinagar-metro.geojson"
+png_dir = "data/corridors/check"
+
+[[lines]]
+id = "jkmrc-srinagar-metrolite"
+name = "Srinagar Metrolite"
+metro_line = "jkmrc-srinagar-metrolite"
+[[lines.packages]]
+number = 1
+title = "Srinagar Metrolite"
+osm_ways = [911898460, 911898472]
+note = "OpenStreetMap: Line-1 Indra Nagar - HMT Junction and Line-2 Hazuri Bagh - Osmanabad, proposed; no official length in our records"
+points = [{ name = "Indra Nagar", role = "end", skip = true }, { name = "HMT", role = "end", skip = true }]

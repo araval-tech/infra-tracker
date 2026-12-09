@@ -1,0 +1,92 @@
+{
+ "type": "FeatureCollection",
+ "name": "bhopal-metro",
+ "title": "Bhopal Metro",
+ "estimated": false,
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "spec": "config/corridor_drawings/bhopal-metro.toml",
+ "osm_extract": {
+  "source": "india-261208.osm.pbf",
+  "sha256": null,
+  "bytes": 1720504904,
+  "made_at": "2026-12-09T14:05:45+00:00"
+ },
+ "tolerance_pct": 15.0,
+ "routing": {
+  "wide_classes": [
+   "trunk",
+   "trunk_link",
+   "primary",
+   "primary_link"
+  ],
+  "wide_secondary": {
+   "classes": [
+    "secondary",
+    "secondary_link"
+   ],
+   "lanes": 4,
+   "width_m": 30.0,
+   "dual_carriageway": true,
+   "names": [
+    "ring road",
+    "highway"
+   ]
+  },
+  "fallback_classes": [
+   "trunk",
+   "trunk_link",
+   "primary",
+   "primary_link",
+   "secondary",
+   "secondary_link",
+   "tertiary",
+   "tertiary_link"
+  ],
+  "narrow_factor": 2.5,
+  "max_detour_ratio": 1.5,
+  "max_detour_extra_km": 0.5,
+  "turn_penalty_km": [
+   [
+    20,
+    0.05
+   ],
+   [
+    45,
+    0.25
+   ],
+   [
+    90,
+    0.6
+   ],
+   [
+    150,
+    2.0
+   ]
+  ],
+  "road_change_penalty_km": 0.3,
+  "min_radius_m": 300.0,
+  "station_radius_km": 0.4,
+  "exact_radius_km": 0.3,
+  "rail_radius_km": 1.0,
+  "step_m": 20.0,
+  "max_shift_m": 200.0,
+  "existing_shift_m": 150.0,
+  "max_iterations": 6000
+ },
+ "curves": {
+  "mpmrcl-bhopal-blue-line": {}
+ },
+ "sources": [
+  {
+   "id": "len1",
+   "title": "Boost to Metro Rail connectivity in Bhopal",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1548397",
+   "where": "Bhadbhada Square to RatnagiriTiraha (12.88 Km)"
+  }
+ ],
+ "checks": [],
+ "features": [
+{"type":"Feature","id":"bhopal-metro-pkg-1","geometry":{"type":"LineString","coordinates":[[77.3797502,23.2154652],[77.3812093,23.2194092],[77.3816814,23.2206515],[77.382089,23.2212431],[77.383634,23.2230375],[77.38593,23.2252263],[77.3887195,23.227494],[77.3932256,23.2310433],[77.394446,23.2320853],[77.3956503,23.2331136],[77.4011486,23.2376186],[77.4012507,23.2377077],[77.4044265,23.2398372],[77.4088468,23.2428538],[77.410778,23.2440959],[77.4113788,23.2451211],[77.4126662,23.248315],[77.4132241,23.2493008],[77.4140503,23.2506611],[77.4144097,23.2516617],[77.4145545,23.2519377],[77.4148817,23.2521053],[77.4152868,23.2521398],[77.4160083,23.2520166],[77.41736,23.251706],[77.4183471,23.2513955],[77.4197043,23.2508386],[77.422408,23.2502077],[77.4231966,23.2501387],[77.4235855,23.2501806],[77.4238778,23.2503506],[77.4240602,23.2505699],[77.4241675,23.2507597],[77.4250688,23.2524552],[77.4257983,23.2529284],[77.4271716,23.2531649],[77.4288652,23.2527132],[77.4298324,23.2524552],[77.4307336,23.2522186],[77.432579,23.2524552],[77.4351539,23.2530861],[77.4404754,23.2530861],[77.4419373,23.2530257],[77.4481143,23.2527706],[77.4509038,23.2523763],[77.4591435,23.2511146],[77.4679412,23.2495768],[77.472104,23.2490248],[77.4742927,23.2489459],[77.4765243,23.2493008],[77.4789275,23.2504837],[77.4803437,23.2511146],[77.4821891,23.2515483],[77.4852694,23.2520044]]},"properties":{"id":"bhopal-metro-pkg-1","corridor":"mpmrcl-bhopal-blue-line","corridor_name":"Blue Line: Bhadbhada Square – Ratnagiri Tiraha","metro_line":"mpmrcl-bhopal-blue-line","agency":"MPMRCL","package":1,"name":null,"tender_no":null,"title":"Blue Line: Bhadbhada Square – Ratnagiri Tiraha, 12.88 km","from":{"name":"Bhadbhada Square","placed":false,"cut":"osm","lon":null,"lat":null},"to":{"name":"Ratnagiri Tiraha","placed":false,"cut":"osm","lon":null,"lat":null},"stations":[],"stations_official":null,"stations_named":0,"stations_placed":0,"tender_km":12.88,"drawn_km":13.089,"off_pct":1.6,"length_ok":true,"tolerance_pct":15.0,"segments":[{"from":"Bhadbhada Square","to":"Ratnagiri Tiraha","method":"official","km":13.089}],"straight":[],"fallback":[],"estimated":true,"basis":"osm","method":"the line as OpenStreetMap contributors map it (proposed / construction ways), not the agency's drawing","attribution":"Map data © OpenStreetMap contributors","licence":"ODbL","osm_extract":{"source":"india-261208.osm.pbf","sha256":null,"bytes":1720504904,"made_at":"2026-12-09T14:05:45+00:00"},"note":"OpenStreetMap names this Line-5 (Red Line): Bhadbhada Square - Ratnagiri Tiraha (12.88 km)","source":"OpenStreetMap way 851749556 (railway=construction)","source_document":{"id":"osm","title":"OpenStreetMap way 851749556 (railway=construction)","url":"https://www.openstreetmap.org/copyright"},"osm_ways":[{"id":851749556,"name":"Line-5 (Red Line): Bhadbhada Square - Ratnagiri Tiraha (12.88 km)","railway":"construction","construction":"subway","construction:railway":"subway","layer":"-1","tunnel":"yes"}]}}
+ ]
+}

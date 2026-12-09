@@ -1,0 +1,21 @@
+# Patna Metro (#68): lines OpenStreetMap does not map as routes, taken from the contributors' works / proposal
+# ways (`osm_ways`; `tracker corridors osm-candidates`). Dashed on the site; never called the agency's route.
+id = "patna-metro"
+title = "Patna Metro"
+city = "Patna"
+area = "patna"
+system = "patna-metro"
+agency = "PMRCL"
+out = "data/corridors/patna-metro.geojson"
+png_dir = "data/corridors/check"
+
+[[lines]]
+id = "pmrcl-red-line"
+name = "Corridor 1 (Red, East–West): Danapur – Khemnichak"
+metro_line = "pmrcl-red-line"
+[[lines.packages]]
+number = 1
+title = "Corridor 1 (Red, East–West): Danapur – Khemnichak"
+osm_ways = [851795113, 1580077350, 1442330706, 1442330707]
+note = "OpenStreetMap: Line-1 / Red Line Danapur Cantonment – Mithapur Bypass Chowk (part proposed, part under construction); no official length in our records"
+points = [{ name = "Danapur", role = "end", skip = true }, { name = "Khemnichak", role = "end", skip = true }]

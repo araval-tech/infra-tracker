@@ -1,0 +1,85 @@
+{
+ "type": "FeatureCollection",
+ "name": "jammu-metro",
+ "title": "Jammu Metrolite",
+ "estimated": false,
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "spec": "config/corridor_drawings/jammu-metro.toml",
+ "osm_extract": {
+  "source": "india-261208.osm.pbf",
+  "sha256": null,
+  "bytes": 1720504904,
+  "made_at": "2026-12-09T14:05:46+00:00"
+ },
+ "tolerance_pct": 15.0,
+ "routing": {
+  "wide_classes": [
+   "trunk",
+   "trunk_link",
+   "primary",
+   "primary_link"
+  ],
+  "wide_secondary": {
+   "classes": [
+    "secondary",
+    "secondary_link"
+   ],
+   "lanes": 4,
+   "width_m": 30.0,
+   "dual_carriageway": true,
+   "names": [
+    "ring road",
+    "highway"
+   ]
+  },
+  "fallback_classes": [
+   "trunk",
+   "trunk_link",
+   "primary",
+   "primary_link",
+   "secondary",
+   "secondary_link",
+   "tertiary",
+   "tertiary_link"
+  ],
+  "narrow_factor": 2.5,
+  "max_detour_ratio": 1.5,
+  "max_detour_extra_km": 0.5,
+  "turn_penalty_km": [
+   [
+    20,
+    0.05
+   ],
+   [
+    45,
+    0.25
+   ],
+   [
+    90,
+    0.6
+   ],
+   [
+    150,
+    2.0
+   ]
+  ],
+  "road_change_penalty_km": 0.3,
+  "min_radius_m": 300.0,
+  "station_radius_km": 0.4,
+  "exact_radius_km": 0.3,
+  "rail_radius_km": 1.0,
+  "step_m": 20.0,
+  "max_shift_m": 200.0,
+  "existing_shift_m": 150.0,
+  "max_iterations": 6000
+ },
+ "curves": {
+  "jkmrc-jammu-metrolite": {}
+ },
+ "sources": [],
+ "checks": [],
+ "features": [
+{"type":"Feature","id":"jammu-metro-pkg-1","geometry":{"type":"LineString","coordinates":[[74.823659,32.7829102],[74.8235732,32.7803845],[74.8238736,32.7796268],[74.827736,32.7761629],[74.8309546,32.7732041],[74.8335725,32.7701008],[74.8355895,32.7682604],[74.837349,32.7666726],[74.8403102,32.7653013],[74.8409647,32.7648925],[74.8433143,32.7634248],[74.8452884,32.7623782],[74.8462325,32.7616564],[74.8463928,32.7615287],[74.8478633,32.7603572],[74.8487216,32.7589858],[74.8495931,32.7560902],[74.8496875,32.7543717],[74.8505802,32.753239],[74.851181,32.7523728],[74.8522646,32.7518765],[74.8539491,32.7513803],[74.8561806,32.7502794],[74.8594831,32.7487838],[74.8603649,32.7483844],[74.862457,32.7467692],[74.8623605,32.7457857],[74.8599357,32.7426994],[74.859665,32.7418342],[74.8582191,32.7372126],[74.8583908,32.7328807],[74.8585603,32.7302445],[74.857702,32.7274285],[74.8568866,32.72584],[74.8576161,32.7234933],[74.8592469,32.7190162],[74.8636672,32.717825],[74.8668,32.7160555],[74.8696324,32.7140335],[74.8704505,32.7120174],[74.8711563,32.710278],[74.8718644,32.7098357],[74.8732162,32.7099982],[74.8739404,32.7099621],[74.8750723,32.7087524],[74.8765796,32.7059403],[74.8795029,32.7015392],[74.879927,32.7005937],[74.8802322,32.6999133],[74.8806957,32.6955484],[74.880704,32.6954706],[74.8836336,32.6862711],[74.8841647,32.6845824],[74.884492,32.6837697],[74.8845169,32.683731],[74.8861765,32.6811509],[74.8865145,32.6806859],[74.8870026,32.6803111],[74.8897168,32.6754527],[74.890219,32.6738492],[74.8902641,32.6737052],[74.8959663,32.6660736],[74.8961481,32.6656847],[74.8961796,32.6653319],[74.8960931,32.6650152],[74.8958564,32.6647708],[74.8945019,32.6640099],[74.8910043,32.6605053],[74.8904893,32.6589878],[74.8909613,32.6580484],[74.8956391,32.655736],[74.8988149,32.6542185],[74.8990723,32.6524841],[74.8989007,32.6484372],[74.8992225,32.6476783],[74.8998448,32.6471363],[74.9040505,32.6453295],[74.908857,32.643595],[74.9111745,32.6422941],[74.9128911,32.6395476],[74.9141785,32.6363674]]},"properties":{"id":"jammu-metro-pkg-1","corridor":"jkmrc-jammu-metrolite","corridor_name":"Jammu Metrolite","metro_line":"jkmrc-jammu-metrolite","agency":"JKMRC","package":1,"name":null,"tender_no":null,"title":"Jammu Metrolite","from":{"name":"Bantalab","placed":false,"cut":"osm","lon":null,"lat":null},"to":{"name":"Bari Brahmana","placed":false,"cut":"osm","lon":null,"lat":null},"stations":[],"stations_official":null,"stations_named":0,"stations_placed":0,"tender_km":null,"drawn_km":20.833,"off_pct":null,"length_ok":null,"tolerance_pct":15.0,"segments":[{"from":"Bantalab","to":"Bari Brahmana","method":"official","km":20.833}],"straight":[],"fallback":[],"estimated":true,"basis":"osm","method":"the line as OpenStreetMap contributors map it (proposed / construction ways), not the agency's drawing","attribution":"Map data © OpenStreetMap contributors","licence":"ODbL","osm_extract":{"source":"india-261208.osm.pbf","sha256":null,"bytes":1720504904,"made_at":"2026-12-09T14:05:46+00:00"},"note":"OpenStreetMap: Bantalab - Bari Brahmana Railway Station, proposed; no official length in our records","source":"OpenStreetMap way 911898467 (railway=proposed)","source_document":{"id":"osm","title":"OpenStreetMap way 911898467 (railway=proposed)","url":"https://www.openstreetmap.org/copyright"},"osm_ways":[{"id":911898467,"name":"Line: Bantalab - Bari Brhmana Railway Station (23 km)","railway":"proposed","proposed":"subway"}]}}
+ ]
+}

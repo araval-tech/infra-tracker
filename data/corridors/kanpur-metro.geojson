@@ -1,0 +1,92 @@
+{
+ "type": "FeatureCollection",
+ "name": "kanpur-metro",
+ "title": "Kanpur Metro",
+ "estimated": false,
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "spec": "config/corridor_drawings/kanpur-metro.toml",
+ "osm_extract": {
+  "source": "india-261208.osm.pbf",
+  "sha256": null,
+  "bytes": 1720504904,
+  "made_at": "2026-12-09T14:05:45+00:00"
+ },
+ "tolerance_pct": 15.0,
+ "routing": {
+  "wide_classes": [
+   "trunk",
+   "trunk_link",
+   "primary",
+   "primary_link"
+  ],
+  "wide_secondary": {
+   "classes": [
+    "secondary",
+    "secondary_link"
+   ],
+   "lanes": 4,
+   "width_m": 30.0,
+   "dual_carriageway": true,
+   "names": [
+    "ring road",
+    "highway"
+   ]
+  },
+  "fallback_classes": [
+   "trunk",
+   "trunk_link",
+   "primary",
+   "primary_link",
+   "secondary",
+   "secondary_link",
+   "tertiary",
+   "tertiary_link"
+  ],
+  "narrow_factor": 2.5,
+  "max_detour_ratio": 1.5,
+  "max_detour_extra_km": 0.5,
+  "turn_penalty_km": [
+   [
+    20,
+    0.05
+   ],
+   [
+    45,
+    0.25
+   ],
+   [
+    90,
+    0.6
+   ],
+   [
+    150,
+    2.0
+   ]
+  ],
+  "road_change_penalty_km": 0.3,
+  "min_radius_m": 300.0,
+  "station_radius_km": 0.4,
+  "exact_radius_km": 0.3,
+  "rail_radius_km": 1.0,
+  "step_m": 20.0,
+  "max_shift_m": 200.0,
+  "existing_shift_m": 150.0,
+  "max_iterations": 6000
+ },
+ "curves": {
+  "upmrc-kanpur-line-2": {}
+ },
+ "sources": [
+  {
+   "id": "len1",
+   "title": "Boost to Urban Public Transport connectivity in Kanpur",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1566737",
+   "where": "Agriculture University to Barra-8 corridor is 8.60 km"
+  }
+ ],
+ "checks": [],
+ "features": [
+{"type":"Feature","id":"kanpur-metro-pkg-1","geometry":{"type":"LineString","coordinates":[[80.3092365,26.4876593],[80.3072689,26.4866491],[80.3044792,26.4856697],[80.2981281,26.4793316],[80.2944372,26.4748755],[80.2909611,26.4716102],[80.2907466,26.4711108],[80.2906179,26.4705922],[80.2906394,26.470064],[80.2908325,26.4697279],[80.2921683,26.4676053],[80.2934933,26.4651802],[80.2938151,26.4643421],[80.2941424,26.4614144],[80.2941745,26.457214],[80.2939063,26.4538944],[80.2938956,26.4535918],[80.2939412,26.4533469],[80.2944481,26.4520357],[80.2953547,26.4500953],[80.2955076,26.4497399],[80.2956595,26.4489696],[80.2956826,26.4485067],[80.2956162,26.4469277],[80.2953761,26.4461328],[80.2937158,26.4413128],[80.2919352,26.4368491],[80.2909184,26.4349172],[80.2905965,26.4322368],[80.2906179,26.4303826],[80.2907896,26.4267701],[80.2906436,26.4217455],[80.2905213,26.4214496],[80.2883061,26.4182606],[80.2880431,26.417873]]},"properties":{"id":"kanpur-metro-pkg-1","corridor":"upmrc-kanpur-line-2","corridor_name":"Line 2 (Blue): Agriculture University (CSA) – Barra-8","metro_line":"upmrc-kanpur-line-2","agency":"UPMRC","package":1,"name":null,"tender_no":null,"title":"Line 2 (Blue): Agriculture University (CSA) – Barra-8, 8.6 km","from":{"name":"Agriculture University (CSA)","placed":false,"cut":"osm","lon":null,"lat":null},"to":{"name":"Barra-8","placed":false,"cut":"osm","lon":null,"lat":null},"stations":[],"stations_official":null,"stations_named":0,"stations_placed":0,"tender_km":8.6,"drawn_km":8.835,"off_pct":2.7,"length_ok":true,"tolerance_pct":15.0,"segments":[{"from":"Agriculture University (CSA)","to":"Barra-8","method":"official","km":8.835}],"straight":[],"fallback":[],"estimated":true,"basis":"osm","method":"the line as OpenStreetMap contributors map it (proposed / construction ways), not the agency's drawing","attribution":"Map data © OpenStreetMap contributors","licence":"ODbL","osm_extract":{"source":"india-261208.osm.pbf","sha256":null,"bytes":1720504904,"made_at":"2026-12-09T14:05:45+00:00"},"source":"OpenStreetMap ways 911898473, 1573883787 (railway=construction)","source_document":{"id":"osm","title":"OpenStreetMap ways 911898473, 1573883787 (railway=construction)","url":"https://www.openstreetmap.org/copyright"},"osm_ways":[{"id":911898473,"name":"Line 2 – Chandra Shekher Azad University to Jaurali","railway":"construction","construction":"subway","construction:railway":"subway","tunnel":"yes"},{"id":1573883787,"name":"Line 2 – Chandra Shekher Azad University to Jaurali","railway":"construction","construction":"subway","construction:railway":"subway","tunnel":"yes"}]}}
+ ]
+}

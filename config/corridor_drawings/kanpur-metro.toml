@@ -1,0 +1,27 @@
+# Kanpur Metro (#68): lines OpenStreetMap does not map as routes, taken from the contributors' works / proposal
+# ways (`osm_ways`; `tracker corridors osm-candidates`). Dashed on the site; never called the agency's route.
+id = "kanpur-metro"
+title = "Kanpur Metro"
+city = "Kanpur"
+area = "kanpur"
+system = "kanpur-metro"
+agency = "UPMRC"
+out = "data/corridors/kanpur-metro.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "len1"
+title = "Boost to Urban Public Transport connectivity in Kanpur"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1566737"
+where = "Agriculture University to Barra-8 corridor is 8.60 km"
+
+[[lines]]
+id = "upmrc-kanpur-line-2"
+name = "Line 2 (Blue): Agriculture University (CSA) – Barra-8"
+metro_line = "upmrc-kanpur-line-2"
+[[lines.packages]]
+number = 1
+title = "Line 2 (Blue): Agriculture University (CSA) – Barra-8, 8.6 km"
+km = 8.6
+osm_ways = [911898473, 1573883787]
+points = [{ name = "Agriculture University (CSA)", role = "end", skip = true, source = "len1" }, { name = "Barra-8", role = "end", skip = true, source = "len1" }]

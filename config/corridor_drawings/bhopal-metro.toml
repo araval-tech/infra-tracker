@@ -1,0 +1,28 @@
+# Bhopal Metro (#68): lines OpenStreetMap does not map as routes, taken from the contributors' works / proposal
+# ways (`osm_ways`; `tracker corridors osm-candidates`). Dashed on the site; never called the agency's route.
+id = "bhopal-metro"
+title = "Bhopal Metro"
+city = "Bhopal"
+area = "bhopal"
+system = "bhopal-metro"
+agency = "MPMRCL"
+out = "data/corridors/bhopal-metro.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "len1"
+title = "Boost to Metro Rail connectivity in Bhopal"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1548397"
+where = "Bhadbhada Square to RatnagiriTiraha (12.88 Km)"
+
+[[lines]]
+id = "mpmrcl-bhopal-blue-line"
+name = "Blue Line: Bhadbhada Square – Ratnagiri Tiraha"
+metro_line = "mpmrcl-bhopal-blue-line"
+[[lines.packages]]
+number = 1
+title = "Blue Line: Bhadbhada Square – Ratnagiri Tiraha, 12.88 km"
+km = 12.88
+osm_ways = [851749556]
+note = "OpenStreetMap names this Line-5 (Red Line): Bhadbhada Square - Ratnagiri Tiraha (12.88 km)"
+points = [{ name = "Bhadbhada Square", role = "end", skip = true, source = "len1" }, { name = "Ratnagiri Tiraha", role = "end", skip = true, source = "len1" }]

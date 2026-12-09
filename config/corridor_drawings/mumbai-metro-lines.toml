@@ -1,8 +1,7 @@
 # Mumbai Metro lines being built, mapped station by station (src/infra_tracker/corridor_mapped.py), the way the owner
-# approved for Delhi's Golden Line (config/corridor_drawings/delhi-golden-line.toml). Held off the site until the owner
-# approves the city (TRACKER_CORRIDOR_PREVIEW=mumbai-metro-lines shows them in a local review build). Replaces the
-# traced lines of mumbai-metro.toml (held back since 9 December 2026), and gives Lines 4 and 5 a line where the map
-# had only OpenStreetMap's partial route relations.
+# approved for Delhi's Golden Line (config/corridor_drawings/delhi-golden-line.toml). Approved by the owner on
+# 9 December 2026 ("Go"). Replaces the traced lines of mumbai-metro.toml (held back since 9 December 2026), and gives
+# Lines 4 and 5 a line where the map had only OpenStreetMap's partial route relations.
 #
 # Names: MMRDA's own project pages (station lists in order: Lines 4, 5, 6 and 7; Line 7A's two stations on the Line 9
 # page). Positions: OpenStreetMap station nodes matched by hand to each official name (Mumbai's stations under works are
@@ -24,7 +23,6 @@ agency = "MMRDA"
 method = "stations"
 names_credit = "MMRDA (its project pages)"
 out = "data/corridors/mumbai-metro-lines.geojson"
-publish = false
 png_dir = "data/corridors/check"
 
 [[sources]]

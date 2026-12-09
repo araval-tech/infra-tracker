@@ -1,6 +1,6 @@
 # Delhi Metro lines being built, mapped station by station (src/infra_tracker/corridor_mapped.py), the way the owner
-# approved for the Golden Line (config/corridor_drawings/delhi-golden-line.toml). Held off the site until the owner
-# approves the city (TRACKER_CORRIDOR_PREVIEW=delhi-metro-lines shows them in a local review build).
+# approved for the Golden Line (config/corridor_drawings/delhi-golden-line.toml). Approved by the owner on 9 December
+# 2026 ("Go"); Tughlakabad – Kalindi Kunj stays held (its length check fails, +25 %).
 #
 # Not here yet: Lajpat Nagar – Saket G Block and Inderlok – Indraprastha. The Cabinet release (PIB, 13 March 2024)
 # names only their interchanges; no official full station list is in the sources we hold.
@@ -13,7 +13,6 @@ agency = "DMRC"
 method = "stations"
 names_credit = "DMRC, as the Union Cabinet's releases give them"
 out = "data/corridors/delhi-metro-lines.geojson"
-publish = false
 png_dir = "data/corridors/check"
 
 [[sources]]
@@ -138,6 +137,9 @@ source = ["t-ec06"]
 id = "tughlakabad-kalindi-kunj"
 name = "Golden Line extension: Tughlakabad – Kalindi Kunj"
 metro_line = "dmrc-golden-ext-kalindi-kunj"
+# held: drawn 4.87 km against the official 3.9 km (+25 %), probably because the Golden Line's own tracks already reach
+# Sarita Vihar Depot; an open question with the owner
+publish = false
 official_km = 3.9
 km_source = "pib-5a"
 structure = "underground"

@@ -1,7 +1,6 @@
 # Namma Metro (Bengaluru) lines being built, mapped station by station (src/infra_tracker/corridor_mapped.py), the way
-# the owner approved for Delhi's Golden Line (config/corridor_drawings/delhi-golden-line.toml). Held off the site until
-# the owner approves the city (TRACKER_CORRIDOR_PREVIEW=bengaluru-metro-lines shows them in a local review build).
-# Replaces the traced lines of namma-metro.toml (held back since 9 December 2026).
+# the owner approved for Delhi's Golden Line (config/corridor_drawings/delhi-golden-line.toml). Approved by the owner
+# on 9 December 2026 ("Go"). Replaces the traced lines of namma-metro.toml (held back since 9 December 2026).
 #
 # Names: BMRCL's own list of its works (english.bmrc.co.in, "Metro network", ongoing projects: every package with its
 # stations in order), its Environmental Impact Assessments and Resettlement Plans (Phase 2A, 2B: disclosed by JICA;
@@ -22,7 +21,6 @@ agency = "BMRCL"
 method = "stations"
 names_credit = "BMRCL (its list of works, EIAs, Resettlement Plans and DPRs)"
 out = "data/corridors/bengaluru-metro-lines.geojson"
-publish = false
 png_dir = "data/corridors/check"
 
 [[sources]]

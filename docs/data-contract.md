@@ -1,4 +1,4 @@
-# Citizen data contract v2.38
+# Citizen data contract v2.39
 
 Written by the backend (`uv run tracker citizen-export`, daily via `scripts/daily.sh`) into `app/public/data/`.
 This document is kept in git as `docs/data-contract.md`; every export copies it to `app/public/data/DATA_CONTRACT.md`

@@ -1,0 +1,140 @@
+{
+ "type": "FeatureCollection",
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "estimated": true,
+ "method": "stations",
+ "spec": "config/corridor_drawings/kanpur-metro-lines.toml",
+ "names_credit": "UPMRC (its Social Impact Assessment of 2022 and Resettlement Action Plan of 2025)",
+ "lines": [
+  {
+   "id": "2",
+   "metro_line": "upmrc-kanpur-line-2",
+   "name": "Corridor 2 (Blue Line): Agriculture University – Barra-8",
+   "official_km": 8.6,
+   "km_source": [
+    "pib2021"
+   ],
+   "drawn_km": 7.078,
+   "diff_pct": -17.7,
+   "check": "fail",
+   "km_by_kind": {
+    "osm": 7.078
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Agriculture University",
+     "name_source": [
+      "sia2022",
+      "rap2025",
+      "pib2021"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/7944298551 (“Agriculture University Station”, place), put on the mapped line 48 m from it",
+     "confidence": "estimate",
+     "chainage_km": 0.0,
+     "off_line_m": 0
+    },
+    {
+     "order": 2,
+     "name": "Rawatpur",
+     "name_source": [
+      "sia2022"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/7944298567 (“Rawatpur”, railway=station), put on the mapped line 118 m from it",
+     "confidence": "estimate",
+     "chainage_km": 0.682,
+     "off_line_m": 0
+    },
+    {
+     "order": 3,
+     "name": "Kakadeo",
+     "name_source": [
+      "sia2022"
+     ],
+     "position_source": "OpenStreetMap node/7944317802 (construction/station, named “Kakadeo Station”)",
+     "confidence": "osm",
+     "chainage_km": 1.924,
+     "off_line_m": 3
+    },
+    {
+     "order": 4,
+     "name": "Double Pulia",
+     "name_source": [
+      "sia2022"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 2.628,
+     "off_line_m": 0
+    },
+    {
+     "order": 5,
+     "name": "Vijay Nagar",
+     "name_source": [
+      "sia2022",
+      "rap2025"
+     ],
+     "position_source": "OpenStreetMap node/7944298574 (construction/station, named “Vijay Nagar”)",
+     "confidence": "osm",
+     "chainage_km": 3.332,
+     "off_line_m": 8
+    },
+    {
+     "order": 6,
+     "name": "Shastri Chowk",
+     "name_source": [
+      "sia2022"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 4.789,
+     "off_line_m": 0
+    },
+    {
+     "order": 7,
+     "name": "Barra-7",
+     "name_source": [
+      "sia2022",
+      "rap2025"
+     ],
+     "position_source": "OpenStreetMap node/8468074025 (construction/station, named “Barra-7 Station”)",
+     "confidence": "osm",
+     "chainage_km": 6.246,
+     "off_line_m": 0
+    },
+    {
+     "order": 8,
+     "name": "Barra-8",
+     "name_source": [
+      "sia2022",
+      "rap2025",
+      "pib2021"
+     ],
+     "position_source": "OpenStreetMap node/7944317801 (construction/station, named “Barra-8 Station”)",
+     "confidence": "osm",
+     "chainage_km": 7.071,
+     "off_line_m": 39
+    }
+   ]
+  }
+ ],
+ "features": [
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.305963,26.486191],[80.304479,26.48567],[80.300962,26.48216]]},"properties":{"metro_line":"upmrc-kanpur-line-2","line":"2","agency":"UPMRC","corridor":"kanpur-metro-lines","corridor_name":"Corridor 2 (Blue Line): Agriculture University – Barra-8","feature":"segment","piece":1,"kind":"osm","from":"Agriculture University","to":"Rawatpur","source":"OpenStreetMap contributors (works or proposal): way 911898473","structure":null,"estimated":true,"basis":"osm","drawn_km":0.683}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.300962,26.48216],[80.298128,26.479332],[80.294437,26.474875],[80.293037,26.47356]]},"properties":{"metro_line":"upmrc-kanpur-line-2","line":"2","agency":"UPMRC","corridor":"kanpur-metro-lines","corridor_name":"Corridor 2 (Blue Line): Agriculture University – Barra-8","feature":"segment","piece":2,"kind":"osm","from":"Rawatpur","to":"Kakadeo","source":"OpenStreetMap contributors (works or proposal): way 911898473","structure":null,"estimated":true,"basis":"osm","drawn_km":1.241}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.293037,26.47356],[80.290961,26.47161],[80.290747,26.471111],[80.290618,26.470592],[80.290639,26.470064],[80.290832,26.469728],[80.292168,26.467605],[80.293493,26.46518],[80.293815,26.464342],[80.294031,26.462415]]},"properties":{"metro_line":"upmrc-kanpur-line-2","line":"2","agency":"UPMRC","corridor":"kanpur-metro-lines","corridor_name":"Corridor 2 (Blue Line): Agriculture University – Barra-8","feature":"segment","piece":3,"kind":"osm","from":"Kakadeo","to":"Vijay Nagar","source":"OpenStreetMap contributors (works or proposal): way 911898473","structure":null,"estimated":true,"basis":"osm","drawn_km":1.404}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.294031,26.462415],[80.294142,26.461414],[80.294174,26.457214],[80.293906,26.453894],[80.293896,26.453592],[80.293941,26.453347],[80.294448,26.452036],[80.295355,26.450095],[80.295508,26.44974],[80.295659,26.44897],[80.295683,26.448507],[80.295616,26.446928],[80.295376,26.446133],[80.293716,26.441313],[80.292021,26.437064]]},"properties":{"metro_line":"upmrc-kanpur-line-2","line":"2","agency":"UPMRC","corridor":"kanpur-metro-lines","corridor_name":"Corridor 2 (Blue Line): Agriculture University – Barra-8","feature":"segment","piece":4,"kind":"osm","from":"Vijay Nagar","to":"Barra-7","source":"OpenStreetMap contributors (works or proposal): way 911898473","structure":null,"estimated":true,"basis":"osm","drawn_km":2.909}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.292021,26.437064],[80.291935,26.436849],[80.290918,26.434917],[80.290597,26.432237],[80.290618,26.430383],[80.290649,26.429737]]},"properties":{"metro_line":"upmrc-kanpur-line-2","line":"2","agency":"UPMRC","corridor":"kanpur-metro-lines","corridor_name":"Corridor 2 (Blue Line): Agriculture University – Barra-8","feature":"segment","piece":5,"kind":"osm","from":"Barra-7","to":"Barra-8","source":"OpenStreetMap contributors (works or proposal): way 911898473","structure":null,"estimated":true,"basis":"osm","drawn_km":0.841}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.3059629,26.4861906]},"properties":{"metro_line":"upmrc-kanpur-line-2","line":"2","agency":"UPMRC","corridor":"kanpur-metro-lines","corridor_name":"Corridor 2 (Blue Line): Agriculture University – Barra-8","feature":"station","name":"Agriculture University","order":1,"name_source":[{"id":"sia2022","title":"UPMRC: Social Impact Assessment study for Kanpur Metro Rail Project Phase-I, Final SIA Report (September 2022), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/164984288.pdf"},{"id":"rap2025","title":"UPMRC: Kanpur Metro Project, Resettlement Action Plan (justification note for Corridor 2, 2025), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/248305941.pdf"},{"id":"pib2021","title":"PIB, 28 December 2021: Prime Minister Shri Narendra Modi today inaugurated Kanpur Metro Rail Project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=1785815"}],"position_source":"estimate: near OpenStreetMap node/7944298551 (“Agriculture University Station”, place), put on the mapped line 48 m from it","confidence":"estimate","chainage_km":0.0,"interchange":[],"note":"\"CSA Metro Station\" in rap2025; elevated. Placed at OpenStreetMap's \"Agriculture University Station\" node"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.3009624,26.4821601]},"properties":{"metro_line":"upmrc-kanpur-line-2","line":"2","agency":"UPMRC","corridor":"kanpur-metro-lines","corridor_name":"Corridor 2 (Blue Line): Agriculture University – Barra-8","feature":"station","name":"Rawatpur","order":2,"name_source":[{"id":"sia2022","title":"UPMRC: Social Impact Assessment study for Kanpur Metro Rail Project Phase-I, Final SIA Report (September 2022), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/164984288.pdf"}],"position_source":"estimate: near OpenStreetMap node/7944298567 (“Rawatpur”, railway=station), put on the mapped line 118 m from it","confidence":"estimate","chainage_km":0.682,"interchange":[],"note":"underground; placed at the Orange Line's Rawatpur station on OpenStreetMap (no official document in our records calls it an interchange)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2929783,26.4735503]},"properties":{"metro_line":"upmrc-kanpur-line-2","line":"2","agency":"UPMRC","corridor":"kanpur-metro-lines","corridor_name":"Corridor 2 (Blue Line): Agriculture University – Barra-8","feature":"station","name":"Kakadeo","order":3,"name_source":[{"id":"sia2022","title":"UPMRC: Social Impact Assessment study for Kanpur Metro Rail Project Phase-I, Final SIA Report (September 2022), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/164984288.pdf"}],"position_source":"OpenStreetMap node/7944317802 (construction/station, named “Kakadeo Station”)","confidence":"osm","chainage_km":1.924,"interchange":[],"note":"underground; \"Kakadeo Station\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2917438,26.4682791]},"properties":{"metro_line":"upmrc-kanpur-line-2","line":"2","agency":"UPMRC","corridor":"kanpur-metro-lines","corridor_name":"Corridor 2 (Blue Line): Agriculture University – Barra-8","feature":"station","name":"Double Pulia","order":4,"name_source":[{"id":"sia2022","title":"UPMRC: Social Impact Assessment study for Kanpur Metro Rail Project Phase-I, Final SIA Report (September 2022), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/164984288.pdf"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":2.628,"interchange":[],"note":"underground; no station of this name on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2939653,26.4623132]},"properties":{"metro_line":"upmrc-kanpur-line-2","line":"2","agency":"UPMRC","corridor":"kanpur-metro-lines","corridor_name":"Corridor 2 (Blue Line): Agriculture University – Barra-8","feature":"station","name":"Vijay Nagar","order":5,"name_source":[{"id":"sia2022","title":"UPMRC: Social Impact Assessment study for Kanpur Metro Rail Project Phase-I, Final SIA Report (September 2022), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/164984288.pdf"},{"id":"rap2025","title":"UPMRC: Kanpur Metro Project, Resettlement Action Plan (justification note for Corridor 2, 2025), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/248305941.pdf"}],"position_source":"OpenStreetMap node/7944298574 (construction/station, named “Vijay Nagar”)","confidence":"osm","chainage_km":3.332,"interchange":[],"note":"elevated, the first after the three underground stations (rap2025)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.295543,26.4495615]},"properties":{"metro_line":"upmrc-kanpur-line-2","line":"2","agency":"UPMRC","corridor":"kanpur-metro-lines","corridor_name":"Corridor 2 (Blue Line): Agriculture University – Barra-8","feature":"station","name":"Shastri Chowk","order":6,"name_source":[{"id":"sia2022","title":"UPMRC: Social Impact Assessment study for Kanpur Metro Rail Project Phase-I, Final SIA Report (September 2022), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/164984288.pdf"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":4.789,"interchange":[],"note":"no station of this name on OpenStreetMap; Govind Nagar, between Vijay Nagar and Shastri Chowk in sia2022, is a future station (rap2025) and left out"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2919352,26.4368491]},"properties":{"metro_line":"upmrc-kanpur-line-2","line":"2","agency":"UPMRC","corridor":"kanpur-metro-lines","corridor_name":"Corridor 2 (Blue Line): Agriculture University – Barra-8","feature":"station","name":"Barra-7","order":7,"name_source":[{"id":"sia2022","title":"UPMRC: Social Impact Assessment study for Kanpur Metro Rail Project Phase-I, Final SIA Report (September 2022), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/164984288.pdf"},{"id":"rap2025","title":"UPMRC: Kanpur Metro Project, Resettlement Action Plan (justification note for Corridor 2, 2025), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/248305941.pdf"}],"position_source":"OpenStreetMap node/8468074025 (construction/station, named “Barra-7 Station”)","confidence":"osm","chainage_km":6.246,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2904034,26.4294603]},"properties":{"metro_line":"upmrc-kanpur-line-2","line":"2","agency":"UPMRC","corridor":"kanpur-metro-lines","corridor_name":"Corridor 2 (Blue Line): Agriculture University – Barra-8","feature":"station","name":"Barra-8","order":8,"name_source":[{"id":"sia2022","title":"UPMRC: Social Impact Assessment study for Kanpur Metro Rail Project Phase-I, Final SIA Report (September 2022), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/164984288.pdf"},{"id":"rap2025","title":"UPMRC: Kanpur Metro Project, Resettlement Action Plan (justification note for Corridor 2, 2025), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/248305941.pdf"},{"id":"pib2021","title":"PIB, 28 December 2021: Prime Minister Shri Narendra Modi today inaugurated Kanpur Metro Rail Project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=1785815"}],"position_source":"OpenStreetMap node/7944317801 (construction/station, named “Barra-8 Station”)","confidence":"osm","chainage_km":7.071,"interchange":[],"note":null}}
+ ]
+}

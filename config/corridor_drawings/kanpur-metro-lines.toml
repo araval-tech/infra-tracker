@@ -1,0 +1,67 @@
+# Kanpur Metro Corridor 2 (Blue Line), Agriculture University – Barra-8, mapped station by station
+# (src/infra_tracker/corridor_mapped.py), the way the owner approved for Delhi's Golden Line. Held: drawn 7.08 km from
+# Agriculture University to Barra-8 (station to station) against the corridor's 8.6 km (-17.7 %, fails the 15 %
+# check); the official length must count more than the stretch between the end stations (a depot line or an overrun
+# the documents we hold do not place). Replaces the traced line of kanpur-metro.toml (held back since 9 December
+# 2026).
+#
+# Names: UPMRC's Final Social Impact Assessment (September 2022) and its Resettlement Action Plan note (2025), both
+# disclosed by the European Investment Bank, which lends to the project. Positions: OpenStreetMap station nodes matched
+# by hand to the official names; Agriculture University at OpenStreetMap's node of that name and Rawatpur at the
+# Orange Line's Rawatpur station (estimates); Double Pulia and Shastri Chowk, which OpenStreetMap does not map, between
+# their neighbours (estimates). Line: the works as OpenStreetMap contributors map them (one track).
+#
+# Not here: Corridor 1 (Orange Line, IIT Kanpur – Naubasta), which OpenStreetMap maps as a route where it runs: no
+# official document we hold names all 21 of its stations (UPMRC's site is a script-only app).
+id = "kanpur-metro-lines"
+title = "Kanpur Metro Corridor 2, station by station"
+city = "Kanpur"
+area = "kanpur"
+system = "kanpur-metro"
+agency = "UPMRC"
+method = "stations"
+names_credit = "UPMRC (its Social Impact Assessment of 2022 and Resettlement Action Plan of 2025)"
+out = "data/corridors/kanpur-metro-lines.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "sia2022"
+title = "UPMRC: Social Impact Assessment study for Kanpur Metro Rail Project Phase-I, Final SIA Report (September 2022), disclosed by the European Investment Bank"
+date = "2022-09-01"
+url = "https://www.eib.org/attachments/registers/164984288.pdf"
+where = "Table 3.3x, Corridor-2 Station Location wise PAHs & PAPs: \"1 Agriculture University, 2 Rawatpur, 3 Kakadeo, 4 Double Pulia, 5 Vijay Nagar, 6 Govind Nagar, 7 Shastri Chowk, 8 Barra-7, 9 Barra-8\""
+
+[[sources]]
+id = "rap2025"
+title = "UPMRC: Kanpur Metro Project, Resettlement Action Plan (justification note for Corridor 2, 2025), disclosed by the European Investment Bank"
+date = "2025-07-01"
+url = "https://www.eib.org/attachments/registers/248305941.pdf"
+where = "Table 2.1: \"Agriculture University to Bara-8 4.410 4.190 8.600 4 4* 8*\", \"*Excluding Govind Nagar metro station, which has been identified as future station\"; \"CSA Metro Station, an elevated station located at one end of Corridor 2 ... is followed by three underground stations and four more elevated stations\"; \"The final two stations on Corridor 2—Barra 7 and Barra 8—are elevated stations\""
+
+[[sources]]
+id = "pib2021"
+title = "PIB, 28 December 2021: Prime Minister Shri Narendra Modi today inaugurated Kanpur Metro Rail Project"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1785815"
+where = "\"second corridor from 'Chandrashekar Azad Agriculture University to Barra-8' is 8.6 km\"; \"There will be 21 metro stations in the Corridor 1 and 8 metro stations in Corridor 2\""
+
+[[lines]]
+id = "2"
+name = "Corridor 2 (Blue Line): Agriculture University – Barra-8"
+metro_line = "upmrc-kanpur-line-2"
+publish = false     # held: the length check fails (-17.7 %)
+official_km = 8.6
+km_source = "pib2021"
+# one track of the works as OpenStreetMap contributors map them ("Line 2 – Chandra Shekher Azad University to
+# Jaurali": it runs on past Barra-8, which the drawn line leaves off)
+osm_ways = [911898473]
+
+stations = [
+  { name = "Agriculture University", source = ["sia2022", "rap2025", "pib2021"], near = "node/7944298551", note = "\"CSA Metro Station\" in rap2025; elevated. Placed at OpenStreetMap's \"Agriculture University Station\" node" },
+  { name = "Rawatpur", source = ["sia2022"], near = "node/7944298567", note = "underground; placed at the Orange Line's Rawatpur station on OpenStreetMap (no official document in our records calls it an interchange)" },
+  { name = "Kakadeo", source = ["sia2022"], osm = "node/7944317802", note = "underground; \"Kakadeo Station\" on OpenStreetMap" },
+  { name = "Double Pulia", source = ["sia2022"], between = true, note = "underground; no station of this name on OpenStreetMap" },
+  { name = "Vijay Nagar", source = ["sia2022", "rap2025"], osm = "node/7944298574", note = "elevated, the first after the three underground stations (rap2025)" },
+  { name = "Shastri Chowk", source = ["sia2022"], between = true, note = "no station of this name on OpenStreetMap; Govind Nagar, between Vijay Nagar and Shastri Chowk in sia2022, is a future station (rap2025) and left out" },
+  { name = "Barra-7", source = ["sia2022", "rap2025"], osm = "node/8468074025" },
+  { name = "Barra-8", source = ["sia2022", "rap2025", "pib2021"], osm = "node/7944317801" },
+]

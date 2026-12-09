@@ -60,8 +60,12 @@ def corridor(ctx: Ctx, pid: str, today: date) -> list[str]:
     pk = [dict(p) for p in cc.get("packages") or [] if p.get("package_label") and p.get("role", "works") == "works"]
     if len(pk) < 2:
         return []
+    changed = []
     for p in pk:  # the record's status, corrected by later official evidence (a Parliament answer, a new award)
-        p["status"] = effective_status(ctx, p["id"], p.get("status"))
+        was = p.get("status")
+        p["status"] = effective_status(ctx, p["id"], was)
+        if p["status"] != was and was != "terminated":
+            changed.append((p, was))
     name = cc.get("name") or c.get("name")
     out = []
     by: dict[str, list[dict]] = {}
@@ -75,6 +79,10 @@ def corridor(ctx: Ctx, pid: str, today: date) -> list[str]:
     # what the record lists: a road may have packages that NHAI's record does not hold (Kanpur's Package IIB)
     out.append(f"NHAI's records list {len(pk)} works packages on the {name} (other packages may exist outside "
                f"these records): " + ", ".join(parts) + ".")
+    for p, was in changed:
+        out.append(f"{_label(p)} is counted here as {STATUS_WORDS.get(p['status'], p['status'])}: a Lok Sabha answer "
+                   f"reported its contract terminated and a later award followed, though NHAI's project record still "
+                   f"says {STATUS_WORDS.get(was, was)}.")
     late = []
     for p in by.get("under_construction", []):
         sc = iso10(p.get("scheduled_completion"))

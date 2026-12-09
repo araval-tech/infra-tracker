@@ -376,6 +376,10 @@ def run_write(engine, story: dict, research_: dict | None, *, today: str, cfg: d
     prev: dict | None = None
     last = latest_article(engine, sid)
     first = (last["attempt"] + 1) if last else 1  # a later run starts a new pair of attempts; earlier ones are kept
+    if last and last.get("article") and last["status"] != "ok" and last.get("prompt_hash") == prompt_hash("writer"):
+        # a later run goes on from the last draft written with the same prompt: it fixes that draft's problems
+        prev = last["article"]
+        problems = ((last.get("check") or {}).get("problems") or [])[:20] or None
     for attempt in (first, first + 1):
         try:
             art, meta = write(story, research_, today=today, cfg=cfg, problems=problems, previous=prev)

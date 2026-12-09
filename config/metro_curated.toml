@@ -112,6 +112,17 @@ source = "pib"
   value = { text = "operational" }
   quote = "with total 53 stations have been successfully made operational since Sep-2022 (Phase-I) and January-2026 (Phase-II)"
 
+# --- PIB, 17 January 2021, before the Surat Metro's Bhoomi Poojan: each corridor's length (official) ----------------
+[[doc]]
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1689164"
+source = "pib"
+
+  [[doc.fact]]
+  subject = "line:gmrc-surat-line-1"
+  field = "length_km"
+  value = { number = 21.61 }
+  quote = "Corridor-1 is 21.61 kms long and is from Sarthana to Dream City"
+
 # --- Phase 3 and the Surat extension: not sanctioned by the Union Cabinet; no official text on their stage, so news --
 [[doc]]
 url = "https://deshgujarat.com/2026/10/02/ahmedabad-metro-phase-3-gmrc-begins-tender-process-for-58-5-km-elevated-network-with-43-stations/"

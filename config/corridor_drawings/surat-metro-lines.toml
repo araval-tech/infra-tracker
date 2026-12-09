@@ -1,0 +1,288 @@
+# Surat Metro Phase 1 and its extension to the Surat HSR station, mapped station by station
+# (src/infra_tracker/corridor_mapped.py), the way the owner approved for Delhi's Golden Line. Published under the
+# owner's go of 10 December 2026 where a line passes the length check.
+#
+# Names and order: GMRC's own documents. The Environmental Impact Assessment GMRC published for Phase 1 (December 2020,
+# its Tables 3.1 to 3.3 from the DPR) lists every station of both corridors in order with its chainage; GMRC's tenders
+# of 2026 (multi-modal integration for 21 stations, in-building coverage for the 6 underground ones) and its awarded
+# packages give the names as GMRC writes them today. The extension's three stations are named on GMRC's route map of
+# the extension (Annexure-A to its clarification of 2 October 2026 on the extension's geotechnical tender).
+# Positions: OpenStreetMap station nodes matched by hand to the official names and order; the three Corridor 2 stations
+# OpenStreetMap does not map, at the official distance from the station before them (an estimate); on the extension,
+# Surat HSR at OpenStreetMap's high-speed rail station and the two stations between (estimates; GMRC's route map draws
+# them at about a third and two thirds of the way). Lines: one track of each corridor's works on OpenStreetMap, and
+# for the extension the stabling track beyond Saroli, then our estimate.
+id = "surat-metro-lines"
+title = "Surat Metro, station by station"
+city = "Surat"
+area = "surat"
+system = "surat-metro"
+agency = "GMRC"
+method = "stations"
+names_credit = "GMRC (its Phase 1 EIA of 2020, its tenders and its route map of the extension)"
+out = "data/corridors/surat-metro-lines.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "eia2020"
+title = "GMRC: EIA and SIA Study for Surat Metro Rail Project Phase-I, Environmental Impact Assessment Report (December 2020)"
+date = "2020-12-01"
+url = "https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Ph-I-Final-EIA-Report-R.pdf"
+where = "Table 3.1: \"Sarthana to Dream City Elevated 15.14 14 21.61 Underground 6.47 6\", \"Bhesan to Saroli Elevated 18.74 18\", \"*Majura Gate Metro Station - Interchange Station\"; Table 3.2 (Corridor-1, chainage in m): DEAD END (-) 450, Sarthana 0.0, Nature Park 1238.1, Varcha Chopati Garden 2108.5, Shri Swaminarayan Mandir 3196.6, Kapodara 4237.0 (U/G), Labheshwar Chowk 5506.60, Central Warehouse 6668.9, Surat Railway Station 7255.6, Maskati Hospital 8487.00, Chowk Bazar 10289.8 (U/G), Kadarshna Ni Nal 11721.7, Majura Gate 12330.8, Rupali Canal 13611.5, Althan Tenament 14696.2, Althan Gam 15843.5, VIP Road 16699.1, Surat Women ITI 17808.4, Bhimarad 18659.5, Convention Centre 19829.4, Dream City 20710.3, DEAD END 21160.3; Table 3.3 (Corridor-2): DEAD END -949.6, Bheshan 0, Botanical Garden 950.6, Ugat Vaarigruh 1617.5, Palanpur Road 2738.9, L.P.Savani school 3831.6, Performing Art Centre 4421.8, Adajan Gam 5155, Aquarium 5770.1, Badri Narayan Temple 6891.5, Athwa Chaupati 7863.5, Majura Gate 9019.2, Udhana Darwaja 10646.2, Kamela Darwaja 11247.2, Anjana Farm 12593.9, Model Town 13636.3, Magob 14744.00, Bharat Cancer Hospital 15899.4, Saroli 17341.8, DEAD END 17791.8"
+
+[[sources]]
+id = "pib2021"
+title = "PIB, 17 January 2021: PM to perform Bhoomi Poojan of Ahmedabad Metro Rail Project Phase-II and Surat Metro Rail Project on 18th January"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1689164"
+where = "\"Surat Metro Rail Project is 40.35 kms long and comprises two corridors. Corridor-1 is 21.61 kms long and is from Sarthana to Dream City. Corridor-2 is 18.74 kms long and is from Bhesan to Saroli.\""
+
+[[sources]]
+id = "overview"
+title = "GMRC: Project Overview (Surat Metro)"
+url = "https://www.gujaratmetrorail.com/project-overview2/"
+where = "\"Surat Metro Project comprises of two corridors : Corridor-1 -Sarthana to Dream city and Corridor 2- Bhesan to Saroli having 38 stations with a total length of 40.35 km of which 6.47 km is underground\"; network table: \"Sarthana to Dream City 14 15.14 6 6.47\", \"Bhesan to Saroli 18 18.74\""
+
+[[sources]]
+id = "mmi2"
+title = "GMRC tender GMRC/MMI-2/SURAT/PH-1/2026 (15 May 2026): multi-modal integration works for 21 metro stations"
+date = "2026-05-15"
+url = "https://www.gujaratmetrorail.com/tenders/"
+where = "\"Construction of Multi-Modal Integration Works for 21 Metro Stations (4 Stations in corridor 1 – namely Sarthana, Nature Park, Varachha Chopati Garden, Shree Swaminarayan Mandir; and 17 Stations In Corridor 2 – Namely Bhesan, Botanical Garden, Ugat Vaarigruh Palanpur Road, L.P. Savani, Performing Art Centre, Adajan Gam, Aquarium, Badrinarayan Temple, Athwa Chaupati, Udhana Darwaja, Kamela Darwaja, Anjana Farm, Model Town, Magob, Bharat Cancer Hospital, and Saroli) Under Surat Metro Rail Project Phase – 1\""
+
+[[sources]]
+id = "ibs"
+title = "GMRC tender GMRC/S&T/IBS/SURAT/PH-1/2026 (11 February 2026): in-building mobile coverage in the tunnels and underground stations"
+date = "2026-02-11"
+url = "https://www.gujaratmetrorail.com/tenders/"
+where = "\"in Tunnels Section and Underground Stations of Chowk Bazar, Maskati Hospital, Surat Railway Station, Central Warehouse, Labheshwar Chowk and Kapodra of North-South Corridor of Gujarat Metro Rail Phase-I Surat Network\""
+
+[[sources]]
+id = "awarded"
+title = "GMRC: Awarded Tenders (Surat Metro Rail Project Phase 1)"
+url = "https://www.gujaratmetrorail.com/awarded-tenders/"
+where = "CS1: \"CONSTRUCTION OF 11.6 KM ELEVATED VIADUCT FROM KADARSHA NI NAL TO DREAM CITY DEAD END INCLUDING RAMP FOR DEPOT ENTRY NEAR DREAM CITY AND 10 STATIONS\" (Sadbhav Engineering – SP Singla Constructions JV); EM01: \"10 ELEVATED STATIONS – KADARSHI NI NAL, MAJURA GATE, RUPALI CANAL, ALTHAN TENEMENT, ALTHAN GAM, VIP ROAD, WOMEN ITI, BHIMRAD, CONVENTION CENTER & DREAM CITY\"; CS2: \"UNDERGROUND STATIONS AND TUNNEL ... FROM KAPODRA RAMP TO SURAT RAILWAY STATION FROM CHAINAGE 3700M TO CHAINAGE 7160.6M\" (Gulermak – SAM India JV); CS3: \"FROM SURAT RAILWAY STATION TO CHOWK BAZAR RAMP FROM CHAINAGE 7160.6M TO CHAINAGE 10720M\" (J Kumar Infraprojects); CS4: \"Construction of 4.15 km (ch. -450 to ch. 3700) elevated viaduct dead end of Sarthana station to end of UG ramp including 4 stations\" (Ranjit Buildcon); CS5: \"Construction of 10.559 KM Elevated Viaduct and 11 Nos. Stations ... from Bheshan Dead End (Ch. -949.63 m) to Majura Gate Station (Ch. 9090m) including Viaduct Ramp to Depot Entry near Bheshan\" (Ranjit – DBL JV); CS6: \"Construction of 8.702 kms elevated viaduct and 7 nos. stations ... from Majura Gate (Ch. 9090 m) to Saroli Dead End (Ch. 17791.851 m) under Corridor-2\" (Dilip Buildcon)"
+
+[[sources]]
+id = "ext"
+title = "GMRC tender GMRC/CONS/VDCT+STNS/SURAT/PH-1 EXT./2026 (23 September 2026): the extension's viaduct and stations"
+date = "2026-09-23"
+url = "https://www.gujaratmetrorail.com/wp-content/uploads/2026/09/1.-Volume-1-NIT.pdf"
+where = "\"Construction of 4.4 KM Elevated Viaduct and 03 Nos. of Stations (Including E&M and Excluding Architectural, Finishing & Roofing) from Saroli Metro Station to Surat HSR Metro Station under Corridor – II in connection with Surat Metro Rail Project Phase – 1 Extension\""
+
+[[sources]]
+id = "extmap"
+title = "GMRC: route map of the proposed metro extension corridor from Saroli to Surat HSR station (Annexure-A to its clarification of 2 October 2026 on tender GMRC/GEOTECH/SURAT/PH-1 EXT./2026)"
+date = "2026-10-02"
+url = "https://www.gujaratmetrorail.com/wp-content/uploads/2026/10/20261002_Clarification.zip"
+where = "\"ROUTE MAP OF PROPOSED METRO EXTENSION CORRIDOR FROM SAROLI TO SURAT HSR STATION\": stations \"SAROLI STATION\", \"KALPATRU STATION\", \"ANTROLI STATION\", \"SURAT HSR STATION\", in that order from west to east; Saroli to the end of the stretch under construction in green, the rest proposed (red)"
+
+[[sources]]
+id = "pkg"
+title = "Our tender records (GMRC's awarded-tenders and tender pages, read by sources/metro_corp_tenders.py)"
+where = "award:fed755a13d7247ce92852340c586cc04 (CS1), award:7533f2ba942e76e85f755d2359a1a24c (CS2), award:c8dd37b5cc629b2e185993a5f8bc71eb (CS3), award:328bb805f3c438b1fc21777d72d848e2 (CS4), award:1e6d7a2482a72a5ca9f970dbf900a425 (CS5), award:1a52469b7c170e5bfc8ff2e3a2764587 (CS6); tender:gmrc:gmrc-cons-vdct-stns-surat-ph-1ext-2026 (the extension, closed 7 November 2026, not yet awarded in our records)"
+
+# ------------------------------------------------------------------------------------------------ Corridor 1
+[[lines]]
+id = "1"
+name = "Corridor 1: Sarthana – Dream City"
+metro_line = "gmrc-surat-line-1"
+official_km = 21.61
+km_source = ["pib2021", "eia2020"]
+# one track of the corridor's works on OpenStreetMap, from beyond Sarthana to the depot fan beyond Dream City: the
+# viaduct, the ramp at Kapodra, the tunnel to Chowk Bazar, the ramp and the viaduct south (the other track's ways run
+# beside these)
+osm_ways = [1429063576, 1486885708, 1486885705, 1486885701, 1486885698, 1486865541, 1486865538, 1486865536,
+            1486865525, 1486865526, 1486865524, 1486865523, 911898465, 1487708308, 1487708313, 1487708309, 1487697854,
+            1487708302, 1487708301, 1487697856, 1429063573, 1487697841, 1487697840, 1487643149, 1487643147, 1487619105,
+            1487619104, 1487596772, 1487596770, 1487593938, 1487593936, 1487589151, 1487589146, 1487589147, 1429063551,
+            1486874226, 1486874225]
+structure = "elevated"
+stretches = [
+  { from = "Shree Swaminarayan Mandir", to = "Kapodra", structure = "underground" },
+  { from = "Kapodra", to = "Labheshwar Chowk", structure = "underground" },
+  { from = "Labheshwar Chowk", to = "Central Warehouse", structure = "underground" },
+  { from = "Central Warehouse", to = "Surat Railway Station", structure = "underground" },
+  { from = "Surat Railway Station", to = "Maskati Hospital", structure = "underground" },
+  { from = "Maskati Hospital", to = "Chowk Bazar", structure = "underground" },
+  { from = "Chowk Bazar", to = "Kadarsha Ni Nal", structure = "underground" },
+]
+
+stations = [
+  { name = "Sarthana", source = ["mmi2", "eia2020"], osm = "node/13630108485" },
+  { name = "Nature Park", source = ["mmi2", "eia2020"], osm = "node/7944687263" },
+  { name = "Varachha Chopati Garden", source = ["mmi2"], osm = "node/7944685634", note = "\"Varcha Chopati Garden\" in eia2020; \"Varaccha Chopati Garden\" on OpenStreetMap" },
+  { name = "Shree Swaminarayan Mandir", source = ["mmi2"], osm = "node/7944687014", note = "\"Shri Swaminarayan Mandir\" in eia2020, \"Shri Swaminarayan Mandir Kalakunj\" in GMRC's E&M package EM02 and on OpenStreetMap" },
+  { name = "Kapodra", source = ["ibs", "awarded"], osm = "node/7944686305", note = "underground; \"Kapodara\" in eia2020" },
+  { name = "Labheshwar Chowk", source = ["ibs", "eia2020"], osm = "node/7944686322", note = "underground" },
+  { name = "Central Warehouse", source = ["ibs", "eia2020"], osm = "node/7944686032", note = "underground" },
+  { name = "Surat Railway Station", source = ["ibs", "eia2020", "awarded"], osm = "node/7944685781", note = "underground" },
+  { name = "Maskati Hospital", source = ["ibs", "eia2020"], osm = "node/7944685542", note = "underground" },
+  { name = "Chowk Bazar", source = ["ibs", "eia2020", "awarded"], osm = "node/8468073428", note = "underground" },
+  { name = "Kadarsha Ni Nal", source = ["awarded"], osm = "node/7944685690", note = "\"Kadarshi Ni Nal\" in EM01, \"Kadarshna Ni Nal\" in eia2020" },
+  { name = "Majura Gate", source = ["awarded", "eia2020"], osm = "node/7944686516", interchange = ["Corridor 2"], note = "the interchange with Corridor 2 (\"Majura Gate Metro Station - Interchange Station\", eia2020)" },
+  { name = "Rupali Canal", source = ["awarded"], osm = "node/7944686902", note = "\"Roopali Canal\" and \"Rupali Canal\" in eia2020" },
+  { name = "Althan Tenement", source = ["awarded"], osm = "node/7944687002", note = "\"Althan Tenament\" in eia2020 and on OpenStreetMap" },
+  { name = "Althan Gam", source = ["awarded", "eia2020"], osm = "node/8468073746" },
+  { name = "VIP Road", source = ["awarded", "eia2020"], osm = "node/8780546327" },
+  { name = "Women ITI", source = ["awarded"], osm = "node/8780546326", note = "\"Surat Women ITI\" in eia2020 and on OpenStreetMap" },
+  { name = "Bhimrad", source = ["awarded"], osm = "node/8780546324", note = "\"Bhimarad\" in eia2020" },
+  { name = "Convention Centre", source = ["eia2020", "awarded"], osm = "node/8468073675", note = "\"Convention Center\" in EM01 and on OpenStreetMap" },
+  { name = "Dream City", source = ["awarded", "eia2020"], osm = "node/13136830881" },
+]
+
+# the ends of the tunnel: where OpenStreetMap's tunnel way meets the ramps' ways
+[[lines.marks]]
+id = "ramp-kapodra"
+kind = "ramp"
+name = "Kapodra ramp (chainage 3.7 km)"
+osm_junction = [1486865523, 911898465]
+source = ["awarded"]
+note = "CS4 runs \"to end of UG ramp\" at chainage 3700 m and CS2 \"FROM KAPODRA RAMP ... FROM CHAINAGE 3700M\" (awarded): drawn where OpenStreetMap's tunnel begins"
+
+[[lines.marks]]
+id = "ch-7160"
+kind = "boundary"
+name = "chainage 7.161 km"
+station = "Surat Railway Station"
+offset_km = -0.095
+source = ["awarded", "eia2020"]
+note = "CS2 runs to chainage 7160.6 m and CS3 on from it (awarded), 95 m before the centre of Surat Railway Station (7255.6 m, eia2020): CS3 builds that station"
+
+[[lines.marks]]
+id = "ramp-chowk-bazar"
+kind = "ramp"
+name = "Chowk Bazar ramp (chainage 10.72 km)"
+osm_junction = [911898465, 1487708308]
+source = ["awarded"]
+note = "CS3 runs to the \"CHOWK BAZAR RAMP ... CHAINAGE 10720M\" (awarded): drawn where OpenStreetMap's tunnel ends"
+
+[[lines.packages]]
+code = "CS4"
+from = "Sarthana"
+to = "ramp-kapodra"
+title = "Elevated viaduct of 4.15 km, chainage -450 m to 3,700 m, from the dead end beyond Sarthana to the end of the ramp at Kapodra, with 4 stations"
+km = 4.15
+contractor = "Ranjit Buildcon"
+record = "award:328bb805f3c438b1fc21777d72d848e2"
+kind = "elevated"
+source = ["awarded", "pkg"]
+
+[[lines.packages]]
+code = "CS2"
+from = "ramp-kapodra"
+to = "ch-7160"
+title = "Underground: Kapodra ramp to Surat Railway Station, chainage 3,700 m to 7,160.6 m, twin bored tunnels and 3 underground stations"
+km = 3.461
+contractor = "Gulermak – SAM India JV"
+record = "award:7533f2ba942e76e85f755d2359a1a24c"
+kind = "underground"
+source = ["awarded", "pkg"]
+
+[[lines.packages]]
+code = "CS3"
+from = "ch-7160"
+to = "ramp-chowk-bazar"
+title = "Underground: Surat Railway Station to the Chowk Bazar ramp, chainage 7,160.6 m to 10,720 m, twin bored tunnels and 3 underground stations"
+km = 3.559
+contractor = "J Kumar Infraprojects"
+record = "award:c8dd37b5cc629b2e185993a5f8bc71eb"
+kind = "underground"
+source = ["awarded", "pkg"]
+
+[[lines.packages]]
+code = "CS1"
+from = "ramp-chowk-bazar"
+to = "Dream City"
+title = "Elevated viaduct of 11.6 km from Kadarsha Ni Nal to the dead end beyond Dream City, with the ramp into the Dream City depot and 10 stations"
+km = 11.6
+contractor = "Sadbhav Engineering – SP Singla Constructions JV"
+record = "award:fed755a13d7247ce92852340c586cc04"
+kind = "elevated"
+source = ["awarded", "pkg"]
+
+# ------------------------------------------------------------------------------------------------ Corridor 2
+[[lines]]
+id = "2"
+name = "Corridor 2: Bhesan – Saroli"
+metro_line = "gmrc-surat-line-2"
+official_km = 18.74
+km_source = ["overview", "pib2021", "eia2020"]
+# one track of the corridor's works on OpenStreetMap, from the depot junction west of Bhesan to just beyond Saroli
+# (the stabling track beyond is drawn with the extension)
+osm_ways = [1486710891, 1486710904, 1486892583, 1486892585, 1486892577, 1486892576, 1486857563, 1486857564, 1486857559,
+            1486857558, 1486852414, 1486852415, 1486852408, 1486852409, 1486844825, 1486844826, 1486844819, 1486844818,
+            1486844814, 911898459, 1487254692, 1487254696, 1487254697, 1487264817, 1487264818, 1487254691, 1487264827]
+structure = "elevated"
+
+stations = [
+  { name = "Bhesan", source = ["mmi2"], osm = "node/8468073676", note = "\"Bheshan\" in eia2020" },
+  { name = "Botanical Garden", source = ["mmi2", "eia2020"], osm = "node/7944686216" },
+  { name = "Ugat Vaarigruh", source = ["mmi2", "eia2020"], osm = "node/7944685514" },
+  { name = "Palanpur Road", source = ["mmi2", "eia2020"], osm = "node/7944686191" },
+  { name = "L.P. Savani", source = ["mmi2"], osm = "node/7944686517", note = "\"L.P.Savani school\" in eia2020; \"LP Savani School\" on OpenStreetMap" },
+  { name = "Performing Art Centre", source = ["mmi2", "eia2020"], osm = "node/7944686103" },
+  { name = "Adajan Gam", source = ["mmi2", "eia2020"], osm = "node/7944681327" },
+  { name = "Aquarium", source = ["mmi2", "eia2020"], osm = "node/13629719905" },
+  { name = "Badrinarayan Temple", source = ["mmi2"], osm = "node/7944686610", note = "\"Badri Narayan Temple\" in eia2020 and on OpenStreetMap" },
+  { name = "Athwa Chaupati", source = ["mmi2", "eia2020"], osm = "node/7944687322", note = "\"Athwa Chopati\" on OpenStreetMap" },
+  { name = "Majura Gate", source = ["awarded", "eia2020"], osm = "node/7944686516", interchange = ["Corridor 1"], note = "the interchange with Corridor 1 (eia2020)" },
+  { name = "Udhana Darwaja", source = ["mmi2", "eia2020"], between = true, after_km = 1.627, after_source = ["eia2020"], note = "no station of this name on OpenStreetMap: at the official distance after Majura Gate (chainages 9019.2 and 10646.2 m)" },
+  { name = "Kamela Darwaja", source = ["mmi2", "eia2020"], between = true, after_km = 0.601, after_source = ["eia2020"], note = "no station of this name on OpenStreetMap: at the official distance after Udhana Darwaja (10646.2 to 11247.2 m)" },
+  { name = "Anjana Farm", source = ["mmi2", "eia2020"], osm = "node/7944686379" },
+  { name = "Model Town", source = ["mmi2", "eia2020"], between = true, after_km = 1.042, after_source = ["eia2020"], note = "no station of this name on OpenStreetMap: at the official distance after Anjana Farm (12593.9 to 13636.3 m)" },
+  { name = "Magob", source = ["mmi2", "eia2020"], osm = "node/7944687381" },
+  { name = "Bharat Cancer Hospital", source = ["mmi2", "eia2020"], osm = "node/7944685803" },
+  { name = "Saroli", source = ["mmi2", "eia2020", "awarded"], osm = "node/7944687288" },
+]
+
+[[lines.packages]]
+code = "CS5"
+from = "Bhesan"
+to = "Majura Gate"
+title = "Elevated viaduct of 10.559 km and 11 stations from the dead end west of Bhesan (chainage -949.63 m) to Majura Gate station (9,090 m), with the ramp into the Bhesan depot"
+km = 10.559
+contractor = "Ranjit – DBL JV"
+record = "award:1e6d7a2482a72a5ca9f970dbf900a425"
+kind = "elevated"
+source = ["awarded", "pkg"]
+
+[[lines.packages]]
+code = "CS6"
+from = "Majura Gate"
+to = "Saroli"
+title = "Elevated viaduct of 8.702 km and 7 stations from Majura Gate (chainage 9,090 m) to the dead end beyond Saroli (17,791.851 m)"
+km = 8.702
+contractor = "Dilip Buildcon"
+record = "award:1a52469b7c170e5bfc8ff2e3a2764587"
+kind = "elevated"
+source = ["awarded", "pkg"]
+
+# ------------------------------------------------------------------------------------------------ the extension
+[[lines]]
+id = "2-ext"
+name = "Corridor 2 extension: Saroli – Surat HSR"
+metro_line = "gmrc-surat-line-2-ext-hsr"
+official_km = 4.4
+km_source = ["ext"]
+# the stabling track OpenStreetMap maps beyond Saroli (GMRC's route map shows this stretch under construction), then
+# our estimate to the high-speed rail station
+osm_ways = [1487264824]
+structure = "elevated"
+
+stations = [
+  { name = "Saroli", source = ["ext", "extmap"], osm = "node/7944687288", note = "Corridor 2's end station: the extension runs on from it" },
+  { name = "Kalpatru", source = ["extmap"], between = true, note = "no station or place of this name on OpenStreetMap: spaced evenly between Saroli and Surat HSR (GMRC's route map draws it about a third of the way)" },
+  { name = "Antroli", source = ["extmap"], between = true, note = "no station or place of this name on OpenStreetMap: spaced evenly between Saroli and Surat HSR (GMRC's route map draws it about two thirds of the way)" },
+  { name = "Surat HSR", source = ["ext", "extmap"], near = "node/12782633070", note = "\"Surat HSR Metro Station\" (ext): beside the Mumbai – Ahmedabad high-speed rail's Surat station" },
+]
+
+[[lines.packages]]
+code = "PH-1 EXT."
+from = "Saroli"
+to = "Surat HSR"
+title = "Elevated viaduct of 4.4 km and 3 stations (E&M included) from Saroli to the Surat HSR station"
+km = 4.4
+record = "tender:gmrc:gmrc-cons-vdct-stns-surat-ph-1ext-2026"
+kind = "elevated"
+not_stations = ["Saroli"]
+source = ["ext", "pkg"]

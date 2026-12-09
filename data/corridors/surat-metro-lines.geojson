@@ -1,0 +1,666 @@
+{
+ "type": "FeatureCollection",
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "estimated": true,
+ "method": "stations",
+ "spec": "config/corridor_drawings/surat-metro-lines.toml",
+ "names_credit": "GMRC (its Phase 1 EIA of 2020, its tenders and its route map of the extension)",
+ "lines": [
+  {
+   "id": "1",
+   "metro_line": "gmrc-surat-line-1",
+   "name": "Corridor 1: Sarthana – Dream City",
+   "official_km": 21.61,
+   "km_source": [
+    "pib2021",
+    "eia2020"
+   ],
+   "drawn_km": 19.968,
+   "diff_pct": -7.6,
+   "check": "ok",
+   "km_by_kind": {
+    "osm": 19.842,
+    "estimate": 0.126
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Sarthana",
+     "name_source": [
+      "mmi2",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/13630108485 (station/yes, named “Sarthana”)",
+     "confidence": "osm",
+     "chainage_km": 0.001,
+     "off_line_m": 3
+    },
+    {
+     "order": 2,
+     "name": "Nature Park",
+     "name_source": [
+      "mmi2",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944687263 (station/subway, named “Nature Park”)",
+     "confidence": "osm",
+     "chainage_km": 1.08,
+     "off_line_m": 2
+    },
+    {
+     "order": 3,
+     "name": "Varachha Chopati Garden",
+     "name_source": [
+      "mmi2"
+     ],
+     "position_source": "OpenStreetMap node/7944685634 (station/subway, named “Varaccha Chopati Garden”)",
+     "confidence": "osm",
+     "chainage_km": 1.983,
+     "off_line_m": 4
+    },
+    {
+     "order": 4,
+     "name": "Shree Swaminarayan Mandir",
+     "name_source": [
+      "mmi2"
+     ],
+     "position_source": "OpenStreetMap node/7944687014 (station/subway, named “Shri Swaminarayan Mandir Kalakunj”)",
+     "confidence": "osm",
+     "chainage_km": 3.094,
+     "off_line_m": 2
+    },
+    {
+     "order": 5,
+     "name": "Kapodra",
+     "name_source": [
+      "ibs",
+      "awarded"
+     ],
+     "position_source": "OpenStreetMap node/7944686305 (station/subway, named “Kapodra”)",
+     "confidence": "osm",
+     "chainage_km": 4.121,
+     "off_line_m": 7
+    },
+    {
+     "order": 6,
+     "name": "Labheshwar Chowk",
+     "name_source": [
+      "ibs",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944686322 (station/subway, named “Labheshwar Chowk”)",
+     "confidence": "osm",
+     "chainage_km": 5.645,
+     "off_line_m": 4
+    },
+    {
+     "order": 7,
+     "name": "Central Warehouse",
+     "name_source": [
+      "ibs",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944686032 (station/subway, named “Central Warehouse”)",
+     "confidence": "osm",
+     "chainage_km": 6.458,
+     "off_line_m": 6
+    },
+    {
+     "order": 8,
+     "name": "Surat Railway Station",
+     "name_source": [
+      "ibs",
+      "eia2020",
+      "awarded"
+     ],
+     "position_source": "OpenStreetMap node/7944685781 (station/subway, named “Surat Railway Station”)",
+     "confidence": "osm",
+     "chainage_km": 7.177,
+     "off_line_m": 9
+    },
+    {
+     "order": 9,
+     "name": "Maskati Hospital",
+     "name_source": [
+      "ibs",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944685542 (station/subway, named “Maskati Hospital”)",
+     "confidence": "osm",
+     "chainage_km": 8.306,
+     "off_line_m": 4
+    },
+    {
+     "order": 10,
+     "name": "Chowk Bazar",
+     "name_source": [
+      "ibs",
+      "eia2020",
+      "awarded"
+     ],
+     "position_source": "OpenStreetMap node/8468073428 (station/subway, named “Chowk Bazar”)",
+     "confidence": "osm",
+     "chainage_km": 9.931,
+     "off_line_m": 4
+    },
+    {
+     "order": 11,
+     "name": "Kadarsha Ni Nal",
+     "name_source": [
+      "awarded"
+     ],
+     "position_source": "OpenStreetMap node/7944685690 (station/subway, named “Kadarsha Ni Nal”)",
+     "confidence": "osm",
+     "chainage_km": 11.007,
+     "off_line_m": 3
+    },
+    {
+     "order": 12,
+     "name": "Majura Gate",
+     "name_source": [
+      "awarded",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944686516 (station/subway, named “Majura Gate”)",
+     "confidence": "osm",
+     "chainage_km": 11.722,
+     "off_line_m": 9
+    },
+    {
+     "order": 13,
+     "name": "Rupali Canal",
+     "name_source": [
+      "awarded"
+     ],
+     "position_source": "OpenStreetMap node/7944686902 (station/subway, named “Rupali Canal”)",
+     "confidence": "osm",
+     "chainage_km": 12.917,
+     "off_line_m": 3
+    },
+    {
+     "order": 14,
+     "name": "Althan Tenement",
+     "name_source": [
+      "awarded"
+     ],
+     "position_source": "OpenStreetMap node/7944687002 (station/subway, named “Althan Tenament”)",
+     "confidence": "osm",
+     "chainage_km": 14.0,
+     "off_line_m": 2
+    },
+    {
+     "order": 15,
+     "name": "Althan Gam",
+     "name_source": [
+      "awarded",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/8468073746 (station/subway, named “Althan Gam”)",
+     "confidence": "osm",
+     "chainage_km": 15.133,
+     "off_line_m": 2
+    },
+    {
+     "order": 16,
+     "name": "VIP Road",
+     "name_source": [
+      "awarded",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/8780546327 (station/subway, named “VIP Road”)",
+     "confidence": "osm",
+     "chainage_km": 16.015,
+     "off_line_m": 2
+    },
+    {
+     "order": 17,
+     "name": "Women ITI",
+     "name_source": [
+      "awarded"
+     ],
+     "position_source": "OpenStreetMap node/8780546326 (station/subway, named “Surat Women ITI”)",
+     "confidence": "osm",
+     "chainage_km": 17.128,
+     "off_line_m": 2
+    },
+    {
+     "order": 18,
+     "name": "Bhimrad",
+     "name_source": [
+      "awarded"
+     ],
+     "position_source": "OpenStreetMap node/8780546324 (station/subway, named “Bhimrad ભીમરાડ”)",
+     "confidence": "osm",
+     "chainage_km": 17.99,
+     "off_line_m": 3
+    },
+    {
+     "order": 19,
+     "name": "Convention Centre",
+     "name_source": [
+      "eia2020",
+      "awarded"
+     ],
+     "position_source": "OpenStreetMap node/8468073675 (station/subway, named “Convention Center;કન્વેન્શન સેન્ટર”)",
+     "confidence": "osm",
+     "chainage_km": 18.776,
+     "off_line_m": 3
+    },
+    {
+     "order": 20,
+     "name": "Dream City",
+     "name_source": [
+      "awarded",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/13136830881 (station/subway, named “Dream City”)",
+     "confidence": "osm",
+     "chainage_km": 19.961,
+     "off_line_m": 46
+    }
+   ]
+  },
+  {
+   "id": "2",
+   "metro_line": "gmrc-surat-line-2",
+   "name": "Corridor 2: Bhesan – Saroli",
+   "official_km": 18.74,
+   "km_source": [
+    "overview",
+    "pib2021",
+    "eia2020"
+   ],
+   "drawn_km": 17.255,
+   "diff_pct": -7.9,
+   "check": "ok",
+   "km_by_kind": {
+    "osm": 16.962,
+    "estimate": 0.24
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Bhesan",
+     "name_source": [
+      "mmi2"
+     ],
+     "position_source": "OpenStreetMap node/8468073676 (station/subway, named “Bhesan”)",
+     "confidence": "osm",
+     "chainage_km": 0.0,
+     "off_line_m": 3
+    },
+    {
+     "order": 2,
+     "name": "Botanical Garden",
+     "name_source": [
+      "mmi2",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944686216 (station/subway, named “Botanical Garden”)",
+     "confidence": "osm",
+     "chainage_km": 0.847,
+     "off_line_m": 4
+    },
+    {
+     "order": 3,
+     "name": "Ugat Vaarigruh",
+     "name_source": [
+      "mmi2",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944685514 (station/subway, named “Ugat Vaarigruh”)",
+     "confidence": "osm",
+     "chainage_km": 1.62,
+     "off_line_m": 3
+    },
+    {
+     "order": 4,
+     "name": "Palanpur Road",
+     "name_source": [
+      "mmi2",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944686191 (station/subway, named “Palanpur Road”)",
+     "confidence": "osm",
+     "chainage_km": 2.921,
+     "off_line_m": 0
+    },
+    {
+     "order": 5,
+     "name": "L.P. Savani",
+     "name_source": [
+      "mmi2"
+     ],
+     "position_source": "OpenStreetMap node/7944686517 (station/subway, named “LP Savani School”)",
+     "confidence": "osm",
+     "chainage_km": 3.953,
+     "off_line_m": 4
+    },
+    {
+     "order": 6,
+     "name": "Performing Art Centre",
+     "name_source": [
+      "mmi2",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944686103 (station/subway, named “Performing Art Centre”)",
+     "confidence": "osm",
+     "chainage_km": 4.531,
+     "off_line_m": 2
+    },
+    {
+     "order": 7,
+     "name": "Adajan Gam",
+     "name_source": [
+      "mmi2",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944681327 (station/subway, named “Adajan Gam”)",
+     "confidence": "osm",
+     "chainage_km": 5.201,
+     "off_line_m": 3
+    },
+    {
+     "order": 8,
+     "name": "Aquarium",
+     "name_source": [
+      "mmi2",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/13629719905 (construction/subway, named “Aquarium”)",
+     "confidence": "osm",
+     "chainage_km": 5.794,
+     "off_line_m": 2
+    },
+    {
+     "order": 9,
+     "name": "Badrinarayan Temple",
+     "name_source": [
+      "mmi2"
+     ],
+     "position_source": "OpenStreetMap node/7944686610 (station/subway, named “Badri Narayan Temple”)",
+     "confidence": "osm",
+     "chainage_km": 6.711,
+     "off_line_m": 5
+    },
+    {
+     "order": 10,
+     "name": "Athwa Chaupati",
+     "name_source": [
+      "mmi2",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944687322 (station/subway, named “Athwa Chopati”)",
+     "confidence": "osm",
+     "chainage_km": 7.756,
+     "off_line_m": 0
+    },
+    {
+     "order": 11,
+     "name": "Majura Gate",
+     "name_source": [
+      "awarded",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944686516 (station/subway, named “Majura Gate”)",
+     "confidence": "osm",
+     "chainage_km": 9.017,
+     "off_line_m": 4
+    },
+    {
+     "order": 12,
+     "name": "Udhana Darwaja",
+     "name_source": [
+      "mmi2",
+      "eia2020"
+     ],
+     "position_source": "estimate: 1.627 km along the drawn line after Majura Gate, the official distance between them (eia2020)",
+     "confidence": "estimate",
+     "chainage_km": 10.644,
+     "off_line_m": 0
+    },
+    {
+     "order": 13,
+     "name": "Kamela Darwaja",
+     "name_source": [
+      "mmi2",
+      "eia2020"
+     ],
+     "position_source": "estimate: 0.601 km along the drawn line after Udhana Darwaja, the official distance between them (eia2020)",
+     "confidence": "estimate",
+     "chainage_km": 11.245,
+     "off_line_m": 0
+    },
+    {
+     "order": 14,
+     "name": "Anjana Farm",
+     "name_source": [
+      "mmi2",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944686379 (station/subway, named “Anjana Farm”)",
+     "confidence": "osm",
+     "chainage_km": 12.496,
+     "off_line_m": 3
+    },
+    {
+     "order": 15,
+     "name": "Model Town",
+     "name_source": [
+      "mmi2",
+      "eia2020"
+     ],
+     "position_source": "estimate: 1.042 km along the drawn line after Anjana Farm, the official distance between them (eia2020)",
+     "confidence": "estimate",
+     "chainage_km": 13.538,
+     "off_line_m": 0
+    },
+    {
+     "order": 16,
+     "name": "Magob",
+     "name_source": [
+      "mmi2",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944687381 (station/subway, named “Magob”)",
+     "confidence": "osm",
+     "chainage_km": 14.681,
+     "off_line_m": 5
+    },
+    {
+     "order": 17,
+     "name": "Bharat Cancer Hospital",
+     "name_source": [
+      "mmi2",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944685803 (station/subway, named “Bharat Cancer Hospital”)",
+     "confidence": "osm",
+     "chainage_km": 15.838,
+     "off_line_m": 5
+    },
+    {
+     "order": 18,
+     "name": "Saroli",
+     "name_source": [
+      "mmi2",
+      "eia2020",
+      "awarded"
+     ],
+     "position_source": "OpenStreetMap node/7944687288 (station/subway, named “Saroli”)",
+     "confidence": "osm",
+     "chainage_km": 17.256,
+     "off_line_m": 12
+    }
+   ]
+  },
+  {
+   "id": "2-ext",
+   "metro_line": "gmrc-surat-line-2-ext-hsr",
+   "name": "Corridor 2 extension: Saroli – Surat HSR",
+   "official_km": 4.4,
+   "km_source": [
+    "ext"
+   ],
+   "drawn_km": 4.46,
+   "diff_pct": 1.4,
+   "check": "ok",
+   "km_by_kind": {
+    "osm": 0.775,
+    "estimate": 3.685
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Saroli",
+     "name_source": [
+      "ext",
+      "extmap"
+     ],
+     "position_source": "OpenStreetMap node/7944687288 (station/subway, named “Saroli”)",
+     "confidence": "osm",
+     "chainage_km": 0.0,
+     "off_line_m": 72
+    },
+    {
+     "order": 2,
+     "name": "Kalpatru",
+     "name_source": [
+      "extmap"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 1.487,
+     "off_line_m": 0
+    },
+    {
+     "order": 3,
+     "name": "Antroli",
+     "name_source": [
+      "extmap"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 2.974,
+     "off_line_m": 0
+    },
+    {
+     "order": 4,
+     "name": "Surat HSR",
+     "name_source": [
+      "ext",
+      "extmap"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/12782633070 (“Surat”, railway=station)",
+     "confidence": "estimate",
+     "chainage_km": 4.461,
+     "off_line_m": 0
+    }
+   ]
+  }
+ ],
+ "features": [
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.903144,21.23158],[72.902595,21.231183],[72.901927,21.230701],[72.901494,21.230453],[72.901045,21.230261],[72.900448,21.230051],[72.899199,21.229642],[72.895908,21.228386],[72.895572,21.22824],[72.895315,21.22808],[72.895022,21.227851],[72.894791,21.227627],[72.894615,21.227406],[72.894255,21.226898]]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"segment","piece":1,"kind":"osm","from":"Sarthana","to":"Nature Park","source":"OpenStreetMap contributors (works or proposal): ways 1429063576, 1486885708, 1486885705, 1486885701, 1486885698, 1486865541, 1486865538, 1486865536, 1486865525, 1486865526","structure":null,"estimated":true,"basis":"osm","drawn_km":1.078}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.894255,21.226898],[72.893867,21.226351],[72.893596,21.225956],[72.893336,21.225596],[72.893129,21.225399],[72.892909,21.225252],[72.892592,21.225122],[72.892162,21.22498],[72.891113,21.224684],[72.888333,21.223912],[72.887469,21.22365],[72.886749,21.223423]]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"segment","piece":2,"kind":"osm","from":"Nature Park","to":"Varachha Chopati Garden","source":"OpenStreetMap contributors (works or proposal): ways 1429063576, 1486885708, 1486885705, 1486885701, 1486885698, 1486865541, 1486865538, 1486865536, 1486865525, 1486865526","structure":null,"estimated":true,"basis":"osm","drawn_km":0.902}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.886749,21.223423],[72.886344,21.223295],[72.883951,21.222579],[72.883527,21.2224],[72.882679,21.221956],[72.88155,21.221361],[72.881244,21.221201],[72.880155,21.220749],[72.878918,21.220264],[72.878241,21.220014],[72.877607,21.219793],[72.876903,21.219553]]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"segment","piece":3,"kind":"osm","from":"Varachha Chopati Garden","to":"Shree Swaminarayan Mandir","source":"OpenStreetMap contributors (works or proposal): ways 1429063576, 1486885708, 1486885705, 1486885701, 1486885698, 1486865541, 1486865538, 1486865536, 1486865525, 1486865526","structure":null,"estimated":true,"basis":"osm","drawn_km":1.111}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.876903,21.219553],[72.876294,21.219345],[72.875112,21.218925],[72.87401,21.218547],[72.873713,21.218443],[72.872999,21.218192]]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"segment","piece":4,"kind":"osm","from":"Shree Swaminarayan Mandir","to":"end of OpenStreetMap way 1429063576","source":"OpenStreetMap contributors (works or proposal): ways 1429063576, 1486885708, 1486885705, 1486885701, 1486885698, 1486865541, 1486865538, 1486865536, 1486865525, 1486865526","structure":null,"estimated":true,"basis":"osm","drawn_km":0.432}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.872999,21.218192],[72.8728197,21.2181324],[72.8726623,21.2180813],[72.872505,21.2180302],[72.8723262,21.2179703]]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"segment","piece":5,"kind":"estimate","from":"end of OpenStreetMap way 1429063576","to":"end of OpenStreetMap way 1486865524","source":"our estimate","structure":"underground","estimated":true,"basis":"estimate","drawn_km":0.074}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.8723262,21.2179703],[72.871107,21.217535],[72.87012,21.217233],[72.868964,21.216924],[72.868158,21.216599],[72.867569,21.216401]]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"segment","piece":6,"kind":"osm","from":"end of OpenStreetMap way 1486865524","to":"Kapodra","source":"OpenStreetMap contributors (works or proposal): ways 1486865523, 911898465, 1487708308","structure":null,"estimated":true,"basis":"osm","drawn_km":0.524}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.867569,21.216401],[72.867066,21.216232],[72.866754,21.21606],[72.856898,21.210143],[72.856596,21.21001],[72.856269,21.209885],[72.854957,21.209445]]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"segment","piece":7,"kind":"osm","from":"Kapodra","to":"Labheshwar Chowk","source":"OpenStreetMap contributors (works or proposal): ways 1486865523, 911898465, 1487708308","structure":null,"estimated":true,"basis":"osm","drawn_km":1.524}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.854957,21.209445],[72.854066,21.209147],[72.853102,21.208719],[72.852271,21.208397],[72.851919,21.208233],[72.851592,21.208016],[72.851223,21.207719],[72.850576,21.207113],[72.850248,21.206807],[72.849837,21.206506],[72.849486,21.206279],[72.849137,21.206115],[72.848865,21.206028],[72.848247,21.205916]]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"segment","piece":8,"kind":"osm","from":"Labheshwar Chowk","to":"Central Warehouse","source":"OpenStreetMap contributors (works or proposal): ways 1486865523, 911898465, 1487708308","structure":null,"estimated":true,"basis":"osm","drawn_km":0.812}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.848247,21.205916],[72.848235,21.205914],[72.847364,21.205756],[72.846096,21.205398],[72.844662,21.204826],[72.843662,21.204459],[72.84243,21.204046],[72.841713,21.203801]]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"segment","piece":9,"kind":"osm","from":"Central Warehouse","to":"Surat Railway Station","source":"OpenStreetMap contributors (works or proposal): ways 1486865523, 911898465, 1487708308","structure":null,"estimated":true,"basis":"osm","drawn_km":0.719}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.841713,21.203801],[72.840989,21.203553],[72.839988,21.20326],[72.839361,21.202879],[72.838836,21.202303],[72.838077,21.200991],[72.837173,21.199416],[72.836999,21.199201],[72.836774,21.199029],[72.836503,21.19888],[72.836271,21.19878],[72.83601,21.198704],[72.834116,21.19821],[72.833529,21.198048]]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"segment","piece":10,"kind":"osm","from":"Surat Railway Station","to":"Maskati Hospital","source":"OpenStreetMap contributors (works or proposal): ways 1486865523, 911898465, 1487708308","structure":null,"estimated":true,"basis":"osm","drawn_km":1.13}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.833529,21.198048],[72.832791,21.197844],[72.832142,21.19771],[72.831535,21.197681],[72.830949,21.197748],[72.830302,21.197881],[72.829731,21.19802],[72.829354,21.198123],[72.829096,21.198191],[72.828504,21.198366],[72.827813,21.19854],[72.827383,21.198654],[72.827129,21.198703],[72.826603,21.198765],[72.826297,21.198772],[72.825953,21.198725],[72.825193,21.198597],[72.824902,21.198516],[72.824626,21.198414],[72.824412,21.198311],[72.823363,21.197821],[72.82263,21.197596],[72.821768,21.197329],[72.820486,21.19705],[72.820172,21.196979],[72.819898,21.1969],[72.819657,21.196771],[72.819514,21.196613],[72.81943,21.19643],[72.819239,21.195731]]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"segment","piece":11,"kind":"osm","from":"Maskati Hospital","to":"Chowk Bazar","source":"OpenStreetMap contributors (works or proposal): ways 1486865523, 911898465, 1487708308","structure":null,"estimated":true,"basis":"osm","drawn_km":1.623}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.819239,21.195731],[72.819232,21.195705],[72.819052,21.195335],[72.818588,21.194647],[72.817872,21.193728]]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"segment","piece":12,"kind":"osm","from":"Chowk Bazar","to":"end of OpenStreetMap way 1486865524","source":"OpenStreetMap contributors (works or proposal): ways 1486865523, 911898465, 1487708308","structure":null,"estimated":true,"basis":"osm","drawn_km":0.265}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.817872,21.193728],[72.817763,21.1935968],[72.8176704,21.1934879],[72.8175777,21.1933494]]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"segment","piece":13,"kind":"estimate","from":"end of OpenStreetMap way 1486865524","to":"end of OpenStreetMap way 1487708313","source":"our estimate","structure":"underground","estimated":true,"basis":"estimate","drawn_km":0.052}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.8175777,21.1933494],[72.817354,21.193045],[72.817232,21.192858],[72.817146,21.192685],[72.817099,21.192522],[72.817081,21.192323],[72.817085,21.192128],[72.817112,21.191929],[72.81716,21.191711],[72.817563,21.19048],[72.817665,21.190298],[72.817958,21.189928],[72.818046,21.189778],[72.818293,21.189245],[72.818367,21.189109],[72.819081,21.187927],[72.819133,21.187811],[72.819179,21.187673],[72.819357,21.18708]]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"segment","piece":14,"kind":"osm","from":"end of OpenStreetMap way 1487708313","to":"Kadarsha Ni Nal","source":"OpenStreetMap contributors (works or proposal): ways 1487708309, 1487697854, 1487708302, 1487708301, 1487697856, 1429063573, 1487697841, 1487697840, 1487643149, 1487643147, 1487619105, 1487619104, 1487596772, 1487596770, 1487593938, 1487593936, 1487589151, 1487589146, 1487589147, 1429063551, 1486874226, 1486874225","structure":null,"estimated":true,"basis":"osm","drawn_km":0.763}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.819357,21.18708],[72.819547,21.18645],[72.819646,21.186164],[72.819711,21.185927],[72.819795,21.185358],[72.819826,21.185018],[72.819812,21.184789],[72.819762,21.184562],[72.81967,21.184347],[72.819537,21.184158],[72.819246,21.183804],[72.819104,21.183598],[72.818966,21.183328],[72.818858,21.183031],[72.818765,21.182544],[72.818549,21.181289],[72.818495,21.18101]]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"segment","piece":15,"kind":"osm","from":"Kadarsha Ni Nal","to":"Majura Gate","source":"OpenStreetMap contributors (works or proposal): ways 1487708309, 1487697854, 1487708302, 1487708301, 1487697856, 1429063573, 1487697841, 1487697840, 1487643149, 1487643147, 1487619105, 1487619104, 1487596772, 1487596770, 1487593938, 1487593936, 1487589151, 1487589146, 1487589147, 1429063551, 1486874226, 1486874225","structure":null,"estimated":true,"basis":"osm","drawn_km":0.71}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.818495,21.18101],[72.818405,21.180551],[72.818402,21.180256],[72.818405,21.179951],[72.818437,21.179673],[72.818495,21.179388],[72.818622,21.178825],[72.818706,21.178407],[72.818838,21.177564],[72.818877,21.177252],[72.81888,21.17696],[72.818819,21.176728],[72.818732,21.176509],[72.818611,21.176313],[72.818131,21.175733],[72.818004,21.175538],[72.817902,21.175352],[72.816128,21.171417],[72.815921,21.170963]]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"segment","piece":16,"kind":"osm","from":"Majura Gate","to":"Rupali Canal","source":"OpenStreetMap contributors (works or proposal): ways 1487708309, 1487697854, 1487708302, 1487708301, 1487697856, 1429063573, 1487697841, 1487697840, 1487643149, 1487643147, 1487619105, 1487619104, 1487596772, 1487596770, 1487593938, 1487593936, 1487589151, 1487589146, 1487589147, 1429063551, 1486874226, 1486874225","structure":null,"estimated":true,"basis":"osm","drawn_km":1.193}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.815921,21.170963],[72.815596,21.170248],[72.812342,21.163292],[72.811983,21.162534],[72.811774,21.162092]]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"segment","piece":17,"kind":"osm","from":"Rupali Canal","to":"Althan Tenement","source":"OpenStreetMap contributors (works or proposal): ways 1487708309, 1487697854, 1487708302, 1487708301, 1487697856, 1429063573, 1487697841, 1487697840, 1487643149, 1487643147, 1487619105, 1487619104, 1487596772, 1487596770, 1487593938, 1487593936, 1487589151, 1487589146, 1487589147, 1429063551, 1486874226, 1486874225","structure":null,"estimated":true,"basis":"osm","drawn_km":1.076}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.811774,21.162092],[72.811432,21.16137],[72.811362,21.161226],[72.81125,21.161005],[72.811119,21.160768],[72.810948,21.160508],[72.80979,21.158966],[72.809627,21.15871],[72.809514,21.158444],[72.809427,21.158114],[72.809375,21.157778],[72.809305,21.156726],[72.809146,21.155305],[72.809099,21.155004],[72.809063,21.154792],[72.809017,21.15462],[72.808962,21.154453],[72.808883,21.154274],[72.808791,21.154095],[72.808275,21.15316],[72.808057,21.15277]]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"segment","piece":18,"kind":"osm","from":"Althan Tenement","to":"Althan Gam","source":"OpenStreetMap contributors (works or proposal): ways 1487708309, 1487697854, 1487708302, 1487708301, 1487697856, 1429063573, 1487697841, 1487697840, 1487643149, 1487643147, 1487619105, 1487619104, 1487596772, 1487596770, 1487593938, 1487593936, 1487589151, 1487589146, 1487589147, 1429063551, 1486874226, 1486874225","structure":null,"estimated":true,"basis":"osm","drawn_km":1.128}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.808057,21.15277],[72.807644,21.15203],[72.807327,21.151415],[72.807243,21.151228],[72.807198,21.151072],[72.807165,21.150897],[72.807137,21.150692],[72.807096,21.150019],[72.807056,21.149753],[72.806995,21.149521],[72.806903,21.149261],[72.806815,21.149043],[72.806138,21.147599],[72.80566,21.146581],[72.805331,21.14579],[72.805168,21.145419]]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"segment","piece":19,"kind":"osm","from":"Althan Gam","to":"VIP Road","source":"OpenStreetMap contributors (works or proposal): ways 1487708309, 1487697854, 1487708302, 1487708301, 1487697856, 1429063573, 1487697841, 1487697840, 1487643149, 1487643147, 1487619105, 1487619104, 1487596772, 1487596770, 1487593938, 1487593936, 1487589151, 1487589146, 1487589147, 1429063551, 1486874226, 1486874225","structure":null,"estimated":true,"basis":"osm","drawn_km":0.877}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.805168,21.145419],[72.804817,21.144619],[72.802404,21.139283],[72.801159,21.136566],[72.801015,21.136237]]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"segment","piece":20,"kind":"osm","from":"VIP Road","to":"Women ITI","source":"OpenStreetMap contributors (works or proposal): ways 1487708309, 1487697854, 1487708302, 1487708301, 1487697856, 1429063573, 1487697841, 1487697840, 1487643149, 1487643147, 1487619105, 1487619104, 1487596772, 1487596770, 1487593938, 1487593936, 1487589151, 1487589146, 1487589147, 1429063551, 1486874226, 1486874225","structure":null,"estimated":true,"basis":"osm","drawn_km":1.108}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.801015,21.136237],[72.800641,21.135385],[72.798936,21.131673],[72.798327,21.130454],[72.798236,21.130119],[72.798192,21.129778],[72.79819,21.129372],[72.798198,21.129058]]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"segment","piece":21,"kind":"osm","from":"Women ITI","to":"Bhimrad","source":"OpenStreetMap contributors (works or proposal): ways 1487708309, 1487697854, 1487708302, 1487708301, 1487697856, 1429063573, 1487697841, 1487697840, 1487643149, 1487643147, 1487619105, 1487619104, 1487596772, 1487596770, 1487593938, 1487593936, 1487589151, 1487589146, 1487589147, 1429063551, 1486874226, 1486874225","structure":null,"estimated":true,"basis":"osm","drawn_km":0.858}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.798198,21.129058],[72.79822,21.128104],[72.798256,21.127532],[72.798312,21.127259],[72.798398,21.127012],[72.798533,21.126733],[72.799558,21.124875],[72.799674,21.124628],[72.799768,21.124343],[72.799822,21.124094],[72.799841,21.123813],[72.799827,21.123498],[72.79975,21.123126],[72.799607,21.12271],[72.799498,21.122389]]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"segment","piece":22,"kind":"osm","from":"Bhimrad","to":"Convention Centre","source":"OpenStreetMap contributors (works or proposal): ways 1487708309, 1487697854, 1487708302, 1487708301, 1487697856, 1429063573, 1487697841, 1487697840, 1487643149, 1487643147, 1487619105, 1487619104, 1487596772, 1487596770, 1487593938, 1487593936, 1487589151, 1487589146, 1487589147, 1429063551, 1486874226, 1486874225","structure":null,"estimated":true,"basis":"osm","drawn_km":0.782}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.799498,21.122389],[72.799198,21.121505],[72.798621,21.119855],[72.798212,21.118685],[72.798079,21.118291],[72.798005,21.118021],[72.797922,21.11761],[72.797866,21.117242],[72.797845,21.116929],[72.797848,21.11636],[72.797897,21.113796],[72.797934,21.111829],[72.797938,21.111585]]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"segment","piece":23,"kind":"osm","from":"Convention Centre","to":"Dream City","source":"OpenStreetMap contributors (works or proposal): ways 1487708309, 1487697854, 1487708302, 1487708301, 1487697856, 1429063573, 1487697841, 1487697840, 1487643149, 1487643147, 1487619105, 1487619104, 1487596772, 1487596770, 1487593938, 1487593936, 1487589151, 1487589146, 1487589147, 1429063551, 1486874226, 1486874225","structure":null,"estimated":true,"basis":"osm","drawn_km":1.227}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9031155,21.2315946]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"station","name":"Sarthana","order":1,"name_source":[{"id":"mmi2","title":"GMRC tender GMRC/MMI-2/SURAT/PH-1/2026 (15 May 2026): multi-modal integration works for 21 metro stations","url":"https://www.gujaratmetrorail.com/tenders/"},{"id":"eia2020","title":"GMRC: EIA and SIA Study for Surat Metro Rail Project Phase-I, Environmental Impact Assessment Report (December 2020)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Ph-I-Final-EIA-Report-R.pdf"}],"position_source":"OpenStreetMap node/13630108485 (station/yes, named “Sarthana”)","confidence":"osm","chainage_km":0.001,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8942256,21.2268945]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"station","name":"Nature Park","order":2,"name_source":[{"id":"mmi2","title":"GMRC tender GMRC/MMI-2/SURAT/PH-1/2026 (15 May 2026): multi-modal integration works for 21 metro stations","url":"https://www.gujaratmetrorail.com/tenders/"},{"id":"eia2020","title":"GMRC: EIA and SIA Study for Surat Metro Rail Project Phase-I, Environmental Impact Assessment Report (December 2020)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Ph-I-Final-EIA-Report-R.pdf"}],"position_source":"OpenStreetMap node/7944687263 (station/subway, named “Nature Park”)","confidence":"osm","chainage_km":1.08,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8867155,21.2234482]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"station","name":"Varachha Chopati Garden","order":3,"name_source":[{"id":"mmi2","title":"GMRC tender GMRC/MMI-2/SURAT/PH-1/2026 (15 May 2026): multi-modal integration works for 21 metro stations","url":"https://www.gujaratmetrorail.com/tenders/"}],"position_source":"OpenStreetMap node/7944685634 (station/subway, named “Varaccha Chopati Garden”)","confidence":"osm","chainage_km":1.983,"interchange":[],"note":"\"Varcha Chopati Garden\" in eia2020; \"Varaccha Chopati Garden\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8768759,21.2195656]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"station","name":"Shree Swaminarayan Mandir","order":4,"name_source":[{"id":"mmi2","title":"GMRC tender GMRC/MMI-2/SURAT/PH-1/2026 (15 May 2026): multi-modal integration works for 21 metro stations","url":"https://www.gujaratmetrorail.com/tenders/"}],"position_source":"OpenStreetMap node/7944687014 (station/subway, named “Shri Swaminarayan Mandir Kalakunj”)","confidence":"osm","chainage_km":3.094,"interchange":[],"note":"\"Shri Swaminarayan Mandir\" in eia2020, \"Shri Swaminarayan Mandir Kalakunj\" in GMRC's E&M package EM02 and on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8675472,21.2164638]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"station","name":"Kapodra","order":5,"name_source":[{"id":"ibs","title":"GMRC tender GMRC/S&T/IBS/SURAT/PH-1/2026 (11 February 2026): in-building mobile coverage in the tunnels and underground stations","url":"https://www.gujaratmetrorail.com/tenders/"},{"id":"awarded","title":"GMRC: Awarded Tenders (Surat Metro Rail Project Phase 1)","url":"https://www.gujaratmetrorail.com/awarded-tenders/"}],"position_source":"OpenStreetMap node/7944686305 (station/subway, named “Kapodra”)","confidence":"osm","chainage_km":4.121,"interchange":[],"note":"underground; \"Kapodara\" in eia2020"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8549362,21.2094807]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"station","name":"Labheshwar Chowk","order":6,"name_source":[{"id":"ibs","title":"GMRC tender GMRC/S&T/IBS/SURAT/PH-1/2026 (11 February 2026): in-building mobile coverage in the tunnels and underground stations","url":"https://www.gujaratmetrorail.com/tenders/"},{"id":"eia2020","title":"GMRC: EIA and SIA Study for Surat Metro Rail Project Phase-I, Environmental Impact Assessment Report (December 2020)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Ph-I-Final-EIA-Report-R.pdf"}],"position_source":"OpenStreetMap node/7944686322 (station/subway, named “Labheshwar Chowk”)","confidence":"osm","chainage_km":5.645,"interchange":[],"note":"underground"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.848225,21.2059681]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"station","name":"Central Warehouse","order":7,"name_source":[{"id":"ibs","title":"GMRC tender GMRC/S&T/IBS/SURAT/PH-1/2026 (11 February 2026): in-building mobile coverage in the tunnels and underground stations","url":"https://www.gujaratmetrorail.com/tenders/"},{"id":"eia2020","title":"GMRC: EIA and SIA Study for Surat Metro Rail Project Phase-I, Environmental Impact Assessment Report (December 2020)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Ph-I-Final-EIA-Report-R.pdf"}],"position_source":"OpenStreetMap node/7944686032 (station/subway, named “Central Warehouse”)","confidence":"osm","chainage_km":6.458,"interchange":[],"note":"underground"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8416751,21.2038763]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"station","name":"Surat Railway Station","order":8,"name_source":[{"id":"ibs","title":"GMRC tender GMRC/S&T/IBS/SURAT/PH-1/2026 (11 February 2026): in-building mobile coverage in the tunnels and underground stations","url":"https://www.gujaratmetrorail.com/tenders/"},{"id":"eia2020","title":"GMRC: EIA and SIA Study for Surat Metro Rail Project Phase-I, Environmental Impact Assessment Report (December 2020)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Ph-I-Final-EIA-Report-R.pdf"},{"id":"awarded","title":"GMRC: Awarded Tenders (Surat Metro Rail Project Phase 1)","url":"https://www.gujaratmetrorail.com/awarded-tenders/"}],"position_source":"OpenStreetMap node/7944685781 (station/subway, named “Surat Railway Station”)","confidence":"osm","chainage_km":7.177,"interchange":[],"note":"underground"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.833497,21.1980723]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"station","name":"Maskati Hospital","order":9,"name_source":[{"id":"ibs","title":"GMRC tender GMRC/S&T/IBS/SURAT/PH-1/2026 (11 February 2026): in-building mobile coverage in the tunnels and underground stations","url":"https://www.gujaratmetrorail.com/tenders/"},{"id":"eia2020","title":"GMRC: EIA and SIA Study for Surat Metro Rail Project Phase-I, Environmental Impact Assessment Report (December 2020)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Ph-I-Final-EIA-Report-R.pdf"}],"position_source":"OpenStreetMap node/7944685542 (station/subway, named “Maskati Hospital”)","confidence":"osm","chainage_km":8.306,"interchange":[],"note":"underground"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8191985,21.1957218]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"station","name":"Chowk Bazar","order":10,"name_source":[{"id":"ibs","title":"GMRC tender GMRC/S&T/IBS/SURAT/PH-1/2026 (11 February 2026): in-building mobile coverage in the tunnels and underground stations","url":"https://www.gujaratmetrorail.com/tenders/"},{"id":"eia2020","title":"GMRC: EIA and SIA Study for Surat Metro Rail Project Phase-I, Environmental Impact Assessment Report (December 2020)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Ph-I-Final-EIA-Report-R.pdf"},{"id":"awarded","title":"GMRC: Awarded Tenders (Surat Metro Rail Project Phase 1)","url":"https://www.gujaratmetrorail.com/awarded-tenders/"}],"position_source":"OpenStreetMap node/8468073428 (station/subway, named “Chowk Bazar”)","confidence":"osm","chainage_km":9.931,"interchange":[],"note":"underground"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8193423,21.1870443]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"station","name":"Kadarsha Ni Nal","order":11,"name_source":[{"id":"awarded","title":"GMRC: Awarded Tenders (Surat Metro Rail Project Phase 1)","url":"https://www.gujaratmetrorail.com/awarded-tenders/"}],"position_source":"OpenStreetMap node/7944685690 (station/subway, named “Kadarsha Ni Nal”)","confidence":"osm","chainage_km":11.007,"interchange":[],"note":"\"Kadarshi Ni Nal\" in EM01, \"Kadarshna Ni Nal\" in eia2020"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8183933,21.1809637]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"station","name":"Majura Gate","order":12,"name_source":[{"id":"awarded","title":"GMRC: Awarded Tenders (Surat Metro Rail Project Phase 1)","url":"https://www.gujaratmetrorail.com/awarded-tenders/"},{"id":"eia2020","title":"GMRC: EIA and SIA Study for Surat Metro Rail Project Phase-I, Environmental Impact Assessment Report (December 2020)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Ph-I-Final-EIA-Report-R.pdf"}],"position_source":"OpenStreetMap node/7944686516 (station/subway, named “Majura Gate”)","confidence":"osm","chainage_km":11.722,"interchange":["Corridor 2"],"note":"the interchange with Corridor 2 (\"Majura Gate Metro Station - Interchange Station\", eia2020)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8158508,21.1708668]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"station","name":"Rupali Canal","order":13,"name_source":[{"id":"awarded","title":"GMRC: Awarded Tenders (Surat Metro Rail Project Phase 1)","url":"https://www.gujaratmetrorail.com/awarded-tenders/"}],"position_source":"OpenStreetMap node/7944686902 (station/subway, named “Rupali Canal”)","confidence":"osm","chainage_km":12.917,"interchange":[],"note":"\"Roopali Canal\" and \"Rupali Canal\" in eia2020"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8116873,21.1619549]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"station","name":"Althan Tenement","order":14,"name_source":[{"id":"awarded","title":"GMRC: Awarded Tenders (Surat Metro Rail Project Phase 1)","url":"https://www.gujaratmetrorail.com/awarded-tenders/"}],"position_source":"OpenStreetMap node/7944687002 (station/subway, named “Althan Tenament”)","confidence":"osm","chainage_km":14.0,"interchange":[],"note":"\"Althan Tenament\" in eia2020 and on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8079385,21.1525979]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"station","name":"Althan Gam","order":15,"name_source":[{"id":"awarded","title":"GMRC: Awarded Tenders (Surat Metro Rail Project Phase 1)","url":"https://www.gujaratmetrorail.com/awarded-tenders/"},{"id":"eia2020","title":"GMRC: EIA and SIA Study for Surat Metro Rail Project Phase-I, Environmental Impact Assessment Report (December 2020)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Ph-I-Final-EIA-Report-R.pdf"}],"position_source":"OpenStreetMap node/8468073746 (station/subway, named “Althan Gam”)","confidence":"osm","chainage_km":15.133,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8050529,21.1452026]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"station","name":"VIP Road","order":16,"name_source":[{"id":"awarded","title":"GMRC: Awarded Tenders (Surat Metro Rail Project Phase 1)","url":"https://www.gujaratmetrorail.com/awarded-tenders/"},{"id":"eia2020","title":"GMRC: EIA and SIA Study for Surat Metro Rail Project Phase-I, Environmental Impact Assessment Report (December 2020)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Ph-I-Final-EIA-Report-R.pdf"}],"position_source":"OpenStreetMap node/8780546327 (station/subway, named “VIP Road”)","confidence":"osm","chainage_km":16.015,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8008788,21.1359796]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"station","name":"Women ITI","order":17,"name_source":[{"id":"awarded","title":"GMRC: Awarded Tenders (Surat Metro Rail Project Phase 1)","url":"https://www.gujaratmetrorail.com/awarded-tenders/"}],"position_source":"OpenStreetMap node/8780546326 (station/subway, named “Surat Women ITI”)","confidence":"osm","chainage_km":17.128,"interchange":[],"note":"\"Surat Women ITI\" in eia2020 and on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.7981777,21.1287356]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"station","name":"Bhimrad","order":18,"name_source":[{"id":"awarded","title":"GMRC: Awarded Tenders (Surat Metro Rail Project Phase 1)","url":"https://www.gujaratmetrorail.com/awarded-tenders/"}],"position_source":"OpenStreetMap node/8780546324 (station/subway, named “Bhimrad ભીમરાડ”)","confidence":"osm","chainage_km":17.99,"interchange":[],"note":"\"Bhimarad\" in eia2020"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.7993591,21.1220565]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"station","name":"Convention Centre","order":19,"name_source":[{"id":"eia2020","title":"GMRC: EIA and SIA Study for Surat Metro Rail Project Phase-I, Environmental Impact Assessment Report (December 2020)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Ph-I-Final-EIA-Report-R.pdf"},{"id":"awarded","title":"GMRC: Awarded Tenders (Surat Metro Rail Project Phase 1)","url":"https://www.gujaratmetrorail.com/awarded-tenders/"}],"position_source":"OpenStreetMap node/8468073675 (station/subway, named “Convention Center;કન્વેન્શન સેન્ટર”)","confidence":"osm","chainage_km":18.776,"interchange":[],"note":"\"Convention Center\" in EM01 and on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.7979275,21.1111703]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"station","name":"Dream City","order":20,"name_source":[{"id":"awarded","title":"GMRC: Awarded Tenders (Surat Metro Rail Project Phase 1)","url":"https://www.gujaratmetrorail.com/awarded-tenders/"},{"id":"eia2020","title":"GMRC: EIA and SIA Study for Surat Metro Rail Project Phase-I, Environmental Impact Assessment Report (December 2020)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Ph-I-Final-EIA-Report-R.pdf"}],"position_source":"OpenStreetMap node/13136830881 (station/subway, named “Dream City”)","confidence":"osm","chainage_km":19.961,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8711121,21.2175368]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"mark","id":"ramp-kapodra","kind":"ramp","name":"Kapodra ramp (chainage 3.7 km)","source":[{"id":"awarded","title":"GMRC: Awarded Tenders (Surat Metro Rail Project Phase 1)","url":"https://www.gujaratmetrorail.com/awarded-tenders/"}],"position_source":"OpenStreetMap: where way 1486865523 (railway=construction) meets way 911898465 (railway=construction, tunnel=yes)","chainage_km":3.732,"on_line":true,"note":"CS4 runs \"to end of UG ramp\" at chainage 3700 m and CS2 \"FROM KAPODRA RAMP ... FROM CHAINAGE 3700M\" (awarded): drawn where OpenStreetMap's tunnel begins"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8425644,21.204091]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"mark","id":"ch-7160","kind":"boundary","name":"chainage 7.161 km","source":[{"id":"awarded","title":"GMRC: Awarded Tenders (Surat Metro Rail Project Phase 1)","url":"https://www.gujaratmetrorail.com/awarded-tenders/"},{"id":"eia2020","title":"GMRC: EIA and SIA Study for Surat Metro Rail Project Phase-I, Environmental Impact Assessment Report (December 2020)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Ph-I-Final-EIA-Report-R.pdf"}],"position_source":"estimate: at Surat Railway Station station, 95 m short of its centre along the line","chainage_km":7.082,"on_line":true,"note":"CS2 runs to chainage 7160.6 m and CS3 on from it (awarded), 95 m before the centre of Surat Railway Station (7255.6 m, eia2020): CS3 builds that station"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8186018,21.1946675]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"mark","id":"ramp-chowk-bazar","kind":"ramp","name":"Chowk Bazar ramp (chainage 10.72 km)","source":[{"id":"awarded","title":"GMRC: Awarded Tenders (Surat Metro Rail Project Phase 1)","url":"https://www.gujaratmetrorail.com/awarded-tenders/"}],"position_source":"OpenStreetMap: where way 911898465 (railway=construction, tunnel=yes) meets way 1487708308 (railway=construction)","chainage_km":10.064,"on_line":true,"note":"CS3 runs to the \"CHOWK BAZAR RAMP ... CHAINAGE 10720M\" (awarded): drawn where OpenStreetMap's tunnel ends"}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.903136,21.231574],[72.902595,21.231183],[72.901927,21.230701],[72.901494,21.230453],[72.901045,21.230261],[72.900448,21.230051],[72.899199,21.229642],[72.895908,21.228386],[72.895572,21.22824],[72.895315,21.22808],[72.895022,21.227851],[72.894791,21.227627],[72.894615,21.227406],[72.894255,21.226898],[72.893867,21.226351],[72.893596,21.225956],[72.893336,21.225596],[72.893129,21.225399],[72.892909,21.225252],[72.892592,21.225122],[72.892162,21.22498],[72.891113,21.224684],[72.888333,21.223912],[72.887469,21.22365],[72.886749,21.223423],[72.886344,21.223295],[72.883951,21.222579],[72.883527,21.2224],[72.882679,21.221956],[72.88155,21.221361],[72.881244,21.221201],[72.880155,21.220749],[72.878918,21.220264],[72.878241,21.220014],[72.877607,21.219793],[72.876903,21.219553],[72.876294,21.219345],[72.875112,21.218925],[72.87401,21.218547],[72.873713,21.218443],[72.872999,21.218192],[72.87282,21.218132],[72.872662,21.218081],[72.872505,21.21803],[72.872326,21.21797],[72.871115,21.217538]]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"package","code":"CS4","title":"Elevated viaduct of 4.15 km, chainage -450 m to 3,700 m, from the dead end beyond Sarthana to the end of the ramp at Kapodra, with 4 stations","from":"Sarthana","to":"ramp-kapodra","from_name":"Sarthana","to_name":"Kapodra ramp (chainage 3.7 km)","from_km":0.001,"to_km":3.732,"drawn_km":3.731,"record_km":4.15,"contractor":"Ranjit Buildcon","record":"award:328bb805f3c438b1fc21777d72d848e2","kind":"elevated","stations":["Sarthana","Nature Park","Varachha Chopati Garden","Shree Swaminarayan Mandir"],"source":[{"id":"awarded","title":"GMRC: Awarded Tenders (Surat Metro Rail Project Phase 1)","url":"https://www.gujaratmetrorail.com/awarded-tenders/"},{"id":"pkg","title":"Our tender records (GMRC's awarded-tenders and tender pages, read by sources/metro_corp_tenders.py)","url":null}]}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.871115,21.217538],[72.871107,21.217535],[72.87012,21.217233],[72.868964,21.216924],[72.868158,21.216599],[72.867569,21.216401],[72.867066,21.216232],[72.866754,21.21606],[72.856898,21.210143],[72.856596,21.21001],[72.856269,21.209885],[72.854957,21.209445],[72.854066,21.209147],[72.853102,21.208719],[72.852271,21.208397],[72.851919,21.208233],[72.851592,21.208016],[72.851223,21.207719],[72.850576,21.207113],[72.850248,21.206807],[72.849837,21.206506],[72.849486,21.206279],[72.849137,21.206115],[72.848865,21.206028],[72.848247,21.205916],[72.848235,21.205914],[72.847364,21.205756],[72.846096,21.205398],[72.844662,21.204826],[72.843662,21.204459],[72.842564,21.204091]]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"package","code":"CS2","title":"Underground: Kapodra ramp to Surat Railway Station, chainage 3,700 m to 7,160.6 m, twin bored tunnels and 3 underground stations","from":"ramp-kapodra","to":"ch-7160","from_name":"Kapodra ramp (chainage 3.7 km)","to_name":"chainage 7.161 km","from_km":3.732,"to_km":7.082,"drawn_km":3.35,"record_km":3.461,"contractor":"Gulermak – SAM India JV","record":"award:7533f2ba942e76e85f755d2359a1a24c","kind":"underground","stations":["Kapodra","Labheshwar Chowk","Central Warehouse"],"source":[{"id":"awarded","title":"GMRC: Awarded Tenders (Surat Metro Rail Project Phase 1)","url":"https://www.gujaratmetrorail.com/awarded-tenders/"},{"id":"pkg","title":"Our tender records (GMRC's awarded-tenders and tender pages, read by sources/metro_corp_tenders.py)","url":null}]}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.842564,21.204091],[72.84243,21.204046],[72.841713,21.203801],[72.840989,21.203553],[72.839988,21.20326],[72.839361,21.202879],[72.838836,21.202303],[72.838077,21.200991],[72.837173,21.199416],[72.836999,21.199201],[72.836774,21.199029],[72.836503,21.19888],[72.836271,21.19878],[72.83601,21.198704],[72.834116,21.19821],[72.833529,21.198048],[72.832791,21.197844],[72.832142,21.19771],[72.831535,21.197681],[72.830949,21.197748],[72.830302,21.197881],[72.829731,21.19802],[72.829354,21.198123],[72.829096,21.198191],[72.828504,21.198366],[72.827813,21.19854],[72.827383,21.198654],[72.827129,21.198703],[72.826603,21.198765],[72.826297,21.198772],[72.825953,21.198725],[72.825193,21.198597],[72.824902,21.198516],[72.824626,21.198414],[72.824412,21.198311],[72.823363,21.197821],[72.82263,21.197596],[72.821768,21.197329],[72.820486,21.19705],[72.820172,21.196979],[72.819898,21.1969],[72.819657,21.196771],[72.819514,21.196613],[72.81943,21.19643],[72.819239,21.195731],[72.819232,21.195705],[72.819052,21.195335],[72.818603,21.19467]]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"package","code":"CS3","title":"Underground: Surat Railway Station to the Chowk Bazar ramp, chainage 7,160.6 m to 10,720 m, twin bored tunnels and 3 underground stations","from":"ch-7160","to":"ramp-chowk-bazar","from_name":"chainage 7.161 km","to_name":"Chowk Bazar ramp (chainage 10.72 km)","from_km":7.082,"to_km":10.064,"drawn_km":2.982,"record_km":3.559,"contractor":"J Kumar Infraprojects","record":"award:c8dd37b5cc629b2e185993a5f8bc71eb","kind":"underground","stations":["Surat Railway Station","Maskati Hospital","Chowk Bazar"],"source":[{"id":"awarded","title":"GMRC: Awarded Tenders (Surat Metro Rail Project Phase 1)","url":"https://www.gujaratmetrorail.com/awarded-tenders/"},{"id":"pkg","title":"Our tender records (GMRC's awarded-tenders and tender pages, read by sources/metro_corp_tenders.py)","url":null}]}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.818603,21.19467],[72.818588,21.194647],[72.817872,21.193728],[72.817763,21.193597],[72.81767,21.193488],[72.817578,21.193349],[72.817354,21.193045],[72.817232,21.192858],[72.817146,21.192685],[72.817099,21.192522],[72.817081,21.192323],[72.817085,21.192128],[72.817112,21.191929],[72.81716,21.191711],[72.817563,21.19048],[72.817665,21.190298],[72.817958,21.189928],[72.818046,21.189778],[72.818293,21.189245],[72.818367,21.189109],[72.819081,21.187927],[72.819133,21.187811],[72.819179,21.187673],[72.819357,21.18708],[72.819547,21.18645],[72.819646,21.186164],[72.819711,21.185927],[72.819795,21.185358],[72.819826,21.185018],[72.819812,21.184789],[72.819762,21.184562],[72.81967,21.184347],[72.819537,21.184158],[72.819246,21.183804],[72.819104,21.183598],[72.818966,21.183328],[72.818858,21.183031],[72.818765,21.182544],[72.818549,21.181289],[72.818495,21.18101],[72.818405,21.180551],[72.818402,21.180256],[72.818405,21.179951],[72.818437,21.179673],[72.818495,21.179388],[72.818622,21.178825],[72.818706,21.178407],[72.818838,21.177564],[72.818877,21.177252],[72.81888,21.17696],[72.818819,21.176728],[72.818732,21.176509],[72.818611,21.176313],[72.818131,21.175733],[72.818004,21.175538],[72.817902,21.175352],[72.816128,21.171417],[72.815921,21.170963],[72.815596,21.170248],[72.812342,21.163292],[72.811983,21.162534],[72.811774,21.162092],[72.811432,21.16137],[72.811362,21.161226],[72.81125,21.161005],[72.811119,21.160768],[72.810948,21.160508],[72.80979,21.158966],[72.809627,21.15871],[72.809514,21.158444],[72.809427,21.158114],[72.809375,21.157778],[72.809305,21.156726],[72.809146,21.155305],[72.809099,21.155004],[72.809063,21.154792],[72.809017,21.15462],[72.808962,21.154453],[72.808883,21.154274],[72.808791,21.154095],[72.808275,21.15316],[72.808057,21.15277],[72.807644,21.15203],[72.807327,21.151415],[72.807243,21.151228],[72.807198,21.151072],[72.807165,21.150897],[72.807137,21.150692],[72.807096,21.150019],[72.807056,21.149753],[72.806995,21.149521],[72.806903,21.149261],[72.806815,21.149043],[72.806138,21.147599],[72.80566,21.146581],[72.805331,21.14579],[72.805168,21.145419],[72.804817,21.144619],[72.802404,21.139283],[72.801159,21.136566],[72.801015,21.136237],[72.800641,21.135385],[72.798936,21.131673],[72.798327,21.130454],[72.798236,21.130119],[72.798192,21.129778],[72.79819,21.129372],[72.798198,21.129058],[72.79822,21.128104],[72.798256,21.127532],[72.798312,21.127259],[72.798398,21.127012],[72.798533,21.126733],[72.799558,21.124875],[72.799674,21.124628],[72.799768,21.124343],[72.799822,21.124094],[72.799841,21.123813],[72.799827,21.123498],[72.79975,21.123126],[72.799607,21.12271],[72.799498,21.122389],[72.799198,21.121505],[72.798621,21.119855],[72.798212,21.118685],[72.798079,21.118291],[72.798005,21.118021],[72.797922,21.11761],[72.797866,21.117242],[72.797845,21.116929],[72.797848,21.11636],[72.797897,21.113796],[72.797934,21.111829],[72.797937,21.111644]]},"properties":{"metro_line":"gmrc-surat-line-1","line":"1","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 1: Sarthana – Dream City","feature":"package","code":"CS1","title":"Elevated viaduct of 11.6 km from Kadarsha Ni Nal to the dead end beyond Dream City, with the ramp into the Dream City depot and 10 stations","from":"ramp-chowk-bazar","to":"Dream City","from_name":"Chowk Bazar ramp (chainage 10.72 km)","to_name":"Dream City","from_km":10.064,"to_km":19.961,"drawn_km":9.897,"record_km":11.6,"contractor":"Sadbhav Engineering – SP Singla Constructions JV","record":"award:fed755a13d7247ce92852340c586cc04","kind":"elevated","stations":["Kadarsha Ni Nal","Majura Gate","Rupali Canal","Althan Tenement","Althan Gam","VIP Road","Women ITI","Bhimrad","Convention Centre","Dream City"],"source":[{"id":"awarded","title":"GMRC: Awarded Tenders (Surat Metro Rail Project Phase 1)","url":"https://www.gujaratmetrorail.com/awarded-tenders/"},{"id":"pkg","title":"Our tender records (GMRC's awarded-tenders and tender pages, read by sources/metro_corp_tenders.py)","url":null}]}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.768999,21.219745],[72.769648,21.219931],[72.772175,21.220658],[72.772684,21.220795],[72.773283,21.22091],[72.776262,21.221368],[72.776942,21.221478]]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"segment","piece":1,"kind":"osm","from":"Bhesan","to":"Botanical Garden","source":"OpenStreetMap contributors (works or proposal): ways 1486710891, 1486710904, 1486892583, 1486892585, 1486892577, 1486892576, 1486857563","structure":null,"estimated":true,"basis":"osm","drawn_km":0.847}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.776942,21.221478],[72.777608,21.221585],[72.778119,21.221662],[72.778351,21.221687],[72.779037,21.221744],[72.780029,21.221825],[72.780335,21.221792],[72.780559,21.221733],[72.780808,21.221628],[72.781019,21.221481],[72.781176,21.221296],[72.781279,21.221061],[72.781329,21.220788],[72.781326,21.220503],[72.781294,21.220232],[72.781232,21.219977],[72.781182,21.219701],[72.781187,21.219228],[72.781208,21.218514]]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"segment","piece":2,"kind":"osm","from":"Botanical Garden","to":"Ugat Vaarigruh","source":"OpenStreetMap contributors (works or proposal): ways 1486710891, 1486710904, 1486892583, 1486892585, 1486892577, 1486892576, 1486857563","structure":null,"estimated":true,"basis":"osm","drawn_km":0.774}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.781208,21.218514],[72.781225,21.217968],[72.781235,21.21773],[72.781245,21.217544],[72.781272,21.217364],[72.781327,21.217163],[72.781426,21.216977],[72.781579,21.216792],[72.781772,21.216611],[72.781907,21.216483],[72.78204,21.216333],[72.782153,21.216157],[72.782243,21.215875],[72.7823,21.215571],[72.782502,21.214546],[72.782544,21.214254],[72.78257,21.213915],[72.782595,21.212906],[72.782586,21.2126],[72.782517,21.212077],[72.782506,21.211793],[72.782519,21.210919],[72.782518,21.210694],[72.782483,21.209951],[72.782491,21.209739],[72.782512,21.209521],[72.782554,21.209242]]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"segment","piece":3,"kind":"osm","from":"Ugat Vaarigruh","to":"end of OpenStreetMap way 1486710891","source":"OpenStreetMap contributors (works or proposal): ways 1486710891, 1486710904, 1486892583, 1486892585, 1486892577, 1486892576, 1486857563","structure":null,"estimated":true,"basis":"osm","drawn_km":1.067}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.782554,21.209242],[72.7824779,21.2096637],[72.7824539,21.2096619],[72.7824304,21.2096669],[72.7824097,21.2096783],[72.782599,21.2083863],[72.7825931,21.2087435]]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"segment","piece":4,"kind":"estimate","from":"end of OpenStreetMap way 1486710891","to":"Palanpur Road","source":"our estimate","structure":"elevated","estimated":true,"basis":"estimate","drawn_km":0.24}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.78269,21.208279],[72.782698,21.208119],[72.78271,21.207825],[72.782419,21.204773],[72.782321,21.203684],[72.782254,21.202859],[72.782109,21.201357],[72.782092,21.20112],[72.782111,21.200883],[72.782187,21.20067],[72.782303,21.200486],[72.782479,21.20024],[72.782842,21.199744]]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"segment","piece":5,"kind":"osm","from":"Palanpur Road","to":"L.P. Savani","source":"OpenStreetMap contributors (works or proposal): ways 1486857559, 1486857558, 1486852414, 1486852415, 1486852408, 1486852409, 1486844825, 1486844826, 1486844819, 1486844818, 1486844814, 911898459, 1487254692, 1487254696, 1487254697, 1487264817, 1487264818, 1487254691, 1487264827","structure":null,"estimated":true,"basis":"osm","drawn_km":0.974}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.782842,21.199744],[72.783198,21.199257],[72.783914,21.198203],[72.785463,21.195857],[72.785776,21.195384]]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"segment","piece":6,"kind":"osm","from":"L.P. Savani","to":"Performing Art Centre","source":"OpenStreetMap contributors (works or proposal): ways 1486857559, 1486857558, 1486852414, 1486852415, 1486852408, 1486852409, 1486844825, 1486844826, 1486844819, 1486844818, 1486844814, 911898459, 1487254692, 1487254696, 1487254697, 1487264817, 1487264818, 1487254691, 1487264827","structure":null,"estimated":true,"basis":"osm","drawn_km":0.572}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.785776,21.195384],[72.786175,21.194782],[72.786618,21.194143],[72.787514,21.192665],[72.788277,21.191415],[72.78873,21.190648],[72.789012,21.190198]]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"segment","piece":7,"kind":"osm","from":"Performing Art Centre","to":"Adajan Gam","source":"OpenStreetMap contributors (works or proposal): ways 1486857559, 1486857558, 1486852414, 1486852415, 1486852408, 1486852409, 1486844825, 1486844826, 1486844819, 1486844818, 1486844814, 911898459, 1487254692, 1487254696, 1487254697, 1487264817, 1487264818, 1487254691, 1487264827","structure":null,"estimated":true,"basis":"osm","drawn_km":0.667}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.789012,21.190198],[72.789372,21.189622],[72.789787,21.188947],[72.790173,21.188284],[72.790289,21.188039],[72.790479,21.18759],[72.790574,21.187376],[72.790667,21.187225],[72.790803,21.187064],[72.79097,21.186947],[72.7915,21.186664],[72.791766,21.186533],[72.792428,21.186193]]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"segment","piece":8,"kind":"osm","from":"Adajan Gam","to":"Aquarium","source":"OpenStreetMap contributors (works or proposal): ways 1486857559, 1486857558, 1486852414, 1486852415, 1486852408, 1486852409, 1486844825, 1486844826, 1486844819, 1486844818, 1486844814, 911898459, 1487254692, 1487254696, 1487254697, 1487264817, 1487264818, 1487254691, 1487264827","structure":null,"estimated":true,"basis":"osm","drawn_km":0.59}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.792428,21.186193],[72.792871,21.185965],[72.793356,21.185713],[72.794024,21.185418],[72.794276,21.185323],[72.794532,21.185259],[72.79483,21.185256],[72.795099,21.185314],[72.795474,21.185431],[72.796184,21.185672],[72.796312,21.185722],[72.799435,21.187102],[72.800036,21.187363],[72.800488,21.18757]]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"segment","piece":9,"kind":"osm","from":"Aquarium","to":"Badrinarayan Temple","source":"OpenStreetMap contributors (works or proposal): ways 1486857559, 1486857558, 1486852414, 1486852415, 1486852408, 1486852409, 1486844825, 1486844826, 1486844819, 1486844818, 1486844814, 911898459, 1487254692, 1487254696, 1487254697, 1487264817, 1487264818, 1487254691, 1487264827","structure":null,"estimated":true,"basis":"osm","drawn_km":0.915}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.800488,21.18757],[72.801127,21.187863],[72.801679,21.188101],[72.802296,21.188466],[72.802521,21.188574],[72.802787,21.188624],[72.803058,21.188589],[72.803329,21.188516],[72.803567,21.188411],[72.803758,21.188281],[72.803983,21.188023],[72.804148,21.187749],[72.805571,21.185363],[72.805667,21.185208],[72.806042,21.184699],[72.806224,21.184535],[72.806435,21.184444],[72.806668,21.184379],[72.806886,21.184351],[72.807094,21.184362],[72.807299,21.184423],[72.807516,21.184512],[72.807855,21.184648]]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"segment","piece":10,"kind":"osm","from":"Badrinarayan Temple","to":"Athwa Chaupati","source":"OpenStreetMap contributors (works or proposal): ways 1486857559, 1486857558, 1486852414, 1486852415, 1486852408, 1486852409, 1486844825, 1486844826, 1486844819, 1486844818, 1486844814, 911898459, 1487254692, 1487254696, 1487254697, 1487264817, 1487264818, 1487254691, 1487264827","structure":null,"estimated":true,"basis":"osm","drawn_km":1.046}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.807855,21.184648],[72.808449,21.184887],[72.810144,21.185505],[72.810333,21.185536],[72.810545,21.185528],[72.810775,21.185479],[72.810983,21.185405],[72.811163,21.185307],[72.812216,21.184555],[72.812899,21.184049],[72.813138,21.183894],[72.813398,21.183738],[72.813628,21.183559],[72.813809,21.183407],[72.815189,21.182154],[72.81546,21.181942],[72.815825,21.18177],[72.816276,21.181602],[72.818252,21.180967]]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"segment","piece":11,"kind":"osm","from":"Athwa Chaupati","to":"Majura Gate","source":"OpenStreetMap contributors (works or proposal): ways 1486857559, 1486857558, 1486852414, 1486852415, 1486852408, 1486852409, 1486844825, 1486844826, 1486844819, 1486844818, 1486844814, 911898459, 1487254692, 1487254696, 1487254697, 1487264817, 1487264818, 1487254691, 1487264827","structure":null,"estimated":true,"basis":"osm","drawn_km":1.259}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.818252,21.180967],[72.818703,21.180822],[72.819311,21.18066],[72.819596,21.180625],[72.819934,21.180619],[72.820295,21.180645],[72.82167,21.180853],[72.824634,21.181233],[72.825456,21.18134],[72.826263,21.181535],[72.826718,21.181685],[72.827138,21.18185],[72.827351,21.181956],[72.829377,21.183086],[72.829912,21.183364],[72.830359,21.183584],[72.830856,21.183743],[72.832561,21.183964],[72.834052,21.18419],[72.834405,21.184252],[72.834754,21.184358],[72.835075,21.184564],[72.835937,21.185299],[72.836635,21.185869],[72.836883,21.186045],[72.837096,21.186178],[72.837287,21.186281],[72.837492,21.18637],[72.838579,21.186765],[72.838824,21.186886],[72.839041,21.187019],[72.839218,21.187174],[72.839494,21.187563],[72.839663,21.187707],[72.83987,21.187827],[72.840114,21.187903],[72.840394,21.187916],[72.840683,21.187853],[72.841712,21.187458],[72.841886,21.187416],[72.842055,21.1874],[72.843049,21.187401],[72.843263,21.187377],[72.843462,21.187328],[72.848612,21.185502],[72.849189,21.185298]]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"segment","piece":12,"kind":"osm","from":"Majura Gate","to":"Anjana Farm","source":"OpenStreetMap contributors (works or proposal): ways 1486857559, 1486857558, 1486852414, 1486852415, 1486852408, 1486852409, 1486844825, 1486844826, 1486844819, 1486844818, 1486844814, 911898459, 1487254692, 1487254696, 1487254697, 1487264817, 1487264818, 1487254691, 1487264827","structure":null,"estimated":true,"basis":"osm","drawn_km":3.478}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.849189,21.185298],[72.849881,21.185054],[72.850577,21.184801],[72.850794,21.184745],[72.851033,21.184708],[72.851355,21.184675],[72.851612,21.184702],[72.85188,21.184764],[72.853758,21.185412],[72.853907,21.185482],[72.85453,21.185787],[72.854685,21.185852],[72.855867,21.186231],[72.857188,21.186653],[72.857445,21.186775],[72.858182,21.187202],[72.859725,21.18824],[72.861888,21.189649],[72.862902,21.190315],[72.863222,21.190473],[72.863494,21.190528],[72.863797,21.190537],[72.864164,21.190506],[72.864644,21.190414],[72.865643,21.19019],[72.86603,21.190122],[72.866463,21.190097],[72.867904,21.190196],[72.868441,21.190236]]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"segment","piece":13,"kind":"osm","from":"Anjana Farm","to":"Magob","source":"OpenStreetMap contributors (works or proposal): ways 1486857559, 1486857558, 1486852414, 1486852415, 1486852408, 1486852409, 1486844825, 1486844826, 1486844819, 1486844818, 1486844814, 911898459, 1487254692, 1487254696, 1487254697, 1487264817, 1487264818, 1487254691, 1487264827","structure":null,"estimated":true,"basis":"osm","drawn_km":2.186}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.868441,21.190236],[72.869246,21.190296],[72.870603,21.190396],[72.872233,21.190502],[72.872664,21.190498],[72.876324,21.190134],[72.878973,21.189833],[72.879539,21.189764]]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"segment","piece":14,"kind":"osm","from":"Magob","to":"Bharat Cancer Hospital","source":"OpenStreetMap contributors (works or proposal): ways 1486857559, 1486857558, 1486852414, 1486852415, 1486852408, 1486852409, 1486844825, 1486844826, 1486844819, 1486844818, 1486844814, 911898459, 1487254692, 1487254696, 1487254697, 1487264817, 1487264818, 1487254691, 1487264827","structure":null,"estimated":true,"basis":"osm","drawn_km":1.156}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.879539,21.189764],[72.880332,21.189668],[72.881572,21.18951],[72.882199,21.1894],[72.883469,21.189145],[72.883868,21.189069],[72.884251,21.189034],[72.884667,21.189052],[72.885051,21.189121],[72.885435,21.189245],[72.886899,21.189829],[72.887361,21.189984],[72.887706,21.190066],[72.888032,21.190124],[72.888339,21.190154],[72.888789,21.190167],[72.889249,21.190141],[72.889648,21.190082],[72.890362,21.189885],[72.892342,21.189265],[72.892893,21.189091]]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"segment","piece":15,"kind":"osm","from":"Bharat Cancer Hospital","to":"Saroli","source":"OpenStreetMap contributors (works or proposal): ways 1486857559, 1486857558, 1486852414, 1486852415, 1486852408, 1486852409, 1486844825, 1486844826, 1486844819, 1486844818, 1486844814, 911898459, 1487254692, 1487254696, 1487254697, 1487264817, 1487264818, 1487254691, 1487264827","structure":null,"estimated":true,"basis":"osm","drawn_km":1.431}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.7690064,21.2197174]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"station","name":"Bhesan","order":1,"name_source":[{"id":"mmi2","title":"GMRC tender GMRC/MMI-2/SURAT/PH-1/2026 (15 May 2026): multi-modal integration works for 21 metro stations","url":"https://www.gujaratmetrorail.com/tenders/"}],"position_source":"OpenStreetMap node/8468073676 (station/subway, named “Bhesan”)","confidence":"osm","chainage_km":0.0,"interchange":[],"note":"\"Bheshan\" in eia2020"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.7769411,21.2214427]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"station","name":"Botanical Garden","order":2,"name_source":[{"id":"mmi2","title":"GMRC tender GMRC/MMI-2/SURAT/PH-1/2026 (15 May 2026): multi-modal integration works for 21 metro stations","url":"https://www.gujaratmetrorail.com/tenders/"},{"id":"eia2020","title":"GMRC: EIA and SIA Study for Surat Metro Rail Project Phase-I, Environmental Impact Assessment Report (December 2020)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Ph-I-Final-EIA-Report-R.pdf"}],"position_source":"OpenStreetMap node/7944686216 (station/subway, named “Botanical Garden”)","confidence":"osm","chainage_km":0.847,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.7811788,21.2185073]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"station","name":"Ugat Vaarigruh","order":3,"name_source":[{"id":"mmi2","title":"GMRC tender GMRC/MMI-2/SURAT/PH-1/2026 (15 May 2026): multi-modal integration works for 21 metro stations","url":"https://www.gujaratmetrorail.com/tenders/"},{"id":"eia2020","title":"GMRC: EIA and SIA Study for Surat Metro Rail Project Phase-I, Environmental Impact Assessment Report (December 2020)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Ph-I-Final-EIA-Report-R.pdf"}],"position_source":"OpenStreetMap node/7944685514 (station/subway, named “Ugat Vaarigruh”)","confidence":"osm","chainage_km":1.62,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.7825931,21.2087435]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"station","name":"Palanpur Road","order":4,"name_source":[{"id":"mmi2","title":"GMRC tender GMRC/MMI-2/SURAT/PH-1/2026 (15 May 2026): multi-modal integration works for 21 metro stations","url":"https://www.gujaratmetrorail.com/tenders/"},{"id":"eia2020","title":"GMRC: EIA and SIA Study for Surat Metro Rail Project Phase-I, Environmental Impact Assessment Report (December 2020)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Ph-I-Final-EIA-Report-R.pdf"}],"position_source":"OpenStreetMap node/7944686191 (station/subway, named “Palanpur Road”)","confidence":"osm","chainage_km":2.921,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.7828411,21.1996868]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"station","name":"L.P. Savani","order":5,"name_source":[{"id":"mmi2","title":"GMRC tender GMRC/MMI-2/SURAT/PH-1/2026 (15 May 2026): multi-modal integration works for 21 metro stations","url":"https://www.gujaratmetrorail.com/tenders/"}],"position_source":"OpenStreetMap node/7944686517 (station/subway, named “LP Savani School”)","confidence":"osm","chainage_km":3.953,"interchange":[],"note":"\"L.P.Savani school\" in eia2020; \"LP Savani School\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.7857985,21.1953202]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"station","name":"Performing Art Centre","order":6,"name_source":[{"id":"mmi2","title":"GMRC tender GMRC/MMI-2/SURAT/PH-1/2026 (15 May 2026): multi-modal integration works for 21 metro stations","url":"https://www.gujaratmetrorail.com/tenders/"},{"id":"eia2020","title":"GMRC: EIA and SIA Study for Surat Metro Rail Project Phase-I, Environmental Impact Assessment Report (December 2020)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Ph-I-Final-EIA-Report-R.pdf"}],"position_source":"OpenStreetMap node/7944686103 (station/subway, named “Performing Art Centre”)","confidence":"osm","chainage_km":4.531,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.7890318,21.1901059]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"station","name":"Adajan Gam","order":7,"name_source":[{"id":"mmi2","title":"GMRC tender GMRC/MMI-2/SURAT/PH-1/2026 (15 May 2026): multi-modal integration works for 21 metro stations","url":"https://www.gujaratmetrorail.com/tenders/"},{"id":"eia2020","title":"GMRC: EIA and SIA Study for Surat Metro Rail Project Phase-I, Environmental Impact Assessment Report (December 2020)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Ph-I-Final-EIA-Report-R.pdf"}],"position_source":"OpenStreetMap node/7944681327 (station/subway, named “Adajan Gam”)","confidence":"osm","chainage_km":5.201,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.7925147,21.1861257]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"station","name":"Aquarium","order":8,"name_source":[{"id":"mmi2","title":"GMRC tender GMRC/MMI-2/SURAT/PH-1/2026 (15 May 2026): multi-modal integration works for 21 metro stations","url":"https://www.gujaratmetrorail.com/tenders/"},{"id":"eia2020","title":"GMRC: EIA and SIA Study for Surat Metro Rail Project Phase-I, Environmental Impact Assessment Report (December 2020)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Ph-I-Final-EIA-Report-R.pdf"}],"position_source":"OpenStreetMap node/13629719905 (construction/subway, named “Aquarium”)","confidence":"osm","chainage_km":5.794,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.800609,21.1875752]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"station","name":"Badrinarayan Temple","order":9,"name_source":[{"id":"mmi2","title":"GMRC tender GMRC/MMI-2/SURAT/PH-1/2026 (15 May 2026): multi-modal integration works for 21 metro stations","url":"https://www.gujaratmetrorail.com/tenders/"}],"position_source":"OpenStreetMap node/7944686610 (station/subway, named “Badri Narayan Temple”)","confidence":"osm","chainage_km":6.711,"interchange":[],"note":"\"Badri Narayan Temple\" in eia2020 and on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8079714,21.1846971]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"station","name":"Athwa Chaupati","order":10,"name_source":[{"id":"mmi2","title":"GMRC tender GMRC/MMI-2/SURAT/PH-1/2026 (15 May 2026): multi-modal integration works for 21 metro stations","url":"https://www.gujaratmetrorail.com/tenders/"},{"id":"eia2020","title":"GMRC: EIA and SIA Study for Surat Metro Rail Project Phase-I, Environmental Impact Assessment Report (December 2020)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Ph-I-Final-EIA-Report-R.pdf"}],"position_source":"OpenStreetMap node/7944687322 (station/subway, named “Athwa Chopati”)","confidence":"osm","chainage_km":7.756,"interchange":[],"note":"\"Athwa Chopati\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8183933,21.1809637]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"station","name":"Majura Gate","order":11,"name_source":[{"id":"awarded","title":"GMRC: Awarded Tenders (Surat Metro Rail Project Phase 1)","url":"https://www.gujaratmetrorail.com/awarded-tenders/"},{"id":"eia2020","title":"GMRC: EIA and SIA Study for Surat Metro Rail Project Phase-I, Environmental Impact Assessment Report (December 2020)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Ph-I-Final-EIA-Report-R.pdf"}],"position_source":"OpenStreetMap node/7944686516 (station/subway, named “Majura Gate”)","confidence":"osm","chainage_km":9.017,"interchange":["Corridor 1"],"note":"the interchange with Corridor 1 (eia2020)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8333186,21.1840788]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"station","name":"Udhana Darwaja","order":12,"name_source":[{"id":"mmi2","title":"GMRC tender GMRC/MMI-2/SURAT/PH-1/2026 (15 May 2026): multi-modal integration works for 21 metro stations","url":"https://www.gujaratmetrorail.com/tenders/"},{"id":"eia2020","title":"GMRC: EIA and SIA Study for Surat Metro Rail Project Phase-I, Environmental Impact Assessment Report (December 2020)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Ph-I-Final-EIA-Report-R.pdf"}],"position_source":"estimate: 1.627 km along the drawn line after Majura Gate, the official distance between them (eia2020)","confidence":"estimate","chainage_km":10.644,"interchange":[],"note":"no station of this name on OpenStreetMap: at the official distance after Majura Gate (chainages 9019.2 and 10646.2 m)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8382625,21.18665]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"station","name":"Kamela Darwaja","order":13,"name_source":[{"id":"mmi2","title":"GMRC tender GMRC/MMI-2/SURAT/PH-1/2026 (15 May 2026): multi-modal integration works for 21 metro stations","url":"https://www.gujaratmetrorail.com/tenders/"},{"id":"eia2020","title":"GMRC: EIA and SIA Study for Surat Metro Rail Project Phase-I, Environmental Impact Assessment Report (December 2020)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Ph-I-Final-EIA-Report-R.pdf"}],"position_source":"estimate: 0.601 km along the drawn line after Udhana Darwaja, the official distance between them (eia2020)","confidence":"estimate","chainage_km":11.245,"interchange":[],"note":"no station of this name on OpenStreetMap: at the official distance after Udhana Darwaja (10646.2 to 11247.2 m)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8492992,21.1852262]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"station","name":"Anjana Farm","order":14,"name_source":[{"id":"mmi2","title":"GMRC tender GMRC/MMI-2/SURAT/PH-1/2026 (15 May 2026): multi-modal integration works for 21 metro stations","url":"https://www.gujaratmetrorail.com/tenders/"},{"id":"eia2020","title":"GMRC: EIA and SIA Study for Surat Metro Rail Project Phase-I, Environmental Impact Assessment Report (December 2020)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Ph-I-Final-EIA-Report-R.pdf"}],"position_source":"OpenStreetMap node/7944686379 (station/subway, named “Anjana Farm”)","confidence":"osm","chainage_km":12.496,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8586091,21.1874893]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"station","name":"Model Town","order":15,"name_source":[{"id":"mmi2","title":"GMRC tender GMRC/MMI-2/SURAT/PH-1/2026 (15 May 2026): multi-modal integration works for 21 metro stations","url":"https://www.gujaratmetrorail.com/tenders/"},{"id":"eia2020","title":"GMRC: EIA and SIA Study for Surat Metro Rail Project Phase-I, Environmental Impact Assessment Report (December 2020)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Ph-I-Final-EIA-Report-R.pdf"}],"position_source":"estimate: 1.042 km along the drawn line after Anjana Farm, the official distance between them (eia2020)","confidence":"estimate","chainage_km":13.538,"interchange":[],"note":"no station of this name on OpenStreetMap: at the official distance after Anjana Farm (12593.9 to 13636.3 m)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8685756,21.1902027]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"station","name":"Magob","order":16,"name_source":[{"id":"mmi2","title":"GMRC tender GMRC/MMI-2/SURAT/PH-1/2026 (15 May 2026): multi-modal integration works for 21 metro stations","url":"https://www.gujaratmetrorail.com/tenders/"},{"id":"eia2020","title":"GMRC: EIA and SIA Study for Surat Metro Rail Project Phase-I, Environmental Impact Assessment Report (December 2020)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Ph-I-Final-EIA-Report-R.pdf"}],"position_source":"OpenStreetMap node/7944687381 (station/subway, named “Magob”)","confidence":"osm","chainage_km":14.681,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8796512,21.1897025]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"station","name":"Bharat Cancer Hospital","order":17,"name_source":[{"id":"mmi2","title":"GMRC tender GMRC/MMI-2/SURAT/PH-1/2026 (15 May 2026): multi-modal integration works for 21 metro stations","url":"https://www.gujaratmetrorail.com/tenders/"},{"id":"eia2020","title":"GMRC: EIA and SIA Study for Surat Metro Rail Project Phase-I, Environmental Impact Assessment Report (December 2020)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Ph-I-Final-EIA-Report-R.pdf"}],"position_source":"OpenStreetMap node/7944685803 (station/subway, named “Bharat Cancer Hospital”)","confidence":"osm","chainage_km":15.838,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.892983,21.1890207]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"station","name":"Saroli","order":18,"name_source":[{"id":"mmi2","title":"GMRC tender GMRC/MMI-2/SURAT/PH-1/2026 (15 May 2026): multi-modal integration works for 21 metro stations","url":"https://www.gujaratmetrorail.com/tenders/"},{"id":"eia2020","title":"GMRC: EIA and SIA Study for Surat Metro Rail Project Phase-I, Environmental Impact Assessment Report (December 2020)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Ph-I-Final-EIA-Report-R.pdf"},{"id":"awarded","title":"GMRC: Awarded Tenders (Surat Metro Rail Project Phase 1)","url":"https://www.gujaratmetrorail.com/awarded-tenders/"}],"position_source":"OpenStreetMap node/7944687288 (station/subway, named “Saroli”)","confidence":"osm","chainage_km":17.256,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.768999,21.219745],[72.769648,21.219931],[72.772175,21.220658],[72.772684,21.220795],[72.773283,21.22091],[72.776262,21.221368],[72.776942,21.221478],[72.777608,21.221585],[72.778119,21.221662],[72.778351,21.221687],[72.779037,21.221744],[72.780029,21.221825],[72.780335,21.221792],[72.780559,21.221733],[72.780808,21.221628],[72.781019,21.221481],[72.781176,21.221296],[72.781279,21.221061],[72.781329,21.220788],[72.781326,21.220503],[72.781294,21.220232],[72.781232,21.219977],[72.781182,21.219701],[72.781187,21.219228],[72.781208,21.218514],[72.781225,21.217968],[72.781235,21.21773],[72.781245,21.217544],[72.781272,21.217364],[72.781327,21.217163],[72.781426,21.216977],[72.781579,21.216792],[72.781772,21.216611],[72.781907,21.216483],[72.78204,21.216333],[72.782153,21.216157],[72.782243,21.215875],[72.7823,21.215571],[72.782502,21.214546],[72.782544,21.214254],[72.78257,21.213915],[72.782595,21.212906],[72.782586,21.2126],[72.782517,21.212077],[72.782506,21.211793],[72.782519,21.210919],[72.782518,21.210694],[72.782483,21.209951],[72.782491,21.209739],[72.782512,21.209521],[72.782554,21.209242],[72.782478,21.209664],[72.782454,21.209662],[72.78243,21.209667],[72.78241,21.209678],[72.782599,21.208386],[72.782593,21.208744],[72.78269,21.208279],[72.782698,21.208119],[72.78271,21.207825],[72.782419,21.204773],[72.782321,21.203684],[72.782254,21.202859],[72.782109,21.201357],[72.782092,21.20112],[72.782111,21.200883],[72.782187,21.20067],[72.782303,21.200486],[72.782479,21.20024],[72.782842,21.199744],[72.783198,21.199257],[72.783914,21.198203],[72.785463,21.195857],[72.785776,21.195384],[72.786175,21.194782],[72.786618,21.194143],[72.787514,21.192665],[72.788277,21.191415],[72.78873,21.190648],[72.789012,21.190198],[72.789372,21.189622],[72.789787,21.188947],[72.790173,21.188284],[72.790289,21.188039],[72.790479,21.18759],[72.790574,21.187376],[72.790667,21.187225],[72.790803,21.187064],[72.79097,21.186947],[72.7915,21.186664],[72.791766,21.186533],[72.792428,21.186193],[72.792871,21.185965],[72.793356,21.185713],[72.794024,21.185418],[72.794276,21.185323],[72.794532,21.185259],[72.79483,21.185256],[72.795099,21.185314],[72.795474,21.185431],[72.796184,21.185672],[72.796312,21.185722],[72.799435,21.187102],[72.800036,21.187363],[72.800488,21.18757],[72.801127,21.187863],[72.801679,21.188101],[72.802296,21.188466],[72.802521,21.188574],[72.802787,21.188624],[72.803058,21.188589],[72.803329,21.188516],[72.803567,21.188411],[72.803758,21.188281],[72.803983,21.188023],[72.804148,21.187749],[72.805571,21.185363],[72.805667,21.185208],[72.806042,21.184699],[72.806224,21.184535],[72.806435,21.184444],[72.806668,21.184379],[72.806886,21.184351],[72.807094,21.184362],[72.807299,21.184423],[72.807516,21.184512],[72.807855,21.184648],[72.808449,21.184887],[72.810144,21.185505],[72.810333,21.185536],[72.810545,21.185528],[72.810775,21.185479],[72.810983,21.185405],[72.811163,21.185307],[72.812216,21.184555],[72.812899,21.184049],[72.813138,21.183894],[72.813398,21.183738],[72.813628,21.183559],[72.813809,21.183407],[72.815189,21.182154],[72.81546,21.181942],[72.815825,21.18177],[72.816276,21.181602],[72.818252,21.180967],[72.818371,21.180929]]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"package","code":"CS5","title":"Elevated viaduct of 10.559 km and 11 stations from the dead end west of Bhesan (chainage -949.63 m) to Majura Gate station (9,090 m), with the ramp into the Bhesan depot","from":"Bhesan","to":"Majura Gate","from_name":"Bhesan","to_name":"Majura Gate","from_km":0.0,"to_km":9.017,"drawn_km":9.017,"record_km":10.559,"contractor":"Ranjit – DBL JV","record":"award:1e6d7a2482a72a5ca9f970dbf900a425","kind":"elevated","stations":["Bhesan","Botanical Garden","Ugat Vaarigruh","Palanpur Road","L.P. Savani","Performing Art Centre","Adajan Gam","Aquarium","Badrinarayan Temple","Athwa Chaupati","Majura Gate"],"source":[{"id":"awarded","title":"GMRC: Awarded Tenders (Surat Metro Rail Project Phase 1)","url":"https://www.gujaratmetrorail.com/awarded-tenders/"},{"id":"pkg","title":"Our tender records (GMRC's awarded-tenders and tender pages, read by sources/metro_corp_tenders.py)","url":null}]}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.818371,21.180929],[72.818703,21.180822],[72.819311,21.18066],[72.819596,21.180625],[72.819934,21.180619],[72.820295,21.180645],[72.82167,21.180853],[72.824634,21.181233],[72.825456,21.18134],[72.826263,21.181535],[72.826718,21.181685],[72.827138,21.18185],[72.827351,21.181956],[72.829377,21.183086],[72.829912,21.183364],[72.830359,21.183584],[72.830856,21.183743],[72.832561,21.183964],[72.834052,21.18419],[72.834405,21.184252],[72.834754,21.184358],[72.835075,21.184564],[72.835937,21.185299],[72.836635,21.185869],[72.836883,21.186045],[72.837096,21.186178],[72.837287,21.186281],[72.837492,21.18637],[72.838579,21.186765],[72.838824,21.186886],[72.839041,21.187019],[72.839218,21.187174],[72.839494,21.187563],[72.839663,21.187707],[72.83987,21.187827],[72.840114,21.187903],[72.840394,21.187916],[72.840683,21.187853],[72.841712,21.187458],[72.841886,21.187416],[72.842055,21.1874],[72.843049,21.187401],[72.843263,21.187377],[72.843462,21.187328],[72.848612,21.185502],[72.849189,21.185298],[72.849881,21.185054],[72.850577,21.184801],[72.850794,21.184745],[72.851033,21.184708],[72.851355,21.184675],[72.851612,21.184702],[72.85188,21.184764],[72.853758,21.185412],[72.853907,21.185482],[72.85453,21.185787],[72.854685,21.185852],[72.855867,21.186231],[72.857188,21.186653],[72.857445,21.186775],[72.858182,21.187202],[72.859725,21.18824],[72.861888,21.189649],[72.862902,21.190315],[72.863222,21.190473],[72.863494,21.190528],[72.863797,21.190537],[72.864164,21.190506],[72.864644,21.190414],[72.865643,21.19019],[72.86603,21.190122],[72.866463,21.190097],[72.867904,21.190196],[72.868441,21.190236],[72.869246,21.190296],[72.870603,21.190396],[72.872233,21.190502],[72.872664,21.190498],[72.876324,21.190134],[72.878973,21.189833],[72.879539,21.189764],[72.880332,21.189668],[72.881572,21.18951],[72.882199,21.1894],[72.883469,21.189145],[72.883868,21.189069],[72.884251,21.189034],[72.884667,21.189052],[72.885051,21.189121],[72.885435,21.189245],[72.886899,21.189829],[72.887361,21.189984],[72.887706,21.190066],[72.888032,21.190124],[72.888339,21.190154],[72.888789,21.190167],[72.889249,21.190141],[72.889648,21.190082],[72.890362,21.189885],[72.892342,21.189265],[72.892893,21.189091],[72.892893,21.189091]]},"properties":{"metro_line":"gmrc-surat-line-2","line":"2","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2: Bhesan – Saroli","feature":"package","code":"CS6","title":"Elevated viaduct of 8.702 km and 7 stations from Majura Gate (chainage 9,090 m) to the dead end beyond Saroli (17,791.851 m)","from":"Majura Gate","to":"Saroli","from_name":"Majura Gate","to_name":"Saroli","from_km":9.017,"to_km":17.256,"drawn_km":8.239,"record_km":8.702,"contractor":"Dilip Buildcon","record":"award:1a52469b7c170e5bfc8ff2e3a2764587","kind":"elevated","stations":["Udhana Darwaja","Kamela Darwaja","Anjana Farm","Model Town","Magob","Bharat Cancer Hospital","Saroli"],"source":[{"id":"awarded","title":"GMRC: Awarded Tenders (Surat Metro Rail Project Phase 1)","url":"https://www.gujaratmetrorail.com/awarded-tenders/"},{"id":"pkg","title":"Our tender records (GMRC's awarded-tenders and tender pages, read by sources/metro_corp_tenders.py)","url":null}]}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.89365,21.188852],[72.894208,21.188674],[72.89479,21.188517],[72.896895,21.187993],[72.900817,21.187024],[72.900857,21.187014]]},"properties":{"metro_line":"gmrc-surat-line-2-ext-hsr","line":"2-ext","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2 extension: Saroli – Surat HSR","feature":"segment","piece":1,"kind":"osm","from":"Saroli","to":"end of OpenStreetMap way 1487264824","source":"OpenStreetMap contributors (works or proposal): way 1487264824","structure":null,"estimated":true,"basis":"osm","drawn_km":0.775}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.900857,21.187014],[72.9008241,21.1869134],[72.9022196,21.1865648],[72.9029395,21.1863897],[72.903968,21.1861381],[72.9051838,21.1858401],[72.9061538,21.1856009],[72.9072172,21.1853285],[72.9082622,21.1850737],[72.9092659,21.1848279],[72.9103379,21.1845513],[72.9112403,21.1843252],[72.9114849,21.1842643],[72.9127602,21.1839483],[72.9133335,21.1838043],[72.9140641,21.1836557],[72.9153197,21.1833374],[72.916599,21.183019],[72.9174313,21.1827986],[72.9176752,21.1827369],[72.9186412,21.1825001],[72.9197855,21.182209],[72.9199205,21.1821747],[72.9208232,21.181944],[72.9210519,21.1818855],[72.9211639,21.1818565],[72.9222782,21.1815772],[72.9234917,21.181272],[72.9241843,21.1811148],[72.9244458,21.1810775],[72.9246629,21.1810664],[72.9249061,21.1810876],[72.9251438,21.1811359],[72.9253426,21.1811994],[72.9257251,21.1813989],[72.9268186,21.1820276],[72.9271244,21.1821767],[72.9273707,21.1822573],[72.9275847,21.1822926],[72.9277299,21.182309],[72.9277248,21.182201],[72.9277986,21.1822137],[72.9279623,21.1822205],[72.9280602,21.182216],[72.9281836,21.1822104],[72.9288511,21.1820275],[72.9309869,21.1814084],[72.9314337,21.1812864],[72.931752,21.1812029],[72.9322986,21.1810595],[72.9321934,21.1787232]]},"properties":{"metro_line":"gmrc-surat-line-2-ext-hsr","line":"2-ext","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2 extension: Saroli – Surat HSR","feature":"segment","piece":2,"kind":"estimate","from":"end of OpenStreetMap way 1487264824","to":"Surat HSR","source":"our estimate","structure":"elevated","estimated":true,"basis":"estimate","drawn_km":3.685}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.892983,21.1890207]},"properties":{"metro_line":"gmrc-surat-line-2-ext-hsr","line":"2-ext","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2 extension: Saroli – Surat HSR","feature":"station","name":"Saroli","order":1,"name_source":[{"id":"ext","title":"GMRC tender GMRC/CONS/VDCT+STNS/SURAT/PH-1 EXT./2026 (23 September 2026): the extension's viaduct and stations","url":"https://www.gujaratmetrorail.com/wp-content/uploads/2026/09/1.-Volume-1-NIT.pdf"},{"id":"extmap","title":"GMRC: route map of the proposed metro extension corridor from Saroli to Surat HSR station (Annexure-A to its clarification of 2 October 2026 on tender GMRC/GEOTECH/SURAT/PH-1 EXT./2026)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/2026/10/20261002_Clarification.zip"}],"position_source":"OpenStreetMap node/7944687288 (station/subway, named “Saroli”)","confidence":"osm","chainage_km":0.0,"interchange":[],"note":"Corridor 2's end station: the extension runs on from it"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9073538,21.1852952]},"properties":{"metro_line":"gmrc-surat-line-2-ext-hsr","line":"2-ext","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2 extension: Saroli – Surat HSR","feature":"station","name":"Kalpatru","order":2,"name_source":[{"id":"extmap","title":"GMRC: route map of the proposed metro extension corridor from Saroli to Surat HSR station (Annexure-A to its clarification of 2 October 2026 on tender GMRC/GEOTECH/SURAT/PH-1 EXT./2026)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/2026/10/20261002_Clarification.zip"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":1.487,"interchange":[],"note":"no station or place of this name on OpenStreetMap: spaced evenly between Saroli and Surat HSR (GMRC's route map draws it about a third of the way)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9212092,21.1818451]},"properties":{"metro_line":"gmrc-surat-line-2-ext-hsr","line":"2-ext","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2 extension: Saroli – Surat HSR","feature":"station","name":"Antroli","order":3,"name_source":[{"id":"extmap","title":"GMRC: route map of the proposed metro extension corridor from Saroli to Surat HSR station (Annexure-A to its clarification of 2 October 2026 on tender GMRC/GEOTECH/SURAT/PH-1 EXT./2026)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/2026/10/20261002_Clarification.zip"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":2.974,"interchange":[],"note":"no station or place of this name on OpenStreetMap: spaced evenly between Saroli and Surat HSR (GMRC's route map draws it about two thirds of the way)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9321934,21.1787232]},"properties":{"metro_line":"gmrc-surat-line-2-ext-hsr","line":"2-ext","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2 extension: Saroli – Surat HSR","feature":"station","name":"Surat HSR","order":4,"name_source":[{"id":"ext","title":"GMRC tender GMRC/CONS/VDCT+STNS/SURAT/PH-1 EXT./2026 (23 September 2026): the extension's viaduct and stations","url":"https://www.gujaratmetrorail.com/wp-content/uploads/2026/09/1.-Volume-1-NIT.pdf"},{"id":"extmap","title":"GMRC: route map of the proposed metro extension corridor from Saroli to Surat HSR station (Annexure-A to its clarification of 2 October 2026 on tender GMRC/GEOTECH/SURAT/PH-1 EXT./2026)","url":"https://www.gujaratmetrorail.com/wp-content/uploads/2026/10/20261002_Clarification.zip"}],"position_source":"estimate: near OpenStreetMap node/12782633070 (“Surat”, railway=station)","confidence":"estimate","chainage_km":4.461,"interchange":[],"note":"\"Surat HSR Metro Station\" (ext): beside the Mumbai – Ahmedabad high-speed rail's Surat station"}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.89365,21.188852],[72.894208,21.188674],[72.89479,21.188517],[72.896895,21.187993],[72.900817,21.187024],[72.900857,21.187014],[72.900824,21.186913],[72.90222,21.186565],[72.90294,21.18639],[72.903968,21.186138],[72.905184,21.18584],[72.906154,21.185601],[72.907217,21.185329],[72.908262,21.185074],[72.909266,21.184828],[72.910338,21.184551],[72.91124,21.184325],[72.911485,21.184264],[72.91276,21.183948],[72.913333,21.183804],[72.914064,21.183656],[72.91532,21.183337],[72.916599,21.183019],[72.917431,21.182799],[72.917675,21.182737],[72.918641,21.1825],[72.919786,21.182209],[72.919921,21.182175],[72.920823,21.181944],[72.921052,21.181885],[72.921164,21.181856],[72.922278,21.181577],[72.923492,21.181272],[72.924184,21.181115],[72.924446,21.181078],[72.924663,21.181066],[72.924906,21.181088],[72.925144,21.181136],[72.925343,21.181199],[72.925725,21.181399],[72.926819,21.182028],[72.927124,21.182177],[72.927371,21.182257],[72.927585,21.182293],[72.92773,21.182309],[72.927725,21.182201],[72.927799,21.182214],[72.927962,21.18222],[72.92806,21.182216],[72.928184,21.18221],[72.928851,21.182028],[72.930987,21.181408],[72.931434,21.181286],[72.931752,21.181203],[72.932299,21.181059],[72.932193,21.178723],[72.932193,21.178723]]},"properties":{"metro_line":"gmrc-surat-line-2-ext-hsr","line":"2-ext","agency":"GMRC","corridor":"surat-metro-lines","corridor_name":"Corridor 2 extension: Saroli – Surat HSR","feature":"package","code":"PH-1 EXT.","title":"Elevated viaduct of 4.4 km and 3 stations (E&M included) from Saroli to the Surat HSR station","from":"Saroli","to":"Surat HSR","from_name":"Saroli","to_name":"Surat HSR","from_km":0.0,"to_km":4.461,"drawn_km":4.461,"record_km":4.4,"contractor":null,"record":"tender:gmrc:gmrc-cons-vdct-stns-surat-ph-1ext-2026","kind":"elevated","stations":["Kalpatru","Antroli","Surat HSR"],"source":[{"id":"ext","title":"GMRC tender GMRC/CONS/VDCT+STNS/SURAT/PH-1 EXT./2026 (23 September 2026): the extension's viaduct and stations","url":"https://www.gujaratmetrorail.com/wp-content/uploads/2026/09/1.-Volume-1-NIT.pdf"},{"id":"pkg","title":"Our tender records (GMRC's awarded-tenders and tender pages, read by sources/metro_corp_tenders.py)","url":null}]}}
+ ]
+}

@@ -189,6 +189,9 @@ last 90 days (`tender_status.py`). Every count of live tenders follows (index / 
 `tender_out`). Project tender history gains the outcome `bids_closed` (the closing date passed; an award, lowest bid
 or re-tender still comes first); `closed` now means the source delisted the tender before its closing date (or gave
 none). The site says "Bids closed <date>" and keeps the closing date.
+2.39 (2026-12-09), additive only (see "2.39: news articles and drawn metro corridors"): `news/` (the news articles
+the owner approved, their pictures; contract "news 2.0"), and metro routes drawn from `data/corridors/` where
+OpenStreetMap maps no line (`route` "corridor", `metro.route.corridor`).
 The NHAI records change (no version change) is in "NHAI records (no version change)".
 
 New values in existing fields on 2026-11-26 (no new field, no version change):
@@ -252,6 +255,8 @@ Conventions
 | `agencies/index.json` | ~65 KB, 38 rows (2026-11-30) | the agency pages: records by plain status, lateness, cancelled contracts, tenders, NHAI's lists, NHIDCL's register (2.21, see "Agencies and builders") |
 | `builders/index.json` | ~1 MB, 213 rows (2026-11-30) | the builder pages: each builder's contracts from official lists, with source and date; held-back counts (2.21) |
 | `tenders/d/<id>.json` | ~1.7 KB each, 21,839 files (2026-11-30; R2) | one listed tender's curated detail page: dates, money, terms, where, documents, linked project (2.22, see "Tender details") |
+| `news/index.json` | small (2026-12-09) | the news articles the owner approved, newest first, and `by_project` (2.39, see "2.39: news articles and drawn metro corridors") |
+| `news/s/<slug>.json`, `news/img/<id>-<kind>.svg` | one per article / picture | one article; its pictures drawn by code (2.38) |
 | `DATA_CONTRACT.md` | | this file |
 
 Prefer `routes.pmtiles` for the map when present (sharper when zoomed in, one file); fall back to the GeoJSON files.
@@ -2005,4 +2010,32 @@ English texts as exported: a page looks a name up by the text it would otherwise
 " – " spellings and a name it cut short with "…"). A `title_plain` language carries the official title's count of
 "[name withheld]" (`tender_titles.withhold` drops one that does not), and the tender export check accepts the seven
 language keys. Pages keep the official English name visible beside a translated one (`lang="en"`).
+
+## 2.39: news articles and drawn metro corridors
+
+Additive only (2026-12-09).
+
+**News** (`tracker news export`, `src/infra_tracker/news_export.py`; the files carry `note: "news 2.0"`). Articles are
+researched, written and checked by headless Claude Code and stored as drafts; only those the owner approves
+(`tracker news approve`) are exported. With none approved, `news/index.json` has no rows and the site builds no News
+section (no `/news/` pages, no feed, no "In the news" lists).
+
+```
+news/index.json      { note, generated_at, count, rows: [row], by_project: {project id: [slug]}, preview_drafts }
+row = { id, slug, type, type_label, sector ("road" | "metro" | "rail"), states, date (the event's), published
+        (YYYY-MM-DD, the day it was approved), headline, dek, image (its first picture, data/news/img/...),
+        projects [{kind, id}] }
+news/s/<slug>.json   row + { projects [{kind, id, href, name}], draft_preview (true only in a local preview), lede, sections [{subhead, note (where a block's facts come from, when only reports
+        give them) | null, paragraphs, bullets, table {columns, rows} | null}], key_facts [{label, value}],
+        timeline [{date, event}], sources [{name, url, tier, date}] (official and primary documents and our own pages
+        only; never a news site), sign_off {text, href}, pictures [{kind (map | estimated_map | chart | timeline),
+        src, caption, w, h}], size (big | small) }
+news/img/<id>-<kind>.svg   the pictures, drawn by code from our own data (no photos, no map tiles)
+```
+
+`preview_drafts: true` marks a local preview that includes unapproved drafts (`--preview-drafts`):
+`scripts/publish-data.sh` refuses to publish it.
+
+**Metro routes drawn from `data/corridors/`**: see `metro/lines.min.json` `route` "corridor" and the card's
+`metro.route.corridor` in "Metro and RRTS (2.4)".
 

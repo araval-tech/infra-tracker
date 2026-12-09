@@ -720,6 +720,7 @@
   "metro.dq.osm_in_service": "OpenStreetMap ప్రకారం ఇందులో రైళ్లు నడుస్తున్నాయి; అందుబాటులోకి వచ్చినట్లు అధికారిక లేదా వార్తా రికార్డు ఇంకా లేదు",
   "metro.route.osm": "మార్గం: OpenStreetMap నుంచి (© OpenStreetMap contributors, ODbL)",
   "metro.route.approximate": "సుమారు మార్గం: OpenStreetMap ఇందులో కొంత భాగాన్నే, లేదా నిర్మాణ పనులను మాత్రమే మ్యాప్ చేసింది",
+  "metro.route.corridor": "సంస్థ టెండర్ డ్రాయింగ్‌లు ప్రచురించిన చోట మార్గం వాటి నుంచి, మిగతా చోట అది పేర్కొన్న స్టేషన్ల ఆధారంగా మా అంచనా (మ్యాప్ డేటా © OpenStreetMap contributors)",
   "metro.route.none": "మ్యాప్‌లో ఇంకా మార్గం లేదు",
   "metro.unverified": "నిర్ధారించలేదు (Wikipedia లేదా OpenStreetMap మాత్రమే); సారాంశంలో లేదు",
   "metro.hist.open_km": "అందుబాటులో ఉన్న పొడవు ఇప్పుడు {new} కి.మీ., ఇంతకుముందు {old} కి.మీ.",

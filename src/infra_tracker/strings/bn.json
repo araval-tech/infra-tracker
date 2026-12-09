@@ -720,6 +720,7 @@
   "metro.dq.osm_in_service": "OpenStreetMap-এ এটি চালু দেখানো আছে; চালু হওয়ার কোনও সরকারি নথি বা খবর এখনও নেই",
   "metro.route.osm": "রুট OpenStreetMap থেকে নেওয়া (© OpenStreetMap contributors, ODbL)",
   "metro.route.approximate": "আনুমানিক রুট: OpenStreetMap-এ শুধু একটা অংশ, বা শুধু নির্মাণকাজ আঁকা আছে",
+  "metro.route.corridor": "যেখানে সংস্থা টেন্ডার ড্রয়িং প্রকাশ করেছে সেখানে রুট সেখান থেকে, বাকি জায়গায় তাদের জানানো স্টেশনগুলি থেকে আমাদের আনুমানিক হিসেব (ম্যাপের ডেটা © OpenStreetMap contributors)",
   "metro.route.none": "ম্যাপে এখনও রুট নেই",
   "metro.unverified": "যাচাই হয়নি (শুধু Wikipedia বা OpenStreetMap); সারসংক্ষেপে নেই",
   "metro.hist.open_km": "চালু দৈর্ঘ্য এখন {new} কিমি, আগে ছিল {old} কিমি",

@@ -720,6 +720,7 @@
   "metro.dq.osm_in_service": "OpenStreetMap મુજબ તેના પર ટ્રેન ચાલે છે; ખૂલ્યાનો કોઈ સત્તાવાર કે સમાચાર રેકોર્ડ હજુ નથી",
   "metro.route.osm": "રૂટ OpenStreetMap માંથી (© OpenStreetMap contributors, ODbL)",
   "metro.route.approximate": "અંદાજિત રૂટ: OpenStreetMap માં અમુક ભાગ જ છે, અથવા માત્ર ચાલુ બાંધકામ દોરેલું છે",
+  "metro.route.corridor": "સંસ્થાએ ટેન્ડર ડ્રોઇંગ જાહેર કર્યાં છે ત્યાં રૂટ તેના પરથી, બાકી જગ્યાએ તેણે જણાવેલાં સ્ટેશનો પરથી અમારો અંદાજ (નકશાનો ડેટા © OpenStreetMap contributors)",
   "metro.route.none": "નકશા પર હજુ રૂટ નથી",
   "metro.unverified": "ચકાસ્યું નથી (માત્ર Wikipedia કે OpenStreetMap); સારાંશમાં નથી",
   "metro.hist.open_km": "ખુલ્લી લંબાઈ હવે {new} કિમી, અગાઉ {old} કિમી",

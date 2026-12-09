@@ -17,7 +17,7 @@ const PATH_MAX = 200;
 const LANGS = new Set(['hi', 'bn', 'mr', 'te', 'ta', 'gu']);
 // the site's top-level routes (app/src/app/(en)/*; deploy/worker/test/api.test.mjs fails when one is missing here)
 export const SECTIONS = new Set([
-  'about', 'agencies', 'agency', 'builder', 'builders', 'c', 'changes', 'glossary', 'highways', 'm', 'metro', 'p',
+  'about', 'agencies', 'agency', 'builder', 'builders', 'c', 'changes', 'glossary', 'highways', 'm', 'metro', 'news', 'p',
   'privacy', 'r', 'rail', 's', 'state', 'support', 'tenders',
 ]);
 

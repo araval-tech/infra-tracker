@@ -720,6 +720,7 @@
   "metro.dq.osm_in_service": "OpenStreetMap मध्ये मार्ग सेवेत दिसतो; खुला झाल्याची अधिकृत नोंद किंवा बातमी अजून नाही",
   "metro.route.osm": "मार्ग OpenStreetMap मधून (© OpenStreetMap contributors, ODbL)",
   "metro.route.approximate": "अंदाजे मार्ग: OpenStreetMap मध्ये फक्त काही भाग किंवा फक्त बांधकामाची ठिकाणे आहेत",
+  "metro.route.corridor": "संस्थेने टेंडर ड्रॉइंग जाहीर केली आहेत तिथे मार्ग त्यांवरून, इतरत्र तिने सांगितलेल्या स्थानकांवरून आमचा अंदाज (नकाशाचा डेटा © OpenStreetMap contributors)",
   "metro.route.none": "नकाशावर अजून मार्ग नाही",
   "metro.unverified": "पडताळलेले नाही (फक्त Wikipedia किंवा OpenStreetMap); सारांशात नाही",
   "metro.hist.open_km": "खुली लांबी आता {new} किमी, आधी {old} किमी",

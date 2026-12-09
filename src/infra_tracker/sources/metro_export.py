@@ -434,6 +434,8 @@ def _corridor_block(c: dict, line_id: str | None = None) -> dict:
         xs, ys = [q[0] for q in pts], [q[1] for q in pts]
         return [r5(min(xs)), r5(min(ys)), r5(max(xs)), r5(max(ys))]
     out["track"] = parts(c.get("track") or [])
+    # the OpenStreetMap route of the open stretch the drawing replaced (corridor_lines.merge): drawn as open
+    out["open"] = parts(c.get("open") or [])
     out["stations"] = [{"name": s["name"], "lon": r5(s["lon"]), "lat": r5(s["lat"]), "conf": s.get("confidence"),
                         "km": s.get("chainage_km"), "x": s.get("interchange") or [],
                         "pos": s.get("position_source")} for s in c.get("stations") or []]

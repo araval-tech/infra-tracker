@@ -8,6 +8,10 @@ second dashed (and, apart, lines taken as OpenStreetMap contributors propose the
 stations (name, position, confidence). The registry stores the route with source
 "corridor" (route status "corridor"); the export's line card carries the two kinds of parts in map.route.corridor.
 
+A line mapped station by station also replaces an OpenStreetMap route when its drawing passes the length check and
+covers more of the line than the route does (owner's rule, 9 December 2026: typically a route of the open stretch
+only); the route stays as the open stretch (map.route.corridor.open), drawn as open.
+
 A spec (config/corridor_drawings/*.toml) with `publish = false`, or one of its lines with `publish = false`, is held
 back: its drawing stays on disk and in the check pictures, but no line takes it as its route until it is redone and
 the flag is lifted.
@@ -66,13 +70,17 @@ def load(directory: Path | None = None, spec_dir: Path | None = None) -> dict[st
         if p.name.endswith("-official.geojson") or p.name in files:
             continue
         fc = json.loads(p.read_text(encoding="utf-8"))
+        # a mapped line's length check (corridor_mapped.py: "ok" | "fail" | None when no official length is held)
+        checks = {x.get("metro_line"): x.get("check") for x in fc.get("lines") or [] if x.get("metro_line")}
         for f in fc.get("features") or []:
             pr = f.get("properties") or {}
             lid, g = pr.get("metro_line"), f.get("geometry")
             if not lid or lid in lines or not g or not g.get("coordinates"):
                 continue
             if pr.get("feature"):           # a line mapped station by station (corridor_mapped.py)
-                _mapped(out.setdefault(lid, _blank(pr)), pr, g, p)
+                c = out.setdefault(lid, _blank(pr))
+                _mapped(c, pr, g, p)
+                c["check"] = checks.get(lid)
                 continue
             parts = [g["coordinates"]] if g["type"] == "LineString" else list(g["coordinates"])
             c = out.setdefault(lid, _blank(pr))
@@ -139,8 +147,9 @@ def _mapped(c: dict, pr: dict, g: dict, path: Path) -> None:
                               "kind": pr.get("kind"), "coords": g["coordinates"], "estimated": True})
 
 
-def as_geom(line_id: str, c: dict) -> dict:
-    """A metro_line_geoms-shaped record (what metro_registry reads) for one line's corridor drawing."""
+def as_geom(line_id: str, c: dict, open_parts: list | None = None) -> dict:
+    """A metro_line_geoms-shaped record (what metro_registry reads) for one line's corridor drawing; `open_parts`: the
+    OpenStreetMap route it replaces, kept as the open stretch."""
     geom = {"type": "MultiLineString", "coordinates": c["official"] + c.get("track", []) + c["estimate"] + c.get("osm", [])}
     text = json.dumps(geom, separators=(",", ":"))
     return {"line_id": line_id, "source": SOURCE, "osm_ids": [], "geometry": geom, "length_km": c["length_km"],
@@ -150,7 +159,8 @@ def as_geom(line_id: str, c: dict) -> dict:
                          "track": c.get("track", []), "agency": c.get("agency"),
                          "official_km": c["official_km"], "files": c["files"], "sources": c["sources"],
                          "packages": c["packages"], "stations": c["stations"],
-                         "marks": c.get("marks", []), "mapped": c.get("mapped", False)}}
+                         "marks": c.get("marks", []), "mapped": c.get("mapped", False),
+                         "open": open_parts or []}}
 
 
 def as_stations(line_id: str, c: dict, status: str = "construction") -> list[dict]:
@@ -160,12 +170,44 @@ def as_stations(line_id: str, c: dict, status: str = "construction") -> list[dic
              "confidence": s.get("confidence")} for i, s in enumerate(c["stations"])]
 
 
-def merge(geoms: dict, stations: dict, corridors: dict | None = None) -> None:
+def route_parts(g: dict | None) -> list:
+    geom = (g or {}).get("geometry") or {}
+    if geom.get("type") == "LineString":
+        return [geom["coordinates"]]
+    if geom.get("type") == "MultiLineString":
+        return list(geom["coordinates"])
+    return []
+
+
+COVERS_MORE = 1.1   # a drawing replaces a route when it is this much longer (and passes its length check)
+
+
+def covers_more(c: dict, g: dict | None) -> bool:
+    """A line mapped station by station that passes its length check and covers more of the line than OpenStreetMap's
+    route of it (a route of the open stretch only, while the drawing has the whole line)."""
+    if not g or g.get("source") != "osm_route" or not c.get("mapped") or c.get("check") != "ok":
+        return False
+    route_km = g.get("length_km") or sum(_km(x) for x in route_parts(g))
+    return c["length_km"] > COVERS_MORE * route_km + 0.2
+
+
+def merge(geoms: dict, stations: dict, corridors: dict | None = None) -> list[dict]:
     """Give each line its corridor drawing where OpenStreetMap has no route for it, or only works and the drawing
-    has the agency's own parts; its stations where OpenStreetMap lists none (in place)."""
+    has the agency's own parts, or a route that covers less of the line than a mapped drawing that passes its length
+    check (the route then kept as the open stretch); its stations where OpenStreetMap lists none (in place). Returns
+    the routes replaced: [{line, route_km, drawn_km}]."""
+    replaced = []
     for lid, c in (load() if corridors is None else corridors).items():
         g = geoms.get(lid)
         if g is None or ((c["official"] or c.get("mapped")) and g.get("source") != "osm_route"):
             geoms[lid] = as_geom(lid, c)
-            if c["stations"] and not stations.get(lid):
-                stations[lid] = as_stations(lid, c)
+        elif covers_more(c, g):
+            route = route_parts(g)
+            replaced.append({"line": lid, "route_km": round(g.get("length_km") or sum(_km(x) for x in route), 2),
+                             "drawn_km": c["length_km"]})
+            geoms[lid] = as_geom(lid, c, open_parts=route)
+        else:
+            continue
+        if c["stations"] and not stations.get(lid):
+            stations[lid] = as_stations(lid, c)
+    return replaced

@@ -282,6 +282,8 @@ export type MetroLine = {
       agency: string | null;
       /** a line mapped station by station (backend corridor_mapped.py): finished track as OpenStreetMap maps it */
       track?: [number, number][][];
+      /** the open stretch: OpenStreetMap's route of it, which the drawing replaced (corridor_lines.merge) */
+      open?: [number, number][][];
       /** its stations in order: conf 'official' | 'osm' | 'estimate' (where the position comes from), x the lines it
        *  meets (an interchange) */
       stations?: {name: string; lon: number; lat: number; conf: string | null; km: number | null; x: string[]}[];

@@ -67,3 +67,35 @@ def test_specs_hold_back_unpublished_drawings(tmp_path):
     assert set(L.load(d)) == {"line-a", "line-c", "line-d"}          # no spec dir given: nothing held back
     assert set(L.load(d, spec_dir=specs)) == {"line-d"}               # the whole file and one line held back
     assert L.held_back(specs) == ({"city.geojson"}, {"line-c"})
+
+
+def _mapped_fc(tmp_path, check="ok"):
+    """a line mapped station by station, about 10 km, with its length check"""
+    feats = [{"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[77.40, 23.2], [77.50, 23.2]]},
+              "properties": {"feature": "segment", "metro_line": "line-m", "kind": "track", "agency": "AG",
+                             "source": "OpenStreetMap contributors (finished track)"}},
+             {"type": "Feature", "geometry": {"type": "Point", "coordinates": [77.40, 23.2]},
+              "properties": {"feature": "station", "metro_line": "line-m", "name": "First", "confidence": "osm"}}]
+    fc = {"type": "FeatureCollection", "method": "stations", "features": feats,
+          "lines": [{"id": "m", "metro_line": "line-m", "check": check}]}
+    (tmp_path / "m.geojson").write_text(json.dumps(fc), encoding="utf-8")
+    return L.load(tmp_path)
+
+
+def test_a_mapped_line_replaces_a_route_of_its_open_stretch_only(tmp_path):
+    corr = _mapped_fc(tmp_path)
+    route = {"type": "LineString", "coordinates": [[77.40, 23.2], [77.43, 23.2]]}       # about 3 km: the open stretch
+    geoms = {"line-m": {"source": "osm_route", "geometry": route, "length_km": 3.07}}
+    stations = {"line-m": [{"name": "First (OSM)", "status": "open"}]}
+    replaced = L.merge(geoms, stations, corr)
+    g = geoms["line-m"]
+    assert g["source"] == "corridor" and g["corridor"]["open"] == [route["coordinates"]]
+    assert replaced == [{"line": "line-m", "route_km": 3.07, "drawn_km": corr["line-m"]["length_km"]}]
+    assert stations["line-m"][0]["name"] == "First (OSM)"          # the line's own stations (and open states) stay
+    # a route as long as the drawing stays; so does any route when the drawing fails its length check
+    full = {"line-m": {"source": "osm_route", "geometry": {"type": "LineString", "coordinates": [[77.40, 23.2],
+                                                                                                 [77.50, 23.2]]}}}
+    assert L.merge(full, {}, corr) == [] and full["line-m"]["source"] == "osm_route"
+    failing = _mapped_fc(tmp_path, check="fail")
+    short = {"line-m": {"source": "osm_route", "geometry": route, "length_km": 3.07}}
+    assert L.merge(short, {}, failing) == [] and short["line-m"]["source"] == "osm_route"

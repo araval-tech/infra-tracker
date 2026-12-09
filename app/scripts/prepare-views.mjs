@@ -85,6 +85,8 @@ function corridorParts(c) {
   return {
     ...out,
     track: r(c.track),
+    // the open stretch: OpenStreetMap's route of it, which the drawing replaced (backend corridor_lines.merge)
+    open: r(c.open),
     stations: (c.stations ?? []).filter((s) => typeof s.lon === 'number').map((s) => ({name: String(s.name), lon: s.lon, lat: s.lat, conf: s.conf ?? null, km: num(s.km), x: Array.isArray(s.x) ? s.x.map(String) : []})),
     marks: (c.marks ?? []).filter((m) => typeof m.lon === 'number').map((m) => ({id: String(m.id), kind: m.kind === 'depot' ? 'depot' : 'ramp', name: String(m.name ?? ''), lon: m.lon, lat: m.lat, on_line: !!m.on_line})),
     packages: (c.packages ?? []).filter((k) => k.code && Array.isArray(k.bbox)).map((k) => ({code: String(k.code), title: k.title ?? null, from: k.from ?? null, to: k.to ?? null, km: num(k.km), record_km: num(k.record_km), contractor: k.contractor ?? null, stations: (k.stations ?? []).map(String), bbox: k.bbox, ends: k.ends ?? [], parts: r(k.parts)})),

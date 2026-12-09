@@ -120,7 +120,9 @@ export function metroLines(l: MetroLine, tip: string, order: number, fam: FxFam 
     const cor = l.route.corridor;
     if (cor.official.length) out.push({...base, k: 'drawn', parts: cor.official.map(rnd), o: order + 50});
     if (cor.stations?.length) {
-      // mapped station by station: finished track solid, mapped works long-dashed, our estimate dashed
+      // mapped station by station: finished track solid, mapped works long-dashed, our estimate dashed; the open
+      // stretch (OpenStreetMap's route of it, which the drawing replaced) drawn as open, over them
+      if (cor.open?.length && OPEN.has(l.status.key)) out.push({...base, k: 'open', parts: cor.open.map(rnd), o: order});
       if (cor.track?.length) out.push({...base, k: 'track', parts: cor.track.map(rnd), o: order + 60});
       if (cor.osm?.length) out.push({...base, k: 'works', parts: cor.osm.map(rnd), o: order + 100});
       if (cor.estimate.length) out.push({...base, k: 'est', parts: cor.estimate.map(rnd), o: order + 150});

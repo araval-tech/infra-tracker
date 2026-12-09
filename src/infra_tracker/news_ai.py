@@ -28,7 +28,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 
-from . import config, db
+from . import config, db, news_corridors
 from . import news_check
 from .title_review import claude_bin, clean_env, subscription_login
 
@@ -219,15 +219,19 @@ def writer_input(story: dict, research: dict | None, today: str) -> dict:
             vs.append({"claim": v.get("claim"), "source_name": v.get("source_name") if primary else MEDIA,
                        "source_url": v.get("source_url") if primary else None})
         conflicts.append({"about": c.get("about"), "versions": vs})
+    # a drawn corridor's stations, from the tender documents it cites (news_corridors.py)
+    cor = news_corridors.for_story(story)
+    drawn, drawn_docs = news_corridors.facts(cor) if cor else ([], [])
     return {
         "event": {"type": story["type"], "date": story.get("event_date"), "states": story.get("states")},
-        "our_facts": lines + [{"id": f"O{i}", **f} for i, f in enumerate(ours, 1)],
+        "our_facts": lines + [{"id": f"O{i}", **f} for i, f in enumerate(ours, 1)]
+                     + [{"id": f"G{i}", **f} for i, f in enumerate(drawn, 1)],
         "our_analysis": analysis,
         "research_facts": [{"id": f"R{i}", **f} for i, f in enumerate(found, 1)],
         "media_reports": [{"id": f"M{i}", **f} for i, f in enumerate(media, 1)],
         "conflicts": conflicts,
         "open_questions": (research or {}).get("open_questions") or [],
-        "official_sources": story.get("sources") or [],
+        "official_sources": (story.get("sources") or []) + drawn_docs,
         "project_pages": [{"name": p["name"], "href": p.get("href")} for p in story.get("projects") or []],
         "pictures_we_can_make": picture_options(story),
         **({"owners_brief": facts["brief"]} if facts.get("brief") else {}),
@@ -272,7 +276,7 @@ def picture_options(story: dict) -> list[str]:
     out = []
     if m.get("lines"):
         out.append("map" if not m.get("approx") else "estimated_map")
-    if m.get("estimated"):
+    if m.get("estimated") or news_corridors.for_story(story):
         out.append("estimated_map")
     if (story["facts"].get("chart") or {}).get("bars"):
         out.append("chart")

@@ -7,6 +7,8 @@
                  (news_geocode.py), joined by straight dashed lines over the existing network, labelled plainly
                  "Approximate route from the tender's stretch names, not the official alignment"; an end not found
                  is left off and named in the caption
+  corridor map   a drawn corridor (data/corridors/, news_corridors.py): the agency's route from its tender drawings
+                 solid, our estimate from the stations it names dashed, the city's metro lines in grey
   timeline       the article's dated events, oldest first
   chart          a bar chart when the story compares packages or bids
 
@@ -346,6 +348,111 @@ def estimated_map(*, export_dir: str, segments: list[dict], tag: str, facts: lis
                 f'Approximate route from the tender\'s stretch names, not the official alignment</text>'
                 f'<path d="M22,{h - 14}h40" stroke="#9f8bd0" stroke-width="6"/>'
                 f'<text x="74" y="{h - 8}" font-size="16" fill="{C["ink"]}">Metro lines running or being built (OpenStreetMap)</text>')
+    body += _panel(mapw, W - mapw, h, tag, facts, "kaamchaluhai.in")
+    return _svg(h, [f'<rect width="{W}" height="{h}" fill="{C["ground"]}"/>', *body], title)
+
+
+def corridor_map(*, export_dir: str, features: list[dict], tag: str, facts: list[tuple[str, str]], title: str,
+                 context_lines: list[list] = (), h: int = 720) -> str:
+    """A drawn corridor (news_corridors.py): GMRC's route from its tender drawings solid, our estimate dashed (one
+    dashed style for every estimate), the city's metro lines running or being built in grey, a number on each
+    package and the main stations named (each package's two ends first, then the others where they fit)."""
+    mapw = 800
+    lines = [lines_of(f.get("geometry")) for f in features]
+    v = View([l for ls in lines for l in ls], w=mapw, h=h - 84, min_span=0.12, pad=1.12)
+    body = ['<defs><clipPath id="cmclip"><rect width="%d" height="%d"/></clipPath></defs>' % (mapw, h - 84),
+            '<g clip-path="url(#cmclip)">', *_base(v, export_dir, "cmclip", context=())]
+    for l in context_lines:
+        body.append(f'<path d="{v.path(l)}" fill="none" stroke="#9a9d92" stroke-width="5" stroke-linecap="round" '
+                    f'stroke-linejoin="round"/>')
+    boxes, ends, others = [], [], []
+    for f, ls in zip(features, lines):
+        p = f.get("properties") or {}
+        dash = "" if p.get("estimated") is False else ' stroke-dasharray="13 8"'
+        for l in ls:
+            body.append(f'<path d="{v.path(l)}" fill="none" stroke="{C["surface"]}" stroke-width="11" '
+                        f'stroke-linecap="round" stroke-linejoin="round"/>'
+                        f'<path d="{v.path(l)}" fill="none" stroke="{C["estimate"]}" stroke-width="6"{dash} '
+                        f'stroke-linecap="round" stroke-linejoin="round"/>')
+        st = [s for s in (json.loads(p["stations"]) if isinstance(p.get("stations"), str) else p.get("stations") or [])
+              if s.get("placed") and s.get("lon") is not None]
+        st.sort(key=lambda s: (s.get("chainage_m") is None, s.get("chainage_m") or 0, s.get("order") or 0))
+        xy = [v.P((s["lon"], s["lat"])) for s in st]
+        for i, (s, (x, y)) in enumerate(zip(st, xy)):
+            body.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.6" fill="{C["surface"]}" stroke="{C["estimate"]}" '
+                        f'stroke-width="2.6"/>')
+            boxes.append((x - 6, y - 6, x + 6, y + 6))
+            a, b = xy[max(i - 1, 0)], xy[min(i + 1, len(xy) - 1)]
+            flat = abs(b[0] - a[0]) > abs(b[1] - a[1])  # the line runs across here: slanted labels fit between stations
+            (ends if i in (0, len(st) - 1) else others).append((x, y, s["name"], flat))
+    # the package numbers, on the line in its middle half, where it is farthest from any station
+    dots = [(b[0] + 6, b[1] + 6) for b in boxes]
+    for f, ls in zip(features, lines):
+        n = (f.get("properties") or {}).get("package")
+        pts = [v.P(p) for l in ls[:1] for p in l]
+        if n is None or len(pts) < 2:
+            continue
+        seg = [math.dist(pts[i], pts[i + 1]) for i in range(len(pts) - 1)]
+        total, run, cands = sum(seg), 0.0, []
+        for i, d in enumerate(seg):
+            for j in range(max(1, int(d // 4))):
+                at = run + d * j / max(1, int(d // 4))
+                if total * 0.25 <= at <= total * 0.75:
+                    t = j / max(1, int(d // 4))
+                    q = (pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t)
+                    cands.append((min((math.dist(q, o) for o in dots), default=99), q))
+            run += d
+        x, y = max(cands)[1] if cands else pts[len(pts) // 2]
+        body.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="15" fill="{C["ink"]}" stroke="{C["surface"]}" '
+                    f'stroke-width="2.5"/><text x="{x:.1f}" y="{y + 6:.1f}" text-anchor="middle" font-size="17" '
+                    f'font-weight="700" fill="#fff">{esc(n)}</text>')
+        boxes.append((x - 17, y - 17, x + 17, y + 17))
+
+    def free(bs) -> bool:
+        return all(4 <= b[0] and b[2] <= v.w - 4 and 4 <= b[1] and b[3] <= v.h - 4 for b in bs) and not any(
+            not (b[2] < o[0] or b[0] > o[2] or b[3] < o[1] or b[1] > o[3]) for b in bs for o in boxes)
+
+    seen = set()
+    for x, y, nm, flat in [o for o in others if o[3]] + ends + [o for o in others if not o[3]]:
+        if nm in seen:
+            continue
+        wpx = 8.4 * len(nm) + 6
+        tries = []
+        if flat and (x, y, nm, flat) in others:  # slanted up from the station, along a line that runs across
+            for deg, anchor in ((-55, "start"), (-70, "start"), (55, "end")):
+                r = math.radians(deg)
+                ux, uy = math.cos(r), math.sin(r)
+                ox, oy = x + 7 * ux + 4 * uy, y + 7 * uy - 4 * ux
+                sgn = 1 if anchor == "start" else -1
+                cells = [(ox + sgn * d * ux + 5 * uy - 4, oy + sgn * d * uy - 5 * ux - 4,
+                          ox + sgn * d * ux + 5 * uy + 4, oy + sgn * d * uy - 5 * ux + 4)
+                         for d in range(4, int(wpx), 6)]
+                tries.append((cells, f'<text x="{ox:.1f}" y="{oy:.1f}" text-anchor="{anchor}" '
+                                     f'transform="rotate({deg} {ox:.1f} {oy:.1f})"'))
+        for anchor, tx, ty in (("start", x + 10, y + 6), ("end", x - 10, y + 6), ("middle", x, y - 12),
+                               ("middle", x, y + 24)):
+            bx0 = tx if anchor == "start" else tx - wpx if anchor == "end" else tx - wpx / 2
+            tries.append(([(bx0, ty - 14, bx0 + wpx, ty + 4)], f'<text x="{tx:.1f}" y="{ty:.1f}" text-anchor="{anchor}"'))
+        for cells, head in tries:
+            if free(cells):
+                boxes.extend(cells)
+                seen.add(nm)
+                body.append(f'{head} font-size="15" font-weight="600" fill="{C["ink"]}" stroke="{C["land"]}" '
+                            f'stroke-width="4" paint-order="stroke">{esc(nm)}</text>')
+                break
+    body.append("</g>")
+    body.append(_scale_bar(v, 30, h - 112))
+    y0 = h - 84
+    body.append(f'<rect x="0" y="{y0}" width="{mapw}" height="84" fill="{C["surface"]}"/>'
+                f'<path d="M22,{y0 + 22}h40" stroke="{C["estimate"]}" stroke-width="6"/>'
+                f'<text x="74" y="{y0 + 28}" font-size="16" font-weight="700" fill="{C["ink"]}">'
+                f'Route from GMRC\'s tender drawings</text>'
+                f'<path d="M22,{y0 + 48}h40" stroke="{C["estimate"]}" stroke-width="6" stroke-dasharray="13 8"/>'
+                f'<text x="74" y="{y0 + 54}" font-size="16" font-weight="700" fill="{C["ink"]}">'
+                f'Our estimate from the stations GMRC names, not the official alignment</text>'
+                f'<path d="M22,{y0 + 72}h40" stroke="#9a9d92" stroke-width="5"/>'
+                f'<text x="74" y="{y0 + 78}" font-size="15" fill="{C["ink"]}">Metro lines running or being built'
+                f' · Map data © OpenStreetMap contributors</text>')
     body += _panel(mapw, W - mapw, h, tag, facts, "kaamchaluhai.in")
     return _svg(h, [f'<rect width="{W}" height="{h}" fill="{C["ground"]}"/>', *body], title)
 

@@ -285,3 +285,39 @@ def test_export_writes_only_approved_articles(tmp_path, monkeypatch):
     assert [s["url"] for s in full["sources"]] == ["https://sansad.in/x.pdf"]  # never a news site
     news_export.build(eng, ctx, tmp_path, preview_drafts=True, log=lambda *_: None)
     assert len(_json.loads((tmp_path / "news" / "index.json").read_text())["rows"]) == 2
+
+
+def test_corridor_facts_and_map(tmp_path):
+    """A drawn corridor (data/corridors/) matched by tender number: station facts with the agency's own document as
+    the source (a drawing kept elsewhere is cited by the addendum that links it), and the map: solid for the
+    agency's drawing, dashed for our estimate."""
+    import json as _json
+    from infra_tracker import news_corridors, news_pictures
+    src = [{"id": "cad1", "title": "GMRC tender GMRC/CONS/STNS+VDCT – 1/2026, Clarification and Addendum no. 2, "
+            "Annexure 3: tender drawing AutoCAD file (X_ALIGNMENT.dwg)", "date": "2026-11-07",
+            "url": "https://drive.google.com/file/d/abc/view",
+            "where": "linked from Annexure 3 of the addendum (https://www.gujaratmetrorail.com/a2.zip); layers"},
+           {"id": "a3", "title": "GMRC tender GMRC/CONS/STNS+VDCT – 3/2026, Addendum no. 1", "date": "2026-11-19",
+            "url": "https://www.gujaratmetrorail.com/a3.zip"}]
+    def feat(n, est, names, sid, x0):
+        st = [{"order": i + 1, "name": nm, "role": "station", "placed": True, "lon": x0 + i * 0.01, "lat": 23.0,
+               "sources": [{"id": sid}]} for i, nm in enumerate(names)]
+        return {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[x0, 23.0], [x0 + 0.05, 23.0]]},
+                "properties": {"package": n, "estimated": est, "tender_no": f"GMRC/CONS/STNS+VDCT – {n}/2026",
+                               "drawing": {"drawing": "X_ALIGNMENT.dwg"} if not est else None,
+                               "stations": _json.dumps(st)}}
+    fc = {"type": "FeatureCollection", "sources": src,
+          "features": [feat(1, False, ["Godhavi", "ISRO Bopal"], "cad1", 72.4), feat(3, True, ["APMC", "Piplaj"], "a3", 72.5)]}
+    (tmp_path / "ahd.geojson").write_text(_json.dumps(fc), encoding="utf-8")
+    story = {"facts": {"lines": ["Package 1 tender reference: GMRC/CONS/STNS+VDCT - 1/2026",
+                                 "Package 3 tender reference: GMRC/CONS/STNS+VDCT – 3/2026"]}}
+    cor = news_corridors.for_story(story, root=tmp_path)
+    assert cor and [f["properties"]["package"] for f in cor["features"]] == [1, 3]
+    lines, docs = news_corridors.facts(cor)
+    assert "alignment drawing" in lines[0]["claim"] and "Godhavi, ISRO Bopal" in lines[0]["claim"]
+    assert lines[0]["source_url"] == "https://www.gujaratmetrorail.com/a2.zip"  # never the file host
+    assert all("drive.google" not in d["url"] for d in docs)
+    assert news_corridors.for_story({"facts": {"lines": ["Package 1 tender reference: OTHER/1"]}}, root=tmp_path) is None
+    svg = news_pictures.corridor_map(export_dir=str(tmp_path), features=cor["features"], tag="Metro", facts=[],
+                                     title="t")
+    assert svg.count('stroke-dasharray="13 8"') >= 2 and "OpenStreetMap contributors" in svg and ">ISRO Bopal<" in svg

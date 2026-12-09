@@ -16,7 +16,7 @@ import re
 from datetime import date
 from pathlib import Path
 
-from . import config, news_ai, news_geocode, news_pictures as P
+from . import config, news_ai, news_corridors, news_geocode, news_pictures as P
 from .news_detect import LABEL, Ctx, date_text
 
 SECTOR = {"road": "Highways", "metro": "Metro", "rail": "Rail"}
@@ -173,10 +173,29 @@ def pictures(ctx: Ctx, engine, story: dict, article: dict, *, log=print) -> dict
                + ("other packages of the same road in blue." if mains[0]["kind"] != "metro" else
                   "the city's other metro lines in blue."))
         out["map"] = {"svg": svg, "caption": cap}
+    # a drawn corridor (data/corridors/): the agency's route from its tender drawings, our estimate for the rest
+    cor = news_corridors.for_story(story)
+    if cor and not mains:
+        ids = {p["id"] for p in projects}
+        systems = {((ctx.card("metro", p["id"]) or {}).get("metro") or {}).get("system") for p in projects
+                   if p["kind"] == "metro"} - {None}
+        city_lines = [l for f in P._geo(ex, "geo/metro.geojson")
+                      if (f.get("properties") or {}).get("system") in systems and (f.get("properties") or {}).get("id") not in ids
+                      for l in P.lines_of(f.get("geometry"))]
+        svg = P.corridor_map(export_dir=ex, features=cor["features"], tag=tag, facts=facts, title=title,
+                             context_lines=city_lines)
+        solid = [str((f.get("properties") or {}).get("package")) for f in cor["features"]
+                 if (f.get("properties") or {}).get("estimated") is False]
+        cap = (("Solid: " + ("Packages " + " and ".join(solid) if len(solid) > 1 else "Package " + solid[0])
+                + ", the route from GMRC's tender drawings. Dashed: our estimate from the stations GMRC names, not the "
+                  "official alignment. " if solid else "Dashed: our estimate from the stations the tenders name, not "
+                  "the official alignment. ")
+               + "Grey: metro lines running or being built. Map data © OpenStreetMap contributors.")
+        out["estimated_map"] = {"svg": svg, "caption": cap, "found": {}}
     # an estimated map from the tenders' stretch names (or a metro line's two ends when it is not mapped yet)
-    segs = m.get("segments") or []
+    segs = [] if "estimated_map" in out else m.get("segments") or []
     estimated = bool(m.get("estimated"))
-    if not segs and not mains:
+    if not segs and not mains and "estimated_map" not in out:
         for p in projects:
             f = (ctx.card(p["kind"], p["id"]) or {}).get("facts") or {}
             ends = f.get("termini") or []

@@ -110,3 +110,59 @@ def test_similarity_fit_recovers_rotation_scale_and_shift():
     assert max(fit["residuals_m"]) < 1e-6
     x, y = fit["apply"]((300, 400))
     assert math.dist((x, y), f((300, 400))) < 1e-6
+
+
+def test_context_keeps_within_its_budget_by_trimming():
+    # many streets near and far: a tight budget takes a deeper level (fewer, closer streets)
+    import gzip
+    osm = {"roads": [], "points": []}
+    # zigzag lanes (no simplification removes their points), 0.67 to 1.1 km south of the line
+    roads = [[4, f"Lane {i}", "", [[77.0 + i * 0.0004 + (0.0002 if j % 2 else 0.0), 28.490 + j * 0.0001]
+                                   for j in range(40)]] for i in range(100)]
+    bm = {"lang": "hi", "roads": roads, "areas": [], "waterways": [], "places": [],
+          "landmarks": [[k, f"{k} {i}", "", 77.01 + i * 0.0001, 28.501, 0.0] for i in range(30)
+                        for k in ("hospital", "worship", "education")]}
+    big = M.context(_line(), osm, basemap=bm, budget_kb=10_000)
+    small = M.context(_line(), osm, basemap=bm, budget_kb=2)
+    assert big["level"] == 0 and small["level"] > 0
+    assert len(small["roads_minor"]) < len(big["roads_minor"])
+    assert len(gzip.compress(json.dumps(small, separators=(",", ":")).encode(), 9)) <= 2 * 1024 or small["level"] == 4
+    # landmarks of every kind, in turn (a city's hospitals alone would fill the list)
+    kinds = [lm[0] for lm in big["landmarks"][:6]]
+    assert kinds == ["hospital", "education", "worship"] * 2
+
+
+def test_a_drawn_corridor_in_the_mapped_shape_and_its_pictures(tmp_path, monkeypatch):
+    drawn = {"features": [{"type": "Feature", "geometry": {"type": "LineString", "coordinates": _line()},
+                           "properties": {"metro_line": "x-ring", "corridor_name": "Ring", "package": 4,
+                                          "basis": "estimate", "name": "Alpha – Charlie",
+                                          "from": {"name": "Cut A"}, "to": {"name": "Cut B"},
+                                          "stations": [{"name": "Alpha", "placed": True, "lon": 77.0, "lat": 28.5,
+                                                        "confidence": "exact", "role": "station"},
+                                                       {"name": "Bravo", "placed": True, "lon": 77.02, "lat": 28.5,
+                                                        "confidence": "locality"},
+                                                       {"name": "Gone", "placed": False}]}}]}
+    fc = S2.from_drawn(drawn)
+    pk = next(f["properties"] for f in fc["features"] if f["properties"]["feature"] == "package")
+    assert (pk["code"], pk["from_name"], pk["to_name"]) == ("Package 4", "Alpha", "Charlie")
+    conf = {f["properties"]["name"]: f["properties"]["confidence"] for f in fc["features"]
+            if f["properties"]["feature"] == "station"}
+    assert conf == {"Alpha": "official", "Bravo": "estimate"}
+    seg = next(f["properties"] for f in fc["features"] if f["properties"]["feature"] == "segment")
+    assert seg["kind"] == "estimate" and S2.slug("Package 4") == "package-4" and S2.slug("P1A-UGC(R)") == "p1a-ugc-r"
+    # the export's pictures: rendered once, then from the cache
+    (tmp_path / "x-ring.json").write_text(json.dumps({"roads": [], "places": [], "areas": [], "waterways": [],
+                                                      "landmarks": [], "roads_minor": []}))
+    monkeypatch.setattr(S2, "drawings_by_line", lambda directory=None: {"x-ring": (fc, "x-ring")})
+    monkeypatch.setattr(S2, "CACHE_DIR", tmp_path / "cache")
+    calls = []
+
+    def fake_png(svg, dest):
+        calls.append(dest)
+        dest.write_bytes(b"\x89PNG fake")
+        return True
+    monkeypatch.setattr(S2, "to_png", fake_png)
+    out = S2.export_pictures({"x-ring", "other"}, tmp_path)
+    assert list(out) == ["x-ring"] and out["x-ring"]["Package 4"] == b"\x89PNG fake" and len(calls) == 1
+    S2.export_pictures({"x-ring"}, tmp_path)
+    assert len(calls) == 1

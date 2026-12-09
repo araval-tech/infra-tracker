@@ -291,6 +291,8 @@ export type MetroLine = {
       packages?: MappedPackage[];
       /** the streets and locality names around the line (data path, fetched by the map) */
       context?: string | null;
+      /** contract 2.41: a picture of each contract package {code: data path of a PNG} */
+      pictures?: Record<string, string>;
     } | null;
   };
   unverified: {field: string; value: string; note: Msg | null; kind: string | null; url: string | null}[];

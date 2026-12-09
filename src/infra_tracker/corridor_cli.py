@@ -149,17 +149,45 @@ def cad_alignment_cmd(dxf: Path = typer.Argument(..., help="a Civil 3D plan as D
                f"datum {datum}, {len(a['chainage_labels'])} chainage labels")
 
 
+@app.command("context")
+def context_cmd(specs: list[Path] = typer.Argument(..., help="corridor specs drawn package by package (corridor_draw)")):
+    """The street context (style v2) of each metro line of a spec drawn package by package (Ahmedabad Phase 3) from
+    its committed drawing, the OpenStreetMap area file, the basemap and the metro scan -> data/corridors/context/.
+    A spec mapped station by station writes its own with `draw`."""
+    import json
+    from . import corridor_basemap as B, corridor_draw as D, corridor_mapped as M, corridor_osm as O
+    metro = O.load_metro()
+    for spec in specs:
+        sp = D.load_spec(spec)
+        fc = json.loads((config.REPO_ROOT / sp["out"]).read_text(encoding="utf-8"))
+        area = O.load(sp["area"])
+        by: dict[str, list] = {}
+        for f in fc["features"]:
+            pr = f.get("properties") or {}
+            if pr.get("metro_line") and f["geometry"]["type"] == "LineString" and pr.get("feature") in (None, "segment"):
+                by.setdefault(pr["metro_line"], []).extend(f["geometry"]["coordinates"])
+        for ml, coords in by.items():
+            bm = B.load(ml)
+            if not bm:
+                typer.echo(f"{ml}: no basemap (tracker corridors basemap {spec}): skipped", err=True)
+                continue
+            out = M.write_context(ml, M.context(coords, area, basemap=bm, metro=metro))
+            typer.echo(f"{ml}: {out} ({out.stat().st_size // 1024} KB)")
+
+
 @app.command("pictures-v2")
 def pictures_v2_cmd(spec: Path = typer.Argument(..., help="a mapped spec (config/corridor_drawings/*.toml)"),
                     package: list[str] = typer.Option([], "--package", "-p", help="package codes (none: every one)"),
                     out: Path = typer.Option(config.REPO_ROOT / "data" / "corridors" / "check" / "style-v2")):
-    """Style v2 pictures (corridor_style2) of a drawn spec's packages, from its committed drawing and street context:
-    a sample for review, not yet part of `draw` or the export."""
+    """Style v2 pictures (corridor_style2) of a drawn spec's packages, from its committed drawing and street context,
+    for review (the citizen export renders the published lines' pictures itself: metro/pictures/)."""
     import json
     from . import corridor_draw as D
     from . import corridor_style2 as S2
     sp = D.load_spec(spec)
     fc = json.loads((config.REPO_ROOT / sp["out"]).read_text(encoding="utf-8"))
+    if sp.get("method") != "stations":
+        fc = S2.from_drawn(fc)
     for line in fc["lines"]:
         ml = line.get("metro_line")
         ctx_path = config.REPO_ROOT / "data" / "corridors" / "context" / f"{ml}.json"

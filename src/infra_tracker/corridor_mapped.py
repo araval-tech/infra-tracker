@@ -812,105 +812,170 @@ CONTEXT_PLACES = {"place=suburb": 0, "place=quarter": 1, "place=neighbourhood": 
 
 
 def context(coords: list, osm: dict, margin_km: float = 2.0, tol_m: float = 8.0, basemap: dict | None = None,
-            metro: dict | None = None, skip_ways=None) -> dict:
+            metro: dict | None = None, skip_ways=None, budget_kb: float | None = None) -> dict:
     """The streets and locality names around a drawn line, for the line page's map (which has no street basemap):
     {bbox, roads [[class 0-3, name, [[lon, lat]...]]], places [[name, rank 0-2, lon, lat]], attribution}. From the
     OpenStreetMap area file; written beside the drawing (data/corridors/context/<metro line>.json) because the export
-    runs where the extract is not."""
+    runs where the extract is not.
+
+    With a basemap (style v2, corridor_basemap.py) the street map's other layers too (_richer), kept within a size
+    budget (CONTEXT_BUDGET_KB gzipped): the first of the LEVELS that fits, each simplifying more and keeping the
+    lesser roads, the streets and small parks closer to the line."""
+    import gzip
+    import json
     lons = [c[0] for c in coords]
     lats = [c[1] for c in coords]
     dlat = margin_km / 110.574
     dlon = margin_km / (111.320 * math.cos(math.radians(sum(lats) / len(lats))))
     w, s, e, n = min(lons) - dlon, min(lats) - dlat, max(lons) + dlon, max(lats) + dlat
-
-    def inside(x, y):
-        return w <= x <= e and s <= y <= n
-
+    box = (w, s, e, n)
     loc = V.Local((w + e) / 2, (s + n) / 2)
+    places, seen = [], set()
+    for p in osm.get("points") or []:
+        rank = CONTEXT_PLACES.get(p.get("tag"))
+        if rank is None or not (w <= p["lon"] <= e and s <= p["lat"] <= n) or (p["name"], rank) in seen:
+            continue
+        seen.add((p["name"], rank))
+        places.append([p["name"], rank, round(p["lon"], 5), round(p["lat"], 5)])
+    base = {"bbox": [round(w, 5), round(s, 5), round(e, 5), round(n, 5)], "places": places,
+            "attribution": D.ATTRIBUTION, "source": osm.get("source"), "made_at": osm.get("made_at")}
+    if not basemap:
+        return {**base, "roads": _major_roads(osm, box, loc, tol_m)}
+    near = _Near(coords, loc)
+    budget = (budget_kb if budget_kb is not None else CONTEXT_BUDGET_KB) * 1024
+    metro_layer = _metro_around(metro, box, skip_ways=set(skip_ways or ()), loc=loc, tol_m=tol_m) if metro else None
+    out = None
+    for k, lv in enumerate(LEVELS):
+        out = {**base, "roads": _major_roads(osm, box, loc, lv["tol"], near, lv["cls_km"]),
+               **_richer(basemap, box, loc, near, lv), "level": k}
+        if metro_layer:
+            out["metro"] = metro_layer
+        if len(gzip.compress(json.dumps(out, ensure_ascii=False, separators=(",", ":")).encode(), 9)) <= budget:
+            break
+    return out
+
+
+CONTEXT_BUDGET_KB = 150   # a line page's street context, gzipped (coordinator, 9 December 2026)
+# from the richest down: road simplification (m), how far from the line each lesser road class is kept (km; None:
+# the whole box), streets (km, m), areas (simplification m, smallest park ha), landmarks kept
+LEVELS = [
+    {"tol": 10, "cls_km": {2: None, 3: 1.5}, "minor_km": 0.8, "minor_tol": 10, "area_tol": 12, "green_ha": 1.0, "lm": 100},
+    {"tol": 14, "cls_km": {2: 1.5, 3: 1.0}, "minor_km": 0.6, "minor_tol": 12, "area_tol": 16, "green_ha": 2.0, "lm": 80},
+    {"tol": 18, "cls_km": {2: 1.2, 3: 0.7}, "minor_km": 0.45, "minor_tol": 14, "area_tol": 20, "green_ha": 3.0, "lm": 70},
+    {"tol": 22, "cls_km": {2: 1.0, 3: 0.5}, "minor_km": 0.3, "minor_tol": 16, "area_tol": 25, "green_ha": 5.0, "lm": 60},
+    {"tol": 26, "cls_km": {1: 1.5, 2: 0.7, 3: 0.35}, "minor_km": 0.2, "minor_tol": 18, "area_tol": 30, "green_ha": 8.0,
+     "lm": 50},
+]
+
+
+class _Near:
+    """distances from the drawn line (local metres), on a grid for speed"""
+
+    def __init__(self, coords: list, loc, cell: float = 250.0):
+        self.loc, self.cell, self.grid = loc, cell, {}
+        pts = [loc.xy(c) for c in coords]
+        dense = []
+        for a, b in zip(pts, pts[1:]):
+            k = max(1, int(math.dist(a, b) // 50))
+            dense += [(a[0] + (b[0] - a[0]) * i / k, a[1] + (b[1] - a[1]) * i / k) for i in range(k)]
+        dense += pts[-1:]
+        for q in dense:
+            self.grid.setdefault((int(q[0] // cell), int(q[1] // cell)), []).append(q)
+
+    def km(self, p, limit_km: float = 3.0) -> float:
+        q = self.loc.xy(p)
+        r = int(limit_km * 1000 // self.cell) + 1
+        gx, gy = int(q[0] // self.cell), int(q[1] // self.cell)
+        best = math.inf
+        for ring in range(r + 1):
+            for dx in range(-ring, ring + 1):
+                for dy in (range(-ring, ring + 1) if abs(dx) == ring else (-ring, ring)):
+                    for a in self.grid.get((gx + dx, gy + dy), ()):
+                        best = min(best, math.hypot(q[0] - a[0], q[1] - a[1]))
+            if best <= ring * self.cell:
+                break
+        return best / 1000.0
+
+    def within(self, pts, km: float) -> bool:
+        return any(self.km(p, km) <= km for p in pts[:: max(1, len(pts) // 6)] + pts[-1:])
+
+
+def _simp(pts, loc, tol):
+    xy = [loc.xy(p) for p in pts]
+    keep = V.simplify(xy, tol) if len(xy) > 2 else list(range(len(xy)))
+    return [[round(pts[i][0], 5), round(pts[i][1], 5)] for i in keep]
+
+
+def _major_roads(osm: dict, box: tuple, loc, tol: float, near: "_Near | None" = None, cls_km: dict | None = None):
+    w, s, e, n = box
     roads = []
     for r in osm.get("roads") or []:
         cls = CONTEXT_ROADS.get(r.get("hw"))
         if cls is None:
             continue
         pts = [(x, y) for _i, x, y in r["nodes"]]
-        if not any(inside(x, y) for x, y in pts):
+        if not any(w <= x <= e and s <= y <= n for x, y in pts):
             continue
-        xy = [loc.xy(p) for p in pts]
-        keep = V.simplify(xy, tol_m) if len(xy) > 2 else list(range(len(xy)))
-        roads.append([cls, r.get("name") or "", [[round(pts[i][0], 5), round(pts[i][1], 5)] for i in keep]])
-    places, seen = [], set()
-    for p in osm.get("points") or []:
-        rank = CONTEXT_PLACES.get(p.get("tag"))
-        if rank is None or not inside(p["lon"], p["lat"]) or (p["name"], rank) in seen:
+        lim = (cls_km or {}).get(cls)
+        if near and lim is not None and not near.within(pts, lim):
             continue
-        seen.add((p["name"], rank))
-        places.append([p["name"], rank, round(p["lon"], 5), round(p["lat"], 5)])
-    out = {"bbox": [round(w, 5), round(s, 5), round(e, 5), round(n, 5)], "roads": roads, "places": places,
-           "attribution": D.ATTRIBUTION, "source": osm.get("source"), "made_at": osm.get("made_at")}
-    if basemap:     # style v2: the street map around the line, and the running metro lines beside it
-        out.update(_richer(coords, basemap, (w, s, e, n), loc, tol_m))
-        if metro:
-            out["metro"] = _metro_around(metro, (w, s, e, n), skip_ways=set(skip_ways or ()), loc=loc, tol_m=tol_m)
-    return out
+        roads.append([cls, r.get("name") or "", _simp(pts, loc, tol)])
+    return roads
 
 
-MINOR_NEAR_KM = 1.0      # residential streets are kept this close to the line (the close-up pictures need them)
-LANDMARKS_MAX = 160
 METRO_COLOURS = {"red": "#d6332e", "blue": "#2f6fc0", "yellow": "#f2c200", "green": "#2e9a4a", "violet": "#7d3fb8",
                  "purple": "#86379d", "pink": "#e0558f", "magenta": "#b8317b", "orange": "#e57d25", "grey": "#8a8a8a",
                  "gray": "#8a8a8a", "aqua": "#1aa2bf", "brown": "#8b5a2b", "gold": "#b8902a", "golden": "#b8902a",
                  "silver": "#9a9ea3", "rapid": "#5b6abf"}
+LANDMARK_RANK = {"hospital": 0, "sight": 1, "rail": 1, "airport": 1, "education": 2, "worship": 3, "mall": 3, "bus": 4}
 
 
-def _richer(coords: list, bm: dict, box: tuple, loc, tol_m: float) -> dict:
-    """Style v2's street context from the basemap (corridor_basemap.py): residential streets near the line, parks,
-    forests and water, rivers, landmarks and the local-language names of places, landmarks and roads."""
+def _richer(bm: dict, box: tuple, loc, near: _Near, lv: dict) -> dict:
+    """Style v2's street context from the basemap (corridor_basemap.py), at one level of detail (LEVELS): streets
+    near the line, parks, forests and water, rivers, landmarks (the most important first) and the local-language
+    names of places."""
     w, s, e, n = box
-    line_xy = [loc.xy(c) for c in coords[:: max(1, len(coords) // 400)]]
 
     def inside(x, y):
         return w <= x <= e and s <= y <= n
-
-    def near_line(pts, km):
-        lim = km * 1000.0
-        for p in pts[:: max(1, len(pts) // 6)] + pts[-1:]:
-            q = loc.xy(p)
-            if min(math.hypot(q[0] - a[0], q[1] - a[1]) for a in line_xy) <= lim:
-                return True
-        return False
-
-    def simp(pts, tol):
-        xy = [loc.xy(p) for p in pts]
-        keep = V.simplify(xy, tol) if len(xy) > 2 else list(range(len(xy)))
-        return [[round(pts[i][0], 5), round(pts[i][1], 5)] for i in keep]
-
     roads = []
-    for cls, name, local, pts in bm.get("roads") or []:
-        if cls < 4 or not any(inside(x, y) for x, y in pts):
+    for cls, name, _local, pts in bm.get("roads") or []:
+        if cls < 4 or not any(inside(x, y) for x, y in pts) or not near.within(pts, lv["minor_km"]):
             continue
-        if not near_line(pts, MINOR_NEAR_KM):
-            continue
-        roads.append([4, name or "", simp(pts, tol_m + 2)])
+        roads.append([4, name or "", _simp(pts, loc, lv["minor_tol"])])
     areas = []
     for kind, rings in bm.get("areas") or []:
         if not any(inside(x, y) for r in rings for x, y in r[:: max(1, len(r) // 10)]):
             continue
-        rs = [simp(r, 10.0) for r in rings]
-        rs = [r for r in rs if len(r) >= 4]
+        from .corridor_basemap import _area_ha
+        ha = sum(_area_ha(r) for r in rings)
+        small = lv["green_ha"] if kind == "green" else lv["green_ha"] / 4
+        if ha < small and not (ha >= small / 4 and near.within([p for r in rings for p in r], 0.3)):
+            continue
+        rs = [r for r in (_simp(r, loc, lv["area_tol"]) for r in rings) if len(r) >= 4]
         if rs:
             areas.append([kind, rs])
-    waterways = []
-    for name, pts in bm.get("waterways") or []:
-        if any(inside(x, y) for x, y in pts):
-            waterways.append([name, simp(pts, 10.0)])
-    landmarks, seen = [], set()
-    for cat, name, local, x, y, wt in sorted(bm.get("landmarks") or [], key=lambda r: -r[5]):
+    waterways = [[name, _simp(pts, loc, lv["area_tol"])] for name, pts in bm.get("waterways") or []
+                 if any(inside(x, y) for x, y in pts)]
+    cand, seen = [], set()
+    for cat, name, local, x, y, wt in bm.get("landmarks") or []:
         if not inside(x, y) or (cat, name) in seen:
             continue
         seen.add((cat, name))
-        landmarks.append([cat, name, local, round(x, 5), round(y, 5), wt])
-        if len(landmarks) >= LANDMARKS_MAX:
-            break
+        d = near.km((x, y))
+        # near the line first, then by weight (a mapped area, a Wikidata entry)
+        cand.append(((d > 1.0, -wt, d), [cat, name, local, round(x, 5), round(y, 5), wt]))
+    # a mix of kinds (a city's hospitals alone would fill the list): one of each kind in turn, the more important
+    # kinds first in each turn
+    by_kind: dict[str, list] = {}
+    for k, r in sorted(cand, key=lambda t: t[0]):
+        by_kind.setdefault(r[0], []).append(r)
+    kinds = sorted(by_kind, key=lambda c: LANDMARK_RANK.get(c, 5))
+    landmarks = []
+    while len(landmarks) < lv["lm"] and any(by_kind.values()):
+        for c in kinds:
+            if by_kind[c] and len(landmarks) < lv["lm"]:
+                landmarks.append(by_kind[c].pop(0))
     local_places = {p[0]: p[4] for p in bm.get("places") or [] if p[4] and inside(p[2], p[3])}
     return {"roads_minor": roads, "areas": areas, "waterways": waterways, "landmarks": landmarks,
             "local_names": {"places": local_places}, "lang": bm.get("lang")}

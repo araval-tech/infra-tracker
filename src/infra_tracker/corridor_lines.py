@@ -149,7 +149,7 @@ def as_geom(line_id: str, c: dict) -> dict:
             "corridor": {"official": c["official"], "estimate": c["estimate"], "osm": c.get("osm", []),
                          "track": c.get("track", []), "agency": c.get("agency"),
                          "official_km": c["official_km"], "files": c["files"], "sources": c["sources"],
-                         "packages": c["packages"], "stations": c["stations"] if c.get("mapped") else [],
+                         "packages": c["packages"], "stations": c["stations"],
                          "marks": c.get("marks", []), "mapped": c.get("mapped", False)}}
 
 

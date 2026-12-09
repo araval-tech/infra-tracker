@@ -34,6 +34,7 @@ from . import metro_packages as mp
 from . import metro_registry as mr
 from . import metro_store as ms
 
+_LOG = __import__("logging").getLogger(__name__)
 DIR = "metro"
 INDEX = f"{DIR}/index.json"
 LINES_MIN = f"{DIR}/lines.min.json"
@@ -417,6 +418,15 @@ def _corridor_block(c: dict, line_id: str | None = None) -> dict:
            "agency": c.get("agency"), "official_km": c.get("official_km"), "sources": c.get("sources") or [],
            "files": c.get("files") or []}
     if not c.get("mapped"):
+        # a corridor drawn package by package (Ahmedabad Phase 3), style v2: its stations with where each position
+        # comes from (the agency's drawing, our station data, else an estimate from a place's name) and its street
+        # context
+        conf = {"official": "official", "exact": "osm"}
+        out["stations"] = [{"name": s["name"], "lon": round(s["lon"], 5), "lat": round(s["lat"], 5),
+                            "conf": conf.get(s.get("confidence"), "estimate"), "km": None, "x": [], "pos": None}
+                           for s in c.get("stations") or [] if s.get("lon") is not None]
+        if line_id and (CONTEXT_SRC / f"{line_id}.json").exists():
+            out["context"] = CONTEXT.format(id=line_id)
         return out
     r5 = lambda v: round(v, 5)  # noqa: E731
 
@@ -678,6 +688,18 @@ def build(eng, today: date | None = None, cat: mc.Catalogue | None = None) -> di
         ctx = ((c["metro"].get("route") or {}).get("corridor") or {}).get("context")
         if ctx and ctx not in files:  # the streets around a line mapped station by station (corridor_mapped.py)
             files[ctx] = json.loads((CONTEXT_SRC / Path(ctx).name).read_text(encoding="utf-8"))
+    # style v2: a picture of each contract package of a drawn line, for captions and stories (corridor_style2.py);
+    # the card lists them (route.corridor.pictures)
+    from .. import corridor_style2 as S2
+    with_ctx = {r["native_id"]: cards[r["id"]] for r in rows
+                if ((cards[r["id"]]["metro"].get("route") or {}).get("corridor") or {}).get("context")}
+    for native, pics in S2.export_pictures(set(with_ctx), CONTEXT_SRC, log=_LOG.info).items():
+        names = {}
+        for code, png in pics.items():
+            rel = S2.PICTURES.format(name=f"{native}-{S2.slug(code)}")
+            files[rel] = png
+            names[code] = rel
+        with_ctx[native]["metro"]["route"]["corridor"]["pictures"] = names
     order = sorted(rows, key=lambda r: ((r.get("attrs") or {}).get("city") or "", r.get("name") or ""))
     mins = [min_row(r, r.get("attrs") or {}, cards[r["id"]]) for r in order]
     files[LINES_MIN] = {"contract_version": contract_version(), "generated_at": _iso_now(), "count": len(mins), "rows": mins}

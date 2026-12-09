@@ -93,7 +93,9 @@ def boxes_of(specs: list[Path], margin_km: float = MARGIN_KM) -> dict[str, dict]
         by: dict[str, list] = {}
         for f in fc.get("features") or []:
             pr = f.get("properties") or {}
-            if pr.get("feature") == "segment" and pr.get("metro_line"):
+            # a mapped line's pieces, or a drawn package's line (corridor_draw.py)
+            if (pr.get("feature") in ("segment", None) and pr.get("metro_line")
+                    and f["geometry"]["type"] == "LineString"):
                 by.setdefault(pr["metro_line"], []).extend(f["geometry"]["coordinates"])
         for lid, pts in by.items():
             lons, lats = [p[0] for p in pts], [p[1] for p in pts]

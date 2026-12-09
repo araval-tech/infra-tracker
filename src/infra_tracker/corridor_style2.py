@@ -343,6 +343,13 @@ def package_picture(fc: dict, ctx: dict, line_id: str, package: str | None = Non
         return min(math.dist(q, a) for a in line_px) * v.km_per_px() if line_px else 0.0
     # near the line first (within 1.2 km), then by kind (hospitals, sights and stations before colleges and temples)
     cand = sorted(ctx.get("landmarks") or [], key=lambda r: (off_line(r[3], r[4]) > 1.2, CAT[r[0]][1], -r[5]))
+    # a mix of kinds: at most three of one kind before the others have had their turn
+    turn: dict[str, int] = {}
+    ranked = []
+    for r in cand:
+        turn[r[0]] = turn.get(r[0], 0) + 1
+        ranked.append(((turn[r[0]] - 1) // 3, len(ranked), r))
+    cand = [r for _k, _i, r in sorted(ranked, key=lambda t: (t[0], t[1]))]
     for cat, nm, loc_nm, x0, y0, _wt in cand:
         if marks_left <= 0:
             break
@@ -407,12 +414,140 @@ def _scale2(v: View, x: float, y: float) -> str:
             f'<text x="{x + px + 6:.1f}" y="{y + 1}" font-size="11.5" fill="{C["ink"]}">{lab}</text>')
 
 
+def to_png(svg: str, dest: Path) -> bool:
+    """The picture as a PNG (corridor_pictures.svg_to_png), then down to a 256-colour palette (about a third of the
+    bytes; a map's flat colours lose nothing visible)."""
+    if not svg_to_png(svg, dest):
+        return False
+    try:
+        from PIL import Image
+        im = Image.open(dest).convert("RGB")
+        im.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(dest, "PNG",
+                                                                                                optimize=True)
+    except Exception:   # noqa: BLE001 (no Pillow, or an odd file: the full-colour PNG stays)
+        pass
+    return True
+
+
+def slug(code: str) -> str:
+    """a package code as a file name: 2B-P2 -> 2b-p2, Package 1 -> package-1"""
+    import re
+    return re.sub(r"[^a-z0-9]+", "-", code.lower()).strip("-")
+
+
 def render(fc: dict, ctx: dict, line_id: str, metro_line: str, out_dir: Path, codes: list[str | None]) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     made = []
     for code in codes:
         svg = package_picture(fc, ctx, line_id, code)
-        dest = out_dir / f"{metro_line}{'-' + code.lower() if code else ''}.png"
+        dest = out_dir / f"{metro_line}{'-' + slug(code) if code else ''}.png"
         dest.with_suffix(".svg").write_text(svg, encoding="utf-8")
-        made.append(dest if svg_to_png(svg, dest) else dest.with_suffix(".svg"))
+        made.append(dest if to_png(svg, dest) else dest.with_suffix(".svg"))
     return made
+
+
+def from_drawn(fc: dict) -> dict:
+    """A corridor drawn package by package (corridor_draw.py: Ahmedabad Phase 3) in the shape of a line mapped station
+    by station (corridor_mapped.py), for the pictures: per metro line its packages' lines (the agency's drawing or our
+    estimate), their placed stations and the packages ("Package 1")."""
+    feats, lines = [], {}
+    for f in fc.get("features") or []:
+        pr = f.get("properties") or {}
+        ml = pr.get("metro_line")
+        if not ml or f["geometry"]["type"] != "LineString":
+            continue
+        lines.setdefault(ml, {"id": ml, "metro_line": ml, "name": pr.get("corridor_name") or ml})
+        kind = "official" if pr.get("basis") == "official" else "estimate"
+        feats.append({"type": "Feature", "geometry": f["geometry"],
+                      "properties": {"feature": "segment", "line": ml, "kind": kind, "metro_line": ml}})
+        code = f"Package {pr.get('package')}"
+        names = []
+        for st in pr.get("stations") or []:
+            if not st.get("placed") or st.get("role") not in (None, "station"):
+                continue
+            names.append(st["name"])
+            conf = "official" if st.get("confidence") in ("official", "exact") else "estimate"
+            feats.append({"type": "Feature", "geometry": {"type": "Point", "coordinates": [st["lon"], st["lat"]]},
+                          "properties": {"feature": "station", "line": ml, "name": st["name"], "confidence": conf,
+                                         "interchange": []}})
+        # the package's own name ("Vishal Nagar West – Bapunagar North"); its drawn ends may be a neighbour's cut
+        ends = (pr.get("name") or "").split(" – ")
+        a, b = (ends + ["", ""])[:2] if len(ends) == 2 else ((pr.get("from") or {}).get("name") or "",
+                                                             (pr.get("to") or {}).get("name") or "")
+        feats.append({"type": "Feature", "geometry": f["geometry"],
+                      "properties": {"feature": "package", "line": ml, "code": code, "stations": names,
+                                     "from_name": a, "to_name": b}})
+    # a station two packages share is drawn once
+    seen, out = set(), []
+    for f in feats:
+        pr = f["properties"]
+        if pr["feature"] == "station":
+            k = (pr["line"], pr["name"])
+            if k in seen:
+                continue
+            seen.add(k)
+        out.append(f)
+    return {"lines": list(lines.values()), "features": out, "names_credit": fc.get("names_credit") or "GMRC"}
+
+
+# ------------------------------------------------------------------------------------------------ in the export
+CACHE_DIR = Path(__file__).resolve().parents[2] / "data" / "corridors" / "check" / "pictures-cache"
+PICTURES = "metro/pictures/{name}.png"
+
+
+def drawings_by_line(directory: Path | None = None) -> dict[str, tuple[dict, str]]:
+    """{metro line: (drawing in the mapped shape, its line id)} from the committed drawings (data/corridors/*.geojson):
+    a line mapped station by station wins over an older drawing of it."""
+    import json
+    directory = Path(directory or CACHE_DIR.parents[1])
+    out: dict[str, tuple[dict, str, bool]] = {}
+    for p in sorted(directory.glob("*.geojson")):
+        if p.name.endswith("-official.geojson"):
+            continue
+        fc = json.loads(p.read_text(encoding="utf-8"))
+        mapped = fc.get("method") == "stations"
+        if not mapped:
+            fc = from_drawn(fc)
+        for line in fc.get("lines") or []:
+            ml = line.get("metro_line")
+            if ml and (ml not in out or (mapped and not out[ml][2])):
+                out[ml] = (fc, line["id"], mapped)
+    return {k: (v[0], v[1]) for k, v in out.items()}
+
+
+def export_pictures(line_ids: set[str], context_dir: Path, log=None) -> dict[str, dict[str, bytes]]:
+    """One style-v2 picture per contract package of each given line that has a drawing and a street context:
+    {metro line: {package code: PNG bytes}}. Only the committed drawings and street files are read; a picture whose
+    SVG is unchanged comes from the cache (data/corridors/check/pictures-cache, git-ignored), so a daily export
+    renders only what changed. Lines with no PNG renderer on the machine are skipped."""
+    import hashlib
+    import json
+    import time
+    if not line_ids:
+        return {}
+    t0 = time.monotonic()
+    drawings = drawings_by_line()
+    out: dict[str, dict[str, bytes]] = {}
+    made = cached = 0
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    for ml in sorted(line_ids):
+        if ml not in drawings or not (context_dir / f"{ml}.json").exists():
+            continue
+        fc, lid = drawings[ml]
+        ctx = json.loads((context_dir / f"{ml}.json").read_text(encoding="utf-8"))
+        codes = [f["properties"]["code"] for f in fc["features"]
+                 if f["properties"].get("feature") == "package" and f["properties"].get("line") == lid]
+        for code in codes:
+            svg = package_picture(fc, ctx, lid, code)
+            key = hashlib.sha256(svg.encode("utf-8")).hexdigest()[:32]
+            png = CACHE_DIR / f"{key}.png"
+            if png.exists():
+                cached += 1
+            elif to_png(svg, png):
+                made += 1
+            else:
+                continue
+            out.setdefault(ml, {})[code] = png.read_bytes()
+    if log:
+        log(f"metro pictures: {made} rendered, {cached} from the cache, {time.monotonic() - t0:.1f} s")
+    return out

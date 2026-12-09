@@ -83,7 +83,8 @@ export function metroOverlay(lines: MetroLine[], t: T): Overlay {
         continue;
       }
       // t: an end station of one of its lines (labelled, with the interchanges, from the city view)
-      const f: GeoJSON.Feature = {type: 'Feature', properties: {n, c: l.colour ?? '', o, ln: l.short, lc: l.colour ?? '', lid: l.id, t: ends.has(n) ? 1 : 0}, geometry: {type: 'Point', coordinates: [x, y]}};
+      // a corridor drawn from the agency's drawings (Ahmedabad Phase 3): its stations are roundels too (style v2)
+      const f: GeoJSON.Feature = {type: 'Feature', properties: {n, c: l.colour ?? '', o, ln: l.short, lc: l.colour ?? '', lid: l.id, t: ends.has(n) ? 1 : 0, ...(l.route.status === 'corridor' ? {m: 1} : {})}, geometry: {type: 'Point', coordinates: [x, y]}};
       seen.set(k, f);
       points.push(f);
     }

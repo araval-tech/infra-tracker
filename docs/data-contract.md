@@ -1,4 +1,4 @@
-# Citizen data contract v2.40
+# Citizen data contract v2.41
 
 Written by the backend (`uv run tracker citizen-export`, daily via `scripts/daily.sh`) into `app/public/data/`.
 This document is kept in git as `docs/data-contract.md`; every export copies it to `app/public/data/DATA_CONTRACT.md`
@@ -189,6 +189,11 @@ last 90 days (`tender_status.py`). Every count of live tenders follows (index / 
 `tender_out`). Project tender history gains the outcome `bids_closed` (the closing date passed; an award, lowest bid
 or re-tender still comes first); `closed` now means the source delisted the tender before its closing date (or gave
 none). The site says "Bids closed <date>" and keeps the closing date.
+2.41 (2026-12-09), additive only: the maps' style v2 (owner, 9 December 2026). `metro/context/<line>.json` gains
+the street map's other layers (`roads_minor`, `areas`, `waterways`, `landmarks`, `local_names`, `lang`, `metro`,
+`level`) within about 150 KB gzipped; a corridor drawn package by package (Ahmedabad Phase 3) gains `stations` and
+`context` too; `metro.route.corridor.pictures` {package code: path} names `metro/pictures/<line>-<package>.png`, one
+picture of each contract package (`corridor_style2.py`).
 2.40 (2026-12-09), additive only: metro lines mapped station by station (`corridor_mapped.py`, owner: "redo his
 way"): `metro.route.corridor` gains `track`, `stations`, `marks`, `packages` and `context`, and the export gains
 `metro/context/<line>.json` (see "Metro and RRTS (2.4)", `route`). Lines held back by their spec (`publish = false`)
@@ -848,7 +853,15 @@ metro {
                    packages [{code, title, from, to, km (as drawn), record_km (our package record's length), contractor,
                    stations [names], kind, bbox, ends [[lon, lat], [lon, lat]], parts}] and context (the path of
                    metro/context/<line>.json: {bbox, roads [[class 0 trunk … 3 tertiary, name, [[lon, lat]]]],
-                   places [[name, rank 0-2, lon, lat]], attribution, source, made_at}, OpenStreetMap, ODbL)
+                   places [[name, rank 0-2, lon, lat]], attribution, source, made_at}, OpenStreetMap, ODbL);
+                   2.41 (style v2): the context also has roads_minor [[4, name, [[lon, lat]]]] (streets near the
+                   line), areas [["green" | "water", [ring [[lon, lat]]]]], waterways [[name, [[lon, lat]]]],
+                   landmarks [[kind hospital | worship | education | sight | mall | bus | rail | airport, name, local
+                   name, lon, lat, weight]], local_names {places {name: local name}}, lang, metro {lines [[colour,
+                   name, [[lon, lat]]]], stations [[name, lon, lat]]} (the running lines around) and level (0-4: how
+                   much was trimmed to keep the file near 150 KB gzipped); a corridor drawn package by package gains
+                   stations (conf as above) and context; pictures {package code: "metro/pictures/<line>-<package>.png"}
+                   (one picture per contract package, PNG, OpenStreetMap ODbL)
   unverified      [{field, value, source, note}]          Wikipedia / OSM only: not shown as fact
   awards          [award] (2.9)   contracts on this line, newest first (see "Metro contract awards (2.9)")
   awards_wider    {project, system} (2.9)   how many more awards are recorded for the line's whole project(s) and

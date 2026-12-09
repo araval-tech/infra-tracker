@@ -1,0 +1,563 @@
+{
+ "type": "FeatureCollection",
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "estimated": true,
+ "method": "stations",
+ "spec": "config/corridor_drawings/delhi-metro-lines.toml",
+ "names_credit": "DMRC, as the Union Cabinet's releases give them",
+ "lines": [
+  {
+   "id": "rithala-kundli",
+   "metro_line": "dmrc-red-ext-rithala-kundli",
+   "name": "Red Line extension: Rithala – Narela – Nathupur (Kundli)",
+   "official_km": 26.463,
+   "km_source": [
+    "pib-rk"
+   ],
+   "drawn_km": 25.317,
+   "diff_pct": -4.3,
+   "check": "ok",
+   "km_by_kind": {
+    "estimate": 3.607,
+    "osm": 21.712
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Rithala",
+     "name_source": [
+      "pib-rk"
+     ],
+     "position_source": "OpenStreetMap node/268381455 (station/subway, named “Rithala”)",
+     "confidence": "osm",
+     "chainage_km": 0.0,
+     "off_line_m": 0
+    },
+    {
+     "order": 2,
+     "name": "Rohini Sector 25",
+     "name_source": [
+      "pib-rk"
+     ],
+     "position_source": "OpenStreetMap node/5215706375 (construction/station, named “Sector-25 Rohini”)",
+     "confidence": "osm",
+     "chainage_km": 1.256,
+     "off_line_m": 0
+    },
+    {
+     "order": 3,
+     "name": "Rohini Sector 26",
+     "name_source": [
+      "pib-rk"
+     ],
+     "position_source": "OpenStreetMap node/5215706374 (construction/station, named “Sector-26 Rohini”)",
+     "confidence": "osm",
+     "chainage_km": 2.253,
+     "off_line_m": 0
+    },
+    {
+     "order": 4,
+     "name": "Rohini Sector 31",
+     "name_source": [
+      "pib-rk"
+     ],
+     "position_source": "OpenStreetMap node/5215706373 (construction/station, named “Sector-31 Rohini”)",
+     "confidence": "osm",
+     "chainage_km": 3.482,
+     "off_line_m": 0
+    },
+    {
+     "order": 5,
+     "name": "Rohini Sector 32",
+     "name_source": [
+      "pib-rk"
+     ],
+     "position_source": "OpenStreetMap node/5215706372 (construction/station, named “Sector-32 Rohini”)",
+     "confidence": "osm",
+     "chainage_km": 4.475,
+     "off_line_m": 0
+    },
+    {
+     "order": 6,
+     "name": "Rohini Sector 36",
+     "name_source": [
+      "pib-rk"
+     ],
+     "position_source": "OpenStreetMap node/5215706371 (construction/station, named “Sector-36 Rohini”)",
+     "confidence": "osm",
+     "chainage_km": 5.502,
+     "off_line_m": 0
+    },
+    {
+     "order": 7,
+     "name": "Barwala",
+     "name_source": [
+      "pib-rk"
+     ],
+     "position_source": "OpenStreetMap node/5215706369 (construction/station, named “Barwala”)",
+     "confidence": "osm",
+     "chainage_km": 7.371,
+     "off_line_m": 0
+    },
+    {
+     "order": 8,
+     "name": "Rohini Sector 35",
+     "name_source": [
+      "pib-rk"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 8.678,
+     "off_line_m": 0
+    },
+    {
+     "order": 9,
+     "name": "Rohini Sector 34",
+     "name_source": [
+      "pib-rk"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 9.984,
+     "off_line_m": 0
+    },
+    {
+     "order": 10,
+     "name": "Bawana Industrial Area - 1 Sector 3,4",
+     "name_source": [
+      "pib-rk"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 11.291,
+     "off_line_m": 0
+    },
+    {
+     "order": 11,
+     "name": "Bawana Industrial Area - 1 Sector 1,2",
+     "name_source": [
+      "pib-rk"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 12.597,
+     "off_line_m": 0
+    },
+    {
+     "order": 12,
+     "name": "Bawana JJ Colony",
+     "name_source": [
+      "pib-rk"
+     ],
+     "position_source": "OpenStreetMap node/5215706364 (construction/station, named “Bawana J.J. Colony”)",
+     "confidence": "osm",
+     "chainage_km": 13.904,
+     "off_line_m": 0
+    },
+    {
+     "order": 13,
+     "name": "Sanoth",
+     "name_source": [
+      "pib-rk"
+     ],
+     "position_source": "OpenStreetMap node/5215706363 (construction/station, named “Sanoth”)",
+     "confidence": "osm",
+     "chainage_km": 16.09,
+     "off_line_m": 0
+    },
+    {
+     "order": 14,
+     "name": "New Sanoth",
+     "name_source": [
+      "pib-rk"
+     ],
+     "position_source": "OpenStreetMap node/5215706362 (construction/station, named “New Sanoth Colony”)",
+     "confidence": "osm",
+     "chainage_km": 17.647,
+     "off_line_m": 0
+    },
+    {
+     "order": 15,
+     "name": "Depot Station",
+     "name_source": [
+      "pib-rk"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 18.43,
+     "off_line_m": 0
+    },
+    {
+     "order": 16,
+     "name": "Bhorgarh village",
+     "name_source": [
+      "pib-rk"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 19.214,
+     "off_line_m": 0
+    },
+    {
+     "order": 17,
+     "name": "Anaj Mandi Narela",
+     "name_source": [
+      "pib-rk"
+     ],
+     "position_source": "OpenStreetMap node/5215706361 (construction/station, named “Anaj Mandi”)",
+     "confidence": "osm",
+     "chainage_km": 19.997,
+     "off_line_m": 0
+    },
+    {
+     "order": 18,
+     "name": "Narela DDA Sports Complex",
+     "name_source": [
+      "pib-rk"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 21.2,
+     "off_line_m": 0
+    },
+    {
+     "order": 19,
+     "name": "Narela",
+     "name_source": [
+      "pib-rk"
+     ],
+     "position_source": "OpenStreetMap node/5215706376 (construction/station, named “Narela”)",
+     "confidence": "osm",
+     "chainage_km": 22.404,
+     "off_line_m": 0
+    },
+    {
+     "order": 20,
+     "name": "Narela Sector 5",
+     "name_source": [
+      "pib-rk"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 23.858,
+     "off_line_m": 0
+    },
+    {
+     "order": 21,
+     "name": "Kundli",
+     "name_source": [
+      "pib-rk"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/496712262 (“Kundli”, place=village)",
+     "confidence": "estimate",
+     "chainage_km": 25.311,
+     "off_line_m": 0
+    },
+    {
+     "order": 22,
+     "name": "Nathpur",
+     "name_source": [
+      "pib-rk"
+     ],
+     "position_source": "not placed: no place of this name in the OpenStreetMap extract near Kundli (\"Nathupur\" in the Cabinet release's heading)",
+     "confidence": "not placed",
+     "chainage_km": null,
+     "off_line_m": null
+    }
+   ]
+  },
+  {
+   "id": "rk-ashram-indraprastha",
+   "metro_line": "dmrc-magenta-ext-p5a",
+   "name": "Magenta Line extension: R.K. Ashram Marg – Indraprastha (Central Vista)",
+   "official_km": 9.913,
+   "km_source": [
+    "pib-5a"
+   ],
+   "drawn_km": 9.102,
+   "diff_pct": -8.2,
+   "check": "ok",
+   "km_by_kind": {
+    "osm": 9.102
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "R.K Ashram Marg",
+     "name_source": [
+      "pib-5a"
+     ],
+     "position_source": "OpenStreetMap node/5215706618 (construction/station, named “R K Ashram Marg”)",
+     "confidence": "osm",
+     "chainage_km": 0.0,
+     "off_line_m": 11
+    },
+    {
+     "order": 2,
+     "name": "Shivaji Stadium",
+     "name_source": [
+      "pib-5a"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/554257833 (“Shivaji Stadium”, railway=station), put on the mapped line 15 m from it",
+     "confidence": "estimate",
+     "chainage_km": 1.467,
+     "off_line_m": 0
+    },
+    {
+     "order": 3,
+     "name": "Central Secretariat",
+     "name_source": [
+      "pib-5a"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/5453646586 (“Central Secretariat”, railway=station), put on the mapped line 149 m from it",
+     "confidence": "estimate",
+     "chainage_km": 3.709,
+     "off_line_m": 0
+    },
+    {
+     "order": 4,
+     "name": "Kartavya Bhawan",
+     "name_source": [
+      "pib-5a"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 4.538,
+     "off_line_m": 0
+    },
+    {
+     "order": 5,
+     "name": "India Gate",
+     "name_source": [
+      "pib-5a"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/361709652 (“India Gate”, tourism=attraction), put on the mapped line 204 m from it",
+     "confidence": "estimate",
+     "chainage_km": 5.368,
+     "off_line_m": 0
+    },
+    {
+     "order": 6,
+     "name": "War Memorial - High Court",
+     "name_source": [
+      "pib-5a"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/839844477 (“National War Memorial”, historic=memorial), put on the mapped line 186 m from it",
+     "confidence": "estimate",
+     "chainage_km": 6.017,
+     "off_line_m": 0
+    },
+    {
+     "order": 7,
+     "name": "Baroda House",
+     "name_source": [
+      "pib-5a"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/351794375 (“Baroda House”, building=yes), put on the mapped line 112 m from it",
+     "confidence": "estimate",
+     "chainage_km": 6.826,
+     "off_line_m": 0
+    },
+    {
+     "order": 8,
+     "name": "Bharat Mandapam",
+     "name_source": [
+      "pib-5a"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/1248079205 (“Bharat Mandapam”, amenity=conference_centre), put on the mapped line 59 m from it",
+     "confidence": "estimate",
+     "chainage_km": 8.332,
+     "off_line_m": 0
+    },
+    {
+     "order": 9,
+     "name": "Indraprastha",
+     "name_source": [
+      "pib-5a"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/6537193575 (“Indraprastha”, railway=station), put on the mapped line 98 m from it",
+     "confidence": "estimate",
+     "chainage_km": 9.102,
+     "off_line_m": 0
+    }
+   ]
+  },
+  {
+   "id": "aerocity-t1",
+   "metro_line": "dmrc-golden-ext-t1",
+   "name": "Golden Line extension: Aerocity – IGD Airport T-1",
+   "official_km": 2.263,
+   "km_source": [
+    "pib-5a"
+   ],
+   "drawn_km": 2.061,
+   "diff_pct": -8.9,
+   "check": "ok",
+   "km_by_kind": {
+    "osm": 2.061
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Delhi Aerocity",
+     "name_source": [
+      "pib-5a"
+     ],
+     "position_source": "OpenStreetMap node/5215706930 (construction/station, named “Aerocity”)",
+     "confidence": "osm",
+     "chainage_km": 0.015,
+     "off_line_m": 0
+    },
+    {
+     "order": 2,
+     "name": "IGD T-1",
+     "name_source": [
+      "pib-5a"
+     ],
+     "position_source": "OpenStreetMap node/5215706462 (construction/station, named “Domestic Airport”)",
+     "confidence": "osm",
+     "chainage_km": 2.053,
+     "off_line_m": 23
+    }
+   ]
+  },
+  {
+   "id": "tughlakabad-kalindi-kunj",
+   "metro_line": "dmrc-golden-ext-kalindi-kunj",
+   "name": "Golden Line extension: Tughlakabad – Kalindi Kunj",
+   "official_km": 3.9,
+   "km_source": [
+    "pib-5a"
+   ],
+   "drawn_km": 4.871,
+   "diff_pct": 24.9,
+   "check": "fail",
+   "km_by_kind": {
+    "estimate": 4.871
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Tughlakabad",
+     "name_source": [
+      "pib-5a"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/1835677720 (“Tughlakabad”, railway=station)",
+     "confidence": "estimate",
+     "chainage_km": 0.0,
+     "off_line_m": 0
+    },
+    {
+     "order": 2,
+     "name": "Sarita Vihar Depot",
+     "name_source": [
+      "pib-5a"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/158400679 (“Sarita Vihar Metro Depot”, railway=depot)",
+     "confidence": "estimate",
+     "chainage_km": 1.906,
+     "off_line_m": 0
+    },
+    {
+     "order": 3,
+     "name": "Madanpur Khadar",
+     "name_source": [
+      "pib-5a"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/2716596288 (“Madanpur Khadar”, place=neighbourhood)",
+     "confidence": "estimate",
+     "chainage_km": 3.564,
+     "off_line_m": 0
+    },
+    {
+     "order": 4,
+     "name": "Kalindi Kunj",
+     "name_source": [
+      "pib-5a"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/2833058718 (“Kalindi Kunj”, railway=station)",
+     "confidence": "estimate",
+     "chainage_km": 4.868,
+     "off_line_m": 0
+    }
+   ]
+  }
+ ],
+ "features": [
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.1071813,28.7208064],[77.1074157,28.7206936],[77.1067722,28.7213182],[77.1063648,28.7217311],[77.106305,28.7217917],[77.1058624,28.7221194],[77.1052574,28.7225449],[77.1034533,28.7237734],[77.1026454,28.7243281],[77.1023764,28.7245128],[77.1021351,28.7246773],[77.1008795,28.7255292],[77.1011111,28.7253188]]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"segment","piece":1,"kind":"estimate","from":"Rithala","to":"end of OpenStreetMap way 538930430","source":"our estimate","structure":"elevated","estimated":true,"basis":"estimate","drawn_km":0.895}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.1011111,28.7253188],[77.098162,28.727313]]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"segment","piece":2,"kind":"osm","from":"end of OpenStreetMap way 538930430","to":"Rohini Sector 25","source":"OpenStreetMap contributors (works or proposal): way 538930430","structure":null,"estimated":true,"basis":"osm","drawn_km":0.363}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.098162,28.727313],[77.098158,28.727316],[77.094186,28.730002],[77.090128,28.732838]]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"segment","piece":3,"kind":"osm","from":"Rohini Sector 25","to":"Rohini Sector 26","source":"OpenStreetMap contributors (works or proposal): way 538930430","structure":null,"estimated":true,"basis":"osm","drawn_km":0.996}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.090128,28.732838],[77.090112,28.732849],[77.086623,28.735287],[77.082523,28.73813],[77.081684,28.738659],[77.080019,28.739367]]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"segment","piece":4,"kind":"osm","from":"Rohini Sector 26","to":"Rohini Sector 31","source":"OpenStreetMap contributors (works or proposal): way 538930430","structure":null,"estimated":true,"basis":"osm","drawn_km":1.228}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.080019,28.739367],[77.079987,28.739381],[77.074486,28.74172],[77.07086,28.743224]]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"segment","piece":5,"kind":"osm","from":"Rohini Sector 31","to":"Rohini Sector 32","source":"OpenStreetMap contributors (works or proposal): way 538930430","structure":null,"estimated":true,"basis":"osm","drawn_km":0.991}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.07086,28.743224],[77.070825,28.743238],[77.069474,28.743798],[77.061775,28.747874]]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"segment","piece":6,"kind":"osm","from":"Rohini Sector 32","to":"Rohini Sector 36","source":"OpenStreetMap contributors (works or proposal): way 538930430","structure":null,"estimated":true,"basis":"osm","drawn_km":1.026}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.061775,28.747874],[77.061736,28.747895],[77.059455,28.749156],[77.059359,28.749203],[77.057373,28.750204],[77.05567,28.751078],[77.055296,28.751352],[77.05505,28.751616],[77.054913,28.751926],[77.05484,28.752272],[77.054913,28.7527],[77.056023,28.754851],[77.057519,28.757748],[77.05894,28.760629]]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"segment","piece":7,"kind":"osm","from":"Rohini Sector 36","to":"Barwala","source":"OpenStreetMap contributors (works or proposal): way 538930430","structure":null,"estimated":true,"basis":"osm","drawn_km":1.869}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.05894,28.760629],[77.058983,28.760716],[77.060125,28.763033],[77.061847,28.766286],[77.062048,28.767179],[77.062039,28.767589],[77.061811,28.768209],[77.061365,28.768838],[77.06049,28.769248],[77.059597,28.76964],[77.058831,28.77005],[77.058358,28.770241],[77.057629,28.770332],[77.056945,28.770523],[77.056544,28.770842],[77.056171,28.771298],[77.055843,28.771954],[77.055733,28.772473],[77.055766,28.773776],[77.055834,28.776528],[77.055879,28.777895],[77.055797,28.778168],[77.055597,28.778341],[77.055332,28.778506],[77.054676,28.77866],[77.050266,28.778688],[77.049464,28.77871],[77.045938,28.778806],[77.045191,28.77897],[77.044708,28.779216],[77.044316,28.779654],[77.043724,28.780911],[77.041956,28.784629],[77.041376,28.78577],[77.040908,28.786688],[77.039441,28.789704],[77.039222,28.79016],[77.039077,28.790789],[77.039077,28.791098],[77.039131,28.791554],[77.040443,28.793331],[77.042137,28.795523],[77.042457,28.795937],[77.043669,28.798014],[77.044134,28.79898],[77.044626,28.800219],[77.046239,28.803208],[77.046742,28.804033]]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"segment","piece":8,"kind":"osm","from":"Barwala","to":"Bawana JJ Colony","source":"OpenStreetMap contributors (works or proposal): way 538930430","structure":null,"estimated":true,"basis":"osm","drawn_km":6.527}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.046742,28.804033],[77.046908,28.804305],[77.047678,28.805568],[77.048662,28.806744],[77.050585,28.808502],[77.053947,28.811382],[77.058212,28.815181],[77.06028,28.816976],[77.06186,28.818139]]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"segment","piece":9,"kind":"osm","from":"Bawana JJ Colony","to":"Sanoth","source":"OpenStreetMap contributors (works or proposal): way 538930430","structure":null,"estimated":true,"basis":"osm","drawn_km":2.162}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.06186,28.818139],[77.061902,28.81817],[77.062181,28.818368],[77.064608,28.820084],[77.066631,28.821614],[77.067497,28.822516],[77.071634,28.827091],[77.072746,28.828235]]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"segment","piece":10,"kind":"osm","from":"Sanoth","to":"New Sanoth","source":"OpenStreetMap contributors (works or proposal): way 538930430","structure":null,"estimated":true,"basis":"osm","drawn_km":1.552}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.072746,28.828235],[77.073044,28.828542],[77.073848,28.829369],[77.075005,28.830353],[77.076053,28.831127],[77.078759,28.832494],[77.081438,28.833414],[77.085821,28.834353],[77.092637,28.835784],[77.094411,28.836302]]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"segment","piece":11,"kind":"osm","from":"New Sanoth","to":"Anaj Mandi Narela","source":"OpenStreetMap contributors (works or proposal): way 538930430","structure":null,"estimated":true,"basis":"osm","drawn_km":2.345}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.094411,28.836302],[77.094855,28.836432],[77.098405,28.837469],[77.100956,28.838217],[77.101749,28.838581],[77.102168,28.839009],[77.10236,28.839465],[77.102296,28.839975],[77.09928,28.8469],[77.097867,28.850089],[77.097749,28.850481],[77.09774,28.851037],[77.097775,28.852472]]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"segment","piece":12,"kind":"osm","from":"Anaj Mandi Narela","to":"Narela","source":"OpenStreetMap contributors (works or proposal): way 538930430","structure":null,"estimated":true,"basis":"osm","drawn_km":2.404}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.097775,28.852472],[77.097788,28.852968],[77.097831,28.854709]]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"segment","piece":13,"kind":"osm","from":"Narela","to":"end of OpenStreetMap way 538930430","source":"OpenStreetMap contributors (works or proposal): way 538930430","structure":null,"estimated":true,"basis":"osm","drawn_km":0.249}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.097831,28.854709],[77.1198167,28.8696747]]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"segment","piece":14,"kind":"estimate","from":"end of OpenStreetMap way 538930430","to":"Kundli","source":"our estimate","structure":"elevated","estimated":true,"basis":"estimate","drawn_km":2.712}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.1071813,28.7208064]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"station","name":"Rithala","order":1,"name_source":[{"id":"pib-rk","title":"PIB, 6 December 2024: Cabinet approves Rithala-Kundli corridor of Delhi Metro Phase-IV project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2081693"}],"position_source":"OpenStreetMap node/268381455 (station/subway, named “Rithala”)","confidence":"osm","chainage_km":0.0,"interchange":[],"note":"the Red Line's end station today"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0981584,28.7273157]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"station","name":"Rohini Sector 25","order":2,"name_source":[{"id":"pib-rk","title":"PIB, 6 December 2024: Cabinet approves Rithala-Kundli corridor of Delhi Metro Phase-IV project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2081693"}],"position_source":"OpenStreetMap node/5215706375 (construction/station, named “Sector-25 Rohini”)","confidence":"osm","chainage_km":1.256,"interchange":[],"note":"\"Sector-25 Rohini\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.090112,28.7328492]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"station","name":"Rohini Sector 26","order":3,"name_source":[{"id":"pib-rk","title":"PIB, 6 December 2024: Cabinet approves Rithala-Kundli corridor of Delhi Metro Phase-IV project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2081693"}],"position_source":"OpenStreetMap node/5215706374 (construction/station, named “Sector-26 Rohini”)","confidence":"osm","chainage_km":2.253,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0799866,28.7393808]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"station","name":"Rohini Sector 31","order":4,"name_source":[{"id":"pib-rk","title":"PIB, 6 December 2024: Cabinet approves Rithala-Kundli corridor of Delhi Metro Phase-IV project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2081693"}],"position_source":"OpenStreetMap node/5215706373 (construction/station, named “Sector-31 Rohini”)","confidence":"osm","chainage_km":3.482,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0708249,28.743238]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"station","name":"Rohini Sector 32","order":5,"name_source":[{"id":"pib-rk","title":"PIB, 6 December 2024: Cabinet approves Rithala-Kundli corridor of Delhi Metro Phase-IV project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2081693"}],"position_source":"OpenStreetMap node/5215706372 (construction/station, named “Sector-32 Rohini”)","confidence":"osm","chainage_km":4.475,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0617356,28.7478945]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"station","name":"Rohini Sector 36","order":6,"name_source":[{"id":"pib-rk","title":"PIB, 6 December 2024: Cabinet approves Rithala-Kundli corridor of Delhi Metro Phase-IV project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2081693"}],"position_source":"OpenStreetMap node/5215706371 (construction/station, named “Sector-36 Rohini”)","confidence":"osm","chainage_km":5.502,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0589827,28.7607161]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"station","name":"Barwala","order":7,"name_source":[{"id":"pib-rk","title":"PIB, 6 December 2024: Cabinet approves Rithala-Kundli corridor of Delhi Metro Phase-IV project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2081693"}],"position_source":"OpenStreetMap node/5215706369 (construction/station, named “Barwala”)","confidence":"osm","chainage_km":7.371,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0584773,28.7701928]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"station","name":"Rohini Sector 35","order":8,"name_source":[{"id":"pib-rk","title":"PIB, 6 December 2024: Cabinet approves Rithala-Kundli corridor of Delhi Metro Phase-IV project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2081693"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":8.678,"interchange":[],"note":"OpenStreetMap maps an earlier plan here (Puth Khurd); no node by this name"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0532516,28.778669]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"station","name":"Rohini Sector 34","order":9,"name_source":[{"id":"pib-rk","title":"PIB, 6 December 2024: Cabinet approves Rithala-Kundli corridor of Delhi Metro Phase-IV project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2081693"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":9.984,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0427332,28.7829945]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"station","name":"Bawana Industrial Area - 1 Sector 3,4","order":10,"name_source":[{"id":"pib-rk","title":"PIB, 6 December 2024: Cabinet approves Rithala-Kundli corridor of Delhi Metro Phase-IV project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2081693"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":11.291,"interchange":[],"note":"OpenStreetMap's \"Bawana Ind. Area-I\" and \"-II\" nodes are not matched: their names differ from the official ones"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0407157,28.7936838]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"station","name":"Bawana Industrial Area - 1 Sector 1,2","order":11,"name_source":[{"id":"pib-rk","title":"PIB, 6 December 2024: Cabinet approves Rithala-Kundli corridor of Delhi Metro Phase-IV project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2081693"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":12.597,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0469076,28.8043048]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"station","name":"Bawana JJ Colony","order":12,"name_source":[{"id":"pib-rk","title":"PIB, 6 December 2024: Cabinet approves Rithala-Kundli corridor of Delhi Metro Phase-IV project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2081693"}],"position_source":"OpenStreetMap node/5215706364 (construction/station, named “Bawana J.J. Colony”)","confidence":"osm","chainage_km":13.904,"interchange":[],"note":"\"Bawana J.J. Colony\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0621814,28.8183675]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"station","name":"Sanoth","order":13,"name_source":[{"id":"pib-rk","title":"PIB, 6 December 2024: Cabinet approves Rithala-Kundli corridor of Delhi Metro Phase-IV project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2081693"}],"position_source":"OpenStreetMap node/5215706363 (construction/station, named “Sanoth”)","confidence":"osm","chainage_km":16.09,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0730443,28.8285418]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"station","name":"New Sanoth","order":14,"name_source":[{"id":"pib-rk","title":"PIB, 6 December 2024: Cabinet approves Rithala-Kundli corridor of Delhi Metro Phase-IV project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2081693"}],"position_source":"OpenStreetMap node/5215706362 (construction/station, named “New Sanoth Colony”)","confidence":"osm","chainage_km":17.647,"interchange":[],"note":"\"New Sanoth Colony\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0793604,28.8327005]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"station","name":"Depot Station","order":15,"name_source":[{"id":"pib-rk","title":"PIB, 6 December 2024: Cabinet approves Rithala-Kundli corridor of Delhi Metro Phase-IV project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2081693"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":18.43,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0870832,28.834618]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"station","name":"Bhorgarh village","order":16,"name_source":[{"id":"pib-rk","title":"PIB, 6 December 2024: Cabinet approves Rithala-Kundli corridor of Delhi Metro Phase-IV project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2081693"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":19.214,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0948546,28.8364317]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"station","name":"Anaj Mandi Narela","order":17,"name_source":[{"id":"pib-rk","title":"PIB, 6 December 2024: Cabinet approves Rithala-Kundli corridor of Delhi Metro Phase-IV project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2081693"}],"position_source":"OpenStreetMap node/5215706361 (construction/station, named “Anaj Mandi”)","confidence":"osm","chainage_km":19.997,"interchange":[],"note":"\"Anaj Mandi\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.1011424,28.8426238]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"station","name":"Narela DDA Sports Complex","order":18,"name_source":[{"id":"pib-rk","title":"PIB, 6 December 2024: Cabinet approves Rithala-Kundli corridor of Delhi Metro Phase-IV project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2081693"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":21.2,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0977876,28.8529685]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"station","name":"Narela","order":19,"name_source":[{"id":"pib-rk","title":"PIB, 6 December 2024: Cabinet approves Rithala-Kundli corridor of Delhi Metro Phase-IV project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2081693"}],"position_source":"OpenStreetMap node/5215706376 (construction/station, named “Narela”)","confidence":"osm","chainage_km":22.404,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.1079852,28.861621]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"station","name":"Narela Sector 5","order":20,"name_source":[{"id":"pib-rk","title":"PIB, 6 December 2024: Cabinet approves Rithala-Kundli corridor of Delhi Metro Phase-IV project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2081693"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":23.858,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.1198167,28.8696747]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"station","name":"Kundli","order":21,"name_source":[{"id":"pib-rk","title":"PIB, 6 December 2024: Cabinet approves Rithala-Kundli corridor of Delhi Metro Phase-IV project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2081693"}],"position_source":"estimate: near OpenStreetMap node/496712262 (“Kundli”, place=village)","confidence":"estimate","chainage_km":25.311,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0427009,28.7830626]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"mark","id":"ch-11299","kind":"boundary","name":"chainage 11.299 km","source":[{"id":"t-d2c04","title":"DMRC tender D2C-04 (CPPP 2026_DMRC_923487_1, 25 August 2026)","url":null}],"position_source":"official chainage km 11.299 along the drawn line","chainage_km":11.299,"on_line":true,"note":null}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.107181,28.720806],[77.107416,28.720694],[77.106772,28.721318],[77.106365,28.721731],[77.106305,28.721792],[77.105862,28.722119],[77.105257,28.722545],[77.103453,28.723773],[77.102645,28.724328],[77.102376,28.724513],[77.102135,28.724677],[77.10088,28.725529],[77.101111,28.725319],[77.098162,28.727313],[77.098158,28.727316],[77.094186,28.730002],[77.090128,28.732838],[77.090112,28.732849],[77.086623,28.735287],[77.082523,28.73813],[77.081684,28.738659],[77.080019,28.739367],[77.079987,28.739381],[77.074486,28.74172],[77.07086,28.743224],[77.070825,28.743238],[77.069474,28.743798],[77.061775,28.747874],[77.061736,28.747895],[77.059455,28.749156],[77.059359,28.749203],[77.057373,28.750204],[77.05567,28.751078],[77.055296,28.751352],[77.05505,28.751616],[77.054913,28.751926],[77.05484,28.752272],[77.054913,28.7527],[77.056023,28.754851],[77.057519,28.757748],[77.05894,28.760629],[77.058983,28.760716],[77.060125,28.763033],[77.061847,28.766286],[77.062048,28.767179],[77.062039,28.767589],[77.061811,28.768209],[77.061365,28.768838],[77.06049,28.769248],[77.059597,28.76964],[77.058831,28.77005],[77.058358,28.770241],[77.057629,28.770332],[77.056945,28.770523],[77.056544,28.770842],[77.056171,28.771298],[77.055843,28.771954],[77.055733,28.772473],[77.055766,28.773776],[77.055834,28.776528],[77.055879,28.777895],[77.055797,28.778168],[77.055597,28.778341],[77.055332,28.778506],[77.054676,28.77866],[77.050266,28.778688],[77.049464,28.77871],[77.045938,28.778806],[77.045191,28.77897],[77.044708,28.779216],[77.044316,28.779654],[77.043724,28.780911],[77.042701,28.783063]]},"properties":{"metro_line":"dmrc-red-ext-rithala-kundli","line":"rithala-kundli","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Red Line extension: Rithala – Narela – Nathupur (Kundli)","feature":"package","code":"D2C-04","title":"Elevated viaduct and ten elevated stations, chainage 0 to 11.299 km","from":"Rithala","to":"ch-11299","from_name":"Rithala","to_name":"chainage 11.299 km","from_km":0.0,"to_km":11.299,"drawn_km":11.299,"record_km":11.299,"contractor":null,"record":null,"kind":"elevated","stations":["Rithala","Rohini Sector 25","Rohini Sector 26","Rohini Sector 31","Rohini Sector 32","Rohini Sector 36","Barwala","Rohini Sector 35","Rohini Sector 34","Bawana Industrial Area - 1 Sector 3,4"],"source":[{"id":"t-d2c04","title":"DMRC tender D2C-04 (CPPP 2026_DMRC_923487_1, 25 August 2026)","url":null}]}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.207869,28.639512],[77.207402,28.638909],[77.206862,28.637452],[77.206586,28.636548],[77.206206,28.635981],[77.205718,28.635349],[77.20558,28.635072],[77.205529,28.634557],[77.205529,28.63419],[77.205842,28.633391],[77.206651,28.632292],[77.207835,28.631439],[77.211181,28.628823]]},"properties":{"metro_line":"dmrc-magenta-ext-p5a","line":"rk-ashram-indraprastha","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Magenta Line extension: R.K. Ashram Marg – Indraprastha (Central Vista)","feature":"segment","piece":1,"kind":"osm","from":"R.K Ashram Marg","to":"Shivaji Stadium","source":"OpenStreetMap contributors (works or proposal): way 1571169662","structure":null,"estimated":true,"basis":"osm","drawn_km":1.472}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.211181,28.628823],[77.211606,28.62849],[77.211961,28.628004],[77.212184,28.627539],[77.21216,28.627043],[77.211787,28.626437],[77.210689,28.625548],[77.208043,28.623432],[77.207064,28.622256],[77.206218,28.620538],[77.206108,28.618613],[77.206021,28.617413],[77.206064,28.617242],[77.20651,28.616551],[77.207359,28.615851],[77.208208,28.615166],[77.210109,28.614629],[77.212093,28.614541]]},"properties":{"metro_line":"dmrc-magenta-ext-p5a","line":"rk-ashram-indraprastha","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Magenta Line extension: R.K. Ashram Marg – Indraprastha (Central Vista)","feature":"segment","piece":2,"kind":"osm","from":"Shivaji Stadium","to":"Central Secretariat","source":"OpenStreetMap contributors (works or proposal): way 1571169662","structure":null,"estimated":true,"basis":"osm","drawn_km":2.244}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.212093,28.614541],[77.21977,28.614198],[77.222038,28.613809],[77.224295,28.613367],[77.226021,28.61277],[77.228062,28.611546],[77.228296,28.611416]]},"properties":{"metro_line":"dmrc-magenta-ext-p5a","line":"rk-ashram-indraprastha","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Magenta Line extension: R.K. Ashram Marg – Indraprastha (Central Vista)","feature":"segment","piece":3,"kind":"osm","from":"Central Secretariat","to":"India Gate","source":"OpenStreetMap contributors (works or proposal): way 1571169662","structure":null,"estimated":true,"basis":"osm","drawn_km":1.651}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.228296,28.611416],[77.229827,28.610568],[77.230911,28.610239],[77.231779,28.610326],[77.232834,28.61062],[77.233949,28.611211],[77.234257,28.611466]]},"properties":{"metro_line":"dmrc-magenta-ext-p5a","line":"rk-ashram-indraprastha","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Magenta Line extension: R.K. Ashram Marg – Indraprastha (Central Vista)","feature":"segment","piece":4,"kind":"osm","from":"India Gate","to":"War Memorial - High Court","source":"OpenStreetMap contributors (works or proposal): way 1571169662","structure":null,"estimated":true,"basis":"osm","drawn_km":0.65}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.234257,28.611466],[77.234835,28.611944],[77.235268,28.612797],[77.235208,28.613754],[77.234872,28.614752],[77.232957,28.615819],[77.23221,28.616298],[77.231715,28.617045]]},"properties":{"metro_line":"dmrc-magenta-ext-p5a","line":"rk-ashram-indraprastha","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Magenta Line extension: R.K. Ashram Marg – Indraprastha (Central Vista)","feature":"segment","piece":5,"kind":"osm","from":"War Memorial - High Court","to":"Baroda House","source":"OpenStreetMap contributors (works or proposal): way 1571169662","structure":null,"estimated":true,"basis":"osm","drawn_km":0.811}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.231715,28.617045],[77.23165,28.617144],[77.231679,28.618075],[77.231745,28.618877],[77.231936,28.620187],[77.232502,28.621259],[77.23317,28.621911],[77.23438,28.622219],[77.235979,28.622166],[77.237035,28.621941],[77.238142,28.621451],[77.240056,28.620547],[77.241293,28.61956],[77.241692,28.619377]]},"properties":{"metro_line":"dmrc-magenta-ext-p5a","line":"rk-ashram-indraprastha","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Magenta Line extension: R.K. Ashram Marg – Indraprastha (Central Vista)","feature":"segment","piece":6,"kind":"osm","from":"Baroda House","to":"Bharat Mandapam","source":"OpenStreetMap contributors (works or proposal): way 1571169662","structure":null,"estimated":true,"basis":"osm","drawn_km":1.507}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.241692,28.619377],[77.242348,28.619077],[77.243437,28.618984],[77.244588,28.619017],[77.246151,28.6191],[77.247222,28.619153],[77.247926,28.619264],[77.248426,28.619514],[77.248579,28.619783],[77.248626,28.620125],[77.248589,28.620301]]},"properties":{"metro_line":"dmrc-magenta-ext-p5a","line":"rk-ashram-indraprastha","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Magenta Line extension: R.K. Ashram Marg – Indraprastha (Central Vista)","feature":"segment","piece":7,"kind":"osm","from":"Bharat Mandapam","to":"Indraprastha","source":"OpenStreetMap contributors (works or proposal): way 1571169662","structure":null,"estimated":true,"basis":"osm","drawn_km":0.767}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.2079539,28.6395839]},"properties":{"metro_line":"dmrc-magenta-ext-p5a","line":"rk-ashram-indraprastha","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Magenta Line extension: R.K. Ashram Marg – Indraprastha (Central Vista)","feature":"station","name":"R.K Ashram Marg","order":1,"name_source":[{"id":"pib-5a","title":"PIB, 24 December 2025: Cabinet approves three new corridors as part of Delhi Metro's Phase V (A) Project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2208096"}],"position_source":"OpenStreetMap node/5215706618 (construction/station, named “R K Ashram Marg”)","confidence":"osm","chainage_km":0.0,"interchange":[],"note":"\"R K Ashram Marg\" on OpenStreetMap (the Magenta Line's Phase IV station)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.2111807,28.6288228]},"properties":{"metro_line":"dmrc-magenta-ext-p5a","line":"rk-ashram-indraprastha","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Magenta Line extension: R.K. Ashram Marg – Indraprastha (Central Vista)","feature":"station","name":"Shivaji Stadium","order":2,"name_source":[{"id":"pib-5a","title":"PIB, 24 December 2025: Cabinet approves three new corridors as part of Delhi Metro's Phase V (A) Project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2208096"}],"position_source":"estimate: near OpenStreetMap node/554257833 (“Shivaji Stadium”, railway=station), put on the mapped line 15 m from it","confidence":"estimate","chainage_km":1.467,"interchange":[],"note":"placed from the Airport Express Line's Shivaji Stadium station on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.2120931,28.6145407]},"properties":{"metro_line":"dmrc-magenta-ext-p5a","line":"rk-ashram-indraprastha","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Magenta Line extension: R.K. Ashram Marg – Indraprastha (Central Vista)","feature":"station","name":"Central Secretariat","order":3,"name_source":[{"id":"pib-5a","title":"PIB, 24 December 2025: Cabinet approves three new corridors as part of Delhi Metro's Phase V (A) Project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2208096"}],"position_source":"estimate: near OpenStreetMap node/5453646586 (“Central Secretariat”, railway=station), put on the mapped line 149 m from it","confidence":"estimate","chainage_km":3.709,"interchange":[],"note":"placed from the existing Central Secretariat station on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.2204997,28.6140728]},"properties":{"metro_line":"dmrc-magenta-ext-p5a","line":"rk-ashram-indraprastha","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Magenta Line extension: R.K. Ashram Marg – Indraprastha (Central Vista)","feature":"station","name":"Kartavya Bhawan","order":4,"name_source":[{"id":"pib-5a","title":"PIB, 24 December 2025: Cabinet approves three new corridors as part of Delhi Metro's Phase V (A) Project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2208096"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":4.538,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.2282961,28.6114162]},"properties":{"metro_line":"dmrc-magenta-ext-p5a","line":"rk-ashram-indraprastha","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Magenta Line extension: R.K. Ashram Marg – Indraprastha (Central Vista)","feature":"station","name":"India Gate","order":5,"name_source":[{"id":"pib-5a","title":"PIB, 24 December 2025: Cabinet approves three new corridors as part of Delhi Metro's Phase V (A) Project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2208096"}],"position_source":"estimate: near OpenStreetMap way/361709652 (“India Gate”, tourism=attraction), put on the mapped line 204 m from it","confidence":"estimate","chainage_km":5.368,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.2342571,28.6114659]},"properties":{"metro_line":"dmrc-magenta-ext-p5a","line":"rk-ashram-indraprastha","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Magenta Line extension: R.K. Ashram Marg – Indraprastha (Central Vista)","feature":"station","name":"War Memorial - High Court","order":6,"name_source":[{"id":"pib-5a","title":"PIB, 24 December 2025: Cabinet approves three new corridors as part of Delhi Metro's Phase V (A) Project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2208096"}],"position_source":"estimate: near OpenStreetMap way/839844477 (“National War Memorial”, historic=memorial), put on the mapped line 186 m from it","confidence":"estimate","chainage_km":6.017,"interchange":[],"note":"placed from the National War Memorial"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.231715,28.6170449]},"properties":{"metro_line":"dmrc-magenta-ext-p5a","line":"rk-ashram-indraprastha","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Magenta Line extension: R.K. Ashram Marg – Indraprastha (Central Vista)","feature":"station","name":"Baroda House","order":7,"name_source":[{"id":"pib-5a","title":"PIB, 24 December 2025: Cabinet approves three new corridors as part of Delhi Metro's Phase V (A) Project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2208096"}],"position_source":"estimate: near OpenStreetMap way/351794375 (“Baroda House”, building=yes), put on the mapped line 112 m from it","confidence":"estimate","chainage_km":6.826,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.2416917,28.6193773]},"properties":{"metro_line":"dmrc-magenta-ext-p5a","line":"rk-ashram-indraprastha","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Magenta Line extension: R.K. Ashram Marg – Indraprastha (Central Vista)","feature":"station","name":"Bharat Mandapam","order":8,"name_source":[{"id":"pib-5a","title":"PIB, 24 December 2025: Cabinet approves three new corridors as part of Delhi Metro's Phase V (A) Project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2208096"}],"position_source":"estimate: near OpenStreetMap way/1248079205 (“Bharat Mandapam”, amenity=conference_centre), put on the mapped line 59 m from it","confidence":"estimate","chainage_km":8.332,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.2485893,28.620301]},"properties":{"metro_line":"dmrc-magenta-ext-p5a","line":"rk-ashram-indraprastha","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Magenta Line extension: R.K. Ashram Marg – Indraprastha (Central Vista)","feature":"station","name":"Indraprastha","order":9,"name_source":[{"id":"pib-5a","title":"PIB, 24 December 2025: Cabinet approves three new corridors as part of Delhi Metro's Phase V (A) Project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2208096"}],"position_source":"estimate: near OpenStreetMap node/6537193575 (“Indraprastha”, railway=station), put on the mapped line 98 m from it","confidence":"estimate","chainage_km":9.102,"interchange":[],"note":"placed from the Blue Line's Indraprastha station on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.121381,28.547943],[77.12124,28.54799],[77.118971,28.548847],[77.117768,28.549412],[77.11703,28.550058],[77.116656,28.550897],[77.116674,28.551762],[77.117085,28.552655],[77.118415,28.55456],[77.121161,28.558816],[77.121449,28.560109],[77.121559,28.561166],[77.121534,28.563046]]},"properties":{"metro_line":"dmrc-golden-ext-t1","line":"aerocity-t1","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Golden Line extension: Aerocity – IGD Airport T-1","feature":"segment","piece":1,"kind":"osm","from":"Delhi Aerocity","to":"IGD T-1","source":"OpenStreetMap contributors (works or proposal): way 538930435","structure":null,"estimated":true,"basis":"osm","drawn_km":2.061}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.1212395,28.54799]},"properties":{"metro_line":"dmrc-golden-ext-t1","line":"aerocity-t1","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Golden Line extension: Aerocity – IGD Airport T-1","feature":"station","name":"Delhi Aerocity","order":1,"name_source":[{"id":"pib-5a","title":"PIB, 24 December 2025: Cabinet approves three new corridors as part of Delhi Metro's Phase V (A) Project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2208096"}],"position_source":"OpenStreetMap node/5215706930 (construction/station, named “Aerocity”)","confidence":"osm","chainage_km":0.015,"interchange":[],"note":"the Golden Line's station (\"Aerocity\" on OpenStreetMap)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.1215308,28.5632525]},"properties":{"metro_line":"dmrc-golden-ext-t1","line":"aerocity-t1","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Golden Line extension: Aerocity – IGD Airport T-1","feature":"station","name":"IGD T-1","order":2,"name_source":[{"id":"pib-5a","title":"PIB, 24 December 2025: Cabinet approves three new corridors as part of Delhi Metro's Phase V (A) Project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2208096"}],"position_source":"OpenStreetMap node/5215706462 (construction/station, named “Domestic Airport”)","confidence":"osm","chainage_km":2.053,"interchange":[],"note":"\"Domestic Airport\" on OpenStreetMap: the station at Terminal 1, matched by hand"}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.121237,28.547991],[77.118971,28.548847],[77.117768,28.549412],[77.11703,28.550058],[77.116656,28.550897],[77.116674,28.551762],[77.117085,28.552655],[77.118415,28.55456],[77.121161,28.558816],[77.121449,28.560109],[77.121559,28.561166],[77.121535,28.562979]]},"properties":{"metro_line":"dmrc-golden-ext-t1","line":"aerocity-t1","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Golden Line extension: Aerocity – IGD Airport T-1","feature":"package","code":"EC-06","title":"Twin tunnel to IGD-1 and one underground station (and on to the dead end)","from":"Delhi Aerocity","to":"IGD T-1","from_name":"Delhi Aerocity","to_name":"IGD T-1","from_km":0.015,"to_km":2.053,"drawn_km":2.038,"record_km":null,"contractor":null,"record":null,"kind":"underground","stations":["IGD T-1"],"source":[{"id":"t-ec06","title":"DMRC tender EC-06 (CPPP 2026_DMRC_931953_1, 27 October 2026)","url":null}]}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.2970508,28.5034421],[77.2970413,28.5036232],[77.2970312,28.5038045],[77.2970205,28.5039859],[77.2970092,28.5041676],[77.2969974,28.5043494],[77.296985,28.5045314],[77.2969721,28.5047136],[77.2969587,28.5048959],[77.2969448,28.5050784],[77.2969305,28.505261],[77.2969157,28.5054438],[77.2969006,28.5056267],[77.296885,28.5058098],[77.296869,28.5059929],[77.2968527,28.5061762],[77.2968361,28.5063595],[77.2968191,28.506543],[77.2968019,28.5067266],[77.2967843,28.5069103],[77.2967665,28.507094],[77.2967485,28.5072778],[77.2967303,28.5074617],[77.2967118,28.5076456],[77.2966932,28.5078296],[77.2966745,28.5080137],[77.2966556,28.5081978],[77.2966366,28.5083819],[77.2966175,28.5085661],[77.2965983,28.5087503],[77.2965791,28.5089345],[77.2965598,28.5091187],[77.2965405,28.5093029],[77.2965212,28.5094871],[77.296502,28.5096713],[77.2964828,28.5098555],[77.2964637,28.5100397],[77.2964446,28.5102238],[77.2964257,28.5104079],[77.2964069,28.510592],[77.2963882,28.510776],[77.2963697,28.51096],[77.2963514,28.5111439],[77.2963333,28.5113277],[77.2963155,28.5115115],[77.2962978,28.5116952],[77.2962805,28.5118788],[77.2962634,28.5120623],[77.2962467,28.5122457],[77.2962303,28.512429],[77.2962142,28.5126122],[77.2961985,28.5127953],[77.2961832,28.5129782],[77.2961683,28.513161],[77.2961538,28.5133437],[77.2961398,28.5135262],[77.2961262,28.5137086],[77.2961131,28.5138909],[77.2961006,28.5140729],[77.2960886,28.5142548],[77.2960771,28.5144365],[77.2960662,28.5146181],[77.2960559,28.5147994],[77.2960462,28.5149806],[77.2960371,28.5151615],[77.2960287,28.5153422],[77.2960209,28.5155228],[77.2960139,28.5157031],[77.2960076,28.5158831],[77.2960019,28.516063],[77.2959971,28.5162426],[77.295993,28.5164219],[77.2959897,28.516601],[77.2959872,28.5167798],[77.2959856,28.5169584],[77.2959848,28.5171367],[77.2959849,28.5173147],[77.2959859,28.5174924],[77.2959878,28.5176699],[77.2959906,28.517847],[77.2959944,28.5180238],[77.2959991,28.5182004],[77.2960049,28.5183765],[77.2960116,28.5185524],[77.2960194,28.518728],[77.2960283,28.5189032],[77.2960382,28.519078],[77.2960492,28.5192525],[77.2960613,28.5194267],[77.2960746,28.5196005],[77.296089,28.5197739],[77.2961046,28.5199469],[77.2961214,28.5201196],[77.2961394,28.5202919],[77.2961587,28.5204637],[77.2961792,28.5206352],[77.2962021,28.5208194],[77.2962255,28.5210039],[77.2962494,28.5211887],[77.2962738,28.5213739],[77.2962986,28.5215593],[77.296324,28.521745],[77.2963499,28.5219309],[77.2963763,28.522117],[77.2964032,28.5223033],[77.2964307,28.5224897],[77.2964588,28.5226763],[77.2964874,28.522863],[77.2965166,28.5230499],[77.2965463,28.5232368],[77.2965767,28.5234237],[77.2966077,28.5236107],[77.2966393,28.5237977],[77.2966716,28.5239847],[77.2967044,28.5241717],[77.2967379,28.5243586],[77.2967721,28.5245454],[77.296807,28.5247321],[77.2968425,28.5249188],[77.2968788,28.5251052],[77.2969157,28.5252915],[77.2969533,28.5254777],[77.2969917,28.5256636],[77.2970308,28.5258493],[77.2970706,28.5260347],[77.2971112,28.5262199],[77.2971526,28.5264047],[77.2971947,28.5265893],[77.2972377,28.5267735],[77.2972814,28.5269574],[77.2973259,28.5271409],[77.2973712,28.5273239],[77.2974174,28.5275066],[77.2974644,28.5276888],[77.2975123,28.5278705],[77.297561,28.5280517],[77.2976105,28.5282325],[77.297661,28.5284126],[77.2977123,28.5285923],[77.2977646,28.5287713],[77.2978177,28.5289498],[77.2978718,28.5291276],[77.2979268,28.5293048],[77.2979827,28.5294813],[77.2980396,28.5296571],[77.2980975,28.5298323],[77.2981563,28.5300066],[77.2982161,28.5301803],[77.2982769,28.5303531],[77.2983387,28.5305252],[77.2984015,28.5306964],[77.2984654,28.5308668],[77.2985303,28.5310364],[77.2985962,28.531205],[77.2986631,28.5313727],[77.2987312,28.5315396],[77.2988003,28.5317054],[77.2988705,28.5318703],[77.2989418,28.5320342],[77.2990142,28.5321971],[77.2990877,28.5323589],[77.2991623,28.5325197],[77.2992381,28.5326794],[77.2993151,28.532838],[77.2993931,28.5329954],[77.2994724,28.5331517],[77.2995528,28.5333069],[77.2996345,28.5334608],[77.2997173,28.5336136],[77.2998013,28.5337651],[77.2998866,28.5339153],[77.2999731,28.5340643],[77.3000608,28.534212],[77.3001498,28.5343583],[77.30024,28.5345033],[77.3003315,28.5346469],[77.3004243,28.5347892],[77.3005184,28.53493],[77.3006274,28.5350882],[77.300739,28.5352443],[77.3008531,28.5353984],[77.3009696,28.5355504],[77.3010886,28.5357005],[77.3012098,28.5358487],[77.3013333,28.5359951],[77.3014591,28.5361396],[77.3015869,28.5362824],[77.3017169,28.5364235],[77.3018489,28.5365629],[77.3019828,28.5367007],[77.3021186,28.536837],[77.3022563,28.5369718],[77.3023957,28.5371051],[77.3025368,28.537237],[77.3026796,28.5373676],[77.302824,28.5374969],[77.3029699,28.537625],[77.3031172,28.5377518],[77.303266,28.5378775],[77.3034161,28.5380021],[77.3035675,28.5381257],[77.3037201,28.5382482],[77.3038738,28.5383699],[77.3040286,28.5384906],[77.3041845,28.5386105],[77.3043413,28.5387296],[77.3044991,28.5388479],[77.3046576,28.5389656],[77.304817,28.5390826],[77.3049771,28.539199],[77.3051378,28.5393149],[77.3052992,28.5394303],[77.3054611,28.5395453],[77.3056234,28.5396599],[77.3057862,28.5397741],[77.3059493,28.5398881],[77.3061127,28.5400018],[77.3062763,28.5401153],[77.3064401,28.5402287],[77.306604,28.5403421],[77.3067679,28.5404553],[77.3069319,28.5405686],[77.3070957,28.540682],[77.3072594,28.5407955],[77.3074229,28.5409091],[77.3075861,28.541023],[77.307749,28.5411372],[77.3079115,28.5412516],[77.3080735,28.5413665],[77.308235,28.5414817],[77.308396,28.5415974],[77.3085563,28.5417137],[77.3087159,28.5418305],[77.3088748,28.5419479],[77.3090328,28.5420661],[77.3091899,28.5421849],[77.3093461,28.5423045],[77.3095013,28.542425],[77.3096554,28.5425463],[77.3098084,28.5426685],[77.3099602,28.5427917],[77.3101107,28.542916]]},"properties":{"metro_line":"dmrc-golden-ext-kalindi-kunj","line":"tughlakabad-kalindi-kunj","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Golden Line extension: Tughlakabad – Kalindi Kunj","feature":"segment","piece":1,"kind":"estimate","from":"Tughlakabad","to":"Kalindi Kunj","source":"our estimate","structure":"underground","estimated":true,"basis":"estimate","drawn_km":4.871}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.2970508,28.5034421]},"properties":{"metro_line":"dmrc-golden-ext-kalindi-kunj","line":"tughlakabad-kalindi-kunj","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Golden Line extension: Tughlakabad – Kalindi Kunj","feature":"station","name":"Tughlakabad","order":1,"name_source":[{"id":"pib-5a","title":"PIB, 24 December 2025: Cabinet approves three new corridors as part of Delhi Metro's Phase V (A) Project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2208096"}],"position_source":"estimate: near OpenStreetMap node/1835677720 (“Tughlakabad”, railway=station)","confidence":"estimate","chainage_km":0.0,"interchange":[],"note":"placed from the Violet Line's Tughlakabad station, as on the Golden Line"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.2961792,28.5206352]},"properties":{"metro_line":"dmrc-golden-ext-kalindi-kunj","line":"tughlakabad-kalindi-kunj","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Golden Line extension: Tughlakabad – Kalindi Kunj","feature":"station","name":"Sarita Vihar Depot","order":2,"name_source":[{"id":"pib-5a","title":"PIB, 24 December 2025: Cabinet approves three new corridors as part of Delhi Metro's Phase V (A) Project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2208096"}],"position_source":"estimate: near OpenStreetMap way/158400679 (“Sarita Vihar Metro Depot”, railway=depot)","confidence":"estimate","chainage_km":1.906,"interchange":[],"note":"placed at the Sarita Vihar depot on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.3005184,28.53493]},"properties":{"metro_line":"dmrc-golden-ext-kalindi-kunj","line":"tughlakabad-kalindi-kunj","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Golden Line extension: Tughlakabad – Kalindi Kunj","feature":"station","name":"Madanpur Khadar","order":3,"name_source":[{"id":"pib-5a","title":"PIB, 24 December 2025: Cabinet approves three new corridors as part of Delhi Metro's Phase V (A) Project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2208096"}],"position_source":"estimate: near OpenStreetMap node/2716596288 (“Madanpur Khadar”, place=neighbourhood)","confidence":"estimate","chainage_km":3.564,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.3101107,28.542916]},"properties":{"metro_line":"dmrc-golden-ext-kalindi-kunj","line":"tughlakabad-kalindi-kunj","agency":"DMRC","corridor":"delhi-metro-lines","corridor_name":"Golden Line extension: Tughlakabad – Kalindi Kunj","feature":"station","name":"Kalindi Kunj","order":4,"name_source":[{"id":"pib-5a","title":"PIB, 24 December 2025: Cabinet approves three new corridors as part of Delhi Metro's Phase V (A) Project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2208096"}],"position_source":"estimate: near OpenStreetMap node/2833058718 (“Kalindi Kunj”, railway=station)","confidence":"estimate","chainage_km":4.868,"interchange":[],"note":"placed from the Magenta Line's Kalindi Kunj station on OpenStreetMap"}}
+ ]
+}

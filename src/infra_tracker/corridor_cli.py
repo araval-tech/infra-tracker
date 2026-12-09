@@ -149,8 +149,8 @@ def draw_cmd(spec: Path = typer.Argument(..., help="a corridor spec (config/corr
         for s in res["fc"]["lines"]:
             typer.echo(f"{'#':>2}  {'station':28} {'confidence':10} {'km':>7}  position")
             for st in s["stations"]:
-                typer.echo(f"{st['order']:>2}  {st['name']:28} {st['confidence']:10} {st['chainage_km']:>7.3f}  "
-                           f"{st['position_source']}")
+                km = "-" if st["chainage_km"] is None else f"{st['chainage_km']:.3f}"
+                typer.echo(f"{st['order']:>2}  {st['name']:28} {st['confidence']:10} {km:>7}  {st['position_source']}")
             for c in s["chainage_checks"]:
                 typer.echo(f"chainage {c['what']}: official km {c['official_km']}, drawn km {c['drawn_km']} "
                            f"({c['diff_km']:+.3f})" + (f" [{c['note']}]" if c.get("note") else ""))
@@ -190,3 +190,25 @@ def draw_cmd(spec: Path = typer.Argument(..., help="a corridor spec (config/corr
         pd = png_dir or (config.REPO_ROOT / sp.get("png_dir", "data/corridors/check"))
         for p in Pic.render_all(fc, osm, export_dir, sp.get("system"), pd, sp.get("title") or sp["id"]):
             typer.echo(f"picture {p}")
+
+
+@app.command("propose")
+def propose_cmd(area: str = typer.Argument(..., help="an area of corridor_osm.CITY_AREAS / AREAS"),
+                names: str = typer.Argument(..., help="the official station list in order, separated by ';'"),
+                bbox: Optional[str] = typer.Option(None, help="west,south,east,north (default: the area's box)")):
+    """Draft a station-by-station spec: the OpenStreetMap station node or place each official name matches, and the
+    ways that pass them (whatever their railway tag). For a person to check (corridor_mapped.propose)."""
+    from . import corridor_mapped as M, corridor_osm as O
+    box = tuple(float(x) for x in bbox.split(",")) if bbox else (O.CITY_AREAS.get(area) or O.AREAS.get(area))
+    res = M.propose([x.strip() for x in names.split(";") if x.strip()], O.load_metro(), M.area_points(area), box)
+    for r in res["stations"]:
+        if r.get("osm"):
+            how = f'osm = "{r["osm"]}"   # {r["kind"]} “{r["osm_name"]}” (match {r["score"]})'
+        elif r.get("near"):
+            how = f'near = "{r["near"]}"   # “{r["near_name"]}” {r["near_tag"]}'
+        else:
+            how = "between = true"
+        typer.echo(f'  {{ name = "{r["name"]}", source = [], {how.split("   #")[0]} }},   #{how.split("   #")[1] if "   #" in how else ""}')
+    typer.echo("ways: " + ", ".join(f"{w['id']} ({w['railway']}, {w['km']} km, {w['hits']} stations"
+                                    f"{', tunnel' if w['tunnel'] else ''}{', ' + w['name'] if w['name'] else ''})"
+                                    for w in res["ways"]))

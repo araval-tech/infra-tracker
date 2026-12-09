@@ -1729,7 +1729,8 @@
       "km": "{km} km as drawn",
       "record": "(our records: {km} km)",
       "stations": "Stations: {names}",
-      "contractor": "Contractor: {name}"
+      "contractor": "Contractor: {name}",
+      "n_stations": "Stations: {n}"
     }
   },
   "rail": {

@@ -234,6 +234,7 @@ def _scale(v: View, x: float, y: float) -> str:
     kmpp = v.km_per_px()
     nice = next((c for c in (0.5, 1, 2, 5, 10, 20) if c / kmpp >= 90), 20)
     px = nice / kmpp
+    x = min(x, v.w - px - 72)
     return (f'<g><rect x="{x - 8}" y="{y - 22}" width="{px + 64}" height="32" rx="4" fill="{PAL["panel"]}" '
             f'opacity="0.9"/><path d="M{x},{y}h{px:.1f}" stroke="{PAL["ink"]}" stroke-width="3"/>'
             f'<path d="M{x},{y - 5}v10M{x + px:.1f},{y - 5}v10" stroke="{PAL["ink"]}" stroke-width="2"/>'
@@ -622,6 +623,9 @@ def mapped_picture(fc: dict, osm: dict, line_id: str, package: str | None = None
     pk = next((f for f in pkgs if f["properties"]["code"] == package), None) if package else None
     focus = pk["geometry"]["coordinates"] if pk else [c for f in segs for c in f["geometry"]["coordinates"]]
     box = _grow(_bbox([focus]), 0.9 if pk else 1.2)
+    # room for the title block above and the legend below: the line keeps clear of both
+    dy = box[3] - box[1]
+    box = (box[0], box[1] - 0.22 * dy, box[2], box[3] + 0.26 * dy)
     v = View(box, w, h, pad=0.04)
     lab = Labels(w, h)
     # the title block and the legend keep their corners
@@ -665,8 +669,8 @@ def mapped_picture(fc: dict, osm: dict, line_id: str, package: str | None = None
     for f in marks:
         pr = f["properties"]
         x, y = v.P(f["geometry"]["coordinates"])
-        if not (0 <= x <= w and 0 <= y <= h):
-            continue
+        if not (0 <= x <= w and 0 <= y <= h) or pr["kind"] not in ("ramp", "depot"):
+            continue   # a package boundary at a chainage is drawn by the package's end tick
         if pr["kind"] == "ramp":
             dots.append(f'<rect x="{x - 5:.1f}" y="{y - 5:.1f}" width="10" height="10" transform="rotate(45 {x:.1f} {y:.1f})" '
                         f'fill="{SITE["ink"]}" stroke="{SITE["panel"]}" stroke-width="1.5"/>')

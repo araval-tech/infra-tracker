@@ -58,12 +58,17 @@ def cumulative(coords: list) -> list[float]:
     return out
 
 
-def project(coords: list, p) -> tuple[float, float]:
-    """(km along the polyline of the point nearest p, its distance in metres)."""
+def project(coords: list, p, from_km: float = 0.0) -> tuple[float, float]:
+    """(km along the polyline of the point nearest p, its distance in metres); with from_km, only the line from
+    there on is searched (stations in order: a line that passes near a station twice keeps it at the first pass on)."""
     loc = V.Local(p[0], p[1])
     best = (math.inf, 0.0)
     acc = 0.0
     for a, b in zip(coords, coords[1:]):
+        seg0 = acc
+        if from_km > 0 and seg0 + D.km_between(a, b) < from_km:
+            acc += D.km_between(a, b)
+            continue
         xa, xb = loc.xy(a), loc.xy(b)
         dx, dy = xb[0] - xa[0], xb[1] - xa[1]
         L2 = dx * dx + dy * dy
@@ -196,9 +201,12 @@ def resolve(line: dict, metro: dict, points: dict[str, dict], sources: dict) -> 
                        position_source=f"estimate: near OpenStreetMap {s['near']} "
                                        f"(“{o.get('name') or (o.get('tags') or {}).get('name')}”, {o.get('tag') or 'place'})")
         elif s.get("between"):
-            row.update(confidence="estimate", position_source="estimate: halfway between its neighbours on the line")
+            row.update(confidence="estimate", position_source="estimate: spaced evenly between its neighbours on the line")
+        elif s.get("unplaced"):
+            row.update(confidence="not placed", unplaced=True,
+                       position_source=f"not placed: {s.get('why') or 'no position in any source we hold'}")
         else:
-            raise ValueError(f"station {s['name']!r} has no position rule (lonlat, osm, near or between)")
+            raise ValueError(f"station {s['name']!r} has no position rule (lonlat, osm, near, between or unplaced)")
         out.append(row)
     return out
 
@@ -386,7 +394,7 @@ def _brief(tags: dict) -> str:
 
 def place_marks(line: dict, stations: list[dict], coords: list, points: dict, sources: dict,
                 metro: dict | None = None) -> list[dict]:
-    """Ramps and depots: where two OpenStreetMap ways of the line meet (a tunnel way and a viaduct way), a length
+    """Ramps, depots and package boundaries (kind "boundary": a tender's chainage): where two OpenStreetMap ways of the line meet (a tunnel way and a viaduct way), a length
     along the line after another mark, an official chainage (scaled to the drawn line and kept between the stations
     the spec says it lies between), or at an OpenStreetMap feature (a depot)."""
     cum = cumulative(coords)
@@ -442,7 +450,9 @@ def place_marks(line: dict, stations: list[dict], coords: list, points: dict, so
         elif m.get("at_km") is not None:
             ks = [float(x) for x in D._as_list(m["at_km"])]
             km = sum(ks) / len(ks)
-            scale = cum[-1] / official if official else 1.0
+            # a chainage of the whole line is scaled to the drawn line; one measured from the line's own first
+            # station (a package's tender) is taken as it is (scale = false)
+            scale = cum[-1] / official if official and m.get("scale", True) else 1.0
             at = km * scale
             lo, hi = (by.get(n) for n in D._as_list(m.get("between")) or [None, None]) if m.get("between") else (None, None)
             if lo and lo.get("chainage_km") is not None:
@@ -452,8 +462,8 @@ def place_marks(line: dict, stations: list[dict], coords: list, points: dict, so
             p = point_at(coords, cum, at)
             row.update(lon=p[0], lat=p[1], chainage_km=round(at, 3), official_km=ks, on_line=True,
                        position_source=f"estimate: official chainage km {'–'.join(f'{k:g}' for k in ks)}, scaled to "
-                                       f"the drawn line ({cum[-1]:.2f} of {official:g} km)" if official else
-                                       f"official chainage km {'–'.join(f'{k:g}' for k in ks)}")
+                                       f"the drawn line ({cum[-1]:.2f} of {official:g} km)" if scale != 1.0 else
+                                       f"official chainage km {'–'.join(f'{k:g}' for k in ks)} along the drawn line")
         else:
             raise ValueError(f"mark {m['id']!r} has no position (osm or at_km)")
         out.append(row)
@@ -495,20 +505,31 @@ def build_line(spec: dict, line: dict, metro: dict, points: dict, graph=None, rt
     pieces = assemble(line, stations, parts, graph, rt)
     coords = whole(pieces)
     cum = cumulative(coords)
+    last = 0.0
     for s in stations:
         if s["lon"] is not None:
-            at, d = project(coords, (s["lon"], s["lat"]))
+            at, d = project(coords, (s["lon"], s["lat"]), max(0.0, last - 0.05))
             s["chainage_km"], s["off_line_m"] = round(at, 3), round(d)
-    # `between` stations: halfway along the line between their placed neighbours
-    for i, s in enumerate(stations):
-        if s["lon"] is None:
-            lo = next((x for x in reversed(stations[:i]) if x.get("chainage_km") is not None), None)
-            hi = next((x for x in stations[i + 1:] if x.get("chainage_km") is not None), None)
-            if not lo or not hi:
-                raise ValueError(f"station {s['name']!r}: `between` needs placed stations on both sides")
-            at = (lo["chainage_km"] + hi["chainage_km"]) / 2
+            last = at
+    # `between` stations: evenly along the line between their placed neighbours (a run of them shares the stretch)
+    i = 0
+    while i < len(stations):
+        if stations[i]["lon"] is not None or stations[i].get("unplaced"):
+            i += 1
+            continue
+        j = i
+        while j < len(stations) and stations[j]["lon"] is None and not stations[j].get("unplaced"):
+            j += 1
+        lo = next((x for x in reversed(stations[:i]) if x.get("chainage_km") is not None), None)
+        hi = next((x for x in stations[j:] if x.get("chainage_km") is not None), None)
+        if not lo or not hi:
+            raise ValueError(f"station {stations[i]['name']!r}: `between` needs placed stations on both sides")
+        for k in range(i, j):
+            at = lo["chainage_km"] + (hi["chainage_km"] - lo["chainage_km"]) * (k - i + 1) / (j - i + 1)
+            s = stations[k]
             s["lon"], s["lat"] = point_at(coords, cum, at)
             s["chainage_km"], s["off_line_m"] = round(at, 3), 0
+        i = j
     for s in stations:
         s.pop("_on", None)
     marks = place_marks(line, stations, coords, points, sources, metro)
@@ -566,6 +587,8 @@ def features(spec: dict, built: list[dict]) -> dict:
                                          "basis": {"osm": "osm", "track": "osm"}.get(p["kind"], p["kind"]),
                                          "drawn_km": round(D.line_km(p["coords"]), 3)}})
         for s in b["stations"]:
+            if s["lon"] is None:
+                continue   # listed in the line's summary, not drawn
             feats.append({"type": "Feature", "geometry": {"type": "Point", "coordinates": [s["lon"], s["lat"]]},
                           "properties": {**base, "feature": "station", "name": s["name"], "order": s["order"],
                                          "name_source": cite(s["name_source"]),
@@ -605,11 +628,20 @@ def run(spec_path: Path, log=print) -> dict:
     from . import corridor_osm as O
     spec = D.load_spec(spec_path)
     metro = O.load_metro()
-    points = area_points(spec["area"])
-    fc, built = build(spec, metro, points)
+    area = O.load(spec["area"])
+    points = {p["id"]: p for p in area.get("points") or []}
+    graph = rt = None
+    if any(l.get("structure") == "elevated" or any(x.get("structure") == "elevated" for x in l.get("stretches") or [])
+           for l in spec.get("lines", [])):
+        # elevated stretches we estimate follow the wide roads a viaduct would (corridor_viaduct.py)
+        rt = V.Routing.from_spec(spec.get("routing"))
+        wide = V.wide_road_ids(area["roads"], rt)
+        classes = tuple(dict.fromkeys(tuple(rt.fallback_classes) + tuple(rt.wide_classes)
+                                      + tuple((rt.wide_secondary or {}).get("classes") or ())))
+        graph = D.Graph(area["roads"], classes, wide=wide)
+    fc, built = build(spec, metro, points, graph, rt)
     out = Path(spec["out"]) if Path(spec["out"]).is_absolute() else D.config.REPO_ROOT / spec["out"]
     D.write(fc, out)
-    area = O.load(spec["area"])
     for b in built:
         if b["line"].get("metro_line"):
             ctx = write_context(b["line"]["metro_line"], context(whole(b["pieces"]), area))
@@ -672,3 +704,113 @@ def write_context(metro_line: str, ctx: dict, directory: Path | None = None) -> 
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(ctx, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     return out
+
+
+# ---------------------------------------------------------------------------------------------- drafting a spec
+
+GENERIC_WORDS = {"metro", "station", "stn", "rly", "railway", "the", "of", "and"}
+
+
+def _ntokens(s: str) -> list[str]:
+    """a name's words as compared across spellings: no case or punctuation, no h, no doubled letters, digits kept,
+    none of the words a station's name carries ("Chhattarpur Metro Station" -> ["catarpur"])"""
+    import re
+    s = re.sub(r"\(.*?\)", " ", (s or "").lower())
+    out = []
+    for w in re.findall(r"[a-z]+|\d+", s):
+        if w in GENERIC_WORDS:
+            continue
+        out.append(w if w.isdigit() else re.sub(r"(.)\1+", r"\1", w.replace("h", "")))
+    return out
+
+
+def _name_score(official: str, osm: str) -> int | None:
+    import re
+    """0 the same name; 1 one name is the other's first or last words ("Anaj Mandi" of "Anaj Mandi Narela"); None
+    no match. Numbers must agree ("Rohini Sector 25" is not "Rohini Sector 18, 19")."""
+    a, b = _ntokens(official), _ntokens(osm)
+    if not a or not b:
+        return None
+    def joined(t):
+        return re.sub(r"(.)\1+", r"\1", "".join(t))
+    if joined(a) == joined(b) or sorted(a) == sorted(b):   # "Sector-25 Rohini" = "Rohini Sector 25"; "J.J." = "JJ"
+        return 0
+    sa, sb = (a, b) if len(a) <= len(b) else (b, a)
+    if [t for t in sa if t.isdigit()] != [t for t in sb if t.isdigit()]:
+        return None
+    k = len(sa)
+    if len("".join(sa)) >= 4 and 2 * k >= len(sb) and (sb[:k] == sa or sb[-k:] == sa):
+        return 1
+    return None
+
+
+def propose(names: list[str], metro: dict, points: dict, bbox: tuple, max_hop_km: float = 6.0) -> dict:
+    """For an official station list (in order): the OpenStreetMap station node or named place each name matches
+    (nearest the previous match where several do), and the OpenStreetMap ways that pass two or more of them, whatever
+    their railway tag. A draft for a person to check, never a drawing: the spec records what is kept."""
+    w, s, e, n = bbox
+
+    def inside(o):
+        return w <= o["lon"] <= e and s <= o["lat"] <= n
+
+    nodes = [o for o in metro.get("stations") or [] if inside(o) and
+             (o["tags"].get("railway") in ("station", "halt", "construction", "proposed")
+              or o["tags"].get("public_transport") == "station")]
+    places = [p for p in points.values() if inside(p)]
+    # a node matched exactly by one name is not offered to another by a looser match
+    exact = {o["id"] for o in nodes for nm in names
+             if _name_score(nm, o["tags"].get("name") or o["tags"].get("name:en") or "") == 0}
+    used: set = set()
+    out, prev = [], None
+    for name in names:
+        cands = []
+        for o in nodes:
+            if o["id"] in used:
+                continue
+            sc = _name_score(name, o["tags"].get("name") or o["tags"].get("name:en") or "")
+            if sc and o["id"] in exact:
+                continue
+            if sc is not None:
+                rw = o["tags"].get("railway")
+                kind = "works" if rw in ("construction", "proposed") else "running"
+                cands.append((sc, kind, o))
+        pick = None
+        if cands:
+            def key(c):
+                d = D.km_between((c[2]["lon"], c[2]["lat"]), prev) if prev else 0
+                return (c[0], 0 if c[1] == "works" else 1, d)
+            best = sorted(cands, key=key)
+            near = [c for c in best if not prev or D.km_between((c[2]["lon"], c[2]["lat"]), prev) <= max_hop_km]
+            pick = (near or best)[0]
+        row = {"name": name}
+        if pick:
+            o = pick[2]
+            row.update(osm=o["id"], osm_name=o["tags"].get("name"), kind=pick[1], score=pick[0],
+                       lon=o["lon"], lat=o["lat"])
+            used.add(o["id"])
+            prev = (o["lon"], o["lat"])
+        else:
+            pl = sorted(((sc, p) for p in places if (sc := _name_score(name, p.get("name") or "")) is not None),
+                        key=lambda x: (x[0], D.km_between((x[1]["lon"], x[1]["lat"]), prev) if prev else 0))
+            pl = [x for x in pl if not prev or D.km_between((x[1]["lon"], x[1]["lat"]), prev) <= max_hop_km] or pl
+            if pl:
+                p = pl[0][1]
+                row.update(near=p["id"], near_name=p.get("name"), near_tag=p.get("tag"), lon=p["lon"], lat=p["lat"])
+                prev = (p["lon"], p["lat"])
+            else:
+                row["between"] = True
+        out.append(row)
+    placed = [(r["lon"], r["lat"]) for r in out if r.get("lon") is not None]
+    ways = []
+    skip = {"yard", "siding", "crossover", "spur"}
+    for wy in metro.get("ways") or []:
+        if wy["tags"].get("service") in skip or len(wy["coords"]) < 2:
+            continue
+        if not any(w <= c[0] <= e and s <= c[1] <= n for c in wy["coords"][::5] + [wy["coords"][-1]]):
+            continue
+        hits = sum(1 for p in placed if project(wy["coords"], p)[1] <= 150)
+        if hits >= 2 or (hits == 1 and D.line_km(wy["coords"]) < 3):
+            ways.append({"id": wy["id"], "hits": hits, "km": round(D.line_km(wy["coords"]), 2),
+                         "railway": wy["tags"].get("railway"), "name": wy["tags"].get("name"),
+                         "tunnel": wy["tags"].get("tunnel"), "bridge": wy["tags"].get("bridge")})
+    return {"stations": out, "ways": sorted(ways, key=lambda x: -x["hits"])}

@@ -28,11 +28,17 @@ SOURCE = "corridor"
 def held_back(spec_dir: Path | None = None) -> tuple[set[str], set[str]]:
     """(file names, metro line ids) the specs hold back from the site (`publish = false` on the spec or a line)."""
     import tomllib
+    import os
     files: set[str] = set()
     lines: set[str] = set()
+    # a local review build may show held specs by id (TRACKER_CORRIDOR_PREVIEW=delhi-metro-lines,...): screenshots
+    # for the owner before the flag is lifted; never set where the site is built
+    preview = {x.strip() for x in os.environ.get("TRACKER_CORRIDOR_PREVIEW", "").split(",") if x.strip()}
     d = Path(spec_dir or SPEC_DIR)
     for p in sorted(d.glob("*.toml")) if d.exists() else []:
         spec = tomllib.loads(p.read_text(encoding="utf-8"))
+        if spec.get("id") in preview:
+            continue
         if spec.get("publish", True) is False and spec.get("out"):
             files.add(Path(spec["out"]).name)
         for line in spec.get("lines") or []:

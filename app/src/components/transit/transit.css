@@ -6,6 +6,14 @@
 /* ---------------------------------------------------------------- the shell's map inside a page's map frame */
 .f-map > .w2t-slot, .w2t-hubmap > .w2t-slot { position: absolute; inset: 0; }
 .w2t-slot .map-legend { max-width: calc(100% - 70px); }
+/* phones: a line page's key wraps onto short rows of small pills instead of running off under the map's controls */
+@media (max-width: 720px) {
+  .map-slot.w2t-slot .map-legend {
+    flex-wrap: wrap; overflow: visible; gap: 4px; max-width: calc(100% - 76px); animation: none;
+    -webkit-mask-image: none; mask-image: none;
+  }
+  .map-slot.w2t-slot .map-legend .legend-pill { font-size: 12px; padding: 2px 8px 2px 6px; gap: 4px; }
+}
 
 /* the foot of the map: the illustrative trains' pause / play, and the rail fill's figure with its source */
 .w2t-mapfoot {

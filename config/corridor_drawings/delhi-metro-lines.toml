@@ -1,0 +1,148 @@
+# Delhi Metro lines being built, mapped station by station (src/infra_tracker/corridor_mapped.py), the way the owner
+# approved for the Golden Line (config/corridor_drawings/delhi-golden-line.toml). Held off the site until the owner
+# approves the city (TRACKER_CORRIDOR_PREVIEW=delhi-metro-lines shows them in a local review build).
+#
+# Not here yet: Lajpat Nagar – Saket G Block and Inderlok – Indraprastha. The Cabinet release (PIB, 13 March 2024)
+# names only their interchanges; no official full station list is in the sources we hold.
+id = "delhi-metro-lines"
+title = "Delhi Metro lines being built, station by station"
+city = "Delhi"
+area = "ncr"
+system = "delhi-metro"
+agency = "DMRC"
+method = "stations"
+names_credit = "DMRC, as the Union Cabinet's releases give them"
+out = "data/corridors/delhi-metro-lines.geojson"
+publish = false
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "pib-rk"
+title = "PIB, 6 December 2024: Cabinet approves Rithala-Kundli corridor of Delhi Metro Phase-IV project"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2081693"
+where = "\"Rithala - Narela -Nathupur (Kundli) corridor ... consisting of 26.463 kms ... All the stations of this corridor will be elevated. The stations, which shall come up on this corridor are: Rithala, Rohini Sector 25, ... Kundli and Nathpur.\""
+
+[[sources]]
+id = "pib-5a"
+title = "PIB, 24 December 2025: Cabinet approves three new corridors as part of Delhi Metro's Phase V (A) Project"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2208096"
+where = "\"R.K Ashram Marg to Indraprastha (9.913 Kms), 2. Aerocity to IGD Airport T-1 (2.263 kms) 3. Tughlakabad to Kalindi Kunj (3.9 kms) ... The stations, which shall come up on the RK Ashram Marg - Indraprastha section are: R.K Ashram Marg, Shivaji Stadium, Central Secretariat, Kartavya Bhawan, India Gate, War Memorial - High Court, Baroda House, Bharat Mandapam, and Indraprastha. The stations on the Tughlakabad – Kalindi Kunj section will be Sarita Vihar Depot, Madanpur Khadar, and Kalindi Kunj, while the Aerocity station will be connected further with the IGD T-1 station.\""
+
+[[sources]]
+id = "t-d2c04"
+title = "DMRC tender D2C-04 (CPPP 2026_DMRC_923487_1, 25 August 2026)"
+where = "\"Part Design and Construction of Elevated Viaduct, Integrated DDS (including Ramp) and Ten Elevated Stations from Chainage- 0m to 11299.093m of Rithala-Kundli corridor of Phase- IV of Delhi MRTS.\""
+
+[[sources]]
+id = "t-ec06"
+title = "DMRC tender EC-06 (CPPP 2026_DMRC_931953_1, 27 October 2026)"
+where = "\"DC of Twin Tunnel (Up and Down Line) by Shield, Tunnel by Cut and Cover from IGD-1 to Dead End and One Underground Station, along with associated Entry/Exits and Connecting subways of stations of Line-10 extension under Phase-V(A) of Delhi MRTS.\""
+
+# ---------------------------------------------------------------------------------------------------------------------
+[[lines]]
+id = "rithala-kundli"
+name = "Red Line extension: Rithala – Narela – Nathupur (Kundli)"
+metro_line = "dmrc-red-ext-rithala-kundli"
+official_km = 26.463
+km_source = "pib-rk"
+osm_ways = [538930430]
+structure = "elevated"
+stations = [
+  { name = "Rithala", source = "pib-rk", osm = "node/268381455", note = "the Red Line's end station today" },
+  { name = "Rohini Sector 25", source = "pib-rk", osm = "node/5215706375", note = "\"Sector-25 Rohini\" on OpenStreetMap" },
+  { name = "Rohini Sector 26", source = "pib-rk", osm = "node/5215706374" },
+  { name = "Rohini Sector 31", source = "pib-rk", osm = "node/5215706373" },
+  { name = "Rohini Sector 32", source = "pib-rk", osm = "node/5215706372" },
+  { name = "Rohini Sector 36", source = "pib-rk", osm = "node/5215706371" },
+  { name = "Barwala", source = "pib-rk", osm = "node/5215706369" },
+  { name = "Rohini Sector 35", source = "pib-rk", between = true, note = "OpenStreetMap maps an earlier plan here (Puth Khurd); no node by this name" },
+  { name = "Rohini Sector 34", source = "pib-rk", between = true },
+  { name = "Bawana Industrial Area - 1 Sector 3,4", source = "pib-rk", between = true, note = "OpenStreetMap's \"Bawana Ind. Area-I\" and \"-II\" nodes are not matched: their names differ from the official ones" },
+  { name = "Bawana Industrial Area - 1 Sector 1,2", source = "pib-rk", between = true },
+  { name = "Bawana JJ Colony", source = "pib-rk", osm = "node/5215706364", note = "\"Bawana J.J. Colony\" on OpenStreetMap" },
+  { name = "Sanoth", source = "pib-rk", osm = "node/5215706363" },
+  { name = "New Sanoth", source = "pib-rk", osm = "node/5215706362", note = "\"New Sanoth Colony\" on OpenStreetMap" },
+  { name = "Depot Station", source = "pib-rk", between = true },
+  { name = "Bhorgarh village", source = "pib-rk", between = true },
+  { name = "Anaj Mandi Narela", source = "pib-rk", osm = "node/5215706361", note = "\"Anaj Mandi\" on OpenStreetMap" },
+  { name = "Narela DDA Sports Complex", source = "pib-rk", between = true },
+  { name = "Narela", source = "pib-rk", osm = "node/5215706376" },
+  { name = "Narela Sector 5", source = "pib-rk", between = true },
+  { name = "Kundli", source = "pib-rk", near = "node/496712262" },
+  { name = "Nathpur", source = "pib-rk", unplaced = true, why = "no place of this name in the OpenStreetMap extract near Kundli (\"Nathupur\" in the Cabinet release's heading)" },
+]
+
+[[lines.marks]]
+id = "ch-11299"
+kind = "boundary"
+name = "chainage 11.299 km"
+at_km = 11.299
+scale = false
+source = ["t-d2c04"]
+
+[[lines.packages]]
+code = "D2C-04"
+from = "Rithala"
+to = "ch-11299"
+title = "Elevated viaduct and ten elevated stations, chainage 0 to 11.299 km"
+km = 11.299
+kind = "elevated"
+source = ["t-d2c04"]
+
+# ---------------------------------------------------------------------------------------------------------------------
+[[lines]]
+id = "rk-ashram-indraprastha"
+name = "Magenta Line extension: R.K. Ashram Marg – Indraprastha (Central Vista)"
+metro_line = "dmrc-magenta-ext-p5a"
+official_km = 9.913
+km_source = "pib-5a"
+osm_ways = [1571169662]
+structure = "underground"
+stations = [
+  { name = "R.K Ashram Marg", source = "pib-5a", osm = "node/5215706618", note = "\"R K Ashram Marg\" on OpenStreetMap (the Magenta Line's Phase IV station)" },
+  { name = "Shivaji Stadium", source = "pib-5a", near = "node/554257833", note = "placed from the Airport Express Line's Shivaji Stadium station on OpenStreetMap" },
+  { name = "Central Secretariat", source = "pib-5a", near = "node/5453646586", note = "placed from the existing Central Secretariat station on OpenStreetMap" },
+  { name = "Kartavya Bhawan", source = "pib-5a", between = true },
+  { name = "India Gate", source = "pib-5a", near = "way/361709652", snap_m = 900 },
+  { name = "War Memorial - High Court", source = "pib-5a", near = "way/839844477", snap_m = 900, note = "placed from the National War Memorial" },
+  { name = "Baroda House", source = "pib-5a", near = "way/351794375", snap_m = 900 },
+  { name = "Bharat Mandapam", source = "pib-5a", near = "way/1248079205", snap_m = 900 },
+  { name = "Indraprastha", source = "pib-5a", near = "node/6537193575", note = "placed from the Blue Line's Indraprastha station on OpenStreetMap" },
+]
+
+# ---------------------------------------------------------------------------------------------------------------------
+[[lines]]
+id = "aerocity-t1"
+name = "Golden Line extension: Aerocity – IGD Airport T-1"
+metro_line = "dmrc-golden-ext-t1"
+official_km = 2.263
+km_source = "pib-5a"
+osm_ways = [538930435]
+structure = "underground"
+stations = [
+  { name = "Delhi Aerocity", source = "pib-5a", osm = "node/5215706930", note = "the Golden Line's station (\"Aerocity\" on OpenStreetMap)" },
+  { name = "IGD T-1", source = "pib-5a", osm = "node/5215706462", note = "\"Domestic Airport\" on OpenStreetMap: the station at Terminal 1, matched by hand" },
+]
+
+[[lines.packages]]
+code = "EC-06"
+from = "Delhi Aerocity"
+to = "IGD T-1"
+title = "Twin tunnel to IGD-1 and one underground station (and on to the dead end)"
+kind = "underground"
+source = ["t-ec06"]
+
+# ---------------------------------------------------------------------------------------------------------------------
+[[lines]]
+id = "tughlakabad-kalindi-kunj"
+name = "Golden Line extension: Tughlakabad – Kalindi Kunj"
+metro_line = "dmrc-golden-ext-kalindi-kunj"
+official_km = 3.9
+km_source = "pib-5a"
+structure = "underground"
+stations = [
+  { name = "Tughlakabad", source = "pib-5a", near = "node/1835677720", note = "placed from the Violet Line's Tughlakabad station, as on the Golden Line" },
+  { name = "Sarita Vihar Depot", source = "pib-5a", near = "way/158400679", note = "placed at the Sarita Vihar depot on OpenStreetMap" },
+  { name = "Madanpur Khadar", source = "pib-5a", near = "node/2716596288" },
+  { name = "Kalindi Kunj", source = "pib-5a", near = "node/2833058718", note = "placed from the Magenta Line's Kalindi Kunj station on OpenStreetMap" },
+]

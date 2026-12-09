@@ -544,6 +544,23 @@ title = "Jaipur Metro Rail Corporation (JMRC): home page"
   value = { date = "2020-09-23", from = "Chandpole", to = "Badi Chaupar", km = 2.4, text = "section opened" }
   quote = "Phase 1B of JMRC, comprising 2.4 kilometers (1.49 mi) of underground route from Chandpole to Badi Chaupar comprising of two underground Metro stations at Chhoti Chaupar and Badi Chaupar Metro Stations began its commercial service on 23 September 2020."
 
+# --- Delhi Metro Golden Line: DMRC's Revised EIA for the Phase IV priority corridors (June 2020), disclosed by JICA --
+# (the length after the corridor was realigned through Chhatarpur, IGNOU and Neb Sarai; the 20.201 km sanctioned in
+# March 2019 was the first alignment's). A PDF: its text is stored (metro_curated.fetch_doc, `pages`).
+[[doc]]
+url = "https://www.jica.go.jp/Resource/english/our_work/social_environmental/id/asia/south/india/c8h0vm0000f88o6o-att/c8h0vm0000f88o9f.pdf"
+source = "corp"
+title = "DMRC: Revised Environmental Impact Assessment for Phase IV Priority Corridors of Delhi Metro (June 2020)"
+published = "2020-06-08"
+pages = 40
+
+  [[doc.fact]]
+  subject = "line:dmrc-golden-line"
+  field = "length_km"
+  value = { number = 23.622 }
+  quote = "Aero City to Tughlakabad 23.622"
+  note = "Table 2.2, Phase IV Part A priority corridors; Table 2.3 splits it into 19.343 km underground and 4.279 km elevated"
+
 # --- Delhi Metro: line lengths and running status in official text we hold -----------------------------------------
 [[doc]]
 url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1774960"

@@ -160,6 +160,15 @@ export function TransitMap({data, bbox, name, legend, cards, stations, highways 
   const [ends, setEnds] = useState<{x: number; y: number; text: string; side: 'l' | 'r'; v?: 'b'}[]>([]);
   const endsHost = useRef<HTMLDivElement | null>(null);
   const focus = packages?.find((k) => k.code === pkg) ?? null;
+  // phones: the package card names how many stations, not each one (the map names them)
+  const [wideView, setWideView] = useState(true);
+  useEffect(() => {
+    const mq = matchMedia('(min-width: 720px)');
+    const on = () => setWideView(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
   const env = useRef<{tier: Tier; reduced: boolean; handOver: boolean}>({tier: 'mid', reduced: false, handOver: false});
   const pick = useMapPick(t, cards);
 
@@ -191,7 +200,7 @@ export function TransitMap({data, bbox, name, legend, cards, stations, highways 
         [box[0], box[1]],
         [box[2], box[3]],
       ],
-      {padding: only ? {top: pad.top + 40, bottom: pad.bottom + 40, left: pad.left + (wide ? 70 : 24), right: pad.right + (wide ? 70 : 24)} : pad, maxZoom: only ? 14.5 : 12},
+      {padding: only ? (wide ? {top: pad.top + 40, bottom: pad.bottom + 40, left: pad.left + 70, right: pad.right + 70} : {top: 140, bottom: 48 + footRoom, left: 40, right: 72}) : pad, maxZoom: only ? 14.5 : 12},
     );
     if (!cam?.center) return;
     const high = env.current.tier === 'high';
@@ -485,7 +494,7 @@ export function TransitMap({data, bbox, name, legend, cards, stations, highways 
           {focus ? (
             <div className="w2t-caption w2t-pkgcard">
               <b>{t('metro.pkg.title', {code: focus.code, from: focus.from ?? '', to: focus.to ?? ''})}</b>{' '}
-              {[focus.km !== null ? t('metro.pkg.km', {km: focus.km.toFixed(1)}) + (focus.record_km ? ' ' + t('metro.pkg.record', {km: String(focus.record_km)}) : '') : null, focus.stations.length ? t('metro.pkg.stations', {names: focus.stations.join(', ')}) : null, focus.contractor ? t('metro.pkg.contractor', {name: focus.contractor}) : null].filter(Boolean).join(' · ')}. {t('metro.corridor_note.credit')}
+              {[focus.km !== null ? t('metro.pkg.km', {km: focus.km.toFixed(1)}) + (focus.record_km ? ' ' + t('metro.pkg.record', {km: String(focus.record_km)}) : '') : null, focus.stations.length ? (wideView ? t('metro.pkg.stations', {names: focus.stations.join(', ')}) : t('metro.pkg.n_stations', {n: String(focus.stations.length)})) : null, focus.contractor ? t('metro.pkg.contractor', {name: focus.contractor}) : null].filter(Boolean).join(' · ')}. {t('metro.corridor_note.credit')}
             </div>
           ) : null}
           {trains !== 'none' ? (

@@ -429,7 +429,7 @@ def _corridor_block(c: dict, line_id: str | None = None) -> dict:
                         "pos": s.get("position_source")} for s in c.get("stations") or []]
     out["marks"] = [{"id": m.get("id"), "kind": m.get("kind"), "name": m.get("name"), "lon": r5(m["lon"]),
                      "lat": r5(m["lat"]), "km": m.get("chainage_km"), "on_line": m.get("on_line")}
-                    for m in c.get("marks") or []]
+                    for m in c.get("marks") or [] if m.get("kind") in ("ramp", "depot")]  # a package boundary: its tick
     out["packages"] = []
     for k in c.get("packages") or []:
         pts = k.get("coords") or []

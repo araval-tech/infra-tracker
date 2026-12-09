@@ -10,7 +10,8 @@ page changes and the quote is gone, the fact stops being shown: a curated fact c
 
     [[doc]]
     url = "https://..."            # a document already stored (any metro source), or one this module may fetch
-    source = "corp"                # pib | corp | news: only needed to fetch a document not stored yet
+    source = "corp"                # pib | corp | news: only needed to fetch a document not stored yet (corp may be
+                                   # an agency's PDF report: its text is stored, `pages` = how many pages to read)
     title = "..."                  # for a fetched news article
     published = "2026-10-02"       # for a fetched news article
       [[doc.fact]]
@@ -111,9 +112,19 @@ def fetch_doc(eng, run_id: str | None, entry: dict) -> str | None:
             f = c.get(url)
         except (RobotsDisallowed, Blocked, FetchError):
             return None
+    title, published = entry.get("title"), entry.get("published")
+    if kind == "corp" and ("pdf" in (f.content_type or "") or f.content[:5] == b"%PDF-"):
+        # an agency's own report as a PDF (DMRC's EIA, say): its text, the pages the entry names (default the first 60)
+        from ..enrich_sources import pdf_text
+        body = pdf_text(f.content, max_pages=int(entry.get("pages", 60)))
+        if not body or body.startswith("[pdf text extraction failed"):
+            return None
+        did, _ = ms.store_doc(eng, source=DOC_SOURCES[kind], kind="corp_report", key=url, url=url, title=title or url,
+                              published_at=published or ms.db.now_iso()[:10], body=body,
+                              meta={"curated": True, "pdf": True}, fetch_id=f.id, sha256=f.sha256)
+        return did
     if "html" not in (f.content_type or "html"):
         return None
-    title, published = entry.get("title"), entry.get("published")
     if kind == "pib":
         rel = parse_release(f.text)
         body = metro_pib.release_text(f.text) or rel["body"]

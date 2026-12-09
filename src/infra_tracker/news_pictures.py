@@ -352,10 +352,12 @@ def estimated_map(*, export_dir: str, segments: list[dict], tag: str, facts: lis
 
 def timeline(events: list[dict], *, title: str, highlight_last: bool = True) -> str:
     """events: [{date, event}] oldest first (as the article gives them)."""
+    from .news_detect import date_text
     rows = []
     for e in events:
         lines = _wrap(e.get("event") or "", 70)
-        rows.append((str(e.get("date") or ""), lines))
+        d = str(e.get("date") or "")
+        rows.append((date_text(d) or d if re.fullmatch(r"\d{4}-\d{2}(?:-\d{2})?", d) else d, lines))
     h = 70 + sum(30 * max(1, len(ls)) + 26 for _d, ls in rows) + 10
     body = [f'<rect width="{W}" height="{h}" fill="{C["surface"]}"/>',
             f'<text x="40" y="44" font-size="20" font-weight="700" letter-spacing="1.2" fill="{C["muted"]}">'

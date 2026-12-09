@@ -160,10 +160,25 @@ def test_tender_event_confidence_and_maintenance_never_retender(engine):
             conn.execute(db.tender_project_links.insert().values(
                 id=f"{linker}#{pid}#{tid}", linker=linker, tender_id=tid, project_id=pid, score=0.8,
                 reasons=json.dumps(reasons), status="accepted", updated_at="t"))
+        # the works tender for the balance work (the fixture's 2026_NHAI_294070_1 is the Authority Engineer's
+        # consultancy tender for it: "CS for AE for Balance work ... Pkg VIII 2nd Call", never a re-tender of the works)
+        conn.execute(db.tenders.insert().values(
+            tender_id="vme8works", source="cppp", org="National Highways Authority of India",
+            title="Balance work for Construction of 8-lane access controlled Expressway from Km 154.6 to Km 190.0 of "
+                  "Vadodara Mumbai Expressway (Jujuwa to Gandeva Section) in Gujarat on EPC Mode (Pkg VIII)",
+            published_at="2026-09-14T10:00"))
+        for tid, pid, linker, reasons in [
+                ("vme8works", VIII, "corridor_packages", ["corridor x", "package Pkg VIII"]),
+                ("vme8works", IX, "nhai_registry", ["NH-NE4", "places: Jujuwa, Gandeva"])]:
+            conn.execute(db.tender_project_links.insert().values(
+                id=f"{linker}#{pid}#{tid}", linker=linker, tender_id=tid, project_id=pid, score=0.8,
+                reasons=json.dumps(reasons), status="accepted", updated_at="t"))
     res = X.tender_events(engine, log=lambda *_: None)
     with engine.connect() as conn:
         evs = {r.entity_id: r for r in conn.execute(select(es.enrich_events))}
-    assert res["skipped"] == {"maintenance": 1} and PKG31 not in evs  # "Overlay ... at Risk and Cost": maintenance
+    # "Overlay ... at Risk and Cost": maintenance; the AE consultancy tender (two links): not a re-tender (09-Dec-2026)
+    assert res["skipped"] == {"maintenance": 1, "consultancy": 2} and PKG31 not in evs
+    assert json.loads(evs[VIII].data)["tender_id"] == "vme8works"
     assert evs[VIII].confidence == 0.8  # the package by number: a tender-portal record
     assert evs[IX].confidence == 0.7  # end places only: below the story threshold
 

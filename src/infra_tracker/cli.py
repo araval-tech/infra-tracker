@@ -71,6 +71,10 @@ from .i18n_cli import app as _i18n_app  # noqa: E402
 
 app.add_typer(_i18n_app, name="i18n")  # tracker i18n lgd | translate | collect | status | dump | import (names in hi bn mr te ta gu)
 
+from .news_cli import app as _news_app  # noqa: E402
+
+app.add_typer(_news_app, name="news")  # tracker news detect | run | preview | list | show | approve | reject
+
 from .audit import app as _audit_app  # noqa: E402
 
 app.add_typer(_audit_app, name="audit")  # tracker audit run: read-only data-gap audit -> data/audit/<date>.json + .md

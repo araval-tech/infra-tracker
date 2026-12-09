@@ -1,0 +1,44 @@
+# News (src/infra_tracker/news_*.py; `tracker news ...`): stories detected by rules from the day's official facts,
+# researched, written and checked by headless Claude Code (`claude -p`, the machine's Claude subscription login; never a
+# paid API), drawn by code, and published only after the owner approves each one. The prompts are in
+# config/news/prompts/*.md and are read at run time.
+
+[detect]
+window_days = 14          # an event counts when the tracker first recorded it (or it is dated) within these days
+max_age_days = 30         # a day-dated event older than this is not news, even when first recorded today
+max_age_months = 2        # a month-dated figure (a monthly report): its month at most this many months back
+tender_min_cr = 50        # a road tender: works of at least this value (the value the portal states)
+tender_kinds = ["works"]
+metro_rail_tender_kinds = ["works", "consultancy", "supply"]
+metro_rail_min_cr = 5     # a metro / rail tender with a stated value below this is not a story
+extension_min = 3         # a tender whose bid deadline has moved this many times or more
+extension_min_cr = 50     # ... and is worth at least this (any metro / rail tender counts)
+award_min_cr = 50         # a letter of award or a lowest bid of at least this value
+cost_min_pct = 5          # a cost revised by at least this share
+delay_min_days = 90       # a due date pushed back by at least this
+late_min_cost_cr = 100    # a highway that passed its scheduled date: cost at least this
+max_stories = 60          # per run, the most important first
+family_days = 120         # one story per project for the same kind of event within these days
+
+[research]
+model = "sonnet"          # WebSearch + WebFetch only
+minutes = 12              # one call's time limit
+
+[write]
+model = "opus"            # writer and checker: no tools, JSON out
+check_model = "opus"
+fallback_model = "sonnet"
+parallel = 2              # `claude -p` calls at a time (owner's limit)
+per_run = 8               # stories researched and written in one daily run
+
+[geocode]
+# OpenStreetMap Nominatim for the end points named in tender titles (estimated maps): at most 1 request a second,
+# a generic user agent, every answer cached in the database (geocode_cache)
+url = "https://nominatim.openstreetmap.org/search"
+min_interval = 1.1
+
+[press]
+enabled = false           # metro corporations' press-release lists (sources/metro_press.py), off until surveyed
+
+[digest]
+dir = "~/Workspace/araval/reports/kaamchaluhai-news"

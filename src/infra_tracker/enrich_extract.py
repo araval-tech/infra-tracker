@@ -719,6 +719,11 @@ def tender_events(eng, log=print) -> dict:
             # shows in that record's tender history, but it is not a re-tender of that record's own contract
             skipped["same_stretch"] += 1
             continue
+        if _CONSULTANCY.search(t.title or ""):
+            # the Authority / Independent Engineer's or a design consultant's tender for the balance work ("CS for AE
+            # for Balance work ... Pkg VIII, 2nd Call") is not a re-tender of the works (found 09-Dec-2026)
+            skipped["consultancy"] += 1
+            continue
         if is_maintenance(t.title) or (tender_kind(t.title) == "maintenance" and not _BUILD_WORDS.search(t.title or "")):
             # ("Avenue Plantation ... at Risk and Cost of EPC contractor" too; "Balance Work of widening and
             # Strengthening" is works)
@@ -753,6 +758,9 @@ def tender_events(eng, log=print) -> dict:
 
 ATTACH_PREFIX = "att:"
 DOC_KM_CAP = 0.75  # km named elsewhere in the document (its one stretch), not in the event's own words
+# consultancy tenders for a work (its Authority / Independent Engineer, supervision, design): never a re-tender of it
+_CONSULTANCY = re.compile(r"(?i)\bc\.?s\.?\s+for\s+(?:ae|ie)\b|authority'?s?\s+engineer|independent\s+engineer|"
+                          r"\bconsultan|supervision\s+consultan|proof\s+check|\bdpr\b|detailed\s+project\s+report")
 CONTRACT_STAGE = ("sanction", "award", "bid_l1", "appointed_date", "foundation_stone", "termination", "retender")
 WHOLE_ROAD = re.compile(r"\b(?:entire|whole|complete|full(?:-fledged)?|all)\b(?:\s+\w+){0,3}\s+"
                         r"(?:expressway|corridor|highway|project|route|road)", re.I)

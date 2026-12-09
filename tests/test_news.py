@@ -1,0 +1,201 @@
+"""News: detection rules, the mechanical check, prompts, the claude -p wrapper (mocked), geocoding helpers, pictures."""
+from __future__ import annotations
+
+import json
+import subprocess
+from datetime import date
+from pathlib import Path
+
+import pytest
+
+from infra_tracker import news_ai, news_check, news_detect as N, news_geocode as G, news_pictures as P
+
+
+# ------------------------------------------------------------------------------------------------ helpers
+def test_money_and_dates_in_words():
+    assert N.crore_text(14650000000) == "₹1,465 crore"
+    assert N.crore_text(306951200000) == "₹30,695.12 crore"
+    assert N.crore_text(67700000) == "₹6.77 crore"
+    assert N.crore_text(4500000) == "₹45 lakh"
+    assert N.date_text("2026-11-20") == "20 November 2026"
+    assert N.date_text("2026-10") == "October 2026"
+    assert N.group_indian(1234567) == "12,34,567"
+
+
+def test_tidy_name_drops_a_cut_bracket():
+    assert N.tidy_name("4L of Haridwar – Nagina section (Design Ch. LME") == "4L of Haridwar – Nagina section"
+    assert N.tidy_name("Rehabilitation of Chorma - Bairgania Section of…") == "Rehabilitation of Chorma - Bairgania Section"
+
+
+def test_stretch_ends_from_a_tender_title():
+    t = "Construction of 4.62 km Elevated Viaduct from Dudheshwar to Vadaj, including 3 Nos. Elevated Stations"
+    assert N.stretch_ends(t) == ("Dudheshwar", "Vadaj")
+    t2 = "“Construction of 10.26 km Elevated Viaduct from Thaltej Gam Dead End to Godhavi Dead End, including 8"
+    assert N.stretch_ends(t2) == ("Thaltej Gam Dead End", "Godhavi Dead End")
+    assert N.stretch_ends("Supply of portable short-circuiting device") is None
+
+
+def test_official_sources():
+    assert N.official_source("https://datalakeg.nhai.gov.in/nhai/MISC/DataLakeGISDashboard")
+    assert N.official_source("https://sansad.in/getFile/x.pdf")
+    assert not N.official_source("https://deshgujarat.com/2026/11/19/x/")
+    # a company's own filing counts for its own contract or bid only
+    url = "https://www.ashokabuildcon.com/files/investors/company-announcements/521.pdf"
+    assert N.official_source(url, "award") and not N.official_source(url, None)
+
+
+def test_consultancy_tender_is_not_a_works_retender():
+    q = "CS for AE for Balance work for Construction of 8L Access Controlled Expressway (Pkg VIII) 2nd Call."
+    assert N.CONSULTANCY_TITLE.search(q)
+    assert not N.CONSULTANCY_TITLE.search("Balance work for construction of 8-lane expressway, Pkg VIII")
+
+
+# ------------------------------------------------------------------------------------------------ detection on a tiny export
+def _export(tmp: Path) -> Path:
+    d = tmp / "data"
+    (d / "changes").mkdir(parents=True)
+    (d / "projects").mkdir()
+    (d / "metro" / "lines").mkdir(parents=True)
+    entries = [
+        # one phase-level cost figure on two lines: never a story
+        *[{"key": f"k{i}", "id": f"metro-x-line-{i}", "kind": "metro", "type": "cost", "date": "2026-10",
+           "seen": "2026-12-06", "tier": "official", "url": "https://www.mospi.gov.in/r.pdf", "name": f"Line {i}",
+           "states": ["karnataka"], "params": {"old": "26,405.14", "new": "30,695.12", "pct": "+16.2"}} for i in (1, 2)],
+        # a status change to "contract cancelled": a story
+        {"key": "k3", "id": "nhai-a", "kind": "highway", "type": "status", "date": "2026-12-02", "seen": "2026-12-02",
+         "tier": "official", "url": "https://datalakeg.nhai.gov.in/nhai/MISC/DataLakeGISDashboard", "name": "Road A",
+         "states": ["uttarakhand"], "params": {"old": "being built", "new": "contract cancelled"},
+         "args": {"old": {"t": "msg", "key": "changes.status.hw.under_construction"},
+                  "new": {"t": "msg", "key": "changes.status.hw.terminated"}}},
+        # reported by a news site: never used
+        {"key": "k4", "id": "metro-y", "kind": "metro", "type": "event", "event": "section_opened", "date": "2026-11-30",
+         "seen": "2026-12-06", "tier": "reported", "url": "https://example-news.in/x", "name": "Line Y", "states": []},
+        # an old completion first recorded today: not news
+        {"key": "k5", "id": "nhai-b", "kind": "highway", "type": "event", "event": "completion", "date": "2023-04-30",
+         "seen": "2026-12-04", "tier": "official", "url": "https://sansad.in/x.pdf", "name": "Road B", "states": []},
+        # a delay of a few days (month rounding): not news; one of two years: news
+        {"key": "k6", "id": "metro-z", "kind": "metro", "type": "schedule", "date": "2026-10", "seen": "2026-12-06",
+         "tier": "official", "url": "https://www.mospi.gov.in/r.pdf", "name": "Line Z", "states": ["delhi"],
+         "params": {"old": "26-Nov-2030", "new": "Dec-2030"},
+         "args": {"old": {"t": "date", "v": "2030-11-26"}, "new": {"t": "date", "v": "2030-12"}}},
+        {"key": "k7", "id": "metro-w", "kind": "metro", "type": "schedule", "date": "2026-10", "seen": "2026-12-06",
+         "tier": "official", "url": "https://www.mospi.gov.in/r.pdf", "name": "Line W", "states": ["delhi"],
+         "params": {"old": "06-Dec-2028", "new": "Dec-2030"},
+         "args": {"old": {"t": "date", "v": "2028-12-06"}, "new": {"t": "date", "v": "2030-12"}}},
+    ]
+    (d / "changes" / "recent.json").write_text(json.dumps({"entries": entries}), encoding="utf-8")
+    (d / "projects" / "nhai-a.json").write_text(json.dumps({"name": "Road A", "status": {"key": "terminated"}}))
+    return d
+
+
+def test_detect_changes(tmp_path):
+    d = _export(tmp_path)
+    ctx = N.Ctx(d, None, date(2026, 12, 9), cfg={"detect": dict(N.DEFAULTS), "official_hosts": []})
+    st = N.detect(ctx, only=["changes"])
+    types = sorted((s.type, s.projects[0]["id"]) for s in st)
+    assert types == [("cancelled", "nhai-a"), ("delayed", "metro-w")]
+    assert any("phase-level" in k for k in ctx.skipped)
+    s = next(x for x in st if x.type == "cancelled")
+    assert s.projects[0]["href"] == "/p/nhai-a/" and "Status now: contract cancelled" in s.lines
+    assert all(src["url"].startswith("https://") for src in s.sources)
+
+
+# ------------------------------------------------------------------------------------------------ the mechanical check
+def test_check_numbers_and_dates():
+    facts = news_check.Corpus(["estimated project cost of Rs. 14.76 bn", "LoA on 2026-11-20", "bids due 2026-12-03",
+                               "Rs.1,465.00 Crore", "4.85%", "December 23, 2025", "Package 8"])
+    good = {"headline": "Ashoka Buildcon gets ₹1,465 crore Package 8 contract", "dek": "The estimate was ₹1,476 crore",
+            "lede": "On 20 November 2026 NHAI issued the letter; the notice of 23 December 2025; 4.85% done; "
+                    "bids closed on 3 December.", "sections": [], "key_facts": [], "timeline": []}
+    assert news_check.check_article(good, facts) == []
+    bad = dict(good, lede="In 2027 about 99 km and on 21 November 2026", sections=[{"subhead": "x", "paragraphs": []}])
+    whys = {p["why"] for p in news_check.check_article(bad, facts)}
+    assert {"year not in the facts", "number 99 not in the facts", "date not in the facts"} <= whys
+
+
+def test_check_refuses_the_withheld_marker():
+    facts = news_check.Corpus(["Road from the house of [name withheld] to the school"])
+    art = {"headline": "Road from the house of [name withheld]", "dek": "", "lede": "", "sections": []}
+    assert any("marker" in p["why"] for p in news_check.check_article(art, facts))
+
+
+# ------------------------------------------------------------------------------------------------ prompts and claude -p
+def test_prompts_load_and_fill():
+    for name in ("research", "writer", "checker"):
+        t = news_ai.load_prompt(name)
+        assert "{{input}}" in t and not t.lstrip().startswith("<!--")
+    out = news_ai.fill(news_ai.load_prompt("writer"), today="2026-12-09", payload={"a": 1})
+    assert "2026-12-09" in out and '"a": 1' in out and "{{" not in out
+    assert "Under 110 characters" in news_ai.load_prompt("writer")  # the owner's wording is kept
+
+
+class _Run:
+    """A fake subprocess.run for `claude auth status` and `claude -p`."""
+
+    def __init__(self, answer: dict):
+        self.answer, self.calls = answer, []
+
+    def __call__(self, cmd, **kw):
+        self.calls.append((cmd, kw))
+        if cmd[1:3] == ["auth", "status"]:
+            out = json.dumps({"loggedIn": True, "authMethod": "claude.ai", "apiProvider": "firstParty"})
+        else:
+            out = json.dumps({"subtype": "success", "structured_output": self.answer, "num_turns": 3})
+        return subprocess.CompletedProcess(cmd, 0, stdout=out, stderr="")
+
+
+def test_call_uses_the_subscription_and_no_paid_env(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test")
+    monkeypatch.setattr(news_ai, "claude_bin", lambda: "/bin/claude")
+    run = _Run({"ok": True, "problems": []})
+    ans, meta = news_ai.call("hello", news_ai.CHECK_SCHEMA, model="opus", tools="", run=run)
+    assert ans == {"ok": True, "problems": []}
+    cmd, kw = run.calls[-1]
+    assert "-p" in cmd and "--tools" in cmd and cmd[cmd.index("--tools") + 1] == ""
+    assert "ANTHROPIC_API_KEY" not in kw["env"]
+    run2 = _Run({"facts": [], "conflicts": [], "open_questions": []})
+    news_ai.call("x", news_ai.RESEARCH_SCHEMA, model="sonnet", tools="WebSearch,WebFetch", run=run2)
+    cmd2 = run2.calls[-1][0]
+    assert cmd2[cmd2.index("--tools") + 1] == "WebSearch,WebFetch" and "--allowedTools" in cmd2
+
+
+def test_call_refuses_an_api_key_login(monkeypatch):
+    monkeypatch.setattr(news_ai, "claude_bin", lambda: "/bin/claude")
+
+    def run(cmd, **kw):
+        return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(
+            {"loggedIn": True, "authMethod": "api_key", "apiProvider": "firstParty"}), stderr="")
+
+    with pytest.raises(news_ai.AIError):
+        news_ai.call("x", news_ai.CHECK_SCHEMA, model="opus", run=run)
+
+
+# ------------------------------------------------------------------------------------------------ geocoding and pictures
+def test_geocode_variants_and_good_answers():
+    assert G.variants("Thaltej Gam Dead End")[:3] == ["thaltej gam dead end", "thaltej gam", "thaltej"]
+    assert "veer savarkar sports complex" in G.variants("Veer Sawarkar Sports Complex")
+    assert "kundli" in G.variants("Nathupur (Kundli)")
+    area = (22.9, 72.4, 23.2, 72.75)
+    assert G._good({"name": "Naranpura", "lat": 23.05, "lon": 72.55, "kind": "suburb"}, "naranpura", area)
+    assert G._good({"name": "Nehrunagar Circle", "lat": 23.02, "lon": 72.54, "kind": "primary"}, "nehrunagar", area)
+    # a building or a police station that carries the name is not the place
+    assert not G._good({"name": "Bapunagar Police Station", "lat": 23.03, "lon": 72.63, "kind": "police"}, "bapunagar", area)
+    assert not G._good({"name": "Naranpura", "lat": 21.0, "lon": 72.55, "kind": "suburb"}, "naranpura", area)
+
+
+def test_pictures_are_svg(tmp_path):
+    line = {"type": "LineString", "coordinates": [[72.9, 20.6], [72.95, 20.8], [73.0, 21.0]]}
+    svg = P.package_map(export_dir=str(tmp_path), main=[{"label": "Package VIII", "geometry": line}],
+                        neighbours=[{"label": "Package IX", "geometry": {"type": "LineString",
+                                                                         "coordinates": [[72.88, 20.3], [72.9, 20.6]]}}],
+                        tag="Highways · Contract awarded", facts=[("Contract value", "₹1,465 crore")], title="t")
+    assert svg.startswith("<svg") and "Package VIII" in svg and "₹1,465 crore" in svg
+    est = P.estimated_map(export_dir=str(tmp_path), segments=[{"label": "1", "a": "A", "b": "B", "pa": [72.5, 23.0],
+                                                               "pb": [72.6, 23.05]},
+                                                              {"label": "2", "a": "C", "b": "D", "pa": None, "pb": None}],
+                          tag="Metro", facts=[], title="t")
+    assert "not the official alignment" in est and ">A<" in est
+    tl = P.timeline([{"date": "2021", "event": "Awarded"}, {"date": "2023", "event": "Terminated"}], title="How it got here")
+    assert "Terminated" in tl
+    ch = P.chart([{"label": "A to B", "value": 10.0, "text": "₹10 cr"}], title="Cost", unit="₹ crore")
+    assert "A to B" in ch

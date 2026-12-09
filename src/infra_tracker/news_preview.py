@@ -1,0 +1,320 @@
+"""A local HTML preview of news drafts with their pictures, for the owner's review (nothing is published).
+
+    uv run tracker news preview --story ID [--story ID ...] [--out DIR]
+
+Writes DIR/index.html (every draft, then each article in full), DIR/<id>.html (one article per page) and
+DIR/pictures/<id>-<kind>.svg. The pictures are drawn by news_pictures.py from our own data; the text is the latest
+checked draft (news_articles); the owner's review box under each article shows the code check, the checker's verdict,
+the research's conflicts and open questions.
+"""
+from __future__ import annotations
+
+import base64
+import html
+import json
+import re
+from datetime import date
+from pathlib import Path
+
+from . import config, news_ai, news_geocode, news_pictures as P
+from .news_detect import LABEL, Ctx, date_text
+
+SECTOR = {"road": "Highways", "metro": "Metro", "rail": "Rail"}
+TIER_WORD = {"official": "Official", "court": "Court", "filing": "Company filing", "news": "News report"}
+LIVE = "https://kaamchaluhai.in"
+
+
+def esc(s) -> str:
+    return html.escape(str(s if s is not None else ""), quote=True)
+
+
+def _fonts() -> str:
+    base = config.REPO_ROOT / "app" / "node_modules" / "@fontsource"
+    css = []
+    for fam, sub, w in (("Barlow", "barlow", 400), ("Barlow", "barlow", 600), ("Barlow", "barlow", 700),
+                        ("Barlow Condensed", "barlow-condensed", 700)):
+        f = base / sub / "files" / f"{sub}-latin-{w}-normal.woff"
+        if f.exists():
+            b = base64.b64encode(f.read_bytes()).decode("ascii")
+            css.append(f"@font-face{{font-family:'{fam}';font-weight:{w};src:url(data:font/woff;base64,{b}) format('woff')}}")
+    return "\n".join(css)
+
+
+CSS = """
+:root{--ground:#f5f2e4;--surface:#fbfaf3;--ink:#243922;--muted:#5a6a4f;--line:#d9d6c3;--cap:#e2a400;--accent:#c2410c}
+*{box-sizing:border-box}body{margin:0;background:var(--ground);color:var(--ink);font:18px/1.6 Barlow,'Noto Sans',system-ui,sans-serif}
+header.site{background:#243922;color:#fff;padding:14px 20px;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+header.site b{color:var(--cap);font-size:21px}header.site span{opacity:.85;font-size:15px}
+main{max-width:820px;margin:0 auto;padding:18px 16px 60px}
+.note{background:#fff7d6;border:1px solid #e9cf6b;border-radius:8px;padding:12px 16px;font-size:15px;margin:10px 0 22px}
+.list a{color:inherit;text-decoration:none}.list li{list-style:none;border-bottom:1px solid var(--line);padding:14px 0}
+.list ul{padding:0;margin:0}.kick{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.list h3{margin:4px 0 4px;font-size:21px;line-height:1.3}.list p{margin:0;color:var(--muted);font-size:16px}
+article{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px 26px;margin:34px 0}
+article h1{font:700 34px/1.18 'Barlow Condensed',Barlow,sans-serif;margin:6px 0 10px}
+.dek{font-size:21px;line-height:1.45;color:#3c4a35;margin:0 0 10px}.dateline{font-size:14px;color:var(--muted);margin-bottom:16px}
+figure{margin:18px -10px}figure svg{width:100%;height:auto;display:block;border-radius:8px}
+figcaption{font-size:14px;color:var(--muted);padding:6px 10px 0}
+.lede{font-size:20px}h2{font-size:22px;margin:28px 0 6px}
+aside.facts{background:#eef0e2;border-radius:10px;padding:12px 18px;margin:20px 0}aside.facts h4{margin:0 0 6px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+aside.facts dl{display:grid;grid-template-columns:minmax(120px,40%) 1fr;gap:4px 14px;margin:0;font-size:16px}aside.facts dt{color:var(--muted)}aside.facts dd{margin:0;font-weight:600}
+.sources h4,.pages h4{margin:24px 0 4px;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.sources li,.pages li{font-size:15px;margin:3px 0}.tier{font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px;color:var(--muted)}
+details.review{margin-top:22px;background:#f2efe2;border-radius:8px;padding:10px 14px;font-size:14px}details.review summary{cursor:pointer;font-weight:700}
+.ok{color:#2f855a;font-weight:700}.bad{color:#a8231f;font-weight:700}
+@media (max-width:600px){body{font-size:17px}article{padding:16px 14px;border-radius:0;margin:22px -16px}article h1{font-size:28px}.dek{font-size:19px}figure{margin:14px -14px}}
+"""
+
+
+# ------------------------------------------------------------------------------------------------ pictures
+def _card_geom(ctx: Ctx, kind: str, pid: str):
+    return ctx.geometry("corridor" if kind == "corridor" else kind, pid)
+
+
+def _short_agency(s: str) -> str:
+    m = re.search(r"\(([A-Z][A-Za-z&-]{1,10})\)", s or "")
+    return m.group(1) if m else s
+
+
+def _facts_for_panel(story: dict, article: dict) -> list[tuple[str, str]]:
+    """The image's fact panel: the story's own facts (short, formatted by code), in the panel's order."""
+    from .news_detect import FACT_LABEL, crore_text
+    items = {}
+    for it in story["facts"].get("items") or []:
+        items.setdefault(it["k"], it)
+    out = []
+    for k in story.get("panel") or []:
+        it = items.get(k)
+        if not it or it.get("v") in (None, ""):
+            continue
+        t, v = it["t"], it["v"]
+        if t == "inr":
+            val = crore_text(v)
+        elif t == "date":
+            val = date_text(v)
+        elif t == "pct":
+            val = f"{'+' if v > 0 else ''}{v}%"
+        elif t == "msg":
+            val = (v or {}).get("text") or next((ln.split(": ", 1)[1] for ln in story["facts"]["lines"]
+                                                 if ln.startswith("Status now: ") and k == "status_now"), None)
+            val = val[:1].upper() + val[1:] if val else None
+        elif k == "agency":
+            val = _short_agency(str(v))
+        else:
+            val = str(v)
+        if val:
+            label = FACT_LABEL.get(k, k) + (f" ({it['note']})" if it.get("note") else "")
+            out.append((label, val))
+    if not out:
+        out = [(k["label"], k["value"]) for k in (article.get("key_facts") or [])][:3]
+    return out[:4]
+
+
+def pictures(ctx: Ctx, engine, story: dict, article: dict, *, log=print) -> dict[str, dict]:
+    """{kind: {svg, caption}} for the story: map / estimated_map / chart / timeline (what the data allows)."""
+    out: dict[str, dict] = {}
+    ex = str(ctx.root)
+    tag = f"{SECTOR.get(story['sector'], '')} · {LABEL.get(story['type'], story['type'])}"
+    m = story.get("map") or {}
+    projects = story.get("projects") or []
+    facts = _facts_for_panel(story, article)
+    title = article.get("headline") or ""
+    # a map of the story's package / line against its neighbours
+    mains = [p for p in projects if p["kind"] in ("highway", "metro", "rail") and _card_geom(ctx, p["kind"], p["id"])]
+    if mains:
+        main = []
+        for p in mains:
+            c = ctx.card(p["kind"], p["id"]) or {}
+            lab = ((c.get("corridor") or {}).get("package_label") or "").replace("Pkg ", "Package ")
+            main.append({"label": lab or None, "status": (c.get("status") or {}).get("key"), "geometry": c.get("geometry")})
+        neighbours = []
+        corr = next((p for p in projects if p["kind"] == "corridor"), None)
+        if corr is None and mains[0]["kind"] == "highway":
+            cid = ((ctx.card("highway", mains[0]["id"]) or {}).get("corridor") or {}).get("id")
+            corr = {"id": cid} if cid else None
+        if corr:
+            cc = ctx.card("corridor", corr["id"]) or {}
+            ids = {p["id"] for p in mains}
+            for pk in cc.get("packages") or []:
+                if pk["id"] in ids:
+                    continue
+                g = ctx.geometry("highway", pk["id"])
+                if g:
+                    neighbours.append({"label": (pk.get("package_label") or "").replace("Pkg ", "Package "),
+                                       "status": pk.get("status"), "geometry": g})
+        context = ("nhai",)
+        if mains[0]["kind"] == "metro":
+            city = ((ctx.card("metro", mains[0]["id"]) or {}).get("facts") or {}).get("city")
+            for f in P._geo(ex, "geo/metro.geojson"):
+                pr = f.get("properties") or {}
+                if pr.get("id") != mains[0]["id"] and pr.get("city") == city:
+                    neighbours.append({"label": None, "status": {"fully_open": "fully_open", "partly_open": "partly_open"}
+                                       .get(pr.get("status"), pr.get("status")), "geometry": f.get("geometry")})
+            context = ()
+        svg = P.package_map(export_dir=ex, main=main, neighbours=neighbours, tag=tag, facts=facts, title=title,
+                            context=context)
+        cap = ("Map: Kaam Chalu Hai, from our project records (lines from NHAI's Data Lake, MoRTH and OpenStreetMap), "
+               "state boundaries and GeoNames places. The colours of the neighbouring packages are their status in "
+               "the record.")
+        out["map"] = {"svg": svg, "caption": cap}
+    # an estimated map from the tenders' stretch names (or a metro line's two ends when it is not mapped yet)
+    segs = m.get("segments") or []
+    estimated = bool(m.get("estimated"))
+    if not segs and not mains:
+        for p in projects:
+            f = (ctx.card(p["kind"], p["id"]) or {}).get("facts") or {}
+            ends = f.get("termini") or []
+            if p["kind"] == "metro" and len(ends) >= 2 and "several" not in ends:
+                segs.append({"label": "", "a": ends[0], "b": ends[-1], "pid": p["id"]})
+        estimated = bool(segs)
+    if segs and estimated:
+        names = sorted({s["a"] for s in segs} | {s["b"] for s in segs})
+        city_lines, stations = [], []
+        systems = {((ctx.card("metro", s["pid"]) or {}).get("metro") or {}).get("system") for s in segs if s.get("pid")}
+        for f in P._geo(ex, "geo/metro.geojson"):
+            if (f.get("properties") or {}).get("system") in systems - {None}:
+                city_lines += P.lines_of(f.get("geometry"))
+        pts = [f["geometry"]["coordinates"] for f in P._geo(ex, "geo/metro-stations.geojson")
+               if (f.get("properties") or {}).get("system") in systems - {None}]
+        if city_lines:
+            x0, y0, x1, y1 = P.bbox_of(city_lines)
+            area = (round(y0 - 0.12, 3), round(x0 - 0.15, 3), round(y1 + 0.12, 3), round(x1 + 0.15, 3))
+            stations = [p for p in pts if x0 - 0.02 <= p[0] <= x1 + 0.02 and y0 - 0.02 <= p[1] <= y1 + 0.02]
+        else:
+            area = (6.5, 68.0, 37.2, 97.5)
+        found = news_geocode.resolve(engine, names, area, export_dir=ctx.root, cfg=ctx.cfg, log=log)
+        segments = [{**s, "pa": [found[s["a"]]["lon"], found[s["a"]]["lat"]] if found.get(s["a"]) else None,
+                     "pb": [found[s["b"]]["lon"], found[s["b"]]["lat"]] if found.get(s["b"]) else None} for s in segs]
+        missing = [n for n in names if not found.get(n)]
+        drawn = [s for s in segments if s["pa"] and s["pb"]]
+        svg = P.estimated_map(export_dir=ex, segments=segments, tag=tag, facts=facts, title=title,
+                              context_lines=city_lines, stations=stations)
+        how = sorted({v["how"] for v in found.values() if v})
+        cap = (f"Estimated map: {len(drawn)} of {len(segs)} packages drawn as straight lines between the end points the "
+               f"tenders name, looked up in {', '.join(how)}. Approximate route from the tender's stretch names, not "
+               f"the official alignment.")
+        if missing:
+            cap += f" Not found, so left off: {', '.join(missing)}."
+        out["estimated_map"] = {"svg": svg, "caption": cap, "found": found}
+    ch = (story["facts"].get("chart") or {})
+    if ch.get("bars"):
+        out["chart"] = {"svg": P.chart(ch["bars"], title=ch["title"], unit=ch["unit"], total=ch.get("total")),
+                        "caption": "Chart: Kaam Chalu Hai, from the estimated costs stated in the tender notices."}
+    tl = article.get("timeline") or []
+    if len(tl) >= 3:
+        out["timeline"] = {"svg": P.timeline(tl, title="How it got here"),
+                           "caption": "Timeline: Kaam Chalu Hai, from the dated facts in the sources below."}
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ html
+def _p(text: str) -> str:
+    return f"<p>{esc(text)}</p>"
+
+
+def article_html(story: dict, row: dict, research: dict | None, pics: dict, *, anchor: bool = True) -> str:
+    a = row["article"]
+    kick = " · ".join(x for x in (SECTOR.get(story["sector"]), LABEL.get(story["type"]),
+                                  ", ".join(s.replace("-", " ").title() for s in story.get("states") or [])) if x)
+    hero_kind = (a.get("picture") or {}).get("kind")
+    order = [hero_kind] if hero_kind in pics else []
+    order += [k for k in ("estimated_map", "map", "chart") if k in pics and k not in order]
+    hero = order[0] if order else None
+    out = [f'<article id="{esc(story["id"]) if anchor else ""}">', f'<div class="kick">{esc(kick)}</div>',
+           f'<h1>{esc(a["headline"])}</h1>', f'<p class="dek">{esc(a["dek"])}</p>',
+           f'<div class="dateline">Draft · {esc(date_text(story.get("event_date")) or "")} · Kaam Chalu Hai · '
+           f'{esc(a.get("size", ""))} story · {sum(len(" ".join(s.get("paragraphs") or []).split()) for s in a.get("sections") or []) + len(a["lede"].split())} words</div>']
+    if hero:
+        cap = (a.get("picture") or {}).get("caption") if hero == hero_kind else None
+        out.append(f'<figure>{pics[hero]["svg"]}<figcaption>{esc(pics[hero]["caption"])}</figcaption></figure>')
+    out.append(f'<p class="lede">{esc(a["lede"])}</p>')
+    if a.get("key_facts"):
+        out.append('<aside class="facts"><h4>Key facts</h4><dl>' + "".join(
+            f"<dt>{esc(k['label'])}</dt><dd>{esc(k['value'])}</dd>" for k in a["key_facts"]) + "</dl></aside>")
+    rest = [k for k in order[1:]]
+    for i, s in enumerate(a.get("sections") or []):
+        out.append(f"<h2>{esc(s['subhead'])}</h2>")
+        out += [_p(p) for p in s.get("paragraphs") or []]
+        if i == 0 and "timeline" in pics:
+            out.append(f'<figure>{pics["timeline"]["svg"]}<figcaption>{esc(pics["timeline"]["caption"])}</figcaption></figure>')
+        if i == 0 and rest:
+            k = rest.pop(0)
+            out.append(f'<figure>{pics[k]["svg"]}<figcaption>{esc(pics[k]["caption"])}</figcaption></figure>')
+    for k in rest:
+        out.append(f'<figure>{pics[k]["svg"]}<figcaption>{esc(pics[k]["caption"])}</figcaption></figure>')
+    srcs = sorted(a.get("sources") or [], key=lambda s: ("official", "court", "filing", "news").index(s.get("tier"))
+                  if s.get("tier") in ("official", "court", "filing", "news") else 9)
+    out.append('<div class="sources"><h4>Sources</h4><ol>' + "".join(
+        f'<li><a href="{esc(s["url"])}" rel="noopener noreferrer" target="_blank">{esc(s["name"])}</a>'
+        f'{" · " + esc(date_text(s.get("date")) or s.get("date")) if s.get("date") else ""}'
+        f'<span class="tier">{esc(TIER_WORD.get(s.get("tier"), s.get("tier")))}</span></li>' for s in srcs) + "</ol></div>")
+    pages = [p for p in story.get("projects") or [] if p.get("href")]
+    if pages:
+        out.append('<div class="pages"><h4>On Kaam Chalu Hai</h4><ul>' + "".join(
+            f'<li><a href="{LIVE}{esc(p["href"])}" target="_blank" rel="noopener">{esc(p["name"])}</a></li>' for p in pages)
+            + "</ul></div>")
+    chk = row.get("check") or {}
+    mech = row.get("mech_check") or []
+    rv = ['<details class="review"><summary>Review notes for the owner (not shown on the site)</summary>',
+          f'<p>Story id <code>{esc(story["id"])}</code> · detected as <b>{esc(LABEL.get(story["type"]))}</b> · '
+          f'draft attempt {row["attempt"]} · status <b>{esc(row["status"])}</b></p>',
+          f'<p>Code check (numbers, dates, names): <span class="{"ok" if not mech else "bad"}">'
+          f'{"passed" if not mech else f"{len(mech)} problem(s)"}</span>. Checker: <span class="'
+          f'{"ok" if chk.get("ok") else "bad"}">{"ok" if chk.get("ok") else "not ok"}</span>.</p>']
+    for p in (chk.get("problems") or [])[:10]:
+        rv.append(f"<p>· {esc(p.get('text'))}: {esc(p.get('why'))}</p>")
+    if research:
+        rv.append(f"<p>Research: {len(research.get('facts') or [])} facts found.</p>")
+        for c in research.get("conflicts") or []:
+            vs = "; ".join(f"{v.get('source_name')}: {v.get('claim')}" for v in c.get("versions") or [])
+            rv.append(f"<p>Conflict, {esc(c.get('about'))}: {esc(vs)}</p>")
+        for q in research.get("open_questions") or []:
+            rv.append(f"<p>Open question: {esc(q)}</p>")
+    if "estimated_map" in pics:
+        f = pics["estimated_map"].get("found") or {}
+        rv.append("<p>Estimated map end points: " + esc("; ".join(
+            f"{k}: {v['matched']} ({v['how']})" if v else f"{k}: not found" for k, v in f.items())) + "</p>")
+    rv.append(f"<p>Approve: <code>uv run tracker news approve {esc(story['id'])}</code> · reject: "
+              f"<code>uv run tracker news reject {esc(story['id'])} --why \"...\"</code></p></details>")
+    out += rv
+    out.append("</article>")
+    return "\n".join(out)
+
+
+def page(title: str, body: str) -> str:
+    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" '
+            f'content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>{esc(title)}</title>'
+            f"<style>{_fonts()}{CSS}</style></head><body><header class=\"site\"><b>Kaam Chalu Hai</b>"
+            f"<span>News · drafts for review, not published</span></header><main>{body}</main></body></html>")
+
+
+def render(engine, ctx: Ctx, stories: list[dict], out_dir: Path, *, notes: list[str] | None = None, log=print) -> Path:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "pictures").mkdir(exist_ok=True)
+    items, blocks = [], []
+    for s in stories:
+        row = news_ai.latest_article(engine, s["id"])
+        if not row or not row.get("article"):
+            log(f"preview: {s['id']} has no draft yet")
+            continue
+        research = news_ai.stored_research(engine, s["id"])
+        pics = pictures(ctx, engine, s, row["article"], log=log)
+        for k, v in pics.items():
+            (out_dir / "pictures" / f"{s['id']}-{k}.svg").write_text(v["svg"], encoding="utf-8")
+        block = article_html(s, row, research, pics)
+        blocks.append(block)
+        (out_dir / f"{s['id']}.html").write_text(page(row["article"]["headline"], block), encoding="utf-8")
+        a = row["article"]
+        items.append(f'<li><a href="#{esc(s["id"])}"><div class="kick">{esc(SECTOR.get(s["sector"]))} · '
+                     f'{esc(LABEL.get(s["type"]))}</div><h3>{esc(a["headline"])}</h3><p>{esc(a["dek"])}</p>'
+                     f'<p>{esc(date_text(s.get("event_date")))} · {esc(row["status"])}</p></a></li>')
+    note = ('<div class="note">Draft articles written by the pipeline from this week\'s tracker events: detected by '
+            'rules, researched, written and checked by Claude Code, pictures drawn by code from our own data. Nothing '
+            'here is published; each article waits for the owner\'s approval.</div>')
+    if notes:
+        note += ('<details class="review" open><summary>Notes on this run</summary><ul>' +
+                 "".join(f"<li>{esc(n)}</li>" for n in notes) + "</ul></details>")
+    body = note + '<h2>News</h2><div class="list"><ul>' + "".join(items) + "</ul></div>" + "".join(blocks)
+    idx = out_dir / "index.html"
+    idx.write_text(page("Kaam Chalu Hai news: drafts", body), encoding="utf-8")
+    return idx

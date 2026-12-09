@@ -462,6 +462,94 @@ tender_project_links = Table(
 )
 
 
+# News (news_detect.py, news_ai.py, news_store.py): articles about the day's newsworthy events. A story is detected by
+# rules from official facts (no model), researched, written and checked by headless Claude Code, drawn by code, and
+# stays a draft until the owner approves it (`tracker news approve`); only approved stories are exported.
+news_stories = Table(
+    "news_stories", metadata,
+    Column("id", String(16), primary_key=True),  # sha1 of `key`, 12 hex characters
+    Column("key", Text, nullable=False, unique=True),  # the event's dedupe key ("award:<doc>:<item>", "tender:<id>" ...)
+    Column("subject", String(200), index=True),  # what the story is about (a tender id, a project id): supersede scope
+    Column("type", String(30), nullable=False),  # tender | tender_extended | lowest_bidder | award | cost_revised | ...
+    Column("sector", String(10), nullable=False),  # road | metro | rail
+    Column("states", Text),  # JSON list of state slugs
+    Column("event_date", String(10)),  # the official date: YYYY-MM-DD or YYYY-MM
+    Column("facts", Text, nullable=False),  # JSON: {"items": [{k, t, v}], "lines": [the facts as the writer reads them]}
+    Column("panel", Text),  # JSON list of fact keys for the image
+    Column("sources", Text, nullable=False),  # JSON list of {url, label, publisher, date} (official only)
+    Column("projects", Text),  # JSON list of {kind, id, href, name}
+    Column("tender", Text),  # JSON {id, href, title} or null
+    Column("map", Text),  # JSON geometry for the image or null
+    Column("status", String(12), nullable=False),  # draft | approved | rejected | superseded
+    Column("status_at", String(40)),
+    Column("status_note", Text),  # why rejected / superseded
+    Column("slug", String(120)),  # set from the English headline when approved; never changes after
+    Column("detector_version", String(20), nullable=False),
+    Column("detected_at", String(40), nullable=False),
+    Column("digest_date", String(10)),  # the owner's digest that listed it (each draft is listed once)
+    Column("updated_at", String(40)),
+)
+
+# The background research of a story (news_ai.research: headless Claude Code with WebSearch + WebFetch only): the facts
+# found, each with its link, date and tier, the sources that disagree, and what stayed open
+news_research = Table(
+    "news_research", metadata,
+    Column("story_id", String(16), primary_key=True),
+    Column("status", String(10), nullable=False),  # ok | failed
+    Column("result", Text),  # JSON {facts: [...], conflicts: [...], open_questions: [...]}
+    Column("error", Text),
+    Column("model", String(40)),
+    Column("prompt_hash", String(16), nullable=False),  # config/news/prompts/research.md as used
+    Column("input_hash", String(16), nullable=False),  # the story's facts as sent
+    Column("seconds", Float),
+    Column("researched_at", String(40), nullable=False),
+)
+
+# Drafts of a story's article (news_ai.write / check): one row per language and attempt. English first; the other
+# languages later. `status` ok = passed the mechanical check and the checker's reading; rejected = failed (sent back to
+# the writer once); dropped = failed twice (logged, not shown)
+news_articles = Table(
+    "news_articles", metadata,
+    Column("id", String(40), primary_key=True),  # <story id>:<lang>:<attempt>
+    Column("story_id", String(16), nullable=False, index=True),
+    Column("lang", String(4), nullable=False),
+    Column("attempt", Integer, nullable=False),
+    Column("article", Text),  # JSON {headline, dek, lede, sections, key_facts, timeline, picture, sources, size}
+    Column("mech_check", Text),  # JSON list of problems the code found (numbers, dates, names)
+    Column("check", Text),  # JSON {ok, problems} from the checker prompt
+    Column("status", String(10), nullable=False),  # ok | rejected | dropped
+    Column("model", String(40)),
+    Column("prompt_hash", String(16), nullable=False),
+    Column("written_at", String(40), nullable=False),
+)
+
+# Place-name lookups for estimated maps (news_geocode.py): every answer cached, so a name is asked once
+geocode_cache = Table(
+    "geocode_cache", metadata,
+    Column("id", String(40), primary_key=True),  # sha1 of provider + query + area
+    Column("provider", String(20), nullable=False),  # overpass | nominatim | own
+    Column("query", Text, nullable=False),
+    Column("area", String(80)),  # the bounding box searched (s,w,n,e)
+    Column("results", Text),  # JSON list of {name, lat, lon, kind, osm}
+    Column("fetched_at", String(40), nullable=False),
+)
+
+# Metro corporations' press-release lists (sources/metro_press.py): title, date and address only (no text kept),
+# read as story triggers that cite the release (news_detect.py); behind config/news.toml [press] enabled
+news_press = Table(
+    "news_press", metadata,
+    Column("id", String(32), primary_key=True),  # sha256 of the release address, 32 hex characters
+    Column("corp", String(20), nullable=False, index=True),  # config/metro_press.toml key (dmrc, bmrcl ...)
+    Column("title", Text, nullable=False),
+    Column("published", String(10)),  # YYYY-MM-DD as the list gives it; NULL when the list gives none
+    Column("url", Text, nullable=False),  # the release (page or PDF) on the corporation's own site
+    Column("list_url", Text),  # the list page it was read from
+    Column("lang", String(4)),  # en | hi (the title's language)
+    Column("first_seen_at", String(40), nullable=False),
+    Column("last_seen_at", String(40), nullable=False),
+)
+
+
 def now_iso() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 

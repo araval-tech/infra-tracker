@@ -251,3 +251,15 @@ def test_propose_matches_lifecycle_nodes_and_other_names():
     rows = {r["name"]: r for r in res["stations"]}
     assert rows["Charlie"]["osm"] == "node/12" and rows["Charlie"]["kind"] == "works" and rows["Charlie"]["score"] == 0
     assert rows["Delta"]["osm"] == "node/13" and rows["Delta"]["kind"] == "running" and rows["Delta"]["score"] == 1
+
+
+def test_last_station_where_the_mapped_line_ends():
+    """A terminal with no station node or place of its name: at the end of the given way, away from the first
+    station (never back at the line's start), marked as an estimate."""
+    st = _spec()["lines"][0]["stations"][:4]
+    st.append({"name": "Echo", "source": "doc", "at_way_end": 3})
+    _fc, b = _build(stations=st, marks=[], packages=[], chainages=[])
+    e = b["stations"][-1]
+    assert e["confidence"] == "estimate" and "where OpenStreetMap way 3 ends" in e["position_source"]
+    assert [e["lon"], e["lat"]] == pytest.approx(_xy(4.5))
+    assert e["chainage_km"] == pytest.approx(b["summary"]["drawn_km"], abs=0.01)

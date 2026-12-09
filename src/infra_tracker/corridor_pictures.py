@@ -501,8 +501,9 @@ KIND_LABEL = {"official": "Route from the agency's drawings", "track": "Track in
 
 def line_colour(name: str | None) -> str:
     import re
-    m = re.search(r"\b(red|blue|yellow|green|violet|purple|pink|magenta|orange|grey|aqua|brown|golden|gold|silver)\s+line\b",
-                  name or "", re.I)
+    words = "red|blue|yellow|green|violet|purple|pink|magenta|orange|grey|aqua|brown|golden|gold|silver"
+    # "Blue Line: ...", or Mumbai's "Line 5 (Orange): ..."
+    m = re.search(rf"\b({words})\s+line\b", name or "", re.I) or re.search(rf"\(({words})\)", name or "", re.I)
     return LINE_COLOURS[m.group(1).lower()] if m else PAL["ontime"]
 
 
@@ -712,8 +713,9 @@ def mapped_picture(fc: dict, osm: dict, line_id: str, package: str | None = None
             lines.append((f"Contractor: {p['contractor']}", 15, 500))
     else:
         lines.append((head, 22, 800))
-        lines.append((f"{summary['drawn_km']:.1f} km as drawn, {summary['official_km']:g} km official "
-                      f"({summary['diff_pct']:+.1f} %) · {len(stations)} stations", 15, 500))
+        versus = (f"{summary['official_km']:g} km official ({summary['diff_pct']:+.1f} %)"
+                  if summary.get("official_km") else "no official length")
+        lines.append((f"{summary['drawn_km']:.1f} km as drawn, {versus} · {len(stations)} stations", 15, 500))
     tb = [f'<rect x="12" y="12" width="540" height="{28 + 24 * len(lines) + (18 if p else 0)}" rx="8" fill="{SITE["panel"]}" '
           f'stroke="{SITE["rule"]}"/>']
     y = 40

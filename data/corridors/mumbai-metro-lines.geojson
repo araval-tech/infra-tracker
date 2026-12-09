@@ -1,0 +1,884 @@
+{
+ "type": "FeatureCollection",
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "estimated": true,
+ "method": "stations",
+ "spec": "config/corridor_drawings/mumbai-metro-lines.toml",
+ "names_credit": "MMRDA (its project pages)",
+ "lines": [
+  {
+   "id": "line-4",
+   "metro_line": "mmrda-line-4",
+   "name": "Line 4 (Green): Wadala – Kasarvadavali",
+   "official_km": 32.32,
+   "km_source": [
+    "mmrda4",
+    "ls192"
+   ],
+   "drawn_km": 31.573,
+   "diff_pct": -2.3,
+   "check": "ok",
+   "km_by_kind": {
+    "osm": 31.573
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Bhakti Park Metro",
+     "name_source": [
+      "mmrda4"
+     ],
+     "position_source": "OpenStreetMap node/12238602794 (stop/stop, named “Bhakti Park Station”)",
+     "confidence": "osm",
+     "chainage_km": 0.002,
+     "off_line_m": 7
+    },
+    {
+     "order": 2,
+     "name": "Wadala TT",
+     "name_source": [
+      "mmrda4"
+     ],
+     "position_source": "OpenStreetMap node/9132436369 (stop/stop, named “Wadala TT Station”)",
+     "confidence": "osm",
+     "chainage_km": 1.067,
+     "off_line_m": 0
+    },
+    {
+     "order": 3,
+     "name": "Anik Nagar Bus Depot",
+     "name_source": [
+      "mmrda4"
+     ],
+     "position_source": "OpenStreetMap node/9132436368 (station/station, named “Anik Nagar Bus Depot Station”)",
+     "confidence": "osm",
+     "chainage_km": 1.951,
+     "off_line_m": 14
+    },
+    {
+     "order": 4,
+     "name": "Siddharth Colony",
+     "name_source": [
+      "mmrda4"
+     ],
+     "position_source": "OpenStreetMap node/9132436366 (construction/stop, named “Siddhartha Colony EEH Station”)",
+     "confidence": "osm",
+     "chainage_km": 3.588,
+     "off_line_m": 6
+    },
+    {
+     "order": 5,
+     "name": "Garodia Nagar",
+     "name_source": [
+      "mmrda4"
+     ],
+     "position_source": "OpenStreetMap node/9132436363 (construction/stop, named “Garodia Nagar Station”)",
+     "confidence": "osm",
+     "chainage_km": 6.025,
+     "off_line_m": 9
+    },
+    {
+     "order": 6,
+     "name": "Pant Nagar",
+     "name_source": [
+      "mmrda4"
+     ],
+     "position_source": "OpenStreetMap node/9132436362 (public_transport=stop_position, named “Pant Nagar Station”)",
+     "confidence": "osm",
+     "chainage_km": 7.676,
+     "off_line_m": 0
+    },
+    {
+     "order": 7,
+     "name": "Laxmi Nagar",
+     "name_source": [
+      "mmrda4"
+     ],
+     "position_source": "OpenStreetMap node/9132436411 (construction/stop, named “Lakshmi Nagar Station”)",
+     "confidence": "osm",
+     "chainage_km": 8.659,
+     "off_line_m": 0
+    },
+    {
+     "order": 8,
+     "name": "Shreyes Cinema",
+     "name_source": [
+      "mmrda4"
+     ],
+     "position_source": "OpenStreetMap node/5225899404 (construction/stop, named “Shreyas Cinema Station”)",
+     "confidence": "osm",
+     "chainage_km": 9.729,
+     "off_line_m": 0
+    },
+    {
+     "order": 9,
+     "name": "Godrej Company",
+     "name_source": [
+      "mmrda4"
+     ],
+     "position_source": "OpenStreetMap node/5225899401 (construction/stop, named “Godrej Colony Station”)",
+     "confidence": "osm",
+     "chainage_km": 10.463,
+     "off_line_m": 2
+    },
+    {
+     "order": 10,
+     "name": "Vikhroli Metro",
+     "name_source": [
+      "mmrda4"
+     ],
+     "position_source": "OpenStreetMap node/5225899397 (construction/stop, named “Vikhroli Station”)",
+     "confidence": "osm",
+     "chainage_km": 11.272,
+     "off_line_m": 4
+    },
+    {
+     "order": 11,
+     "name": "Surya Nagar",
+     "name_source": [
+      "mmrda4"
+     ],
+     "position_source": "OpenStreetMap node/5225899391 (construction/stop, named “Surya Nagar Station”)",
+     "confidence": "osm",
+     "chainage_km": 12.271,
+     "off_line_m": 8
+    },
+    {
+     "order": 12,
+     "name": "Gandhi Nagar",
+     "name_source": [
+      "mmrda4",
+      "mmrda6"
+     ],
+     "position_source": "OpenStreetMap node/5225899386 (construction/stop, named “Kanjurmarg Station”)",
+     "confidence": "osm",
+     "chainage_km": 13.137,
+     "off_line_m": 11
+    },
+    {
+     "order": 13,
+     "name": "Naval Housing",
+     "name_source": [
+      "mmrda4"
+     ],
+     "position_source": "OpenStreetMap node/5225899381 (construction/stop, named “Naval Housing Station”)",
+     "confidence": "osm",
+     "chainage_km": 14.029,
+     "off_line_m": 0
+    },
+    {
+     "order": 14,
+     "name": "Bhandup Mahapalika",
+     "name_source": [
+      "mmrda4"
+     ],
+     "position_source": "OpenStreetMap node/5225899378 (construction/stop, named “Bhandup Mahapalika Station”)",
+     "confidence": "osm",
+     "chainage_km": 14.756,
+     "off_line_m": 0
+    },
+    {
+     "order": 15,
+     "name": "Bhandup Metro",
+     "name_source": [
+      "mmrda4"
+     ],
+     "position_source": "OpenStreetMap node/6038193885 (construction/stop, named “Bhandup Station (W)”)",
+     "confidence": "osm",
+     "chainage_km": 15.752,
+     "off_line_m": 9
+    },
+    {
+     "order": 16,
+     "name": "Shangrila",
+     "name_source": [
+      "mmrda4"
+     ],
+     "position_source": "OpenStreetMap node/9126268644 (construction/stop, named “Shangrila Station”)",
+     "confidence": "osm",
+     "chainage_km": 16.671,
+     "off_line_m": 7
+    },
+    {
+     "order": 17,
+     "name": "Sonapur",
+     "name_source": [
+      "mmrda4"
+     ],
+     "position_source": "OpenStreetMap node/9126268645 (construction/stop, named “Sonapur Station”)",
+     "confidence": "osm",
+     "chainage_km": 18.065,
+     "off_line_m": 0
+    },
+    {
+     "order": 18,
+     "name": "Mulund Fire Station",
+     "name_source": [
+      "mmrda4"
+     ],
+     "position_source": "OpenStreetMap node/9126268646 (construction/stop, named “Mulund Fire Station”)",
+     "confidence": "osm",
+     "chainage_km": 19.211,
+     "off_line_m": 0
+    },
+    {
+     "order": 19,
+     "name": "Mulund Naka",
+     "name_source": [
+      "mmrda4"
+     ],
+     "position_source": "OpenStreetMap node/5225899340 (construction/stop, named “Mulund Check Naka Station”)",
+     "confidence": "osm",
+     "chainage_km": 20.522,
+     "off_line_m": 0
+    },
+    {
+     "order": 20,
+     "name": "Thane Teen Haath Naka",
+     "name_source": [
+      "mmrda4"
+     ],
+     "position_source": "OpenStreetMap way/1411928576 (railway=construction, named “Teen Hath Naka”)",
+     "confidence": "osm",
+     "chainage_km": 21.745,
+     "off_line_m": 5
+    },
+    {
+     "order": 21,
+     "name": "RTO Thane",
+     "name_source": [
+      "mmrda4"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 22.673,
+     "off_line_m": 0
+    },
+    {
+     "order": 22,
+     "name": "Mahapalika Marg",
+     "name_source": [
+      "mmrda4"
+     ],
+     "position_source": "OpenStreetMap node/9121318237 (construction/stop, named “Mahapalika Bhavan Marg Station”)",
+     "confidence": "osm",
+     "chainage_km": 23.601,
+     "off_line_m": 0
+    },
+    {
+     "order": 23,
+     "name": "Cadbury Junction",
+     "name_source": [
+      "mmrda4"
+     ],
+     "position_source": "OpenStreetMap node/9121318238 (construction/stop, named “Cadbury Junction Station”)",
+     "confidence": "osm",
+     "chainage_km": 24.413,
+     "off_line_m": 3
+    },
+    {
+     "order": 24,
+     "name": "Majiwada",
+     "name_source": [
+      "mmrda4"
+     ],
+     "position_source": "OpenStreetMap node/5225899110 (construction/stop, named “Majiwada Station”)",
+     "confidence": "osm",
+     "chainage_km": 25.213,
+     "off_line_m": 0
+    },
+    {
+     "order": 25,
+     "name": "Kapurbawdi",
+     "name_source": [
+      "mmrda4"
+     ],
+     "position_source": "OpenStreetMap node/8342841400 (station/station, named “Kapurbawdi Station”)",
+     "confidence": "osm",
+     "chainage_km": 26.673,
+     "off_line_m": 7
+    },
+    {
+     "order": 26,
+     "name": "Manpada",
+     "name_source": [
+      "mmrda4"
+     ],
+     "position_source": "OpenStreetMap node/8462729072 (stop/stop, named “Manpada Station”)",
+     "confidence": "osm",
+     "chainage_km": 27.416,
+     "off_line_m": 1
+    },
+    {
+     "order": 27,
+     "name": "Tikuji-Ni-Wadi",
+     "name_source": [
+      "mmrda4"
+     ],
+     "position_source": "OpenStreetMap node/5225899099 (construction/stop, named “Tikujiniwadi Station”)",
+     "confidence": "osm",
+     "chainage_km": 28.27,
+     "off_line_m": 0
+    },
+    {
+     "order": 28,
+     "name": "Dongari Pada",
+     "name_source": [
+      "mmrda4"
+     ],
+     "position_source": "OpenStreetMap node/8462729071 (construction/stop, named “Dongripada Station”)",
+     "confidence": "osm",
+     "chainage_km": 29.697,
+     "off_line_m": 0
+    },
+    {
+     "order": 29,
+     "name": "Vijay Garden",
+     "name_source": [
+      "mmrda4"
+     ],
+     "position_source": "OpenStreetMap node/5225899089 (construction/stop, named “Vijay Garden Station”)",
+     "confidence": "osm",
+     "chainage_km": 30.665,
+     "off_line_m": 0
+    },
+    {
+     "order": 30,
+     "name": "Kasarvadavali",
+     "name_source": [
+      "mmrda4"
+     ],
+     "position_source": "OpenStreetMap node/5225899082 (construction/stop, named “Kasarvadavli Station”)",
+     "confidence": "osm",
+     "chainage_km": 31.569,
+     "off_line_m": 131
+    }
+   ]
+  },
+  {
+   "id": "line-5",
+   "metro_line": "mmrda-line-5",
+   "name": "Line 5 (Orange): Thane – Bhiwandi – Kalyan",
+   "official_km": 24.9,
+   "km_source": [
+    "mmrda5",
+    "ls192"
+   ],
+   "drawn_km": 22.826,
+   "diff_pct": -8.3,
+   "check": "ok",
+   "km_by_kind": {
+    "osm": 22.826
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Balkum Naka",
+     "name_source": [
+      "mmrda5"
+     ],
+     "position_source": "OpenStreetMap way/1484919200 (railway=station, named “Balkum”)",
+     "confidence": "osm",
+     "chainage_km": 0.006,
+     "off_line_m": 2
+    },
+    {
+     "order": 2,
+     "name": "Kasheli",
+     "name_source": [
+      "mmrda5"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/10247412271 (“Kasheli”, public_transport=platform), put on the mapped line 8 m from it",
+     "confidence": "estimate",
+     "chainage_km": 3.307,
+     "off_line_m": 0
+    },
+    {
+     "order": 3,
+     "name": "Kalher",
+     "name_source": [
+      "mmrda5"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/10247412274 (“Kalher”, public_transport=platform), put on the mapped line 20 m from it",
+     "confidence": "estimate",
+     "chainage_km": 4.578,
+     "off_line_m": 0
+    },
+    {
+     "order": 4,
+     "name": "Purna",
+     "name_source": [
+      "mmrda5"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/10247412277 (“Purna”, public_transport=platform), put on the mapped line 22 m from it",
+     "confidence": "estimate",
+     "chainage_km": 6.246,
+     "off_line_m": 0
+    },
+    {
+     "order": 5,
+     "name": "Anjurphata",
+     "name_source": [
+      "mmrda5"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/10247412283 (“Anjur Phata”, public_transport=platform), put on the mapped line 8 m from it",
+     "confidence": "estimate",
+     "chainage_km": 8.489,
+     "off_line_m": 0
+    },
+    {
+     "order": 6,
+     "name": "Dhamankar Naka",
+     "name_source": [
+      "mmrda5"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/7050395143 (“Bhiwandi Dust”, addr:full), put on the mapped line 78 m from it",
+     "confidence": "estimate",
+     "chainage_km": 11.128,
+     "off_line_m": 0
+    },
+    {
+     "order": 7,
+     "name": "Bhiwandi",
+     "name_source": [
+      "mmrda5"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 11.544,
+     "off_line_m": 0
+    },
+    {
+     "order": 8,
+     "name": "Gopal Nagar",
+     "name_source": [
+      "mmrda5"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/10251478048 (“Gopal Nagar”, public_transport=platform), put on the mapped line 317 m from it",
+     "confidence": "estimate",
+     "chainage_km": 11.961,
+     "off_line_m": 0
+    },
+    {
+     "order": 9,
+     "name": "Temghar",
+     "name_source": [
+      "mmrda5"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/5177728632 (“Temghar”, place=suburb), put on the mapped line 166 m from it",
+     "confidence": "estimate",
+     "chainage_km": 14.317,
+     "off_line_m": 0
+    },
+    {
+     "order": 10,
+     "name": "Rajnouli",
+     "name_source": [
+      "mmrda5"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 15.859,
+     "off_line_m": 0
+    },
+    {
+     "order": 11,
+     "name": "Gove Gaon",
+     "name_source": [
+      "mmrda5"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 17.401,
+     "off_line_m": 0
+    },
+    {
+     "order": 12,
+     "name": "Kon Gaon",
+     "name_source": [
+      "mmrda5"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/7663684071 (“Kongaon”, addr:full), put on the mapped line 15 m from it",
+     "confidence": "estimate",
+     "chainage_km": 18.943,
+     "off_line_m": 0
+    },
+    {
+     "order": 13,
+     "name": "Lal Chowki",
+     "name_source": [
+      "mmrda5"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 20.497,
+     "off_line_m": 0
+    },
+    {
+     "order": 14,
+     "name": "Kalyan Station",
+     "name_source": [
+      "mmrda5"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/4548442653 (“Kalyan Junction”, railway=station), put on the mapped line 457 m from it",
+     "confidence": "estimate",
+     "chainage_km": 22.051,
+     "off_line_m": 0
+    },
+    {
+     "order": 15,
+     "name": "Kalyan APMC",
+     "name_source": [
+      "mmrda5"
+     ],
+     "position_source": "estimate: where OpenStreetMap way 611267941 ends (the line as its contributors map it ends there)",
+     "confidence": "estimate",
+     "chainage_km": 22.825,
+     "off_line_m": 54
+    }
+   ]
+  },
+  {
+   "id": "line-6",
+   "metro_line": "mmrda-line-6",
+   "name": "Line 6 (Pink): Swami Samarth Nagar – Vikhroli",
+   "official_km": 14.5,
+   "km_source": [
+    "ls192"
+   ],
+   "drawn_km": 14.387,
+   "diff_pct": -0.8,
+   "check": "ok",
+   "km_by_kind": {
+    "osm": 14.388
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Swami Samarth Nagar",
+     "name_source": [
+      "mmrda6"
+     ],
+     "position_source": "OpenStreetMap node/5219518738 (construction/stop, named “Swami Samarth Nagar Station”)",
+     "confidence": "osm",
+     "chainage_km": 0.0,
+     "off_line_m": 9
+    },
+    {
+     "order": 2,
+     "name": "Adarsh Nagar",
+     "name_source": [
+      "mmrda6"
+     ],
+     "position_source": "OpenStreetMap node/5219518752 (construction/stop, named “Adarsh Nagar Station”)",
+     "confidence": "osm",
+     "chainage_km": 1.738,
+     "off_line_m": 0
+    },
+    {
+     "order": 3,
+     "name": "Jogeshwari (W)",
+     "name_source": [
+      "mmrda6"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/12189351698 (“Jogeshwari (Harbour Line)”, railway=station), put on the mapped line 194 m from it",
+     "confidence": "estimate",
+     "chainage_km": 3.476,
+     "off_line_m": 0
+    },
+    {
+     "order": 4,
+     "name": "JVLR",
+     "name_source": [
+      "mmrda6"
+     ],
+     "position_source": "OpenStreetMap node/9132708009 (construction/stop, named “JVLR Station”)",
+     "confidence": "osm",
+     "chainage_km": 3.969,
+     "off_line_m": 0
+    },
+    {
+     "order": 5,
+     "name": "Shyam Nagar",
+     "name_source": [
+      "mmrda6"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/5937604816 (“Shyam Nagar”, place=neighbourhood), put on the mapped line 233 m from it",
+     "confidence": "estimate",
+     "chainage_km": 4.86,
+     "off_line_m": 0
+    },
+    {
+     "order": 6,
+     "name": "Maha kali Caves",
+     "name_source": [
+      "mmrda6"
+     ],
+     "position_source": "OpenStreetMap node/5219518799 (construction/stop, named “Mahakali Caves Station”)",
+     "confidence": "osm",
+     "chainage_km": 6.584,
+     "off_line_m": 0
+    },
+    {
+     "order": 7,
+     "name": "SEEPZ Village",
+     "name_source": [
+      "mmrda6"
+     ],
+     "position_source": "OpenStreetMap node/5219518806 (construction/stop, named “SEEPZ Station”)",
+     "confidence": "osm",
+     "chainage_km": 7.663,
+     "off_line_m": 0
+    },
+    {
+     "order": 8,
+     "name": "Saki Vihar Road",
+     "name_source": [
+      "mmrda6"
+     ],
+     "position_source": "OpenStreetMap node/5219518819 (construction/stop, named “Saki Vihar Road Station”)",
+     "confidence": "osm",
+     "chainage_km": 8.603,
+     "off_line_m": 0
+    },
+    {
+     "order": 9,
+     "name": "Rambaug",
+     "name_source": [
+      "mmrda6"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 9.574,
+     "off_line_m": 0
+    },
+    {
+     "order": 10,
+     "name": "Powai Lake",
+     "name_source": [
+      "mmrda6"
+     ],
+     "position_source": "OpenStreetMap node/5219519239 (construction/stop, named “Powai Lake Station”)",
+     "confidence": "osm",
+     "chainage_km": 10.545,
+     "off_line_m": 0
+    },
+    {
+     "order": 11,
+     "name": "IIT, Powai",
+     "name_source": [
+      "mmrda6"
+     ],
+     "position_source": "OpenStreetMap node/9132708012 (construction/stop, named “IIT Powai Station”)",
+     "confidence": "osm",
+     "chainage_km": 11.62,
+     "off_line_m": 0
+    },
+    {
+     "order": 12,
+     "name": "Kanjur Marg (W)",
+     "name_source": [
+      "mmrda6"
+     ],
+     "position_source": "OpenStreetMap node/5225899386 (construction/stop, named “Kanjurmarg Station”)",
+     "confidence": "osm",
+     "chainage_km": 13.201,
+     "off_line_m": 0
+    },
+    {
+     "order": 13,
+     "name": "Vikhroli (EEH)",
+     "name_source": [
+      "mmrda6"
+     ],
+     "position_source": "OpenStreetMap node/5219519273 (construction/stop, named “Vikhroli Station”)",
+     "confidence": "osm",
+     "chainage_km": 14.386,
+     "off_line_m": 0
+    }
+   ]
+  },
+  {
+   "id": "line-7a",
+   "metro_line": "mmrda-line-7a",
+   "name": "Line 7A (Red): Andheri East – CSMIA Terminal 2",
+   "official_km": null,
+   "km_source": [],
+   "drawn_km": 4.142,
+   "diff_pct": null,
+   "check": null,
+   "km_by_kind": {
+    "track": 2.358,
+    "osm": 0.275,
+    "estimate": 1.509
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Gundavali",
+     "name_source": [
+      "mmrda7",
+      "mmrda9"
+     ],
+     "position_source": "OpenStreetMap node/10576622687 (station/subway, named “Gundavali”)",
+     "confidence": "osm",
+     "chainage_km": 0.0,
+     "off_line_m": 3
+    },
+    {
+     "order": 2,
+     "name": "Airport Colony",
+     "name_source": [
+      "mmrda9"
+     ],
+     "position_source": "OpenStreetMap node/9131712733 (station/station, named “Airport Colony Station”)",
+     "confidence": "osm",
+     "chainage_km": 0.981,
+     "off_line_m": 2
+    },
+    {
+     "order": 3,
+     "name": "CSIA",
+     "name_source": [
+      "mmrda9"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/315613914 (“Terminal 2”, building=transportation)",
+     "confidence": "estimate",
+     "chainage_km": 4.141,
+     "off_line_m": 0
+    }
+   ]
+  }
+ ],
+ "features": [
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.877905,19.02885],[72.877909,19.028876],[72.878167,19.030309],[72.878327,19.031057],[72.87841,19.031429],[72.878473,19.031676],[72.878596,19.032031],[72.878785,19.032383],[72.879278,19.033331],[72.879752,19.034261],[72.879963,19.034745],[72.880148,19.035284],[72.880306,19.035896],[72.880416,19.036411],[72.880433,19.036838],[72.880381,19.037309],[72.88027,19.038]]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"segment","piece":1,"kind":"osm","from":"Bhakti Park Metro","to":"Wadala TT","source":"OpenStreetMap contributors (works or proposal): ways 540125933, 1484919205, 1484919202","structure":null,"estimated":true,"basis":"osm","drawn_km":1.065}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.88027,19.038],[72.880259,19.038067],[72.880124,19.038976],[72.879991,19.039785],[72.879801,19.040785],[72.87969,19.041505],[72.879612,19.042012],[72.879448,19.042786],[72.87935,19.043352],[72.8793,19.043887],[72.879247,19.044376],[72.879185,19.04464],[72.879092,19.044908],[72.878793,19.045761]]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"segment","piece":2,"kind":"osm","from":"Wadala TT","to":"Anik Nagar Bus Depot","source":"OpenStreetMap contributors (works or proposal): ways 540125933, 1484919205, 1484919202","structure":null,"estimated":true,"basis":"osm","drawn_km":0.879}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.878793,19.045761],[72.878339,19.047057],[72.878186,19.047503],[72.878139,19.047641],[72.878169,19.047798],[72.881702,19.052622],[72.881936,19.052889],[72.882241,19.053095],[72.882834,19.053415],[72.883622,19.053859],[72.884344,19.054259],[72.885198,19.054817],[72.885994,19.055401],[72.887321,19.056396],[72.887433,19.056482]]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"segment","piece":3,"kind":"osm","from":"Anik Nagar Bus Depot","to":"Siddharth Colony","source":"OpenStreetMap contributors (works or proposal): ways 540125933, 1484919205, 1484919202","structure":null,"estimated":true,"basis":"osm","drawn_km":1.633}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.887433,19.056482],[72.888818,19.057552],[72.890953,19.059258],[72.892714,19.060563],[72.89739,19.063743],[72.898642,19.064598],[72.898935,19.064937],[72.899409,19.065838],[72.899555,19.066201],[72.899998,19.067405],[72.900384,19.068378],[72.900777,19.069267],[72.900877,19.06955],[72.901078,19.070042],[72.901206,19.07038],[72.901367,19.070704],[72.901584,19.071077],[72.902033,19.071827],[72.902298,19.072355]]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"segment","piece":4,"kind":"osm","from":"Siddharth Colony","to":"Garodia Nagar","source":"OpenStreetMap contributors (works or proposal): ways 540125933, 1484919205, 1484919202","structure":null,"estimated":true,"basis":"osm","drawn_km":2.433}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.902298,19.072355],[72.902785,19.073326],[72.903061,19.073946],[72.903252,19.074147],[72.903446,19.074261],[72.903803,19.074338],[72.905329,19.074332],[72.905678,19.074339],[72.905856,19.074348],[72.906034,19.074366],[72.906209,19.074394],[72.906383,19.074431],[72.906555,19.074477],[72.906723,19.074532],[72.906877,19.074592],[72.907028,19.074659],[72.907175,19.074733],[72.907318,19.074815],[72.907455,19.074903],[72.907596,19.075003],[72.907732,19.075109],[72.907837,19.0752],[72.907939,19.075296],[72.908036,19.075395],[72.908129,19.075499],[72.908593,19.07603],[72.909383,19.076976],[72.909576,19.077233],[72.909801,19.077684],[72.909877,19.077883],[72.910069,19.078341],[72.910237,19.078688],[72.910349,19.078882],[72.910602,19.079295],[72.910771,19.079597],[72.910953,19.080034],[72.911126,19.080356],[72.911249,19.08055],[72.911393,19.080734],[72.911483,19.080841],[72.912516,19.081994]]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"segment","piece":5,"kind":"osm","from":"Garodia Nagar","to":"Pant Nagar","source":"OpenStreetMap contributors (works or proposal): ways 540125933, 1484919205, 1484919202","structure":null,"estimated":true,"basis":"osm","drawn_km":1.645}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.912516,19.081994],[72.914255,19.083934],[72.914526,19.084205],[72.914858,19.084514],[72.915485,19.085077],[72.916193,19.085753],[72.917717,19.087288],[72.917976,19.08765],[72.918351,19.088725]]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"segment","piece":6,"kind":"osm","from":"Pant Nagar","to":"Laxmi Nagar","source":"OpenStreetMap contributors (works or proposal): ways 540125933, 1484919205, 1484919202","structure":null,"estimated":true,"basis":"osm","drawn_km":0.978}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.918351,19.088725],[72.91844,19.088981],[72.918612,19.089994],[72.918583,19.091099],[72.918017,19.092445],[72.917647,19.092907],[72.917073,19.093758],[72.916781,19.094811],[72.916129,19.095486],[72.91586,19.095773],[72.915797,19.095855],[72.915741,19.095941],[72.915694,19.096031],[72.915655,19.096125],[72.915625,19.096221],[72.915604,19.09632],[72.915592,19.096425],[72.91559,19.09653],[72.915599,19.096635],[72.915617,19.096739],[72.915646,19.096841],[72.915684,19.09694],[72.915732,19.097036],[72.915788,19.097126],[72.915854,19.097212],[72.915999,19.097386]]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"segment","piece":7,"kind":"osm","from":"Laxmi Nagar","to":"Shreyes Cinema","source":"OpenStreetMap contributors (works or proposal): ways 540125933, 1484919205, 1484919202","structure":null,"estimated":true,"basis":"osm","drawn_km":1.067}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.915999,19.097386],[72.916204,19.097632],[72.917216,19.098841],[72.918682,19.100669],[72.920098,19.102542],[72.920163,19.102627]]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"segment","piece":8,"kind":"osm","from":"Shreyes Cinema","to":"Godrej Company","source":"OpenStreetMap contributors (works or proposal): ways 540125933, 1484919205, 1484919202","structure":null,"estimated":true,"basis":"osm","drawn_km":0.729}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.920163,19.102627],[72.920715,19.103354],[72.921084,19.103873],[72.921399,19.104333],[72.92169,19.104739],[72.922389,19.105663],[72.922668,19.106037],[72.923592,19.107371],[72.923858,19.107787],[72.924163,19.108304],[72.924406,19.108679]]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"segment","piece":9,"kind":"osm","from":"Godrej Company","to":"Vikhroli Metro","source":"OpenStreetMap contributors (works or proposal): ways 540125933, 1484919205, 1484919202","structure":null,"estimated":true,"basis":"osm","drawn_km":0.808}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.924406,19.108679],[72.924827,19.109329],[72.925276,19.110096],[72.925458,19.110444],[72.925694,19.111002],[72.925979,19.111766],[72.926103,19.11222],[72.926185,19.112607],[72.926219,19.112956],[72.926246,19.113394],[72.926268,19.11445],[72.926251,19.115674],[72.926184,19.116997],[72.926173,19.117251]]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"segment","piece":10,"kind":"osm","from":"Vikhroli Metro","to":"Surya Nagar","source":"OpenStreetMap contributors (works or proposal): ways 540125933, 1484919205, 1484919202","structure":null,"estimated":true,"basis":"osm","drawn_km":0.995}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.926173,19.117251],[72.926137,19.118108],[72.926082,19.118659],[72.92598,19.119436],[72.92554,19.121961],[72.925499,19.122298],[72.925436,19.122776],[72.925386,19.123699],[72.925367,19.124527],[72.925361,19.124939]]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"segment","piece":11,"kind":"osm","from":"Surya Nagar","to":"Gandhi Nagar","source":"OpenStreetMap contributors (works or proposal): ways 540125933, 1484919205, 1484919202","structure":null,"estimated":true,"basis":"osm","drawn_km":0.86}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.925361,19.124939],[72.925317,19.127942],[72.925341,19.128188],[72.925397,19.128457],[72.925482,19.128669],[72.925609,19.128926],[72.926317,19.130281],[72.926982,19.131511],[72.927484,19.132447]]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"segment","piece":12,"kind":"osm","from":"Gandhi Nagar","to":"Naval Housing","source":"OpenStreetMap contributors (works or proposal): ways 540125933, 1484919205, 1484919202","structure":null,"estimated":true,"basis":"osm","drawn_km":0.887}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.927484,19.132447],[72.92772,19.132887],[72.928354,19.134052],[72.928912,19.135101],[72.929557,19.136401],[72.929843,19.136967],[72.930131,19.137495],[72.930417,19.138015],[72.930541,19.138268]]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"segment","piece":13,"kind":"osm","from":"Naval Housing","to":"Bhandup Mahapalika","source":"OpenStreetMap contributors (works or proposal): ways 540125933, 1484919205, 1484919202","structure":null,"estimated":true,"basis":"osm","drawn_km":0.723}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.930541,19.138268],[72.930774,19.138742],[72.93121,19.13979],[72.931557,19.140579],[72.931722,19.140945],[72.931877,19.141228],[72.932185,19.141636],[72.932596,19.142118],[72.933175,19.142831],[72.933685,19.143458],[72.934283,19.14417],[72.935118,19.145153],[72.935615,19.145713]]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"segment","piece":14,"kind":"osm","from":"Bhandup Mahapalika","to":"Bhandup Metro","source":"OpenStreetMap contributors (works or proposal): ways 540125933, 1484919205, 1484919202","structure":null,"estimated":true,"basis":"osm","drawn_km":0.993}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.935615,19.145713],[72.936472,19.14668],[72.937711,19.148163],[72.937896,19.148504],[72.93798,19.148708],[72.938019,19.148899],[72.937909,19.149884],[72.937681,19.151214],[72.937648,19.15158],[72.937641,19.152154],[72.937607,19.153159]]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"segment","piece":15,"kind":"osm","from":"Bhandup Metro","to":"Shangrila","source":"OpenStreetMap contributors (works or proposal): ways 540125933, 1484919205, 1484919202","structure":null,"estimated":true,"basis":"osm","drawn_km":0.915}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.937607,19.153159],[72.937558,19.154594],[72.937556,19.155524],[72.937591,19.156293],[72.937654,19.15772],[72.937642,19.158701],[72.937651,19.159909],[72.937755,19.164313],[72.937793,19.164721],[72.937941,19.165132],[72.93815,19.165587]]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"segment","piece":16,"kind":"osm","from":"Shangrila","to":"Sonapur","source":"OpenStreetMap contributors (works or proposal): ways 540125933, 1484919205, 1484919202","structure":null,"estimated":true,"basis":"osm","drawn_km":1.39}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.93815,19.165587],[72.93843,19.1662],[72.939065,19.16771],[72.939863,19.169631],[72.940501,19.171092],[72.940926,19.172096],[72.941453,19.173801],[72.941573,19.174154],[72.941762,19.174523],[72.942005,19.174861],[72.942148,19.175072]]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"segment","piece":17,"kind":"osm","from":"Sonapur","to":"Mulund Fire Station","source":"OpenStreetMap contributors (works or proposal): ways 540125933, 1484919205, 1484919202","structure":null,"estimated":true,"basis":"osm","drawn_km":1.138}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.942148,19.175072],[72.942557,19.175677],[72.943274,19.176742],[72.943567,19.177201],[72.943705,19.177388],[72.943939,19.177661],[72.944215,19.177905],[72.944573,19.178215],[72.94489,19.1785],[72.945206,19.178854],[72.945346,19.179075],[72.945517,19.179375],[72.946483,19.18115],[72.946741,19.181585],[72.947007,19.181978],[72.947265,19.182299],[72.947577,19.182649],[72.947811,19.18287],[72.948026,19.183025],[72.948296,19.183154],[72.94852,19.183218],[72.948767,19.183274],[72.949181,19.183315],[72.950052,19.183354]]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"segment","piece":18,"kind":"osm","from":"Mulund Fire Station","to":"Mulund Naka","source":"OpenStreetMap contributors (works or proposal): ways 540125933, 1484919205, 1484919202","structure":null,"estimated":true,"basis":"osm","drawn_km":1.305}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.950052,19.183354],[72.950163,19.183359],[72.95084,19.183419],[72.951881,19.183563],[72.952209,19.183624],[72.952601,19.183701],[72.952975,19.183796],[72.953328,19.183952],[72.953776,19.184146],[72.954563,19.184485],[72.954881,19.184647],[72.955209,19.184898],[72.955421,19.185097],[72.955686,19.18534],[72.955775,19.185409],[72.955888,19.185476],[72.956001,19.18553],[72.956119,19.185574],[72.95624,19.18561],[72.956363,19.185636],[72.956489,19.185653],[72.956869,19.185683],[72.957753,19.18573],[72.958051,19.185777],[72.959662,19.186141],[72.960353,19.186364],[72.960821,19.186598],[72.960891,19.186639]]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"segment","piece":19,"kind":"osm","from":"Mulund Naka","to":"Thane Teen Haath Naka","source":"OpenStreetMap contributors (works or proposal): ways 540125933, 1484919205, 1484919202","structure":null,"estimated":true,"basis":"osm","drawn_km":1.22}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.960891,19.186639],[72.961587,19.187046],[72.962431,19.187616],[72.962925,19.187925],[72.963144,19.188117],[72.963209,19.188197],[72.963267,19.188281],[72.963318,19.188369],[72.963361,19.188461],[72.963397,19.188556],[72.963425,19.188654],[72.963444,19.188754],[72.963455,19.188855],[72.963457,19.188956],[72.963451,19.189057],[72.963436,19.189158],[72.9634,19.189416],[72.963131,19.191134],[72.962956,19.191939],[72.962867,19.192451],[72.962788,19.192902],[72.962751,19.192518],[72.962594,19.194175],[72.962335,19.195826],[72.9623,19.1961],[72.962289,19.19648],[72.962296,19.196855],[72.962332,19.197202],[72.96239,19.197503],[72.96247,19.197831],[72.96262,19.198253],[72.962727,19.198521],[72.962968,19.19899],[72.963112,19.199225],[72.963396,19.199616],[72.963549,19.199788],[72.963799,19.200057],[72.964179,19.200429],[72.96433,19.200563],[72.964445,19.200672]]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"segment","piece":20,"kind":"osm","from":"Thane Teen Haath Naka","to":"Mahapalika Marg","source":"OpenStreetMap contributors (works or proposal): ways 540125933, 1484919205, 1484919202","structure":null,"estimated":true,"basis":"osm","drawn_km":1.856}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.964445,19.200672],[72.965064,19.201254],[72.965584,19.201755],[72.966315,19.202449],[72.967086,19.203173],[72.968478,19.204494],[72.969369,19.205349],[72.969703,19.205659],[72.969845,19.205796]]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"segment","piece":21,"kind":"osm","from":"Mahapalika Marg","to":"Cadbury Junction","source":"OpenStreetMap contributors (works or proposal): ways 540125933, 1484919205, 1484919202","structure":null,"estimated":true,"basis":"osm","drawn_km":0.804}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.969845,19.205796],[72.970954,19.20686],[72.973033,19.20888],[72.973706,19.209557],[72.975109,19.210915],[72.975134,19.21094]]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"segment","piece":22,"kind":"osm","from":"Cadbury Junction","to":"Majiwada","source":"OpenStreetMap contributors (works or proposal): ways 540125933, 1484919205, 1484919202","structure":null,"estimated":true,"basis":"osm","drawn_km":0.797}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.975134,19.21094],[72.97577,19.211558],[72.976428,19.212198],[72.976749,19.212531],[72.976926,19.212721],[72.977041,19.212903],[72.977142,19.213114],[72.977211,19.213308],[72.977275,19.213533],[72.977338,19.213756],[72.977503,19.214435],[72.977607,19.215465],[72.977712,19.215833],[72.977947,19.216719],[72.977993,19.216984],[72.977998,19.217346],[72.977933,19.217947],[72.97783,19.219083],[72.977629,19.220706],[72.977551,19.222595],[72.977476,19.223208]]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"segment","piece":23,"kind":"osm","from":"Majiwada","to":"Kapurbawdi","source":"OpenStreetMap contributors (works or proposal): ways 540125933, 1484919205, 1484919202","structure":null,"estimated":true,"basis":"osm","drawn_km":1.458}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.977476,19.223208],[72.977216,19.225339],[72.977177,19.226521],[72.977026,19.227832],[72.976797,19.229795]]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"segment","piece":24,"kind":"osm","from":"Kapurbawdi","to":"Manpada","source":"OpenStreetMap contributors (works or proposal): ways 540125933, 1484919205, 1484919202","structure":null,"estimated":true,"basis":"osm","drawn_km":0.736}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.976797,19.229795],[72.976707,19.230574],[72.976481,19.232075],[72.976461,19.232235],[72.976413,19.23312],[72.976203,19.233691],[72.976091,19.234164],[72.975726,19.237348]]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"segment","piece":25,"kind":"osm","from":"Manpada","to":"Tikuji-Ni-Wadi","source":"OpenStreetMap contributors (works or proposal): ways 540125933, 1484919205, 1484919202","structure":null,"estimated":true,"basis":"osm","drawn_km":0.849}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.975726,19.237348],[72.97561,19.23836],[72.975486,19.239443],[72.975457,19.239785],[72.975467,19.240383],[72.975533,19.240829],[72.975668,19.241813],[72.97574,19.242465],[72.975767,19.243285],[72.975739,19.244464],[72.975675,19.246054],[72.975622,19.246446],[72.975512,19.246924],[72.975419,19.247216],[72.975165,19.247683],[72.974448,19.248713],[72.973829,19.249643]]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"segment","piece":26,"kind":"osm","from":"Tikuji-Ni-Wadi","to":"Dongari Pada","source":"OpenStreetMap contributors (works or proposal): ways 540125933, 1484919205, 1484919202","structure":null,"estimated":true,"basis":"osm","drawn_km":1.421}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.973829,19.249643],[72.973821,19.249656],[72.973486,19.2502],[72.973262,19.25059],[72.972973,19.251105],[72.972675,19.251739],[72.972349,19.252573],[72.971012,19.255834],[72.970848,19.256734],[72.970755,19.257114],[72.970548,19.257663]]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"segment","piece":27,"kind":"osm","from":"Dongari Pada","to":"Vijay Garden","source":"OpenStreetMap contributors (works or proposal): ways 540125933, 1484919205, 1484919202","structure":null,"estimated":true,"basis":"osm","drawn_km":0.96}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.970548,19.257663],[72.970368,19.258142],[72.970134,19.258726],[72.968298,19.263314],[72.967133,19.266218],[72.96709,19.266326]]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"segment","piece":28,"kind":"osm","from":"Vijay Garden","to":"Kasarvadavali","source":"OpenStreetMap contributors (works or proposal): ways 540125933, 1484919205, 1484919202","structure":null,"estimated":true,"basis":"osm","drawn_km":1.029}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8778429,19.0288789]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"Bhakti Park Metro","order":1,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"}],"position_source":"OpenStreetMap node/12238602794 (stop/stop, named “Bhakti Park Station”)","confidence":"osm","chainage_km":0.002,"interchange":[],"note":"\"Bhakti Park Station\" on OpenStreetMap, beside the Monorail's Bhakti Park station"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8802591,19.0380667]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"Wadala TT","order":2,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"}],"position_source":"OpenStreetMap node/9132436369 (stop/stop, named “Wadala TT Station”)","confidence":"osm","chainage_km":1.067,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8786341,19.0458265]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"Anik Nagar Bus Depot","order":3,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"}],"position_source":"OpenStreetMap node/9132436368 (station/station, named “Anik Nagar Bus Depot Station”)","confidence":"osm","chainage_km":1.951,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8875185,19.056617]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"Siddharth Colony","order":4,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"}],"position_source":"OpenStreetMap node/9132436366 (construction/stop, named “Siddhartha Colony EEH Station”)","confidence":"osm","chainage_km":3.588,"interchange":[],"note":"\"Siddhartha Colony EEH Station\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9023182,19.0725747]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"Garodia Nagar","order":5,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"}],"position_source":"OpenStreetMap node/9132436363 (construction/stop, named “Garodia Nagar Station”)","confidence":"osm","chainage_km":6.025,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9126856,19.0821766]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"Pant Nagar","order":6,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"}],"position_source":"OpenStreetMap node/9132436362 (public_transport=stop_position, named “Pant Nagar Station”)","confidence":"osm","chainage_km":7.676,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9184404,19.0889805]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"Laxmi Nagar","order":7,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"}],"position_source":"OpenStreetMap node/9132436411 (construction/stop, named “Lakshmi Nagar Station”)","confidence":"osm","chainage_km":8.659,"interchange":[],"note":"\"Lakshmi Nagar Station\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9162042,19.0976316]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"Shreyes Cinema","order":8,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"}],"position_source":"OpenStreetMap node/5225899404 (construction/stop, named “Shreyas Cinema Station”)","confidence":"osm","chainage_km":9.729,"interchange":[],"note":"\"Shreyas Cinema Station\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9203552,19.1029081]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"Godrej Company","order":9,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"}],"position_source":"OpenStreetMap node/5225899401 (construction/stop, named “Godrej Colony Station”)","confidence":"osm","chainage_km":10.463,"interchange":[],"note":"\"Godrej Colony Station\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9245769,19.1090047]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"Vikhroli Metro","order":10,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"}],"position_source":"OpenStreetMap node/5225899397 (construction/stop, named “Vikhroli Station”)","confidence":"osm","chainage_km":11.272,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9260842,19.1176571]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"Surya Nagar","order":11,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"}],"position_source":"OpenStreetMap node/5225899391 (construction/stop, named “Surya Nagar Station”)","confidence":"osm","chainage_km":12.271,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9252519,19.1253912]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"Gandhi Nagar","order":12,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"},{"id":"mmrda6","title":"MMRDA: Metro Line 6 (Swami Samarth Nagar – Vikhroli), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-6/overview"}],"position_source":"OpenStreetMap node/5225899386 (construction/stop, named “Kanjurmarg Station”)","confidence":"osm","chainage_km":13.137,"interchange":["Line 6"],"note":"\"Kanjurmarg Station\" on OpenStreetMap, the node it also gives Line 6's Kanjur Marg (W); \"Gandhi Nagar of Line-4\" is Line 6's interchange (mmrda6)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9277198,19.1328874]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"Naval Housing","order":13,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"}],"position_source":"OpenStreetMap node/5225899381 (construction/stop, named “Naval Housing Station”)","confidence":"osm","chainage_km":14.029,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9307744,19.1387423]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"Bhandup Mahapalika","order":14,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"}],"position_source":"OpenStreetMap node/5225899378 (construction/stop, named “Bhandup Mahapalika Station”)","confidence":"osm","chainage_km":14.756,"interchange":[],"note":"\"BhandupMahapalika\" in mmrda4"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9360585,19.1460869]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"Bhandup Metro","order":15,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"}],"position_source":"OpenStreetMap node/6038193885 (construction/stop, named “Bhandup Station (W)”)","confidence":"osm","chainage_km":15.752,"interchange":[],"note":"\"Bhandup Station (W)\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9375173,19.1537528]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"Shangrila","order":16,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"}],"position_source":"OpenStreetMap node/9126268644 (construction/stop, named “Shangrila Station”)","confidence":"osm","chainage_km":16.671,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9384301,19.1662004]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"Sonapur","order":17,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"}],"position_source":"OpenStreetMap node/9126268645 (construction/stop, named “Sonapur Station”)","confidence":"osm","chainage_km":18.065,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9425569,19.1756765]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"Mulund Fire Station","order":18,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"}],"position_source":"OpenStreetMap node/9126268646 (construction/stop, named “Mulund Fire Station”)","confidence":"osm","chainage_km":19.211,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9508402,19.1834187]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"Mulund Naka","order":19,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"}],"position_source":"OpenStreetMap node/5225899340 (construction/stop, named “Mulund Check Naka Station”)","confidence":"osm","chainage_km":20.522,"interchange":[],"note":"\"Mulund Check Naka Station\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9615376,19.1870711]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"Thane Teen Haath Naka","order":20,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"}],"position_source":"OpenStreetMap way/1411928576 (railway=construction, named “Teen Hath Naka”)","confidence":"osm","chainage_km":21.745,"interchange":[],"note":"\"Teen Hath Naka\" on OpenStreetMap (the station's outline)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9626372,19.1937193]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"RTO Thane","order":21,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":22.673,"interchange":[],"note":"no station node on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9650642,19.2012539]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"Mahapalika Marg","order":22,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"}],"position_source":"OpenStreetMap node/9121318237 (construction/stop, named “Mahapalika Bhavan Marg Station”)","confidence":"osm","chainage_km":23.601,"interchange":[],"note":"\"Mahapalika Bhavan Marg Station\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9704485,19.2064179]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"Cadbury Junction","order":23,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"}],"position_source":"OpenStreetMap node/9121318238 (construction/stop, named “Cadbury Junction Station”)","confidence":"osm","chainage_km":24.413,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9757702,19.2115581]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"Majiwada","order":24,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"}],"position_source":"OpenStreetMap node/5225899110 (construction/stop, named “Majiwada Station”)","confidence":"osm","chainage_km":25.213,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9774245,19.2241429]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"Kapurbawdi","order":25,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"}],"position_source":"OpenStreetMap node/8342841400 (station/station, named “Kapurbawdi Station”)","confidence":"osm","chainage_km":26.673,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9766835,19.230762]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"Manpada","order":26,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"}],"position_source":"OpenStreetMap node/8462729072 (stop/stop, named “Manpada Station”)","confidence":"osm","chainage_km":27.416,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9756099,19.23836]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"Tikuji-Ni-Wadi","order":27,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"}],"position_source":"OpenStreetMap node/5225899099 (construction/stop, named “Tikujiniwadi Station”)","confidence":"osm","chainage_km":28.27,"interchange":[],"note":"\"Tikujiniwadi Station\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9732622,19.2505903]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"Dongari Pada","order":28,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"}],"position_source":"OpenStreetMap node/8462729071 (construction/stop, named “Dongripada Station”)","confidence":"osm","chainage_km":29.697,"interchange":[],"note":"\"DongariPada\" in mmrda4; \"Dongripada Station\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9701337,19.2587261]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"Vijay Garden","order":29,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"}],"position_source":"OpenStreetMap node/5225899089 (construction/stop, named “Vijay Garden Station”)","confidence":"osm","chainage_km":30.665,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9666461,19.2674293]},"properties":{"metro_line":"mmrda-line-4","line":"line-4","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 4 (Green): Wadala – Kasarvadavali","feature":"station","name":"Kasarvadavali","order":30,"name_source":[{"id":"mmrda4","title":"MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"}],"position_source":"OpenStreetMap node/5225899082 (construction/stop, named “Kasarvadavli Station”)","confidence":"osm","chainage_km":31.569,"interchange":[],"note":"\"Kasarvadavli Station\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.987893,19.220513],[72.988554,19.220835],[72.989015,19.221062],[72.989351,19.221244],[72.989844,19.221569],[72.990562,19.222111],[72.991155,19.222476],[72.992079,19.222907],[72.992628,19.223182],[72.993198,19.223514],[72.99355,19.223747],[72.994055,19.224109],[72.994334,19.224303],[72.994645,19.224489],[72.996819,19.225753],[73.001146,19.228283],[73.006575,19.231288],[73.008324,19.232304],[73.009678,19.233148],[73.013313,19.235425],[73.013785,19.235643],[73.014676,19.236163]]},"properties":{"metro_line":"mmrda-line-5","line":"line-5","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 5 (Orange): Thane – Bhiwandi – Kalyan","feature":"segment","piece":1,"kind":"osm","from":"Balkum Naka","to":"Kasheli","source":"OpenStreetMap contributors (works or proposal): ways 1484919196, 1484919199, 611267941","structure":null,"estimated":true,"basis":"osm","drawn_km":3.31}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.014676,19.236163],[73.014852,19.236266],[73.015555,19.236757],[73.01569,19.236899],[73.015781,19.23707],[73.015857,19.237302],[73.016062,19.238497],[73.0171,19.242612],[73.017855,19.245607],[73.017945,19.246268],[73.017954,19.246893]]},"properties":{"metro_line":"mmrda-line-5","line":"line-5","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 5 (Orange): Thane – Bhiwandi – Kalyan","feature":"segment","piece":2,"kind":"osm","from":"Kasheli","to":"Kalher","source":"OpenStreetMap contributors (works or proposal): ways 1484919196, 1484919199, 611267941","structure":null,"estimated":true,"basis":"osm","drawn_km":1.274}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.017954,19.246893],[73.017958,19.247134],[73.017938,19.24746],[73.017833,19.248389],[73.01784,19.249446],[73.017971,19.250882],[73.018008,19.251062],[73.018096,19.251222],[73.018169,19.251333],[73.018344,19.251417],[73.01841,19.25145],[73.018514,19.251499],[73.02043,19.252187],[73.02166,19.252785],[73.021834,19.25293],[73.022012,19.253101],[73.022854,19.254027],[73.026091,19.257745],[73.026365,19.258056]]},"properties":{"metro_line":"mmrda-line-5","line":"line-5","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 5 (Orange): Thane – Bhiwandi – Kalyan","feature":"segment","piece":3,"kind":"osm","from":"Kalher","to":"Purna","source":"OpenStreetMap contributors (works or proposal): ways 1484919196, 1484919199, 611267941","structure":null,"estimated":true,"basis":"osm","drawn_km":1.668}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.026365,19.258056],[73.02715,19.258947],[73.029397,19.261366],[73.033493,19.265238],[73.037804,19.26936],[73.040339,19.271742],[73.041174,19.272597]]},"properties":{"metro_line":"mmrda-line-5","line":"line-5","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 5 (Orange): Thane – Bhiwandi – Kalyan","feature":"segment","piece":4,"kind":"osm","from":"Purna","to":"Anjurphata","source":"OpenStreetMap contributors (works or proposal): ways 1484919196, 1484919199, 611267941","structure":null,"estimated":true,"basis":"osm","drawn_km":2.244}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.041174,19.272597],[73.042624,19.274081],[73.04728,19.279995],[73.048946,19.281971],[73.051922,19.285502],[73.051958,19.285545],[73.056837,19.29052],[73.057171,19.290889]]},"properties":{"metro_line":"mmrda-line-5","line":"line-5","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 5 (Orange): Thane – Bhiwandi – Kalyan","feature":"segment","piece":5,"kind":"osm","from":"Anjurphata","to":"Dhamankar Naka","source":"OpenStreetMap contributors (works or proposal): ways 1484919196, 1484919199, 611267941","structure":null,"estimated":true,"basis":"osm","drawn_km":2.64}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.057171,19.290889],[73.057841,19.291629],[73.058864,19.292678],[73.059499,19.293284],[73.060537,19.294493],[73.060893,19.294728],[73.061751,19.294999],[73.062196,19.295011],[73.062644,19.295023],[73.063193,19.294896]]},"properties":{"metro_line":"mmrda-line-5","line":"line-5","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 5 (Orange): Thane – Bhiwandi – Kalyan","feature":"segment","piece":6,"kind":"osm","from":"Dhamankar Naka","to":"Gopal Nagar","source":"OpenStreetMap contributors (works or proposal): ways 1484919196, 1484919199, 611267941","structure":null,"estimated":true,"basis":"osm","drawn_km":0.828}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.063193,19.294896],[73.063781,19.29476],[73.064393,19.294399],[73.064892,19.293946],[73.066735,19.291666],[73.068689,19.289369],[73.069397,19.288553],[73.070565,19.286921],[73.071886,19.285329],[73.072085,19.284998],[73.073247,19.282252],[73.074821,19.280215],[73.076447,19.278144],[73.076461,19.278127]]},"properties":{"metro_line":"mmrda-line-5","line":"line-5","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 5 (Orange): Thane – Bhiwandi – Kalyan","feature":"segment","piece":7,"kind":"osm","from":"Gopal Nagar","to":"Temghar","source":"OpenStreetMap contributors (works or proposal): ways 1484919196, 1484919199, 611267941","structure":null,"estimated":true,"basis":"osm","drawn_km":2.36}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.076461,19.278127],[73.083501,19.269179],[73.086548,19.265371],[73.087406,19.263872],[73.092298,19.259699],[73.099165,19.252447],[73.100002,19.251981],[73.104905,19.249019],[73.106368,19.248097]]},"properties":{"metro_line":"mmrda-line-5","line":"line-5","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 5 (Orange): Thane – Bhiwandi – Kalyan","feature":"segment","piece":8,"kind":"osm","from":"Temghar","to":"Kon Gaon","source":"OpenStreetMap contributors (works or proposal): ways 1484919196, 1484919199, 611267941","structure":null,"estimated":true,"basis":"osm","drawn_km":4.631}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.106368,19.248097],[73.108322,19.246866],[73.109524,19.246167],[73.110334,19.245975],[73.11499,19.245559],[73.120372,19.246489],[73.125697,19.246319],[73.126974,19.245813],[73.128391,19.244523],[73.129494,19.243491],[73.129667,19.242825],[73.129243,19.24011],[73.128975,19.239654],[73.128696,19.239465]]},"properties":{"metro_line":"mmrda-line-5","line":"line-5","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 5 (Orange): Thane – Bhiwandi – Kalyan","feature":"segment","piece":9,"kind":"osm","from":"Kon Gaon","to":"Kalyan Station","source":"OpenStreetMap contributors (works or proposal): ways 1484919196, 1484919199, 611267941","structure":null,"estimated":true,"basis":"osm","drawn_km":3.098}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.128696,19.239465],[73.125413,19.237243],[73.12404,19.235871],[73.123831,19.235703],[73.122855,19.235328]]},"properties":{"metro_line":"mmrda-line-5","line":"line-5","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 5 (Orange): Thane – Bhiwandi – Kalyan","feature":"segment","piece":10,"kind":"osm","from":"Kalyan Station","to":"Kalyan APMC","source":"OpenStreetMap contributors (works or proposal): ways 1484919196, 1484919199, 611267941","structure":null,"estimated":true,"basis":"osm","drawn_km":0.773}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9879341,19.2205551]},"properties":{"metro_line":"mmrda-line-5","line":"line-5","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 5 (Orange): Thane – Bhiwandi – Kalyan","feature":"station","name":"Balkum Naka","order":1,"name_source":[{"id":"mmrda5","title":"MMRDA: Metro Line 5 (Thane – Bhiwandi – Kalyan), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-5/overview"}],"position_source":"OpenStreetMap way/1484919200 (railway=station, named “Balkum”)","confidence":"osm","chainage_km":0.006,"interchange":[],"note":"\"Balkum\" on OpenStreetMap (the station's outline)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.0146761,19.2361627]},"properties":{"metro_line":"mmrda-line-5","line":"line-5","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 5 (Orange): Thane – Bhiwandi – Kalyan","feature":"station","name":"Kasheli","order":2,"name_source":[{"id":"mmrda5","title":"MMRDA: Metro Line 5 (Thane – Bhiwandi – Kalyan), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-5/overview"}],"position_source":"estimate: near OpenStreetMap node/10247412271 (“Kasheli”, public_transport=platform), put on the mapped line 8 m from it","confidence":"estimate","chainage_km":3.307,"interchange":[],"note":"placed from the \"Kasheli\" bus stop on OpenStreetMap: no station node"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.0179542,19.2468932]},"properties":{"metro_line":"mmrda-line-5","line":"line-5","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 5 (Orange): Thane – Bhiwandi – Kalyan","feature":"station","name":"Kalher","order":3,"name_source":[{"id":"mmrda5","title":"MMRDA: Metro Line 5 (Thane – Bhiwandi – Kalyan), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-5/overview"}],"position_source":"estimate: near OpenStreetMap node/10247412274 (“Kalher”, public_transport=platform), put on the mapped line 20 m from it","confidence":"estimate","chainage_km":4.578,"interchange":[],"note":"placed from the \"Kalher\" bus stop: no station node"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.0263651,19.258056]},"properties":{"metro_line":"mmrda-line-5","line":"line-5","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 5 (Orange): Thane – Bhiwandi – Kalyan","feature":"station","name":"Purna","order":4,"name_source":[{"id":"mmrda5","title":"MMRDA: Metro Line 5 (Thane – Bhiwandi – Kalyan), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-5/overview"}],"position_source":"estimate: near OpenStreetMap node/10247412277 (“Purna”, public_transport=platform), put on the mapped line 22 m from it","confidence":"estimate","chainage_km":6.246,"interchange":[],"note":"placed from the \"Purna\" bus stop: no station node"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.0411743,19.272597]},"properties":{"metro_line":"mmrda-line-5","line":"line-5","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 5 (Orange): Thane – Bhiwandi – Kalyan","feature":"station","name":"Anjurphata","order":5,"name_source":[{"id":"mmrda5","title":"MMRDA: Metro Line 5 (Thane – Bhiwandi – Kalyan), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-5/overview"}],"position_source":"estimate: near OpenStreetMap node/10247412283 (“Anjur Phata”, public_transport=platform), put on the mapped line 8 m from it","confidence":"estimate","chainage_km":8.489,"interchange":[],"note":"placed from the \"Anjur Phata\" bus stop: no station node"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.0571709,19.290889]},"properties":{"metro_line":"mmrda-line-5","line":"line-5","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 5 (Orange): Thane – Bhiwandi – Kalyan","feature":"station","name":"Dhamankar Naka","order":6,"name_source":[{"id":"mmrda5","title":"MMRDA: Metro Line 5 (Thane – Bhiwandi – Kalyan), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-5/overview"}],"position_source":"estimate: near OpenStreetMap node/7050395143 (“Bhiwandi Dust”, addr:full), put on the mapped line 78 m from it","confidence":"estimate","chainage_km":11.128,"interchange":[],"note":"placed from an address \"Dhamankar Naka\": no station node"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.0597819,19.2936135]},"properties":{"metro_line":"mmrda-line-5","line":"line-5","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 5 (Orange): Thane – Bhiwandi – Kalyan","feature":"station","name":"Bhiwandi","order":7,"name_source":[{"id":"mmrda5","title":"MMRDA: Metro Line 5 (Thane – Bhiwandi – Kalyan), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-5/overview"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":11.544,"interchange":[],"note":"no station node or place on the line"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.063193,19.2948962]},"properties":{"metro_line":"mmrda-line-5","line":"line-5","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 5 (Orange): Thane – Bhiwandi – Kalyan","feature":"station","name":"Gopal Nagar","order":8,"name_source":[{"id":"mmrda5","title":"MMRDA: Metro Line 5 (Thane – Bhiwandi – Kalyan), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-5/overview"}],"position_source":"estimate: near OpenStreetMap node/10251478048 (“Gopal Nagar”, public_transport=platform), put on the mapped line 317 m from it","confidence":"estimate","chainage_km":11.961,"interchange":[],"note":"placed from the \"Gopal Nagar\" bus stop: no station node"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.0764607,19.2781265]},"properties":{"metro_line":"mmrda-line-5","line":"line-5","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 5 (Orange): Thane – Bhiwandi – Kalyan","feature":"station","name":"Temghar","order":9,"name_source":[{"id":"mmrda5","title":"MMRDA: Metro Line 5 (Thane – Bhiwandi – Kalyan), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-5/overview"}],"position_source":"estimate: near OpenStreetMap node/5177728632 (“Temghar”, place=suburb), put on the mapped line 166 m from it","confidence":"estimate","chainage_km":14.317,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.0851985,19.2670575]},"properties":{"metro_line":"mmrda-line-5","line":"line-5","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 5 (Orange): Thane – Bhiwandi – Kalyan","feature":"station","name":"Rajnouli","order":10,"name_source":[{"id":"mmrda5","title":"MMRDA: Metro Line 5 (Thane – Bhiwandi – Kalyan), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-5/overview"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":15.859,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.0949989,19.2568466]},"properties":{"metro_line":"mmrda-line-5","line":"line-5","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 5 (Orange): Thane – Bhiwandi – Kalyan","feature":"station","name":"Gove Gaon","order":11,"name_source":[{"id":"mmrda5","title":"MMRDA: Metro Line 5 (Thane – Bhiwandi – Kalyan), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-5/overview"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":17.401,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.1063684,19.2480967]},"properties":{"metro_line":"mmrda-line-5","line":"line-5","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 5 (Orange): Thane – Bhiwandi – Kalyan","feature":"station","name":"Kon Gaon","order":12,"name_source":[{"id":"mmrda5","title":"MMRDA: Metro Line 5 (Thane – Bhiwandi – Kalyan), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-5/overview"}],"position_source":"estimate: near OpenStreetMap node/7663684071 (“Kongaon”, addr:full), put on the mapped line 15 m from it","confidence":"estimate","chainage_km":18.943,"interchange":[],"note":"placed from an address \"Kongaon\": no station node"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.1203179,19.2464797]},"properties":{"metro_line":"mmrda-line-5","line":"line-5","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 5 (Orange): Thane – Bhiwandi – Kalyan","feature":"station","name":"Lal Chowki","order":13,"name_source":[{"id":"mmrda5","title":"MMRDA: Metro Line 5 (Thane – Bhiwandi – Kalyan), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-5/overview"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":20.497,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.1286957,19.2394649]},"properties":{"metro_line":"mmrda-line-5","line":"line-5","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 5 (Orange): Thane – Bhiwandi – Kalyan","feature":"station","name":"Kalyan Station","order":14,"name_source":[{"id":"mmrda5","title":"MMRDA: Metro Line 5 (Thane – Bhiwandi – Kalyan), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-5/overview"}],"position_source":"estimate: near OpenStreetMap node/4548442653 (“Kalyan Junction”, railway=station), put on the mapped line 457 m from it","confidence":"estimate","chainage_km":22.051,"interchange":[],"note":"placed from Kalyan Junction railway station on OpenStreetMap, about 460 m from the mapped line"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.1223822,19.2351463]},"properties":{"metro_line":"mmrda-line-5","line":"line-5","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 5 (Orange): Thane – Bhiwandi – Kalyan","feature":"station","name":"Kalyan APMC","order":15,"name_source":[{"id":"mmrda5","title":"MMRDA: Metro Line 5 (Thane – Bhiwandi – Kalyan), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-5/overview"}],"position_source":"estimate: where OpenStreetMap way 611267941 ends (the line as its contributors map it ends there)","confidence":"estimate","chainage_km":22.825,"interchange":[],"note":"no station node or place of this name on OpenStreetMap: placed where its contributors' line ends"}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.81977,19.143598],[72.823412,19.13964],[72.823498,19.139584],[72.823588,19.139533],[72.823683,19.13949],[72.823781,19.139454],[72.823885,19.139425],[72.823991,19.139404],[72.824098,19.139391],[72.824207,19.139387],[72.824315,19.139391],[72.824553,19.139434],[72.825204,19.139606],[72.825741,19.139767],[72.825989,19.139876],[72.82628,19.140051],[72.827215,19.14066],[72.828074,19.141317],[72.828387,19.141596],[72.828535,19.141677],[72.828615,19.141713],[72.828701,19.141741],[72.828839,19.14177],[72.83135,19.141891],[72.832018,19.141913],[72.832341,19.141899],[72.833608,19.141793],[72.833682,19.141787]]},"properties":{"metro_line":"mmrda-line-6","line":"line-6","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 6 (Pink): Swami Samarth Nagar – Vikhroli","feature":"segment","piece":1,"kind":"osm","from":"Swami Samarth Nagar","to":"Adarsh Nagar","source":"OpenStreetMap contributors (works or proposal): way 539399937","structure":null,"estimated":true,"basis":"osm","drawn_km":1.747}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.833682,19.141787],[72.835131,19.141669],[72.836154,19.141643],[72.836558,19.141586],[72.837081,19.14145],[72.837446,19.141296],[72.838142,19.140959],[72.838301,19.140903],[72.838681,19.140771],[72.83976,19.140446],[72.840196,19.140322],[72.841011,19.140219],[72.841767,19.140266],[72.842022,19.140227],[72.842209,19.140138],[72.84338,19.13954],[72.843564,19.13948],[72.843701,19.139461],[72.843803,19.139457],[72.843914,19.139459],[72.844438,19.139635],[72.844726,19.13973],[72.845009,19.139796],[72.845266,19.139831],[72.845479,19.139831],[72.845965,19.139783],[72.84711,19.139612],[72.848359,19.139425],[72.849003,19.13938],[72.849573,19.139399]]},"properties":{"metro_line":"mmrda-line-6","line":"line-6","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 6 (Pink): Swami Samarth Nagar – Vikhroli","feature":"segment","piece":2,"kind":"osm","from":"Adarsh Nagar","to":"Jogeshwari (W)","source":"OpenStreetMap contributors (works or proposal): way 539399937","structure":null,"estimated":true,"basis":"osm","drawn_km":1.728}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.849573,19.139399],[72.850003,19.139414],[72.850329,19.13939],[72.850623,19.139408],[72.850913,19.139413],[72.851283,19.139419],[72.851631,19.13948],[72.851984,19.139577],[72.852267,19.13971],[72.85286,19.140025],[72.853153,19.140217],[72.853345,19.140313],[72.853542,19.140399],[72.854007,19.140507],[72.854092,19.140527]]},"properties":{"metro_line":"mmrda-line-6","line":"line-6","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 6 (Pink): Swami Samarth Nagar – Vikhroli","feature":"segment","piece":3,"kind":"osm","from":"Jogeshwari (W)","to":"JVLR","source":"OpenStreetMap contributors (works or proposal): way 539399937","structure":null,"estimated":true,"basis":"osm","drawn_km":0.503}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.854092,19.140527],[72.855157,19.140777],[72.855876,19.140925],[72.856375,19.141035],[72.856773,19.141069],[72.85703,19.141061],[72.857441,19.140981],[72.85769,19.140877],[72.857979,19.140731],[72.858915,19.140284],[72.85977,19.139834],[72.860265,19.139608],[72.860486,19.139531],[72.860811,19.139442],[72.861897,19.13922],[72.862,19.1392]]},"properties":{"metro_line":"mmrda-line-6","line":"line-6","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 6 (Pink): Swami Samarth Nagar – Vikhroli","feature":"segment","piece":4,"kind":"osm","from":"JVLR","to":"Shyam Nagar","source":"OpenStreetMap contributors (works or proposal): way 539399937","structure":null,"estimated":true,"basis":"osm","drawn_km":0.881}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.862,19.1392],[72.863207,19.138964],[72.863431,19.138936],[72.863858,19.138951],[72.865001,19.139098],[72.865475,19.139205],[72.86597,19.13936],[72.866803,19.139645],[72.866993,19.13969],[72.867185,19.139728],[72.867378,19.139759],[72.867573,19.139782],[72.867768,19.139797],[72.867964,19.139805],[72.86816,19.139806],[72.868375,19.139797],[72.868649,19.139766],[72.868949,19.139716],[72.86924,19.13965],[72.870226,19.139372],[72.87039,19.139316],[72.870553,19.139255],[72.870728,19.139183],[72.870901,19.139106],[72.871256,19.138909],[72.871792,19.138539],[72.87212,19.13827],[72.87252,19.137917],[72.872898,19.137475],[72.873182,19.137081],[72.873587,19.136407],[72.874306,19.134908],[72.874452,19.134516],[72.874599,19.133969],[72.874678,19.133491],[72.874684,19.133426]]},"properties":{"metro_line":"mmrda-line-6","line":"line-6","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 6 (Pink): Swami Samarth Nagar – Vikhroli","feature":"segment","piece":5,"kind":"osm","from":"Shyam Nagar","to":"Maha kali Caves","source":"OpenStreetMap contributors (works or proposal): way 539399937","structure":null,"estimated":true,"basis":"osm","drawn_km":1.734}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.874684,19.133426],[72.874778,19.132318],[72.874883,19.131864],[72.874993,19.131616],[72.875073,19.131515],[72.875157,19.131417],[72.875246,19.131323],[72.875341,19.131229],[72.875441,19.13114],[72.875545,19.131055],[72.87583,19.130835],[72.876201,19.130635],[72.876955,19.1303],[72.877548,19.130112],[72.879823,19.129687],[72.880666,19.1295],[72.881189,19.129421],[72.881393,19.129402],[72.882645,19.129363],[72.882704,19.129362]]},"properties":{"metro_line":"mmrda-line-6","line":"line-6","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 6 (Pink): Swami Samarth Nagar – Vikhroli","feature":"segment","piece":6,"kind":"osm","from":"Maha kali Caves","to":"SEEPZ Village","source":"OpenStreetMap contributors (works or proposal): way 539399937","structure":null,"estimated":true,"basis":"osm","drawn_km":1.077}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.882704,19.129362],[72.883228,19.129347],[72.885594,19.129304],[72.8858,19.129287],[72.885926,19.129263],[72.886052,19.129233],[72.886175,19.129196],[72.886296,19.129154],[72.886422,19.129102],[72.886545,19.129044],[72.886664,19.12898],[72.886779,19.128909],[72.88689,19.128833],[72.887101,19.128703],[72.887832,19.128197],[72.888903,19.127406],[72.889598,19.126789],[72.890172,19.126388],[72.890514,19.126205],[72.890565,19.126184]]},"properties":{"metro_line":"mmrda-line-6","line":"line-6","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 6 (Pink): Swami Samarth Nagar – Vikhroli","feature":"segment","piece":7,"kind":"osm","from":"SEEPZ Village","to":"Saki Vihar Road","source":"OpenStreetMap contributors (works or proposal): way 539399937","structure":null,"estimated":true,"basis":"osm","drawn_km":0.939}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.890565,19.126184],[72.892166,19.125528],[72.892755,19.125292],[72.893392,19.125113],[72.893781,19.124972],[72.894312,19.12486],[72.895409,19.124844],[72.895868,19.124735],[72.896558,19.124437],[72.897326,19.124017],[72.89759,19.123849],[72.897871,19.123619],[72.897975,19.123516],[72.898162,19.123304],[72.898311,19.123087],[72.898376,19.122989],[72.898565,19.122591],[72.898966,19.121592],[72.899326,19.12073],[72.899392,19.120642],[72.899464,19.120558],[72.899541,19.120479],[72.899625,19.120405],[72.899713,19.120336],[72.89982,19.120265],[72.899933,19.120202],[72.90005,19.120148],[72.900171,19.120102],[72.901122,19.119907],[72.902744,19.119469],[72.902895,19.119423],[72.903049,19.119387],[72.903205,19.11936],[72.903362,19.119343],[72.90353,19.119336],[72.903698,19.119339],[72.903865,19.119354],[72.90403,19.119379],[72.904194,19.119415],[72.905969,19.120008],[72.906006,19.120028]]},"properties":{"metro_line":"mmrda-line-6","line":"line-6","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 6 (Pink): Swami Samarth Nagar – Vikhroli","feature":"segment","piece":8,"kind":"osm","from":"Saki Vihar Road","to":"Powai Lake","source":"OpenStreetMap contributors (works or proposal): way 539399937","structure":null,"estimated":true,"basis":"osm","drawn_km":1.942}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.906006,19.120028],[72.907558,19.12085],[72.907683,19.120932],[72.907774,19.121008],[72.90786,19.121089],[72.907939,19.121175],[72.908013,19.121267],[72.908086,19.121371],[72.908151,19.121481],[72.908207,19.121594],[72.908254,19.121711],[72.908492,19.12304],[72.908518,19.123136],[72.908553,19.123228],[72.908595,19.123318],[72.908644,19.123404],[72.908701,19.123486],[72.908765,19.123564],[72.908835,19.123636],[72.908911,19.123703],[72.908997,19.123767],[72.909088,19.123824],[72.909184,19.123873],[72.909284,19.123914],[72.909387,19.123948],[72.909492,19.123973],[72.9096,19.123989],[72.909709,19.123997],[72.909876,19.124],[72.911057,19.123845],[72.911474,19.123783],[72.911631,19.123772],[72.911788,19.12377],[72.911909,19.123775],[72.91203,19.123785],[72.912151,19.123801],[72.91374,19.124234],[72.91377,19.124242]]},"properties":{"metro_line":"mmrda-line-6","line":"line-6","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 6 (Pink): Swami Samarth Nagar – Vikhroli","feature":"segment","piece":9,"kind":"osm","from":"Powai Lake","to":"IIT, Powai","source":"OpenStreetMap contributors (works or proposal): way 539399937","structure":null,"estimated":true,"basis":"osm","drawn_km":1.074}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.91377,19.124242],[72.916146,19.124887],[72.916272,19.124931],[72.916395,19.124983],[72.916513,19.125044],[72.916611,19.125102],[72.916705,19.125166],[72.916794,19.125236],[72.916934,19.125362],[72.917909,19.126456],[72.91817,19.126749],[72.918992,19.127861],[72.919042,19.127958],[72.919099,19.128047],[72.919164,19.128131],[72.919236,19.12821],[72.919316,19.128282],[72.919402,19.128347],[72.919494,19.128404],[72.91959,19.128454],[72.919691,19.128496],[72.919796,19.128529],[72.919903,19.128553],[72.920012,19.128568],[72.920122,19.128574],[72.920232,19.128571],[72.920342,19.128558],[72.920451,19.128537],[72.920557,19.128506],[72.920659,19.128466],[72.920758,19.128418],[72.920851,19.128363],[72.92094,19.128299],[72.921021,19.128228],[72.921096,19.128151],[72.921163,19.128067],[72.921245,19.127904],[72.921657,19.12681],[72.921851,19.126381],[72.921887,19.126306],[72.92193,19.126235],[72.921981,19.126168],[72.922037,19.126106],[72.9221,19.12605],[72.922169,19.125999],[72.922242,19.125955],[72.92232,19.125918],[72.922401,19.125887],[72.922485,19.125865],[72.92271,19.125793],[72.923051,19.12574],[72.924125,19.12557],[72.925252,19.125391],[72.925264,19.12539]]},"properties":{"metro_line":"mmrda-line-6","line":"line-6","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 6 (Pink): Swami Samarth Nagar – Vikhroli","feature":"segment","piece":10,"kind":"osm","from":"IIT, Powai","to":"Kanjur Marg (W)","source":"OpenStreetMap contributors (works or proposal): way 539399937","structure":null,"estimated":true,"basis":"osm","drawn_km":1.58}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.925264,19.12539],[72.925731,19.125348],[72.926338,19.125311],[72.927269,19.125305],[72.928713,19.125266],[72.929463,19.125232],[72.930297,19.12516],[72.935741,19.124802],[72.936131,19.124773],[72.93647,19.124729],[72.936494,19.124724]]},"properties":{"metro_line":"mmrda-line-6","line":"line-6","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 6 (Pink): Swami Samarth Nagar – Vikhroli","feature":"segment","piece":11,"kind":"osm","from":"Kanjur Marg (W)","to":"Vikhroli (EEH)","source":"OpenStreetMap contributors (works or proposal): way 539399937","structure":null,"estimated":true,"basis":"osm","drawn_km":1.183}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8197117,19.1436605]},"properties":{"metro_line":"mmrda-line-6","line":"line-6","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 6 (Pink): Swami Samarth Nagar – Vikhroli","feature":"station","name":"Swami Samarth Nagar","order":1,"name_source":[{"id":"mmrda6","title":"MMRDA: Metro Line 6 (Swami Samarth Nagar – Vikhroli), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-6/overview"}],"position_source":"OpenStreetMap node/5219518738 (construction/stop, named “Swami Samarth Nagar Station”)","confidence":"osm","chainage_km":0.0,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8336078,19.1417935]},"properties":{"metro_line":"mmrda-line-6","line":"line-6","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 6 (Pink): Swami Samarth Nagar – Vikhroli","feature":"station","name":"Adarsh Nagar","order":2,"name_source":[{"id":"mmrda6","title":"MMRDA: Metro Line 6 (Swami Samarth Nagar – Vikhroli), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-6/overview"}],"position_source":"OpenStreetMap node/5219518752 (construction/stop, named “Adarsh Nagar Station”)","confidence":"osm","chainage_km":1.738,"interchange":["Line 2A"],"note":"\"interchange facilities at Adarsh Nagar of Line-2A\" (mmrda6)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8495727,19.1393992]},"properties":{"metro_line":"mmrda-line-6","line":"line-6","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 6 (Pink): Swami Samarth Nagar – Vikhroli","feature":"station","name":"Jogeshwari (W)","order":3,"name_source":[{"id":"mmrda6","title":"MMRDA: Metro Line 6 (Swami Samarth Nagar – Vikhroli), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-6/overview"}],"position_source":"estimate: near OpenStreetMap node/12189351698 (“Jogeshwari (Harbour Line)”, railway=station), put on the mapped line 194 m from it","confidence":"estimate","chainage_km":3.476,"interchange":[],"note":"placed from Jogeshwari railway station on OpenStreetMap, about 200 m from the line (OpenStreetMap's nearest station node on the line is named \"Momin Nagar\")"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8540075,19.1405068]},"properties":{"metro_line":"mmrda-line-6","line":"line-6","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 6 (Pink): Swami Samarth Nagar – Vikhroli","feature":"station","name":"JVLR","order":4,"name_source":[{"id":"mmrda6","title":"MMRDA: Metro Line 6 (Swami Samarth Nagar – Vikhroli), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-6/overview"}],"position_source":"OpenStreetMap node/9132708009 (construction/stop, named “JVLR Station”)","confidence":"osm","chainage_km":3.969,"interchange":["Line 7"],"note":"\"JVLR station of Line-7\" (mmrda6)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8620003,19.1392001]},"properties":{"metro_line":"mmrda-line-6","line":"line-6","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 6 (Pink): Swami Samarth Nagar – Vikhroli","feature":"station","name":"Shyam Nagar","order":5,"name_source":[{"id":"mmrda6","title":"MMRDA: Metro Line 6 (Swami Samarth Nagar – Vikhroli), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-6/overview"}],"position_source":"estimate: near OpenStreetMap node/5937604816 (“Shyam Nagar”, place=neighbourhood), put on the mapped line 233 m from it","confidence":"estimate","chainage_km":4.86,"interchange":[],"note":"placed from the Shyam Nagar neighbourhood (OpenStreetMap's station node there is named \"Majas Depot\")"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8746782,19.1334914]},"properties":{"metro_line":"mmrda-line-6","line":"line-6","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 6 (Pink): Swami Samarth Nagar – Vikhroli","feature":"station","name":"Maha kali Caves","order":6,"name_source":[{"id":"mmrda6","title":"MMRDA: Metro Line 6 (Swami Samarth Nagar – Vikhroli), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-6/overview"}],"position_source":"OpenStreetMap node/5219518799 (construction/stop, named “Mahakali Caves Station”)","confidence":"osm","chainage_km":6.584,"interchange":[],"note":"\"Mahakali Caves Station\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8826453,19.1293634]},"properties":{"metro_line":"mmrda-line-6","line":"line-6","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 6 (Pink): Swami Samarth Nagar – Vikhroli","feature":"station","name":"SEEPZ Village","order":7,"name_source":[{"id":"mmrda6","title":"MMRDA: Metro Line 6 (Swami Samarth Nagar – Vikhroli), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-6/overview"}],"position_source":"OpenStreetMap node/5219518806 (construction/stop, named “SEEPZ Station”)","confidence":"osm","chainage_km":7.663,"interchange":[],"note":"\"SEEPZ Station\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8905142,19.1262047]},"properties":{"metro_line":"mmrda-line-6","line":"line-6","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 6 (Pink): Swami Samarth Nagar – Vikhroli","feature":"station","name":"Saki Vihar Road","order":8,"name_source":[{"id":"mmrda6","title":"MMRDA: Metro Line 6 (Swami Samarth Nagar – Vikhroli), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-6/overview"}],"position_source":"OpenStreetMap node/5219518819 (construction/stop, named “Saki Vihar Road Station”)","confidence":"osm","chainage_km":8.603,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8985531,19.122616]},"properties":{"metro_line":"mmrda-line-6","line":"line-6","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 6 (Pink): Swami Samarth Nagar – Vikhroli","feature":"station","name":"Rambaug","order":9,"name_source":[{"id":"mmrda6","title":"MMRDA: Metro Line 6 (Swami Samarth Nagar – Vikhroli), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-6/overview"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":9.574,"interchange":[],"note":"OpenStreetMap's station node here is named \"Powai Udyan\""}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9059687,19.1200084]},"properties":{"metro_line":"mmrda-line-6","line":"line-6","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 6 (Pink): Swami Samarth Nagar – Vikhroli","feature":"station","name":"Powai Lake","order":10,"name_source":[{"id":"mmrda6","title":"MMRDA: Metro Line 6 (Swami Samarth Nagar – Vikhroli), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-6/overview"}],"position_source":"OpenStreetMap node/5219519239 (construction/stop, named “Powai Lake Station”)","confidence":"osm","chainage_km":10.545,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9137395,19.1242338]},"properties":{"metro_line":"mmrda-line-6","line":"line-6","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 6 (Pink): Swami Samarth Nagar – Vikhroli","feature":"station","name":"IIT, Powai","order":11,"name_source":[{"id":"mmrda6","title":"MMRDA: Metro Line 6 (Swami Samarth Nagar – Vikhroli), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-6/overview"}],"position_source":"OpenStreetMap node/9132708012 (construction/stop, named “IIT Powai Station”)","confidence":"osm","chainage_km":11.62,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9252519,19.1253912]},"properties":{"metro_line":"mmrda-line-6","line":"line-6","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 6 (Pink): Swami Samarth Nagar – Vikhroli","feature":"station","name":"Kanjur Marg (W)","order":12,"name_source":[{"id":"mmrda6","title":"MMRDA: Metro Line 6 (Swami Samarth Nagar – Vikhroli), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-6/overview"}],"position_source":"OpenStreetMap node/5225899386 (construction/stop, named “Kanjurmarg Station”)","confidence":"osm","chainage_km":13.201,"interchange":["Line 4"],"note":"\"Metro Line 4 at Kanjurmarg West\" (mmrda6): Line 4's Gandhi Nagar"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9364698,19.1247293]},"properties":{"metro_line":"mmrda-line-6","line":"line-6","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 6 (Pink): Swami Samarth Nagar – Vikhroli","feature":"station","name":"Vikhroli (EEH)","order":13,"name_source":[{"id":"mmrda6","title":"MMRDA: Metro Line 6 (Swami Samarth Nagar – Vikhroli), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-6/overview"}],"position_source":"OpenStreetMap node/5219519273 (construction/stop, named “Vikhroli Station”)","confidence":"osm","chainage_km":14.386,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.855132,19.114516],[72.854997,19.113669],[72.854822,19.112939],[72.854731,19.112526],[72.854595,19.111792],[72.854255,19.110247],[72.853886,19.108657],[72.853739,19.108007],[72.853691,19.107703],[72.853683,19.107385],[72.853732,19.107062],[72.85382,19.106654],[72.853992,19.105861]]},"properties":{"metro_line":"mmrda-line-7a","line":"line-7a","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 7A (Red): Andheri East – CSMIA Terminal 2","feature":"segment","piece":1,"kind":"track","from":"Gundavali","to":"Airport Colony","source":"OpenStreetMap contributors (finished track): ways 1134499129, 1485677775, 1485677778, 1485677767, 1485677771, 1485677772","structure":null,"estimated":true,"basis":"osm","drawn_km":0.981}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.853992,19.105861],[72.854174,19.105017],[72.854386,19.104049],[72.854467,19.103759],[72.85458,19.10348],[72.854765,19.103184],[72.855046,19.102907],[72.855344,19.102697],[72.855738,19.10255],[72.856098,19.102484],[72.856863,19.102377],[72.857914,19.1022],[72.860298,19.101909],[72.860867,19.10189],[72.862136,19.102161]]},"properties":{"metro_line":"mmrda-line-7a","line":"line-7a","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 7A (Red): Andheri East – CSMIA Terminal 2","feature":"segment","piece":2,"kind":"track","from":"Airport Colony","to":"OpenStreetMap way 1485677772 ends","source":"OpenStreetMap contributors (finished track): ways 1134499129, 1485677775, 1485677778, 1485677767, 1485677771, 1485677772","structure":null,"estimated":true,"basis":"osm","drawn_km":1.118}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.862136,19.102161],[72.86276,19.102242],[72.863329,19.102272],[72.864014,19.102231],[72.863334,19.101972]]},"properties":{"metro_line":"mmrda-line-7a","line":"line-7a","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 7A (Red): Andheri East – CSMIA Terminal 2","feature":"segment","piece":3,"kind":"osm","from":"OpenStreetMap way 987942388 starts","to":"OpenStreetMap way 987942388 ends","source":"OpenStreetMap contributors (works or proposal): way 987942388","structure":null,"estimated":true,"basis":"osm","drawn_km":0.275}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.863334,19.101972],[72.862471,19.101951],[72.860867,19.10189]]},"properties":{"metro_line":"mmrda-line-7a","line":"line-7a","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 7A (Red): Andheri East – CSMIA Terminal 2","feature":"segment","piece":4,"kind":"track","from":"OpenStreetMap way 1485677770 starts","to":"end of OpenStreetMap way 1134499129","source":"OpenStreetMap contributors (finished track): way 1485677770","structure":null,"estimated":true,"basis":"osm","drawn_km":0.259}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.860867,19.10189],[72.8608682,19.1018706],[72.8608789,19.1018481],[72.8608987,19.101823],[72.8609276,19.1017953],[72.8609653,19.1017651],[72.8610116,19.1017325],[72.8610663,19.1016975],[72.8611293,19.1016601],[72.8612003,19.1016204],[72.8612792,19.1015785],[72.8613658,19.1015344],[72.8614598,19.1014881],[72.8615611,19.1014398],[72.8616695,19.1013895],[72.8617847,19.1013372],[72.8619067,19.101283],[72.8620352,19.1012269],[72.86217,19.1011691],[72.862311,19.1011094],[72.8624579,19.1010481],[72.8626105,19.1009852],[72.8627687,19.1009207],[72.8629323,19.1008546],[72.863101,19.1007871],[72.8632747,19.1007181],[72.8634532,19.1006478],[72.8636363,19.1005762],[72.8638238,19.1005033],[72.8640155,19.1004292],[72.8642113,19.100354],[72.8644109,19.1002777],[72.8646141,19.1002003],[72.8648207,19.100122],[72.8650307,19.1000427],[72.8652437,19.0999626],[72.8654595,19.0998816],[72.8656781,19.0997999],[72.8658991,19.0997175],[72.8661224,19.0996344],[72.8663479,19.0995507],[72.8665752,19.0994665],[72.8668043,19.0993817],[72.8670349,19.0992966],[72.8672669,19.099211],[72.8675,19.0991251],[72.867734,19.099039],[72.8679688,19.0989526],[72.8682042,19.0988661],[72.86844,19.0987795],[72.868676,19.0986928],[72.868912,19.0986061],[72.8691478,19.0985194],[72.8693832,19.0984329],[72.869618,19.0983465],[72.8698521,19.0982604],[72.8700852,19.0981745],[72.8703171,19.098089],[72.8705477,19.0980038],[72.8707768,19.0979191],[72.8710042,19.0978348],[72.8712296,19.0977512],[72.8714529,19.0976681],[72.871674,19.0975856],[72.8718925,19.0975039],[72.8721084,19.0974229],[72.8723214,19.0973428],[72.8725313,19.0972635],[72.8727379,19.0971852],[72.8729412,19.0971078],[72.8731407,19.0970315],[72.8733365,19.0969563],[72.8735282,19.0968822],[72.8737157,19.0968093],[72.8738988,19.0967377],[72.8740773,19.0966674]]},"properties":{"metro_line":"mmrda-line-7a","line":"line-7a","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 7A (Red): Andheri East – CSMIA Terminal 2","feature":"segment","piece":5,"kind":"estimate","from":"end of OpenStreetMap way 1134499129","to":"CSIA","source":"our estimate","structure":"underground","estimated":true,"basis":"estimate","drawn_km":1.509}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8551556,19.1145125]},"properties":{"metro_line":"mmrda-line-7a","line":"line-7a","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 7A (Red): Andheri East – CSMIA Terminal 2","feature":"station","name":"Gundavali","order":1,"name_source":[{"id":"mmrda7","title":"MMRDA: Metro Line 7 (Andheri East – Dahisar East), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-7/overview"},{"id":"mmrda9","title":"MMRDA: Metro Line 9 and 7A (Line 7 extensions), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-9/overview"}],"position_source":"OpenStreetMap node/10576622687 (station/subway, named “Gundavali”)","confidence":"osm","chainage_km":0.0,"interchange":["Line 7"],"note":"the extension runs from \"Andheri (E)\" (mmrda9), Line 7's Gundavali station (mmrda7)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.854017,19.1058178]},"properties":{"metro_line":"mmrda-line-7a","line":"line-7a","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 7A (Red): Andheri East – CSMIA Terminal 2","feature":"station","name":"Airport Colony","order":2,"name_source":[{"id":"mmrda9","title":"MMRDA: Metro Line 9 and 7A (Line 7 extensions), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-9/overview"}],"position_source":"OpenStreetMap node/9131712733 (station/station, named “Airport Colony Station”)","confidence":"osm","chainage_km":0.981,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8740773,19.0966674]},"properties":{"metro_line":"mmrda-line-7a","line":"line-7a","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 7A (Red): Andheri East – CSMIA Terminal 2","feature":"station","name":"CSIA","order":3,"name_source":[{"id":"mmrda9","title":"MMRDA: Metro Line 9 and 7A (Line 7 extensions), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-9/overview"}],"position_source":"estimate: near OpenStreetMap way/315613914 (“Terminal 2”, building=transportation)","confidence":"estimate","chainage_km":4.141,"interchange":[],"note":"placed at the airport's Terminal 2 building on OpenStreetMap: the underground station has no node"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8578507,19.1022107]},"properties":{"metro_line":"mmrda-line-7a","line":"line-7a","agency":"MMRDA","corridor":"mumbai-metro-lines","corridor_name":"Line 7A (Red): Andheri East – CSMIA Terminal 2","feature":"mark","id":"ramp-ug","kind":"ramp","name":"Underground ramp","source":[{"id":"mmrda9","title":"MMRDA: Metro Line 9 and 7A (Line 7 extensions), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-9/overview"}],"position_source":"OpenStreetMap: where way 1485677771 (railway=subway) meets way 1485677772 (railway=subway, tunnel=yes)","chainage_km":1.643,"on_line":true,"note":"where OpenStreetMap's ramp way meets its tunnel way; MMRDA lists the line's \"UG Ramp\" works"}}
+ ]
+}

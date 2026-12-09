@@ -1,0 +1,195 @@
+# Mumbai Metro lines being built, mapped station by station (src/infra_tracker/corridor_mapped.py), the way the owner
+# approved for Delhi's Golden Line (config/corridor_drawings/delhi-golden-line.toml). Held off the site until the owner
+# approves the city (TRACKER_CORRIDOR_PREVIEW=mumbai-metro-lines shows them in a local review build). Replaces the
+# traced lines of mumbai-metro.toml (held back since 9 December 2026), and gives Lines 4 and 5 a line where the map
+# had only OpenStreetMap's partial route relations.
+#
+# Names: MMRDA's own project pages (station lists in order: Lines 4, 5, 6 and 7; Line 7A's two stations on the Line 9
+# page). Positions: OpenStreetMap station nodes matched by hand to each official name (Mumbai's stations under works are
+# mapped as railway=construction stop positions or station areas), else an estimate marked as such: Line 5 has almost
+# no station on OpenStreetMap. Lines: the OpenStreetMap ways of each corridor, whatever their railway tag.
+#
+# No packages: MMRDA's tender documents are not public on its site and no official document we hold gives the
+# packages' ends (our package records name them, from The Metro Rail Guy only).
+#
+# Not here: Line 4A (MMRDA names only Gaimukh of its two stations), Line 10 and Line 12 (no official station list: MMRDA
+# names only Line 12's interchanges, Kalyan, Hedutane and Amandoot). Lines 2B and 9 keep OpenStreetMap's route relations
+# of their open stretches; the Monorail comes with #71.
+id = "mumbai-metro-lines"
+title = "Mumbai Metro lines being built, station by station"
+city = "Mumbai"
+area = "mumbai"
+system = "mumbai-metro"
+agency = "MMRDA"
+method = "stations"
+names_credit = "MMRDA (its project pages)"
+out = "data/corridors/mumbai-metro-lines.geojson"
+publish = false
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "mmrda4"
+title = "MMRDA: Metro Line 4 (Wadala – Kasarvadavali), project page"
+url = "https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview"
+where = "\"Metro Line 4 from Wadala to Kasarvadavali is 32.32 km. long elevated corridor with 30 stations.\"; \"1. Bhakti Park Metro, 2. Wadala TT, 3. Anik Nagar Bus Depot, 4. Siddharth Colony, 5. Garodia Nagar, 6. Pant Nagar, 7. Laxmi Nagar, 8. Shreyes Cinema, 9. Godrej Company, 10.Vikhroli Metro, 11. Surya Nagar, 12. Gandhi Nagar, 13. Naval Housing, 14. BhandupMahapalika, 15. Bhandup Metro, 16. Shangrila, 17. Sonapur, 18. Mulund Fire Station, 19. Mulund Naka, 20. Thane Teen Haath Naka, 21. RTO Thane, 22. Mahapalika Marg, 23. Cadbury Junction, 24. Majiwada, 25. Kapurbawdi, 26. Manpada, 27. Tikuji-Ni-Wadi, 28. DongariPada, 29. Vijay Garden, 30. Kasarvadavali\""
+
+[[sources]]
+id = "mmrda5"
+title = "MMRDA: Metro Line 5 (Thane – Bhiwandi – Kalyan), project page"
+url = "https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-5/overview"
+where = "\"Metro Line 5 from Thane to Bhiwandi to Kalyan is 24.90 km. long elevated corridor with 15 stations.\"; \"1. Balkum Naka, 2. Kasheli, 3. Kalher, 4. Purna, 5. Anjurphata, 6. Dhamankar Naka, 7. Bhiwandi, 8. Gopal Nagar, 9. Temghar, 10. Rajnouli, 11. Gove Gaon, 12. Kon Gaon, 13. Lal Chowki, 14. Kalyan Station, 15. Kalyan APMC\""
+
+[[sources]]
+id = "mmrda6"
+title = "MMRDA: Metro Line 6 (Swami Samarth Nagar – Vikhroli), project page"
+url = "https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-6/overview"
+where = "\"Station Names | 1. Swami Samarth Nagar 2. Adarsh Nagar 3. Jogeshwari (W) 4. JVLR 5. Shyam Nagar 6. Maha kali Caves 7. SEEPZ Village 8. Saki Vihar Road 9. Rambaug 10. Powai Lake 11. IIT, Powai 12. Kanjur Marg (W) 13. Vikhroli (EEH)\"; \"It gives interchange facilities at Adarsh Nagar of Line-2A, JVLR station of Line-7, Aarey Depot station of Line-3 and Gandhi Nagar of Line-4\"; \"Interchange stations | 1. Metro Line 2A at Infinity Mall 2. Metro Line 7 at JVLR 3. Metro Line 3 at Arey Colony Area 4. Metro Line 4 at Kanjurmarg West\"; \"Proposed Metro line is 15.31 Km in length\""
+
+[[sources]]
+id = "mmrda7"
+title = "MMRDA: Metro Line 7 (Andheri East – Dahisar East), project page"
+url = "https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-7/overview"
+where = "\"1. Gundavali, 2. Mogra, 3. Jogeshwari(East), ...\" (Line 7's station at Andheri (E))"
+
+[[sources]]
+id = "mmrda9"
+title = "MMRDA: Metro Line 9 and 7A (Line 7 extensions), project page"
+url = "https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-9/overview"
+where = "\"Andheri (E) to CSIA extension 1. Airport Colony (elevated) and 2. CSIA (underground)\"; \"13.581 km long (11.386 km elevated and 2.195km underground)\" (Lines 9 and 7A together); Line 7A works: \"Elevated Ramp\", \"UG Ramp\", \"UG CSMIA Station\""
+
+[[sources]]
+id = "ls192"
+title = "Lok Sabha 18 Unstarred Q.192 (29 January 2026): Metro Rail Corridor for MMR"
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU192_92dinO.pdf?source=lsapps"
+where = "\"Mumbai Metro Line 4: Wadala - Kasarvadavali 32.3\"; \"Mumbai Metro Line 5: Thane –Bhiwandi – Kalyan 24.9\"; \"Mumbai Metro Line 6: Swami Samarthnagar – Vikhroli 14.5\"; \"Mumbai Metro Line 9 & 7A: Dahisar (E) – Mira Bhayander &Andheri (E) – CSMIA 13.5\""
+
+# ---------------------------------------------------------------------------------------------------------------------
+[[lines]]
+id = "line-4"
+name = "Line 4 (Green): Wadala – Kasarvadavali"
+metro_line = "mmrda-line-4"
+official_km = 32.32
+km_source = ["mmrda4", "ls192"]
+# the line's works on OpenStreetMap (both tracks), Wadala to past Kasarvadavali, where Line 4A's ways begin
+osm_ways = [540125933, 1322610102, 1484919204, 1484919205, 1484919202, 1484919203]
+structure = "elevated"
+
+# OpenStreetMap also maps "Suman Nagar" and "Amar Mahal Junction" stations on the line; MMRDA's list of 30 does not
+# name them, so they are not drawn
+stations = [
+  { name = "Bhakti Park Metro", source = "mmrda4", osm = "node/12238602794", note = "\"Bhakti Park Station\" on OpenStreetMap, beside the Monorail's Bhakti Park station" },
+  { name = "Wadala TT", source = "mmrda4", osm = "node/9132436369" },
+  { name = "Anik Nagar Bus Depot", source = "mmrda4", osm = "node/9132436368" },
+  { name = "Siddharth Colony", source = "mmrda4", osm = "node/9132436366", note = "\"Siddhartha Colony EEH Station\" on OpenStreetMap" },
+  { name = "Garodia Nagar", source = "mmrda4", osm = "node/9132436363" },
+  { name = "Pant Nagar", source = "mmrda4", osm = "node/9132436362" },
+  { name = "Laxmi Nagar", source = "mmrda4", osm = "node/9132436411", note = "\"Lakshmi Nagar Station\" on OpenStreetMap" },
+  { name = "Shreyes Cinema", source = "mmrda4", osm = "node/5225899404", note = "\"Shreyas Cinema Station\" on OpenStreetMap" },
+  { name = "Godrej Company", source = "mmrda4", osm = "node/5225899401", note = "\"Godrej Colony Station\" on OpenStreetMap" },
+  { name = "Vikhroli Metro", source = "mmrda4", osm = "node/5225899397" },
+  { name = "Surya Nagar", source = "mmrda4", osm = "node/5225899391" },
+  { name = "Gandhi Nagar", source = ["mmrda4", "mmrda6"], osm = "node/5225899386", interchange = ["Line 6"], note = "\"Kanjurmarg Station\" on OpenStreetMap, the node it also gives Line 6's Kanjur Marg (W); \"Gandhi Nagar of Line-4\" is Line 6's interchange (mmrda6)" },
+  { name = "Naval Housing", source = "mmrda4", osm = "node/5225899381" },
+  { name = "Bhandup Mahapalika", source = "mmrda4", osm = "node/5225899378", note = "\"BhandupMahapalika\" in mmrda4" },
+  { name = "Bhandup Metro", source = "mmrda4", osm = "node/6038193885", note = "\"Bhandup Station (W)\" on OpenStreetMap" },
+  { name = "Shangrila", source = "mmrda4", osm = "node/9126268644" },
+  { name = "Sonapur", source = "mmrda4", osm = "node/9126268645" },
+  { name = "Mulund Fire Station", source = "mmrda4", osm = "node/9126268646" },
+  { name = "Mulund Naka", source = "mmrda4", osm = "node/5225899340", note = "\"Mulund Check Naka Station\" on OpenStreetMap" },
+  { name = "Thane Teen Haath Naka", source = "mmrda4", osm = "way/1411928576", note = "\"Teen Hath Naka\" on OpenStreetMap (the station's outline)" },
+  { name = "RTO Thane", source = "mmrda4", between = true, note = "no station node on OpenStreetMap" },
+  { name = "Mahapalika Marg", source = "mmrda4", osm = "node/9121318237", note = "\"Mahapalika Bhavan Marg Station\" on OpenStreetMap" },
+  { name = "Cadbury Junction", source = "mmrda4", osm = "node/9121318238" },
+  { name = "Majiwada", source = "mmrda4", osm = "node/5225899110" },
+  { name = "Kapurbawdi", source = "mmrda4", osm = "node/8342841400" },
+  { name = "Manpada", source = "mmrda4", osm = "node/8462729072" },
+  { name = "Tikuji-Ni-Wadi", source = "mmrda4", osm = "node/5225899099", note = "\"Tikujiniwadi Station\" on OpenStreetMap" },
+  { name = "Dongari Pada", source = "mmrda4", osm = "node/8462729071", note = "\"DongariPada\" in mmrda4; \"Dongripada Station\" on OpenStreetMap" },
+  { name = "Vijay Garden", source = "mmrda4", osm = "node/5225899089" },
+  { name = "Kasarvadavali", source = "mmrda4", osm = "node/5225899082", note = "\"Kasarvadavli Station\" on OpenStreetMap" },
+]
+
+# ---------------------------------------------------------------------------------------------------------------------
+[[lines]]
+id = "line-5"
+name = "Line 5 (Orange): Thane – Bhiwandi – Kalyan"
+metro_line = "mmrda-line-5"
+official_km = 24.9
+km_source = ["mmrda5", "ls192"]
+# the line's works on OpenStreetMap, from Line 4 at Kapurbawdi to Kalyan (the second track's short stretches left out)
+osm_ways = [1484919196, 1484919199, 611267941]
+structure = "elevated"
+
+stations = [
+  { name = "Balkum Naka", source = "mmrda5", osm = "way/1484919200", note = "\"Balkum\" on OpenStreetMap (the station's outline)" },
+  { name = "Kasheli", source = "mmrda5", near = "node/10247412271", note = "placed from the \"Kasheli\" bus stop on OpenStreetMap: no station node" },
+  { name = "Kalher", source = "mmrda5", near = "node/10247412274", note = "placed from the \"Kalher\" bus stop: no station node" },
+  { name = "Purna", source = "mmrda5", near = "node/10247412277", note = "placed from the \"Purna\" bus stop: no station node" },
+  { name = "Anjurphata", source = "mmrda5", near = "node/10247412283", note = "placed from the \"Anjur Phata\" bus stop: no station node" },
+  { name = "Dhamankar Naka", source = "mmrda5", near = "node/7050395143", note = "placed from an address \"Dhamankar Naka\": no station node" },
+  { name = "Bhiwandi", source = "mmrda5", between = true, note = "no station node or place on the line" },
+  { name = "Gopal Nagar", source = "mmrda5", near = "node/10251478048", note = "placed from the \"Gopal Nagar\" bus stop: no station node" },
+  { name = "Temghar", source = "mmrda5", near = "node/5177728632" },
+  { name = "Rajnouli", source = "mmrda5", between = true },
+  { name = "Gove Gaon", source = "mmrda5", between = true },
+  { name = "Kon Gaon", source = "mmrda5", near = "node/7663684071", note = "placed from an address \"Kongaon\": no station node" },
+  { name = "Lal Chowki", source = "mmrda5", between = true },
+  { name = "Kalyan Station", source = "mmrda5", near = "node/4548442653", snap_m = 600, note = "placed from Kalyan Junction railway station on OpenStreetMap, about 460 m from the mapped line" },
+  { name = "Kalyan APMC", source = "mmrda5", at_way_end = 611267941, note = "no station node or place of this name on OpenStreetMap: placed where its contributors' line ends" },
+]
+
+# ---------------------------------------------------------------------------------------------------------------------
+[[lines]]
+id = "line-6"
+name = "Line 6 (Pink): Swami Samarth Nagar – Vikhroli"
+metro_line = "mmrda-line-6"
+official_km = 14.5
+km_source = "ls192"
+# MMRDA's own page gives 15.31 km; the length in our records is the Ministry's
+osm_ways = [539399937, 1320487958]
+structure = "elevated"
+
+# OpenStreetMap also maps a "Lokhandwala" station between Swami Samarth Nagar and Adarsh Nagar, and names others
+# differently ("Momin Nagar", "Majas Depot", "Powai Udyan"); only MMRDA's 13 names are used
+stations = [
+  { name = "Swami Samarth Nagar", source = "mmrda6", osm = "node/5219518738" },
+  { name = "Adarsh Nagar", source = "mmrda6", osm = "node/5219518752", interchange = ["Line 2A"], note = "\"interchange facilities at Adarsh Nagar of Line-2A\" (mmrda6)" },
+  { name = "Jogeshwari (W)", source = "mmrda6", near = "node/12189351698", snap_m = 400, note = "placed from Jogeshwari railway station on OpenStreetMap, about 200 m from the line (OpenStreetMap's nearest station node on the line is named \"Momin Nagar\")" },
+  { name = "JVLR", source = "mmrda6", osm = "node/9132708009", interchange = ["Line 7"], note = "\"JVLR station of Line-7\" (mmrda6)" },
+  { name = "Shyam Nagar", source = "mmrda6", near = "node/5937604816", note = "placed from the Shyam Nagar neighbourhood (OpenStreetMap's station node there is named \"Majas Depot\")" },
+  { name = "Maha kali Caves", source = "mmrda6", osm = "node/5219518799", note = "\"Mahakali Caves Station\" on OpenStreetMap" },
+  { name = "SEEPZ Village", source = "mmrda6", osm = "node/5219518806", note = "\"SEEPZ Station\" on OpenStreetMap" },
+  { name = "Saki Vihar Road", source = "mmrda6", osm = "node/5219518819" },
+  { name = "Rambaug", source = "mmrda6", between = true, note = "OpenStreetMap's station node here is named \"Powai Udyan\"" },
+  { name = "Powai Lake", source = "mmrda6", osm = "node/5219519239" },
+  { name = "IIT, Powai", source = "mmrda6", osm = "node/9132708012" },
+  { name = "Kanjur Marg (W)", source = "mmrda6", osm = "node/5225899386", interchange = ["Line 4"], note = "\"Metro Line 4 at Kanjurmarg West\" (mmrda6): Line 4's Gandhi Nagar" },
+  { name = "Vikhroli (EEH)", source = "mmrda6", osm = "node/5219519273" },
+]
+
+# ---------------------------------------------------------------------------------------------------------------------
+[[lines]]
+id = "line-7a"
+name = "Line 7A (Red): Andheri East – CSMIA Terminal 2"
+metro_line = "mmrda-line-7a"
+# no official length of Line 7A alone: MMRDA and the Ministry give Lines 9 and 7A together (13.581 km, 13.5 km)
+# Line 7's ways from Gundavali to where 7A leaves it, then 7A's (viaduct, ramp, tunnel); OpenStreetMap's tunnel stops
+# short of Terminal 2: the rest is our estimate
+osm_ways = [1134499129, 1485677768, 1485677775, 1485677776, 1485677777, 1485677778, 1134499128, 1485677767, 1485677769,
+            1485677771, 1485677772, 1485677773, 1485677770, 987942388]
+structure = "elevated"
+stretches = [{ from = "Airport Colony", to = "CSIA", structure = "underground" }]
+
+stations = [
+  { name = "Gundavali", source = ["mmrda7", "mmrda9"], osm = "node/10576622687", interchange = ["Line 7"], note = "the extension runs from \"Andheri (E)\" (mmrda9), Line 7's Gundavali station (mmrda7)" },
+  { name = "Airport Colony", source = "mmrda9", osm = "node/9131712733" },
+  { name = "CSIA", source = "mmrda9", near = "way/315613914", snap_m = 200, note = "placed at the airport's Terminal 2 building on OpenStreetMap: the underground station has no node" },
+]
+
+[[lines.marks]]
+id = "ramp-ug"
+kind = "ramp"
+name = "Underground ramp"
+osm_junction = [1485677771, 1485677772]
+source = ["mmrda9"]
+note = "where OpenStreetMap's ramp way meets its tunnel way; MMRDA lists the line's \"UG Ramp\" works"

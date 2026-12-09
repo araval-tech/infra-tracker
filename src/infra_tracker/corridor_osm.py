@@ -229,7 +229,9 @@ def metro_station(tags) -> bool:
     if rw in ("station", "halt", "stop") and (kind in METRO_KINDS or _metroish(tags)
                                               or any(tags.get(k) == "yes" for k in METRO_KINDS)):
         return True
-    if rw in ("construction", "proposed") and (kind == "station" or tags.get("construction:railway") == "station"):
+    if rw in ("construction", "proposed") and (kind in ("station", "halt", "stop")
+                                               or tags.get("construction:railway") == "station"):
+        # a station (or its stop position, as Mumbai's lines under works are mapped) being built or proposed
         return True
     if not rw and any(tags.get(k) == "station" for k in LIFECYCLE_STATION):
         # a metro station under works or proposed, tagged with lifecycle prefixes only (never a suburban railway's:

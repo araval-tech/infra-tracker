@@ -13,6 +13,8 @@ Each station is placed, in this order of preference (the spec says which, per st
                              OpenStreetMap, the name to the agency
   near = "<osm id>"          an estimate: at a named place of the OpenStreetMap gazetteer (a locality, a landmark the
                              station is named after), projected onto the line where the line is mapped there
+  at_way_end = <way id>      an estimate for a line's last station with no node or place of its name: where that
+                             way of the line ends, away from the line's first station
   between = true             an estimate: halfway along the line between its placed neighbours (with after_km =
                              <km> and after_source: that official distance along the line after the station before it)
 
@@ -237,6 +239,20 @@ def resolve(line: dict, metro: dict, points: dict[str, dict], sources: dict) -> 
             row.update(lon=o["lon"], lat=o["lat"], confidence="estimate", near=s["near"], snap_m=s.get("snap_m"),
                        position_source=f"estimate: near OpenStreetMap {s['near']} "
                                        f"(“{o.get('name') or (o.get('tags') or {}).get('name')}”, {o.get('tag') or 'place'})")
+        elif s.get("at_way_end"):
+            # a terminal with no station node or place of its name: where the line as OpenStreetMap's contributors
+            # map it ends (the end of the given way away from the line's first station)
+            way = next((w for w in metro.get("ways") or [] if w["id"] == int(s["at_way_end"])), None)
+            if not way:
+                raise ValueError(f"station {s['name']!r}: way {s['at_way_end']} is not in the metro scan")
+            # the line's direction: from its first placed station on; the way's end farther from it
+            ref = next(([x["lon"], x["lat"]] for x in out if x["lon"] is not None), None)
+            if ref is None:
+                raise ValueError(f"station {s['name']!r}: at_way_end needs a placed station before it")
+            end = max((way["coords"][0], way["coords"][-1]), key=lambda c: D.km_between(c, ref))
+            row.update(lon=end[0], lat=end[1], confidence="estimate",
+                       position_source=f"estimate: where OpenStreetMap way {way['id']} ends (the line as its "
+                                       f"contributors map it ends there)")
         elif s.get("between"):
             row.update(confidence="estimate", position_source="estimate: spaced evenly between its neighbours on the line")
             if s.get("after_km") is not None:
@@ -250,7 +266,8 @@ def resolve(line: dict, metro: dict, points: dict[str, dict], sources: dict) -> 
             row.update(confidence="not placed", unplaced=True,
                        position_source=f"not placed: {s.get('why') or 'no position in any source we hold'}")
         else:
-            raise ValueError(f"station {s['name']!r} has no position rule (lonlat, osm, near, between or unplaced)")
+            raise ValueError(f"station {s['name']!r} has no position rule (lonlat, osm, near, at_way_end, between or "
+                             f"unplaced)")
         out.append(row)
     return out
 
@@ -729,8 +746,9 @@ def run(spec_path: Path, log=print) -> dict:
             ctx = write_context(b["line"]["metro_line"], context(whole(b["pieces"]), area))
             log(f"street context {ctx} ({ctx.stat().st_size // 1024} KB)")
     for s in fc["lines"]:
-        log(f"{s['id']}: drawn {s['drawn_km']} km against {s['official_km']} km official "
-            f"({s['diff_pct']:+.1f} %, {s['check']}); by kind {s['km_by_kind']}; gaps {s['gaps'] or 'none'}")
+        check = (f"against {s['official_km']} km official ({s['diff_pct']:+.1f} %, {s['check']})"
+                 if s["official_km"] else "(no official length: not checked)")
+        log(f"{s['id']}: drawn {s['drawn_km']} km {check}; by kind {s['km_by_kind']}; gaps {s['gaps'] or 'none'}")
     return {"out": out, "fc": fc, "built": built}
 
 

@@ -424,11 +424,7 @@ def run_research(engine, story: dict, *, today: str, cfg: dict, force: bool = Fa
     more = focus or story["facts"].get("events_hint")  # a further question adds to the stored research
     earlier = json.loads(r["result"]) if r and r["status"] == "ok" and r.get("result") and more else None
     row = {"story_id": sid, "prompt_hash": prompt_hash("research"), "input_hash": ih, "researched_at": db.now_iso()}
-    try:
-        spend(engine, cfg, "research", sid)
-    except OverBudget as exc:  # nothing is stored: the story is researched another day
-        log(f"research {sid}: skipped, {exc}")
-        return None
+    spend(engine, cfg, "research", sid)  # OverBudget: nothing is stored, the pipeline leaves the story for another day
     try:
         ans, meta = research(story, today=today, cfg=cfg)
         ans["facts"] = [f for f in ans.get("facts") or [] if f.get("source_url")]
@@ -576,10 +572,15 @@ def pipeline(engine, stories: list[dict], *, today: date, cfg: dict, force_resea
         for s in stories:
             s["facts"]["our_analysis"] = analyse(ctx, s, today)
             store_analysis(engine, s)
-    stats = {"stories": len(stories), "researched": 0, "ok": 0, "dropped": 0, "failed": 0}
+    stats = {"stories": len(stories), "researched": 0, "ok": 0, "dropped": 0, "failed": 0, "skipped": 0}
 
     def one(s: dict):
-        r = run_research(engine, s, today=t, cfg=cfg, force=force_research, keep=keep_research, log=log)
+        try:
+            r = run_research(engine, s, today=t, cfg=cfg, force=force_research, keep=keep_research, log=log)
+        except OverBudget as exc:  # never written without its research: left for another day
+            log(f"research {s['id']}: skipped, {exc}")
+            stats["skipped"] += 1
+            return
         if r is not None:
             stats["researched"] += 1
         art = run_write(engine, s, r, today=t, cfg=cfg, log=log)

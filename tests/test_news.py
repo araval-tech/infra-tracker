@@ -401,3 +401,14 @@ def test_attempt_and_call_caps(tmp_path, monkeypatch):
         raise AssertionError("spend went over the budget")
     except news_ai.OverBudget:
         pass
+
+
+def test_pipeline_skips_a_story_when_research_is_over_budget(tmp_path, monkeypatch):
+    from infra_tracker import db as _db, news_ai
+    eng = _db.get_engine(f"sqlite:///{tmp_path / 't.db'}")
+    monkeypatch.setattr(news_ai, "research_input", lambda *a, **k: {"x": 1})
+    wrote = []
+    monkeypatch.setattr(news_ai, "run_write", lambda *a, **k: wrote.append(1))
+    stats = news_ai.pipeline(eng, [{"id": "s1", "facts": {"lines": []}}], today=date(2026, 12, 9),
+                             cfg={"budget": {"calls_per_day": 0}}, log=lambda *_: None)
+    assert stats["skipped"] == 1 and wrote == []

@@ -1,0 +1,478 @@
+{
+ "type": "FeatureCollection",
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "estimated": true,
+ "method": "stations",
+ "spec": "config/corridor_drawings/bhopal-metro-lines.toml",
+ "names_credit": "MPMRCL (its Social Impact Assessment of 2024, its EIA of 2020 and its awarded tenders)",
+ "lines": [
+  {
+   "id": "blue",
+   "metro_line": "mpmrcl-bhopal-blue-line",
+   "name": "Blue Line: Bhadbhada Square – Ratnagiri Tiraha",
+   "official_km": 12.88,
+   "km_source": [
+    "pib2018"
+   ],
+   "drawn_km": 12.443,
+   "diff_pct": -3.4,
+   "check": "ok",
+   "km_by_kind": {
+    "osm": 12.441
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Bhadbhada Square",
+     "name_source": [
+      "sia2024",
+      "eia2020",
+      "about"
+     ],
+     "position_source": "OpenStreetMap node/7944284562 (construction:railway=station, named “Bhadbhada Square”)",
+     "confidence": "osm",
+     "chainage_km": 0.001,
+     "off_line_m": 7
+    },
+    {
+     "order": 2,
+     "name": "Depot Square",
+     "name_source": [
+      "sia2024",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944284566 (construction:railway=station, named “Depot Square”)",
+     "confidence": "osm",
+     "chainage_km": 1.053,
+     "off_line_m": 2
+    },
+    {
+     "order": 3,
+     "name": "Jawahar Chowk",
+     "name_source": [
+      "sia2024",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944284556 (construction:railway=station, named “Jawahar Chowk”)",
+     "confidence": "osm",
+     "chainage_km": 1.819,
+     "off_line_m": 4
+    },
+    {
+     "order": 4,
+     "name": "Roshanpura Square",
+     "name_source": [
+      "sia2024",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944284561 (construction:railway=station, named “Roshanpura Square”)",
+     "confidence": "osm",
+     "chainage_km": 3.0,
+     "off_line_m": 5
+    },
+    {
+     "order": 5,
+     "name": "Minto Hall",
+     "name_source": [
+      "sia2024",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944284577 (construction:railway=station, named “Minto Hall”)",
+     "confidence": "osm",
+     "chainage_km": 4.159,
+     "off_line_m": 5
+    },
+    {
+     "order": 6,
+     "name": "Parade Ground",
+     "name_source": [
+      "sia2024"
+     ],
+     "position_source": "OpenStreetMap node/7944284555 (construction:railway=station, named “Lily Talkies”)",
+     "confidence": "osm",
+     "chainage_km": 5.067,
+     "off_line_m": 4
+    },
+    {
+     "order": 7,
+     "name": "Pool Bogda",
+     "name_source": [
+      "sia2024",
+      "eia2020",
+      "awarded"
+     ],
+     "position_source": "OpenStreetMap node/7944284564 (construction:railway=station, named “Bogda Pul”)",
+     "confidence": "osm",
+     "chainage_km": 6.434,
+     "off_line_m": 0
+    },
+    {
+     "order": 8,
+     "name": "Prabhat Square",
+     "name_source": [
+      "sia2024",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944284572 (construction:railway=station, named “Prabhat Square”)",
+     "confidence": "osm",
+     "chainage_km": 7.111,
+     "off_line_m": 0
+    },
+    {
+     "order": 9,
+     "name": "Govindpura",
+     "name_source": [
+      "sia2024",
+      "eia2020"
+     ],
+     "position_source": "estimate: 0.641 km along the drawn line after Prabhat Square, the official distance between them (sia2024)",
+     "confidence": "estimate",
+     "chainage_km": 7.752,
+     "off_line_m": 0
+    },
+    {
+     "order": 10,
+     "name": "Govindpura Ind. Area",
+     "name_source": [
+      "sia2024",
+      "eia2020"
+     ],
+     "position_source": "estimate: 0.793 km along the drawn line after Govindpura, the official distance between them (sia2024)",
+     "confidence": "estimate",
+     "chainage_km": 8.545,
+     "off_line_m": 0
+    },
+    {
+     "order": 11,
+     "name": "JK Road",
+     "name_source": [
+      "eia2020",
+      "sia2024"
+     ],
+     "position_source": "estimate: 1.193 km along the drawn line after Govindpura Ind. Area, the official distance between them (sia2024)",
+     "confidence": "estimate",
+     "chainage_km": 9.738,
+     "off_line_m": 0
+    },
+    {
+     "order": 12,
+     "name": "Indrapuri",
+     "name_source": [
+      "sia2024",
+      "eia2020"
+     ],
+     "position_source": "estimate: 0.805 km along the drawn line after JK Road, the official distance between them (sia2024)",
+     "confidence": "estimate",
+     "chainage_km": 10.543,
+     "off_line_m": 0
+    },
+    {
+     "order": 13,
+     "name": "Piplani",
+     "name_source": [
+      "sia2024",
+      "eia2020"
+     ],
+     "position_source": "estimate: 0.73 km along the drawn line after Indrapuri, the official distance between them (sia2024)",
+     "confidence": "estimate",
+     "chainage_km": 11.273,
+     "off_line_m": 0
+    },
+    {
+     "order": 14,
+     "name": "Ratnagiri Tiraha",
+     "name_source": [
+      "sia2024",
+      "eia2020",
+      "about"
+     ],
+     "position_source": "OpenStreetMap node/7944284560 (construction:railway=station, named “Ratnagiri Tiraha”)",
+     "confidence": "osm",
+     "chainage_km": 12.447,
+     "off_line_m": 14
+    }
+   ]
+  },
+  {
+   "id": "orange",
+   "metro_line": "mpmrcl-bhopal-orange-line",
+   "name": "Orange Line: AIIMS – Karond Circle",
+   "official_km": 14.99,
+   "km_source": [
+    "pib2018"
+   ],
+   "drawn_km": 14.004,
+   "diff_pct": -6.6,
+   "check": "ok",
+   "km_by_kind": {
+    "track": 6.486,
+    "osm": 7.516
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "AIIMS",
+     "name_source": [
+      "sia2024",
+      "eia2020",
+      "awarded",
+      "about"
+     ],
+     "position_source": "OpenStreetMap node/7944284573 (station/subway, named “AIIMS”)",
+     "confidence": "osm",
+     "chainage_km": 0.0,
+     "off_line_m": 117
+    },
+    {
+     "order": 2,
+     "name": "Alkapuri",
+     "name_source": [
+      "sia2024",
+      "eia2020",
+      "awarded"
+     ],
+     "position_source": "OpenStreetMap node/7944284568 (station/subway, named “Alkapuri”)",
+     "confidence": "osm",
+     "chainage_km": 1.04,
+     "off_line_m": 2
+    },
+    {
+     "order": 3,
+     "name": "Habib Ganj Naka",
+     "name_source": [
+      "sia2024",
+      "awarded"
+     ],
+     "position_source": "OpenStreetMap node/7944284567 (station/subway, named “DRM Office”)",
+     "confidence": "osm",
+     "chainage_km": 1.838,
+     "off_line_m": 2
+    },
+    {
+     "order": 4,
+     "name": "Rani Kamalapati Railway Station",
+     "name_source": [
+      "sia2024"
+     ],
+     "position_source": "OpenStreetMap node/7944284578 (station/subway, named “Rani Kamalapati Railway Station”)",
+     "confidence": "osm",
+     "chainage_km": 2.672,
+     "off_line_m": 2
+    },
+    {
+     "order": 5,
+     "name": "MP Nagar",
+     "name_source": [
+      "sia2024",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944284579 (station/subway, named “MP Nagar”)",
+     "confidence": "osm",
+     "chainage_km": 3.449,
+     "off_line_m": 2
+    },
+    {
+     "order": 6,
+     "name": "DB City Mall",
+     "name_source": [
+      "sia2024",
+      "eia2020",
+      "awarded"
+     ],
+     "position_source": "OpenStreetMap node/7944284563 (station/subway, named “Board Office Chauraha”)",
+     "confidence": "osm",
+     "chainage_km": 4.104,
+     "off_line_m": 2
+    },
+    {
+     "order": 7,
+     "name": "Kendriya Vidyalaya",
+     "name_source": [
+      "sia2024",
+      "eia2020",
+      "awarded"
+     ],
+     "position_source": "OpenStreetMap node/7944284557 (station/subway, named “Kendriya Vidyalaya”)",
+     "confidence": "osm",
+     "chainage_km": 5.034,
+     "off_line_m": 3
+    },
+    {
+     "order": 8,
+     "name": "Subhash Nagar",
+     "name_source": [
+      "sia2024",
+      "eia2020",
+      "awarded"
+     ],
+     "position_source": "OpenStreetMap node/7944284569 (station/subway, named “Subhash Nagar”)",
+     "confidence": "osm",
+     "chainage_km": 6.014,
+     "off_line_m": 2
+    },
+    {
+     "order": 9,
+     "name": "Pool Bogda",
+     "name_source": [
+      "sia2024",
+      "eia2020",
+      "awarded"
+     ],
+     "position_source": "OpenStreetMap node/7944284564 (construction:railway=station, named “Bogda Pul”)",
+     "confidence": "osm",
+     "chainage_km": 6.705,
+     "off_line_m": 23
+    },
+    {
+     "order": 10,
+     "name": "Aish Bag Crossing",
+     "name_source": [
+      "sia2024",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944284574 (construction:railway=station, named “Aish Bagh Crossing”)",
+     "confidence": "osm",
+     "chainage_km": 7.761,
+     "off_line_m": 4
+    },
+    {
+     "order": 11,
+     "name": "Bhopal Railway Station",
+     "name_source": [
+      "sia2024",
+      "awarded"
+     ],
+     "position_source": "OpenStreetMap node/7944284570 (construction:railway=station, named “Bhopal Junction”)",
+     "confidence": "osm",
+     "chainage_km": 8.915,
+     "off_line_m": 5
+    },
+    {
+     "order": 12,
+     "name": "Nadra Bus Stand",
+     "name_source": [
+      "sia2024",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944284580 (construction:railway=station, named “Nandra Bus Stand”)",
+     "confidence": "osm",
+     "chainage_km": 9.676,
+     "off_line_m": 10
+    },
+    {
+     "order": 13,
+     "name": "Sindhi Colony",
+     "name_source": [
+      "sia2024",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944284575 (construction:railway=station, named “Sindhi Colony”)",
+     "confidence": "osm",
+     "chainage_km": 10.603,
+     "off_line_m": 1
+    },
+    {
+     "order": 14,
+     "name": "DIG Bungalow",
+     "name_source": [
+      "sia2024",
+      "eia2020"
+     ],
+     "position_source": "OpenStreetMap node/7944284558 (construction:railway=station, named “DIG Bungalow”)",
+     "confidence": "osm",
+     "chainage_km": 11.621,
+     "off_line_m": 0
+    },
+    {
+     "order": 15,
+     "name": "Krishi Mandi",
+     "name_source": [
+      "sia2024"
+     ],
+     "position_source": "OpenStreetMap node/7944284559 (construction:railway=station, named “Krishi Upaj Mandi”)",
+     "confidence": "osm",
+     "chainage_km": 12.694,
+     "off_line_m": 3
+    },
+    {
+     "order": 16,
+     "name": "Karond Circle",
+     "name_source": [
+      "eia2020",
+      "about"
+     ],
+     "position_source": "OpenStreetMap node/7944284554 (construction:railway=station, named “Karond Circle”)",
+     "confidence": "osm",
+     "chainage_km": 13.995,
+     "off_line_m": 1
+    }
+   ]
+  }
+ ],
+ "features": [
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.380435,23.217317],[77.381209,23.219409],[77.381681,23.220651],[77.382089,23.221243],[77.383634,23.223038],[77.385859,23.225159]]},"properties":{"metro_line":"mpmrcl-bhopal-blue-line","line":"blue","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Blue Line: Bhadbhada Square – Ratnagiri Tiraha","feature":"segment","piece":1,"kind":"osm","from":"Bhadbhada Square","to":"Depot Square","source":"OpenStreetMap contributors (works or proposal): way 851749556","structure":null,"estimated":true,"basis":"osm","drawn_km":1.052}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.385859,23.225159],[77.38593,23.225226],[77.388719,23.227494],[77.391483,23.229671]]},"properties":{"metro_line":"mpmrcl-bhopal-blue-line","line":"blue","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Blue Line: Bhadbhada Square – Ratnagiri Tiraha","feature":"segment","piece":2,"kind":"osm","from":"Depot Square","to":"Jawahar Chowk","source":"OpenStreetMap contributors (works or proposal): way 851749556","structure":null,"estimated":true,"basis":"osm","drawn_km":0.763}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.391483,23.229671],[77.393226,23.231043],[77.394446,23.232085],[77.39565,23.233114],[77.400082,23.236745]]},"properties":{"metro_line":"mpmrcl-bhopal-blue-line","line":"blue","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Blue Line: Bhadbhada Square – Ratnagiri Tiraha","feature":"segment","piece":3,"kind":"osm","from":"Jawahar Chowk","to":"Roshanpura Square","source":"OpenStreetMap contributors (works or proposal): way 851749556","structure":null,"estimated":true,"basis":"osm","drawn_km":1.179}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.400082,23.236745],[77.401149,23.237619],[77.401251,23.237708],[77.404426,23.239837],[77.408847,23.242854],[77.409109,23.243022]]},"properties":{"metro_line":"mpmrcl-bhopal-blue-line","line":"blue","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Blue Line: Bhadbhada Square – Ratnagiri Tiraha","feature":"segment","piece":4,"kind":"osm","from":"Roshanpura Square","to":"Minto Hall","source":"OpenStreetMap contributors (works or proposal): way 851749556","structure":null,"estimated":true,"basis":"osm","drawn_km":1.157}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.409109,23.243022],[77.410778,23.244096],[77.411379,23.245121],[77.412666,23.248315],[77.413224,23.249301],[77.41354,23.249821]]},"properties":{"metro_line":"mpmrcl-bhopal-blue-line","line":"blue","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Blue Line: Bhadbhada Square – Ratnagiri Tiraha","feature":"segment","piece":5,"kind":"osm","from":"Minto Hall","to":"Parade Ground","source":"OpenStreetMap contributors (works or proposal): way 851749556","structure":null,"estimated":true,"basis":"osm","drawn_km":0.906}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.41354,23.249821],[77.41405,23.250661],[77.41441,23.251662],[77.414554,23.251938],[77.414882,23.252105],[77.415287,23.25214],[77.416008,23.252017],[77.41736,23.251706],[77.418347,23.251396],[77.419704,23.250839],[77.422408,23.250208],[77.423197,23.250139],[77.423586,23.250181],[77.423878,23.250351],[77.42406,23.25057],[77.424167,23.25076],[77.424398,23.251193]]},"properties":{"metro_line":"mpmrcl-bhopal-blue-line","line":"blue","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Blue Line: Bhadbhada Square – Ratnagiri Tiraha","feature":"segment","piece":6,"kind":"osm","from":"Parade Ground","to":"Pool Bogda","source":"OpenStreetMap contributors (works or proposal): way 851749556","structure":null,"estimated":true,"basis":"osm","drawn_km":1.363}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.424398,23.251193],[77.425069,23.252455],[77.425798,23.252928],[77.427172,23.253165],[77.428865,23.252713],[77.429832,23.252455],[77.429852,23.25245]]},"properties":{"metro_line":"mpmrcl-bhopal-blue-line","line":"blue","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Blue Line: Bhadbhada Square – Ratnagiri Tiraha","feature":"segment","piece":7,"kind":"osm","from":"Pool Bogda","to":"Prabhat Square","source":"OpenStreetMap contributors (works or proposal): way 851749556","structure":null,"estimated":true,"basis":"osm","drawn_km":0.675}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.429852,23.25245],[77.430734,23.252219],[77.432579,23.252455],[77.435154,23.253086],[77.440475,23.253086],[77.441937,23.253026],[77.448114,23.252771],[77.450904,23.252376],[77.459143,23.251115],[77.467941,23.249577],[77.472104,23.249025],[77.474293,23.248946],[77.476524,23.249301],[77.478927,23.250484],[77.480344,23.251115],[77.481144,23.251303]]},"properties":{"metro_line":"mpmrcl-bhopal-blue-line","line":"blue","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Blue Line: Bhadbhada Square – Ratnagiri Tiraha","feature":"segment","piece":8,"kind":"osm","from":"Prabhat Square","to":"Ratnagiri Tiraha","source":"OpenStreetMap contributors (works or proposal): way 851749556","structure":null,"estimated":true,"basis":"osm","drawn_km":5.346}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.38037,23.2173483]},"properties":{"metro_line":"mpmrcl-bhopal-blue-line","line":"blue","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Blue Line: Bhadbhada Square – Ratnagiri Tiraha","feature":"station","name":"Bhadbhada Square","order":1,"name_source":[{"id":"sia2024","title":"MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/204260112.pdf"},{"id":"eia2020","title":"MPMRCL: Environmental Impact Assessment and Environmental Management Plan, MRTS Bhopal Metro Rail Project (2020), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/123581285.pdf"},{"id":"about","title":"MPMRCL: About Bhopal Metro","url":"https://mpmetrorail.com/about-bhopal"}],"position_source":"OpenStreetMap node/7944284562 (construction:railway=station, named “Bhadbhada Square”)","confidence":"osm","chainage_km":0.001,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.385906,23.2251769]},"properties":{"metro_line":"mpmrcl-bhopal-blue-line","line":"blue","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Blue Line: Bhadbhada Square – Ratnagiri Tiraha","feature":"station","name":"Depot Square","order":2,"name_source":[{"id":"sia2024","title":"MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/204260112.pdf"},{"id":"eia2020","title":"MPMRCL: Environmental Impact Assessment and Environmental Management Plan, MRTS Bhopal Metro Rail Project (2020), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/123581285.pdf"}],"position_source":"OpenStreetMap node/7944284566 (construction:railway=station, named “Depot Square”)","confidence":"osm","chainage_km":1.053,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.3915057,23.2297322]},"properties":{"metro_line":"mpmrcl-bhopal-blue-line","line":"blue","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Blue Line: Bhadbhada Square – Ratnagiri Tiraha","feature":"station","name":"Jawahar Chowk","order":3,"name_source":[{"id":"sia2024","title":"MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/204260112.pdf"},{"id":"eia2020","title":"MPMRCL: Environmental Impact Assessment and Environmental Management Plan, MRTS Bhopal Metro Rail Project (2020), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/123581285.pdf"}],"position_source":"OpenStreetMap node/7944284556 (construction:railway=station, named “Jawahar Chowk”)","confidence":"osm","chainage_km":1.819,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.4001102,23.2368306]},"properties":{"metro_line":"mpmrcl-bhopal-blue-line","line":"blue","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Blue Line: Bhadbhada Square – Ratnagiri Tiraha","feature":"station","name":"Roshanpura Square","order":4,"name_source":[{"id":"sia2024","title":"MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/204260112.pdf"},{"id":"eia2020","title":"MPMRCL: Environmental Impact Assessment and Environmental Management Plan, MRTS Bhopal Metro Rail Project (2020), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/123581285.pdf"}],"position_source":"OpenStreetMap node/7944284561 (construction:railway=station, named “Roshanpura Square”)","confidence":"osm","chainage_km":3.0,"interchange":[],"note":"\"the crossing station to Line 1 and 4\" (eia2020), lines not yet sanctioned"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.4091628,23.2431097]},"properties":{"metro_line":"mpmrcl-bhopal-blue-line","line":"blue","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Blue Line: Bhadbhada Square – Ratnagiri Tiraha","feature":"station","name":"Minto Hall","order":5,"name_source":[{"id":"sia2024","title":"MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/204260112.pdf"},{"id":"eia2020","title":"MPMRCL: Environmental Impact Assessment and Environmental Management Plan, MRTS Bhopal Metro Rail Project (2020), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/123581285.pdf"}],"position_source":"OpenStreetMap node/7944284577 (construction:railway=station, named “Minto Hall”)","confidence":"osm","chainage_km":4.159,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.4135679,23.2499467]},"properties":{"metro_line":"mpmrcl-bhopal-blue-line","line":"blue","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Blue Line: Bhadbhada Square – Ratnagiri Tiraha","feature":"station","name":"Parade Ground","order":6,"name_source":[{"id":"sia2024","title":"MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/204260112.pdf"}],"position_source":"OpenStreetMap node/7944284555 (construction:railway=station, named “Lily Talkies”)","confidence":"osm","chainage_km":5.067,"interchange":[],"note":"\"Lilly Takies\" at the same chainage, 54+900, in eia2020; \"Lily Talkies\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.4244582,23.2513123]},"properties":{"metro_line":"mpmrcl-bhopal-blue-line","line":"blue","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Blue Line: Bhadbhada Square – Ratnagiri Tiraha","feature":"station","name":"Pool Bogda","order":7,"name_source":[{"id":"sia2024","title":"MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/204260112.pdf"},{"id":"eia2020","title":"MPMRCL: Environmental Impact Assessment and Environmental Management Plan, MRTS Bhopal Metro Rail Project (2020), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/123581285.pdf"},{"id":"awarded","title":"MPMRCL: Awarded Tenders","url":"https://mpmetrorail.com/awarded-tenders"}],"position_source":"OpenStreetMap node/7944284564 (construction:railway=station, named “Bogda Pul”)","confidence":"osm","chainage_km":6.434,"interchange":["Orange Line"],"note":"\"a Passenger Interchange station between Orange and Blue line\" (awarded, BH-03); \"Bogda Pul\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.4299946,23.2524156]},"properties":{"metro_line":"mpmrcl-bhopal-blue-line","line":"blue","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Blue Line: Bhadbhada Square – Ratnagiri Tiraha","feature":"station","name":"Prabhat Square","order":8,"name_source":[{"id":"sia2024","title":"MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/204260112.pdf"},{"id":"eia2020","title":"MPMRCL: Environmental Impact Assessment and Environmental Management Plan, MRTS Bhopal Metro Rail Project (2020), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/123581285.pdf"}],"position_source":"OpenStreetMap node/7944284572 (construction:railway=station, named “Prabhat Square”)","confidence":"osm","chainage_km":7.111,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.4361278,23.253086]},"properties":{"metro_line":"mpmrcl-bhopal-blue-line","line":"blue","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Blue Line: Bhadbhada Square – Ratnagiri Tiraha","feature":"station","name":"Govindpura","order":9,"name_source":[{"id":"sia2024","title":"MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/204260112.pdf"},{"id":"eia2020","title":"MPMRCL: Environmental Impact Assessment and Environmental Management Plan, MRTS Bhopal Metro Rail Project (2020), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/123581285.pdf"}],"position_source":"estimate: 0.641 km along the drawn line after Prabhat Square, the official distance between them (sia2024)","confidence":"estimate","chainage_km":7.752,"interchange":[],"note":"no station of this name on OpenStreetMap: at the official distance after Prabhat Square (chainages 57+520 and 58+161)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.4438865,23.2529455]},"properties":{"metro_line":"mpmrcl-bhopal-blue-line","line":"blue","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Blue Line: Bhadbhada Square – Ratnagiri Tiraha","feature":"station","name":"Govindpura Ind. Area","order":10,"name_source":[{"id":"sia2024","title":"MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/204260112.pdf"},{"id":"eia2020","title":"MPMRCL: Environmental Impact Assessment and Environmental Management Plan, MRTS Bhopal Metro Rail Project (2020), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/123581285.pdf"}],"position_source":"estimate: 0.793 km along the drawn line after Govindpura, the official distance between them (sia2024)","confidence":"estimate","chainage_km":8.545,"interchange":[],"note":"no station of this name on OpenStreetMap: at the official distance after Govindpura (58+161 to 58+954)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.4554639,23.2516781]},"properties":{"metro_line":"mpmrcl-bhopal-blue-line","line":"blue","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Blue Line: Bhadbhada Square – Ratnagiri Tiraha","feature":"station","name":"JK Road","order":11,"name_source":[{"id":"eia2020","title":"MPMRCL: Environmental Impact Assessment and Environmental Management Plan, MRTS Bhopal Metro Rail Project (2020), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/123581285.pdf"},{"id":"sia2024","title":"MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/204260112.pdf"}],"position_source":"estimate: 1.193 km along the drawn line after Govindpura Ind. Area, the official distance between them (sia2024)","confidence":"estimate","chainage_km":9.738,"interchange":[],"note":"\"J K ROAD\" in eia2020, \"JK Roads\" in sia2024. OpenStreetMap's \"JK Road\" station node (node/7944284576) lies west of the Govindpura stations, against the official order: placed at the official distance after Govindpura Ind. Area (58+954 to 60+147) instead"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.4632195,23.2504024]},"properties":{"metro_line":"mpmrcl-bhopal-blue-line","line":"blue","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Blue Line: Bhadbhada Square – Ratnagiri Tiraha","feature":"station","name":"Indrapuri","order":12,"name_source":[{"id":"sia2024","title":"MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/204260112.pdf"},{"id":"eia2020","title":"MPMRCL: Environmental Impact Assessment and Environmental Management Plan, MRTS Bhopal Metro Rail Project (2020), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/123581285.pdf"}],"position_source":"estimate: 0.805 km along the drawn line after JK Road, the official distance between them (sia2024)","confidence":"estimate","chainage_km":10.543,"interchange":[],"note":"OpenStreetMap's \"Indrapuri\" node (node/7944284565) is about 1 km short of the official chainage: placed at the official distance after JK Road (60+147 to 60+952)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.4702561,23.24927]},"properties":{"metro_line":"mpmrcl-bhopal-blue-line","line":"blue","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Blue Line: Bhadbhada Square – Ratnagiri Tiraha","feature":"station","name":"Piplani","order":13,"name_source":[{"id":"sia2024","title":"MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/204260112.pdf"},{"id":"eia2020","title":"MPMRCL: Environmental Impact Assessment and Environmental Management Plan, MRTS Bhopal Metro Rail Project (2020), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/123581285.pdf"}],"position_source":"estimate: 0.73 km along the drawn line after Indrapuri, the official distance between them (sia2024)","confidence":"estimate","chainage_km":11.273,"interchange":[],"note":"placed like the stations before it, at the official distance after Indrapuri (60+952 to 61+682); OpenStreetMap's node/7944284571 is 0.3 km off it"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.48122,23.2514052]},"properties":{"metro_line":"mpmrcl-bhopal-blue-line","line":"blue","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Blue Line: Bhadbhada Square – Ratnagiri Tiraha","feature":"station","name":"Ratnagiri Tiraha","order":14,"name_source":[{"id":"sia2024","title":"MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/204260112.pdf"},{"id":"eia2020","title":"MPMRCL: Environmental Impact Assessment and Environmental Management Plan, MRTS Bhopal Metro Rail Project (2020), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/123581285.pdf"},{"id":"about","title":"MPMRCL: About Bhopal Metro","url":"https://mpmetrorail.com/about-bhopal"}],"position_source":"OpenStreetMap node/7944284560 (construction:railway=station, named “Ratnagiri Tiraha”)","confidence":"osm","chainage_km":12.447,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.380438,23.217326],[77.381209,23.219409],[77.381681,23.220651],[77.382089,23.221243],[77.383634,23.223038],[77.385859,23.225159],[77.38593,23.225226],[77.388719,23.227494],[77.391483,23.229671],[77.393226,23.231043],[77.394446,23.232085],[77.39565,23.233114],[77.400082,23.236745],[77.401149,23.237619],[77.401251,23.237708],[77.404426,23.239837],[77.408847,23.242854],[77.409109,23.243022],[77.410778,23.244096],[77.411379,23.245121],[77.412666,23.248315],[77.413224,23.249301],[77.41354,23.249821],[77.41405,23.250661],[77.41441,23.251662],[77.414554,23.251938],[77.414882,23.252105],[77.415287,23.25214],[77.416008,23.252017],[77.41736,23.251706],[77.418347,23.251396],[77.419704,23.250839],[77.422408,23.250208],[77.423197,23.250139],[77.423586,23.250181],[77.423878,23.250351],[77.42406,23.25057],[77.424167,23.25076],[77.424398,23.251193],[77.425069,23.252455],[77.425798,23.252928],[77.427172,23.253165],[77.428865,23.252713],[77.429832,23.252455],[77.429852,23.25245],[77.430734,23.252219],[77.432579,23.252455],[77.435154,23.253086],[77.440475,23.253086],[77.441937,23.253026],[77.448114,23.252771],[77.450904,23.252376],[77.459143,23.251115],[77.467941,23.249577],[77.472104,23.249025],[77.474293,23.248946],[77.476524,23.249301],[77.478927,23.250484],[77.480344,23.251115],[77.481144,23.251303],[77.481144,23.251303]]},"properties":{"metro_line":"mpmrcl-bhopal-blue-line","line":"blue","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Blue Line: Bhadbhada Square – Ratnagiri Tiraha","feature":"package","code":"BH-05","title":"Blue Line: viaduct and 13 elevated stations, chainage 50+000 to 62+915 (Pool Bogda, the interchange, is BH-03's), and the access to the depot","from":"Bhadbhada Square","to":"Ratnagiri Tiraha","from_name":"Bhadbhada Square","to_name":"Ratnagiri Tiraha","from_km":0.001,"to_km":12.447,"drawn_km":12.446,"record_km":12.915,"contractor":"Afcons Infrastructure","record":"tmrg:68badc45fe","kind":"elevated","stations":["Bhadbhada Square","Depot Square","Jawahar Chowk","Roshanpura Square","Minto Hall","Parade Ground","Prabhat Square","Govindpura","Govindpura Ind. Area","JK Road","Indrapuri","Piplani","Ratnagiri Tiraha"],"source":[{"id":"awarded","title":"MPMRCL: Awarded Tenders","url":"https://mpmetrorail.com/awarded-tenders"},{"id":"pkg","title":"Our package records (config/metro_packages.toml: the Bhopal contract table of The Metro Rail Guy, tier \"specialist\"): package titles and contractors, text only","url":null}]}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.455607,23.210819],[77.455584,23.210869],[77.455532,23.211002],[77.455489,23.211124],[77.455462,23.211215],[77.455441,23.211337],[77.455426,23.211428],[77.455417,23.211518],[77.455407,23.211643],[77.455399,23.211792],[77.455366,23.212364],[77.455324,23.213051],[77.455313,23.213243],[77.455288,23.213717],[77.455287,23.213975],[77.455286,23.214984],[77.455285,23.215376],[77.455281,23.215611],[77.455276,23.215731],[77.455256,23.215846],[77.455219,23.215959],[77.455162,23.216088],[77.45508,23.216223],[77.454914,23.216416],[77.45482,23.216487],[77.454724,23.216552],[77.454603,23.216619],[77.454486,23.216668],[77.454354,23.216707],[77.454234,23.216731],[77.454085,23.216742],[77.453977,23.21674],[77.453851,23.216731],[77.453565,23.216692],[77.453109,23.21661],[77.452834,23.216571],[77.452621,23.216551],[77.452192,23.216532],[77.451816,23.216519],[77.451038,23.216499],[77.450626,23.216489]]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"segment","piece":1,"kind":"track","from":"AIIMS","to":"Alkapuri","source":"OpenStreetMap contributors (finished track): ways 1310633007, 1460258845","structure":null,"estimated":true,"basis":"osm","drawn_km":1.085}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.450626,23.216489],[77.450259,23.216479],[77.449815,23.216464],[77.449371,23.216445],[77.448846,23.216423],[77.448224,23.216397],[77.44737,23.21636],[77.446536,23.216323],[77.445769,23.216291],[77.444836,23.216248],[77.444018,23.216213],[77.44327,23.216182],[77.442849,23.216165]]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"segment","piece":2,"kind":"track","from":"Alkapuri","to":"Habib Ganj Naka","source":"OpenStreetMap contributors (finished track): ways 1310633007, 1460258845","structure":null,"estimated":true,"basis":"osm","drawn_km":0.796}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.442849,23.216165],[77.442526,23.216152],[77.442157,23.216132],[77.442039,23.216134],[77.441909,23.21614],[77.4418,23.216154],[77.441674,23.216177],[77.441607,23.216195],[77.441454,23.216252],[77.441311,23.216317],[77.441195,23.216385],[77.441077,23.216472],[77.440985,23.216554],[77.440869,23.216685],[77.440804,23.216772],[77.440751,23.216857],[77.440716,23.216914],[77.44038,23.217545],[77.43991,23.218435],[77.439526,23.219141],[77.439188,23.219745],[77.438688,23.220671],[77.438371,23.22128],[77.438198,23.221611]]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"segment","piece":3,"kind":"track","from":"Habib Ganj Naka","to":"Rani Kamalapati Railway Station","source":"OpenStreetMap contributors (finished track): ways 1310633007, 1460258845","structure":null,"estimated":true,"basis":"osm","drawn_km":0.834}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.438198,23.221611],[77.438015,23.221961],[77.437553,23.222857],[77.437151,23.223664],[77.436742,23.224478],[77.43633,23.225313],[77.436049,23.225903],[77.435877,23.226271],[77.435512,23.227053],[77.435223,23.227658],[77.435075,23.227969]]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"segment","piece":4,"kind":"track","from":"Rani Kamalapati Railway Station","to":"MP Nagar","source":"OpenStreetMap contributors (finished track): ways 1310633007, 1460258845","structure":null,"estimated":true,"basis":"osm","drawn_km":0.776}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.435075,23.227969],[77.434921,23.228293],[77.434467,23.229243],[77.434399,23.229379],[77.434286,23.229586],[77.434155,23.229803],[77.434046,23.229968],[77.433969,23.230069],[77.433888,23.230176],[77.433802,23.230285],[77.433707,23.230394],[77.433617,23.230495],[77.433489,23.23063],[77.433208,23.230917],[77.433014,23.23111],[77.432821,23.231313],[77.432439,23.231702],[77.432184,23.231965],[77.431682,23.232477],[77.43145,23.232713]]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"segment","piece":5,"kind":"track","from":"MP Nagar","to":"DB City Mall","source":"OpenStreetMap contributors (finished track): ways 1310633007, 1460258845","structure":null,"estimated":true,"basis":"osm","drawn_km":0.651}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.43145,23.232713],[77.431202,23.232967],[77.430809,23.233376],[77.430652,23.233551],[77.430538,23.233722],[77.430436,23.233889],[77.430333,23.234112],[77.430252,23.234328],[77.430199,23.234522],[77.430171,23.234731],[77.43016,23.234938],[77.430157,23.235129],[77.430181,23.235358],[77.430225,23.235576],[77.430271,23.23576],[77.431144,23.238678],[77.43142,23.239587],[77.431606,23.240239],[77.431683,23.24051]]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"segment","piece":6,"kind":"track","from":"DB City Mall","to":"Kendriya Vidyalaya","source":"OpenStreetMap contributors (finished track): ways 1310633007, 1460258845","structure":null,"estimated":true,"basis":"osm","drawn_km":0.928}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.431683,23.24051],[77.431792,23.240892],[77.431999,23.241577],[77.432253,23.242399],[77.432419,23.242968],[77.432597,23.243571],[77.432738,23.244097],[77.432808,23.244332],[77.432835,23.244443],[77.432869,23.244617],[77.432877,23.244711],[77.432877,23.244776],[77.432877,23.244825],[77.432867,23.24491],[77.432854,23.244978],[77.432838,23.245057],[77.432819,23.245115],[77.432794,23.245174],[77.432766,23.245229],[77.432743,23.245275],[77.43271,23.245336],[77.432651,23.245421],[77.432597,23.245487],[77.432487,23.245606],[77.431911,23.246219],[77.431474,23.246717],[77.431382,23.246817],[77.431342,23.246858],[77.43129,23.246904],[77.431209,23.246973],[77.431083,23.247068],[77.430889,23.24721],[77.430594,23.247411],[77.429985,23.247783],[77.429772,23.247931]]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"segment","piece":7,"kind":"track","from":"Kendriya Vidyalaya","to":"Subhash Nagar","source":"OpenStreetMap contributors (finished track): ways 1310633007, 1460258845","structure":null,"estimated":true,"basis":"osm","drawn_km":0.975}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.429772,23.247931],[77.429394,23.248194],[77.428946,23.248499],[77.428237,23.248986],[77.42806,23.24911],[77.427609,23.249422],[77.427495,23.2495],[77.426917,23.249894],[77.42666,23.250079],[77.42632,23.250311]]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"segment","piece":8,"kind":"track","from":"Subhash Nagar","to":"OpenStreetMap way 1460258845 ends","source":"OpenStreetMap contributors (finished track): ways 1310633007, 1460258845","structure":null,"estimated":true,"basis":"osm","drawn_km":0.441}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.42632,23.250311],[77.426157,23.250446],[77.424376,23.251621]]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"segment","piece":9,"kind":"osm","from":"OpenStreetMap way 851749555 starts","to":"Pool Bogda","source":"OpenStreetMap contributors (works or proposal): way 851749555","structure":null,"estimated":true,"basis":"osm","drawn_km":0.246}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.424376,23.251621],[77.424238,23.251712],[77.424012,23.25188],[77.423058,23.252589],[77.419732,23.254698],[77.416093,23.257285]]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"segment","piece":10,"kind":"osm","from":"Pool Bogda","to":"Aish Bag Crossing","source":"OpenStreetMap contributors (works or proposal): way 851749555","structure":null,"estimated":true,"basis":"osm","drawn_km":1.055}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.416093,23.257285],[77.415183,23.257932],[77.413445,23.259134],[77.412351,23.260356],[77.412265,23.262663],[77.412187,23.263412],[77.412131,23.264043],[77.412018,23.264615],[77.411782,23.26495],[77.410642,23.265125]]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"segment","piece":11,"kind":"osm","from":"Aish Bag Crossing","to":"Bhopal Railway Station","source":"OpenStreetMap contributors (works or proposal): way 851749555","structure":null,"estimated":true,"basis":"osm","drawn_km":1.154}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.410642,23.265125],[77.409953,23.265231],[77.409491,23.265117],[77.40883,23.264717],[77.408067,23.264474],[77.40727,23.264324],[77.405613,23.264555],[77.403627,23.26528]]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"segment","piece":12,"kind":"osm","from":"Bhopal Railway Station","to":"Nadra Bus Stand","source":"OpenStreetMap contributors (works or proposal): way 851749555","structure":null,"estimated":true,"basis":"osm","drawn_km":0.756}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.403627,23.26528],[77.402694,23.26562],[77.401501,23.266029],[77.401029,23.266266],[77.400665,23.266778],[77.400643,23.267527],[77.400922,23.269045],[77.40148,23.271233],[77.401707,23.271798]]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"segment","piece":13,"kind":"osm","from":"Nadra Bus Stand","to":"Sindhi Colony","source":"OpenStreetMap contributors (works or proposal): way 851749555","structure":null,"estimated":true,"basis":"osm","drawn_km":0.927}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.401707,23.271798],[77.401845,23.27214],[77.402188,23.273441],[77.402875,23.275708],[77.403218,23.276812],[77.403251,23.277052],[77.403733,23.280596],[77.403736,23.280719]]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"segment","piece":14,"kind":"osm","from":"Sindhi Colony","to":"DIG Bungalow","source":"OpenStreetMap contributors (works or proposal): way 851749555","structure":null,"estimated":true,"basis":"osm","drawn_km":1.016}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.403736,23.280719],[77.403776,23.282173],[77.403218,23.284065],[77.403138,23.285277],[77.403089,23.2858],[77.403316,23.288687],[77.403347,23.289071],[77.403424,23.290244]]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"segment","piece":15,"kind":"osm","from":"DIG Bungalow","to":"Krishi Mandi","source":"OpenStreetMap contributors (works or proposal): way 851749555","structure":null,"estimated":true,"basis":"osm","drawn_km":1.068}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.403424,23.290244],[77.40369,23.294275],[77.404303,23.301854]]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"segment","piece":16,"kind":"osm","from":"Krishi Mandi","to":"Karond Circle","source":"OpenStreetMap contributors (works or proposal): way 851749555","structure":null,"estimated":true,"basis":"osm","drawn_km":1.294}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.456049,23.2098432]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"station","name":"AIIMS","order":1,"name_source":[{"id":"sia2024","title":"MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/204260112.pdf"},{"id":"eia2020","title":"MPMRCL: Environmental Impact Assessment and Environmental Management Plan, MRTS Bhopal Metro Rail Project (2020), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/123581285.pdf"},{"id":"awarded","title":"MPMRCL: Awarded Tenders","url":"https://mpmetrorail.com/awarded-tenders"},{"id":"about","title":"MPMRCL: About Bhopal Metro","url":"https://mpmetrorail.com/about-bhopal"}],"position_source":"OpenStreetMap node/7944284573 (station/subway, named “AIIMS”)","confidence":"osm","chainage_km":0.0,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.4510393,23.2164843]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"station","name":"Alkapuri","order":2,"name_source":[{"id":"sia2024","title":"MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/204260112.pdf"},{"id":"eia2020","title":"MPMRCL: Environmental Impact Assessment and Environmental Management Plan, MRTS Bhopal Metro Rail Project (2020), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/123581285.pdf"},{"id":"awarded","title":"MPMRCL: Awarded Tenders","url":"https://mpmetrorail.com/awarded-tenders"}],"position_source":"OpenStreetMap node/7944284568 (station/subway, named “Alkapuri”)","confidence":"osm","chainage_km":1.04,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.4432707,23.216162]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"station","name":"Habib Ganj Naka","order":3,"name_source":[{"id":"sia2024","title":"MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/204260112.pdf"},{"id":"awarded","title":"MPMRCL: Awarded Tenders","url":"https://mpmetrorail.com/awarded-tenders"}],"position_source":"OpenStreetMap node/7944284567 (station/subway, named “DRM Office”)","confidence":"osm","chainage_km":1.838,"interchange":[],"note":"\"Habibganj Naka\" in awarded (BH-02); named \"DRM Office\" on OpenStreetMap (old_name \"Habib Ganj Naka Station\")"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.4383506,23.2212714]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"station","name":"Rani Kamalapati Railway Station","order":4,"name_source":[{"id":"sia2024","title":"MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/204260112.pdf"}],"position_source":"OpenStreetMap node/7944284578 (station/subway, named “Rani Kamalapati Railway Station”)","confidence":"osm","chainage_km":2.672,"interchange":[],"note":"\"Habibganj\" in awarded (BH-02), the railway station's old name"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.4352055,23.2276529]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"station","name":"MP Nagar","order":5,"name_source":[{"id":"sia2024","title":"MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/204260112.pdf"},{"id":"eia2020","title":"MPMRCL: Environmental Impact Assessment and Environmental Management Plan, MRTS Bhopal Metro Rail Project (2020), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/123581285.pdf"}],"position_source":"OpenStreetMap node/7944284579 (station/subway, named “MP Nagar”)","confidence":"osm","chainage_km":3.449,"interchange":[],"note":"\"M.P Nagar Zone-1\" in awarded (BH-02)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.4316668,23.2324642]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"station","name":"DB City Mall","order":6,"name_source":[{"id":"sia2024","title":"MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/204260112.pdf"},{"id":"eia2020","title":"MPMRCL: Environmental Impact Assessment and Environmental Management Plan, MRTS Bhopal Metro Rail Project (2020), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/123581285.pdf"},{"id":"awarded","title":"MPMRCL: Awarded Tenders","url":"https://mpmetrorail.com/awarded-tenders"}],"position_source":"OpenStreetMap node/7944284563 (station/subway, named “Board Office Chauraha”)","confidence":"osm","chainage_km":4.104,"interchange":[],"note":"named \"Board Office Chauraha\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.4315823,23.2402447]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"station","name":"Kendriya Vidyalaya","order":7,"name_source":[{"id":"sia2024","title":"MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/204260112.pdf"},{"id":"eia2020","title":"MPMRCL: Environmental Impact Assessment and Environmental Management Plan, MRTS Bhopal Metro Rail Project (2020), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/123581285.pdf"},{"id":"awarded","title":"MPMRCL: Awarded Tenders","url":"https://mpmetrorail.com/awarded-tenders"}],"position_source":"OpenStreetMap node/7944284557 (station/subway, named “Kendriya Vidyalaya”)","confidence":"osm","chainage_km":5.034,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.429998,23.2477971]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"station","name":"Subhash Nagar","order":8,"name_source":[{"id":"sia2024","title":"MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/204260112.pdf"},{"id":"eia2020","title":"MPMRCL: Environmental Impact Assessment and Environmental Management Plan, MRTS Bhopal Metro Rail Project (2020), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/123581285.pdf"},{"id":"awarded","title":"MPMRCL: Awarded Tenders","url":"https://mpmetrorail.com/awarded-tenders"}],"position_source":"OpenStreetMap node/7944284569 (station/subway, named “Subhash Nagar”)","confidence":"osm","chainage_km":6.014,"interchange":[],"note":"\"Subhash Nagar underpass\" in sia2024"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.4244582,23.2513123]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"station","name":"Pool Bogda","order":9,"name_source":[{"id":"sia2024","title":"MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/204260112.pdf"},{"id":"eia2020","title":"MPMRCL: Environmental Impact Assessment and Environmental Management Plan, MRTS Bhopal Metro Rail Project (2020), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/123581285.pdf"},{"id":"awarded","title":"MPMRCL: Awarded Tenders","url":"https://mpmetrorail.com/awarded-tenders"}],"position_source":"OpenStreetMap node/7944284564 (construction:railway=station, named “Bogda Pul”)","confidence":"osm","chainage_km":6.705,"interchange":["Blue Line"],"note":"\"a Passenger Interchange station between Orange and Blue line\" (awarded, BH-03)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.416311,23.2571712]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"station","name":"Aish Bag Crossing","order":10,"name_source":[{"id":"sia2024","title":"MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/204260112.pdf"},{"id":"eia2020","title":"MPMRCL: Environmental Impact Assessment and Environmental Management Plan, MRTS Bhopal Metro Rail Project (2020), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/123581285.pdf"}],"position_source":"OpenStreetMap node/7944284574 (construction:railway=station, named “Aish Bagh Crossing”)","confidence":"osm","chainage_km":7.761,"interchange":[],"note":"\"Aishbagh Crossing\" in eia2020"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.4108607,23.2651354]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"station","name":"Bhopal Railway Station","order":11,"name_source":[{"id":"sia2024","title":"MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/204260112.pdf"},{"id":"awarded","title":"MPMRCL: Awarded Tenders","url":"https://mpmetrorail.com/awarded-tenders"}],"position_source":"OpenStreetMap node/7944284570 (construction:railway=station, named “Bhopal Junction”)","confidence":"osm","chainage_km":8.915,"interchange":[],"note":"underground; \"Bhopal Junction\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.4038655,23.2652931]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"station","name":"Nadra Bus Stand","order":12,"name_source":[{"id":"sia2024","title":"MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/204260112.pdf"},{"id":"eia2020","title":"MPMRCL: Environmental Impact Assessment and Environmental Management Plan, MRTS Bhopal Metro Rail Project (2020), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/123581285.pdf"}],"position_source":"OpenStreetMap node/7944284580 (construction:railway=station, named “Nandra Bus Stand”)","confidence":"osm","chainage_km":9.676,"interchange":[],"note":"underground; \"Nandra Bus Stand\" in eia2020, awarded (BH-04) and on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.4016339,23.2716405]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"station","name":"Sindhi Colony","order":13,"name_source":[{"id":"sia2024","title":"MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/204260112.pdf"},{"id":"eia2020","title":"MPMRCL: Environmental Impact Assessment and Environmental Management Plan, MRTS Bhopal Metro Rail Project (2020), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/123581285.pdf"}],"position_source":"OpenStreetMap node/7944284575 (construction:railway=station, named “Sindhi Colony”)","confidence":"osm","chainage_km":10.603,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.403733,23.2805962]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"station","name":"DIG Bungalow","order":14,"name_source":[{"id":"sia2024","title":"MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/204260112.pdf"},{"id":"eia2020","title":"MPMRCL: Environmental Impact Assessment and Environmental Management Plan, MRTS Bhopal Metro Rail Project (2020), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/123581285.pdf"}],"position_source":"OpenStreetMap node/7944284558 (construction:railway=station, named “DIG Bungalow”)","confidence":"osm","chainage_km":11.621,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.4033932,23.2901752]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"station","name":"Krishi Mandi","order":15,"name_source":[{"id":"sia2024","title":"MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/204260112.pdf"}],"position_source":"OpenStreetMap node/7944284559 (construction:railway=station, named “Krishi Upaj Mandi”)","confidence":"osm","chainage_km":12.694,"interchange":[],"note":"\"Krishi Upaj Mandi\" in eia2020 and on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.4042939,23.3018495]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"station","name":"Karond Circle","order":16,"name_source":[{"id":"eia2020","title":"MPMRCL: Environmental Impact Assessment and Environmental Management Plan, MRTS Bhopal Metro Rail Project (2020), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/123581285.pdf"},{"id":"about","title":"MPMRCL: About Bhopal Metro","url":"https://mpmetrorail.com/about-bhopal"}],"position_source":"OpenStreetMap node/7944284554 (construction:railway=station, named “Karond Circle”)","confidence":"osm","chainage_km":13.995,"interchange":[],"note":"\"Karond\" in sia2024"}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.455607,23.210819],[77.455584,23.210869],[77.455532,23.211002],[77.455489,23.211124],[77.455462,23.211215],[77.455441,23.211337],[77.455426,23.211428],[77.455417,23.211518],[77.455407,23.211643],[77.455399,23.211792],[77.455366,23.212364],[77.455324,23.213051],[77.455313,23.213243],[77.455288,23.213717],[77.455287,23.213975],[77.455286,23.214984],[77.455285,23.215376],[77.455281,23.215611],[77.455276,23.215731],[77.455256,23.215846],[77.455219,23.215959],[77.455162,23.216088],[77.45508,23.216223],[77.454914,23.216416],[77.45482,23.216487],[77.454724,23.216552],[77.454603,23.216619],[77.454486,23.216668],[77.454354,23.216707],[77.454234,23.216731],[77.454085,23.216742],[77.453977,23.21674],[77.453851,23.216731],[77.453565,23.216692],[77.453109,23.21661],[77.452834,23.216571],[77.452621,23.216551],[77.452192,23.216532],[77.451816,23.216519],[77.451038,23.216499],[77.450626,23.216489],[77.450259,23.216479],[77.449815,23.216464],[77.449371,23.216445],[77.448846,23.216423],[77.448224,23.216397],[77.44737,23.21636],[77.446536,23.216323],[77.445769,23.216291],[77.444836,23.216248],[77.444018,23.216213],[77.44327,23.216182],[77.442849,23.216165],[77.442526,23.216152],[77.442157,23.216132],[77.442039,23.216134],[77.441909,23.21614],[77.4418,23.216154],[77.441674,23.216177],[77.441607,23.216195],[77.441454,23.216252],[77.441311,23.216317],[77.441195,23.216385],[77.441077,23.216472],[77.440985,23.216554],[77.440869,23.216685],[77.440804,23.216772],[77.440751,23.216857],[77.440716,23.216914],[77.44038,23.217545],[77.43991,23.218435],[77.439526,23.219141],[77.439188,23.219745],[77.438688,23.220671],[77.438371,23.22128],[77.438198,23.221611],[77.438015,23.221961],[77.437553,23.222857],[77.437151,23.223664],[77.436742,23.224478],[77.43633,23.225313],[77.436049,23.225903],[77.435877,23.226271],[77.435512,23.227053],[77.435223,23.227658],[77.435075,23.227969],[77.434921,23.228293],[77.434467,23.229243],[77.434399,23.229379],[77.434286,23.229586],[77.434155,23.229803],[77.434046,23.229968],[77.433969,23.230069],[77.433888,23.230176],[77.433802,23.230285],[77.433707,23.230394],[77.433617,23.230495],[77.433489,23.23063],[77.433208,23.230917],[77.433014,23.23111],[77.432821,23.231313],[77.432439,23.231702],[77.432184,23.231965],[77.431682,23.232477],[77.43145,23.232713],[77.431202,23.232967],[77.430809,23.233376],[77.430652,23.233551],[77.430538,23.233722],[77.430436,23.233889],[77.430333,23.234112],[77.430252,23.234328],[77.430199,23.234522],[77.430171,23.234731],[77.43016,23.234938],[77.430157,23.235129],[77.430181,23.235358],[77.430225,23.235576],[77.430271,23.23576],[77.431144,23.238678],[77.43142,23.239587],[77.431606,23.240239],[77.431683,23.24051],[77.431792,23.240892],[77.431999,23.241577],[77.432253,23.242399],[77.432419,23.242968],[77.432597,23.243571],[77.432738,23.244097],[77.432808,23.244332],[77.432835,23.244443],[77.432869,23.244617],[77.432877,23.244711],[77.432877,23.244776],[77.432877,23.244825],[77.432867,23.24491],[77.432854,23.244978],[77.432838,23.245057],[77.432819,23.245115],[77.432794,23.245174],[77.432766,23.245229],[77.432743,23.245275],[77.43271,23.245336],[77.432651,23.245421],[77.432597,23.245487],[77.432487,23.245606],[77.431911,23.246219],[77.431474,23.246717],[77.431382,23.246817],[77.431342,23.246858],[77.43129,23.246904],[77.431209,23.246973],[77.431083,23.247068],[77.430889,23.24721],[77.430594,23.247411],[77.430018,23.247763]]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"package","code":"PKG-01","title":"AIIMS to Subhash Nagar: 6.225 km of viaduct (stations excluded) and the ramps to the depot","from":"AIIMS","to":"Subhash Nagar","from_name":"AIIMS","to_name":"Subhash Nagar","from_km":0.0,"to_km":6.014,"drawn_km":6.014,"record_km":6.225,"contractor":"Dilip Buildcon","record":"tmrg:441f459e49","kind":"elevated","stations":["AIIMS","Alkapuri","Habib Ganj Naka","Rani Kamalapati Railway Station","MP Nagar","DB City Mall","Kendriya Vidyalaya","Subhash Nagar"],"source":[{"id":"awarded","title":"MPMRCL: Awarded Tenders","url":"https://mpmetrorail.com/awarded-tenders"},{"id":"pkg","title":"Our package records (config/metro_packages.toml: the Bhopal contract table of The Metro Rail Guy, tier \"specialist\"): package titles and contractors, text only","url":null}]}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.455607,23.210819],[77.455584,23.210869],[77.455532,23.211002],[77.455489,23.211124],[77.455462,23.211215],[77.455441,23.211337],[77.455426,23.211428],[77.455417,23.211518],[77.455407,23.211643],[77.455399,23.211792],[77.455366,23.212364],[77.455324,23.213051],[77.455313,23.213243],[77.455288,23.213717],[77.455287,23.213975],[77.455286,23.214984],[77.455285,23.215376],[77.455281,23.215611],[77.455276,23.215731],[77.455256,23.215846],[77.455219,23.215959],[77.455162,23.216088],[77.45508,23.216223],[77.454914,23.216416],[77.45482,23.216487],[77.454724,23.216552],[77.454603,23.216619],[77.454486,23.216668],[77.454354,23.216707],[77.454234,23.216731],[77.454085,23.216742],[77.453977,23.21674],[77.453851,23.216731],[77.453565,23.216692],[77.453109,23.21661],[77.452834,23.216571],[77.452621,23.216551],[77.452192,23.216532],[77.451816,23.216519],[77.451038,23.216499],[77.450626,23.216489],[77.450259,23.216479],[77.449815,23.216464],[77.449371,23.216445],[77.448846,23.216423],[77.448224,23.216397],[77.44737,23.21636],[77.446536,23.216323],[77.445769,23.216291],[77.444836,23.216248],[77.444018,23.216213],[77.44327,23.216182],[77.442849,23.216165],[77.442526,23.216152],[77.442157,23.216132],[77.442039,23.216134],[77.441909,23.21614],[77.4418,23.216154],[77.441674,23.216177],[77.441607,23.216195],[77.441454,23.216252],[77.441311,23.216317],[77.441195,23.216385],[77.441077,23.216472],[77.440985,23.216554],[77.440869,23.216685],[77.440804,23.216772],[77.440751,23.216857],[77.440716,23.216914],[77.44038,23.217545],[77.43991,23.218435],[77.439526,23.219141],[77.439188,23.219745],[77.438688,23.220671],[77.438371,23.22128],[77.438198,23.221611],[77.438015,23.221961],[77.437553,23.222857],[77.437151,23.223664],[77.436742,23.224478],[77.43633,23.225313],[77.436049,23.225903],[77.435877,23.226271],[77.435512,23.227053],[77.435223,23.227658],[77.435075,23.227969],[77.434921,23.228293],[77.434467,23.229243],[77.434399,23.229379],[77.434286,23.229586],[77.434155,23.229803],[77.434046,23.229968],[77.433969,23.230069],[77.433888,23.230176],[77.433802,23.230285],[77.433707,23.230394],[77.433617,23.230495],[77.433489,23.23063],[77.433208,23.230917],[77.433014,23.23111],[77.432821,23.231313],[77.432439,23.231702],[77.432184,23.231965],[77.431682,23.232477],[77.43145,23.232713],[77.431202,23.232967],[77.430809,23.233376],[77.430652,23.233551],[77.430538,23.233722],[77.430436,23.233889],[77.430333,23.234112],[77.430252,23.234328],[77.430199,23.234522],[77.430171,23.234731],[77.43016,23.234938],[77.430157,23.235129],[77.430181,23.235358],[77.430225,23.235576],[77.430271,23.23576],[77.431144,23.238678],[77.43142,23.239587],[77.431606,23.240239],[77.431683,23.24051],[77.431792,23.240892],[77.431999,23.241577],[77.432253,23.242399],[77.432419,23.242968],[77.432597,23.243571],[77.432738,23.244097],[77.432808,23.244332],[77.432835,23.244443],[77.432869,23.244617],[77.432877,23.244711],[77.432877,23.244776],[77.432877,23.244825],[77.432867,23.24491],[77.432854,23.244978],[77.432838,23.245057],[77.432819,23.245115],[77.432794,23.245174],[77.432766,23.245229],[77.432743,23.245275],[77.43271,23.245336],[77.432651,23.245421],[77.432597,23.245487],[77.432487,23.245606],[77.431911,23.246219],[77.431474,23.246717],[77.431382,23.246817],[77.431342,23.246858],[77.43129,23.246904],[77.431209,23.246973],[77.431083,23.247068],[77.430889,23.24721],[77.430594,23.247411],[77.430018,23.247763]]},"properties":{"metro_line":"mpmrcl-bhopal-orange-line","line":"orange","agency":"MPMRCL","corridor":"bhopal-metro-lines","corridor_name":"Orange Line: AIIMS – Karond Circle","feature":"package","code":"BH-02","title":"AIIMS to Subhash Nagar: the 8 elevated stations","from":"AIIMS","to":"Subhash Nagar","from_name":"AIIMS","to_name":"Subhash Nagar","from_km":0.0,"to_km":6.014,"drawn_km":6.014,"record_km":null,"contractor":"URC Construction","record":"tmrg:76fbf70bdb","kind":"elevated","stations":["AIIMS","Alkapuri","Habib Ganj Naka","Rani Kamalapati Railway Station","MP Nagar","DB City Mall","Kendriya Vidyalaya","Subhash Nagar"],"source":[{"id":"awarded","title":"MPMRCL: Awarded Tenders","url":"https://mpmetrorail.com/awarded-tenders"},{"id":"pkg","title":"Our package records (config/metro_packages.toml: the Bhopal contract table of The Metro Rail Guy, tier \"specialist\"): package titles and contractors, text only","url":null}]}}
+ ]
+}

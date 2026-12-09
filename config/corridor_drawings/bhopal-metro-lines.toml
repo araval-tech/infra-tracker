@@ -1,0 +1,163 @@
+# Bhopal Metro, Phase 1, mapped station by station (src/infra_tracker/corridor_mapped.py), the way the owner approved
+# for Delhi's Golden Line. Published under the owner's go of 9 December 2026 (both lines pass the length check and
+# every station has its official name). Replaces the traced line of bhopal-metro.toml (held back since 9 December
+# 2026).
+#
+# Names and order: MPMRCL's Final Social Impact Assessment and Resettlement Action Plan (2024) and its Environmental
+# Impact Assessment (2020), both disclosed by the European Investment Bank, which lends to the project: each lists
+# every station of both lines with its chainage. MPMRCL's own awarded-tenders page names the contract packages.
+# Positions: OpenStreetMap station nodes matched by hand to the official names and order. East of Prabhat Square the
+# Blue Line's nodes do not follow the official order (OpenStreetMap's "JK Road" lies before the two Govindpura stations
+# it does not map): those five stations are placed at the official distances between them, after Prabhat Square (an
+# estimate). Note that the official chainages from Prabhat Square to Ratnagiri Tiraha (4.83 km) are shorter than the
+# straight line between the two squares (about 5.2 km); the last stretch takes the difference. Lines: the
+# OpenStreetMap ways of each line (finished track from AIIMS to Subhash Nagar, works beyond, and the Blue Line's
+# works). No agency drawing with coordinates is public: MPMRCL's route map is under /uploads/, which its robots.txt
+# closes to crawlers.
+#
+# The Orange Line is drawn but does not show: OpenStreetMap maps its open stretch (AIIMS - Subhash Nagar) as a route,
+# and a mapped drawing does not replace a route (corridor_lines.merge).
+id = "bhopal-metro-lines"
+title = "Bhopal Metro Phase 1, station by station"
+city = "Bhopal"
+area = "bhopal"
+system = "bhopal-metro"
+agency = "MPMRCL"
+method = "stations"
+names_credit = "MPMRCL (its Social Impact Assessment of 2024, its EIA of 2020 and its awarded tenders)"
+out = "data/corridors/bhopal-metro-lines.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "sia2024"
+title = "MPMRCL: Final Social Impact Assessment and Resettlement Action Plan for Bhopal Metro Rail Project (2024), disclosed by the European Investment Bank"
+date = "2024-04-08"
+url = "https://www.eib.org/attachments/registers/204260112.pdf"
+where = "Table 1.1: \"Orange Line AIIMS to Karond Square ... Total – 16 ... Total - 16.564\", \"Blue Line Bhadbada Square to Ratnagiri Tiraha Total – 14 Total – 14.146\"; section 1.2: \"16.564 km in length\"; section 1.3: \"route length is 14.164 km\"; Table 1.2 (Orange Line: 20+368 AIIMS, 21+541 Alkapuri, 22+326 Habib Ganj Naka, 23+160 Rani Kamalapati Railway Station, 23+953 MP Nagar, 24+600 DB City Mall, 25+515 Kendriya Vidyalaya, 26+514 Subhash Nagar underpass, 27+210 Pool Bogda, 28+015 Aish Bag Crossing, 29+484 Bhopal Railway Station, 30+334 Nadra Bus Stand, 32+116 Sindhi colony, 33+116 DIG Bungalow, 34+306 Krishi Mandi, 35+758 Karond); Table 1.3 (Blue Line: 50+278 Bhadbhada Square, 51+679 Depot Square, 52+355 Jawahar Chowk, 53+062 Roshanpura Square, 54+137 Minto Hall, 54+900 Parade Ground, 56+364 Pool Bogda, 57+52 Prabhat Square, 58+161 Govindpura, 58+954 Govindpura Ind. Area, 60+147 JK Roads, 60+952 Indrapuri, 61+682 Piplani, 62+354 Ratnagiri Tiraha)"
+
+[[sources]]
+id = "pib2018"
+title = "PIB, 3 October 2018: Boost to Metro Rail connectivity in Bhopal (the Cabinet's approval)"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1548397"
+where = "\"Karond Circle to AIIMS (14.99 Km)\", \"Bhadbhada Square to RatnagiriTiraha (12.88 Km)\""
+
+[[sources]]
+id = "eia2020"
+title = "MPMRCL: Environmental Impact Assessment and Environmental Management Plan, MRTS Bhopal Metro Rail Project (2020), disclosed by the European Investment Bank"
+date = "2020-09-01"
+url = "https://www.eib.org/attachments/registers/123581285.pdf"
+where = "Table 3-2, List of Stations in Red Line (the Blue Line): \"6 LILLY TAKIES 54+900\", \"11 J K ROAD 60+147\"; section 3.3.2.2: \"The Roshanpura square station is the crossing station to Line 1 and 4 and Pul Bogda station to Purple Line and 3\"; Table 3-1, List of Stations in Purple Line (the Orange Line): \"15 KRISHI UPAJ MANDI 34+306\", \"16 KAROND CIRCLE 35+758\""
+
+[[sources]]
+id = "awarded"
+title = "MPMRCL: Awarded Tenders"
+url = "https://mpmetrorail.com/awarded-tenders"
+where = "Package BH-05: \"Part Design and Construction of elevated Viaduct, thirteen (13) elevated Metro Rail Stations (excluding an Elevated Passenger Interchange Metro Rail Station), between Chainages 50+000 and 62+915, and access to Depot between Chainages 00+143 and 01+080 for Blue Line\" (M/s Afcons Infrastructure Limited, 14-12-2024); BH-03: \"Six (6) Elevated Metro Rail Stations viz Pul Bogda (a Passenger Interchange station between Orange and Blue line)\" (URC Construction); BH-02: \"Eight (8) Elevated Metro Rail Stations ... (AIIMS, Alkapuri, Habibganj Naka, Habibganj, M.P Nagar Zone-1, DB City Mall, Kendriya Vidyalaya and Subhash Nagar)\" (URC Construction, 12-11-2021); Package 01/01: \"Design and Construction of Elevated Viaduct of Length 6.225 Km Between AIIMS and Subhash Nagar (Excluding Stations) including entry and exit ramp to Depot\" (Dilip Buildcon, 04-10-2018)"
+
+[[sources]]
+id = "about"
+title = "MPMRCL: About Bhopal Metro"
+url = "https://mpmetrorail.com/about-bhopal"
+where = "\"Line-2 (Orange Line): Karond Circle – AIIMS\", \"Line-5 (Blue Line): Bhadbhada Square – Ratnagiri Tiraha\""
+
+[[sources]]
+id = "pkg"
+title = "Our package records (config/metro_packages.toml: the Bhopal contract table of The Metro Rail Guy, tier \"specialist\"): package titles and contractors, text only"
+where = "BH-05 \"Construction of 12.91 km Blue Line's viaduct and 13 elevated stations\" (Afcons Infrastructure); PKG-01 \"Construction of Line-2's 6.225 km viaduct from AIIMS to Subhash Nagar\" (Dilip Buildcon); BH-02 \"Construction of 8 elevated stations on Line-2 between AIIMS – Subhash Nagar\" (URC Construction)"
+
+# ------------------------------------------------------------------------------------------------ Blue Line (Line 5)
+[[lines]]
+id = "blue"
+name = "Blue Line: Bhadbhada Square – Ratnagiri Tiraha"
+metro_line = "mpmrcl-bhopal-blue-line"
+official_km = 12.88
+km_source = "pib2018"
+# the length our records show for the line (the Cabinet's, also the 2020 EIA's); the 2024 SIA gives 14.146 km "as per
+# PPR" (Table 1.1; 14.164 in its text), BH-05 builds chainage 50+000 to 62+915. The line's works as OpenStreetMap
+# contributors map them: one way, Bhadbhada Square to Ratnagiri Tiraha, tagged a tunnel by mistake (the whole line is
+# elevated, sia2024 Table 1.1).
+osm_ways = [851749556]
+structure = "elevated"
+
+stations = [
+  { name = "Bhadbhada Square", source = ["sia2024", "eia2020", "about"], osm = "node/7944284562" },
+  { name = "Depot Square", source = ["sia2024", "eia2020"], osm = "node/7944284566" },
+  { name = "Jawahar Chowk", source = ["sia2024", "eia2020"], osm = "node/7944284556" },
+  { name = "Roshanpura Square", source = ["sia2024", "eia2020"], osm = "node/7944284561", note = "\"the crossing station to Line 1 and 4\" (eia2020), lines not yet sanctioned" },
+  { name = "Minto Hall", source = ["sia2024", "eia2020"], osm = "node/7944284577" },
+  { name = "Parade Ground", source = ["sia2024"], osm = "node/7944284555", note = "\"Lilly Takies\" at the same chainage, 54+900, in eia2020; \"Lily Talkies\" on OpenStreetMap" },
+  { name = "Pool Bogda", source = ["sia2024", "eia2020", "awarded"], osm = "node/7944284564", interchange = ["Orange Line"], note = "\"a Passenger Interchange station between Orange and Blue line\" (awarded, BH-03); \"Bogda Pul\" on OpenStreetMap" },
+  { name = "Prabhat Square", source = ["sia2024", "eia2020"], osm = "node/7944284572" },
+  { name = "Govindpura", source = ["sia2024", "eia2020"], between = true, after_km = 0.641, after_source = ["sia2024"], note = "no station of this name on OpenStreetMap: at the official distance after Prabhat Square (chainages 57+520 and 58+161)" },
+  { name = "Govindpura Ind. Area", source = ["sia2024", "eia2020"], between = true, after_km = 0.793, after_source = ["sia2024"], note = "no station of this name on OpenStreetMap: at the official distance after Govindpura (58+161 to 58+954)" },
+  { name = "JK Road", source = ["eia2020", "sia2024"], between = true, after_km = 1.193, after_source = ["sia2024"], note = "\"J K ROAD\" in eia2020, \"JK Roads\" in sia2024. OpenStreetMap's \"JK Road\" station node (node/7944284576) lies west of the Govindpura stations, against the official order: placed at the official distance after Govindpura Ind. Area (58+954 to 60+147) instead" },
+  { name = "Indrapuri", source = ["sia2024", "eia2020"], between = true, after_km = 0.805, after_source = ["sia2024"], note = "OpenStreetMap's \"Indrapuri\" node (node/7944284565) is about 1 km short of the official chainage: placed at the official distance after JK Road (60+147 to 60+952)" },
+  { name = "Piplani", source = ["sia2024", "eia2020"], between = true, after_km = 0.730, after_source = ["sia2024"], note = "placed like the stations before it, at the official distance after Indrapuri (60+952 to 61+682); OpenStreetMap's node/7944284571 is 0.3 km off it" },
+  { name = "Ratnagiri Tiraha", source = ["sia2024", "eia2020", "about"], osm = "node/7944284560" },
+]
+
+[[lines.packages]]
+code = "BH-05"
+from = "Bhadbhada Square"
+to = "Ratnagiri Tiraha"
+title = "Blue Line: viaduct and 13 elevated stations, chainage 50+000 to 62+915 (Pool Bogda, the interchange, is BH-03's), and the access to the depot"
+km = 12.915
+contractor = "Afcons Infrastructure"
+record = "tmrg:68badc45fe"
+kind = "elevated"
+not_stations = ["Pool Bogda"]
+source = ["awarded", "pkg"]
+
+# ------------------------------------------------------------------------------------------------ Orange Line (Line 2)
+[[lines]]
+id = "orange"
+name = "Orange Line: AIIMS – Karond Circle"
+metro_line = "mpmrcl-bhopal-orange-line"
+official_km = 14.99
+km_source = "pib2018"
+# the length our records show for the line (the Cabinet's, also the 2020 EIA's: 1.79 km underground); the 2024 SIA
+# gives 16.564 km with 3.39 km underground, a realignment OpenStreetMap's works way may not follow. Finished track (one
+# track) from AIIMS to Subhash Nagar, the viaduct on to Pool Bogda, then the works to Karond Circle as OpenStreetMap
+# contributors map them (the underground section by Bhopal station included).
+osm_ways = [1310633007, 1460258845, 851749555]
+structure = "elevated"
+
+stations = [
+  { name = "AIIMS", source = ["sia2024", "eia2020", "awarded", "about"], osm = "node/7944284573" },
+  { name = "Alkapuri", source = ["sia2024", "eia2020", "awarded"], osm = "node/7944284568" },
+  { name = "Habib Ganj Naka", source = ["sia2024", "awarded"], osm = "node/7944284567", note = "\"Habibganj Naka\" in awarded (BH-02); named \"DRM Office\" on OpenStreetMap (old_name \"Habib Ganj Naka Station\")" },
+  { name = "Rani Kamalapati Railway Station", source = ["sia2024"], osm = "node/7944284578", note = "\"Habibganj\" in awarded (BH-02), the railway station's old name" },
+  { name = "MP Nagar", source = ["sia2024", "eia2020"], osm = "node/7944284579", note = "\"M.P Nagar Zone-1\" in awarded (BH-02)" },
+  { name = "DB City Mall", source = ["sia2024", "eia2020", "awarded"], osm = "node/7944284563", note = "named \"Board Office Chauraha\" on OpenStreetMap" },
+  { name = "Kendriya Vidyalaya", source = ["sia2024", "eia2020", "awarded"], osm = "node/7944284557" },
+  { name = "Subhash Nagar", source = ["sia2024", "eia2020", "awarded"], osm = "node/7944284569", note = "\"Subhash Nagar underpass\" in sia2024" },
+  { name = "Pool Bogda", source = ["sia2024", "eia2020", "awarded"], osm = "node/7944284564", interchange = ["Blue Line"], note = "\"a Passenger Interchange station between Orange and Blue line\" (awarded, BH-03)" },
+  { name = "Aish Bag Crossing", source = ["sia2024", "eia2020"], osm = "node/7944284574", note = "\"Aishbagh Crossing\" in eia2020" },
+  { name = "Bhopal Railway Station", source = ["sia2024", "awarded"], osm = "node/7944284570", note = "underground; \"Bhopal Junction\" on OpenStreetMap" },
+  { name = "Nadra Bus Stand", source = ["sia2024", "eia2020"], osm = "node/7944284580", note = "underground; \"Nandra Bus Stand\" in eia2020, awarded (BH-04) and on OpenStreetMap" },
+  { name = "Sindhi Colony", source = ["sia2024", "eia2020"], osm = "node/7944284575" },
+  { name = "DIG Bungalow", source = ["sia2024", "eia2020"], osm = "node/7944284558" },
+  { name = "Krishi Mandi", source = ["sia2024"], osm = "node/7944284559", note = "\"Krishi Upaj Mandi\" in eia2020 and on OpenStreetMap" },
+  { name = "Karond Circle", source = ["eia2020", "about"], osm = "node/7944284554", note = "\"Karond\" in sia2024" },
+]
+
+[[lines.packages]]
+code = "PKG-01"
+from = "AIIMS"
+to = "Subhash Nagar"
+title = "AIIMS to Subhash Nagar: 6.225 km of viaduct (stations excluded) and the ramps to the depot"
+km = 6.225
+contractor = "Dilip Buildcon"
+record = "tmrg:441f459e49"
+kind = "elevated"
+source = ["awarded", "pkg"]
+
+[[lines.packages]]
+code = "BH-02"
+from = "AIIMS"
+to = "Subhash Nagar"
+title = "AIIMS to Subhash Nagar: the 8 elevated stations"
+contractor = "URC Construction"
+record = "tmrg:76fbf70bdb"
+kind = "elevated"
+source = ["awarded", "pkg"]

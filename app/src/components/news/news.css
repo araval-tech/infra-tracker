@@ -41,8 +41,11 @@
 }
 .nw-note { font-size: 14px; color: var(--muted); font-style: italic; margin: -4px 0 10px; }
 .nw-table { overflow-x: auto; margin: 4px 0 18px; }
-.nw-table table { border-collapse: collapse; min-width: 100%; font-size: 15.5px; font-variant-numeric: tabular-nums; }
-.nw-table th, .nw-table td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.nw-table table { border-collapse: collapse; min-width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
+.nw-table th, .nw-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+/* numbers and short cells stay on one line; long text cells (a stretch, a status) wrap */
+.nw-table td { white-space: nowrap; }
+.nw-table td.nw-wrap { white-space: normal; min-width: 12ch; }
 .nw-table th { font-size: 12.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .nw-signoff { font-style: italic; color: var(--ink-2); }
 .nw-sources { margin-top: 26px; font-size: 15px; }

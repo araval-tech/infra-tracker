@@ -20,7 +20,7 @@ export type NewsArticle = Omit<NewsRow, 'projects'> & {
   key_facts: {label: string; value: string}[];
   sources: {name: string; url: string; tier: string; date: string | null}[];
   sign_off: {text: string; href: string | null} | null;
-  pictures: {kind: string; src: string; caption: string}[];
+  pictures: {kind: string; src: string; caption: string; w?: number; h?: number}[];
   projects: {kind: string; id: string; href: string | null; name: string}[];
   draft_preview?: boolean;
 };

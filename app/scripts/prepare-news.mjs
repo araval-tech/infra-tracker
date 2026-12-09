@@ -66,4 +66,4 @@ ${items.join('\n')}
 </channel></rss>
 `;
 writeFileSync(join(PUB, 'rss.xml'), rss);
-console.log(`prepare-news: ${index.rows.length} approved article(s)${index.preview_drafts ? ' (LOCAL PREVIEW of drafts)' : ''}, ${images} share image(s), rss.xml`);
+console.log(`prepare-news: ${index.rows.length} article(s)${index.preview_drafts ? ' (LOCAL PREVIEW of drafts)' : ''}, ${images} share image(s), rss.xml`);

@@ -7,7 +7,7 @@ Writes, under <out>/news/ (contract "news 2.0", app/scripts/prepare-news.mjs rea
                     dek, image, projects}], by_project: {project id: [slug, ...]}} newest first
   s/<slug>.json     one article: the index row's fields plus lede, sections [{subhead, note, paragraphs, bullets, table}],
                     key_facts [{label, value}], sources [{name, url, tier, date}] (primary and official documents and
-                    our own pages only; never a news site), sign_off {text, href}, pictures [{kind, src, caption}],
+                    our own pages only; never a news site), sign_off {text, href}, pictures [{kind, src, caption, w, h}],
                     projects [{kind, id, href, name}]
   img/<id>-<kind>.svg  the article's pictures, drawn by news_pictures.py from our own data
 Nothing else: a draft, a rejected or a dropped article is never written. `--preview-drafts` (a local preview only,
@@ -16,6 +16,7 @@ never for the published bundle) writes the drafts whose last version passed its 
 from __future__ import annotations
 
 import json
+import re
 import shutil
 from datetime import date
 from pathlib import Path
@@ -66,7 +67,9 @@ def build(engine, ctx: Ctx, out_dir: Path, *, preview_drafts: bool = False, log=
         for k in order:
             name = f"{s['id']}-{k}.svg"
             (tmp / "img" / name).write_text(pics[k]["svg"], encoding="utf-8")
-            pictures.append({"kind": k, "src": f"data/news/img/{name}", "caption": pics[k]["caption"]})
+            m = re.search(r'viewBox="0 0 (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)"', pics[k]["svg"])
+            pictures.append({"kind": k, "src": f"data/news/img/{name}", "caption": pics[k]["caption"],
+                             "w": round(float(m.group(1))) if m else 1200, "h": round(float(m.group(2))) if m else 640})
         published = str(s.get("status_at") or "")[:10] if s["status"] == "approved" else date.today().isoformat()
         projects = [p for p in s.get("projects") or [] if p.get("href")]
         row = {"id": s["id"], "slug": slug, "type": s["type"], "type_label": LABEL.get(s["type"], s["type"]),

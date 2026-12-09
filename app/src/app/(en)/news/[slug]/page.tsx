@@ -64,7 +64,7 @@ export default async function Article({params}: {params: Promise<{slug: string; 
   const [hero, ...more] = a.pictures;
   const fig = (p: NewsArticle['pictures'][number]) => (
     <figure className="nw-fig" key={p.src}>
-      <img src={asset(p.src)} alt={p.caption} width={1200} height={640} loading="lazy" />
+      <img src={asset(p.src)} alt={p.caption} width={p.w ?? 1200} height={p.h ?? 640} loading={p === hero ? 'eager' : 'lazy'} />
       <figcaption>{p.caption}</figcaption>
     </figure>
   );
@@ -123,7 +123,7 @@ export default async function Article({params}: {params: Promise<{slug: string; 
                       {sec.table.rows.map((r, j) => (
                         <tr key={j}>
                           {r.map((c, k) => (
-                            <td key={k}>{c}</td>
+                            <td key={k} className={c.length > 18 && /[a-z]{3}/i.test(c) ? 'nw-wrap' : undefined}>{c}</td>
                           ))}
                         </tr>
                       ))}

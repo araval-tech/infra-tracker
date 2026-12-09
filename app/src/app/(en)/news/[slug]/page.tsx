@@ -64,7 +64,10 @@ export default async function Article({params}: {params: Promise<{slug: string; 
   const [hero, ...more] = a.pictures;
   const fig = (p: NewsArticle['pictures'][number]) => (
     <figure className="nw-fig" key={p.src}>
-      <img src={asset(p.src)} alt={p.caption} width={p.w ?? 1200} height={p.h ?? 640} loading={p === hero ? 'eager' : 'lazy'} />
+      {/* tap to open the picture full size (station names on a map are small at phone width) */}
+      <a href={asset(p.src)} target="_blank" rel="noopener">
+        <img src={asset(p.src)} alt={p.caption} width={p.w ?? 1200} height={p.h ?? 640} loading={p === hero ? 'eager' : 'lazy'} />
+      </a>
       <figcaption>{p.caption}</figcaption>
     </figure>
   );

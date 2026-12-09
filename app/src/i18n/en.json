@@ -3772,7 +3772,8 @@
       "metro": "Metro",
       "rail": "Rail",
       "tenders": "Tenders",
-      "firms": "Builders"
+      "firms": "Builders",
+      "news": "News"
     },
     "search": {
       "open": "Search",

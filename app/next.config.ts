@@ -1,4 +1,6 @@
 import type {NextConfig} from 'next';
+import {existsSync, readFileSync} from 'node:fs';
+import {join} from 'node:path';
 
 // Static export only: no server runtime. BASE_PATH lets the same build be served from a sub-path
 // (e.g. a preview host); SITE_URL is the public origin used for absolute Open Graph image URLs.
@@ -13,6 +15,11 @@ const exportDir = process.env.EXPORT_DIR;
 // an English-only build does not see them at all (`output: export` refuses a dynamic route with no pages).
 const locales = (process.env.NEXT_PUBLIC_LOCALES ?? 'en').trim() || 'en';
 const multi = locales.split(',').some((l) => l.trim() && l.trim() !== 'en');
+
+// News in the section bar only while there are approved articles: the count scripts/prepare-news.mjs wrote (it runs
+// before `next build` and `next dev`), as a flag the bar can read in the browser too
+const newsFile = join(process.cwd(), '.data', 'news.json');
+const newsCount = existsSync(newsFile) ? Number(JSON.parse(readFileSync(newsFile, 'utf8')).count ?? 0) : 0;
 
 const config: NextConfig = {
   output: 'export',
@@ -29,6 +36,7 @@ const config: NextConfig = {
     NEXT_PUBLIC_PREVIEW: exportDir === 'out-preview' ? '1' : '',
     NEXT_PUBLIC_SITE_URL: process.env.SITE_URL ?? 'http://localhost:4173',
     NEXT_PUBLIC_LOCALES: locales,
+    NEXT_PUBLIC_NEWS_ON: newsCount > 0 ? '1' : '',
   },
 };
 

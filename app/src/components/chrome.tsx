@@ -15,7 +15,7 @@ import {date} from '@/i18n';
 import {REPO_URL} from '@/lib/paths';
 import {CONSENT_ON} from '@/lib/analytics';
 import {SUPPORT_ON} from '@/lib/support';
-import {SECTIONS, sectionOf, type Sec} from '@/lib/sections';
+import {SECTIONS, NEWS_ON, sectionOf, type Sec} from '@/lib/sections';
 import {CookieSettings} from './consent/consent';
 import type {MenuItem} from './lang/lang-menu';
 import {ReportLink} from './lang/report-link';
@@ -57,6 +57,12 @@ const ICON: Record<Sec, React.ReactNode> = {
     </>
   ),
   firms: <path d="M4 21V9.5l6-3V21M10 21V3.5l10 4V21M2.5 21h19M13.5 10.5h3M13.5 14h3M13.5 17.5h3" />,
+  news: (
+    <>
+      <path d="M4 5.5h13V19a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 19Z" />
+      <path d="M17 9h3v10a1.5 1.5 0 0 1-3 0M7 9h7M7 12.5h7M7 16h4" />
+    </>
+  ),
 };
 function SecIcon({sec}: {sec: Sec}) {
   return (
@@ -68,10 +74,12 @@ function SecIcon({sec}: {sec: Sec}) {
 
 function Sections({t, here, className}: {t: T; here?: HereProps; className: string}) {
   const cur = here ? sectionOf(here.path) : null;
+  // News only while there are approved articles (the news export's count, read at build time)
+  const shown = NEWS_ON ? SECTIONS : SECTIONS.filter((s) => s.sec !== 'news');
   return (
-    <nav className={className} aria-label={t('nav.label')}>
+    <nav className={className} aria-label={t('nav.label')} data-n={shown.length}>
       <ul>
-        {SECTIONS.map((s) => {
+        {shown.map((s) => {
           const label = t(s.label);
           const title = t(s.title);
           return (

@@ -186,11 +186,11 @@ html { scroll-padding-top: calc(var(--bar-h) + 12px); scroll-padding-bottom: cal
 .seg-pill { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--seg-on); box-shadow: var(--seg-ring); opacity: 0; }
 .seg-ico { display: none; width: 20px; height: 20px; flex: none; }
 :is(html[data-sec='highways'] .seg[data-sec='highways'], html[data-sec='metro'] .seg[data-sec='metro'], html[data-sec='rail'] .seg[data-sec='rail'],
-  html[data-sec='tenders'] .seg[data-sec='tenders'], html[data-sec='firms'] .seg[data-sec='firms'], html:not([data-sec]) .seg[aria-current]) {
+  html[data-sec='tenders'] .seg[data-sec='tenders'], html[data-sec='firms'] .seg[data-sec='firms'], html[data-sec='news'] .seg[data-sec='news'], html:not([data-sec]) .seg[aria-current]) {
   color: var(--seg-on-ink);
 }
 :is(html[data-sec='highways'] .seg[data-sec='highways'], html[data-sec='metro'] .seg[data-sec='metro'], html[data-sec='rail'] .seg[data-sec='rail'],
-  html[data-sec='tenders'] .seg[data-sec='tenders'], html[data-sec='firms'] .seg[data-sec='firms'], html:not([data-sec]) .seg[aria-current]) > .seg-pill {
+  html[data-sec='tenders'] .seg[data-sec='tenders'], html[data-sec='firms'] .seg[data-sec='firms'], html[data-sec='news'] .seg[data-sec='news'], html:not([data-sec]) .seg[aria-current]) > .seg-pill {
   opacity: 1; view-transition-name: sec-pill;
 }
 /* each label is its own picture in a page change, so the pill slides UNDER the words */
@@ -198,6 +198,7 @@ html { scroll-padding-top: calc(var(--bar-h) + 12px); scroll-padding-bottom: cal
 .seg[data-sec='metro'] .seg-lab { view-transition-name: seg-metro; }
 .seg[data-sec='rail'] .seg-lab { view-transition-name: seg-rail; }
 .seg[data-sec='tenders'] .seg-lab { view-transition-name: seg-tenders; }
+.seg[data-sec='news'] .seg-lab { view-transition-name: seg-news; }
 .seg[data-sec='firms'] .seg-lab { view-transition-name: seg-firms; }
 
 /* the tools at the right: search, then the language menu and the theme (or the one control holding them) */
@@ -330,6 +331,9 @@ html[data-opening] .bar-film i { animation: film-fill var(--film-dur, 1.3s) var(
   /* the high tier: frosted, like the top bar, under a surface of 0.98 or more */
   :root[data-tier='high'] .tab-bar { background: var(--tab-bg); -webkit-backdrop-filter: blur(8px) saturate(1.1); backdrop-filter: blur(8px) saturate(1.1); }
   .tab-bar ul { list-style: none; margin: 0; padding: 0; height: 58px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; }
+  /* six sections when News is on */
+  .tab-bar[data-n='6'] ul { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; }
+  .tab-bar[data-n='6'] .seg-pill { width: 48px; margin-left: -24px; }
   .tab-bar .seg {
     width: 100%; height: 100%; min-height: 44px; flex-direction: column; gap: 4px; padding: 3px 2px 0; border-radius: 12px;
     font-size: 11.5px; font-weight: 600; line-height: 1.1; color: var(--seg-ink);
@@ -341,11 +345,11 @@ html[data-opening] .bar-film i { animation: film-fill var(--film-dur, 1.3s) var(
   .tab-bar .seg:is([aria-current], [data-on]) { color: var(--ink); }
   html[data-sec] .tab-bar .seg { color: var(--seg-ink); }
   :is(html[data-sec='highways'] .tab-bar .seg[data-sec='highways'], html[data-sec='metro'] .tab-bar .seg[data-sec='metro'], html[data-sec='rail'] .tab-bar .seg[data-sec='rail'],
-    html[data-sec='tenders'] .tab-bar .seg[data-sec='tenders'], html[data-sec='firms'] .tab-bar .seg[data-sec='firms'], html:not([data-sec]) .tab-bar .seg[aria-current]) {
+    html[data-sec='tenders'] .tab-bar .seg[data-sec='tenders'], html[data-sec='firms'] .tab-bar .seg[data-sec='firms'], html[data-sec='news'] .tab-bar .seg[data-sec='news'], html:not([data-sec]) .tab-bar .seg[aria-current]) {
     color: var(--ink); font-weight: 700;
   }
   :is(html[data-sec='highways'] .tab-bar .seg[data-sec='highways'], html[data-sec='metro'] .tab-bar .seg[data-sec='metro'], html[data-sec='rail'] .tab-bar .seg[data-sec='rail'],
-    html[data-sec='tenders'] .tab-bar .seg[data-sec='tenders'], html[data-sec='firms'] .tab-bar .seg[data-sec='firms'], html:not([data-sec]) .tab-bar .seg[aria-current]) .seg-ico {
+    html[data-sec='tenders'] .tab-bar .seg[data-sec='tenders'], html[data-sec='firms'] .tab-bar .seg[data-sec='firms'], html[data-sec='news'] .tab-bar .seg[data-sec='news'], html:not([data-sec]) .tab-bar .seg[aria-current]) .seg-ico {
     color: var(--seg-on-ink);
   }
   /* the consent banner and any other bottom UI sit above the tab bar, never under it */

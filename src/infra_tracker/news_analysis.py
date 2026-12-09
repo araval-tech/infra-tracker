@@ -72,7 +72,9 @@ def corridor(ctx: Ctx, pid: str, today: date) -> list[str]:
         if by.get(st):
             km = sum(float(p.get("length_km") or 0) for p in by[st])
             parts.append(f"{len(by[st])} {STATUS_WORDS[st]}" + (f" ({_trim(round(km, 1))} km)" if km else ""))
-    out.append(f"The {name} has {len(pk)} works packages: " + ", ".join(parts) + ".")
+    # what the record lists: a road may have packages that NHAI's record does not hold (Kanpur's Package IIB)
+    out.append(f"NHAI's records list {len(pk)} works packages on the {name} (other packages may exist outside "
+               f"these records): " + ", ".join(parts) + ".")
     late = []
     for p in by.get("under_construction", []):
         sc = iso10(p.get("scheduled_completion"))
@@ -106,7 +108,7 @@ def corridor(ctx: Ctx, pid: str, today: date) -> list[str]:
     if me and len(per) >= 3:
         others = [v for p, v in per if p["id"] != pid]
         rank = 1 + sum(1 for v in others if v > me[1])
-        out.append(f"In NHAI's records the {_label(me[0])} project costs {crore_text(me[1] * 1e7)} per km "
+        out.append(f"Among the packages in NHAI's records, the {_label(me[0])} project costs {crore_text(me[1] * 1e7)} per km "
                    f"({crore_text(float(me[0]['cost_cr']) * 1e7)} for {_trim(round(float(me[0]['length_km']), 2))} km); "
                    f"the median of the road's other {len(others)} packages is {crore_text(median(others) * 1e7)} per km, "
                    f"so it ranks {rank} of {len(per)} by cost per km.")

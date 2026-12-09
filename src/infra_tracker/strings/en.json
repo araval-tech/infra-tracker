@@ -718,6 +718,7 @@
   "metro.dq.osm_in_service": "OpenStreetMap shows it in service; no official or news record of an opening yet",
   "metro.route.osm": "Route from OpenStreetMap (© OpenStreetMap contributors, ODbL)",
   "metro.route.approximate": "Approximate route: OpenStreetMap maps only part, or only works",
+  "metro.route.corridor": "Route from the agency's tender drawings where it has published them, elsewhere our estimate from the stations it names (map data © OpenStreetMap contributors)",
   "metro.route.none": "No route on the map yet",
   "metro.unverified": "Unverified (Wikipedia or OpenStreetMap only); not in the summary",
   "metro.hist.open_km": "Open length now {new} km, was {old} km",

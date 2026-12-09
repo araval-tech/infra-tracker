@@ -269,7 +269,13 @@ export type MetroLine = {
   sections: {date: string | null; fy: string | null; from: string | null; to: string | null; km: number | null; src: MSrc}[];
   targets: {date: string; text: string | null; basis: string | null; stated_on: string | null; moved: number | null; src: MSrc; repeated: number}[];
   stations: {name: string; status: string}[];
-  route: {status: 'osm' | 'approximate' | 'none'; label: string | null; km: number | null};
+  route: {
+    status: 'osm' | 'approximate' | 'corridor' | 'none';
+    label: string | null;
+    km: number | null;
+    /** a drawn corridor: parts from the agency's tender drawings (solid) and our estimate (dashed) */
+    corridor?: {official: [number, number][][]; estimate: [number, number][][]; agency: string | null} | null;
+  };
   unverified: {field: string; value: string; note: Msg | null; kind: string | null; url: string | null}[];
   dq: {headline: Msg | null; flags: Msg[]} | null;
   sources: {kind: string; tier: string; url: string; title: string; date: string}[];

@@ -395,10 +395,22 @@ def card(r: dict, a: dict, hist: list, events: list, stations: list, cat: mc.Cat
             "route": {"status": a.get("route"), "label": plain.t(f"metro.route.{a.get('route') or 'none'}"),
                       "source": a.get("route_source"), "osm_ids": a.get("route_osm_ids"),
                       "length_km": a.get("route_length_km"), **(ODBL if a.get("route") != "none" else {}),
-                      "osm_data_as_of": (freshness.get("osm") or {}).get("osm_base")},
+                      "osm_data_as_of": (freshness.get("osm") or {}).get("osm_base"),
+                      # a drawn corridor (corridor_lines.py): the agency's tender-drawing parts and our estimate
+                      **({"corridor": _corridor_block(a["route_corridor"])} if a.get("route_corridor") else {})},
             "unverified": [{**u, "note": plain.t("metro.unverified")} for u in a.get("unverified") or []],
         },
     }
+
+
+def _corridor_block(c: dict) -> dict:
+    """map.route.corridor: official parts (solid) and estimated parts (dashed), simplified for display."""
+    def parts(xs):
+        g = geo.simplify_lines({"type": "MultiLineString", "coordinates": xs}, 2e-5, 6) if xs else None
+        return [list(p) for p in geo.line_parts(g)] if g else []
+    return {"official": parts(c.get("official") or []), "estimate": parts(c.get("estimate") or []),
+            "agency": c.get("agency"), "official_km": c.get("official_km"), "sources": c.get("sources") or [],
+            "files": c.get("files") or []}
 
 
 def min_row(r: dict, a: dict, c: dict) -> dict:
@@ -606,6 +618,16 @@ def build(eng, today: date | None = None, cat: mc.Catalogue | None = None) -> di
     for s in stations:
         for lid in db.loads(s["lines"], []):
             by_line[lid].append(s)
+    # a line drawn as a corridor (corridor_lines.py) with no stations on OpenStreetMap: the drawing's stations
+    from .. import corridor_lines
+    drawn = corridor_lines.load()
+    for r in rows:
+        lid = r["native_id"]
+        if (r.get("attrs") or {}).get("route") == "corridor" and not by_line.get(lid) and drawn.get(lid):
+            for s in corridor_lines.as_stations(lid, drawn[lid]):
+                s = {**s, "system": (r.get("attrs") or {}).get("system"), "lines": db.dumps([lid])}
+                stations.append(s)
+                by_line[lid].append(s)
     cards = {}
     files: dict[str, object] = {}
     pid_of = {}

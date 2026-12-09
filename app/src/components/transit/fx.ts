@@ -265,12 +265,15 @@ export class TransitScene {
     };
     const sf = cssVar('--surface');
     const kIs = (...k: string[]) => ['in', ['get', 'k'], ['literal', k]];
-    add({id: 'w2t-casing', type: 'line', source: SRC.lines, filter: ['all', kIs('open', 'build', 'late'), ['!=', ['get', 'a'], 1]], layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': sf, 'line-width': zw(3.6), 'line-opacity': 0.92}});
+    add({id: 'w2t-casing', type: 'line', source: SRC.lines, filter: ['all', kIs('open', 'build', 'late', 'drawn', 'est'), ['!=', ['get', 'a'], 1]], layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': sf, 'line-width': zw(3.6), 'line-opacity': 0.92}});
     add({id: 'w2t-done', type: 'line', source: SRC.lines, filter: kIs('done'), layout: {'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': zw(1), 'line-dasharray': [2.5, 2.5], 'line-opacity': 0.55}});
     add({id: 'w2t-approx', type: 'line', source: SRC.lines, filter: kIs('approx'), layout: {'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': zw(1.6), 'line-dasharray': [0.9, 1.4], 'line-opacity': 0.6}});
     add({id: 'w2t-unk', type: 'line', source: SRC.lines, filter: kIs('unk'), layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': zw(1.5), 'line-dasharray': [0.1, 2], 'line-opacity': 0.85}});
     add({id: 'w2t-plan', type: 'line', source: SRC.lines, filter: kIs('plan'), layout: {'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': zw(1.5), 'line-dasharray': [3.2, 2.4], 'line-opacity': 0.8}});
     add({id: 'w2t-build', type: 'line', source: SRC.lines, filter: kIs('build', 'late'), layout: {'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': zw(2), 'line-dasharray': [2, 1.3], 'line-opacity': ['case', ['==', ['get', 'a'], 1], 0.55, 0.95]}});
+    // a drawn corridor: the agency's tender drawings solid, our estimate dashed (corridor_lines.py)
+    add({id: 'w2t-est', type: 'line', source: SRC.lines, filter: kIs('est'), layout: {'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': zw(2), 'line-dasharray': [2, 1.3], 'line-opacity': 0.95}});
+    add({id: 'w2t-drawn', type: 'line', source: SRC.lines, filter: kIs('drawn'), layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': zw(2)}});
     add({id: 'w2t-open', type: 'line', source: SRC.lines, filter: kIs('open'), layout: {'line-cap': 'round', 'line-join': 'round'}, paint: {'line-color': ['get', 'c'], 'line-width': zw(2), 'line-opacity': ['case', ['==', ['get', 'a'], 1], 0.6, 1]}});
     // the railway symbol on fast-train lines: --surface ties along the middle of the open stretch
     add({id: 'w2t-ties', type: 'line', source: SRC.lines, filter: ['all', kIs('open'), ['==', ['get', 'fam'], 'fast'], ['!=', ['get', 'a'], 1]], layout: {'line-join': 'round'}, paint: {'line-color': sf, 'line-width': zw(0.75), 'line-dasharray': [2, 2]}});

@@ -17,6 +17,7 @@ title = "Ahmedabad Metro Phase 3 alignments"
 city = "Ahmedabad"
 area = "ahmedabad"                       # data/osm/ahmedabad.json.gz (tracker corridors osm-extract)
 system = "ahmedabad-metro"               # our existing stations and lines
+agency = "GMRC"                          # who names the stations and publishes the drawings (map captions)
 bbox = [72.38, 22.90, 72.70, 23.12]      # names are matched inside this box only
 out = "data/corridors/ahmedabad-phase3.geojson"
 png_dir = "data/corridors/check"
@@ -213,6 +214,7 @@ station_layer = "STATIONS"
 [[lines]]
 id = "thaltej-gam-godhavi"
 name = "Thaltej Gam – Godhavi"
+metro_line = "gmrc-ahd-3a-godhavi"       # the line in config/metro.toml whose page shows this drawing
 
 [[lines.packages]]
 number = 1
@@ -238,6 +240,7 @@ source = "topo3ab"
 [[lines]]
 id = "shilaj-badrabad"
 name = "Shilaj Circle – Badrabad"
+metro_line = "gmrc-ahd-3b-badrabad"
 
 [[lines.packages]]
 number = 2
@@ -255,6 +258,7 @@ points = [
 [[lines]]
 id = "apmc-ring"
 name = "APMC – Vadaj – APMC ring"
+metro_line = "gmrc-ahd-3c-ring"
 closed = true
 closing_ch = 36169.007
 

@@ -81,9 +81,11 @@ export type TransitMapProps = {
   caption?: React.ReactNode;
   /** over the map: why nothing is drawn */
   banner?: string | null;
+  /** extra room (px) kept clear at the foot when framing the lines, for a caption over the map's foot */
+  footRoom?: number;
 };
 
-export function TransitMap({data, bbox, name, legend, cards, stations, highways = false, run, caption, banner}: TransitMapProps) {
+export function TransitMap({data, bbox, name, legend, cards, stations, highways = false, run, caption, banner, footRoom = 0}: TransitMapProps) {
   const t = useT();
   const [api, setApi] = useState<MapApi | null>(null);
   const [failed, setFailed] = useState(false);
@@ -117,7 +119,7 @@ export function TransitMap({data, bbox, name, legend, cards, stations, highways 
     if (!map || !bbox) return;
     const wide = map.getContainer().clientWidth >= 700;
     // phones: room at the sides for the end stations' names (the map is in view from the start on the shell's band)
-    const pad = wide ? {top: 64, bottom: 64, left: 72, right: 84} : {top: 52, bottom: 56, left: 64, right: 96};
+    const pad = wide ? {top: 64, bottom: 64 + footRoom, left: 72, right: 84} : {top: 52, bottom: 56 + footRoom * 1.4, left: 64, right: 96};
     const cam = map.cameraForBounds(
       [
         [bbox[0], bbox[1]],

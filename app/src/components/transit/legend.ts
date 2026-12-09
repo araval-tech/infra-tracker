@@ -30,6 +30,8 @@ export function transitLegend(d: TransitData, t: T): LegendItem[] {
     if (line?.k === 'approx') out.push({kind: 'approx', label: t('map.legend_approx'), colour: col(line.c)});
     return out;
   }
+  if (has('drawn')) out.push({kind: 'exact', label: t('w2t.legend.drawn'), colour});
+  if (has('est')) out.push({kind: 'dash', label: t('w2t.legend.est'), colour});
   if (has('open')) out.push({kind: 'exact', label: t('w2t.legend.open'), colour});
   if (has('build')) out.push({kind: 'dash', label: t('metro.status.under_construction'), colour});
   if (has('plan')) out.push({kind: 'dash', label: t('w2t.legend.planned'), colour});

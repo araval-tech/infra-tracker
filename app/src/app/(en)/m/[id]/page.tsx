@@ -141,6 +141,11 @@ export default async function MetroPage({params}: {params: Promise<{id: string; 
   // trains, the rest dashed or dotted (lib/transit.ts); a fast train rides its line once
   const fast = (l as MetroLine & {cat?: string}).cat === 'fast';
   const fx: TransitData = {fam: fast ? 'fast' : 'metro', lines: metroLines(l, [t.official(l.name) ? t.named(l.name) : l.short, t('metro.status.' + l.status.key)].join(t('list.dot')), 0, fast ? 'fast' : 'metro'), points: metroOverlay([l], t).points ?? null};
+  // a drawn corridor (backend corridor_lines.py): what is the agency's own route and what is our estimate
+  const cor = l.route.status === 'corridor' ? l.route.corridor : null;
+  const corridorNote = cor
+    ? t(cor.official.length && cor.estimate.length ? 'metro.corridor_note.both' : cor.official.length ? 'metro.corridor_note.official' : 'metro.corridor_note.estimate', {agency: cor.agency ?? l.system})
+    : null;
   const hasSteps = !!l.milestones?.steps?.length;
   const about = (
     <About
@@ -284,6 +289,8 @@ export default async function MetroPage({params}: {params: Promise<{id: string; 
             legend={transitLegend(fx, t)}
             stations
             run={fast}
+            caption={corridorNote}
+            footRoom={corridorNote ? 64 : 0}
             cards={{[l.id]: {title: t.official(l.name) ? t.named(l.name) : l.short, sub: [f.length_km ? t('frame.list.km', {km: num(f.length_km, f.length_km % 1 ? 1 : 0)}) : null, f.stations ? t('metro.stations_n', {n: f.stations}) : null].filter(Boolean).join(' · ') || null, chip: {kind: 'metro', status: l.status.key, late: l.status.late}, fact: openKm, cost: null, href: null, self: true}}}
           />
           {l.route.status === 'none' ? <p className="map-banner">{t('metro.no_route')}</p> : null}

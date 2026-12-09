@@ -10,8 +10,9 @@ import type {MetroLine, RailView} from './model-extra';
 
 export type LL = [number, number];
 /** how a stretch is drawn: open (solid), being built (dashed), not confirmed (dotted), approximate (faded, dashed),
- *  late (rail being built past its target), planned (announced / study stage), done (rail commissioned, receding) */
-export type FxKind = 'open' | 'build' | 'unk' | 'approx' | 'late' | 'plan' | 'done';
+ *  late (rail being built past its target), planned (announced / study stage), done (rail commissioned, receding),
+ *  drawn (solid: the route from the agency's tender drawings), est (dashed: our estimate from the stations it names) */
+export type FxKind = 'open' | 'build' | 'unk' | 'approx' | 'late' | 'plan' | 'done' | 'drawn' | 'est';
 export type FxFam = 'metro' | 'rail' | 'fast';
 /** One line of a page, as drawn: `c` is a colour ("#2e9a4a") or a theme token ("--rail"), resolved in the browser. */
 export type FxLine = {id: string; k: FxKind; c: string; parts: LL[][]; tip: string; /** draw-in order */ o: number; /** a fast train among other lines (drawn as the railway symbol) */ f?: FxFam};
@@ -111,6 +112,13 @@ export function metroLines(l: MetroLine, tip: string, order: number, fam: FxFam 
   if (!parts.length || l.route.status === 'none') return [];
   const c = fam === 'fast' ? '--fast' : l.colour ?? '--metro-neutral';
   const base = {id: l.id, c, tip};
+  if (l.route.status === 'corridor' && l.route.corridor) {
+    // a drawn corridor: the agency's tender drawings solid, our estimate dashed (no trains: nothing runs yet)
+    const out: FxLine[] = [];
+    if (l.route.corridor.official.length) out.push({...base, k: 'drawn', parts: l.route.corridor.official.map(rnd), o: order + 50});
+    if (l.route.corridor.estimate.length) out.push({...base, k: 'est', parts: l.route.corridor.estimate.map(rnd), o: order + 150});
+    if (out.length) return out;
+  }
   if (l.route.status === 'approximate') return [{...base, k: 'approx', parts: parts.map(rnd), o: order + 200}];
   if (l.status.key === 'not_confirmed') return [{...base, k: 'unk', parts: parts.map(rnd), o: order + 300}];
   if (!OPEN.has(l.status.key)) return [{...base, k: NOT_STARTED.has(l.status.key) ? 'plan' : 'build', parts: parts.map(rnd), o: order + 100}];

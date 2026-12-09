@@ -1052,6 +1052,7 @@ def features(spec: dict, drawn: list[Drawn], osm_meta: dict, routing: dict | Non
                     ends[key].update({"lon": c[0], "lat": c[1], "confidence": "cut"})
             props = {
                 "id": f"{spec['id']}-pkg-{pkg['number']}", "corridor": line["id"], "corridor_name": line["name"],
+                "metro_line": line.get("metro_line"), "agency": spec.get("agency"),
                 "package": pkg["number"], "name": pkg.get("name") or package_name(pkg.get("title")),
                 "tender_no": pkg.get("tender_no"), "title": pkg.get("title"),
                 "from": ends["from"], "to": ends["to"],

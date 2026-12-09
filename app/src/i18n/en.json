@@ -1711,6 +1711,11 @@
         "filing": "Stock exchange filing",
         "specialist": "The Metro Rail Guy (specialist site)"
       }
+    },
+    "corridor_note": {
+      "both": "Solid: route from {agency}’s tender drawings. Dashed: our estimate from the stations {agency} names. Map data © OpenStreetMap contributors.",
+      "official": "Solid: route from {agency}’s tender drawings. Map data © OpenStreetMap contributors.",
+      "estimate": "Dashed: our estimate from the stations {agency} names. Map data © OpenStreetMap contributors."
     }
   },
   "rail": {
@@ -3461,7 +3466,9 @@
       "open_reported": "Reported open",
       "late": "Being built, late",
       "planned": "Not started",
-      "fast": "Fast train"
+      "fast": "Fast train",
+      "drawn": "Route from tender drawings",
+      "est": "Our estimate"
     },
     "fill": {
       "all": "Open end to end.",

@@ -786,7 +786,7 @@ metro/lines.min.json  { contract_version, generated_at, count, rows: [row] }
 row = { id, agency ("metro" | "rrts"), system, city, state, name, corp, status, status_text (label_long),
         open_km, length_km, stations, late_by_days, target (YYYY-MM or YYYY-MM-DD), cost_cr,
         cost_scope ("line" | "project": the figure covers the whole sanctioned project, not this line alone),
-        progress_pct, lon, lat, bbox, route ("osm" | "approximate" | "none"), dq, parent (line id of the line this
+        progress_pct, lon, lat, bbox, route ("osm" | "approximate" | "corridor" | "none"), dq, parent (line id of the line this
         extends, or null), verified (false = status not confirmed), cat ("metro" | "fast" = RRTS, 2.7) }
 ```
 
@@ -826,8 +826,11 @@ metro {
   target_history  [{date, text, basis ("sanction": the date in the sanction order | "stated"), stated_on,
                     restated_on?, moved_by_days, source, repeated_in}]   a later document with a later date = a slip
   stations        [{id ("osm:node/…"), name, name_hi, status (open | construction), lon, lat}]   OpenStreetMap
-  route           {status, label, source (osm_route | osm_construction), osm_ids, length_km, licence, attribution,
-                   osm_data_as_of}
+  route           {status, label, source (osm_route | osm_construction | corridor), osm_ids, length_km, licence,
+                   attribution, osm_data_as_of, corridor?}   status "corridor": a line OpenStreetMap does not map, drawn
+                   from data/corridors/ (corridor_lines.py); corridor {official [[[lon, lat]]] (the agency's tender
+                   drawings: solid), estimate [[[lon, lat]]] (our estimate from the stations it names: dashed), agency,
+                   official_km, sources, files}
   unverified      [{field, value, source, note}]          Wikipedia / OSM only: not shown as fact
   awards          [award] (2.9)   contracts on this line, newest first (see "Metro contract awards (2.9)")
   awards_wider    {project, system} (2.9)   how many more awards are recorded for the line's whole project(s) and

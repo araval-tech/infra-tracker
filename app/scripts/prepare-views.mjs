@@ -72,6 +72,14 @@ const placesOf = (name) => {
 // Village - Junction near Dodka Village]" -> title "Delhi–Vadodara Expressway · Package 31", subtitle "Pratapnagar –
 // Dodka"; the official name stays on the page in small type. Only when the corridor and the package label are known.
 const titleCase = (w) => (/^[a-z][a-z'-]*$/.test(w) && !/^(of|and|the|to|on|at|in)$/.test(w) ? w[0].toUpperCase() + w.slice(1) : w);
+/** A line drawn as a corridor (backend corridor_lines.py): the agency's tender-drawing parts and our estimated parts,
+ *  each a list of [lon, lat] runs at 1e-5. */
+function corridorParts(c) {
+  if (!c) return null;
+  const r = (xs) => (xs ?? []).map((p) => p.map(([x, y]) => [Math.round(x * 1e5) / 1e5, Math.round(y * 1e5) / 1e5]));
+  return {official: r(c.official), estimate: r(c.estimate), agency: c.agency ?? null};
+}
+
 export function cleanPlace(raw) {
   let s = String(raw ?? '')
     .replace(/\([^)]*\)/g, ' ')
@@ -570,7 +578,7 @@ export function buildMetro(X, {dir, tendersFor}) {
       sections: (m.sections ?? []).map((s) => ({date: s.date ?? null, fy: s.fy ?? null, from: s.from ?? null, to: s.to ?? null, km: s.km ?? null, src: mSrc(s.source)})),
       targets: (m.target_history ?? []).map((x) => ({date: x.date, text: x.text ?? null, basis: x.basis ?? null, stated_on: x.stated_on ?? null, moved: x.moved_by_days ?? null, src: mSrc(x.source), repeated: (x.repeated_in ?? []).length})),
       stations: (m.stations ?? []).map((s) => ({name: s.name, status: s.status})),
-      route: {status: m.route?.status ?? r.route ?? 'none', label: m.route?.label ?? null, km: m.route?.length_km ?? null},
+      route: {status: m.route?.status ?? r.route ?? 'none', label: m.route?.label ?? null, km: m.route?.length_km ?? null, corridor: corridorParts(m.route?.corridor)},
       unverified: (m.unverified ?? []).map((u) => ({field: u.field, value: typeof u.value === 'object' ? JSON.stringify(u.value) : String(u.value), note: bm(u.note, u.note_i18n), kind: u.source?.source ?? u.source ?? null, url: u.source?.url ?? null})),
       dq: c.data_quality?.flagged ? {headline: bm(c.data_quality.headline, c.data_quality.headline_i18n), flags: (c.data_quality.flags ?? []).map((x) => bm(x)).filter(Boolean)} : null,
       sources: (c.source?.sources ?? []).map((s) => ({kind: s.source, tier: s.tier, url: s.url, title: s.title, date: s.date})),
@@ -643,7 +651,8 @@ export function buildMetro(X, {dir, tendersFor}) {
   for (const l of lines) {
     if (!l.geometry || l.route.status === 'none') continue;
     const parts = q4(geomParts(simpleGeom(l.geometry, X.simplify, 0.0004, 220)));
-    const approx = l.route.status === 'approximate' ? 1 : 0;
+    // a drawn corridor counts as approximate here while any part of it is our estimate (the line page tells them apart)
+    const approx = l.route.status === 'approximate' || (l.route.status === 'corridor' && l.route.corridor?.estimate?.length) ? 1 : 0;
     if (l.cat === 'fast') fast.lines.push([l.id, l.name, 'metro', l.status.key, approx, l.status.late ? 1 : 0, parts]);
     else layer.lines.push([l.id, l.short, l.city, l.status.key, l.colour ?? '', approx, l.status.late ? 1 : 0, parts]);
   }

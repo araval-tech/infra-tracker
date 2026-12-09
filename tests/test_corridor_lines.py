@@ -1,0 +1,52 @@
+"""Corridor drawings as metro line routes (corridor_lines.py): which parts are the agency's own, which ours, and when a
+drawing stands in for OpenStreetMap."""
+import json
+
+from infra_tracker import corridor_lines as L
+
+
+def _fc(tmp_path, name="city.geojson"):
+    feats = [
+        {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[72.40, 23.0], [72.45, 23.0]]},
+         "properties": {"metro_line": "line-a", "agency": "GMRC", "estimated": False, "package": 1,
+                        "source": "GMRC tender drawing a.dwg", "drawn_km": 5.1, "tender_km": 5.0,
+                        "stations": [{"name": "One", "lon": 72.41, "lat": 23.0, "placed": True, "role": "station",
+                                      "confidence": "official"}]}},
+        {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[72.45, 23.0], [72.50, 23.0]]},
+         "properties": {"metro_line": "line-a", "agency": "GMRC", "estimated": True, "package": 2,
+                        "stations": [{"name": "Two", "lon": 72.47, "lat": 23.0, "placed": True, "role": "station"},
+                                     {"name": "Three", "placed": False, "role": "station"},
+                                     {"name": "Dead End", "lon": 72.5, "lat": 23.0, "placed": True, "role": "end"}]}},
+        {"type": "Feature", "geometry": None, "properties": {"metro_line": "line-b", "estimated": True}},
+        {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[0, 0], [1, 1]]}, "properties": {}},
+    ]
+    (tmp_path / name).write_text(json.dumps({"type": "FeatureCollection", "features": feats}), encoding="utf-8")
+    (tmp_path / "city-official.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": [
+        {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[1, 1], [2, 2]]},
+         "properties": {"metro_line": "line-z"}}]}), encoding="utf-8")
+    return tmp_path
+
+
+def test_official_and_estimated_parts_kept_apart(tmp_path):
+    out = L.load(_fc(tmp_path))
+    assert set(out) == {"line-a"}                       # no geometry, no line, and the *-official extracts are inputs
+    a = out["line-a"]
+    assert len(a["official"]) == 1 and len(a["estimate"]) == 1 and a["agency"] == "GMRC"
+    assert a["sources"] == ["GMRC tender drawing a.dwg"]
+    assert [s["name"] for s in a["stations"]] == ["One", "Two"]        # placed stations only, no ends
+    assert 9.5 < a["length_km"] < 10.8 and 4.7 < a["official_km"] < 5.4
+
+
+def test_drawing_stands_in_only_where_osm_has_no_route(tmp_path):
+    corr = L.load(_fc(tmp_path))
+    geoms, stations = {}, {}
+    L.merge(geoms, stations, corr)
+    assert geoms["line-a"]["source"] == "corridor" and geoms["line-a"]["corridor"]["official"]
+    assert geoms["line-a"]["geometry"]["type"] == "MultiLineString" and len(geoms["line-a"]["geometry"]["coordinates"]) == 2
+    assert [s["name"] for s in stations["line-a"]] == ["One", "Two"]
+    osm = {"line-a": {"source": "osm_route", "geometry": {"type": "LineString", "coordinates": [[0, 0], [1, 1]]}}}
+    L.merge(osm, {}, corr)
+    assert osm["line-a"]["source"] == "osm_route"          # a mapped route is kept
+    works = {"line-a": {"source": "osm_construction"}}
+    L.merge(works, {}, corr)
+    assert works["line-a"]["source"] == "corridor"         # only works mapped, the agency's drawing goes first

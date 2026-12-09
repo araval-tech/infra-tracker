@@ -643,7 +643,9 @@ def resolve_line(cat: mc.Catalogue, line: mc.Line, facts_by_subject: dict[str, l
     route = "none"
     if g:
         route = "osm"
-        if g["source"] != "osm_route":
+        if g["source"] == "corridor":  # drawn from the agency's tender drawings and / or our estimate
+            route = "corridor"
+        elif g["source"] != "osm_route":
             route = "approximate"
         elif length and g.get("length_km") and not (0.6 <= g["length_km"] / length <= 1.6):
             route = "approximate"
@@ -812,6 +814,7 @@ def card_attrs(res: dict) -> dict:
         "dq": res["dq"], "unverified": res["unverified"], "route": res["route"],
         "route_source": (res["geom"] or {}).get("source"), "route_osm_ids": (res["geom"] or {}).get("osm_ids"),
         "route_length_km": (res["geom"] or {}).get("length_km"), "stations_osm": len(res["stations_osm"]),
+        "route_corridor": (res["geom"] or {}).get("corridor"),
     }
 
 
@@ -1169,6 +1172,9 @@ def load_inputs(conn, *, with_mospi: bool = True) -> tuple[dict, dict, dict]:
     for s in conn.execute(select(ms.metro_stations)).mappings().all():
         for lid in db.loads(s["lines"], []):
             stations[lid].append(dict(s))
+    # lines OpenStreetMap does not map: their drawn corridors (data/corridors/, tracker corridors draw)
+    from .. import corridor_lines
+    corridor_lines.merge(geoms, stations)
     return by_subject, geoms, stations
 
 

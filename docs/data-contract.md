@@ -1,4 +1,4 @@
-# Citizen data contract v2.42
+# Citizen data contract v2.43
 
 Written by the backend (`uv run tracker citizen-export`, daily via `scripts/daily.sh`) into `app/public/data/`.
 This document is kept in git as `docs/data-contract.md`; every export copies it to `app/public/data/DATA_CONTRACT.md`
@@ -189,6 +189,9 @@ last 90 days (`tender_status.py`). Every count of live tenders follows (index / 
 `tender_out`). Project tender history gains the outcome `bids_closed` (the closing date passed; an award, lowest bid
 or re-tender still comes first); `closed` now means the source delisted the tender before its closing date (or gave
 none). The site says "Bids closed <date>" and keeps the closing date.
+2.43 (2026-12-10), additive only: a news article about a metro line drawn station by station leads with the line's
+style-v2 map (owner, 10 December 2026: "why is this old map"): picture kind `line_map`, a PNG
+(`news/img/<id>-line_map.png`), in place of the older `map` / `estimated_map`; the news files carry `note: "news 2.2"`.
 2.42 (2026-12-10), additive only: links inside the news articles (owner, 10 December 2026: "add links when we are
 using bidder's name, for better interconnectivity"; "packages can link back to the packages page"). The news files carry
 `note: "news 2.1"`: `news/s/<slug>.json` gains `links`, `news/index.json` gains `by_builder` (see "News" in 2.39).
@@ -2058,10 +2061,12 @@ row = { id, slug, type, type_label, sector ("road" | "metro" | "rail"), states, 
 news/s/<slug>.json   row + { projects [{kind, id, href, name}], draft_preview (true only in a local preview), lede, sections [{subhead, note (where a block's facts come from, when only reports
         give them) | null, paragraphs, bullets, table {columns, rows} | null}], key_facts [{label, value}],
         timeline [{date, event}], sources [{name, url, tier, date}] (official and primary documents and our own pages
-        only; never a news site), sign_off {text, href}, pictures [{kind (map | estimated_map | chart | timeline),
+        only; never a news site), sign_off {text, href}, pictures [{kind (line_map | map | estimated_map | chart | timeline),
         src, caption, w, h}], size (big | small),
         links [{text, href, kind (builder | package | metro | rail | corridor), name}] (2.42) }
-news/img/<id>-<kind>.svg   the pictures, drawn by code from our own data (no photos, no map tiles)
+news/img/<id>-<kind>.svg   the pictures, drawn by code from our own data (no photos, no map tiles); 2.43:
+                     news/img/<id>-line_map.png, the style-v2 map of the story's drawn metro lines (our own
+                     drawing on OpenStreetMap data, as the line pages show it)
 ```
 
 `links` (2.42, `news_links.py`): the first mention, in reading order (lede, key facts' values, then each section's

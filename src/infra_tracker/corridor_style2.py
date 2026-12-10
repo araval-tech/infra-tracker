@@ -87,6 +87,7 @@ def _label2(lab: Lab, x, y, name, local, size, weight, fill, gap, force=False, c
         if not force:
             return ""
         got = (x + gap, y - h / 2, "start")
+        lab.boxes.append((got[0], got[1], got[0] + w, got[1] + h))  # a forced name still keeps later labels off it
     bx, by, anchor = got
     tx = bx + 3 if anchor == "start" else bx + w - 3 if anchor == "end" else bx + w / 2
     ls = f' letter-spacing="{spacing}"' if spacing else ""
@@ -551,3 +552,80 @@ def export_pictures(line_ids: set[str], context_dir: Path, log=None) -> dict[str
     if log:
         log(f"metro pictures: {made} rendered, {cached} from the cache, {time.monotonic() - t0:.1f} s")
     return out
+
+
+# ------------------------------------------------------------------------------------------------ in the news
+def _merged_context(ctxs: list[dict]) -> dict:
+    """One street context for several lines' pictures: the union of their areas, roads, places and landmarks."""
+    import json
+    m = dict(ctxs[0])
+    m["bbox"] = [min(c["bbox"][0] for c in ctxs), min(c["bbox"][1] for c in ctxs),
+                 max(c["bbox"][2] for c in ctxs), max(c["bbox"][3] for c in ctxs)]
+    for k in ("places", "roads", "roads_minor", "areas", "waterways", "landmarks"):
+        seen, acc = set(), []
+        for c in ctxs:
+            for x in c.get(k) or []:
+                key = json.dumps(x, sort_keys=True)
+                if key not in seen:
+                    seen.add(key)
+                    acc.append(x)
+        m[k] = acc
+    m["metro"] = {"lines": [x for c in ctxs for x in (c.get("metro") or {}).get("lines") or []],
+                  "stations": [x for c in ctxs for x in (c.get("metro") or {}).get("stations") or []]}
+    m["level"] = min(c.get("level", 0) for c in ctxs)
+    return m
+
+
+def story_picture(line_ids: list[str], context_dir: Path, packages: set[str] | None = None,
+                  title: str | None = None) -> dict | None:
+    """A style-v2 map for a news story about these metro lines (ids as in metro/context/, without "metro-"): the
+    package's own picture (as on the line page) when the story names one drawn package, the line's when it is about
+    one line, else one picture of all its drawn lines. {png (bytes), w, h, estimate (a stretch is our estimate)}, or
+    None when none of the lines has a drawing and a street context. PNGs are cached by their SVG (CACHE_DIR)."""
+    import hashlib
+    import json
+    drawings = drawings_by_line()
+    have = [ml for ml in dict.fromkeys(line_ids) if ml in drawings and (Path(context_dir) / f"{ml}.json").exists()]
+    if not have:
+        return None
+    ctx = {ml: json.loads((Path(context_dir) / f"{ml}.json").read_text(encoding="utf-8")) for ml in have}
+
+    def own(ml: str) -> list[dict]:
+        fc, lid = drawings[ml]
+        return [f for f in fc["features"] if f["properties"].get("line") == lid]
+
+    codes = [(ml, f["properties"]["code"]) for ml in have for f in own(ml)
+             if f["properties"].get("feature") == "package" and f["properties"]["code"] in (packages or set())]
+    if len(codes) == 1:
+        ml, code = codes[0]
+        feats = own(ml)
+        svg = package_picture(drawings[ml][0], ctx[ml], drawings[ml][1], code)
+    elif len(have) == 1:
+        ml = have[0]
+        feats = own(ml)
+        svg = package_picture(drawings[ml][0], ctx[ml], drawings[ml][1], None)
+    else:
+        feats, named = [], set()
+        for ml in have:
+            for f in own(ml):
+                g = json.loads(json.dumps(f))
+                g["properties"]["line"] = "story"
+                if g["properties"].get("feature") == "station":  # an interchange of two of its lines is drawn once
+                    if g["properties"].get("name") in named:
+                        continue
+                    named.add(g["properties"].get("name"))
+                feats.append(g)
+        fc0 = drawings[have[0]][0]
+        fc = {"lines": [{"id": "story", "metro_line": "story", "name": title or "The story's lines"}],
+              "features": feats, "names_credit": fc0.get("names_credit")}
+        svg = package_picture(fc, _merged_context([ctx[ml] for ml in have]), "story", None)
+    key = hashlib.sha256(svg.encode("utf-8")).hexdigest()[:32]
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    png = CACHE_DIR / f"{key}.png"
+    if not png.exists() and not to_png(svg, png):
+        return None
+    from PIL import Image
+    with Image.open(png) as im:
+        w, h = im.size
+    est = any(f["properties"].get("feature") == "segment" and f["properties"].get("kind") == "estimate" for f in feats)
+    return {"png": png.read_bytes(), "w": w, "h": h, "estimate": est}

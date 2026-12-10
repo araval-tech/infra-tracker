@@ -1,4 +1,4 @@
-// News article shapes (contract "news 2.1", scripts/prepare-news.mjs). No node imports: client components may use them.
+// News article shapes (contract "news 2.2", scripts/prepare-news.mjs). No node imports: client components may use them.
 export type NewsRow = {
   id: string;
   slug: string;

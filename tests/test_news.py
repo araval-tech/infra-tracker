@@ -283,7 +283,7 @@ def test_export_writes_only_approved_articles(tmp_path, monkeypatch):
     assert [r["id"] for r in ix["rows"]] == ["aaa"] and ix["by_project"] == {"x": [ix["rows"][0]["slug"]]}
     full = _json.loads((tmp_path / "news" / "s" / (ix["rows"][0]["slug"] + ".json")).read_text())
     assert [s["url"] for s in full["sources"]] == ["https://sansad.in/x.pdf"]  # never a news site
-    assert full["links"] == [] and ix["by_builder"] == {} and ix["note"] == "news 2.1"
+    assert full["links"] == [] and ix["by_builder"] == {} and ix["note"] == "news 2.2"
     news_export.build(eng, ctx, tmp_path, preview_drafts=True, log=lambda *_: None)
     assert len(_json.loads((tmp_path / "news" / "index.json").read_text())["rows"]) == 2
 
@@ -515,3 +515,29 @@ def test_export_writes_links_and_by_builder(tmp_path, monkeypatch):
     assert [(x["text"], x["href"]) for x in full["links"]] == [("Ashoka Buildcon", "/builder/ashoka-buildcon/"),
                                                                 ("Package IX", "/p/p9/")]
     assert ix["by_builder"] == {"ashoka-buildcon": [slug]}
+
+
+def test_metro_story_leads_with_the_style2_line_map(tmp_path, monkeypatch):
+    """Owner, 10-Dec-2026 ("why is this old map"): a metro story whose lines are drawn leads with the style-v2 map the
+    line pages show, one package's own picture when it names one, in place of the older map / estimated map."""
+    from infra_tracker import corridor_style2 as S2, news_preview
+    calls = []
+
+    def fake(lines, context_dir, packages=None, title=None):
+        calls.append((lines, packages, title))
+        return {"png": b"\x89PNG fake", "w": 1200, "h": 900, "estimate": True}
+    monkeypatch.setattr(S2, "story_picture", fake)
+    story = {"id": "s1", "sector": "metro", "type": "bids_closed", "states": [], "map": {"estimated": True,
+             "segments": [{"label": "1", "a": "X", "b": "Y"}]},
+             "facts": {"lines": ["Package 1 tender reference: GMRC/CONS/STNS+VDCT - 1/2026",
+                                 "Package 3 tender reference: GMRC/CONS/STNS+VDCT - 3/2026"]},
+             "projects": [{"kind": "metro", "id": "metro-gmrc-ahd-3a-godhavi", "name": "Ahmedabad Metro Phase 3: A – B"},
+                          {"kind": "metro", "id": "metro-gmrc-ahd-3c-ring", "name": "Ahmedabad Metro Phase 3: Ring"}]}
+    ctx = N.Ctx(tmp_path, None, date(2026, 12, 10), cfg={"detect": dict(N.DEFAULTS), "official_hosts": []})
+    pics = news_preview.pictures(ctx, None, story, {"headline": "h", "timeline": []}, log=lambda *_: None)
+    assert list(pics) == ["line_map"]  # no older map, no estimated map beside it
+    assert calls == [(["gmrc-ahd-3a-godhavi", "gmrc-ahd-3c-ring"], {"Package 1", "Package 3"},
+                      "Ahmedabad Metro Phase 3")]
+    assert "dashed: our estimate" in pics["line_map"]["caption"]
+    html = news_preview.figure(pics["line_map"])
+    assert html.startswith("<figure><img") and "data:image/png;base64," in html

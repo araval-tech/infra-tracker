@@ -127,8 +127,14 @@ def _facts_for_panel(story: dict, article: dict) -> list[tuple[str, str]]:
 
 
 def pictures(ctx: Ctx, engine, story: dict, article: dict, *, log=print) -> dict[str, dict]:
-    """{kind: {svg, caption}} for the story: map / estimated_map / chart / timeline (what the data allows)."""
+    """{kind: {svg | png, caption, w?, h?}} for the story: line_map / map / estimated_map / chart / timeline (what the
+    data allows). line_map, a metro story whose lines are drawn (data/corridors/), is the style-v2 map the line pages
+    show (corridor_style2.story_picture, a PNG) and takes the place of the older map and estimated_map (owner,
+    10-Dec-2026: "why is this old map")."""
     out: dict[str, dict] = {}
+    lm = _line_map(ctx, story, article)
+    if lm:
+        out["line_map"] = lm
     ex = str(ctx.root)
     tag = f"{SECTOR.get(story['sector'], '')} · {LABEL.get(story['type'], story['type'])}"
     m = story.get("map") or {}
@@ -136,7 +142,8 @@ def pictures(ctx: Ctx, engine, story: dict, article: dict, *, log=print) -> dict
     facts = _facts_for_panel(story, article)
     title = article.get("headline") or ""
     # a map of the story's package / line against its neighbours
-    mains = [p for p in projects if p["kind"] in ("highway", "metro", "rail") and _card_geom(ctx, p["kind"], p["id"])]
+    mains = [] if lm else [p for p in projects if p["kind"] in ("highway", "metro", "rail")
+                           and _card_geom(ctx, p["kind"], p["id"])]
     if mains:
         main = []
         for p in mains:
@@ -174,7 +181,7 @@ def pictures(ctx: Ctx, engine, story: dict, article: dict, *, log=print) -> dict
                   "the city's other metro lines in blue."))
         out["map"] = {"svg": svg, "caption": cap}
     # a drawn corridor (data/corridors/): the agency's route from its tender drawings, our estimate for the rest
-    cor = news_corridors.for_story(story)
+    cor = None if lm else news_corridors.for_story(story)
     if cor and not mains:
         ids = {p["id"] for p in projects}
         systems = {((ctx.card("metro", p["id"]) or {}).get("metro") or {}).get("system") for p in projects
@@ -193,9 +200,9 @@ def pictures(ctx: Ctx, engine, story: dict, article: dict, *, log=print) -> dict
                + "Grey: metro lines running or being built. Map data © OpenStreetMap contributors.")
         out["estimated_map"] = {"svg": svg, "caption": cap, "found": {}}
     # an estimated map from the tenders' stretch names (or a metro line's two ends when it is not mapped yet)
-    segs = [] if "estimated_map" in out else m.get("segments") or []
+    segs = [] if "estimated_map" in out or lm else m.get("segments") or []
     estimated = bool(m.get("estimated"))
-    if not segs and not mains and "estimated_map" not in out:
+    if not segs and not mains and "estimated_map" not in out and not lm:
         for p in projects:
             f = (ctx.card(p["kind"], p["id"]) or {}).get("facts") or {}
             ends = f.get("termini") or []
@@ -241,6 +248,48 @@ def pictures(ctx: Ctx, engine, story: dict, article: dict, *, log=print) -> dict
     return out
 
 
+_PKG_REF = re.compile(r"^(.+?) tender reference:", re.I)
+
+
+def _line_map(ctx: Ctx, story: dict, article: dict) -> dict | None:
+    """The style-v2 map of a metro story's drawn lines (corridor_style2.story_picture), or None."""
+    lines = [p["id"].removeprefix("metro-") for p in story.get("projects") or [] if p.get("kind") == "metro"]
+    if not lines:
+        return None
+    packages = {m.group(1).strip() for ln in (story.get("facts") or {}).get("lines") or []
+                if (m := _PKG_REF.search(str(ln)))}
+    from . import corridor_style2 as S2
+    try:
+        pic = S2.story_picture(lines, Path(ctx.root) / "metro" / "context", packages,
+                               title=article.get("headline") and _system_name(ctx, story))
+    except Exception:  # noqa: BLE001 - a picture is never worth a failed export: the older maps stand in
+        return None
+    if not pic:
+        return None
+    cap = ("Map: Kaam Chalu Hai. The line as we mapped it, station by station"
+           + (" (dashed: our estimate, not the official alignment)" if pic["estimate"] else "")
+           + ". Map data © OpenStreetMap contributors.")
+    return {"png": pic["png"], "w": pic["w"], "h": pic["h"], "caption": cap}
+
+
+def _system_name(ctx: Ctx, story: dict) -> str | None:
+    """'Ahmedabad Metro Phase 3' from the story's first line name ('Ahmedabad Metro Phase 3: Thaltej Gam – ...')."""
+    for p in story.get("projects") or []:
+        if p.get("kind") == "metro":
+            return str(p.get("name") or "").split(":", 1)[0].strip() or None
+    return None
+
+
+def figure(p: dict) -> str:
+    """One picture for the review page: an SVG inline, a PNG as a data URI."""
+    if p.get("png"):
+        body = (f'<img alt="" style="width:100%;height:auto" src="data:image/png;base64,'
+                f'{base64.b64encode(p["png"]).decode()}">')
+    else:
+        body = p["svg"]
+    return f'<figure>{body}<figcaption>{esc(p["caption"])}</figcaption></figure>'
+
+
 # ------------------------------------------------------------------------------------------------ html
 SITE = "https://kaamchaluhai.in"
 
@@ -257,7 +306,7 @@ def article_html(story: dict, row: dict, research: dict | None, pics: dict, *, a
     kick = " · ".join(x for x in (SECTOR.get(story["sector"]), LABEL.get(story["type"]),
                                   ", ".join(s.replace("-", " ").title() for s in story.get("states") or [])) if x)
     hero_kind = (a.get("picture") or {}).get("kind")
-    order = [hero_kind] if hero_kind in pics else []
+    order = ["line_map"] if "line_map" in pics else [hero_kind] if hero_kind in pics else []
     order += [k for k in ("estimated_map", "map", "chart") if k in pics and k not in order]
     hero = order[0] if order else None
     out = [f'<article id="{esc(story["id"]) if anchor else ""}">']
@@ -272,7 +321,7 @@ def article_html(story: dict, row: dict, research: dict | None, pics: dict, *, a
            f'{esc(a.get("size", ""))} story · {sum(len(" ".join(s.get("paragraphs") or []).split()) for s in a.get("sections") or []) + len(a["lede"].split())} words</div>']
     if hero:
         cap = (a.get("picture") or {}).get("caption") if hero == hero_kind else None
-        out.append(f'<figure>{pics[hero]["svg"]}<figcaption>{esc(pics[hero]["caption"])}</figcaption></figure>')
+        out.append(figure(pics[hero]))
     out.append(f'<p class="lede">{lk(a["lede"])}</p>')
     if a.get("key_facts"):
         out.append('<aside class="facts"><h4>Key facts</h4><dl>' + "".join(
@@ -291,12 +340,12 @@ def article_html(story: dict, row: dict, research: dict | None, pics: dict, *, a
                        + "</tr></thead><tbody>" + "".join("<tr>" + "".join(f"<td>{lk(c)}</td>" for c in r) + "</tr>"
                                                           for r in t["rows"]) + "</tbody></table></div>")
         if i == 0 and "timeline" in pics:
-            out.append(f'<figure>{pics["timeline"]["svg"]}<figcaption>{esc(pics["timeline"]["caption"])}</figcaption></figure>')
+            out.append(figure(pics["timeline"]))
         if i == 0 and rest:
             k = rest.pop(0)
-            out.append(f'<figure>{pics[k]["svg"]}<figcaption>{esc(pics[k]["caption"])}</figcaption></figure>')
+            out.append(figure(pics[k]))
     for k in rest:
-        out.append(f'<figure>{pics[k]["svg"]}<figcaption>{esc(pics[k]["caption"])}</figcaption></figure>')
+        out.append(figure(pics[k]))
     from .news_detect import official_source
     # primary or official documents and our own pages only; a news site is never shown (owner, 09-Dec-2026)
     so = a.get("sign_off") or {}
@@ -369,7 +418,10 @@ def render(engine, ctx: Ctx, stories: list[dict], out_dir: Path, *, notes: list[
         research = news_ai.stored_research(engine, s["id"])
         pics = pictures(ctx, engine, s, row["article"], log=log)
         for k, v in pics.items():
-            (out_dir / "pictures" / f"{s['id']}-{k}.svg").write_text(v["svg"], encoding="utf-8")
+            if v.get("png"):
+                (out_dir / "pictures" / f"{s['id']}-{k}.png").write_bytes(v["png"])
+            else:
+                (out_dir / "pictures" / f"{s['id']}-{k}.svg").write_text(v["svg"], encoding="utf-8")
         block = article_html(s, row, research, pics, links=news_links.find(s, row["article"], files=ctx.files))
         blocks.append(block)
         (out_dir / f"{s['id']}.html").write_text(page(row["article"]["headline"], block), encoding="utf-8")

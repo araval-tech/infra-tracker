@@ -2,7 +2,7 @@
 
     uv run tracker news export [--out app/public/data] [--preview-drafts]
 
-Writes, under <out>/news/ (contract "news 2.1", app/scripts/prepare-news.mjs reads it):
+Writes, under <out>/news/ (contract "news 2.2", app/scripts/prepare-news.mjs reads it):
   index.json        {note, generated_at, count, rows: [{id, slug, type, sector, states, date, published, headline,
                     dek, image, projects}], by_project: {project id: [slug, ...]}, by_builder: {builder slug:
                     [slug, ...]}} newest first
@@ -11,7 +11,8 @@ Writes, under <out>/news/ (contract "news 2.1", app/scripts/prepare-news.mjs rea
                     our own pages only; never a news site), sign_off {text, href}, pictures [{kind, src, caption, w, h}],
                     projects [{kind, id, href, name}], links [{text, href, kind, name}] (the first mention of
                     each builder, package, line or corridor with a page of ours, news_links.py)
-  img/<id>-<kind>.svg  the article's pictures, drawn by news_pictures.py from our own data
+  img/<id>-<kind>.svg  the article's pictures, drawn by news_pictures.py from our own data; img/<id>-line_map.png
+                    (news 2.2) the style-v2 map of a metro story's drawn lines, as the line pages show it
 Nothing else: a draft, a rejected or a dropped article is never written. `--preview-drafts` (a local preview only,
 never for the published bundle) writes the drafts whose last version passed its checks as if approved.
 """
@@ -27,7 +28,7 @@ from . import db, news_ai, news_links, news_preview
 from .news_detect import Ctx, LABEL, official_source
 from .news_store import headline_slug, load
 
-NOTE = "news 2.1"  # 2.1: links in the text (news_links.py) and index.by_builder
+NOTE = "news 2.2"  # 2.2: picture kind line_map (a PNG). 2.1: links in the text (news_links.py) and index.by_builder
 PRIMARY = ("official", "court", "filing", "tracker")
 
 
@@ -62,16 +63,23 @@ def build(engine, ctx: Ctx, out_dir: Path, *, preview_drafts: bool = False, log=
         art = a["article"]
         slug = s.get("slug") or ((str(s.get("event_date") or "")[:10] + "-" + headline_slug(art["headline"])).strip("-"))
         pics = news_preview.pictures(ctx, engine, s, art, log=log)
-        hero = (art.get("picture") or {}).get("kind")
-        order = ([hero] if hero in pics else []) + [k for k in ("map", "estimated_map", "chart", "timeline")
+        # a style-v2 line map leads when there is one (news_preview.pictures); else the writer's choice
+        hero = "line_map" if "line_map" in pics else (art.get("picture") or {}).get("kind")
+        order = ([hero] if hero in pics else []) + [k for k in ("line_map", "map", "estimated_map", "chart", "timeline")
                                                      if k in pics and k != hero]
         pictures = []
         for k in order:
-            name = f"{s['id']}-{k}.svg"
-            (tmp / "img" / name).write_text(pics[k]["svg"], encoding="utf-8")
-            m = re.search(r'viewBox="0 0 (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)"', pics[k]["svg"])
-            pictures.append({"kind": k, "src": f"data/news/img/{name}", "caption": pics[k]["caption"],
-                             "w": round(float(m.group(1))) if m else 1200, "h": round(float(m.group(2))) if m else 640})
+            p = pics[k]
+            if p.get("png"):
+                name = f"{s['id']}-{k}.png"
+                (tmp / "img" / name).write_bytes(p["png"])
+                w, h = p.get("w") or 1200, p.get("h") or 760
+            else:
+                name = f"{s['id']}-{k}.svg"
+                (tmp / "img" / name).write_text(p["svg"], encoding="utf-8")
+                m = re.search(r'viewBox="0 0 (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)"', p["svg"])
+                w, h = (round(float(m.group(1))), round(float(m.group(2)))) if m else (1200, 640)
+            pictures.append({"kind": k, "src": f"data/news/img/{name}", "caption": p["caption"], "w": w, "h": h})
         published = str(s.get("status_at") or "")[:10] if s["status"] == "approved" else date.today().isoformat()
         projects = [p for p in s.get("projects") or [] if p.get("href")]
         links = news_links.find(s, art, files=ctx.files)

@@ -1,0 +1,72 @@
+# Lucknow Metro Phase 1B (Line 2, East–West), Charbagh – Vasant Kunj, mapped station by station
+# (src/infra_tracker/corridor_mapped.py) under the owner's decision of 10 December 2026 to draw our own routes for the
+# 21 lines the map lacked (#68).
+#
+# Names and order: The Metro Rail Guy's Lucknow Metro page (all 12 stations); the five elevated ones as UPMRC's tender
+# LKCC (02)-02 names them, quoted in his post of 10 January 2026 (UPMRC's tender site is behind a captcha). The Union
+# Cabinet's release gives the length and the split: 7 underground and 5 elevated stations.
+# Positions: no station of this line is on OpenStreetMap; each is an estimate at the locality, landmark or railway
+# station it is named after (OpenStreetMap), Gautam Buddha Marg and Nawazganj between their neighbours.
+# Line: our estimate (dashed): a smooth curve under the old city from Charbagh to Nawazganj, the wide-road viaduct
+# routing from Thakurganj to Vasant Kunj (along Hardoi Road).
+id = "lucknow-metro-lines"
+title = "Lucknow Metro Phase 1B, station by station"
+city = "Lucknow"
+area = "lucknow"
+system = "lucknow-metro"
+agency = "The Metro Rail Guy"
+method = "stations"
+names_credit = "The Metro Rail Guy (his Lucknow Metro page, and UPMRC's tender as his post quotes it)"
+out = "data/corridors/lucknow-metro-lines.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "pib2025"
+title = "PIB, 12 August 2025: Cabinet approves Lucknow Metro Rail Project of Phase-1B of the length 11.165 Km consisting 12 Metro Stations with an outlay of Rs.5,801 crore"
+date = "2025-08-12"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2155466"
+where = "\"11.165 Km with 12 stations - 7 Underground and 5 Elevated\""
+
+[[sources]]
+id = "tmrg-lko"
+title = "The Metro Rail Guy: Lucknow Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 November 2025)"
+date = "2025-11-02"
+url = "https://themetrorailguy.com/lucknow-metro-information-map-updates/"
+tier = "specialist"
+where = "\"Line-2: Lucknow Railway Station (Charbagh) – Vasant Kunj\", \"Number of Stations: 12\", \"Station Names: Gautam Buddha Marg, Aminabad, Pandeyganj, City Railway Station, Medical College Chauraha, Nawazganj, Thakurganj, Balaganj, Sarfrazganj, Musabagh, Vasant Kunj\""
+
+[[sources]]
+id = "tmrg-lkcc"
+title = "The Metro Rail Guy, 10 January 2026: Bids Invited for Lucknow Metro Line-2's First Civil Package LKCC (02)-02"
+date = "2026-01-10"
+url = "https://themetrorailguy.com/2026/01/10/bids-invited-for-lucknow-metro-line-2s-first-civil-package-lkcc-02-02/"
+tier = "specialist"
+where = "quotes UPMRC's brief scope: \"Main Line Elevated Viaduct from ThakurGanj Metro Station to Vasantkunj Metro Station ... 5 nos. of Elevated Metro Stations i.e., Thakurganj, Balaganj, Sarfarajganj, Musabagh & Vasantkunj\"; per the DPR, \"an underground length of 6.88 km with 7 stations between Charbagh – Niwazganj\""
+
+[[lines]]
+id = "1b"
+name = "Line 2 (Phase 1B): Charbagh – Vasant Kunj"
+metro_line = "upmrc-lucknow-phase-1b"
+official_km = 11.165
+km_source = "pib2025"
+structure = "underground"
+stretches = [
+  { from = "Thakurganj", to = "Balaganj", structure = "elevated" },
+  { from = "Balaganj", to = "Sarfarajganj", structure = "elevated" },
+  { from = "Sarfarajganj", to = "Musabagh", structure = "elevated" },
+  { from = "Musabagh", to = "Vasant Kunj", structure = "elevated" },
+]
+stations = [
+  { name = "Charbagh", source = ["tmrg-lko", "pib2025"], near = "node/4244207702", interchange = ["Red Line"], note = "underground; placed from the Red Line's Charbagh station on OpenStreetMap (\"Charbagh Railway Station\")" },
+  { name = "Gautam Buddha Marg", source = ["tmrg-lko"], between = true, note = "underground" },
+  { name = "Aminabad", source = ["tmrg-lko"], near = "node/245753849", note = "underground" },
+  { name = "Pandeyganj", source = ["tmrg-lko"], near = "node/14453583916", note = "underground" },
+  { name = "City Railway Station", source = ["tmrg-lko"], near = "node/564718469", note = "underground; placed from Lucknow City railway station on OpenStreetMap" },
+  { name = "Medical College Chauraha", source = ["tmrg-lko"], near = "node/13712007167", note = "underground" },
+  { name = "Nawazganj", source = ["tmrg-lko"], between = true, note = "underground, the last of the seven (\"Niwazganj\" in The Metro Rail Guy's post, tmrg-lkcc)" },
+  { name = "Thakurganj", source = ["tmrg-lkcc", "tmrg-lko"], near = "node/14453583913", note = "elevated, the first of UPMRC's five" },
+  { name = "Balaganj", source = ["tmrg-lkcc", "tmrg-lko"], near = "node/14453583917", note = "elevated" },
+  { name = "Sarfarajganj", source = ["tmrg-lkcc", "tmrg-lko"], near = "node/14453699085", note = "elevated; \"Sarfrazganj\" on The Metro Rail Guy's page" },
+  { name = "Musabagh", source = ["tmrg-lkcc", "tmrg-lko"], near = "way/214172487", note = "elevated; placed at the Musabagh forest on OpenStreetMap" },
+  { name = "Vasant Kunj", source = ["tmrg-lkcc", "tmrg-lko"], near = "node/14453583919", note = "elevated; \"Vasantkunj\" in UPMRC's tender, which has the depot ramp here" },
+]

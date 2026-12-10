@@ -1,0 +1,197 @@
+{
+ "type": "FeatureCollection",
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "estimated": true,
+ "method": "stations",
+ "spec": "config/corridor_drawings/lucknow-metro-lines.toml",
+ "names_credit": "The Metro Rail Guy (his Lucknow Metro page, and UPMRC's tender as his post quotes it)",
+ "lines": [
+  {
+   "id": "1b",
+   "metro_line": "upmrc-lucknow-phase-1b",
+   "name": "Line 2 (Phase 1B): Charbagh – Vasant Kunj",
+   "official_km": 11.165,
+   "km_source": [
+    "pib2025"
+   ],
+   "drawn_km": 10.583,
+   "diff_pct": -5.2,
+   "check": "ok",
+   "km_by_kind": {
+    "estimate": 10.583
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Charbagh",
+     "role": "station",
+     "name_source": [
+      "tmrg-lko",
+      "pib2025"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/4244207702 (“Charbagh Railway Station”, railway=station)",
+     "confidence": "estimate",
+     "chainage_km": 0.0,
+     "off_line_m": 0
+    },
+    {
+     "order": 2,
+     "name": "Gautam Buddha Marg",
+     "role": "station",
+     "name_source": [
+      "tmrg-lko"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 0.936,
+     "off_line_m": 0
+    },
+    {
+     "order": 3,
+     "name": "Aminabad",
+     "role": "station",
+     "name_source": [
+      "tmrg-lko"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/245753849 (“Aminabad”, place=suburb)",
+     "confidence": "estimate",
+     "chainage_km": 1.873,
+     "off_line_m": 0
+    },
+    {
+     "order": 4,
+     "name": "Pandeyganj",
+     "role": "station",
+     "name_source": [
+      "tmrg-lko"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/14453583916 (“Pandeyganj”, place=suburb)",
+     "confidence": "estimate",
+     "chainage_km": 2.837,
+     "off_line_m": 0
+    },
+    {
+     "order": 5,
+     "name": "City Railway Station",
+     "role": "station",
+     "name_source": [
+      "tmrg-lko"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/564718469 (“Lucknow City”, railway=station)",
+     "confidence": "estimate",
+     "chainage_km": 3.821,
+     "off_line_m": 0
+    },
+    {
+     "order": 6,
+     "name": "Medical College Chauraha",
+     "role": "station",
+     "name_source": [
+      "tmrg-lko"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/13712007167 (“Medical College Chauraha”, junction=yes)",
+     "confidence": "estimate",
+     "chainage_km": 4.527,
+     "off_line_m": 0
+    },
+    {
+     "order": 7,
+     "name": "Nawazganj",
+     "role": "station",
+     "name_source": [
+      "tmrg-lko"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 5.852,
+     "off_line_m": 0
+    },
+    {
+     "order": 8,
+     "name": "Thakurganj",
+     "role": "station",
+     "name_source": [
+      "tmrg-lkcc",
+      "tmrg-lko"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/14453583913 (“Thakurganj”, place=suburb)",
+     "confidence": "estimate",
+     "chainage_km": 7.177,
+     "off_line_m": 0
+    },
+    {
+     "order": 9,
+     "name": "Balaganj",
+     "role": "station",
+     "name_source": [
+      "tmrg-lkcc",
+      "tmrg-lko"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/14453583917 (“Balaganj”, place=suburb)",
+     "confidence": "estimate",
+     "chainage_km": 8.249,
+     "off_line_m": 0
+    },
+    {
+     "order": 10,
+     "name": "Sarfarajganj",
+     "role": "station",
+     "name_source": [
+      "tmrg-lkcc",
+      "tmrg-lko"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/14453699085 (“Sarfarazganj”, place=suburb)",
+     "confidence": "estimate",
+     "chainage_km": 8.838,
+     "off_line_m": 0
+    },
+    {
+     "order": 11,
+     "name": "Musabagh",
+     "role": "station",
+     "name_source": [
+      "tmrg-lkcc",
+      "tmrg-lko"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/214172487 (“Musabagh Forest”, landuse=forest)",
+     "confidence": "estimate",
+     "chainage_km": 9.27,
+     "off_line_m": 0
+    },
+    {
+     "order": 12,
+     "name": "Vasant Kunj",
+     "role": "station",
+     "name_source": [
+      "tmrg-lkcc",
+      "tmrg-lko"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/14453583919 (“Vasant Kunj”, place=suburb)",
+     "confidence": "estimate",
+     "chainage_km": 10.578,
+     "off_line_m": 0
+    }
+   ]
+  }
+ ],
+ "features": [
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.9231133,26.8324023],[80.9231567,26.8325804],[80.9232023,26.8327603],[80.9232501,26.832942],[80.9233,26.8331254],[80.9233518,26.8333104],[80.9234056,26.833497],[80.9234613,26.8336852],[80.9235188,26.8338748],[80.9235779,26.8340658],[80.9236387,26.8342581],[80.923701,26.8344517],[80.9237649,26.8346465],[80.9238301,26.8348425],[80.9238967,26.8350395],[80.9239645,26.8352376],[80.9240335,26.8354367],[80.9241036,26.8356366],[80.9241747,26.8358375],[80.9242468,26.836039],[80.9243198,26.8362413],[80.9243935,26.8364443],[80.924468,26.8366479],[80.9245432,26.836852],[80.9246189,26.8370565],[80.9246951,26.8372615],[80.9247718,26.8374668],[80.9248488,26.8376724],[80.9249261,26.8378783],[80.9250036,26.8380843],[80.9250812,26.8382904],[80.9251588,26.8384965],[80.9252365,26.8387027],[80.925314,26.8389087],[80.9253914,26.8391146],[80.9254685,26.8393203],[80.9255453,26.8395257],[80.9256216,26.8397308],[80.9256975,26.8399355],[80.9257729,26.8401398],[80.9258476,26.8403435],[80.9259216,26.8405467],[80.9259949,26.8407492],[80.9260673,26.8409511],[80.9261387,26.8411521],[80.9262092,26.8413524],[80.9262785,26.8415518],[80.9263468,26.8417502],[80.9264138,26.8419476],[80.9264794,26.8421439],[80.9265437,26.8423391],[80.9266066,26.8425331],[80.9266679,26.8427259],[80.9267276,26.8429174],[80.9267856,26.8431074],[80.9268419,26.8432961],[80.9268963,26.8434832],[80.9269489,26.8436688],[80.9269994,26.8438527],[80.9270479,26.844035],[80.9270943,26.8442155],[80.9271384,26.8443942],[80.9271803,26.844571],[80.9272197,26.8447459],[80.9272568,26.8449188],[80.9272914,26.8450897],[80.9273233,26.8452584],[80.9273526,26.8454249],[80.9273792,26.8455892],[80.927403,26.8457513],[80.9274238,26.8459109],[80.9274417,26.8460681],[80.9274566,26.8462228],[80.9274684,26.846375],[80.9274769,26.8465246],[80.9274822,26.8466715],[80.9274842,26.8468156],[80.9274827,26.846957],[80.9274778,26.8470955],[80.9274693,26.8472311],[80.9274571,26.8473637],[80.9274413,26.8474933],[80.9274216,26.8476197],[80.9273981,26.847743],[80.9273706,26.8478631],[80.9273392,26.8479799],[80.9273036,26.8480933],[80.9272638,26.8482033],[80.9272199,26.8483098],[80.9271716,26.8484128],[80.9271189,26.8485122],[80.9270617,26.848608],[80.927,26.8487],[80.9269027,26.8488224],[80.9267924,26.8489345],[80.9266696,26.8490368],[80.9265351,26.8491297],[80.9263893,26.8492137],[80.9262329,26.8492893],[80.9260664,26.8493569],[80.9258904,26.8494169],[80.9257055,26.8494698],[80.9255122,26.8495161],[80.9253113,26.8495561],[80.9251031,26.8495905],[80.9248884,26.8496195],[80.9246677,26.8496437],[80.9244416,26.8496635],[80.9242107,26.8496793],[80.9239755,26.8496917],[80.9237367,26.849701],[80.9234948,26.8497077],[80.9232503,26.8497123],[80.923004,26.8497152],[80.9227564,26.8497168],[80.922508,26.8497177],[80.9222594,26.8497182],[80.9220113,26.8497189],[80.9217642,26.8497201],[80.9215186,26.8497224],[80.9212753,26.8497261],[80.9210347,26.8497317],[80.9207974,26.8497397],[80.920564,26.8497506],[80.9203352,26.8497647],[80.9201114,26.8497825],[80.9198933,26.8498045],[80.9196815,26.8498312],[80.9194765,26.8498629],[80.9192789,26.8499001],[80.9190893,26.8499434],[80.9189083,26.8499931],[80.9187365,26.8500496],[80.9185744,26.8501135],[80.9184227,26.8501852],[80.9182818,26.8502651],[80.9181525,26.8503537],[80.9180353,26.8504515],[80.9179307,26.8505588],[80.9178397,26.8506724],[80.9177586,26.850793],[80.9176871,26.8509202],[80.9176249,26.8510537],[80.9175714,26.8511934],[80.9175264,26.8513389],[80.9174894,26.8514901],[80.91746,26.8516465],[80.9174379,26.8518081],[80.9174226,26.8519744],[80.9174139,26.8521454],[80.9174112,26.8523206],[80.9174142,26.8524999],[80.9174225,26.8526829],[80.9174358,26.8528695],[80.9174536,26.8530594],[80.9174755,26.8532522],[80.9175012,26.8534478],[80.9175302,26.8536459],[80.9175623,26.8538462],[80.9175969,26.8540485],[80.9176337,26.8542525],[80.9176723,26.8544579],[80.9177124,26.8546646],[80.9177535,26.8548721],[80.9177952,26.8550803],[80.9178372,26.855289],[80.917879,26.8554978],[80.9179204,26.8557065],[80.9179608,26.8559148],[80.9179999,26.8561225],[80.9180373,26.8563293],[80.9180727,26.856535],[80.9181056,26.8567393],[80.9181356,26.8569419],[80.9181624,26.8571425],[80.9181855,26.8573411],[80.9182047,26.8575371],[80.9182194,26.8577305],[80.9182293,26.8579209],[80.9182341,26.8581081],[80.9182332,26.8582918],[80.9182264,26.8584718],[80.9182133,26.8586477],[80.9181934,26.8588195],[80.9181663,26.8589867],[80.9181318,26.8591491],[80.9180893,26.8593065],[80.9180334,26.8594894],[80.9179765,26.8596693],[80.9179185,26.8598463],[80.9178591,26.8600206],[80.9177981,26.8601923],[80.9177354,26.8603615],[80.9176708,26.8605284],[80.917604,26.8606931],[80.9175349,26.8608557],[80.9174633,26.8610164],[80.9173891,26.8611753],[80.9173119,26.8613325],[80.9172317,26.8614882],[80.9171481,26.8616425],[80.9170612,26.8617955],[80.9169706,26.8619474],[80.9168761,26.8620982],[80.9167777,26.8622483],[80.916675,26.8623975],[80.9165679,26.8625462],[80.9164562,26.8626944],[80.9163397,26.8628423],[80.9162182,26.8629899],[80.9160916,26.8631375],[80.9159596,26.8632852],[80.9158221,26.863433],[80.9156788,26.8635812],[80.9155296,26.8637299],[80.9153743,26.8638791],[80.9152126,26.8640291],[80.9150445,26.86418],[80.9148697,26.8643318],[80.914688,26.8644848],[80.9144992,26.864639],[80.9144009,26.8647171],[80.9143001,26.8647951],[80.9141967,26.864873],[80.9140908,26.8649509],[80.9139825,26.8650288],[80.9138716,26.8651066],[80.9137584,26.8651843],[80.9136428,26.865262],[80.9135248,26.8653396],[80.9134045,26.8654172],[80.9132819,26.8654947],[80.913157,26.8655722],[80.9130299,26.8656496],[80.9129006,26.865727],[80.9127691,26.8658043],[80.9126354,26.8658816],[80.9124996,26.8659589],[80.9123618,26.866036],[80.9122218,26.8661132],[80.9120798,26.8661903],[80.9119359,26.8662673],[80.9117899,26.8663443],[80.911642,26.8664213],[80.9114922,26.8664982],[80.9113405,26.8665751],[80.9111869,26.866652],[80.9110315,26.8667288],[80.9108743,26.8668055],[80.9107153,26.8668822],[80.9105546,26.8669589],[80.9103922,26.8670356],[80.9102281,26.8671122],[80.9100624,26.8671887],[80.909895,26.8672653],[80.9097261,26.8673418],[80.9095555,26.8674182],[80.9093835,26.8674946],[80.9092099,26.867571],[80.9090349,26.8676474],[80.9088584,26.8677237],[80.9086805,26.8678],[80.9085012,26.8678763],[80.9083206,26.8679525],[80.9081386,26.8680288],[80.9079554,26.8681049],[80.9077708,26.8681811],[80.9075851,26.8682572],[80.9073981,26.8683333],[80.9072099,26.8684094],[80.9070206,26.8684854],[80.9068302,26.8685614],[80.9066387,26.8686374],[80.9064461,26.8687134],[80.9062525,26.8687894],[80.9060579,26.8688653],[80.9058623,26.8689412],[80.9056658,26.8690171],[80.9054683,26.8690929],[80.90527,26.8691688],[80.9050708,26.8692446],[80.9048708,26.8693204],[80.90467,26.8693962],[80.9044684,26.869472],[80.9042661,26.8695477],[80.9040631,26.8696235],[80.9038594,26.8696992],[80.903655,26.8697749],[80.9034501,26.8698506],[80.9032445,26.8699263],[80.9030384,26.870002],[80.9028318,26.8700776],[80.9026246,26.8701533],[80.902417,26.8702289],[80.9022089,26.8703045],[80.9020005,26.8703802],[80.9017916,26.8704558],[80.9015824,26.8705314],[80.9013729,26.870607],[80.901163,26.8706826],[80.9009529,26.8707581],[80.9007426,26.8708337],[80.9005321,26.8709093],[80.9003214,26.8709849],[80.9001105,26.8710604],[80.8998995,26.871136],[80.8996885,26.8712116],[80.8994773,26.8712871],[80.8992662,26.8713627],[80.899055,26.8714382],[80.8988439,26.8715138],[80.8986328,26.8715894],[80.8984218,26.8716649],[80.898211,26.8717405],[80.8980003,26.8718161],[80.8977897,26.8718916],[80.8975794,26.8719672],[80.8973693,26.8720428],[80.8971595,26.8721184],[80.8969499,26.872194],[80.8967407,26.8722696],[80.8965319,26.8723452],[80.8963234,26.8724208],[80.8961153,26.8724964],[80.8959077,26.8725721],[80.8957006,26.8726477],[80.8954939,26.8727234],[80.8952878,26.8727991],[80.8950822,26.8728747],[80.8948773,26.8729504],[80.8946729,26.8730261],[80.8944692,26.8731019],[80.8942662,26.8731776],[80.8940639,26.8732534],[80.8938623,26.8733291],[80.8936615,26.8734049],[80.8934615,26.8734807],[80.8932623,26.8735566],[80.893064,26.8736324],[80.8928666,26.8737083],[80.89267,26.8737842],[80.8924744,26.8738601],[80.8922798,26.873936],[80.8920862,26.8740119],[80.8918936,26.8740879],[80.8917021,26.8741639],[80.8915117,26.8742399],[80.8913224,26.874316],[80.8911342,26.874392],[80.8909473,26.8744681],[80.8907615,26.8745443],[80.890577,26.8746204],[80.8903937,26.8746966]]},"properties":{"metro_line":"upmrc-lucknow-phase-1b","line":"1b","agency":"The Metro Rail Guy","corridor":"lucknow-metro-lines","corridor_name":"Line 2 (Phase 1B): Charbagh – Vasant Kunj","feature":"segment","piece":1,"kind":"estimate","from":"Charbagh","to":"Thakurganj","source":"our estimate","structure":"underground","estimated":true,"basis":"estimate","drawn_km":7.178}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.8903937,26.8746966],[80.8797189,26.8760812],[80.8737856,26.8759483],[80.8724152,26.8796683],[80.8685944,26.8844601],[80.8676649,26.8838688],[80.8672995,26.883635],[80.8672411,26.8837121],[80.8668767,26.8834922],[80.8666032,26.8833296],[80.866517,26.883283],[80.8663954,26.8832119],[80.8661149,26.8830604],[80.8657784,26.8829043],[80.8655294,26.8827447],[80.8648623,26.8821462],[80.8635777,26.883463]]},"properties":{"metro_line":"upmrc-lucknow-phase-1b","line":"1b","agency":"The Metro Rail Guy","corridor":"lucknow-metro-lines","corridor_name":"Line 2 (Phase 1B): Charbagh – Vasant Kunj","feature":"segment","piece":2,"kind":"estimate","from":"Thakurganj","to":"Vasant Kunj","source":"our estimate","structure":"elevated","estimated":true,"basis":"estimate","drawn_km":3.405}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.9231133,26.8324023]},"properties":{"metro_line":"upmrc-lucknow-phase-1b","line":"1b","agency":"The Metro Rail Guy","corridor":"lucknow-metro-lines","corridor_name":"Line 2 (Phase 1B): Charbagh – Vasant Kunj","feature":"station","name":"Charbagh","order":1,"name_source":[{"id":"tmrg-lko","title":"The Metro Rail Guy: Lucknow Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 November 2025)","url":"https://themetrorailguy.com/lucknow-metro-information-map-updates/"},{"id":"pib2025","title":"PIB, 12 August 2025: Cabinet approves Lucknow Metro Rail Project of Phase-1B of the length 11.165 Km consisting 12 Metro Stations with an outlay of Rs.5,801 crore","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2155466"}],"position_source":"estimate: near OpenStreetMap node/4244207702 (“Charbagh Railway Station”, railway=station)","confidence":"estimate","chainage_km":0.0,"interchange":["Red Line"],"note":"underground; placed from the Red Line's Charbagh station on OpenStreetMap (\"Charbagh Railway Station\")"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.9258859,26.8404486]},"properties":{"metro_line":"upmrc-lucknow-phase-1b","line":"1b","agency":"The Metro Rail Guy","corridor":"lucknow-metro-lines","corridor_name":"Line 2 (Phase 1B): Charbagh – Vasant Kunj","feature":"station","name":"Gautam Buddha Marg","order":2,"name_source":[{"id":"tmrg-lko","title":"The Metro Rail Guy: Lucknow Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 November 2025)","url":"https://themetrorailguy.com/lucknow-metro-information-map-updates/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":0.936,"interchange":[],"note":"underground"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.927,26.8487]},"properties":{"metro_line":"upmrc-lucknow-phase-1b","line":"1b","agency":"The Metro Rail Guy","corridor":"lucknow-metro-lines","corridor_name":"Line 2 (Phase 1B): Charbagh – Vasant Kunj","feature":"station","name":"Aminabad","order":3,"name_source":[{"id":"tmrg-lko","title":"The Metro Rail Guy: Lucknow Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 November 2025)","url":"https://themetrorailguy.com/lucknow-metro-information-map-updates/"}],"position_source":"estimate: near OpenStreetMap node/245753849 (“Aminabad”, place=suburb)","confidence":"estimate","chainage_km":1.873,"interchange":[],"note":"underground"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.9179307,26.8505588]},"properties":{"metro_line":"upmrc-lucknow-phase-1b","line":"1b","agency":"The Metro Rail Guy","corridor":"lucknow-metro-lines","corridor_name":"Line 2 (Phase 1B): Charbagh – Vasant Kunj","feature":"station","name":"Pandeyganj","order":4,"name_source":[{"id":"tmrg-lko","title":"The Metro Rail Guy: Lucknow Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 November 2025)","url":"https://themetrorailguy.com/lucknow-metro-information-map-updates/"}],"position_source":"estimate: near OpenStreetMap node/14453583916 (“Pandeyganj”, place=suburb)","confidence":"estimate","chainage_km":2.837,"interchange":[],"note":"underground"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.9180893,26.8593065]},"properties":{"metro_line":"upmrc-lucknow-phase-1b","line":"1b","agency":"The Metro Rail Guy","corridor":"lucknow-metro-lines","corridor_name":"Line 2 (Phase 1B): Charbagh – Vasant Kunj","feature":"station","name":"City Railway Station","order":5,"name_source":[{"id":"tmrg-lko","title":"The Metro Rail Guy: Lucknow Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 November 2025)","url":"https://themetrorailguy.com/lucknow-metro-information-map-updates/"}],"position_source":"estimate: near OpenStreetMap node/564718469 (“Lucknow City”, railway=station)","confidence":"estimate","chainage_km":3.821,"interchange":[],"note":"underground; placed from Lucknow City railway station on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.9144992,26.864639]},"properties":{"metro_line":"upmrc-lucknow-phase-1b","line":"1b","agency":"The Metro Rail Guy","corridor":"lucknow-metro-lines","corridor_name":"Line 2 (Phase 1B): Charbagh – Vasant Kunj","feature":"station","name":"Medical College Chauraha","order":6,"name_source":[{"id":"tmrg-lko","title":"The Metro Rail Guy: Lucknow Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 November 2025)","url":"https://themetrorailguy.com/lucknow-metro-information-map-updates/"}],"position_source":"estimate: near OpenStreetMap node/13712007167 (“Medical College Chauraha”, junction=yes)","confidence":"estimate","chainage_km":4.527,"interchange":[],"note":"underground"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.9027319,26.8701141]},"properties":{"metro_line":"upmrc-lucknow-phase-1b","line":"1b","agency":"The Metro Rail Guy","corridor":"lucknow-metro-lines","corridor_name":"Line 2 (Phase 1B): Charbagh – Vasant Kunj","feature":"station","name":"Nawazganj","order":7,"name_source":[{"id":"tmrg-lko","title":"The Metro Rail Guy: Lucknow Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 November 2025)","url":"https://themetrorailguy.com/lucknow-metro-information-map-updates/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":5.852,"interchange":[],"note":"underground, the last of the seven (\"Niwazganj\" in The Metro Rail Guy's post, tmrg-lkcc)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.8903937,26.8746966]},"properties":{"metro_line":"upmrc-lucknow-phase-1b","line":"1b","agency":"The Metro Rail Guy","corridor":"lucknow-metro-lines","corridor_name":"Line 2 (Phase 1B): Charbagh – Vasant Kunj","feature":"station","name":"Thakurganj","order":8,"name_source":[{"id":"tmrg-lkcc","title":"The Metro Rail Guy, 10 January 2026: Bids Invited for Lucknow Metro Line-2's First Civil Package LKCC (02)-02","url":"https://themetrorailguy.com/2026/01/10/bids-invited-for-lucknow-metro-line-2s-first-civil-package-lkcc-02-02/"},{"id":"tmrg-lko","title":"The Metro Rail Guy: Lucknow Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 November 2025)","url":"https://themetrorailguy.com/lucknow-metro-information-map-updates/"}],"position_source":"estimate: near OpenStreetMap node/14453583913 (“Thakurganj”, place=suburb)","confidence":"estimate","chainage_km":7.177,"interchange":[],"note":"elevated, the first of UPMRC's five"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.8797189,26.8760812]},"properties":{"metro_line":"upmrc-lucknow-phase-1b","line":"1b","agency":"The Metro Rail Guy","corridor":"lucknow-metro-lines","corridor_name":"Line 2 (Phase 1B): Charbagh – Vasant Kunj","feature":"station","name":"Balaganj","order":9,"name_source":[{"id":"tmrg-lkcc","title":"The Metro Rail Guy, 10 January 2026: Bids Invited for Lucknow Metro Line-2's First Civil Package LKCC (02)-02","url":"https://themetrorailguy.com/2026/01/10/bids-invited-for-lucknow-metro-line-2s-first-civil-package-lkcc-02-02/"},{"id":"tmrg-lko","title":"The Metro Rail Guy: Lucknow Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 November 2025)","url":"https://themetrorailguy.com/lucknow-metro-information-map-updates/"}],"position_source":"estimate: near OpenStreetMap node/14453583917 (“Balaganj”, place=suburb)","confidence":"estimate","chainage_km":8.249,"interchange":[],"note":"elevated"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.8737856,26.8759483]},"properties":{"metro_line":"upmrc-lucknow-phase-1b","line":"1b","agency":"The Metro Rail Guy","corridor":"lucknow-metro-lines","corridor_name":"Line 2 (Phase 1B): Charbagh – Vasant Kunj","feature":"station","name":"Sarfarajganj","order":10,"name_source":[{"id":"tmrg-lkcc","title":"The Metro Rail Guy, 10 January 2026: Bids Invited for Lucknow Metro Line-2's First Civil Package LKCC (02)-02","url":"https://themetrorailguy.com/2026/01/10/bids-invited-for-lucknow-metro-line-2s-first-civil-package-lkcc-02-02/"},{"id":"tmrg-lko","title":"The Metro Rail Guy: Lucknow Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 November 2025)","url":"https://themetrorailguy.com/lucknow-metro-information-map-updates/"}],"position_source":"estimate: near OpenStreetMap node/14453699085 (“Sarfarazganj”, place=suburb)","confidence":"estimate","chainage_km":8.838,"interchange":[],"note":"elevated; \"Sarfrazganj\" on The Metro Rail Guy's page"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.8724152,26.8796683]},"properties":{"metro_line":"upmrc-lucknow-phase-1b","line":"1b","agency":"The Metro Rail Guy","corridor":"lucknow-metro-lines","corridor_name":"Line 2 (Phase 1B): Charbagh – Vasant Kunj","feature":"station","name":"Musabagh","order":11,"name_source":[{"id":"tmrg-lkcc","title":"The Metro Rail Guy, 10 January 2026: Bids Invited for Lucknow Metro Line-2's First Civil Package LKCC (02)-02","url":"https://themetrorailguy.com/2026/01/10/bids-invited-for-lucknow-metro-line-2s-first-civil-package-lkcc-02-02/"},{"id":"tmrg-lko","title":"The Metro Rail Guy: Lucknow Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 November 2025)","url":"https://themetrorailguy.com/lucknow-metro-information-map-updates/"}],"position_source":"estimate: near OpenStreetMap way/214172487 (“Musabagh Forest”, landuse=forest)","confidence":"estimate","chainage_km":9.27,"interchange":[],"note":"elevated; placed at the Musabagh forest on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.8635777,26.883463]},"properties":{"metro_line":"upmrc-lucknow-phase-1b","line":"1b","agency":"The Metro Rail Guy","corridor":"lucknow-metro-lines","corridor_name":"Line 2 (Phase 1B): Charbagh – Vasant Kunj","feature":"station","name":"Vasant Kunj","order":12,"name_source":[{"id":"tmrg-lkcc","title":"The Metro Rail Guy, 10 January 2026: Bids Invited for Lucknow Metro Line-2's First Civil Package LKCC (02)-02","url":"https://themetrorailguy.com/2026/01/10/bids-invited-for-lucknow-metro-line-2s-first-civil-package-lkcc-02-02/"},{"id":"tmrg-lko","title":"The Metro Rail Guy: Lucknow Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 November 2025)","url":"https://themetrorailguy.com/lucknow-metro-information-map-updates/"}],"position_source":"estimate: near OpenStreetMap node/14453583919 (“Vasant Kunj”, place=suburb)","confidence":"estimate","chainage_km":10.578,"interchange":[],"note":"elevated; \"Vasantkunj\" in UPMRC's tender, which has the depot ramp here"}}
+ ]
+}

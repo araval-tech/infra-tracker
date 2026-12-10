@@ -1,0 +1,183 @@
+{
+ "type": "FeatureCollection",
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "estimated": true,
+ "method": "stations",
+ "spec": "config/corridor_drawings/kolkata-metro-lines.toml",
+ "names_credit": "The Metro Rail Guy (his Kolkata Metro page)",
+ "lines": [
+  {
+   "id": "pink",
+   "metro_line": "kolkata-pink-line",
+   "name": "Pink Line (Line 5): Baranagar – Barrackpore",
+   "official_km": 12.5,
+   "km_source": [
+    "tmrg-kol"
+   ],
+   "drawn_km": 12.255,
+   "diff_pct": -2.0,
+   "check": "ok",
+   "km_by_kind": {
+    "estimate": 0.589,
+    "osm": 11.665
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Baranagar",
+     "role": "station",
+     "name_source": [
+      "tmrg-kol"
+     ],
+     "position_source": "OpenStreetMap node/8475640176 (station/subway, named “Baranagar”)",
+     "confidence": "osm",
+     "chainage_km": 0.0,
+     "off_line_m": 0
+    },
+    {
+     "order": 2,
+     "name": "Kamarhati",
+     "role": "station",
+     "name_source": [
+      "tmrg-kol"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/9266694049 (“Kamarhati”, place=town), put on the mapped line 437 m from it",
+     "confidence": "estimate",
+     "chainage_km": 3.496,
+     "off_line_m": 0
+    },
+    {
+     "order": 3,
+     "name": "Agarpara",
+     "role": "station",
+     "name_source": [
+      "tmrg-kol"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 4.078,
+     "off_line_m": 0
+    },
+    {
+     "order": 4,
+     "name": "Panihati",
+     "role": "station",
+     "name_source": [
+      "tmrg-kol"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 4.661,
+     "off_line_m": 0
+    },
+    {
+     "order": 5,
+     "name": "Sodepur",
+     "role": "station",
+     "name_source": [
+      "tmrg-kol"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/1765884857 (“Sodepur”, place=suburb), put on the mapped line 575 m from it",
+     "confidence": "estimate",
+     "chainage_km": 5.243,
+     "off_line_m": 0
+    },
+    {
+     "order": 6,
+     "name": "Subhash Nagar",
+     "role": "station",
+     "name_source": [
+      "tmrg-kol"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 6.262,
+     "off_line_m": 0
+    },
+    {
+     "order": 7,
+     "name": "Khardaha",
+     "role": "station",
+     "name_source": [
+      "tmrg-kol"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/2876929392 (“Khardaha”, place=town), put on the mapped line 777 m from it",
+     "confidence": "estimate",
+     "chainage_km": 7.281,
+     "off_line_m": 0
+    },
+    {
+     "order": 8,
+     "name": "Tata Gate",
+     "role": "station",
+     "name_source": [
+      "tmrg-kol"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 8.728,
+     "off_line_m": 0
+    },
+    {
+     "order": 9,
+     "name": "Titagarh",
+     "role": "station",
+     "name_source": [
+      "tmrg-kol"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/2270284915 (“Titagarh”, place=town), put on the mapped line 675 m from it",
+     "confidence": "estimate",
+     "chainage_km": 10.175,
+     "off_line_m": 0
+    },
+    {
+     "order": 10,
+     "name": "Talpukur",
+     "role": "station",
+     "name_source": [
+      "tmrg-kol"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 11.206,
+     "off_line_m": 0
+    },
+    {
+     "order": 11,
+     "name": "Barrackpore",
+     "role": "station",
+     "name_source": [
+      "tmrg-kol"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/7630431371 (“Barrackpore”, railway=station), put on the mapped line 419 m from it",
+     "confidence": "estimate",
+     "chainage_km": 12.236,
+     "off_line_m": 0
+    }
+   ]
+  }
+ ],
+ "features": [
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[88.3805962,22.6530765],[88.3773368,22.6525808],[88.377283,22.6537064],[88.3772298,22.6547961],[88.3771991,22.6548082]]},"properties":{"metro_line":"kolkata-pink-line","line":"pink","agency":"The Metro Rail Guy","corridor":"kolkata-metro-lines","corridor_name":"Pink Line (Line 5): Baranagar – Barrackpore","feature":"segment","piece":1,"kind":"estimate","from":"Baranagar","to":"end of OpenStreetMap way 1571169660","source":"our estimate","structure":"elevated","estimated":true,"basis":"estimate","drawn_km":0.589}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[88.3771991,22.6548082],[88.377168,22.654848],[88.377102,22.656018],[88.377045,22.657133],[88.376933,22.659103],[88.376739,22.662907],[88.376635,22.664908],[88.37654,22.666826],[88.376428,22.668662],[88.376332,22.670812],[88.376254,22.672074],[88.376173,22.673492],[88.376119,22.674359],[88.376058,22.675887],[88.375914,22.678615],[88.375789,22.681065]]},"properties":{"metro_line":"kolkata-pink-line","line":"pink","agency":"The Metro Rail Guy","corridor":"kolkata-metro-lines","corridor_name":"Pink Line (Line 5): Baranagar – Barrackpore","feature":"segment","piece":2,"kind":"osm","from":"end of OpenStreetMap way 1571169660","to":"Kamarhati","source":"OpenStreetMap contributors (works or proposal): way 1571169660","structure":null,"estimated":true,"basis":"osm","drawn_km":2.924}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[88.375789,22.681065],[88.375779,22.681247],[88.37551,22.686237],[88.375389,22.688663],[88.37521,22.692032],[88.37506,22.695081],[88.374982,22.696708]]},"properties":{"metro_line":"kolkata-pink-line","line":"pink","agency":"The Metro Rail Guy","corridor":"kolkata-metro-lines","corridor_name":"Pink Line (Line 5): Baranagar – Barrackpore","feature":"segment","piece":3,"kind":"osm","from":"Kamarhati","to":"Sodepur","source":"OpenStreetMap contributors (works or proposal): way 1571169660","structure":null,"estimated":true,"basis":"osm","drawn_km":1.741}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[88.374982,22.696708],[88.374909,22.698225],[88.374885,22.698885],[88.374799,22.700391],[88.374041,22.715024]]},"properties":{"metro_line":"kolkata-pink-line","line":"pink","agency":"The Metro Rail Guy","corridor":"kolkata-metro-lines","corridor_name":"Pink Line (Line 5): Baranagar – Barrackpore","feature":"segment","piece":4,"kind":"osm","from":"Sodepur","to":"Khardaha","source":"OpenStreetMap contributors (works or proposal): way 1571169660","structure":null,"estimated":true,"basis":"osm","drawn_km":2.039}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[88.374041,22.715024],[88.373438,22.726668],[88.372657,22.74113]]},"properties":{"metro_line":"kolkata-pink-line","line":"pink","agency":"The Metro Rail Guy","corridor":"kolkata-metro-lines","corridor_name":"Pink Line (Line 5): Baranagar – Barrackpore","feature":"segment","piece":5,"kind":"osm","from":"Khardaha","to":"Titagarh","source":"OpenStreetMap contributors (works or proposal): way 1571169660","structure":null,"estimated":true,"basis":"osm","drawn_km":2.906}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[88.372657,22.74113],[88.372262,22.748442],[88.372208,22.749496],[88.372196,22.74964],[88.37215,22.749823],[88.372063,22.749937],[88.371986,22.750018],[88.371848,22.750113],[88.37167,22.750188],[88.371442,22.750261],[88.371251,22.750356],[88.371107,22.750462],[88.370943,22.750647],[88.370866,22.75076],[88.370782,22.75096],[88.370657,22.751215],[88.370495,22.751605],[88.370184,22.752341],[88.369708,22.753415],[88.368666,22.755766],[88.367543,22.758389]]},"properties":{"metro_line":"kolkata-pink-line","line":"pink","agency":"The Metro Rail Guy","corridor":"kolkata-metro-lines","corridor_name":"Pink Line (Line 5): Baranagar – Barrackpore","feature":"segment","piece":6,"kind":"osm","from":"Titagarh","to":"Barrackpore","source":"OpenStreetMap contributors (works or proposal): way 1571169660","structure":null,"estimated":true,"basis":"osm","drawn_km":2.055}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[88.3805962,22.6530765]},"properties":{"metro_line":"kolkata-pink-line","line":"pink","agency":"The Metro Rail Guy","corridor":"kolkata-metro-lines","corridor_name":"Pink Line (Line 5): Baranagar – Barrackpore","feature":"station","name":"Baranagar","order":1,"name_source":[{"id":"tmrg-kol","title":"The Metro Rail Guy: Kolkata Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 February 2026)","url":"https://themetrorailguy.com/kolkata-metro-information-map-updates/"}],"position_source":"OpenStreetMap node/8475640176 (station/subway, named “Baranagar”)","confidence":"osm","chainage_km":0.0,"interchange":["Blue Line"],"note":"the Blue Line's Baranagar station on OpenStreetMap, 400 m from where the mapped line begins"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[88.3757887,22.6810649]},"properties":{"metro_line":"kolkata-pink-line","line":"pink","agency":"The Metro Rail Guy","corridor":"kolkata-metro-lines","corridor_name":"Pink Line (Line 5): Baranagar – Barrackpore","feature":"station","name":"Kamarhati","order":2,"name_source":[{"id":"tmrg-kol","title":"The Metro Rail Guy: Kolkata Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 February 2026)","url":"https://themetrorailguy.com/kolkata-metro-information-map-updates/"}],"position_source":"estimate: near OpenStreetMap node/9266694049 (“Kamarhati”, place=town), put on the mapped line 437 m from it","confidence":"estimate","chainage_km":3.496,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[88.3755151,22.6861419]},"properties":{"metro_line":"kolkata-pink-line","line":"pink","agency":"The Metro Rail Guy","corridor":"kolkata-metro-lines","corridor_name":"Pink Line (Line 5): Baranagar – Barrackpore","feature":"station","name":"Agarpara","order":3,"name_source":[{"id":"tmrg-kol","title":"The Metro Rail Guy: Kolkata Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 February 2026)","url":"https://themetrorailguy.com/kolkata-metro-information-map-updates/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":4.078,"interchange":[],"note":"Agarpara railway station on OpenStreetMap is 1 km east of the road"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[88.375245,22.691373]},"properties":{"metro_line":"kolkata-pink-line","line":"pink","agency":"The Metro Rail Guy","corridor":"kolkata-metro-lines","corridor_name":"Pink Line (Line 5): Baranagar – Barrackpore","feature":"station","name":"Panihati","order":4,"name_source":[{"id":"tmrg-kol","title":"The Metro Rail Guy: Kolkata Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 February 2026)","url":"https://themetrorailguy.com/kolkata-metro-information-map-updates/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":4.661,"interchange":[],"note":"Panihati town's point on OpenStreetMap is 2 km off the road"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[88.3749819,22.6967085]},"properties":{"metro_line":"kolkata-pink-line","line":"pink","agency":"The Metro Rail Guy","corridor":"kolkata-metro-lines","corridor_name":"Pink Line (Line 5): Baranagar – Barrackpore","feature":"station","name":"Sodepur","order":5,"name_source":[{"id":"tmrg-kol","title":"The Metro Rail Guy: Kolkata Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 February 2026)","url":"https://themetrorailguy.com/kolkata-metro-information-map-updates/"}],"position_source":"estimate: near OpenStreetMap node/1765884857 (“Sodepur”, place=suburb), put on the mapped line 575 m from it","confidence":"estimate","chainage_km":5.243,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[88.374521,22.7057585]},"properties":{"metro_line":"kolkata-pink-line","line":"pink","agency":"The Metro Rail Guy","corridor":"kolkata-metro-lines","corridor_name":"Pink Line (Line 5): Baranagar – Barrackpore","feature":"station","name":"Subhash Nagar","order":6,"name_source":[{"id":"tmrg-kol","title":"The Metro Rail Guy: Kolkata Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 February 2026)","url":"https://themetrorailguy.com/kolkata-metro-information-map-updates/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":6.262,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[88.3740408,22.7150243]},"properties":{"metro_line":"kolkata-pink-line","line":"pink","agency":"The Metro Rail Guy","corridor":"kolkata-metro-lines","corridor_name":"Pink Line (Line 5): Baranagar – Barrackpore","feature":"station","name":"Khardaha","order":7,"name_source":[{"id":"tmrg-kol","title":"The Metro Rail Guy: Kolkata Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 February 2026)","url":"https://themetrorailguy.com/kolkata-metro-information-map-updates/"}],"position_source":"estimate: near OpenStreetMap node/2876929392 (“Khardaha”, place=town), put on the mapped line 777 m from it","confidence":"estimate","chainage_km":7.281,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[88.3733709,22.7279104]},"properties":{"metro_line":"kolkata-pink-line","line":"pink","agency":"The Metro Rail Guy","corridor":"kolkata-metro-lines","corridor_name":"Pink Line (Line 5): Baranagar – Barrackpore","feature":"station","name":"Tata Gate","order":8,"name_source":[{"id":"tmrg-kol","title":"The Metro Rail Guy: Kolkata Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 February 2026)","url":"https://themetrorailguy.com/kolkata-metro-information-map-updates/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":8.728,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[88.3726567,22.7411304]},"properties":{"metro_line":"kolkata-pink-line","line":"pink","agency":"The Metro Rail Guy","corridor":"kolkata-metro-lines","corridor_name":"Pink Line (Line 5): Baranagar – Barrackpore","feature":"station","name":"Titagarh","order":9,"name_source":[{"id":"tmrg-kol","title":"The Metro Rail Guy: Kolkata Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 February 2026)","url":"https://themetrorailguy.com/kolkata-metro-information-map-updates/"}],"position_source":"estimate: near OpenStreetMap node/2270284915 (“Titagarh”, place=town), put on the mapped line 675 m from it","confidence":"estimate","chainage_km":10.175,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[88.3719087,22.7500712]},"properties":{"metro_line":"kolkata-pink-line","line":"pink","agency":"The Metro Rail Guy","corridor":"kolkata-metro-lines","corridor_name":"Pink Line (Line 5): Baranagar – Barrackpore","feature":"station","name":"Talpukur","order":10,"name_source":[{"id":"tmrg-kol","title":"The Metro Rail Guy: Kolkata Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 February 2026)","url":"https://themetrorailguy.com/kolkata-metro-information-map-updates/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":11.206,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[88.3675427,22.7583888]},"properties":{"metro_line":"kolkata-pink-line","line":"pink","agency":"The Metro Rail Guy","corridor":"kolkata-metro-lines","corridor_name":"Pink Line (Line 5): Baranagar – Barrackpore","feature":"station","name":"Barrackpore","order":11,"name_source":[{"id":"tmrg-kol","title":"The Metro Rail Guy: Kolkata Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 February 2026)","url":"https://themetrorailguy.com/kolkata-metro-information-map-updates/"}],"position_source":"estimate: near OpenStreetMap node/7630431371 (“Barrackpore”, railway=station), put on the mapped line 419 m from it","confidence":"estimate","chainage_km":12.236,"interchange":[],"note":"placed from Barrackpore railway station on OpenStreetMap"}}
+ ]
+}

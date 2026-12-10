@@ -1,0 +1,61 @@
+# Kolkata Metro Pink Line (Line 5), Baranagar – Barrackpore, mapped station by station
+# (src/infra_tracker/corridor_mapped.py) under the owner's decision of 10 December 2026 to draw our own routes for the
+# 21 lines the map lacked (#68).
+#
+# Names and order: The Metro Rail Guy's Kolkata Metro page (no official station list in the sources we hold). His page
+# also calls the line on hold, its route "proposed to follow Barrackpore Trunk Road, but may follow Kalyani Expressway
+# instead": this drawing follows Barrackpore Trunk Road, as OpenStreetMap's contributors map the line.
+# Length: Parliament's 14.5 km is the corridor "Baranagar - Barrackpore - Dakshineshwar", whose Baranagar –
+# Dakshineswar stretch opened as the Blue Line's extension; for Baranagar – Barrackpore alone the only length we hold
+# is The Metro Rail Guy's 12.50 km, used for the check (noted as his).
+# Positions: Baranagar at the Blue Line's station; the others estimates at the town, suburb or railway station they are
+# named after, put on the mapped line, or between their neighbours. Line: OpenStreetMap's "Kolkata Metro Line 5
+# (Proposed)" (one way along Barrackpore Trunk Road), with our estimate from Baranagar station to where it begins.
+id = "kolkata-metro-lines"
+title = "Kolkata Metro Pink Line, station by station"
+city = "Kolkata"
+area = "kolkata"
+system = "kolkata-metro"
+agency = "The Metro Rail Guy"
+method = "stations"
+names_credit = "The Metro Rail Guy (his Kolkata Metro page)"
+out = "data/corridors/kolkata-metro-lines.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "tmrg-kol"
+title = "The Metro Rail Guy: Kolkata Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 February 2026)"
+date = "2026-02-02"
+url = "https://themetrorailguy.com/kolkata-metro-information-map-updates/"
+tier = "specialist"
+where = "\"Pink Line (Line-5) – Baranagar to Barrackpore\", \"Length: 12.50 km\", \"Type: At-grade & elevated\", \"Number of Stations: 11\", \"Station Names: Baranagar, Kamarhati, Agarpara, Panihati, Sodepur, Subhash Nagar, Khardaha, Tata Gate, Titagarh, Talpukur, Barrackpore\"; \"This line is on-hold.\""
+
+[[sources]]
+id = "ls6118"
+title = "Lok Sabha 18 Unstarred Q.6118: metro corridors of Kolkata"
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU6118_nVe1vc.pdf?source=lsapps"
+where = "\"Baranagar - Barrackpore - Dakshineshwar (14.5 km)\"; \"Noapara – Dakshineswar (4.14 Km) (Extension of Blue Line) This Corridor commissioned in 2020- 21\""
+
+[[lines]]
+id = "pink"
+name = "Pink Line (Line 5): Baranagar – Barrackpore"
+metro_line = "kolkata-pink-line"
+official_km = 12.5
+km_source = "tmrg-kol"
+km_note = "The Metro Rail Guy's length of Baranagar – Barrackpore; Parliament's 14.5 km (ls6118) also counts the Dakshineswar stretch, which is the Blue Line's"
+# OpenStreetMap's proposed Line 5 along Barrackpore Trunk Road (one way)
+osm_ways = [1571169660]
+structure = "elevated"
+stations = [
+  { name = "Baranagar", source = "tmrg-kol", osm = "node/8475640176", interchange = ["Blue Line"], note = "the Blue Line's Baranagar station on OpenStreetMap, 400 m from where the mapped line begins" },
+  { name = "Kamarhati", source = "tmrg-kol", near = "node/9266694049" },
+  { name = "Agarpara", source = "tmrg-kol", between = true, note = "Agarpara railway station on OpenStreetMap is 1 km east of the road" },
+  { name = "Panihati", source = "tmrg-kol", between = true, note = "Panihati town's point on OpenStreetMap is 2 km off the road" },
+  { name = "Sodepur", source = "tmrg-kol", near = "node/1765884857" },
+  { name = "Subhash Nagar", source = "tmrg-kol", between = true },
+  { name = "Khardaha", source = "tmrg-kol", near = "node/2876929392" },
+  { name = "Tata Gate", source = "tmrg-kol", between = true },
+  { name = "Titagarh", source = "tmrg-kol", near = "node/2270284915" },
+  { name = "Talpukur", source = "tmrg-kol", between = true },
+  { name = "Barrackpore", source = "tmrg-kol", near = "node/7630431371", note = "placed from Barrackpore railway station on OpenStreetMap" },
+]

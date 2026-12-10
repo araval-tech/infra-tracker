@@ -255,7 +255,7 @@ that tender falls back to the corrigendum number in its title (shown as "~n" and
 | # | Source | Status | How / why |
 |---|--------|--------|-----------|
 | 1 | **CPPP etenders.gov.in — NHAI and other central infrastructure orgs** | **works** | Since 2026-11-08 the `cppp` source is the generic GePNIC crawler (`sources/gepnic.py`) on etenders.gov.in: every selected org (NHAI, DMRC, BMRCL, MPMRCL, UPMRC, NCRTC, NHSRCL, IRCON, K-RIDE, Indian Port Rail, …), NHAI exactly as before. Org list → NHAI listing (all 434 rows on one page, no pagination) → each detail page → "View Corrigendum History" popups. No captcha on these pages. Tapestry links are session-bound (`session=T&sp=…`): one cookie jar, links followed from the page just fetched, never stored; a "Stale Session" page triggers one re-walk from the org list. The history popup has a JS `window.name` check that only redirects browsers; the HTML is served as-is. |
-| 1b | **GePNIC eProcurement portals: CPPP eprocure.gov.in + state / UT portals** | **works** (see "GePNIC tender portals") | Same software and crawl as CPPP, one config entry per portal in `config/portals.toml`; infrastructure orgs only (org selection reviewable in `portal_orgs`). Maharashtra (robots.txt disallows all) and Manipur (no open org list) are not crawled; AP, Telangana, Bihar, Chhattisgarh, Gujarat and Karnataka are not GePNIC (Chhattisgarh PWD's and APCRDA's own lists are read: "State departments' own tender pages"). |
+| 1b | **GePNIC eProcurement portals: CPPP eprocure.gov.in + state / UT portals** | **works** (see "GePNIC tender portals") | Same software and crawl as CPPP, one config entry per portal in `config/portals.toml`; infrastructure orgs only (org selection reviewable in `portal_orgs`). Maharashtra (robots.txt disallows all) and Manipur (no open org list) are not crawled; AP, Telangana, Bihar, Chhattisgarh, Gujarat and Karnataka are not GePNIC (Chhattisgarh PWD's and APCRDA's own lists are read: "State departments' own tender pages"; Karnataka's KPPP since 10-Dec-2026: "Karnataka's KPPP"). |
 | 1a | CPPP results / AOC, Tender Status, Archive, Cancelled/Retendered, Latest Corrigendums search, site search, document downloads | **gated** | Captcha on every one of these (server-side captcha component on the GeM-CPPP "Results of Tenders" SPA too). Not scraped. So **awards/AOC are not visible from CPPP** in this MVP. The portal's "Awards" page is the portal's own prizes, not contract awards. |
 | 2 | **PIB press releases** | **works** | `AdvanceSearch.aspx` ASP.NET postback (form serialised like a browser), keyword search 2017→today (matches titles only), then `PressReleasePage.aspx?PRID=…`. No captcha. robots.txt returns an HTML page (no rules). |
 | 3 | **Parliament Q&A (sansad.in)** | **works** | Lok Sabha JSON API `api_ls/question/qetFilteredQuestionsAns` (LS 17 + 18); its keyword only matches the *subject*, so we search "563", "Telangana" and place names, keep road-ministry highway questions, download the answer PDF (pypdf) and look for the project inside. Rajya Sabha: `integration.rajyasabha.digital/rsdebate/api/question/search-questions` (title search). The rsdoc.nic.in full-text endpoint takes a raw SQL WHERE fragment from the browser; deliberately **not used**. No robots.txt on these hosts. |
@@ -465,9 +465,44 @@ date). ≥ 2.5 s between requests to one host; about 30 requests a day.
   09-Dec-2026 (14 non-transport dropped under `mixed_mandate`; 4 of the 12 transport titles are its own overseas
   partner EOIs (Europe, the Americas, the SADC region, Central & West Africa), dropped too: 8 works kept).
 - Not built (links to CPPP / GePNIC only, robots, TLS, stale, no list): MoRTH, IRCON, NCRTC (live tenders), UPEIDA,
-  DFCCIL (robots), KRCL, MRVC, MSRDC, GSRDC, TNRDC, KRDCL (moved to `krdcl.in`, stale 2021; KPPP timed out), APRDC,
-  MPRDC, HSRDC, RSRDC, RBDCK, KSHIP; metro corporations
+  DFCCIL (robots), KRCL, MRVC, MSRDC, GSRDC, TNRDC, KRDCL (moved to `krdcl.in`, stale 2021; its tenders are on KPPP,
+  below), APRDC, MPRDC, HSRDC, RSRDC, RBDCK, KSHIP (links out; KPPP); metro corporations
   in `config/metro_tender_pages.toml` (KMRL usable, not built; Bhubaneswar's API needs a key).
+
+### Karnataka's KPPP (since 10-Dec-2026)
+
+KPPP (kppp.karnataka.gov.in), the Karnataka Public Procurement Portal, is not GePNIC and was not read before; KRDCL,
+KSHIP and Karnataka PWD publish no current list of their own. Same module, config and step as the agencies' pages:
+site `kppp` (state Karnataka), reader `kppp_api`. Its Angular "Live Tenders" search loads
+`POST /supplier-registration-service/v1/api/portal-service/{works,services}/search-eproc-tenders?page=&size=` with a
+JSON form (status `PUBLISHED`; the reader leaves department and tender type empty, so one search lists every
+department's open, reserved and restricted tenders) and gives the total in an `X-Total-Count` header. robots.txt
+allows all; no captcha, login or cookie. The page's script adds a fixed bearer token to every call (a development
+realm's, expired April 2023); the search answers without it and the reader sends none. 500 rows a request (the page
+asks 20): about 13 requests a day, ≥ 2.5 s apart. A tender published or withdrawn while paging shifts the pages, so
+an incomplete read (fewer distinct tenders than the header's total) is read once more; if still incomplete nothing
+is delisted that run.
+
+Only the tender number, title (the description when the title is empty), department, office, category (Works /
+Services), published and closing date-times (IST) and the ECV are read; the list has no officer, phone or e-mail
+field. The tender's full view (contact person, publishing officer, office and mobile numbers) and the per-tender
+corrigendum call are never used, so KPPP tenders carry no corrigenda (date moves show as diffs between daily reads).
+A null ECV (the department hid it; the full view may still carry it) is no estimate. There is no per-tender address:
+`source_page` is the public Live Tenders page. Each row's org is its department as KPPP names it (the reader's `org`
+field), its office the org chain's second level; `config/portals.toml`'s rules decide per department after the
+site's own overrides (`include` KSHIP; `transport_only` B-SMILE, DULT; `exclude` Bengaluru's city corporations,
+BBMP and the slum board). `org_match` (BMRCL, K-RIDE) links a tender held from CPPP with the same reference.
+Karnataka left `[[state_portal_not_read]]`.
+
+First read, 10-Dec-2026 15:15 IST (a throwaway database): 5,236 listed (3,702 works, 1,534 services: the searches'
+own totals), 314 kept (PWD 288, BMRCL 6, B-SMILE 5, KIADB 4, development authorities 8, KRRDA 3), 310 of them live
+and 4 stored closed (RFIs with no closing date, published 2023-25), 204 transport (the other 110 buildings and electrical
+works, PWD 109 and BMRCL 1: kept, not listed), 264 with the ECV; 4,922 dropped by the org rules (municipal administration
+and RDPR as local bodies 1,292, Bengaluru's city corporations and the slum board 606, no rule 1,551 (forest, health,
+education ...), water 575, bus corporations 465, power and housing 375, non-transport titles of mixed-mandate
+departments 58); no CPPP twin. KRDCL, KSHIP, K-RIDE and "National Highways" had no live tender that day. KPPP's home
+page counted 5,902 live tenders (goods included) a minute later, when the searches listed 3,703 works, 1,535
+services and 868 goods.
 
 ### Readable tender titles (contract 2.34)
 

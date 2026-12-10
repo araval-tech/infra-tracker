@@ -67,10 +67,12 @@ def _tenders(engine, source):
 
 def test_config_sites_and_verdicts(cfg):
     assert {k for k, s in cfg.sites.items() if s.enabled} == {"cgpwd", "apcrda", "nhai_web", "nhidcl_web", "nhsrcl_web",
-                                                              "rvnl_web", "kride_web", "rites_web"}
+                                                              "rvnl_web", "kride_web", "rites_web", "kppp"}
     assert cfg.sites["bsrdcl"].status == "empty" and cfg.sites["arunachalipr"].enabled is False
-    # the registry that pointed us to each state page; the central agencies' pages from the survey of 09-Dec-2026
-    assert all("Hisaab" in s.via or s.via.startswith("survey 2026-12-09") for s in cfg.sites.values())
+    # the registry that pointed us to each state page; the central agencies' pages from the survey of 09-Dec-2026,
+    # Karnataka's KPPP from that of 10-Dec-2026
+    assert all("Hisaab" in s.via or s.via.startswith(("survey 2026-12-09", "survey 2026-12-10"))
+               for s in cfg.sites.values())
     assert all("Hisaab" in cfg.sites[k].via for k in ("cgpwd", "apcrda", "bsrdcl", "arunachalipr"))
     assert {k for k, s in cfg.sites.items() if s.central and s.enabled} == {"nhai_web", "nhidcl_web", "nhsrcl_web",
                                                                             "rvnl_web", "kride_web", "rites_web"}

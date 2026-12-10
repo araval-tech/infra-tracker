@@ -1,10 +1,12 @@
 """The central agencies' own tender lists (sources/state_tender_pages.py readers, since 09-Dec-2026, when the GePNIC
 portals put a captcha in front of every list): NHAI's JSON list and detail calls, NHIDCL's table and tender pages,
-NHSRCL's tender items, RVNL's JSON, K-RIDE's table with its documents in continuation rows. Parsing, the crawl into
+NHSRCL's tender items, RVNL's JSON, K-RIDE's table with its documents in continuation rows, RITES's DataTables JSON,
+and Karnataka's KPPP search (since 10-Dec-2026: every department, each row's org its own). Parsing, the crawl into
 tenders / versions / events (corrigenda by name), privacy (RVNL's contact fields never stored), the twin of a tender
 held from CPPP / GePNIC (`same_as`, the export lists the agency's copy), and politeness (one identity, >= 2.5 s per
-host, the captcha-free calls only). Offline: trimmed copies of the real answers of 09-Dec-2026 (tests/fixtures/site_*;
-RVNL's names, e-mail addresses and phone numbers replaced by synthetic ones), an httpx MockTransport, a fixed clock."""
+host, the captcha-free calls only, no token). Offline: trimmed copies of the real answers of 09/10-Dec-2026
+(tests/fixtures/site_*; RVNL's names, e-mail addresses and phone numbers replaced by synthetic ones, and synthetic
+contact fields added to one KPPP row), an httpx MockTransport, a fixed clock."""
 
 from __future__ import annotations
 
@@ -31,6 +33,8 @@ NHSRCL = "https://www.nhsrcl.in/active-tender"
 RVNL = "https://rvnl.org/RVNL_cms/frontend/getActiveTenders/en"
 KRIDE = "https://kride.in/tender/"
 RITES = "https://www.rites.com/Home/GetTenderForPublic"
+KPPP_API = "https://kppp.karnataka.gov.in/supplier-registration-service/v1/api/portal-service"
+KPPP_WORKS, KPPP_SERVICES = f"{KPPP_API}/works/search-eproc-tenders", f"{KPPP_API}/services/search-eproc-tenders"
 NOW = "2026-12-09T03:00:00+00:00"  # the day of the survey (08:30 IST)
 PERSONAL = re.compile(r"9876543210|example\.com|Example Person|Example Uploader|192\.0\.2\.")
 
@@ -56,6 +60,7 @@ class Agencies:
         self.calls: list[tuple[str, str, dict]] = []
         self.detail_status = detail_status
         self.kride = fx("site_kride_tenders.html")
+        self.kppp = json.loads(fx("site_kppp_search.json"))
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         from urllib.parse import parse_qs
@@ -66,6 +71,8 @@ class Agencies:
             body = request.read().decode()
             if "multipart/form-data" in (request.headers.get("content-type") or ""):
                 form = dict(re.findall(r'name="([^"]+)"\r\n\r\n([^\r]*)\r\n', body))
+            elif (request.headers.get("content-type") or "").startswith("application/json"):
+                form = json.loads(body)
             else:
                 form = {k: v[0] for k, v in parse_qs(body, keep_blank_values=True).items()}
         self.calls.append((request.method, url, form))
@@ -78,6 +85,17 @@ class Agencies:
         if url == RITES:
             assert form.get("columns[1][data]") == "tenderId" and form.get("order[0][column]") == "1"
             return httpx.Response(200, text=fx("site_rites_tenders.json"), headers={"content-type": "application/json"})
+        base, _, query = url.partition("?")
+        if base in (KPPP_WORKS, KPPP_SERVICES):
+            # the search as the Live Tenders page sends it: every department and tender type, no token, no session
+            assert "authorization" not in request.headers and "cookie" not in request.headers
+            assert form["status"] == "PUBLISHED" and form["deptId"] is None and form["tenderType"] is None
+            cat = "works" if base == KPPP_WORKS else "services"
+            assert form["category"] == cat.upper() and ("workCategoryId" in form) == (cat == "works")
+            q = {k: v[0] for k, v in parse_qs(query).items()}
+            assert q["order-by-tender-publish"] == "true"
+            rows, n, size = self.kppp[cat], int(q["page"]), int(q["size"])
+            return httpx.Response(200, json=rows[n * size:(n + 1) * size], headers={"X-Total-Count": str(len(rows))})
         if url == NHAI_DETAIL:
             return httpx.Response(self.detail_status, text=fx("site_nhai_tenderdetail.json"),
                                   headers={"content-type": "application/json"})
@@ -245,6 +263,77 @@ def test_rites_rows_and_pinned_tls(cfg):
     assert not (ctx.verify_flags & ssl.VERIFY_X509_PARTIAL_CHAIN)
 
 
+def test_config_kppp(cfg):
+    s = cfg.sites["kppp"]
+    assert (s.state, s.central, s.status) == ("Karnataka", False, "usable") and s.via.startswith("survey 2026-12-10")
+    assert [(p.reader, p.url, p.per_page, p.ident) for p in s.pages] == [
+        ("kppp_api", KPPP_WORKS, 500, "{ref}"), ("kppp_api", KPPP_SERVICES, 500, "{ref}")]
+    portal = m.site_portals()["kppp"]  # the site's own org decisions reach the export's portal (reclassify) too
+    assert [r.id for r in portal.include] == ["kppp:include"] and portal.include[0].sector == "road"
+    assert {r.id for r in portal.exclude} == {"kppp:exclude"}
+    assert m.site_states()["kppp"] == "Karnataka"
+
+
+def test_kppp_rows_read_only_the_whitelisted_fields(cfg):
+    page = cfg.sites["kppp"].pages[0]
+    data = json.loads(fx("site_kppp_search.json"))
+    rows = m.kppp_rows(data["works"]) + m.kppp_rows(data["services"])
+    assert len(rows) == 16 and not PERSONAL.search(json.dumps(rows))  # the synthetic contact fields are never read
+    assert {k for r in rows for k in r} == {"node", "ref", "title", "org", "unit", "category", "published", "closing",
+                                            "cost", "_cost_label", "url"}
+    by_ref = {r["ref"]: m.live_row(r, page) for r in rows}
+    br = by_ref["PWD/2026-27/BG/WORK_INDENT40317/CALL-3"]
+    assert (br["org"], br["unit"], br["category"]) == ("Public Works Department", "PWD Division Office Davanagere",
+                                                       "Works")
+    assert (br["published_at"], br["closing_at"], br["cost_inr"], br["cost_from"]) == (
+        "2026-12-10T13:24", "2026-12-24T16:00", 57163075, "ECV")
+    assert br["url"] == "https://kppp.karnataka.gov.in/#/portal/searchTender/live" and br["corrigenda"] == []
+    assert by_ref["PWD/2026-27/RD/WORK_INDENT46024"]["cost_inr"] is None  # the ECV is hidden (null)
+    assert by_ref["PWD/2023-24/BR/WORK_INDENT5184"]["closing_at"] is None  # an RFI: no closing date
+    krrda = by_ref["KRRDA/2026-27/RD/WORK_INDENT595"]  # an empty title: the description is the work
+    assert krrda["title"].startswith("Improvements to road from (1) Moka -Byalanachinta (MDR)")
+    assert by_ref["BMRCL/2026-27/SE0071"]["category"] == "Services"
+    assert m._kppp_time("24-12-2026 16:00:00") == "2026-12-24T16:00" and m._kppp_time(None) == ""
+    assert m.kppp_category(KPPP_SERVICES) == "SERVICES" and m.kppp_category(KPPP_WORKS) == "WORKS"
+
+
+class _Paged:
+    """A KPPP search answering from a list that changes between calls (a tender published while we page)."""
+
+    def __init__(self, lists):
+        self.lists, self.calls = list(lists), 0
+
+    def post(self, url, params=None, json=None, headers=None):  # noqa: A002 - PoliteClient.post's keywords
+        from types import SimpleNamespace
+        rows = self.lists[min(self.calls, len(self.lists) - 1)]
+        self.calls += 1
+        n, size = params["page"], params["size"]
+        body = [{"tenderNumber": r, "title": f"Road work {r}", "deptName": "Public Works Department",
+                 "status": "PUBLISHED"} for r in rows[n * size:(n + 1) * size]]
+        return SimpleNamespace(content=_json_bytes(body), headers={"X-Total-Count": str(len(rows))})
+
+
+def _json_bytes(obj) -> bytes:
+    return json.dumps(obj).encode()
+
+
+def test_kppp_list_read_again_when_its_pages_shift(cfg):
+    from dataclasses import replace
+    page = replace(cfg.sites["kppp"].pages[0], per_page=2)
+    old, new = ["A", "B", "C", "D"], ["N", "A", "B", "C", "D"]
+    # N is published after the first page: the second page repeats B and the total grows; the second read is whole
+    c = _Paged([old, new])
+    got = m.read_kppp(c, page)
+    assert got.complete and sorted(r["ref"] for r in got.rows) == ["A", "B", "C", "D", "N"] and c.calls == 6
+    # still shifting on the second read: not whole (nothing is delisted), the rows read are kept
+    c = _Paged([old, new, new, new, ["M", *new]])
+    got = m.read_kppp(c, page)
+    assert not got.complete and got.is_list and {r["ref"] for r in got.rows} >= set(old)
+    # one read when nothing moves
+    c = _Paged([old])
+    assert m.read_kppp(c, page).complete and c.calls == 2
+
+
 # --- crawl -----------------------------------------------------------------------------------------------------------
 
 def test_crawl_nhai(engine, tmp_path):
@@ -388,6 +477,58 @@ def test_crawl_rites_drops_non_transport_and_overseas_eois_links_twin_and_drops_
     assert len(raws) == 1 and not PERSONAL.search(stored + raws[0])
     assert cost["cost_kind"] == "tender_estimate" and cost["amount_inr"] == 268685535
     assert (meta.org_decision, meta.sector) == ("transport_only", "bridge")  # earthwork + bridges for a rail siding
+
+
+def test_crawl_kppp_departments_site_overrides_twin_and_no_personal_data(engine, tmp_path):
+    from infra_tracker import tender_export
+
+    mock = Agencies()
+    _hold(engine, "2026_BMRCL_999001_1", "cppp", "Bangalore Metro Rail Corporation Limited", "BMRCL/2026-27/SE0071",
+          "DPR for Metro Rail Corridors (synthetic held twin)")
+    res = _crawl(engine, mock, ["kppp"])
+    r = res["sites"]["kppp"]
+    assert r["status"] == "works", res
+    c = r["counts"]
+    assert (c["listed"], c["kept"], c["not_transport_dropped"], c["expired_on_page"], c["same_as_held"],
+            c["with_cost"]) == (16, 10, 6, 1, 1, 7)
+    # two searches (works, services: 13 and 3 rows, one page each), every department in one call, no token
+    posts = [(u.partition("?")[0], f) for meth, u, f in mock.calls if meth == "POST"]
+    assert [u for u, _ in posts] == [KPPP_WORKS, KPPP_SERVICES]
+    ts = _tenders(engine, "kppp")
+    with engine.connect() as conn:
+        meta = {x.tender_id: x for x in conn.execute(select(db.tender_meta).where(db.tender_meta.c.portal == "kppp"))}
+        stored = json.dumps([dict(x._mapping) for x in conn.execute(select(db.tenders))], default=str)
+    # each row's org is its department; the office is the org chain's second level
+    br = ts["kppp:pwd-2026-27-bg-work-indent40317-call-3"]
+    assert (br.org, br.org_chain, br.status, br.closing_at) == (
+        "Public Works Department", "Public Works Department||PWD Division Office Davanagere", "live", "2026-12-24T16:00")
+    assert json.loads(br.detail)["tender_value"] == 57163075 and json.loads(br.detail)["tender_category"] == "Works"
+    assert {t.org for t in ts.values()} == {"Public Works Department", "Bangalore Metro Rail Corporation Limited",
+                                            "Bengaluru Smart Infrastructure Limited",
+                                            "Karnataka Rural Road Development Agency",
+                                            "Belagavi Urban Development Authority"}
+    decided = {ts[k].org: (x.org_decision, x.sector) for k, x in meta.items() if k in ts}
+    assert decided["Bengaluru Smart Infrastructure Limited"] == ("transport_only", "bridge")  # the site's override
+    assert decided["Karnataka Rural Road Development Agency"] == ("include", "road")
+    assert meta["kppp:pwd-2026-27-bd-work-indent45785"].sector == "non_transport"  # a PWD building: kept, not listed
+    assert ts["kppp:pwd-2023-24-br-work-indent5184"].status == "closed"  # no closing date, published in 2023
+    dpr = json.loads(ts["kppp:bmrcl-2026-27-se0071"].detail)
+    assert dpr["same_as"] == "2026_BMRCL_999001_1" and meta["kppp:bmrcl-2026-27-se0071"].kind == "consultancy"
+    # dropped: forest (no rule), municipal administration (local body), Bengaluru's city corporations and the slum
+    # board (the site's excludes), an operator's BRTS and bus-stand tenders
+    for ref in ("kfd-", "dma-", "bscc-", "ksdb-", "hdbrts-", "ksrtc-"):
+        assert not any(k.startswith(f"kppp:{ref}") for k in ts), ref
+    raws = [gzip.decompress(p.read_bytes()).decode() for p in (tmp_path / "raw" / "kppp").rglob("*.gz")]
+    assert len(raws) == 2 and not PERSONAL.search(stored + "".join(raws))
+    with engine.connect() as conn:
+        rows, _ = tender_export.build_rows(conn, date(2026, 12, 10))
+    ka = {x["_tid"]: x for x in rows if x["portal"] == "kppp"}
+    assert ka["kppp:pwd-2026-27-bg-work-indent40317-call-3"]["state"] == "Karnataka"
+    assert "2026_BMRCL_999001_1" not in {x["_tid"] for x in rows}  # one copy: KPPP's
+    # a second read of the same lists changes nothing
+    res = _crawl(engine, Agencies(), ["kppp"])
+    c2 = res["sites"]["kppp"]["counts"]
+    assert (c2["new_tenders"], c2["new_versions"], c2["delisted"]) == (0, 0, 0)
 
 
 def test_refused_or_not_the_list(engine):

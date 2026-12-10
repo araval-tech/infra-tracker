@@ -451,8 +451,9 @@ status = "unsupported"
 note = "the org-list URL redirects to UnauthorisedAccessPage (2026-11-07 and the 2026-11-08 retry): no open listing"
 
 # Not GePNIC (custom platforms; not crawled): Andhra Pradesh, Telangana (login-first), Bihar (EPSV2), Chhattisgarh,
-# Gujarat (nProcure), Karnataka (KPPP). Also Maharashtra (robots.txt) and Manipur (above). Some of their departments'
-# own list pages are read instead: config/state_tender_pages.toml (Chhattisgarh PWD, APCRDA).
+# Gujarat (nProcure). Also Maharashtra (robots.txt) and Manipur (above). Some of their departments' own list pages are
+# read instead: config/state_tender_pages.toml (Chhattisgarh PWD, APCRDA). Karnataka's portal, KPPP, is read there
+# since 10-Dec-2026 (site kppp: its search's own JSON), so Karnataka is no longer listed below.
 # Their tender pages say so (tender_export.state_coverage; a disabled [[portal]] above says the same for its state):
 #   why = "custom" (a platform we do not read yet) | "login" (no list without a login)
 [[state_portal_not_read]]
@@ -483,12 +484,6 @@ why = "custom"
 state = "Gujarat"
 name = "nProcure (Gujarat)"
 url = "https://www.nprocure.com/"
-why = "custom"
-
-[[state_portal_not_read]]
-state = "Karnataka"
-name = "Karnataka Public Procurement Portal (KPPP)"
-url = "https://kppp.karnataka.gov.in/"
 why = "custom"
 
 # ---------------------------------------------------------------------------------------------------------------

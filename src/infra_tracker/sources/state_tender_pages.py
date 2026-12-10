@@ -27,6 +27,15 @@ A page is read by a reader (`reader` in the config):
                estimate and document labels (corrigenda) are read; uploader / IP fields are never read or stored.
                Its own overseas partner EOIs ("Associate and Partner" for Europe, the Americas, the SADC region,
                Central & West Africa) are not works in India: dropped, counted `overseas_eoi_dropped`
+  kppp_api     KPPP, the Karnataka Public Procurement Portal (since 10-Dec-2026): the JSON its Angular "Live Tenders"
+               search loads (POST .../portal-service/{works,services}/search-eproc-tenders, status PUBLISHED, every
+               department and tender type, paged by `page` / `size`, the total in its X-Total-Count header). The
+               page's own script adds a fixed bearer token (a development realm's, expired 2023) to every call; the
+               search answers without it and none is sent. Only the tender number, title (the description when the
+               title is empty), department, office, category, published / closing date-times and the ECV are read;
+               the list carries no officer, phone or e-mail field (the tender's full view does: never called). Each
+               row's org is its department as KPPP names it (the org rules decide per department; the site's
+               `include` / `transport_only` / `exclude` overrides first), its office the second level of the org chain
 and a live row may get its own page read too (`detail`): nhai_api (NHAI's tender detail call: dates, corrigendum
 documents by name) or nhidcl_page (NHIDCL's tender page: NIT date, revised dates, the corrigenda by name), for open
 rows only, at most `max_details` a run.
@@ -47,9 +56,11 @@ to one host, retries with backoff, TLS verified; a refusal (401/403/451) or robo
   2. only the tables, with phone numbers / e-mail addresses cut out, are written to the raw store
      (data/raw/<key>/<date>/<sha>.html.gz); the full page never touches disk.
   3. live rows -> `tenders` (source = key, id "<key>:<slug of the row's identity>", status live; org from the config,
-     the row's division / department as the second level of the org chain), `tender_versions` (snapshot diff, as the
+     or the row's own when its reader gives one (KPPP's department), the row's division / department / office as
+     the second level of the org chain), `tender_versions` (snapshot diff, as the
      GePNIC crawl), events (published, bid due, opening, date moves, value revision, delisting), `tender_meta` through
-     the same classifier and org rules (config/portals.toml: a transport_only org keeps only its transport titles), and
+     the same classifier and org rules (config/portals.toml, after the site's own overrides: a transport_only org keeps
+     only its transport titles), and
      the published estimate as `tender_value` + a `costs` row (tender_estimate): CG PWD's "PAC (In Lacs)" (lakh ->
      rupees), APCRDA's "Estimate Cost Rs. ..." printed in a description. A row gone from a list that was read whole
      becomes not_listed (the list page answered with its marker; an empty list delists every live row).
@@ -89,7 +100,7 @@ from ..money import parse_amounts
 from ..tender_status import UNDATED_OPEN_DAYS
 from ..tender_status import undated_old as _undated_old
 from .base import BLOCKED, ROBOTS, UNREACHABLE, CrawlContext, SourceResult, emit_event
-from .gepnic import PortalCrawler, PortalsConfig, keep_row, load_portals, scrub
+from .gepnic import OrgRule, PortalCrawler, PortalsConfig, _rule, keep_row, load_portals, scrub
 from .metro_corp_tenders import _CORR_DOC, _CPPP_ID, CorpPortal, _cells, _norm, cell_text, clean_contractor, \
     expired, listing_events, norm_ref, own_rows, parse_dates, weak_ref
 
@@ -105,7 +116,9 @@ READER_FIELDS = {
     "rvnl_api": {"node", "ref", "title", "category", "published", "sale_to", "closing", "cost"},
     "nhsrcl_list": {"ref", "title", "published", "closing"},
     "rites_api": {"node", "ref", "tender_no", "title", "published", "closing", "opening", "cost"},
+    "kppp_api": {"node", "ref", "title", "org", "unit", "category", "published", "closing", "cost"},
 }
+OVERRIDES = ("include", "transport_only", "exclude")  # a site's own org decisions, before config/portals.toml's rules
 READERS = ("table", *READER_FIELDS)
 DETAILS = ("nhai_api", "nhidcl_page")
 MIN_INTERVAL = 2.0
@@ -151,6 +164,11 @@ class Site:
     org_match: str = ""  # regex: the agency's tenders held from another source (CPPP / GePNIC)
     tls: str = ""  # "pinned": certifi roots + the CA-published intermediates in config/tls (nhidcl_status.ssl_context)
     pages: list[Page] = field(default_factory=list)
+    # the site's own org decisions (a portal's overrides in config/portals.toml), for a site whose rows carry their
+    # own org (KPPP's departments): checked before the global rules
+    include: list[OrgRule] = field(default_factory=list)
+    transport_only: list[OrgRule] = field(default_factory=list)
+    exclude: list[OrgRule] = field(default_factory=list)
 
     @property
     def label(self) -> str:
@@ -212,10 +230,11 @@ def parse_config(raw: dict) -> SitesConfig:
             raise ValueError(f"{key}: an enabled site needs org, state and pages (or central = true)")
         if s.get("tls") not in (None, "", "pinned"):
             raise ValueError(f"{key}: tls must be \"pinned\" or absent")
+        over = {d: [_rule(x, d, f"{key}:{d}") for x in s.get(d, [])] for d in OVERRIDES}
         sites[key] = Site(key=key, name=s["name"], site=s["site"], org=s.get("org", ""), short=s.get("short", ""),
                           state=s.get("state") or None, location=s.get("location", ""), via=s.get("via", ""),
                           enabled=enabled, status=s.get("status", "usable"), note=s.get("note", ""), central=central,
-                          org_match=s.get("org_match", ""), tls=s.get("tls", ""), pages=pages)
+                          org_match=s.get("org_match", ""), tls=s.get("tls", ""), pages=pages, **over)
     return SitesConfig(sites, defaults)
 
 
@@ -238,7 +257,8 @@ def site_portals(path: Path | None = None) -> dict[str, SitePortal]:
     for s in load_config(path).sites.values():
         if s.enabled and s.live_url:
             out[s.key] = SitePortal(key=s.key, name=f"{s.name} (own website)", app=s.site, state=s.state,
-                                    short=s.label, status="open", note=s.note, page_url=s.live_url)
+                                    short=s.label, status="open", note=s.note, page_url=s.live_url,
+                                    **{d: getattr(s, d) for d in OVERRIDES})
     return out
 
 
@@ -438,7 +458,7 @@ def live_row(vals: dict, page: Page) -> dict | None:
     if closing and published and closing[:10] < published[:10]:  # K-RIDE: published 07.12.2026, last date 06.01.2026
         closing_text, closing = _norm(vals.get("closing")), None
     return {"ident": ident, "ref": ref, "title": title, "unit": _norm(vals.get("unit")) or None,
-            "node": _norm(vals.get("node")) or None,
+            "node": _norm(vals.get("node")) or None, "org": _norm(vals.get("org")) or None,
             "published_at": published, "sale_to": one("sale_to"), "closing_at": closing,
             "closing_text": closing_text, "closing_from": vals.get("_closing_from"),
             "opening_at": one("opening"), "cost_inr": cost, "cost_text": cost_text,
@@ -778,7 +798,92 @@ def read_rites(client: PoliteClient, page: Page) -> PageRead:
     return PageRead(rows, _evidence(rows), "json", page.url, is_list=True, complete=listed >= total)
 
 
-API_READERS = {"nhai_api": read_nhai, "rvnl_api": read_rvnl, "nhsrcl_list": read_nhsrcl, "rites_api": read_rites}
+# -- KPPP (kppp.karnataka.gov.in -> Live Tenders: the Angular search's own JSON) ------------------------------------
+
+KPPP_LIVE = "https://kppp.karnataka.gov.in/#/portal/searchTender/live"  # the public page (no per-tender address)
+# the search form as the Live Tenders page sends it, with every department and tender type (OPEN, RESERVED,
+# RESTRICTED: the page asks one at a time) and no other filter
+KPPP_SEARCH = {"tenderNumber": None, "status": "PUBLISHED", "deptId": None, "publishedFromDate": None,
+               "publishedToDate": None, "tenderType": None, "title": None, "ecv": None, "location": None,
+               "tenderClosureFromDate": None, "tenderClosureToDate": None}
+_KPPP_TIME = re.compile(r"(\d{2})-(\d{2})-(\d{4})(?:\s+(\d{2}):(\d{2}))?")
+
+
+def _kppp_time(text) -> str:
+    """'24-12-2026 16:00:00' -> '2026-12-24T16:00' (KPPP prints day-month-year and IST time); '' when absent."""
+    m = _KPPP_TIME.fullmatch(_norm(str(text or ""))[:16])
+    if not m:
+        return ""
+    d, mo, y, hh, mm = m.groups()
+    return f"{y}-{mo}-{d}" + (f"T{hh}:{mm}" if hh else "")
+
+
+def kppp_category(url: str) -> str:
+    """WORKS | SERVICES from the search URL (.../portal-service/works/search-eproc-tenders)."""
+    return "SERVICES" if "/services/" in url else "WORKS"
+
+
+def kppp_rows(data: list) -> list[dict]:
+    """Rows of one answer of KPPP's tender search: {node, ref, title, org, unit, category, published, closing, cost}.
+    Whitelisted fields only (tenderNumber, title / description, deptName, locationName, categoryText, publishedDate,
+    tenderClosureDate, ecv, nitId); a hidden ECV (null) is no estimate."""
+    out = []
+    for x in data if isinstance(data, list) else []:
+        if not isinstance(x, dict) or (x.get("status") or "PUBLISHED") != "PUBLISHED":
+            continue
+        ref = _norm(x.get("tenderNumber"))
+        title = _norm(unescape(x.get("title") or "")) or _norm(unescape(x.get("description") or ""))
+        if not ref or not title:
+            continue
+        ecv = x.get("ecv")
+        cost = f"INR {ecv}" if isinstance(ecv, (int, float)) and not isinstance(ecv, bool) and ecv > 0 else ""
+        out.append({"node": _norm(str(x.get("nitId") or "")), "ref": ref, "title": title,
+                    "org": _norm(x.get("deptName")), "unit": _norm(x.get("locationName")),
+                    "category": _norm(x.get("categoryText")), "published": _kppp_time(x.get("publishedDate")),
+                    "closing": _kppp_time(x.get("tenderClosureDate")), "cost": cost, "_cost_label": "ECV",
+                    "url": KPPP_LIVE})
+    return out
+
+
+def read_kppp(client: PoliteClient, page: Page) -> PageRead:
+    """Every published tender of one category, `per_page` at a time (newest first). A read is whole when it saw as
+    many distinct tenders as the list's X-Total-Count header says. A tender published or withdrawn while paging
+    shifts the pages (a row read twice, or one skipped): the list is then read once more, and is whole only if that
+    second read is; else nothing is delisted that run. The rows are those of both reads."""
+    body = {**KPPP_SEARCH, "category": kppp_category(page.url)}
+    if body["category"] == "WORKS":
+        body["workCategoryId"] = None  # the works form's sub-category (the page drops it for services)
+    rows: dict[str, dict] = {}
+    complete = False
+    for _read in range(2):
+        seen: set[str] = set()  # the tenders this read listed (by number), whatever kppp_rows keeps of them
+        total, n = -1, 0
+        while n < page.max_pages:
+            f = client.post(page.url, params={"page": n, "size": page.per_page, "order-by-tender-publish": "true"},
+                            json=body, headers={"Accept": "application/json"})
+            try:
+                data = json.loads(f.content)
+            except ValueError:
+                return PageRead(list(rows.values()), None, "json", page.url, is_list=False)
+            count = {k.lower(): v for k, v in (f.headers or {}).items()}.get("x-total-count", "")
+            if not isinstance(data, list) or not str(count).strip().isdigit():
+                return PageRead(list(rows.values()), None, "json", page.url, is_list=False)
+            total = int(count)
+            for r in kppp_rows(data):
+                rows.setdefault(r["ref"], r)
+            seen |= {_norm(x.get("tenderNumber")) or str(x.get("nitId")) for x in data if isinstance(x, dict)}
+            n += 1
+            if not data or n * page.per_page >= total:
+                break
+        complete = len(seen) >= total
+        if complete:
+            break
+    out = list(rows.values())
+    return PageRead(out, _evidence(out), "json", page.url, is_list=True, complete=complete)
+
+
+API_READERS = {"nhai_api": read_nhai, "rvnl_api": read_rvnl, "nhsrcl_list": read_nhsrcl, "rites_api": read_rites,
+               "kppp_api": read_kppp}
 
 
 # ---------------------------------------------------------------------------
@@ -808,7 +913,7 @@ class SiteCrawler:
     def portal(self) -> SitePortal:
         s = self.site
         return SitePortal(key=s.key, name=s.name, app=s.site, state=s.state, short=s.label,
-                          page_url=s.live_url or s.site)
+                          page_url=s.live_url or s.site, **{d: getattr(s, d) for d in OVERRIDES})
 
     def meta_crawler(self) -> PortalCrawler:
         if self._crawler is None:
@@ -1051,7 +1156,7 @@ class SiteCrawler:
         rows = dedupe(rows)
         mc = self.meta_crawler()
         mc.gazetteer(eng)  # loaded before any write transaction
-        decision, _ = mc.decision_for(s.org)
+        decisions: dict[str, object] = {}  # per org: the site's, or each row's own (KPPP's departments)
         with eng.connect() as conn:
             prev = {r.tender_id: r for r in conn.execute(select(db.tenders).where(db.tenders.c.source == src))}
             last: dict[str, tuple[int, dict]] = {}
@@ -1069,13 +1174,17 @@ class SiteCrawler:
             if page.reader == "rites_api" and _RITES_OVERSEAS.search(r["title"]):
                 counts["overseas_eoi_dropped"] += 1
                 continue
+            org = r.get("org") or s.org
+            if org not in decisions:
+                decisions[org] = mc.decision_for(org)[0]
+            decision = decisions[org]
             keep, _sec = keep_row(decision, r["title"])
             if not keep:
                 counts["not_transport_dropped"] += 1
                 continue
             tid = self.tid(r)
             seen.add(tid)
-            chain = f"{s.org}||{r['unit']}" if r.get("unit") else s.org
+            chain = f"{org}||{r['unit']}" if r.get("unit") else org
             same_as = self.twin_of(r, twins)
             counts["same_as_held"] += bool(same_as)
             detail = {
@@ -1102,11 +1211,11 @@ class SiteCrawler:
             last_v = last.get(tid)
             snap = snapshot_of(listing, detail, last_v[1] if last_v else None)
             snap["sale_to"] = r.get("sale_to")
-            meta = mc.meta_row(eng, tid, r["title"], chain, detail, decision, s.org)
+            meta = mc.meta_row(eng, tid, r["title"], chain, detail, decision, org)
             stage, kind_label = tender_stage(r["title"])
             prow = prev.get(tid)
             with eng.begin() as conn:
-                values = dict(source=src, org=s.org, org_chain=chain, ref_no=r["ref"] or None, title=r["title"],
+                values = dict(source=src, org=org, org_chain=chain, ref_no=r["ref"] or None, title=r["title"],
                               published_at=r.get("published_at"), closing_at=r.get("closing_at"),
                               opening_at=r.get("opening_at"), status=status, last_seen_at=observed,
                               detail=db.dumps(detail))

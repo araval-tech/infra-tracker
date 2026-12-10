@@ -77,7 +77,8 @@ def _portals():
 
 def state_coverage(cfg, path: Path | None = None) -> dict[str, dict]:
     """{state: {portal, url, why}} for the states whose own tender portal we do not read (05-Dec-2026: Karnataka,
-    Andhra Pradesh, Telangana, Bihar, Gujarat, Chhattisgarh, Maharashtra, Manipur): their tender pages hold only what
+    Andhra Pradesh, Telangana, Bihar, Gujarat, Chhattisgarh, Maharashtra, Manipur; Karnataka's KPPP read since
+    10-Dec-2026): their tender pages hold only what
     the central portal (CPPP) and the agencies' own sites we read list, and say so. why: custom | login | robots |
     unsupported (config/portals.toml [[state_portal_not_read]], and the disabled [[portal]] entries)."""
     import tomllib

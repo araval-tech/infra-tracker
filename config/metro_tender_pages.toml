@@ -122,7 +122,7 @@ site = "https://english.bmrc.co.in/"
 system = "namma-metro"
 enabled = false
 status = "covered"
-note = "no tender page on the English site (/tenders and /tender are 404); BMRCL tenders are on CPPP (held) and Karnataka KPPP"
+note = "no tender page on the English site (/tenders and /tender are 404); BMRCL tenders are on CPPP (held) and Karnataka KPPP (read since 10-Dec-2026: config/state_tender_pages.toml, site kppp)"
 
 [[corp_tender_page]]
 key = "hmrl"

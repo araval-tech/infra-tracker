@@ -25,18 +25,22 @@
 #                second level), title, cost, period, tenderer_class, published, sale_to (last day to buy / apply for
 #                the form), closing, opening, contractor (awarded pages), state (central agencies), category.
 #                Only these fields are read from a row: nothing else is stored.
-#              reader        table (default) | nhai_api | rvnl_api | nhsrcl_list | rites_api (the module docstring says what each
-#                            reads); a non-table reader needs no columns; node = the publisher's own record id
+#              reader        table (default) | nhai_api | rvnl_api | nhsrcl_list | rites_api | kppp_api (the module
+#                            docstring says what each reads); a non-table reader needs no columns; node = the
+#                            publisher's own record id; kppp_api rows also carry their own org (the department)
 #              link_text     regex of the link text that opens a row's own page ("View Details"); the corrigenda /
 #                            addenda are read from a row's link texts (and its continuation rows')
 #              detail        nhai_api | nhidcl_page: read an open row's own page too (at most `max_details` a run)
-#              per_page, max_pages   paged readers: rows per request (the page's own choices), pages at most
+#              per_page, max_pages   paged readers: rows per request (the page's own choices; KPPP's API takes any
+#                            size, its page asks 20), pages at most
 #              ref / ident   templates of the reference shown and of the row's identity (the id), from the fields
 #              cost_unit     "lakh" | "crore" for a bare number in the cost column; a description that prints its
 #                            estimate ("Estimate Cost Rs.4,77,00,000/-") gives the cost when there is no cost column
 #              list_marker   a regex the page must match to be the list: the marker without the table is an empty list
 #                            (every live row of the site is then delisted), a page without the marker is not the list
 #              unlinked      why the award rows link to no record of ours (award_items.unlinked_reason)
+#   include / transport_only / exclude   [{pattern, reason, sector}]: the site's own org decisions, before the rules
+#              (as a portal's overrides in config/portals.toml); for a reader whose rows carry their own org (kppp_api)
 #   enabled    false = never fetched; `status` / `note` record the survey verdict
 
 [defaults]
@@ -248,6 +252,51 @@ max_pages = 10
 ref = "{ref}"
 ident = "{node}"
 
+# --- Karnataka's own e-procurement portal (survey 2026-12-10) -------------------------------------------------------
+# KRDCL and KSHIP publish no current list of their own (entries below); Karnataka's departments tender on KPPP. Each
+# row's org is its department as KPPP names it, decided by config/portals.toml's org rules after the overrides here.
+
+[[site]]
+key = "kppp"
+name = "Karnataka Public Procurement Portal (KPPP): live tenders"
+short = "KPPP"
+org = "Karnataka Public Procurement Portal"  # only for a row without a department (none on 2026-12-10)
+state = "Karnataka"
+org_match = '(?i)bangalore metro rail|bengaluru metro rail|k-?ride|rail infrastructure development company \(karnataka\)'
+site = "https://kppp.karnataka.gov.in"
+via = "survey 2026-12-10: kppp.karnataka.gov.in -> Live Tenders (the Angular search's own JSON)"
+status = "usable"
+note = "robots.txt allows all. The Live Tenders search loads POST /supplier-registration-service/v1/api/portal-service/{works,services}/search-eproc-tenders (JSON, total in X-Total-Count, no captcha, no login, no cookie). The page's script adds a fixed bearer token to every call (a development realm's, expired Apr-2023); the search answers without it and none is sent. 3,687 live works (85 departments; 2,885 open, 801 reserved, 1 restricted) and 1,525 live services on 2026-12-10 (the home page counts 5,873 live tenders, goods included). The list gives tender number, title, department, office, category, published and closing date-times and the ECV (hidden for 856 of the works): no officer, phone or e-mail. The tender's full view (contact person, publishing officer, office and mobile numbers) is never called; corrigenda are a per-tender call, not read. KRDCL 0 live (1 closed 09-12-2026), KSHIP 0, K-RIDE 0, PWD 271 works + 17 services, BMRCL 3 + 3, B-SMILE 5 (elevated corridors), KRRDA 2. First read (15:15 IST): 5,236 listed, 314 kept (204 transport; 110 PWD / BMRCL buildings kept, not listed), 4,922 dropped by the org rules (local bodies, the city corporations, forest, water, bus corporations, power ...); Hubli-Dharwad BRTS (an operator: shop licences, one corridor overlay) is not selected"
+include = [
+  { pattern = '^Karnataka State Highways Improvement Project$', sector = "road", reason = "state highways project (KSHIP)" },
+]
+transport_only = [
+  { pattern = '^Bengaluru Smart Infrastructure Limited$', reason = "B-SMILE: elevated corridors, flyovers, tunnel road; also other city works" },
+  { pattern = '^Directorate of Urban Land Transport$', reason = "urban transport (footpaths, junctions, studies)" },
+]
+exclude = [
+  { pattern = 'city corporation$|mahanagara palike', reason = "municipal corporation (Bengaluru's city corporations, BBMP): civic works, local bodies are out of scope" },
+  { pattern = '^Karnataka Slum Development Board$', reason = "slum improvement (CC roads and drains inside slums: civic works, as a local body's)" },
+]
+
+[[site.pages]]
+kind = "live"
+url = "https://kppp.karnataka.gov.in/supplier-registration-service/v1/api/portal-service/works/search-eproc-tenders"
+reader = "kppp_api"
+per_page = 500          # the page asks 20 at a time (about 260 calls a day for both lists); 500: 12 calls
+max_pages = 20
+ref = "{ref}"
+ident = "{ref}"         # the tender number: unique across works and services (their record ids are two sequences)
+
+[[site.pages]]
+kind = "live"
+url = "https://kppp.karnataka.gov.in/supplier-registration-service/v1/api/portal-service/services/search-eproc-tenders"
+reader = "kppp_api"
+per_page = 500
+max_pages = 20
+ref = "{ref}"
+ident = "{ref}"
+
 # --- read, not built (2026-12-04) ------------------------------------------------------------------------------------
 
 [[site]]
@@ -368,7 +417,7 @@ site = "https://krdcl.in"
 via = "survey 2026-12-09"
 enabled = false
 status = "stale"
-note = "krdcl.karnataka.gov.in DNS does not resolve; moved to krdcl.in, whose /en/tender-notifications table is stale (newest row 01-07-2021; /en/proc-tenders covers 2018-19 to 2021-22). Current KRDCL tenders run on KPPP (kppp.karnataka.gov.in, timed out on 09-Dec-2026)"
+note = "krdcl.karnataka.gov.in DNS does not resolve; moved to krdcl.in, whose /en/tender-notifications table is stale (newest row 01-07-2021; /en/proc-tenders covers 2018-19 to 2021-22). Current KRDCL tenders run on KPPP, read since 10-Dec-2026 (site kppp)"
 
 [[site]]
 key = "aprdc"
@@ -422,4 +471,4 @@ site = "https://kship.in"
 via = "survey 2026-12-09"
 enabled = false
 status = "links_out"
-note = "no tender list on the site; links only to Karnataka eProcurement (//eproc.karnataka.gov.in/eportal/index.seam, superseded by KPPP)"
+note = "no tender list on the site; links only to Karnataka eProcurement (//eproc.karnataka.gov.in/eportal/index.seam, superseded by KPPP, read since 10-Dec-2026: site kppp; no KSHIP works live there on that day)"

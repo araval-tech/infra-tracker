@@ -380,7 +380,9 @@ Not done, for a decision:
 ## Next
 
 1. KPPP (row 3): a tender source of its own (not GePNIC), road departments only (PWD, KRDCL, KSHIP, BBMP, BMRCL,
-   K-RIDE, "National Highways").
+   K-RIDE, "National Highways"). **Built 10-Dec-2026** (site `kppp` in config/state_tender_pages.toml): every
+   department is read and the org rules decide, BBMP and Bengaluru's city corporations excluded as local bodies
+   (docs/architecture.md, "Karnataka's KPPP").
 2. Approximate lines for works that name one place ("X bypass", "at X"): centred on the place along the NH with the
    published length. Not built: a bypass leaves the old road, so the line would sit on the wrong road.
 3. Retry morth.gov.in's legacy document paths and NHAI TIS from another egress.

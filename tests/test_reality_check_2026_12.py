@@ -100,7 +100,8 @@ def test_pushed_back_count_of_live_tenders():
 
 def test_states_whose_own_portal_is_not_read():
     cov = TE.state_coverage(TE._portals())
-    assert cov["Karnataka"]["portal"].startswith("Karnataka Public Procurement") and cov["Karnataka"]["why"] == "custom"
+    assert cov["Gujarat"]["portal"].startswith("nProcure") and cov["Gujarat"]["why"] == "custom"
+    assert "Karnataka" not in cov  # KPPP is read since 10-Dec-2026 (config/state_tender_pages.toml, site kppp)
     assert cov["Maharashtra"]["why"] == "robots" and cov["Manipur"]["why"] == "unsupported"
     assert cov["Telangana"]["why"] == "login"
     assert "Rajasthan" not in cov  # its own portal is read (when it is up)

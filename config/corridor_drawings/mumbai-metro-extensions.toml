@@ -1,0 +1,119 @@
+# Mumbai Metro Lines 4A, 10 and 12, mapped station by station (src/infra_tracker/corridor_mapped.py) under the owner's
+# decision of 10 December 2026 to draw our own routes for the 21 lines the map lacked (#68). (Lines 4, 5, 6 and 7A, whose
+# station lists MMRDA publishes, are in mumbai-metro-lines.toml.)
+#
+# Names and order: MMRDA's project pages where they name a station (Line 4A's ends; Line 12's interchanges Kalyan,
+# Hedutane and Amandoot), else The Metro Rail Guy's Green Line and Orange Line pages. Positions: OpenStreetMap station
+# nodes where they exist (Line 4A), else an estimate at the place a station is named after, or evenly between its
+# placed neighbours along the line. Lines: OpenStreetMap's ways of each line (Line 4A's works, Line 10's proposal,
+# Line 12's works), joined to Line 4's and Line 5's ways where a line begins at their end stations.
+id = "mumbai-metro-extensions"
+title = "Mumbai Metro Lines 4A, 10 and 12, station by station"
+city = "Mumbai"
+area = "mumbai"
+system = "mumbai-metro"
+agency = "MMRDA and The Metro Rail Guy"
+method = "stations"
+names_credit = "MMRDA (its project pages) and The Metro Rail Guy (his Green and Orange Line pages)"
+out = "data/corridors/mumbai-metro-extensions.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "mmrda4a"
+title = "MMRDA: Mumbai Metro Line 4A (Kasarvadavali – Gaimukh), project page"
+url = "https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4-A/metro-line-4"
+where = "\"Metro Line 4A from Kasarvadavali to Gaimukh\"; \"Length | 2.668 km (Fully Elevated)\"; \"Stations | 2 Nos. (All Elevated)\"; \"Interchange Stations | At Kasarvadavali (Metro Line 4) At Gaimukh (Metro Line 10)\""
+
+[[sources]]
+id = "mmrda12"
+title = "MMRDA: Metro Line 12 (Kalyan – Taloja), project page"
+url = "https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-12/overview"
+where = "\"Metro Line 12 connection through Kalyan, Dombivali MIDC, Kalyan Growth Centre, Wadavli, Turbhe, Pisarve, Taloja and Amandoot\"; \"Length: 23.57 Km (Fully Elevated)\"; \"Stations: 19 Nos. (Fully Elevated)\"; \"Depot: Nilje (31 Ha.)\"; \"Interchanging Stations: Kalyan (Metro Line 5: Thane-Bhiwandi-Kalyan) Hedutane (Metro Line 14: Vikroli-Badlapur) Amandoot (Navi Mumbai Metro Line 1)\""
+
+[[sources]]
+id = "ls1943"
+title = "Lok Sabha 18 Unstarred Q.1943 (30 July 2026): Status of Metro Rail Projects"
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU1943_vmUqd2.pdf?source=lsapps"
+where = "\"Mumbai Metro Line 10: Gaimukh – Shivaji Chowk (Mira Road) 9.2 8,536.25 Construction work has not started.\""
+
+[[sources]]
+id = "tmrg-green"
+title = "The Metro Rail Guy: Mumbai Metro Green Line – Info, Route Map, Fares, Tenders & Updates (page last updated 14 September 2025)"
+date = "2025-09-14"
+url = "https://themetrorailguy.com/mumbai-metro-green-line-information-route-map-fares-timings-tenders-status-updates/"
+tier = "specialist"
+where = "\"Green Line – Line-4A: Kasaravadavali – Gaimukh\", \"Station Names: Gowniwada, Gaimukh\"; \"Green Line – Line-10: Gaimukh – Shivaji Chowk (Mira Road)\", \"Length: 9.209 km\", \"Number of Stations: 4\", \"Station Names: Gaimukh Reti Bundar, Versova Chaar Phata, Kashi Mira, Shivaji Chowk\""
+
+[[sources]]
+id = "tmrg-orange"
+title = "The Metro Rail Guy: Mumbai Metro Orange Line – Info, Route Maps, Fares, Tenders & Updates (page last updated 14 September 2025)"
+date = "2025-09-14"
+url = "https://themetrorailguy.com/mumbai-metro-orange-line-information-route-map-fares-timings-tenders-status-updates/"
+tier = "specialist"
+where = "\"Orange Line: Line-12 – Kalyan – Dombivali – Taloja\", \"Length: 22.17 km\", \"Station Names: Kalyan, APMC Kalyan, Ganesh Nagar, Pisvali Gaon, Golavali, Dombivli MIDC, Sagaon, Sonarpada, Manpada, Hedutane, Kolegaon, Nilaje Gaon, Vadavali, Bale, Waklan, Turbhe, Pisarve Depot, Pisarve, Taloja\"; contract CA-240: \"19 elevated stations (Kalyan – Amandoot)\""
+
+# ---------------------------------------------------------------------------------------------------------------------
+[[lines]]
+id = "line-4a"
+name = "Line 4A (Green): Kasarvadavali – Gaimukh"
+metro_line = "mmrda-line-4a"
+official_km = 2.668
+km_source = "mmrda4a"
+# Line 4's works on OpenStreetMap past Kasarvadavali, then Line 4A's (one track)
+osm_ways = [1484919202, 933209259]
+structure = "elevated"
+stations = [
+  { name = "Kasarvadavali", source = "mmrda4a", osm = "node/5225899082", interchange = ["Line 4"], note = "Line 4's end station (\"Kasarvadavli Station\" on OpenStreetMap); an interchange (mmrda4a)" },
+  { name = "Gowniwada", source = "tmrg-green", osm = "node/8462729070", note = "\"Gowniwada Station\" on OpenStreetMap" },
+  { name = "Gaimukh", source = ["mmrda4a", "tmrg-green"], osm = "node/8462729069", interchange = ["Line 10"], note = "\"Gaimukh Station\" on OpenStreetMap; an interchange with Line 10 (mmrda4a)" },
+]
+
+# ---------------------------------------------------------------------------------------------------------------------
+[[lines]]
+id = "line-10"
+name = "Line 10 (Green): Gaimukh – Shivaji Chowk (Mira Road)"
+metro_line = "mmrda-line-10"
+official_km = 9.2
+km_source = "ls1943"
+# Line 4A's works past Gaimukh, then Line 10's proposal (one of its two ways)
+osm_ways = [933209259, 1390358485]
+structure = "elevated"
+stations = [
+  { name = "Gaimukh", source = ["mmrda4a"], osm = "node/8462729069", interchange = ["Line 4A"], note = "Line 4A's end station, where Line 10 begins (mmrda4a)" },
+  { name = "Gaimukh Reti Bundar", source = "tmrg-green", near = "node/1645992784", note = "placed from Gaimukh village on OpenStreetMap" },
+  { name = "Versova Chaar Phata", source = "tmrg-green", near = "node/1645992807", note = "placed from Versova village (Ghodbunder) on OpenStreetMap" },
+  { name = "Kashi Mira", source = "tmrg-green", near = "node/1640611534", note = "placed from Kashimira on OpenStreetMap" },
+  { name = "Shivaji Chowk", source = ["tmrg-green", "ls1943"], at_way_end = 1390358485, way_node = "last", note = "no place of this name on OpenStreetMap: placed where its contributors' Line 10 ends, near Line 9's Kashigaon station" },
+]
+
+# ---------------------------------------------------------------------------------------------------------------------
+[[lines]]
+id = "line-12"
+name = "Line 12 (Orange): Kalyan – Taloja"
+metro_line = "mmrda-line-12"
+official_km = 23.57
+km_source = "mmrda12"
+# Line 5's works from Kalyan station to their end at Kalyan APMC, then Line 12's works to Navi Mumbai Metro Line 1
+osm_ways = [611267941, 1571273829]
+structure = "elevated"
+stations = [
+  { name = "Kalyan", source = ["mmrda12", "tmrg-orange"], near = "node/4548442653", snap_m = 900, interchange = ["Line 5"], note = "an interchange with Line 5 (mmrda12); placed from Kalyan Junction railway station on OpenStreetMap, as Line 5's Kalyan Station is" },
+  { name = "APMC Kalyan", source = "tmrg-orange", at_way_end = 611267941, way_node = "last", note = "placed where OpenStreetMap's Line 5 works end and Line 12's begin (Line 5's Kalyan APMC)" },
+  { name = "Ganesh Nagar", source = "tmrg-orange", between = true },
+  { name = "Pisvali Gaon", source = "tmrg-orange", between = true },
+  { name = "Golavali", source = "tmrg-orange", between = true },
+  { name = "Dombivli MIDC", source = ["tmrg-orange", "mmrda12"], between = true },
+  { name = "Sagaon", source = "tmrg-orange", near = "node/5178045375" },
+  { name = "Sonarpada", source = "tmrg-orange", between = true },
+  { name = "Manpada", source = "tmrg-orange", near = "node/6352848506", note = "placed from the \"Manpada\" bus stop on OpenStreetMap" },
+  { name = "Hedutane", source = ["mmrda12", "tmrg-orange"], between = true, interchange = ["Line 14"], note = "an interchange with Line 14 (mmrda12)" },
+  { name = "Kolegaon", source = "tmrg-orange", between = true },
+  { name = "Nilaje Gaon", source = "tmrg-orange", near = "node/2440334021", snap_m = 1000, note = "placed on the mapped line at its nearest point to Nilaje Gaon on OpenStreetMap, 920 m away (MMRDA plans the line's depot at Nilje, mmrda12)" },
+  { name = "Vadavali", source = ["tmrg-orange", "mmrda12"], between = true, note = "\"Wadavli\" on MMRDA's page" },
+  { name = "Bale", source = "tmrg-orange", between = true },
+  { name = "Waklan", source = "tmrg-orange", between = true },
+  { name = "Turbhe", source = ["tmrg-orange", "mmrda12"], near = "way/1495853071" },
+  { name = "Pisarve Depot", source = "tmrg-orange", between = true },
+  { name = "Pisarve", source = ["tmrg-orange", "mmrda12"], near = "way/1495853069" },
+  { name = "Amandoot", source = ["mmrda12", "tmrg-orange"], at_way_end = 1571273829, way_node = "last", interchange = ["Navi Mumbai Metro Line 1"], note = "the line's end and an interchange with Navi Mumbai Metro Line 1 (mmrda12; \"Taloja\" in The Metro Rail Guy's list, whose contract CA-240 runs \"Kalyan – Amandoot\"); placed where OpenStreetMap's Line 12 works end, at Navi Mumbai Metro's Sector 34 station" },
+]

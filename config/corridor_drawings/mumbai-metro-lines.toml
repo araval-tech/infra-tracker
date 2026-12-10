@@ -12,7 +12,8 @@
 # packages' ends (our package records name them, from The Metro Rail Guy only).
 #
 # Not here: Line 4A (MMRDA names only Gaimukh of its two stations), Line 10 and Line 12 (no official station list: MMRDA
-# names only Line 12's interchanges, Kalyan, Hedutane and Amandoot). Lines 2B and 9 keep OpenStreetMap's route relations
+# names only Line 12's interchanges, Kalyan, Hedutane and Amandoot): drawn in mumbai-metro-extensions.toml (10 December
+# 2026) with The Metro Rail Guy's station lists. Lines 2B and 9 keep OpenStreetMap's route relations
 # of their open stretches; the Monorail comes with #71.
 id = "mumbai-metro-lines"
 title = "Mumbai Metro lines being built, station by station"

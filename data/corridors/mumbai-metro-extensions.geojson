@@ -1,0 +1,446 @@
+{
+ "type": "FeatureCollection",
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "estimated": true,
+ "method": "stations",
+ "spec": "config/corridor_drawings/mumbai-metro-extensions.toml",
+ "names_credit": "MMRDA (its project pages) and The Metro Rail Guy (his Green and Orange Line pages)",
+ "lines": [
+  {
+   "id": "line-4a",
+   "metro_line": "mmrda-line-4a",
+   "name": "Line 4A (Green): Kasarvadavali – Gaimukh",
+   "official_km": 2.668,
+   "km_source": [
+    "mmrda4a"
+   ],
+   "drawn_km": 2.971,
+   "diff_pct": 11.4,
+   "check": "ok",
+   "km_by_kind": {
+    "osm": 2.971
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Kasarvadavali",
+     "role": "station",
+     "name_source": [
+      "mmrda4a"
+     ],
+     "position_source": "OpenStreetMap node/5225899082 (construction/stop, named “Kasarvadavli Station”)",
+     "confidence": "osm",
+     "chainage_km": 0.02,
+     "off_line_m": 0
+    },
+    {
+     "order": 2,
+     "name": "Gowniwada",
+     "role": "station",
+     "name_source": [
+      "tmrg-green"
+     ],
+     "position_source": "OpenStreetMap node/8462729070 (station/station, named “Gowniwada Station”)",
+     "confidence": "osm",
+     "chainage_km": 1.399,
+     "off_line_m": 5
+    },
+    {
+     "order": 3,
+     "name": "Gaimukh",
+     "role": "station",
+     "name_source": [
+      "mmrda4a",
+      "tmrg-green"
+     ],
+     "position_source": "OpenStreetMap node/8462729069 (station/stop, named “Gaimukh Station”)",
+     "confidence": "osm",
+     "chainage_km": 2.968,
+     "off_line_m": 27
+    }
+   ]
+  },
+  {
+   "id": "line-10",
+   "metro_line": "mmrda-line-10",
+   "name": "Line 10 (Green): Gaimukh – Shivaji Chowk (Mira Road)",
+   "official_km": 9.2,
+   "km_source": [
+    "ls1943"
+   ],
+   "drawn_km": 9.577,
+   "diff_pct": 4.1,
+   "check": "ok",
+   "km_by_kind": {
+    "osm": 9.577
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Gaimukh",
+     "role": "station",
+     "name_source": [
+      "mmrda4a"
+     ],
+     "position_source": "OpenStreetMap node/8462729069 (station/stop, named “Gaimukh Station”)",
+     "confidence": "osm",
+     "chainage_km": 0.003,
+     "off_line_m": 6
+    },
+    {
+     "order": 2,
+     "name": "Gaimukh Reti Bundar",
+     "role": "station",
+     "name_source": [
+      "tmrg-green"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/1645992784 (“Gaimukh”, place=village), put on the mapped line 66 m from it",
+     "confidence": "estimate",
+     "chainage_km": 1.274,
+     "off_line_m": 0
+    },
+    {
+     "order": 3,
+     "name": "Versova Chaar Phata",
+     "role": "station",
+     "name_source": [
+      "tmrg-green"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/1645992807 (“Versova”, place=village), put on the mapped line 89 m from it",
+     "confidence": "estimate",
+     "chainage_km": 6.617,
+     "off_line_m": 0
+    },
+    {
+     "order": 4,
+     "name": "Kashi Mira",
+     "role": "station",
+     "name_source": [
+      "tmrg-green"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/1640611534 (“Kashimira”, place=suburb), put on the mapped line 193 m from it",
+     "confidence": "estimate",
+     "chainage_km": 9.157,
+     "off_line_m": 0
+    },
+    {
+     "order": 5,
+     "name": "Shivaji Chowk",
+     "role": "station",
+     "name_source": [
+      "tmrg-green",
+      "ls1943"
+     ],
+     "position_source": "estimate: where OpenStreetMap way 1390358485 ends (the line as its contributors map it ends there)",
+     "confidence": "estimate",
+     "chainage_km": 9.576,
+     "off_line_m": 19
+    }
+   ]
+  },
+  {
+   "id": "line-12",
+   "metro_line": "mmrda-line-12",
+   "name": "Line 12 (Orange): Kalyan – Taloja",
+   "official_km": 23.57,
+   "km_source": [
+    "mmrda12"
+   ],
+   "drawn_km": 22.269,
+   "diff_pct": -5.5,
+   "check": "ok",
+   "km_by_kind": {
+    "osm": 22.268
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Kalyan",
+     "role": "station",
+     "name_source": [
+      "mmrda12",
+      "tmrg-orange"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/4548442653 (“Kalyan Junction”, railway=station), put on the mapped line 457 m from it",
+     "confidence": "estimate",
+     "chainage_km": 0.0,
+     "off_line_m": 0
+    },
+    {
+     "order": 2,
+     "name": "APMC Kalyan",
+     "role": "station",
+     "name_source": [
+      "tmrg-orange"
+     ],
+     "position_source": "estimate: where OpenStreetMap way 611267941 ends (the line as its contributors map it ends there)",
+     "confidence": "estimate",
+     "chainage_km": 0.82,
+     "off_line_m": 0
+    },
+    {
+     "order": 3,
+     "name": "Ganesh Nagar",
+     "role": "station",
+     "name_source": [
+      "tmrg-orange"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 2.09,
+     "off_line_m": 0
+    },
+    {
+     "order": 4,
+     "name": "Pisvali Gaon",
+     "role": "station",
+     "name_source": [
+      "tmrg-orange"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 3.359,
+     "off_line_m": 0
+    },
+    {
+     "order": 5,
+     "name": "Golavali",
+     "role": "station",
+     "name_source": [
+      "tmrg-orange"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 4.629,
+     "off_line_m": 0
+    },
+    {
+     "order": 6,
+     "name": "Dombivli MIDC",
+     "role": "station",
+     "name_source": [
+      "tmrg-orange",
+      "mmrda12"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 5.898,
+     "off_line_m": 0
+    },
+    {
+     "order": 7,
+     "name": "Sagaon",
+     "role": "station",
+     "name_source": [
+      "tmrg-orange"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/5178045375 (“Sagaon”, place=suburb), put on the mapped line 164 m from it",
+     "confidence": "estimate",
+     "chainage_km": 7.168,
+     "off_line_m": 0
+    },
+    {
+     "order": 8,
+     "name": "Sonarpada",
+     "role": "station",
+     "name_source": [
+      "tmrg-orange"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 7.396,
+     "off_line_m": 0
+    },
+    {
+     "order": 9,
+     "name": "Manpada",
+     "role": "station",
+     "name_source": [
+      "tmrg-orange"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/6352848506 (“Manpada NMMT Bus Stop”, highway=bus_stop), put on the mapped line 4 m from it",
+     "confidence": "estimate",
+     "chainage_km": 7.624,
+     "off_line_m": 0
+    },
+    {
+     "order": 10,
+     "name": "Hedutane",
+     "role": "station",
+     "name_source": [
+      "mmrda12",
+      "tmrg-orange"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 8.773,
+     "off_line_m": 0
+    },
+    {
+     "order": 11,
+     "name": "Kolegaon",
+     "role": "station",
+     "name_source": [
+      "tmrg-orange"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 9.921,
+     "off_line_m": 0
+    },
+    {
+     "order": 12,
+     "name": "Nilaje Gaon",
+     "role": "station",
+     "name_source": [
+      "tmrg-orange"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/2440334021 (“Nilaje Gaon”, place=neighbourhood), put on the mapped line 922 m from it",
+     "confidence": "estimate",
+     "chainage_km": 11.07,
+     "off_line_m": 0
+    },
+    {
+     "order": 13,
+     "name": "Vadavali",
+     "role": "station",
+     "name_source": [
+      "tmrg-orange",
+      "mmrda12"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 12.576,
+     "off_line_m": 0
+    },
+    {
+     "order": 14,
+     "name": "Bale",
+     "role": "station",
+     "name_source": [
+      "tmrg-orange"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 14.082,
+     "off_line_m": 0
+    },
+    {
+     "order": 15,
+     "name": "Waklan",
+     "role": "station",
+     "name_source": [
+      "tmrg-orange"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 15.589,
+     "off_line_m": 0
+    },
+    {
+     "order": 16,
+     "name": "Turbhe",
+     "role": "station",
+     "name_source": [
+      "tmrg-orange",
+      "mmrda12"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/1495853071 (“Turbhe”, place=village), put on the mapped line 154 m from it",
+     "confidence": "estimate",
+     "chainage_km": 17.095,
+     "off_line_m": 0
+    },
+    {
+     "order": 17,
+     "name": "Pisarve Depot",
+     "role": "station",
+     "name_source": [
+      "tmrg-orange"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 18.471,
+     "off_line_m": 0
+    },
+    {
+     "order": 18,
+     "name": "Pisarve",
+     "role": "station",
+     "name_source": [
+      "tmrg-orange",
+      "mmrda12"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/1495853069 (“pisarve”, place=village), put on the mapped line 789 m from it",
+     "confidence": "estimate",
+     "chainage_km": 19.848,
+     "off_line_m": 0
+    },
+    {
+     "order": 19,
+     "name": "Amandoot",
+     "role": "station",
+     "name_source": [
+      "mmrda12",
+      "tmrg-orange"
+     ],
+     "position_source": "estimate: where OpenStreetMap way 1571273829 ends (the line as its contributors map it ends there)",
+     "confidence": "estimate",
+     "chainage_km": 22.259,
+     "off_line_m": 113
+    }
+   ]
+  }
+ ],
+ "features": [
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.966717,19.267259],[72.966669,19.267378],[72.966646,19.267429],[72.966435,19.267903],[72.96618,19.268451],[72.965974,19.268811],[72.965733,19.269205],[72.965405,19.269811],[72.965025,19.270477],[72.964797,19.270826],[72.96462,19.271065],[72.964449,19.271259],[72.96422,19.271479],[72.96389,19.271742],[72.962485,19.272797],[72.961792,19.273309],[72.961155,19.273813],[72.960371,19.27442],[72.960142,19.274626],[72.959949,19.274816],[72.959831,19.274942],[72.959674,19.275109],[72.959229,19.275627],[72.958665,19.276303],[72.958537,19.276456],[72.958411,19.276607]]},"properties":{"metro_line":"mmrda-line-4a","line":"line-4a","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 4A (Green): Kasarvadavali – Gaimukh","feature":"segment","piece":1,"kind":"osm","from":"Kasarvadavali","to":"Gowniwada","source":"OpenStreetMap contributors (works or proposal): ways 1484919202, 933209259","structure":null,"estimated":true,"basis":"osm","drawn_km":1.379}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.958411,19.276607],[72.957572,19.277609],[72.956776,19.278565],[72.956446,19.278998],[72.956158,19.279448],[72.955891,19.279869],[72.955671,19.280231],[72.955521,19.280497],[72.955385,19.280778],[72.955002,19.281604],[72.954869,19.28186],[72.954751,19.282031],[72.954558,19.282243],[72.954379,19.282401],[72.954199,19.282536],[72.954003,19.282644],[72.953113,19.283073],[72.952903,19.283188],[72.952727,19.283296],[72.9524,19.283537],[72.952241,19.283642],[72.952051,19.283732],[72.951889,19.283798],[72.951693,19.283851],[72.95149,19.283892],[72.950903,19.283966],[72.95072,19.283988],[72.949953,19.284085],[72.949796,19.284108],[72.949309,19.284171],[72.948523,19.284273],[72.948294,19.284303],[72.947067,19.284454]]},"properties":{"metro_line":"mmrda-line-4a","line":"line-4a","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 4A (Green): Kasarvadavali – Gaimukh","feature":"segment","piece":2,"kind":"osm","from":"Gowniwada","to":"Gaimukh","source":"OpenStreetMap contributors (works or proposal): ways 1484919202, 933209259","structure":null,"estimated":true,"basis":"osm","drawn_km":1.592}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9666461,19.2674293]},"properties":{"metro_line":"mmrda-line-4a","line":"line-4a","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 4A (Green): Kasarvadavali – Gaimukh","feature":"station","name":"Kasarvadavali","order":1,"name_source":[{"id":"mmrda4a","title":"MMRDA: Mumbai Metro Line 4A (Kasarvadavali – Gaimukh), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4-A/metro-line-4"}],"position_source":"OpenStreetMap node/5225899082 (construction/stop, named “Kasarvadavli Station”)","confidence":"osm","chainage_km":0.02,"interchange":["Line 4"],"note":"Line 4's end station (\"Kasarvadavli Station\" on OpenStreetMap); an interchange (mmrda4a)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9582272,19.2767469]},"properties":{"metro_line":"mmrda-line-4a","line":"line-4a","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 4A (Green): Kasarvadavali – Gaimukh","feature":"station","name":"Gowniwada","order":2,"name_source":[{"id":"tmrg-green","title":"The Metro Rail Guy: Mumbai Metro Green Line – Info, Route Map, Fares, Tenders & Updates (page last updated 14 September 2025)","url":"https://themetrorailguy.com/mumbai-metro-green-line-information-route-map-fares-timings-tenders-status-updates/"}],"position_source":"OpenStreetMap node/8462729070 (station/station, named “Gowniwada Station”)","confidence":"osm","chainage_km":1.399,"interchange":[],"note":"\"Gowniwada Station\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9468083,19.2844346]},"properties":{"metro_line":"mmrda-line-4a","line":"line-4a","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 4A (Green): Kasarvadavali – Gaimukh","feature":"station","name":"Gaimukh","order":3,"name_source":[{"id":"mmrda4a","title":"MMRDA: Mumbai Metro Line 4A (Kasarvadavali – Gaimukh), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4-A/metro-line-4"},{"id":"tmrg-green","title":"The Metro Rail Guy: Mumbai Metro Green Line – Info, Route Map, Fares, Tenders & Updates (page last updated 14 September 2025)","url":"https://themetrorailguy.com/mumbai-metro-green-line-information-route-map-fares-timings-tenders-status-updates/"}],"position_source":"OpenStreetMap node/8462729069 (station/stop, named “Gaimukh Station”)","confidence":"osm","chainage_km":2.968,"interchange":["Line 10"],"note":"\"Gaimukh Station\" on OpenStreetMap; an interchange with Line 10 (mmrda4a)"}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.946846,19.284481],[72.94507,19.2847],[72.944919,19.28472],[72.944146,19.28482],[72.943399,19.284916],[72.941897,19.285106],[72.94136,19.285246],[72.940796,19.285528],[72.940268,19.2859],[72.939313,19.28669],[72.939133,19.286824],[72.939017,19.286873],[72.938775,19.286884],[72.938114,19.286754],[72.93788,19.28667],[72.937723,19.286556],[72.937612,19.286401],[72.937372,19.285907],[72.937252,19.285705],[72.93707,19.285562],[72.936813,19.285412],[72.936338,19.285222],[72.936113,19.285181]]},"properties":{"metro_line":"mmrda-line-10","line":"line-10","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 10 (Green): Gaimukh – Shivaji Chowk (Mira Road)","feature":"segment","piece":1,"kind":"osm","from":"Gaimukh","to":"Gaimukh Reti Bundar","source":"OpenStreetMap contributors (works or proposal): ways 933209259, 1390358485","structure":null,"estimated":true,"basis":"osm","drawn_km":1.274}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.936113,19.285181],[72.93597,19.285155],[72.935608,19.28518],[72.9352,19.285349],[72.934894,19.285554],[72.93471,19.28563],[72.934528,19.285649],[72.933691,19.285519],[72.932464,19.285268],[72.931928,19.285127],[72.931693,19.284979],[72.931543,19.284744],[72.931575,19.283903],[72.931546,19.283658],[72.931152,19.281573],[72.931133,19.280712],[72.93107,19.280545],[72.930864,19.280363],[72.930487,19.280215],[72.930227,19.280185],[72.930016,19.280222],[72.929844,19.280308],[72.928498,19.281081],[72.928318,19.281149],[72.928109,19.281167],[72.927883,19.281134],[72.927699,19.281082],[72.925134,19.280292],[72.9247,19.28015],[72.92442,19.280006],[72.923647,19.27952],[72.923292,19.279328],[72.922714,19.27903],[72.922509,19.278831],[72.922257,19.278544],[72.922101,19.278512],[72.921766,19.278561],[72.920337,19.279075],[72.919978,19.279135],[72.91967,19.279096],[72.919397,19.27901],[72.919095,19.278846],[72.918873,19.278681],[72.914897,19.27411],[72.914664,19.27389],[72.914417,19.273731],[72.914085,19.273623],[72.913785,19.273679],[72.913542,19.273843],[72.91335,19.274076],[72.912081,19.276323],[72.911878,19.276831],[72.911825,19.277036],[72.911717,19.277641],[72.911547,19.278035],[72.910572,19.27965],[72.910376,19.279932],[72.910152,19.280123],[72.909117,19.280834],[72.908349,19.28158],[72.907894,19.281959],[72.907113,19.28251],[72.906535,19.283013],[72.905901,19.283566],[72.90509,19.284534],[72.90467,19.285032],[72.904531,19.28513],[72.904318,19.285165],[72.904065,19.2851],[72.903645,19.284845],[72.903238,19.284685],[72.902711,19.2846],[72.902238,19.284575],[72.901768,19.284695],[72.899932,19.285258]]},"properties":{"metro_line":"mmrda-line-10","line":"line-10","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 10 (Green): Gaimukh – Shivaji Chowk (Mira Road)","feature":"segment","piece":2,"kind":"osm","from":"Gaimukh Reti Bundar","to":"Versova Chaar Phata","source":"OpenStreetMap contributors (works or proposal): ways 933209259, 1390358485","structure":null,"estimated":true,"basis":"osm","drawn_km":5.352}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.899932,19.285258],[72.897717,19.285936],[72.897407,19.285988],[72.897021,19.286008],[72.8959,19.286003],[72.895451,19.286098],[72.894216,19.28677],[72.893884,19.286878],[72.89351,19.286929],[72.89307,19.286965],[72.892814,19.286949],[72.892546,19.286866],[72.892408,19.286762],[72.892264,19.286608],[72.892148,19.286386],[72.892117,19.286153],[72.892185,19.285251],[72.892171,19.284846],[72.892105,19.284418],[72.891062,19.279255],[72.890843,19.27861],[72.89059,19.278095],[72.890213,19.27753],[72.889717,19.276938],[72.888986,19.276296],[72.887925,19.275831],[72.885358,19.274185]]},"properties":{"metro_line":"mmrda-line-10","line":"line-10","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 10 (Green): Gaimukh – Shivaji Chowk (Mira Road)","feature":"segment","piece":3,"kind":"osm","from":"Versova Chaar Phata","to":"Kashi Mira","source":"OpenStreetMap contributors (works or proposal): ways 933209259, 1390358485","structure":null,"estimated":true,"basis":"osm","drawn_km":2.536}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.885358,19.274185],[72.885127,19.274037],[72.882128,19.27204]]},"properties":{"metro_line":"mmrda-line-10","line":"line-10","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 10 (Green): Gaimukh – Shivaji Chowk (Mira Road)","feature":"segment","piece":4,"kind":"osm","from":"Kashi Mira","to":"Shivaji Chowk","source":"OpenStreetMap contributors (works or proposal): ways 933209259, 1390358485","structure":null,"estimated":true,"basis":"osm","drawn_km":0.415}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9468083,19.2844346]},"properties":{"metro_line":"mmrda-line-10","line":"line-10","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 10 (Green): Gaimukh – Shivaji Chowk (Mira Road)","feature":"station","name":"Gaimukh","order":1,"name_source":[{"id":"mmrda4a","title":"MMRDA: Mumbai Metro Line 4A (Kasarvadavali – Gaimukh), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4-A/metro-line-4"}],"position_source":"OpenStreetMap node/8462729069 (station/stop, named “Gaimukh Station”)","confidence":"osm","chainage_km":0.003,"interchange":["Line 4A"],"note":"Line 4A's end station, where Line 10 begins (mmrda4a)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9361126,19.2851809]},"properties":{"metro_line":"mmrda-line-10","line":"line-10","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 10 (Green): Gaimukh – Shivaji Chowk (Mira Road)","feature":"station","name":"Gaimukh Reti Bundar","order":2,"name_source":[{"id":"tmrg-green","title":"The Metro Rail Guy: Mumbai Metro Green Line – Info, Route Map, Fares, Tenders & Updates (page last updated 14 September 2025)","url":"https://themetrorailguy.com/mumbai-metro-green-line-information-route-map-fares-timings-tenders-status-updates/"}],"position_source":"estimate: near OpenStreetMap node/1645992784 (“Gaimukh”, place=village), put on the mapped line 66 m from it","confidence":"estimate","chainage_km":1.274,"interchange":[],"note":"placed from Gaimukh village on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8999316,19.2852578]},"properties":{"metro_line":"mmrda-line-10","line":"line-10","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 10 (Green): Gaimukh – Shivaji Chowk (Mira Road)","feature":"station","name":"Versova Chaar Phata","order":3,"name_source":[{"id":"tmrg-green","title":"The Metro Rail Guy: Mumbai Metro Green Line – Info, Route Map, Fares, Tenders & Updates (page last updated 14 September 2025)","url":"https://themetrorailguy.com/mumbai-metro-green-line-information-route-map-fares-timings-tenders-status-updates/"}],"position_source":"estimate: near OpenStreetMap node/1645992807 (“Versova”, place=village), put on the mapped line 89 m from it","confidence":"estimate","chainage_km":6.617,"interchange":[],"note":"placed from Versova village (Ghodbunder) on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8853584,19.274185]},"properties":{"metro_line":"mmrda-line-10","line":"line-10","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 10 (Green): Gaimukh – Shivaji Chowk (Mira Road)","feature":"station","name":"Kashi Mira","order":4,"name_source":[{"id":"tmrg-green","title":"The Metro Rail Guy: Mumbai Metro Green Line – Info, Route Map, Fares, Tenders & Updates (page last updated 14 September 2025)","url":"https://themetrorailguy.com/mumbai-metro-green-line-information-route-map-fares-timings-tenders-status-updates/"}],"position_source":"estimate: near OpenStreetMap node/1640611534 (“Kashimira”, place=suburb), put on the mapped line 193 m from it","confidence":"estimate","chainage_km":9.157,"interchange":[],"note":"placed from Kashimira on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.8819823,19.2719434]},"properties":{"metro_line":"mmrda-line-10","line":"line-10","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 10 (Green): Gaimukh – Shivaji Chowk (Mira Road)","feature":"station","name":"Shivaji Chowk","order":5,"name_source":[{"id":"tmrg-green","title":"The Metro Rail Guy: Mumbai Metro Green Line – Info, Route Map, Fares, Tenders & Updates (page last updated 14 September 2025)","url":"https://themetrorailguy.com/mumbai-metro-green-line-information-route-map-fares-timings-tenders-status-updates/"},{"id":"ls1943","title":"Lok Sabha 18 Unstarred Q.1943 (30 July 2026): Status of Metro Rail Projects","url":"https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU1943_vmUqd2.pdf?source=lsapps"}],"position_source":"estimate: where OpenStreetMap way 1390358485 ends (the line as its contributors map it ends there)","confidence":"estimate","chainage_km":9.576,"interchange":[],"note":"no place of this name on OpenStreetMap: placed where its contributors' Line 10 ends, near Line 9's Kashigaon station"}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.128649,19.239433],[73.125413,19.237243],[73.12404,19.235871],[73.123831,19.235703],[73.122801,19.235308]]},"properties":{"metro_line":"mmrda-line-12","line":"line-12","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 12 (Orange): Kalyan – Taloja","feature":"segment","piece":1,"kind":"osm","from":"Kalyan","to":"APMC Kalyan","source":"OpenStreetMap contributors (works or proposal): ways 611267941, 1571273829","structure":null,"estimated":true,"basis":"osm","drawn_km":0.773}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.122801,19.235308],[73.122382,19.235146],[73.121997,19.234963],[73.121663,19.234757],[73.121263,19.23442],[73.120158,19.233498],[73.119682,19.233087],[73.119622,19.232954],[73.119553,19.232834],[73.119524,19.232633],[73.119582,19.232092],[73.119664,19.231597],[73.119816,19.231407],[73.120126,19.231271],[73.120462,19.231145],[73.120666,19.230973],[73.121485,19.230069],[73.122064,19.229455],[73.123156,19.228182],[73.12327,19.227982],[73.123541,19.227563],[73.123738,19.227239],[73.123789,19.227002],[73.123795,19.226812],[73.123673,19.226293],[73.123566,19.225814],[73.123413,19.225147],[73.123336,19.224963],[73.12315,19.224547],[73.123035,19.224317],[73.122645,19.223987],[73.122107,19.223442],[73.121834,19.223087],[73.121665,19.222873],[73.121597,19.222749],[73.12156,19.222566],[73.121536,19.222231],[73.121442,19.221317],[73.121418,19.22112],[73.121336,19.220912],[73.121138,19.220678],[73.120846,19.22035],[73.120688,19.22016],[73.120459,19.219787],[73.120212,19.219424],[73.120054,19.219194],[73.118631,19.217604],[73.117713,19.21649],[73.11652,19.214917],[73.115112,19.213101],[73.113797,19.211725],[73.113432,19.211377],[73.112403,19.21036],[73.111979,19.209915],[73.110342,19.208305],[73.109791,19.207752],[73.10766,19.205589],[73.104536,19.202411],[73.101235,19.199128],[73.101066,19.198942],[73.099696,19.197526],[73.099493,19.197274],[73.099236,19.196916],[73.09907,19.19668],[73.098129,19.195367],[73.097913,19.195064],[73.095437,19.191621],[73.094642,19.190572]]},"properties":{"metro_line":"mmrda-line-12","line":"line-12","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 12 (Orange): Kalyan – Taloja","feature":"segment","piece":2,"kind":"osm","from":"APMC Kalyan","to":"Sagaon","source":"OpenStreetMap contributors (works or proposal): ways 611267941, 1571273829","structure":null,"estimated":true,"basis":"osm","drawn_km":6.413}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.094642,19.190572],[73.092455,19.187685],[73.092216,19.18735]]},"properties":{"metro_line":"mmrda-line-12","line":"line-12","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 12 (Orange): Kalyan – Taloja","feature":"segment","piece":3,"kind":"osm","from":"Sagaon","to":"Manpada","source":"OpenStreetMap contributors (works or proposal): ways 611267941, 1571273829","structure":null,"estimated":true,"basis":"osm","drawn_km":0.44}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.092216,19.18735],[73.092182,19.187303],[73.090571,19.184472],[73.090128,19.183684],[73.089928,19.1831],[73.089795,19.182662],[73.08967,19.182263],[73.089687,19.181819],[73.08987,19.181478],[73.090134,19.181242],[73.090588,19.181002],[73.091879,19.180287],[73.092353,19.180029],[73.09276,19.179629],[73.092961,19.179193],[73.093107,19.178526],[73.093124,19.178327],[73.093178,19.177336],[73.093333,19.177019],[73.093716,19.176705],[73.093819,19.176484],[73.09394,19.176003],[73.093924,19.175592],[73.093719,19.174552],[73.093462,19.173806],[73.093195,19.173029],[73.093265,19.172326],[73.093667,19.171497],[73.094222,19.170571],[73.094267,19.170004],[73.09421,19.16955],[73.09417,19.16902],[73.094189,19.168458],[73.094158,19.167697],[73.094054,19.166794],[73.093787,19.165946],[73.093364,19.165073],[73.092811,19.164606],[73.092109,19.163889],[73.090958,19.163041],[73.090053,19.162555],[73.089162,19.161886],[73.088505,19.161248]]},"properties":{"metro_line":"mmrda-line-12","line":"line-12","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 12 (Orange): Kalyan – Taloja","feature":"segment","piece":4,"kind":"osm","from":"Manpada","to":"Nilaje Gaon","source":"OpenStreetMap contributors (works or proposal): ways 611267941, 1571273829","structure":null,"estimated":true,"basis":"osm","drawn_km":3.458}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.088505,19.161248],[73.08847,19.161213],[73.088199,19.160635],[73.08809,19.159592],[73.08814,19.158912],[73.08808,19.158232],[73.087844,19.15745],[73.087351,19.156547],[73.087065,19.155905],[73.086661,19.155011],[73.086,19.153968],[73.085241,19.152934],[73.084702,19.152252],[73.084428,19.151612],[73.084447,19.151311],[73.084514,19.15102],[73.084861,19.149902],[73.085145,19.148961],[73.085231,19.148574],[73.08551,19.147475],[73.085606,19.147147],[73.08565,19.146581],[73.085692,19.146188],[73.085734,19.145505],[73.085648,19.144898],[73.085552,19.144042],[73.085798,19.143033],[73.086523,19.142059],[73.087285,19.14143],[73.088279,19.140336],[73.08869,19.139503],[73.088787,19.1386],[73.088847,19.136891],[73.088981,19.135804],[73.088959,19.134096],[73.088944,19.132818],[73.088962,19.130517],[73.0892,19.1288],[73.090333,19.126399],[73.091947,19.123999],[73.093269,19.121226],[73.093938,19.118111],[73.093869,19.114424],[73.094586,19.112078],[73.095673,19.110492]]},"properties":{"metro_line":"mmrda-line-12","line":"line-12","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 12 (Orange): Kalyan – Taloja","feature":"segment","piece":5,"kind":"osm","from":"Nilaje Gaon","to":"Turbhe","source":"OpenStreetMap contributors (works or proposal): ways 611267941, 1571273829","structure":null,"estimated":true,"basis":"osm","drawn_km":6.04}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.095673,19.110492],[73.096095,19.109877],[73.096537,19.108464],[73.095926,19.106632],[73.095666,19.105661],[73.094638,19.104911],[73.09348,19.104149],[73.091776,19.103202],[73.089746,19.102145],[73.086845,19.100633],[73.086013,19.09976],[73.085219,19.098248],[73.085271,19.096896],[73.085557,19.093816],[73.085674,19.092095],[73.085662,19.091424]]},"properties":{"metro_line":"mmrda-line-12","line":"line-12","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 12 (Orange): Kalyan – Taloja","feature":"segment","piece":6,"kind":"osm","from":"Turbhe","to":"Pisarve","source":"OpenStreetMap contributors (works or proposal): ways 611267941, 1571273829","structure":null,"estimated":true,"basis":"osm","drawn_km":2.733}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.085662,19.091424],[73.085622,19.089236],[73.085804,19.087342],[73.08639,19.085472],[73.08739,19.082359],[73.088178,19.080263],[73.088966,19.07834],[73.088971,19.077287],[73.088729,19.076933],[73.088261,19.07649],[73.087161,19.076034],[73.086442,19.075503],[73.084913,19.074301],[73.084243,19.07384],[73.083765,19.073644],[73.083341,19.073625],[73.082875,19.073724]]},"properties":{"metro_line":"mmrda-line-12","line":"line-12","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 12 (Orange): Kalyan – Taloja","feature":"segment","piece":7,"kind":"osm","from":"Pisarve","to":"Amandoot","source":"OpenStreetMap contributors (works or proposal): ways 611267941, 1571273829","structure":null,"estimated":true,"basis":"osm","drawn_km":2.411}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.1286486,19.2394331]},"properties":{"metro_line":"mmrda-line-12","line":"line-12","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 12 (Orange): Kalyan – Taloja","feature":"station","name":"Kalyan","order":1,"name_source":[{"id":"mmrda12","title":"MMRDA: Metro Line 12 (Kalyan – Taloja), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-12/overview"},{"id":"tmrg-orange","title":"The Metro Rail Guy: Mumbai Metro Orange Line – Info, Route Maps, Fares, Tenders & Updates (page last updated 14 September 2025)","url":"https://themetrorailguy.com/mumbai-metro-orange-line-information-route-map-fares-timings-tenders-status-updates/"}],"position_source":"estimate: near OpenStreetMap node/4548442653 (“Kalyan Junction”, railway=station), put on the mapped line 457 m from it","confidence":"estimate","chainage_km":0.0,"interchange":["Line 5"],"note":"an interchange with Line 5 (mmrda12); placed from Kalyan Junction railway station on OpenStreetMap, as Line 5's Kalyan Station is"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.1223822,19.2351463]},"properties":{"metro_line":"mmrda-line-12","line":"line-12","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 12 (Orange): Kalyan – Taloja","feature":"station","name":"APMC Kalyan","order":2,"name_source":[{"id":"tmrg-orange","title":"The Metro Rail Guy: Mumbai Metro Orange Line – Info, Route Maps, Fares, Tenders & Updates (page last updated 14 September 2025)","url":"https://themetrorailguy.com/mumbai-metro-orange-line-information-route-map-fares-timings-tenders-status-updates/"}],"position_source":"estimate: where OpenStreetMap way 611267941 ends (the line as its contributors map it ends there)","confidence":"estimate","chainage_km":0.82,"interchange":[],"note":"placed where OpenStreetMap's Line 5 works end and Line 12's begin (Line 5's Kalyan APMC)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.1237364,19.2265628]},"properties":{"metro_line":"mmrda-line-12","line":"line-12","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 12 (Orange): Kalyan – Taloja","feature":"station","name":"Ganesh Nagar","order":3,"name_source":[{"id":"tmrg-orange","title":"The Metro Rail Guy: Mumbai Metro Orange Line – Info, Route Maps, Fares, Tenders & Updates (page last updated 14 September 2025)","url":"https://themetrorailguy.com/mumbai-metro-orange-line-information-route-map-fares-timings-tenders-status-updates/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":2.09,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.1180248,19.2168683]},"properties":{"metro_line":"mmrda-line-12","line":"line-12","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 12 (Orange): Kalyan – Taloja","feature":"station","name":"Pisvali Gaon","order":4,"name_source":[{"id":"tmrg-orange","title":"The Metro Rail Guy: Mumbai Metro Orange Line – Info, Route Maps, Fares, Tenders & Updates (page last updated 14 September 2025)","url":"https://themetrorailguy.com/mumbai-metro-orange-line-information-route-map-fares-timings-tenders-status-updates/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":3.359,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.1102168,19.2081794]},"properties":{"metro_line":"mmrda-line-12","line":"line-12","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 12 (Orange): Kalyan – Taloja","feature":"station","name":"Golavali","order":5,"name_source":[{"id":"tmrg-orange","title":"The Metro Rail Guy: Mumbai Metro Orange Line – Info, Route Maps, Fares, Tenders & Updates (page last updated 14 September 2025)","url":"https://themetrorailguy.com/mumbai-metro-orange-line-information-route-map-fares-timings-tenders-status-updates/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":4.629,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.1019546,19.1998437]},"properties":{"metro_line":"mmrda-line-12","line":"line-12","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 12 (Orange): Kalyan – Taloja","feature":"station","name":"Dombivli MIDC","order":6,"name_source":[{"id":"tmrg-orange","title":"The Metro Rail Guy: Mumbai Metro Orange Line – Info, Route Maps, Fares, Tenders & Updates (page last updated 14 September 2025)","url":"https://themetrorailguy.com/mumbai-metro-orange-line-information-route-map-fares-timings-tenders-status-updates/"},{"id":"mmrda12","title":"MMRDA: Metro Line 12 (Kalyan – Taloja), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-12/overview"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":5.898,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.0946423,19.1905723]},"properties":{"metro_line":"mmrda-line-12","line":"line-12","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 12 (Orange): Kalyan – Taloja","feature":"station","name":"Sagaon","order":7,"name_source":[{"id":"tmrg-orange","title":"The Metro Rail Guy: Mumbai Metro Orange Line – Info, Route Maps, Fares, Tenders & Updates (page last updated 14 September 2025)","url":"https://themetrorailguy.com/mumbai-metro-orange-line-information-route-map-fares-timings-tenders-status-updates/"}],"position_source":"estimate: near OpenStreetMap node/5178045375 (“Sagaon”, place=suburb), put on the mapped line 164 m from it","confidence":"estimate","chainage_km":7.168,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.093482,19.1890407]},"properties":{"metro_line":"mmrda-line-12","line":"line-12","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 12 (Orange): Kalyan – Taloja","feature":"station","name":"Sonarpada","order":8,"name_source":[{"id":"tmrg-orange","title":"The Metro Rail Guy: Mumbai Metro Orange Line – Info, Route Maps, Fares, Tenders & Updates (page last updated 14 September 2025)","url":"https://themetrorailguy.com/mumbai-metro-orange-line-information-route-map-fares-timings-tenders-status-updates/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":7.396,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.0922159,19.1873503]},"properties":{"metro_line":"mmrda-line-12","line":"line-12","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 12 (Orange): Kalyan – Taloja","feature":"station","name":"Manpada","order":9,"name_source":[{"id":"tmrg-orange","title":"The Metro Rail Guy: Mumbai Metro Orange Line – Info, Route Maps, Fares, Tenders & Updates (page last updated 14 September 2025)","url":"https://themetrorailguy.com/mumbai-metro-orange-line-information-route-map-fares-timings-tenders-status-updates/"}],"position_source":"estimate: near OpenStreetMap node/6352848506 (“Manpada NMMT Bus Stop”, highway=bus_stop), put on the mapped line 4 m from it","confidence":"estimate","chainage_km":7.624,"interchange":[],"note":"placed from the \"Manpada\" bus stop on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.0929694,19.1791545]},"properties":{"metro_line":"mmrda-line-12","line":"line-12","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 12 (Orange): Kalyan – Taloja","feature":"station","name":"Hedutane","order":10,"name_source":[{"id":"mmrda12","title":"MMRDA: Metro Line 12 (Kalyan – Taloja), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-12/overview"},{"id":"tmrg-orange","title":"The Metro Rail Guy: Mumbai Metro Orange Line – Info, Route Maps, Fares, Tenders & Updates (page last updated 14 September 2025)","url":"https://themetrorailguy.com/mumbai-metro-orange-line-information-route-map-fares-timings-tenders-status-updates/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":8.773,"interchange":["Line 14"],"note":"an interchange with Line 14 (mmrda12)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.0941984,19.1693963]},"properties":{"metro_line":"mmrda-line-12","line":"line-12","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 12 (Orange): Kalyan – Taloja","feature":"station","name":"Kolegaon","order":11,"name_source":[{"id":"tmrg-orange","title":"The Metro Rail Guy: Mumbai Metro Orange Line – Info, Route Maps, Fares, Tenders & Updates (page last updated 14 September 2025)","url":"https://themetrorailguy.com/mumbai-metro-orange-line-information-route-map-fares-timings-tenders-status-updates/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":9.921,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.0885054,19.1612476]},"properties":{"metro_line":"mmrda-line-12","line":"line-12","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 12 (Orange): Kalyan – Taloja","feature":"station","name":"Nilaje Gaon","order":12,"name_source":[{"id":"tmrg-orange","title":"The Metro Rail Guy: Mumbai Metro Orange Line – Info, Route Maps, Fares, Tenders & Updates (page last updated 14 September 2025)","url":"https://themetrorailguy.com/mumbai-metro-orange-line-information-route-map-fares-timings-tenders-status-updates/"}],"position_source":"estimate: near OpenStreetMap node/2440334021 (“Nilaje Gaon”, place=neighbourhood), put on the mapped line 922 m from it","confidence":"estimate","chainage_km":11.07,"interchange":[],"note":"placed on the mapped line at its nearest point to Nilaje Gaon on OpenStreetMap, 920 m away (MMRDA plans the line's depot at Nilje, mmrda12)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.08516,19.1488935]},"properties":{"metro_line":"mmrda-line-12","line":"line-12","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 12 (Orange): Kalyan – Taloja","feature":"station","name":"Vadavali","order":13,"name_source":[{"id":"tmrg-orange","title":"The Metro Rail Guy: Mumbai Metro Orange Line – Info, Route Maps, Fares, Tenders & Updates (page last updated 14 September 2025)","url":"https://themetrorailguy.com/mumbai-metro-orange-line-information-route-map-fares-timings-tenders-status-updates/"},{"id":"mmrda12","title":"MMRDA: Metro Line 12 (Kalyan – Taloja), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-12/overview"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":12.576,"interchange":[],"note":"\"Wadavli\" on MMRDA's page"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.0889044,19.1364254]},"properties":{"metro_line":"mmrda-line-12","line":"line-12","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 12 (Orange): Kalyan – Taloja","feature":"station","name":"Bale","order":14,"name_source":[{"id":"tmrg-orange","title":"The Metro Rail Guy: Mumbai Metro Orange Line – Info, Route Maps, Fares, Tenders & Updates (page last updated 14 September 2025)","url":"https://themetrorailguy.com/mumbai-metro-orange-line-information-route-map-fares-timings-tenders-status-updates/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":14.082,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.0921336,19.1236077]},"properties":{"metro_line":"mmrda-line-12","line":"line-12","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 12 (Orange): Kalyan – Taloja","feature":"station","name":"Waklan","order":15,"name_source":[{"id":"tmrg-orange","title":"The Metro Rail Guy: Mumbai Metro Orange Line – Info, Route Maps, Fares, Tenders & Updates (page last updated 14 September 2025)","url":"https://themetrorailguy.com/mumbai-metro-orange-line-information-route-map-fares-timings-tenders-status-updates/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":15.589,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.0956732,19.1104924]},"properties":{"metro_line":"mmrda-line-12","line":"line-12","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 12 (Orange): Kalyan – Taloja","feature":"station","name":"Turbhe","order":16,"name_source":[{"id":"tmrg-orange","title":"The Metro Rail Guy: Mumbai Metro Orange Line – Info, Route Maps, Fares, Tenders & Updates (page last updated 14 September 2025)","url":"https://themetrorailguy.com/mumbai-metro-orange-line-information-route-map-fares-timings-tenders-status-updates/"},{"id":"mmrda12","title":"MMRDA: Metro Line 12 (Kalyan – Taloja), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-12/overview"}],"position_source":"estimate: near OpenStreetMap way/1495853071 (“Turbhe”, place=village), put on the mapped line 154 m from it","confidence":"estimate","chainage_km":17.095,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.089405,19.1019673]},"properties":{"metro_line":"mmrda-line-12","line":"line-12","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 12 (Orange): Kalyan – Taloja","feature":"station","name":"Pisarve Depot","order":17,"name_source":[{"id":"tmrg-orange","title":"The Metro Rail Guy: Mumbai Metro Orange Line – Info, Route Maps, Fares, Tenders & Updates (page last updated 14 September 2025)","url":"https://themetrorailguy.com/mumbai-metro-orange-line-information-route-map-fares-timings-tenders-status-updates/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":18.471,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.0856622,19.0914237]},"properties":{"metro_line":"mmrda-line-12","line":"line-12","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 12 (Orange): Kalyan – Taloja","feature":"station","name":"Pisarve","order":18,"name_source":[{"id":"tmrg-orange","title":"The Metro Rail Guy: Mumbai Metro Orange Line – Info, Route Maps, Fares, Tenders & Updates (page last updated 14 September 2025)","url":"https://themetrorailguy.com/mumbai-metro-orange-line-information-route-map-fares-timings-tenders-status-updates/"},{"id":"mmrda12","title":"MMRDA: Metro Line 12 (Kalyan – Taloja), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-12/overview"}],"position_source":"estimate: near OpenStreetMap way/1495853069 (“pisarve”, place=village), put on the mapped line 789 m from it","confidence":"estimate","chainage_km":19.848,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.0818226,19.0739467]},"properties":{"metro_line":"mmrda-line-12","line":"line-12","agency":"MMRDA and The Metro Rail Guy","corridor":"mumbai-metro-extensions","corridor_name":"Line 12 (Orange): Kalyan – Taloja","feature":"station","name":"Amandoot","order":19,"name_source":[{"id":"mmrda12","title":"MMRDA: Metro Line 12 (Kalyan – Taloja), project page","url":"https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-12/overview"},{"id":"tmrg-orange","title":"The Metro Rail Guy: Mumbai Metro Orange Line – Info, Route Maps, Fares, Tenders & Updates (page last updated 14 September 2025)","url":"https://themetrorailguy.com/mumbai-metro-orange-line-information-route-map-fares-timings-tenders-status-updates/"}],"position_source":"estimate: where OpenStreetMap way 1571273829 ends (the line as its contributors map it ends there)","confidence":"estimate","chainage_km":22.259,"interchange":["Navi Mumbai Metro Line 1"],"note":"the line's end and an interchange with Navi Mumbai Metro Line 1 (mmrda12; \"Taloja\" in The Metro Rail Guy's list, whose contract CA-240 runs \"Kalyan – Amandoot\"); placed where OpenStreetMap's Line 12 works end, at Navi Mumbai Metro's Sector 34 station"}}
+ ]
+}

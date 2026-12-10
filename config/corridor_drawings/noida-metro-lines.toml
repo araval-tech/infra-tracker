@@ -1,0 +1,39 @@
+# Noida Metro's Aqua Line extension Depot – Boraki, mapped station by station (src/infra_tracker/corridor_mapped.py)
+# under the owner's decision of 10 December 2026 to draw our own routes for the 21 lines the map lacked (#68). (Sector 51
+# – Greater Noida Sector 4, whose station names come from The Metro Rail Guy, is in noida-metro-west-line.toml.)
+#
+# Names: the Lok Sabha answer of 30 July 2026 ("Extension of Noida Metro Aqua line from Depot Station to Boraki MMTH,
+# 2.6 km"). Positions: the Aqua Line's Depot station and OpenStreetMap's proposed Bodaki station node. Line: the Aqua
+# Line's running track past Depot station (solid), then our estimate to Boraki (dashed). OpenStreetMap's proposed
+# "Aqua Line - Bodaki extension" is not used: with its bend the line would be 3.6 km against the official 2.6 km.
+id = "noida-metro-lines"
+title = "Noida Metro Aqua Line extension to Boraki, station by station"
+city = "Noida"
+area = "ncr"
+system = "noida-metro"
+agency = "NMRC"
+method = "stations"
+names_credit = "Parliament (the Lok Sabha answer of 30 July 2026)"
+out = "data/corridors/noida-metro-lines.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "ls1943"
+title = "Lok Sabha 18 Unstarred Q.1943 (30 July 2026): Status of Metro Rail Projects"
+date = "2026-07-30"
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU1943_vmUqd2.pdf?source=lsapps"
+where = "\"Extension of Noida Metro Aqua line from Depot Station to Boraki MMTH 2.6 Sanctioned by Govt of India on 24.07.2025\""
+
+[[lines]]
+id = "depot-boraki"
+name = "Aqua Line extension: Depot – Boraki"
+metro_line = "nmrc-aqua-ext-boraki"
+official_km = 2.6
+km_source = "ls1943"
+# the Aqua Line's running track east of Depot station (one track); the rest is our estimate
+osm_ways = [1490163903]
+structure = "elevated"
+stations = [
+  { name = "Depot", source = "ls1943", osm = "node/4849447792", note = "the Aqua Line's end station today (\"Depot Station\")" },
+  { name = "Boraki", source = "ls1943", osm = "node/13450074182", note = "\"Boraki MMTH\" (the multi-modal transport hub) in the answer; \"Bodaki\" on OpenStreetMap" },
+]

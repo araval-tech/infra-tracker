@@ -1,0 +1,120 @@
+{
+ "type": "FeatureCollection",
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "estimated": true,
+ "method": "stations",
+ "spec": "config/corridor_drawings/noida-metro-west-line.toml",
+ "names_credit": "The Metro Rail Guy (his post on the revised DPR, 2024)",
+ "lines": [
+  {
+   "id": "51-gn-sector-4",
+   "metro_line": "nmrc-aqua-ext-51-gn-sector-4",
+   "name": "Aqua Line extension: Noida Sector 51 – Greater Noida Sector 4",
+   "official_km": 8.449,
+   "km_source": [
+    "pib2026"
+   ],
+   "drawn_km": 8.106,
+   "diff_pct": -4.1,
+   "check": "ok",
+   "km_by_kind": {
+    "estimate": 0.259,
+    "osm": 7.847
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Noida Sector 51",
+     "role": "station",
+     "name_source": [
+      "pib2026"
+     ],
+     "position_source": "OpenStreetMap way/1466516038 (station/subway, named “Noida Sector 51”)",
+     "confidence": "osm",
+     "chainage_km": 0.0,
+     "off_line_m": 0
+    },
+    {
+     "order": 2,
+     "name": "Noida Sector 61",
+     "role": "station",
+     "name_source": [
+      "tmrg2024",
+      "pib2026"
+     ],
+     "position_source": "OpenStreetMap node/13450364928 (proposed/subway, named “Noida Sector 61”)",
+     "confidence": "osm",
+     "chainage_km": 1.363,
+     "off_line_m": 5
+    },
+    {
+     "order": 3,
+     "name": "Noida Sector 70",
+     "role": "station",
+     "name_source": [
+      "tmrg2024"
+     ],
+     "position_source": "OpenStreetMap node/13450364921 (proposed/subway, named “Noida Sector 70”)",
+     "confidence": "osm",
+     "chainage_km": 2.744,
+     "off_line_m": 3
+    },
+    {
+     "order": 4,
+     "name": "Noida Sector 122",
+     "role": "station",
+     "name_source": [
+      "tmrg2024"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/71866023 (“Sector 122”, landuse=residential), put on the mapped line 417 m from it",
+     "confidence": "estimate",
+     "chainage_km": 4.397,
+     "off_line_m": 0
+    },
+    {
+     "order": 5,
+     "name": "Noida Sector 123",
+     "role": "station",
+     "name_source": [
+      "tmrg2024"
+     ],
+     "position_source": "OpenStreetMap node/7944688537 (proposed, named “Noida Sector 123 Station”)",
+     "confidence": "osm",
+     "chainage_km": 5.917,
+     "off_line_m": 5
+    },
+    {
+     "order": 6,
+     "name": "Greater Noida Sector 4",
+     "role": "station",
+     "name_source": [
+      "tmrg2024",
+      "pib2026"
+     ],
+     "position_source": "OpenStreetMap node/7944688533 (construction/station, named “Greater Noida Sector 4 Station”)",
+     "confidence": "osm",
+     "chainage_km": 8.107,
+     "off_line_m": 68
+    }
+   ]
+  }
+ ],
+ "features": [
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.3752435,28.5858545],[77.3750494,28.5881747]]},"properties":{"metro_line":"nmrc-aqua-ext-51-gn-sector-4","line":"51-gn-sector-4","agency":"The Metro Rail Guy","corridor":"noida-metro-west-line","corridor_name":"Aqua Line extension: Noida Sector 51 – Greater Noida Sector 4","feature":"segment","piece":1,"kind":"estimate","from":"Noida Sector 51","to":"end of OpenStreetMap way 538930429","source":"our estimate","structure":"elevated","estimated":true,"basis":"estimate","drawn_km":0.259}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.3750494,28.5881747],[77.375224,28.589148],[77.375256,28.589442],[77.375259,28.589674],[77.375216,28.590006],[77.375165,28.590263],[77.375091,28.590482],[77.374993,28.590696],[77.374845,28.590948],[77.374624,28.591256],[77.374146,28.59179],[77.373769,28.59227],[77.373531,28.592606],[77.373324,28.592985],[77.373191,28.593337],[77.372547,28.59532],[77.372436,28.595965],[77.372392,28.596786],[77.37243,28.597525]]},"properties":{"metro_line":"nmrc-aqua-ext-51-gn-sector-4","line":"51-gn-sector-4","agency":"The Metro Rail Guy","corridor":"noida-metro-west-line","corridor_name":"Aqua Line extension: Noida Sector 51 – Greater Noida Sector 4","feature":"segment","piece":2,"kind":"osm","from":"end of OpenStreetMap way 538930429","to":"Noida Sector 61","source":"OpenStreetMap contributors (works or proposal): way 538930429","structure":null,"estimated":true,"basis":"osm","drawn_km":1.105}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.37243,28.597525],[77.3725,28.598868],[77.372568,28.60008],[77.37264,28.600409],[77.372861,28.600728],[77.3733,28.600908],[77.373738,28.600972],[77.379387,28.600761],[77.383172,28.600766]]},"properties":{"metro_line":"nmrc-aqua-ext-51-gn-sector-4","line":"51-gn-sector-4","agency":"The Metro Rail Guy","corridor":"noida-metro-west-line","corridor_name":"Aqua Line extension: Noida Sector 51 – Greater Noida Sector 4","feature":"segment","piece":3,"kind":"osm","from":"Noida Sector 61","to":"Noida Sector 70","source":"OpenStreetMap contributors (works or proposal): way 538930429","structure":null,"estimated":true,"basis":"osm","drawn_km":1.375}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.383172,28.600766],[77.383854,28.600767],[77.38841,28.600822],[77.388698,28.600759],[77.388962,28.600646],[77.3891,28.600455],[77.389157,28.600241],[77.388897,28.597216],[77.388735,28.595256],[77.388835,28.595016],[77.389061,28.594854],[77.389298,28.594787],[77.389584,28.594824],[77.393278,28.595769]]},"properties":{"metro_line":"nmrc-aqua-ext-51-gn-sector-4","line":"51-gn-sector-4","agency":"The Metro Rail Guy","corridor":"noida-metro-west-line","corridor_name":"Aqua Line extension: Noida Sector 51 – Greater Noida Sector 4","feature":"segment","piece":4,"kind":"osm","from":"Noida Sector 70","to":"Noida Sector 122","source":"OpenStreetMap contributors (works or proposal): way 538930429","structure":null,"estimated":true,"basis":"osm","drawn_km":1.66}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.393278,28.595769],[77.397705,28.596901],[77.405241,28.598769],[77.408138,28.599498]]},"properties":{"metro_line":"nmrc-aqua-ext-51-gn-sector-4","line":"51-gn-sector-4","agency":"The Metro Rail Guy","corridor":"noida-metro-west-line","corridor_name":"Aqua Line extension: Noida Sector 51 – Greater Noida Sector 4","feature":"segment","piece":5,"kind":"osm","from":"Noida Sector 122","to":"Noida Sector 123","source":"OpenStreetMap contributors (works or proposal): way 538930429","structure":null,"estimated":true,"basis":"osm","drawn_km":1.509}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.408138,28.599498],[77.414298,28.601047],[77.422864,28.603252],[77.427319,28.6045],[77.429739,28.605064]]},"properties":{"metro_line":"nmrc-aqua-ext-51-gn-sector-4","line":"51-gn-sector-4","agency":"The Metro Rail Guy","corridor":"noida-metro-west-line","corridor_name":"Aqua Line extension: Noida Sector 51 – Greater Noida Sector 4","feature":"segment","piece":6,"kind":"osm","from":"Noida Sector 123","to":"Greater Noida Sector 4","source":"OpenStreetMap contributors (works or proposal): way 538930429","structure":null,"estimated":true,"basis":"osm","drawn_km":2.198}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.3752435,28.5858545]},"properties":{"metro_line":"nmrc-aqua-ext-51-gn-sector-4","line":"51-gn-sector-4","agency":"The Metro Rail Guy","corridor":"noida-metro-west-line","corridor_name":"Aqua Line extension: Noida Sector 51 – Greater Noida Sector 4","feature":"station","name":"Noida Sector 51","order":1,"name_source":[{"id":"pib2026","title":"PIB, 11 November 2026: Cabinet Approves extension of Aqua Line Metro Rail Corridor from Noida Sector-51 to Greater Noida Sector-04 of route length of 8.449 Km with 5 stations","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2334969"}],"position_source":"OpenStreetMap way/1466516038 (station/subway, named “Noida Sector 51”)","confidence":"osm","chainage_km":0.0,"interchange":[],"note":"the Aqua Line's station today, where the extension begins"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.3724805,28.5975718]},"properties":{"metro_line":"nmrc-aqua-ext-51-gn-sector-4","line":"51-gn-sector-4","agency":"The Metro Rail Guy","corridor":"noida-metro-west-line","corridor_name":"Aqua Line extension: Noida Sector 51 – Greater Noida Sector 4","feature":"station","name":"Noida Sector 61","order":2,"name_source":[{"id":"tmrg2024","title":"The Metro Rail Guy, 7 February 2024: Greater Noida West Metro's Revised DPR Approved by NMRC's Board","url":"https://themetrorailguy.com/2024/02/07/greater-noida-west-metros-revised-dpr-approved-by-nmrcs-board/"},{"id":"pib2026","title":"PIB, 11 November 2026: Cabinet Approves extension of Aqua Line Metro Rail Corridor from Noida Sector-51 to Greater Noida Sector-04 of route length of 8.449 Km with 5 stations","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2334969"}],"position_source":"OpenStreetMap node/13450364928 (proposed/subway, named “Noida Sector 61”)","confidence":"osm","chainage_km":1.363,"interchange":["Blue Line"],"note":"the interchange with the Blue Line (pib2026)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.3832359,28.6007345]},"properties":{"metro_line":"nmrc-aqua-ext-51-gn-sector-4","line":"51-gn-sector-4","agency":"The Metro Rail Guy","corridor":"noida-metro-west-line","corridor_name":"Aqua Line extension: Noida Sector 51 – Greater Noida Sector 4","feature":"station","name":"Noida Sector 70","order":3,"name_source":[{"id":"tmrg2024","title":"The Metro Rail Guy, 7 February 2024: Greater Noida West Metro's Revised DPR Approved by NMRC's Board","url":"https://themetrorailguy.com/2024/02/07/greater-noida-west-metros-revised-dpr-approved-by-nmrcs-board/"}],"position_source":"OpenStreetMap node/13450364921 (proposed/subway, named “Noida Sector 70”)","confidence":"osm","chainage_km":2.744,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.3932784,28.5957687]},"properties":{"metro_line":"nmrc-aqua-ext-51-gn-sector-4","line":"51-gn-sector-4","agency":"The Metro Rail Guy","corridor":"noida-metro-west-line","corridor_name":"Aqua Line extension: Noida Sector 51 – Greater Noida Sector 4","feature":"station","name":"Noida Sector 122","order":4,"name_source":[{"id":"tmrg2024","title":"The Metro Rail Guy, 7 February 2024: Greater Noida West Metro's Revised DPR Approved by NMRC's Board","url":"https://themetrorailguy.com/2024/02/07/greater-noida-west-metros-revised-dpr-approved-by-nmrcs-board/"}],"position_source":"estimate: near OpenStreetMap way/71866023 (“Sector 122”, landuse=residential), put on the mapped line 417 m from it","confidence":"estimate","chainage_km":4.397,"interchange":[],"note":"placed from Sector 122 on OpenStreetMap, put on the mapped line (OpenStreetMap's proposed station there is named \"Noida Sector 112 Station\")"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.4082303,28.5994746]},"properties":{"metro_line":"nmrc-aqua-ext-51-gn-sector-4","line":"51-gn-sector-4","agency":"The Metro Rail Guy","corridor":"noida-metro-west-line","corridor_name":"Aqua Line extension: Noida Sector 51 – Greater Noida Sector 4","feature":"station","name":"Noida Sector 123","order":5,"name_source":[{"id":"tmrg2024","title":"The Metro Rail Guy, 7 February 2024: Greater Noida West Metro's Revised DPR Approved by NMRC's Board","url":"https://themetrorailguy.com/2024/02/07/greater-noida-west-metros-revised-dpr-approved-by-nmrcs-board/"}],"position_source":"OpenStreetMap node/7944688537 (proposed, named “Noida Sector 123 Station”)","confidence":"osm","chainage_km":5.917,"interchange":[],"note":"\"Noida Sector 123 Station\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.4296303,28.6056728]},"properties":{"metro_line":"nmrc-aqua-ext-51-gn-sector-4","line":"51-gn-sector-4","agency":"The Metro Rail Guy","corridor":"noida-metro-west-line","corridor_name":"Aqua Line extension: Noida Sector 51 – Greater Noida Sector 4","feature":"station","name":"Greater Noida Sector 4","order":6,"name_source":[{"id":"tmrg2024","title":"The Metro Rail Guy, 7 February 2024: Greater Noida West Metro's Revised DPR Approved by NMRC's Board","url":"https://themetrorailguy.com/2024/02/07/greater-noida-west-metros-revised-dpr-approved-by-nmrcs-board/"},{"id":"pib2026","title":"PIB, 11 November 2026: Cabinet Approves extension of Aqua Line Metro Rail Corridor from Noida Sector-51 to Greater Noida Sector-04 of route length of 8.449 Km with 5 stations","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2334969"}],"position_source":"OpenStreetMap node/7944688533 (construction/station, named “Greater Noida Sector 4 Station”)","confidence":"osm","chainage_km":8.107,"interchange":[],"note":"\"Greater Noida Sector 4 Station\" on OpenStreetMap"}}
+ ]
+}

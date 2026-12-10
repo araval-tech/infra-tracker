@@ -1,0 +1,52 @@
+# Noida Metro's Aqua Line extension Noida Sector 51 – Greater Noida Sector 4 (Greater Noida West), mapped station by
+# station (src/infra_tracker/corridor_mapped.py) under the owner's decision of 10 December 2026 to draw our own routes
+# for the 21 lines the map lacked (#68).
+#
+# Names and order: The Metro Rail Guy's post of 7 February 2024 on the revised DPR (its first five stations, to Greater
+# Noida Sector 4, are the five the Union Cabinet approved on 11 November 2026 with this length; the release names only
+# the Sector 61 interchange). Positions: OpenStreetMap's proposed station nodes of the extension, matched by hand;
+# Sector 122 at the sector's name (OpenStreetMap's node there reads "Sector 112"). Line: OpenStreetMap's proposed way
+# "Aqua Line - Extension Sector 51 to Knowledge Park V" (one track), joined to Sector 51 station by our estimate.
+id = "noida-metro-west-line"
+title = "Noida Metro Aqua Line extension to Greater Noida Sector 4, station by station"
+city = "Noida"
+area = "ncr"
+system = "noida-metro"
+agency = "The Metro Rail Guy"
+method = "stations"
+names_credit = "The Metro Rail Guy (his post on the revised DPR, 2024)"
+out = "data/corridors/noida-metro-west-line.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "pib2026"
+title = "PIB, 11 November 2026: Cabinet Approves extension of Aqua Line Metro Rail Corridor from Noida Sector-51 to Greater Noida Sector-04 of route length of 8.449 Km with 5 stations"
+date = "2026-11-11"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2334969"
+where = "\"from Noida Sector-51 to Greater Noida Sector-04 ... for a length of 8.449 Km with 5 elevated stations\"; \"interchange at Noida Sector-61 Blue Line\""
+
+[[sources]]
+id = "tmrg2024"
+title = "The Metro Rail Guy, 7 February 2024: Greater Noida West Metro's Revised DPR Approved by NMRC's Board"
+date = "2024-02-07"
+url = "https://themetrorailguy.com/2024/02/07/greater-noida-west-metros-revised-dpr-approved-by-nmrcs-board/"
+tier = "specialist"
+where = "\"11 stations are proposed to be built at Noida Sector 61, Noida Sector 70, Noida Sector 122, Noida Sector 123, Greater Noida Sector 4, EcoTech 12, Greater Noida Sector 2, Greater Noida Sector 3, Greater Noida Sector 10, Greater Noida Sector 12 and Greater Noida Knowledge Park V\""
+
+[[lines]]
+id = "51-gn-sector-4"
+name = "Aqua Line extension: Noida Sector 51 – Greater Noida Sector 4"
+metro_line = "nmrc-aqua-ext-51-gn-sector-4"
+official_km = 8.449
+km_source = "pib2026"
+# OpenStreetMap's proposed extension (one track), Sector 51 to Knowledge Park V; the line ends at Sector 4
+osm_ways = [538930429]
+structure = "elevated"
+stations = [
+  { name = "Noida Sector 51", source = ["pib2026"], osm = "way/1466516038", note = "the Aqua Line's station today, where the extension begins" },
+  { name = "Noida Sector 61", source = ["tmrg2024", "pib2026"], osm = "node/13450364928", interchange = ["Blue Line"], note = "the interchange with the Blue Line (pib2026)" },
+  { name = "Noida Sector 70", source = "tmrg2024", osm = "node/13450364921" },
+  { name = "Noida Sector 122", source = "tmrg2024", near = "way/71866023", note = "placed from Sector 122 on OpenStreetMap, put on the mapped line (OpenStreetMap's proposed station there is named \"Noida Sector 112 Station\")" },
+  { name = "Noida Sector 123", source = "tmrg2024", osm = "node/7944688537", note = "\"Noida Sector 123 Station\" on OpenStreetMap" },
+  { name = "Greater Noida Sector 4", source = ["tmrg2024", "pib2026"], osm = "node/7944688533", note = "\"Greater Noida Sector 4 Station\" on OpenStreetMap" },
+]

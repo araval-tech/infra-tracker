@@ -1,0 +1,62 @@
+{
+ "type": "FeatureCollection",
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "estimated": true,
+ "method": "stations",
+ "spec": "config/corridor_drawings/noida-metro-lines.toml",
+ "names_credit": "Parliament (the Lok Sabha answer of 30 July 2026)",
+ "lines": [
+  {
+   "id": "depot-boraki",
+   "metro_line": "nmrc-aqua-ext-boraki",
+   "name": "Aqua Line extension: Depot – Boraki",
+   "official_km": 2.6,
+   "km_source": [
+    "ls1943"
+   ],
+   "drawn_km": 2.838,
+   "diff_pct": 9.2,
+   "check": "ok",
+   "km_by_kind": {
+    "track": 0.661,
+    "estimate": 2.177
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Depot",
+     "role": "station",
+     "name_source": [
+      "ls1943"
+     ],
+     "position_source": "OpenStreetMap node/4849447792 (station/subway, named “Depot Station”)",
+     "confidence": "osm",
+     "chainage_km": 0.0,
+     "off_line_m": 3
+    },
+    {
+     "order": 2,
+     "name": "Boraki",
+     "role": "station",
+     "name_source": [
+      "ls1943"
+     ],
+     "position_source": "OpenStreetMap node/13450074182 (proposed/subway, named “Bodaki”)",
+     "confidence": "osm",
+     "chainage_km": 2.831,
+     "off_line_m": 0
+    }
+   ]
+  }
+ ],
+ "features": [
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.544031,28.488994],[77.545691,28.489942],[77.546085,28.490172],[77.546474,28.490399],[77.546821,28.490596],[77.54716,28.490793],[77.54969,28.49225]]},"properties":{"metro_line":"nmrc-aqua-ext-boraki","line":"depot-boraki","agency":"NMRC","corridor":"noida-metro-lines","corridor_name":"Aqua Line extension: Depot – Boraki","feature":"segment","piece":1,"kind":"track","from":"Depot","to":"end of OpenStreetMap way 1490163903","source":"OpenStreetMap contributors (finished track): way 1490163903","structure":null,"estimated":true,"basis":"osm","drawn_km":0.661}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.54969,28.49225],[77.5635279,28.5075914]]},"properties":{"metro_line":"nmrc-aqua-ext-boraki","line":"depot-boraki","agency":"NMRC","corridor":"noida-metro-lines","corridor_name":"Aqua Line extension: Depot – Boraki","feature":"segment","piece":2,"kind":"estimate","from":"end of OpenStreetMap way 1490163903","to":"Boraki","source":"our estimate","structure":"elevated","estimated":true,"basis":"estimate","drawn_km":2.177}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.5440093,28.4890137]},"properties":{"metro_line":"nmrc-aqua-ext-boraki","line":"depot-boraki","agency":"NMRC","corridor":"noida-metro-lines","corridor_name":"Aqua Line extension: Depot – Boraki","feature":"station","name":"Depot","order":1,"name_source":[{"id":"ls1943","title":"Lok Sabha 18 Unstarred Q.1943 (30 July 2026): Status of Metro Rail Projects","url":"https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU1943_vmUqd2.pdf?source=lsapps"}],"position_source":"OpenStreetMap node/4849447792 (station/subway, named “Depot Station”)","confidence":"osm","chainage_km":0.0,"interchange":[],"note":"the Aqua Line's end station today (\"Depot Station\")"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.5635279,28.5075914]},"properties":{"metro_line":"nmrc-aqua-ext-boraki","line":"depot-boraki","agency":"NMRC","corridor":"noida-metro-lines","corridor_name":"Aqua Line extension: Depot – Boraki","feature":"station","name":"Boraki","order":2,"name_source":[{"id":"ls1943","title":"Lok Sabha 18 Unstarred Q.1943 (30 July 2026): Status of Metro Rail Projects","url":"https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU1943_vmUqd2.pdf?source=lsapps"}],"position_source":"OpenStreetMap node/13450074182 (proposed/subway, named “Bodaki”)","confidence":"osm","chainage_km":2.831,"interchange":[],"note":"\"Boraki MMTH\" (the multi-modal transport hub) in the answer; \"Bodaki\" on OpenStreetMap"}}
+ ]
+}

@@ -227,7 +227,8 @@ _CPPP_ID = re.compile(r"\b\d{4}_[A-Z][A-Z0-9]+_\s?\d+_\d+\b")
 _TENDER_ID_TXT = re.compile(r"\(?\s*(?:e\s*-?\s*)?tender\s*id\s*[:.\-]?\s*\d{4}_[A-Z][A-Z0-9]+_\s?\d+_\d+\s*\)?\s*-?",
                             re.I)
 _DATE_WORD = re.compile(r"\b(?:dated|date|dt)\s*[:.\-]?\s*(?=\d)", re.I)
-_CORR_DOC = re.compile(r"addend|corrigend|clarification|press[\s\-]*notification|extension|amendment|revised|\bcorri?(?=\s*[-–_\d]|$)", re.I)
+_CORR_DOC = re.compile(r"addend|corrigend|clarification|press[\s\-]*notification|extension|amendment|revised|"
+                       r"\bcorri?\.?(?=\s*[-–_\d]|$)", re.I)
 _NIT_DOC = re.compile(r"\bNIT\b|notice\s+inviting|tender\s+notice|e-?tender\s+notice|\bRFP\b|tender\s+document", re.I)
 _EMPTY_ROW = re.compile(r"^\s*no\s+.*\bavailable\b", re.I)
 _GST_PHRASE = re.compile(r"\(?\s*(?:including|excluding|incl\.?|excl\.?|exclude|include)\s+(?:of\s+)?gst\s*\)?", re.I)

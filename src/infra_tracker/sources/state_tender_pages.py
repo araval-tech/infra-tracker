@@ -24,7 +24,9 @@ A page is read by a reader (`reader` in the config):
                date of submission, the addenda by name
   rites_api    RITES's active tenders: the DataTables JSON its Tenders page loads (POST /Home/GetTenderForPublic);
                only the tender id, ref, CPPP id, English work description, announcement / submission / opening dates,
-               estimate and document labels (corrigenda) are read; uploader / IP fields are never read or stored
+               estimate and document labels (corrigenda) are read; uploader / IP fields are never read or stored.
+               Its own overseas partner EOIs ("Associate and Partner" for Europe, the Americas, the SADC region,
+               Central & West Africa) are not works in India: dropped, counted `overseas_eoi_dropped`
 and a live row may get its own page read too (`detail`): nhai_api (NHAI's tender detail call: dates, corrigendum
 documents by name) or nhidcl_page (NHIDCL's tender page: NIT date, revised dates, the corrigenda by name), for open
 rows only, at most `max_details` a run.
@@ -699,6 +701,13 @@ RITES_FORM = {
 }
 
 
+# RITES's list also carries its own overseas partner EOIs ("Request for Expression of Interest for selection of
+# professional entity as RITES' Associate and Partner ... for the business of which RITES may be interested in ...
+# Europe / the Americas / the SADC region / Central & West Africa"): they are not works in India, so they are not
+# live tenders (review 2026-12-10). Matched on the title, which is the English work description.
+_RITES_OVERSEAS = re.compile(r"associate\s+and\s+partner|\b(?:europe|americas?|sadc|west\s+africa)\b", re.I)
+
+
 def rites_tender_url(node: str) -> str:
     """The tender's own page as RITES's Tenders list opens it: "/tender?TID=" + tenderId."""
     return f"https://www.rites.com/tender?TID={quote(node, safe='')}"
@@ -906,9 +915,9 @@ class SiteCrawler:
 
     def run(self, eng, ctx: CrawlContext, opts: dict | None = None) -> SourceResult:
         s = self.site
-        counts = {k: 0 for k in ("pages", "listed", "kept", "not_transport_dropped", "new_tenders", "new_versions",
-                                 "delisted", "with_cost", "awards", "redacted_values", "errors", "expired_on_page",
-                                 "same_as_held")}
+        counts = {k: 0 for k in ("pages", "listed", "kept", "not_transport_dropped", "overseas_eoi_dropped",
+                                 "new_tenders", "new_versions", "delisted", "with_cost", "awards", "redacted_values",
+                                 "errors", "expired_on_page", "same_as_held")}
         t0 = time.monotonic()
         fetched: dict[str, object] = {}
         live_rows: list[dict] = []
@@ -1000,7 +1009,9 @@ class SiteCrawler:
         old = counts["expired_on_page"]
         detail = (f"{s.key}: {counts['kept'] - old} live tenders kept of {counts['listed']} listed ({counts['new_tenders']} new, "
                   f"{counts['delisted']} delisted, {counts['not_transport_dropped']} not transport, "
-                  f"{counts['with_cost']} with a published estimate"
+                  + (f"{counts['overseas_eoi_dropped']} overseas partner EOI, "
+                     if counts["overseas_eoi_dropped"] else "")
+                  + f"{counts['with_cost']} with a published estimate"
                   + (f", {old - counts.get('undated_old', 0)} listed past their closing day" if old else "")
                   + (f", {counts['undated_old']} with no closing day and published over {UNDATED_OPEN_DAYS} days ago or "
                      "not dated" if counts.get("undated_old") else "") + (" (stored as closed)" if old else "")
@@ -1054,13 +1065,16 @@ class SiteCrawler:
         seen: set[str] = set()
         for r in rows:
             r = {**r, **scrub({k: r[k] for k in ("title", "ref", "unit") if r.get(k)})}
+            page: Page = r["_page"]
+            if page.reader == "rites_api" and _RITES_OVERSEAS.search(r["title"]):
+                counts["overseas_eoi_dropped"] += 1
+                continue
             keep, _sec = keep_row(decision, r["title"])
             if not keep:
                 counts["not_transport_dropped"] += 1
                 continue
             tid = self.tid(r)
             seen.add(tid)
-            page: Page = r["_page"]
             chain = f"{s.org}||{r['unit']}" if r.get("unit") else s.org
             same_as = self.twin_of(r, twins)
             counts["same_as_held"] += bool(same_as)

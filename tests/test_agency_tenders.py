@@ -224,8 +224,13 @@ def test_rites_rows_and_pinned_tls(cfg):
 
     page = cfg.sites["rites_web"].pages[0]
     rows = m.rites_rows(json.loads(fx("site_rites_tenders.json")))
-    assert len(rows) == 5 and not PERSONAL.search(json.dumps(rows))
+    assert len(rows) == 8 and not PERSONAL.search(json.dumps(rows))
     by_id = {r["node"]: m.live_row(r, page) for r in rows}
+    # the four overseas partner EOIs (Europe 7576, the Americas 7577, SADC 7664, Central & West Africa 7698) parse
+    # like any row and are told apart by their title (the English work description)
+    overseas = ("7576", "7577", "7664", "7698")
+    assert set(by_id) == {"7747", "7745", "7734", "7729", *overseas}
+    assert all("Associate and Partner" in by_id[i]["title"] for i in overseas)
     ohe = by_id["7747"]
     assert (ohe["ref"], ohe["published_at"], ohe["closing_at"], ohe["opening_at"]) == (
         "RITES/PU/GHY/NFR/LMG-BPB/OHE/2026/01", "2026-12-09", "2026-12-30T15:00", "2026-12-31T15:30")
@@ -357,7 +362,7 @@ def test_crawl_kride_and_nhsrcl_corrigenda_events(engine):
     assert ts["kride_web:bi-ride-manpower-2026"].status == "live"  # published 07-Dec-2026, its last date a typo
 
 
-def test_crawl_rites_filters_transport_links_twin_and_drops_pii(engine, tmp_path):
+def test_crawl_rites_drops_non_transport_and_overseas_eois_links_twin_and_drops_pii(engine, tmp_path):
     mock = Agencies()
     _hold(engine, "2026_RITES_298420_1", "cppp", "RITES Limited", "RITES/SC/BTPS/BALANCE WORK/EW/Manuguru/2026-27",
           "BALANCE WORKS - Earthwork in formation")
@@ -365,9 +370,11 @@ def test_crawl_rites_filters_transport_links_twin_and_drops_pii(engine, tmp_path
     r = res["sites"]["rites_web"]
     assert r["status"] == "works", res
     c = r["counts"]
-    assert (c["listed"], c["kept"], c["not_transport_dropped"], c["same_as_held"]) == (5, 3, 2, 1)
+    assert (c["listed"], c["kept"], c["not_transport_dropped"], c["overseas_eoi_dropped"], c["same_as_held"]) == (
+        8, 2, 2, 4, 1)  # the four partner EOIs (7576, 7577, 7664, 7698) are not works in India
+    assert "4 overseas partner EOI" in r["detail"]
     ts = _tenders(engine, "rites_web")
-    assert set(ts) == {"rites_web:7747", "rites_web:7729", "rites_web:7577"}
+    assert set(ts) == {"rites_web:7747", "rites_web:7729"}
     bal = ts["rites_web:7729"]
     d = json.loads(bal.detail)
     assert d["same_as"] == "2026_RITES_298420_1" and d["cppp_tender_id"] == "2026_RITES_298420_1"

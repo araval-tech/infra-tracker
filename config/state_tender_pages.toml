@@ -237,7 +237,7 @@ site = "https://www.rites.com"
 tls = "pinned"          # the server omits its GlobalSign GCC R46 DV TLS CA 2025 intermediate (config/tls)
 via = "survey 2026-12-09: www.rites.com/tender (the page's own DataTables JSON, POST /Home/GetTenderForPublic)"
 status = "usable"
-note = "No robots.txt rules. The Tenders page loads POST /Home/GetTenderForPublic (DataTables JSON, no captcha or login; /tenderstatus holds a filter form, not used). 26 active tenders listed on 2026-12-09 (12 transport kept under config/portals.toml's mixed_mandate rule, 14 non-transport dropped: cab hiring, facility management, office leases, colleges, switches). Only tender id, ref, CPPP id, English work description, dates, estimate and document labels are read (uploader/IP fields are never read or stored); 4 RITES tenders live on CPPP on 28-Nov-2026"
+note = "No robots.txt rules. The Tenders page loads POST /Home/GetTenderForPublic (DataTables JSON, no captcha or login; /tenderstatus holds a filter form, not used). 26 active tenders listed on 2026-12-09 (8 works kept: 14 non-transport dropped under config/portals.toml's mixed_mandate rule (cab hiring, facility management, office leases, colleges, switches) and 4 of the 12 transport titles are RITES's own overseas partner EOIs for Europe, the Americas, the SADC region and Central & West Africa, dropped too). Only tender id, ref, CPPP id, English work description, dates, estimate and document labels are read (uploader/IP fields are never read or stored); 4 RITES tenders live on CPPP on 28-Nov-2026"
 
 [[site.pages]]
 kind = "live"

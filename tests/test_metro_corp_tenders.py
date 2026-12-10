@@ -174,6 +174,14 @@ def test_ref_cells_and_dates():
     assert m.norm_ref("GMRC/CONS/STNS+VDCT – 5/2026") == m.norm_ref("Tender No. GMRC/CONS/STNS+VDCT-5/2026")
 
 
+def test_corr_doc_takes_a_dotted_label():
+    # review 2026-12-10: "Corr. 1" and "Corr.-2" are corrigenda too; the labels without a dot still match
+    for label in ("Corr. 1", "Corr.-2", "Corr 1", "Corr-2", "Corr_1", "corr", "Corr.", "New Corr. 1"):
+        assert m._CORR_DOC.search(label), label
+    for label in ("Corridor 1", "Notice Inviting Tender"):  # not a short "corr": a word of its own, or no label
+        assert not m._CORR_DOC.search(label), label
+
+
 def test_nit_text():
     t = ("(c) Approximate cost of  work  INR 1.84 Cr. (Including of GST)  (d) Completion period of Work 2 Years "
          "(g) Tender Security INR 1,84,000/-")

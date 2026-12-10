@@ -149,6 +149,11 @@ def test_money_period_and_ids():
     assert len(out) == 2 and len({m.native_id(r["ident"]) for r in out}) == 2
 
 
+def test_corrigenda_of_takes_dotted_corr_labels():
+    labels = ["Notice Inviting Tender", "Corr. 1", "Corr.-2", "Corr 3", "Corr-4", "Corr_5", "corr", "Corridor 1"]
+    assert [c["title"] for c in m.corrigenda_of(labels)] == ["Corr. 1", "Corr.-2", "Corr 3", "Corr-4", "Corr_5", "corr"]
+
+
 def test_classifier_reads_hindi_titles():
     assert sector("चारामा-किशनपुरी मार्ग (चारामा-कोरर ) के किमी 2/2 मे जंकसन इमपरोवमेंट कार्य ।") == "road"
     assert sector("लोनिवि(भ/स) उपसंभाग- कांकेर अंतर्गत विभिन्न मार्गों मे सीसी पैच रिपेयर कार्य ।") == "road"

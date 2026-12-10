@@ -462,7 +462,8 @@ date). ≥ 2.5 s between requests to one host; about 30 requests a day.
 - **NHSRCL** (`nhsrcl_web`): 2 active (date of NIT, last date of submission, addenda). **RVNL** (`rvnl_web`): 3 active
   (never on CPPP: IREPS / rvnl.ewizard.in). **K-RIDE** (`kride_web`): 43 listed, 6 open, K-RIDE's and Bi-RIDE's
   (Bengaluru suburban rail), with their corrigenda. **RITES** (`rites_web`, `tls = "pinned"`): 26 active on
-  09-Dec-2026 (12 transport kept under `mixed_mandate`; 14 non-transport dropped).
+  09-Dec-2026 (14 non-transport dropped under `mixed_mandate`; 4 of the 12 transport titles are its own overseas
+  partner EOIs (Europe, the Americas, the SADC region, Central & West Africa), dropped too: 8 works kept).
 - Not built (links to CPPP / GePNIC only, robots, TLS, stale, no list): MoRTH, IRCON, NCRTC (live tenders), UPEIDA,
   DFCCIL (robots), KRCL, MRVC, MSRDC, GSRDC, TNRDC, KRDCL (moved to `krdcl.in`, stale 2021; KPPP timed out), APRDC,
   MPRDC, HSRDC, RSRDC, RBDCK, KSHIP; metro corporations

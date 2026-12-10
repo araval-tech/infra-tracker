@@ -327,3 +327,30 @@ def test_line_ends_that_are_not_stations():
     assert [s["name"] for s in c["stations"]] == ["Alpha", "Bravo"]
     with pytest.raises(ValueError, match="comes first or last"):
         _build(stations=[st[1], st[0], st[2]], marks=[], packages=[], chainages=[])
+
+
+def test_a_ring_line_closes_where_it_began():
+    # Thane's ring metro: two ways that together close on themselves; the drawing runs from a station on the ring all
+    # the way round, and an end where it began is at the ring's end, not back at its start
+    a = [_xy(0), _xy(2), [77.02, LAT + 0.02]]
+    b = [[77.02, LAT + 0.02], [77.0, LAT + 0.02], _xy(0)]
+    metro = {"ways": [{"id": 1, "tags": {"railway": "proposed"}, "coords": a},
+                      {"id": 2, "tags": {"railway": "proposed"}, "coords": b}],
+             "stations": [{"id": "node/10", "tags": {"railway": "proposed", "name": "Start"}, "lon": _xy(0)[0],
+                           "lat": LAT},
+                          {"id": "node/11", "tags": {"railway": "proposed", "name": "East"}, "lon": _xy(2)[0],
+                           "lat": LAT},
+                          {"id": "node/12", "tags": {"railway": "proposed", "name": "North"}, "lon": 77.01,
+                           "lat": LAT + 0.02}]}
+    line = {"id": "ring", "metro_line": "ring-line", "official_km": 8.0, "km_source": "doc", "osm_ways": [1, 2],
+            "structure": "elevated",
+            "stations": [{"name": "Start", "source": "doc", "osm": "node/10"},
+                         {"name": "East", "source": "doc", "osm": "node/11"},
+                         {"name": "North", "source": "doc", "osm": "node/12"},
+                         {"name": "Ring closes", "role": "end", "source": "doc", "at_way_end": 2, "way_node": "last"}]}
+    spec = {"id": "t", "sources": [{"id": "doc", "title": "x"}], "lines": [line]}
+    _fc, built = M.build(spec, metro, {})
+    ring = D.line_km(a) + D.line_km(b)
+    s = built[0]["summary"]
+    assert abs(s["drawn_km"] - ring) < 0.02 and s["gaps"] == []
+    assert [st["chainage_km"] for st in s["stations"]][-1] == pytest.approx(s["drawn_km"], abs=0.02)

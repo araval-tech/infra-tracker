@@ -63,6 +63,14 @@ def test_richer_context_from_the_basemap():
     assert ctx["metro"]["stations"] == [["Hauz Khas", 77.02, 28.5]]
     # without a basemap: the context as before
     assert set(M.context(_line(), osm)) == {"bbox", "roads", "places", "attribution", "source", "made_at"}
+    # a metro line in several reaches (Nagpur Phase 2): one context around all of them, the streets near any reach and
+    # none along the gap between two reaches
+    far = [[77.10, 28.50], [77.12, 28.50]]
+    bm2 = {**bm, "roads": bm["roads"] + [[4, "Gap Lane", "", [[77.06, 28.501], [77.062, 28.501]]],
+                                       [4, "Far Reach Lane", "", [[77.11, 28.501], [77.112, 28.501]]]]}
+    two = M.context([_line(), far], osm, basemap=bm2, metro=metro)
+    assert sorted(r[1] for r in two["roads_minor"]) == ["Far Reach Lane", "Lane"]
+    assert two["bbox"][2] > 77.12 and two["bbox"][0] < 77.0
 
 
 def _fc(kinds=("osm", "estimate")):

@@ -288,3 +288,18 @@ def test_osm_line_mapped_twice_keeps_one_track_and_joins_its_ways():
     assert len(parts) == 1 and parts[0][0] == [X0, Y0] and parts[0][-1] == [X0 + 0.04, Y0]
     far = [[X0, Y0 + 0.05], [X0 + 0.01, Y0 + 0.05]]
     assert len(D.join_parts([a, far])) == 2
+
+
+def test_a_short_way_linking_two_kept_ways_is_kept_unless_it_parallels_one():
+    # Rapid Metro Gurugram: a 58 m piece of track between the main line's end and the link to the loop lies within
+    # 25 m of both ends, but it is the line itself: kept, so the line joins up
+    main = [[X0, Y0], [X0 + 0.02, Y0]]
+    link = [[X0 + 0.02, Y0], [X0 + 0.02, Y0 + 0.0005]]          # 55 m north
+    loop = [[X0 + 0.02, Y0 + 0.0005], [X0 + 0.03, Y0 + 0.0005]]
+    parts = D.join_parts(D.drop_parallel([main, link, loop], gap_m=25.0))
+    assert len(parts) == 1 and parts[0][-1] == [X0 + 0.03, Y0 + 0.0005]
+    # two ways joining the same gap, one per track: the second (its ends the kept ways' ends) parallels the first
+    twin = [[X0 + 0.02, Y0], [X0 + 0.02004, Y0 + 0.00025], [X0 + 0.02, Y0 + 0.0005]]
+    mid = [[X0 + 0.02003, Y0], [X0 + 0.02003, Y0 + 0.0005]]       # the other track's link, 3 m east
+    kept = D.drop_parallel([main, loop, mid, twin])
+    assert sum(1 for k in kept if k in (mid, twin)) == 1

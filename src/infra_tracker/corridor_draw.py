@@ -1174,24 +1174,33 @@ def chain_ways(lines: list[list]) -> list:
 
 def drop_parallel(lines: list[list], gap_m: float = 25.0, share: float = 0.6) -> list[list]:
     """Ways of one line mapped twice (one per track): keep the longest, and drop a way most of whose points lie within
-    gap_m of one already kept."""
+    gap_m of those already kept. A way whose two ends are ends of ways already kept (the same nodes) links them: it is
+    dropped only if most of its points lie near one kept way (a parallel track), not merely near the two ends it joins
+    (Rapid Metro Gurugram's 58 m of track between its main line and the link to the loop)."""
     kept: list[list] = []
     loc = None
+
+    def node(p):
+        return (round(p[0], 7), round(p[1], 7))
+
+    def near(p, k) -> bool:
+        for a, b in zip(k, k[1:]):
+            a, b = loc.xy(a), loc.xy(b)
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            L2 = dx * dx + dy * dy
+            t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2))
+            if math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy) <= gap_m:
+                return True
+        return False
     for l in sorted((l for l in lines if len(l) >= 2), key=line_km, reverse=True):
         loc = loc or V.Local(l[0][0], l[0][1])
         pts = V.resample([loc.xy(p) for p in l], [], 20.0)[0]
         if kept:
-            segs = [(loc.xy(a), loc.xy(b)) for k in kept for a, b in zip(k, k[1:])]
-            near = 0
-            for p in pts:
-                for a, b in segs:
-                    dx, dy = b[0] - a[0], b[1] - a[1]
-                    L2 = dx * dx + dy * dy
-                    t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2))
-                    if math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy) <= gap_m:
-                        near += 1
-                        break
-            if near >= share * len(pts):
+            ends = {node(k[0]) for k in kept} | {node(k[-1]) for k in kept}
+            if node(l[0]) in ends and node(l[-1]) in ends and node(l[0]) != node(l[-1]):
+                if any(sum(near(p, k) for p in pts) >= share * len(pts) for k in kept):
+                    continue
+            elif sum(any(near(p, k) for k in kept) for p in pts) >= share * len(pts):
                 continue
         kept.append(l)
     return kept

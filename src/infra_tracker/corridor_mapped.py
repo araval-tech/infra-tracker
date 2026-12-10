@@ -321,6 +321,7 @@ def assemble(line: dict, stations: list[dict], parts: list[dict], graph=None, rt
     placed = [s for s in stations if s["lon"] is not None]
     if len(placed) < 2:
         raise ValueError(f"{line.get('id')}: fewer than two placed stations")
+    prev_on = None
     for s in placed:
         best = None
         snap = (s.get("snap_m") or NEAR_M) if s["confidence"] == "estimate" and s.get("near") else SNAP_M
@@ -328,7 +329,14 @@ def assemble(line: dict, stations: list[dict], parts: list[dict], graph=None, rt
             at, d = project(p["coords"], (s["lon"], s["lat"]))
             if d <= snap and (best is None or d < best[2]):
                 best = (k, at, d)
+        if best and prev_on and prev_on[0] == best[0] and best[1] < min(0.05, prev_on[1]):
+            # a ring (a part that closes on itself: Thane's ring metro): the point where it closes is both its start
+            # and its end; a station there after others on the part is at its end
+            c = parts[best[0]]["coords"]
+            if D.km_between(c[0], c[-1]) * 1000 <= JOIN_M:
+                best = (best[0], cumulative(c)[-1], best[2])
         s["_on"] = best
+        prev_on = best or prev_on
         if best and best[2] > 1 and s["confidence"] == "estimate" and s.get("near"):
             # an estimated station where the line is mapped: on the line, at the point nearest the place it is
             # named after (how far that place is from the line is kept: a reader can judge the estimate)
@@ -825,14 +833,19 @@ def run(spec_path: Path, log=print) -> dict:
     fc, built = build(spec, metro, points, graph, rt)
     out = Path(spec["out"]) if Path(spec["out"]).is_absolute() else D.config.REPO_ROOT / spec["out"]
     D.write(fc, out)
+    # one street context per metro line: a line of several reaches (Nagpur Phase 2's four) gets the streets around all
+    # of them, each reach its own part (the file is the metro line's, so a reach's alone would hide the others)
+    by_line: dict[str, list[dict]] = {}
     for b in built:
         if b["line"].get("metro_line"):
-            from . import corridor_basemap as B
-            own = {int(x) for x in b["line"].get("osm_ways") or []}
-            ctx = write_context(b["line"]["metro_line"], context(whole(b["pieces"]), area,
-                                                                 basemap=B.load(b["line"]["metro_line"]),
-                                                                 metro=metro, skip_ways=own))
-            log(f"street context {ctx} ({ctx.stat().st_size // 1024} KB)")
+            by_line.setdefault(b["line"]["metro_line"], []).append(b)
+    for ml, bs in by_line.items():
+        from . import corridor_basemap as B
+        own = {int(x) for b in bs for x in b["line"].get("osm_ways") or []}
+        parts = [whole(b["pieces"]) for b in bs]
+        ctx = write_context(ml, context(parts if len(parts) > 1 else parts[0], area, basemap=B.load(ml), metro=metro,
+                                        skip_ways=own))
+        log(f"street context {ctx} ({ctx.stat().st_size // 1024} KB)")
     for s in fc["lines"]:
         check = (f"against {s['official_km']} km official ({s['diff_pct']:+.1f} %, {s['check']})"
                  if s["official_km"] else "(no official length: not checked)")
@@ -854,13 +867,16 @@ def context(coords: list, osm: dict, margin_km: float = 2.0, tol_m: float = 8.0,
     """The streets and locality names around a drawn line, for the line page's map (which has no street basemap):
     {bbox, roads [[class 0-3, name, [[lon, lat]...]]], places [[name, rank 0-2, lon, lat]], attribution}. From the
     OpenStreetMap area file; written beside the drawing (data/corridors/context/<metro line>.json) because the export
-    runs where the extract is not.
+    runs where the extract is not. `coords` is one line ([[lon, lat]...]) or several parts of one metro line
+    ([[[lon, lat]...]...]: the reaches of a phase), each measured on its own.
 
     With a basemap (style v2, corridor_basemap.py) the street map's other layers too (_richer), kept within a size
     budget (CONTEXT_BUDGET_KB gzipped): the first of the LEVELS that fits, each simplifying more and keeping the
     lesser roads, the streets and small parks closer to the line."""
     import gzip
     import json
+    parts = coords if coords and isinstance(coords[0][0], (list, tuple)) else [coords]
+    coords = [c for part in parts for c in part]
     lons = [c[0] for c in coords]
     lats = [c[1] for c in coords]
     dlat = margin_km / 110.574
@@ -879,7 +895,7 @@ def context(coords: list, osm: dict, margin_km: float = 2.0, tol_m: float = 8.0,
             "attribution": D.ATTRIBUTION, "source": osm.get("source"), "made_at": osm.get("made_at")}
     if not basemap:
         return {**base, "roads": _major_roads(osm, box, loc, tol_m)}
-    near = _Near(coords, loc)
+    near = _Near(parts, loc)
     budget = (budget_kb if budget_kb is not None else CONTEXT_BUDGET_KB) * 1024
     metro_layer = _metro_around(metro, box, skip_ways=set(skip_ways or ()), loc=loc, tol_m=tol_m) if metro else None
     out = None
@@ -907,16 +923,18 @@ LEVELS = [
 
 
 class _Near:
-    """distances from the drawn line (local metres), on a grid for speed"""
+    """distances from the drawn line (local metres), on a grid for speed; `coords` one line or a list of its parts"""
 
     def __init__(self, coords: list, loc, cell: float = 250.0):
         self.loc, self.cell, self.grid = loc, cell, {}
-        pts = [loc.xy(c) for c in coords]
+        parts = coords if coords and isinstance(coords[0][0], (list, tuple)) else [coords]
         dense = []
-        for a, b in zip(pts, pts[1:]):
-            k = max(1, int(math.dist(a, b) // 50))
-            dense += [(a[0] + (b[0] - a[0]) * i / k, a[1] + (b[1] - a[1]) * i / k) for i in range(k)]
-        dense += pts[-1:]
+        for part in parts:
+            pts = [loc.xy(c) for c in part]
+            for a, b in zip(pts, pts[1:]):
+                k = max(1, int(math.dist(a, b) // 50))
+                dense += [(a[0] + (b[0] - a[0]) * i / k, a[1] + (b[1] - a[1]) * i / k) for i in range(k)]
+            dense += pts[-1:]
         for q in dense:
             self.grid.setdefault((int(q[0] // cell), int(q[1] // cell)), []).append(q)
 

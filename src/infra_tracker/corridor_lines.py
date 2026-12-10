@@ -10,7 +10,8 @@ stations (name, position, confidence). The registry stores the route with source
 
 A line mapped station by station also replaces an OpenStreetMap route when its drawing passes the length check and
 covers more of the line than the route does (owner's rule, 9 December 2026: typically a route of the open stretch
-only); the route stays as the open stretch (map.route.corridor.open), drawn as open.
+only), or when the route is far off the official length the drawing passes (a loop line's route out and back); the
+route stays as the open stretch (map.route.corridor.open), drawn as open.
 
 A spec (config/corridor_drawings/*.toml) with `publish = false`, or one of its lines with `publish = false`, is held
 back: its drawing stays on disk and in the check pictures, but no line takes it as its route until it is redone and
@@ -70,8 +71,18 @@ def load(directory: Path | None = None, spec_dir: Path | None = None) -> dict[st
         if p.name.endswith("-official.geojson") or p.name in files:
             continue
         fc = json.loads(p.read_text(encoding="utf-8"))
-        # a mapped line's length check (corridor_mapped.py: "ok" | "fail" | None when no official length is held)
-        checks = {x.get("metro_line"): x.get("check") for x in fc.get("lines") or [] if x.get("metro_line")}
+        # a mapped line's length check (corridor_mapped.py: "ok" | "fail" | None when no official length is held) and
+        # official length; a metro line drawn in several reaches (one spec line each) passes only if every reach does
+        checks: dict = {}
+        officials: dict = {}
+        for x in fc.get("lines") or []:
+            ml = x.get("metro_line")
+            if not ml:
+                continue
+            checks.setdefault(ml, []).append(x.get("check"))
+            if x.get("official_km"):
+                officials[ml] = round(officials.get(ml, 0.0) + float(x["official_km"]), 3)
+        checks = {ml: "fail" if "fail" in cs else "ok" if "ok" in cs else None for ml, cs in checks.items()}
         for f in fc.get("features") or []:
             pr = f.get("properties") or {}
             lid, g = pr.get("metro_line"), f.get("geometry")
@@ -81,6 +92,7 @@ def load(directory: Path | None = None, spec_dir: Path | None = None) -> dict[st
                 c = out.setdefault(lid, _blank(pr))
                 _mapped(c, pr, g, p)
                 c["check"] = checks.get(lid)
+                c["line_official_km"] = officials.get(lid)
                 continue
             parts = [g["coordinates"]] if g["type"] == "LineString" else list(g["coordinates"])
             c = out.setdefault(lid, _blank(pr))
@@ -180,15 +192,21 @@ def route_parts(g: dict | None) -> list:
 
 
 COVERS_MORE = 1.1   # a drawing replaces a route when it is this much longer (and passes its length check)
+ROUTE_BAND = (0.6, 1.6)   # an OpenStreetMap route outside this share of the line's length is "approximate" (metro_registry)
 
 
 def covers_more(c: dict, g: dict | None) -> bool:
     """A line mapped station by station that passes its length check and covers more of the line than OpenStreetMap's
-    route of it (a route of the open stretch only, while the drawing has the whole line)."""
+    route of it (a route of the open stretch only, while the drawing has the whole line), or whose route is far off
+    the official length the drawing passes (outside ROUTE_BAND: a loop line's route that runs out and back, Rapid
+    Metro Gurugram's 19.5 km for an 11.6 km line)."""
     if not g or g.get("source") != "osm_route" or not c.get("mapped") or c.get("check") != "ok":
         return False
     route_km = g.get("length_km") or sum(_km(x) for x in route_parts(g))
-    return c["length_km"] > COVERS_MORE * route_km + 0.2
+    if c["length_km"] > COVERS_MORE * route_km + 0.2:
+        return True
+    official = c.get("line_official_km")
+    return bool(official and route_km) and not ROUTE_BAND[0] <= route_km / official <= ROUTE_BAND[1]
 
 
 def merge(geoms: dict, stations: dict, corridors: dict | None = None) -> list[dict]:

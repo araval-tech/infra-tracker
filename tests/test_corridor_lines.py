@@ -69,7 +69,7 @@ def test_specs_hold_back_unpublished_drawings(tmp_path):
     assert L.held_back(specs) == ({"city.geojson"}, {"line-c"})
 
 
-def _mapped_fc(tmp_path, check="ok"):
+def _mapped_fc(tmp_path, check="ok", lines=None):
     """a line mapped station by station, about 10 km, with its length check"""
     feats = [{"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[77.40, 23.2], [77.50, 23.2]]},
               "properties": {"feature": "segment", "metro_line": "line-m", "kind": "track", "agency": "AG",
@@ -77,7 +77,7 @@ def _mapped_fc(tmp_path, check="ok"):
              {"type": "Feature", "geometry": {"type": "Point", "coordinates": [77.40, 23.2]},
               "properties": {"feature": "station", "metro_line": "line-m", "name": "First", "confidence": "osm"}}]
     fc = {"type": "FeatureCollection", "method": "stations", "features": feats,
-          "lines": [{"id": "m", "metro_line": "line-m", "check": check}]}
+          "lines": lines or [{"id": "m", "metro_line": "line-m", "check": check}]}
     (tmp_path / "m.geojson").write_text(json.dumps(fc), encoding="utf-8")
     return L.load(tmp_path)
 
@@ -99,3 +99,25 @@ def test_a_mapped_line_replaces_a_route_of_its_open_stretch_only(tmp_path):
     failing = _mapped_fc(tmp_path, check="fail")
     short = {"line-m": {"source": "osm_route", "geometry": route, "length_km": 3.07}}
     assert L.merge(short, {}, failing) == [] and short["line-m"]["source"] == "osm_route"
+
+
+def test_a_mapped_line_replaces_a_route_far_off_its_official_length(tmp_path):
+    # a loop line's route runs out and back (Rapid Metro Gurugram: 19.5 km for 11.6 km): the drawing that passes its
+    # check replaces it, though it is shorter; a route within the band stays
+    corr = _mapped_fc(tmp_path, lines=[{"id": "m", "metro_line": "line-m", "check": "ok", "official_km": 10.2}])
+    assert corr["line-m"]["line_official_km"] == 10.2
+    loop = {"type": "LineString", "coordinates": [[77.40, 23.2], [77.60, 23.2], [77.40, 23.2]]}   # about 41 km
+    geoms = {"line-m": {"source": "osm_route", "geometry": loop, "length_km": 20.5}}
+    assert [r["line"] for r in L.merge(geoms, {}, corr)] == ["line-m"]
+    assert geoms["line-m"]["source"] == "corridor"
+    near = {"line-m": {"source": "osm_route", "geometry": loop, "length_km": 12.0}}
+    assert L.merge(near, {}, corr) == [] and near["line-m"]["source"] == "osm_route"
+
+
+def test_a_line_drawn_in_reaches_passes_only_if_every_reach_does(tmp_path):
+    reaches = [{"id": "r1", "metro_line": "line-m", "check": "ok", "official_km": 4.0},
+               {"id": "r2", "metro_line": "line-m", "check": "fail", "official_km": 6.0}]
+    corr = _mapped_fc(tmp_path, lines=reaches)
+    assert corr["line-m"]["check"] == "fail" and corr["line-m"]["line_official_km"] == 10.0
+    corr = _mapped_fc(tmp_path, lines=[{**r, "check": "ok"} for r in reaches])
+    assert corr["line-m"]["check"] == "ok"

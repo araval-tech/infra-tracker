@@ -2,13 +2,15 @@
 
     uv run tracker news export [--out app/public/data] [--preview-drafts]
 
-Writes, under <out>/news/ (contract "news 2.0", app/scripts/prepare-news.mjs reads it):
+Writes, under <out>/news/ (contract "news 2.1", app/scripts/prepare-news.mjs reads it):
   index.json        {note, generated_at, count, rows: [{id, slug, type, sector, states, date, published, headline,
-                    dek, image, projects}], by_project: {project id: [slug, ...]}} newest first
+                    dek, image, projects}], by_project: {project id: [slug, ...]}, by_builder: {builder slug:
+                    [slug, ...]}} newest first
   s/<slug>.json     one article: the index row's fields plus lede, sections [{subhead, note, paragraphs, bullets, table}],
                     key_facts [{label, value}], sources [{name, url, tier, date}] (primary and official documents and
                     our own pages only; never a news site), sign_off {text, href}, pictures [{kind, src, caption, w, h}],
-                    projects [{kind, id, href, name}]
+                    projects [{kind, id, href, name}], links [{text, href, kind, name}] (the first mention of
+                    each builder, package, line or corridor with a page of ours, news_links.py)
   img/<id>-<kind>.svg  the article's pictures, drawn by news_pictures.py from our own data
 Nothing else: a draft, a rejected or a dropped article is never written. `--preview-drafts` (a local preview only,
 never for the published bundle) writes the drafts whose last version passed its checks as if approved.
@@ -21,11 +23,11 @@ import shutil
 from datetime import date
 from pathlib import Path
 
-from . import db, news_ai, news_preview
+from . import db, news_ai, news_links, news_preview
 from .news_detect import Ctx, LABEL, official_source
 from .news_store import headline_slug, load
 
-NOTE = "news 2.0"
+NOTE = "news 2.1"  # 2.1: links in the text (news_links.py) and index.by_builder
 PRIMARY = ("official", "court", "filing", "tracker")
 
 
@@ -51,7 +53,7 @@ def build(engine, ctx: Ctx, out_dir: Path, *, preview_drafts: bool = False, log=
     shutil.rmtree(tmp, ignore_errors=True)
     (tmp / "s").mkdir(parents=True)
     (tmp / "img").mkdir()
-    rows, by_project = [], {}
+    rows, by_project, by_builder = [], {}, {}
     for s in stories:
         a = news_ai.latest_article(engine, s["id"])
         if not a or a["status"] != "ok" or not a.get("article"):
@@ -72,6 +74,7 @@ def build(engine, ctx: Ctx, out_dir: Path, *, preview_drafts: bool = False, log=
                              "w": round(float(m.group(1))) if m else 1200, "h": round(float(m.group(2))) if m else 640})
         published = str(s.get("status_at") or "")[:10] if s["status"] == "approved" else date.today().isoformat()
         projects = [p for p in s.get("projects") or [] if p.get("href")]
+        links = news_links.find(s, art, files=ctx.files)
         row = {"id": s["id"], "slug": slug, "type": s["type"], "type_label": LABEL.get(s["type"], s["type"]),
                "sector": s["sector"], "states": s.get("states") or [], "date": s.get("event_date"),
                "published": published, "headline": art["headline"], "dek": art["dek"],
@@ -79,15 +82,18 @@ def build(engine, ctx: Ctx, out_dir: Path, *, preview_drafts: bool = False, log=
                "projects": [{"kind": p["kind"], "id": p["id"]} for p in projects]}
         full = {**row, "note": NOTE, "lede": art["lede"], "sections": art.get("sections") or [],
                 "key_facts": art.get("key_facts") or [], "sources": _sources(art), "sign_off": art.get("sign_off"),
-                "pictures": pictures, "projects": projects, "size": art.get("size"),
+                "pictures": pictures, "projects": projects, "links": links, "size": art.get("size"),
                 "draft_preview": s["status"] != "approved"}
         (tmp / "s" / f"{slug}.json").write_text(json.dumps(full, ensure_ascii=False), encoding="utf-8")
         rows.append(row)
         for p in projects:
             by_project.setdefault(p["id"], []).append(slug)
+        for ln in links:
+            if ln["kind"] == "builder":
+                by_builder.setdefault(ln["href"].strip("/").split("/")[-1], []).append(slug)
     rows.sort(key=lambda r: (r["published"], str(r["date"] or "")), reverse=True)
     index = {"note": NOTE, "generated_at": db.now_iso(), "count": len(rows), "rows": rows, "by_project": by_project,
-             "preview_drafts": preview_drafts}
+             "by_builder": by_builder, "preview_drafts": preview_drafts}
     (tmp / "index.json").write_text(json.dumps(index, ensure_ascii=False), encoding="utf-8")
     shutil.rmtree(news, ignore_errors=True)
     tmp.rename(news)

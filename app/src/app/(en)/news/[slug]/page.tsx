@@ -1,10 +1,12 @@
 // /news/<slug>/: one approved article (English only for now): headline, dek, dateline, pictures drawn from our own
 // data, lede, key facts, sections, sources (official documents and our own pages only) and the project pages.
 import type {Metadata} from 'next';
+import {Fragment} from 'react';
 import {notFound} from 'next/navigation';
 import Link from '@/components/link';
 import {getSummary, getMeta} from '@/lib/data';
 import {getNews, getNewsArticle, SECTOR_WORD, type NewsArticle} from '@/lib/news';
+import {linker} from '@/lib/news-links';
 import {pageMeta} from '@/lib/seo';
 import {PageFrame, PageHead, NextSteps} from '@/components/frame/frame';
 import {asset, SITE_URL} from '@/lib/paths';
@@ -72,6 +74,20 @@ export default async function Article({params}: {params: Promise<{slug: string; 
     </figure>
   );
   const pages = a.projects.filter((p) => p.href);
+  // the builders, packages, lines and corridors the text names that have a page of ours: the first mention links to it
+  // (called in reading order below: lede, key facts, then each section's paragraphs, bullets and table cells)
+  const split = linker(a.links);
+  const L = (text: string) =>
+    split(text).map((p, i) =>
+      p.href ? (
+        <Link key={i} href={p.href} className="nw-link">
+          {p.text}
+        </Link>
+      ) : (
+        <Fragment key={i}>{p.text}</Fragment>
+      ),
+    );
+  const firms = (a.links ?? []).filter((l) => l.kind === 'builder');
   const signOff = a.sign_off?.text ? a.sign_off.text.split(/(the .+? page on Kaam Chalu Hai)/) : [];
   const signHref = a.sign_off?.href ?? pages[0]?.href ?? null;
   return (
@@ -84,7 +100,7 @@ export default async function Article({params}: {params: Promise<{slug: string; 
         {a.draft_preview ? <p className="nw-draft">Local preview of a draft: not approved, never published.</p> : null}
         {hero ? fig(hero) : null}
         <div className="nw-body">
-          <p className="nw-lede">{a.lede}</p>
+          <p className="nw-lede">{L(a.lede)}</p>
           {a.key_facts.length ? (
             <aside className="nw-facts" aria-labelledby="nw-facts">
               <h2 id="nw-facts">Key facts</h2>
@@ -92,7 +108,7 @@ export default async function Article({params}: {params: Promise<{slug: string; 
                 {a.key_facts.map((k) => (
                   <div key={k.label} style={{display: 'contents'}}>
                     <dt>{k.label}</dt>
-                    <dd>{k.value}</dd>
+                    <dd>{L(k.value)}</dd>
                   </div>
                 ))}
               </dl>
@@ -103,12 +119,12 @@ export default async function Article({params}: {params: Promise<{slug: string; 
               <h2 id={`s${i}`}>{sec.subhead}</h2>
               {sec.note ? <p className="nw-note">{sec.note}</p> : null}
               {sec.paragraphs.map((p, j) => (
-                <p key={j}>{p}</p>
+                <p key={j}>{L(p)}</p>
               ))}
               {sec.bullets?.length ? (
                 <ul>
                   {sec.bullets.map((b, j) => (
-                    <li key={j}>{b}</li>
+                    <li key={j}>{L(b)}</li>
                   ))}
                 </ul>
               ) : null}
@@ -126,7 +142,7 @@ export default async function Article({params}: {params: Promise<{slug: string; 
                       {sec.table.rows.map((r, j) => (
                         <tr key={j}>
                           {r.map((c, k) => (
-                            <td key={k} className={c.length > 18 && /[a-z]{3}/i.test(c) ? 'nw-wrap' : undefined}>{c}</td>
+                            <td key={k} className={c.length > 18 && /[a-z]{3}/i.test(c) ? 'nw-wrap' : undefined}>{L(c)}</td>
                           ))}
                         </tr>
                       ))}
@@ -168,13 +184,18 @@ export default async function Article({params}: {params: Promise<{slug: string; 
             </ol>
           </div>
         ) : null}
-        {pages.length ? (
+        {pages.length || firms.length ? (
           <div className="nw-pages">
             <h2>On Kaam Chalu Hai</h2>
             <ul>
               {pages.map((p) => (
                 <li key={p.id}>
                   <Link href={p.href!}>{p.name}</Link>
+                </li>
+              ))}
+              {firms.map((f) => (
+                <li key={f.href}>
+                  <Link href={f.href}>{f.name}</Link> · builder
                 </li>
               ))}
             </ul>

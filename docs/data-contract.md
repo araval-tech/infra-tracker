@@ -1,4 +1,4 @@
-# Citizen data contract v2.41
+# Citizen data contract v2.42
 
 Written by the backend (`uv run tracker citizen-export`, daily via `scripts/daily.sh`) into `app/public/data/`.
 This document is kept in git as `docs/data-contract.md`; every export copies it to `app/public/data/DATA_CONTRACT.md`
@@ -189,6 +189,9 @@ last 90 days (`tender_status.py`). Every count of live tenders follows (index / 
 `tender_out`). Project tender history gains the outcome `bids_closed` (the closing date passed; an award, lowest bid
 or re-tender still comes first); `closed` now means the source delisted the tender before its closing date (or gave
 none). The site says "Bids closed <date>" and keeps the closing date.
+2.42 (2026-12-10), additive only: links inside the news articles (owner, 10 December 2026: "add links when we are
+using bidder's name, for better interconnectivity"; "packages can link back to the packages page"). The news files carry
+`note: "news 2.1"`: `news/s/<slug>.json` gains `links`, `news/index.json` gains `by_builder` (see "News" in 2.39).
 2.41 (2026-12-09), additive only: the maps' style v2 (owner, 9 December 2026). `metro/context/<line>.json` gains
 the street map's other layers (`roads_minor`, `areas`, `waterways`, `landmarks`, `local_names`, `lang`, `metro`,
 `level`) within about 150 KB gzipped; a corridor drawn package by package (Ahmedabad Phase 3) gains `stations` and
@@ -2047,7 +2050,8 @@ researched, written and checked by headless Claude Code and stored as drafts; on
 section (no `/news/` pages, no feed, no "In the news" lists).
 
 ```
-news/index.json      { note, generated_at, count, rows: [row], by_project: {project id: [slug]}, preview_drafts }
+news/index.json      { note, generated_at, count, rows: [row], by_project: {project id: [slug]},
+                       by_builder: {builder slug: [slug]} (2.42: the articles that link a builder), preview_drafts }
 row = { id, slug, type, type_label, sector ("road" | "metro" | "rail"), states, date (the event's), published
         (YYYY-MM-DD, the day it was approved), headline, dek, image (its first picture, data/news/img/...),
         projects [{kind, id}] }
@@ -2055,9 +2059,17 @@ news/s/<slug>.json   row + { projects [{kind, id, href, name}], draft_preview (t
         give them) | null, paragraphs, bullets, table {columns, rows} | null}], key_facts [{label, value}],
         timeline [{date, event}], sources [{name, url, tier, date}] (official and primary documents and our own pages
         only; never a news site), sign_off {text, href}, pictures [{kind (map | estimated_map | chart | timeline),
-        src, caption, w, h}], size (big | small) }
+        src, caption, w, h}], size (big | small),
+        links [{text, href, kind (builder | package | metro | rail | corridor), name}] (2.42) }
 news/img/<id>-<kind>.svg   the pictures, drawn by code from our own data (no photos, no map tiles)
 ```
+
+`links` (2.42, `news_links.py`): the first mention, in reading order (lede, key facts' values, then each section's
+paragraphs, bullets and table cells), of each page of ours the text names: a builder with a builder page (its name,
+the name without "Ltd", or a spelling `builders/index.json` lists in `also_written`; a firm held back has no page and
+is never linked), a package by its number ("Package VIII") when the story's corridor has one package of that number,
+the story's own package, line or stretch by its two ends, and the story's corridor by name or alias. `text` is the
+words exactly as printed; the site links the first whole-word occurrence of each `text` in the same order, once.
 
 `preview_drafts: true` marks a local preview that includes unapproved drafts (`--preview-drafts`):
 `scripts/publish-data.sh` refuses to publish it.

@@ -11,6 +11,8 @@ import {Tiles, StatusBar, segments, Columns, HBars, type Tile, type HRow, type C
 import {agencyHref, builderHref, latestDate, perYear, yearSeries, builderStats, ownCr, BUCKETS, type Builder, type Builders, type BuilderItem} from '@/lib/firms-data';
 import {HubMotion} from '@/components/hubs/hub-motion';
 import type {HereProps} from '@/components/chrome';
+import type {NewsRow} from '@/lib/news-types';
+import {InTheNews} from '@/components/news/in-the-news';
 import '@/components/hubs/hubs.css';
 
 // One builder (contract 2.21, builders_export.py) as figures first: stat tiles, where its contracts stand, the
@@ -32,6 +34,8 @@ export type BuilderModel = {
   meta: {as_of: string; data_mode: string};
   ld: unknown;
   here: HereProps;
+  /** the approved news articles that name this builder (lib/news.ts newsForBuilder; English only for now) */
+  news?: NewsRow[] | null;
 };
 
 const BARS = 10;
@@ -164,6 +168,7 @@ export default function BuilderBody({m, t}: {m: BuilderModel; t: T}) {
           </dl>
         </section>
       ) : null}
+      <InTheNews rows={m.news} />
       <More t={t}>
         <Fold title={t('frame.more.notes')}>
           <ul className="f-notes">

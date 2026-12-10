@@ -283,6 +283,7 @@ def test_export_writes_only_approved_articles(tmp_path, monkeypatch):
     assert [r["id"] for r in ix["rows"]] == ["aaa"] and ix["by_project"] == {"x": [ix["rows"][0]["slug"]]}
     full = _json.loads((tmp_path / "news" / "s" / (ix["rows"][0]["slug"] + ".json")).read_text())
     assert [s["url"] for s in full["sources"]] == ["https://sansad.in/x.pdf"]  # never a news site
+    assert full["links"] == [] and ix["by_builder"] == {} and ix["note"] == "news 2.1"
     news_export.build(eng, ctx, tmp_path, preview_drafts=True, log=lambda *_: None)
     assert len(_json.loads((tmp_path / "news" / "index.json").read_text())["rows"]) == 2
 
@@ -426,3 +427,91 @@ def test_project_facts_takes_a_rail_status_source_key():
     story = SimpleNamespace(projects=[{"kind": "rail", "id": "rail-ir-jalna-jalgaon-new-line", "name": "Jalna–Jalgaon"}])
     claims = [f["claim"] for f in N.project_facts(ctx, story)]
     assert any("status in the record: being built" in c for c in claims)
+
+
+def _links_world(tmp_path):
+    """An export with two builder pages, a corridor of four packages (two numbered VI) and three package pages."""
+    import json as _json
+    (tmp_path / "builders").mkdir()
+    (tmp_path / "projects").mkdir()
+    (tmp_path / "builders" / "index.json").write_text(_json.dumps({"rows": [
+        {"slug": "ashoka-buildcon", "name": "Ashoka Buildcon Ltd", "also_written": []},
+        {"slug": "pnc-infratech", "name": "PNC Infratech Ltd", "also_written": ["PNC"]},
+        {"slug": "sms", "name": "SMS Limited", "also_written": []},
+        {"slug": "msrdc", "name": "MSRDC Ltd", "also_written": ["MSRDC"]}]}))
+    (tmp_path / "agencies").mkdir()
+    (tmp_path / "agencies" / "index.json").write_text(_json.dumps({"rows": [{"slug": "msrdc", "label": "MSRDC"}]}))
+    pk = lambda pid, lab: {"id": pid, "name": f"Vadodara Mumbai Expressway ({lab})", "package_label": lab}
+    (tmp_path / "projects" / "corridor-vme.json").write_text(_json.dumps({
+        "name": "Vadodara–Mumbai Expressway", "aliases": ["VME"],
+        "packages": [pk("p8", "Pkg VIII"), pk("p9", "Pkg IX"), pk("p6a", "Pkg VI"), pk("p6b", "Package VI")]}))
+    for pid in ("p8", "p9", "p6a"):
+        (tmp_path / "projects" / f"{pid}.json").write_text("{}")
+    return {"projects": [{"kind": "highway", "id": "p8", "href": "/p/p8/", "name": "Vadodara–Mumbai Expressway · Package VIII"},
+                         {"kind": "corridor", "id": "corridor-vme", "href": "/c/vme/", "name": "Vadodara–Mumbai Expressway"}]}
+
+
+def test_links_to_builders_packages_and_the_corridor(tmp_path):
+    """Owner, 10-Dec-2026: link a bidder's name to its builder page, a package to its package page; the first mention
+    only, in reading order (lede, key facts, sections), a firm with no page or an ambiguous package number never."""
+    from infra_tracker import news_links as L
+    story = _links_world(tmp_path)
+    art = {"lede": "Ashoka Buildcon won Package VIII of the Vadodara - Mumbai Expressway.",
+           "key_facts": [{"label": "Bidders", "value": "PNC Infratech Ltd, Ashoka Buildcon Ltd, Raj Kumar Contractors"}],
+           "sections": [{"subhead": "s", "paragraphs": [
+               "Ashoka Buildcon also holds Package 9; Package VI is split in two, and PNC bid again.",
+               "The PNCX tender and Package IX again."], "bullets": ["MSRDC asked for SMS alerts."], "table": {"columns": ["Package", "Firm"],
+               "rows": [["Package VIII", "Ashoka Buildcon"]]}}]}
+    links = L.find(story, art, root=tmp_path)
+    assert [(x["text"], x["href"], x["kind"]) for x in links] == [
+        ("Ashoka Buildcon", "/builder/ashoka-buildcon/", "builder"),
+        ("Package VIII", "/p/p8/", "package"),
+        ("Vadodara - Mumbai Expressway", "/c/vme/", "corridor"),
+        ("PNC Infratech Ltd", "/builder/pnc-infratech/", "builder"),
+        ("Package 9", "/p/p9/", "package")]  # "Package VI": two packages of that number; Raj Kumar: no page
+    assert links[0]["name"] == "Ashoka Buildcon Ltd"
+    seen: set[str] = set()
+    pieces = [L.segments(t, links, seen) for t in L.reading_order(art)]
+    linked = [(p, h) for ps in pieces for p, h in ps if h]
+    assert linked == [(x["text"], x["href"]) for x in links]  # each once, where it is first printed
+    assert "".join(p for p, _ in pieces[0]) == art["lede"]
+    assert all(h is None for p, h in pieces[3])  # "PNCX" is not PNC; "Package IX" was linked as "Package 9"
+    assert all(h is None for p, h in pieces[4])  # MSRDC the agency, SMS the messages: neither is a builder link
+
+
+def test_links_by_the_two_ends_of_a_stretch(tmp_path):
+    from infra_tracker import news_links as L
+    assert L._ends("4L of Haridwar – Nagina section") == ("Haridwar", "Nagina")
+    assert L._ends("Start of Kollam Bypass - Kadambattukonam") == ("Kollam Bypass", "Kadambattukonam")
+    assert L._ends("Ahmedabad Metro Phase 3: Thaltej Gam – Godhavi") == ("Thaltej Gam", "Godhavi")
+    assert L.package_key("IIA") == L.package_key("2A") == "2A" and L.package_key("VIII") == "8"
+    story = {"projects": [{"kind": "highway", "id": "h", "href": "/p/h/", "name": "4L of Haridwar – Nagina section"}]}
+    art = {"lede": "The Haridwar–Nagina package is 70% built.", "sections": []}
+    assert [(x["text"], x["href"]) for x in L.find(story, art, root=tmp_path)] == [("Haridwar–Nagina", "/p/h/")]
+
+
+def test_export_writes_links_and_by_builder(tmp_path, monkeypatch):
+    import json as _json
+    from infra_tracker import db as _db, news_export, news_store
+    story = _links_world(tmp_path)
+    eng = _db.get_engine(f"sqlite:///{tmp_path / 't.db'}")
+    monkeypatch.setattr(news_store, "MATERIAL_DIR", tmp_path / "material")
+    art = {"headline": "Ashoka Buildcon Wins Package VIII", "dek": "d", "lede": "Ashoka Buildcon won Package IX.",
+           "sections": [], "key_facts": [], "timeline": [], "picture": {"kind": "map", "title": "", "labels": [],
+           "caption": ""}, "size": "small", "sources": [], "sign_off": None}
+    with eng.begin() as conn:
+        conn.execute(_db.news_stories.insert().values(
+            id="aaa", key="aaa", subject="aaa", type="award", sector="road", states="[]", event_date="2026-11-20",
+            facts=_json.dumps({"items": [], "lines": []}), sources="[]", projects=_json.dumps(story["projects"]),
+            status="approved", status_at="2026-12-09T00:00:00+00:00", detector_version="t", detected_at="t"))
+        conn.execute(_db.news_articles.insert().values(
+            id="aaa:en:1", story_id="aaa", lang="en", attempt=1, article=_json.dumps(art), mech_check="[]",
+            check='{"ok": true, "problems": []}', status="ok", prompt_hash="h", written_at="t"))
+    ctx = N.Ctx(tmp_path, eng, date(2026, 12, 9), cfg={"detect": dict(N.DEFAULTS), "official_hosts": []})
+    news_export.build(eng, ctx, tmp_path, log=lambda *_: None)
+    ix = _json.loads((tmp_path / "news" / "index.json").read_text())
+    slug = ix["rows"][0]["slug"]
+    full = _json.loads((tmp_path / "news" / "s" / f"{slug}.json").read_text())
+    assert [(x["text"], x["href"]) for x in full["links"]] == [("Ashoka Buildcon", "/builder/ashoka-buildcon/"),
+                                                                ("Package IX", "/p/p9/")]
+    assert ix["by_builder"] == {"ashoka-buildcon": [slug]}

@@ -1,4 +1,5 @@
-// "In the news" on a project page: the approved Kaam Chalu Hai articles about this project (English only for now).
+// "In the news" on a project or builder page: the approved Kaam Chalu Hai articles about this project, or that name
+// this builder (English only for now).
 import Link from '@/components/link';
 import type {NewsRow} from '@/lib/news-types';
 import './news.css';

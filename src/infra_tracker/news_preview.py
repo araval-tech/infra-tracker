@@ -16,7 +16,7 @@ import re
 from datetime import date
 from pathlib import Path
 
-from . import config, news_ai, news_corridors, news_geocode, news_pictures as P
+from . import config, news_ai, news_corridors, news_geocode, news_links, news_pictures as P
 from .news_detect import LABEL, Ctx, date_text
 
 SECTOR = {"road": "Highways", "metro": "Metro", "rail": "Rail"}
@@ -242,12 +242,18 @@ def pictures(ctx: Ctx, engine, story: dict, article: dict, *, log=print) -> dict
 
 
 # ------------------------------------------------------------------------------------------------ html
-def _p(text: str) -> str:
-    return f"<p>{esc(text)}</p>"
+SITE = "https://kaamchaluhai.in"
 
 
-def article_html(story: dict, row: dict, research: dict | None, pics: dict, *, anchor: bool = True) -> str:
+def article_html(story: dict, row: dict, research: dict | None, pics: dict, *, anchor: bool = True,
+                 links: list[dict] | None = None) -> str:
     a = row["article"]
+    seen: set[str] = set()
+
+    def lk(text: str) -> str:
+        """The text with its links to our pages (news_links.py), in reading order: the same ones the site shows."""
+        return "".join(f'<a href="{esc(SITE + h)}">{esc(t)}</a>' if h else esc(t)
+                       for t, h in news_links.segments(str(text), links or [], seen))
     kick = " · ".join(x for x in (SECTOR.get(story["sector"]), LABEL.get(story["type"]),
                                   ", ".join(s.replace("-", " ").title() for s in story.get("states") or [])) if x)
     hero_kind = (a.get("picture") or {}).get("kind")
@@ -267,22 +273,22 @@ def article_html(story: dict, row: dict, research: dict | None, pics: dict, *, a
     if hero:
         cap = (a.get("picture") or {}).get("caption") if hero == hero_kind else None
         out.append(f'<figure>{pics[hero]["svg"]}<figcaption>{esc(pics[hero]["caption"])}</figcaption></figure>')
-    out.append(f'<p class="lede">{esc(a["lede"])}</p>')
+    out.append(f'<p class="lede">{lk(a["lede"])}</p>')
     if a.get("key_facts"):
         out.append('<aside class="facts"><h4>Key facts</h4><dl>' + "".join(
-            f"<dt>{esc(k['label'])}</dt><dd>{esc(k['value'])}</dd>" for k in a["key_facts"]) + "</dl></aside>")
+            f"<dt>{esc(k['label'])}</dt><dd>{lk(k['value'])}</dd>" for k in a["key_facts"]) + "</dl></aside>")
     rest = [k for k in order[1:]]
     for i, s in enumerate(a.get("sections") or []):
         out.append(f"<h2>{esc(s['subhead'])}</h2>")
         if s.get("note"):
             out.append(f"<p class=\"note\">{esc(s['note'])}</p>")
-        out += [_p(p) for p in s.get("paragraphs") or []]
+        out += [f"<p>{lk(p)}</p>" for p in s.get("paragraphs") or []]
         if s.get("bullets"):
-            out.append("<ul class=\"bul\">" + "".join(f"<li>{esc(b)}</li>" for b in s["bullets"]) + "</ul>")
+            out.append("<ul class=\"bul\">" + "".join(f"<li>{lk(b)}</li>" for b in s["bullets"]) + "</ul>")
         t = s.get("table") or {}
         if t.get("rows"):
             out.append('<div class="tbl"><table><thead><tr>' + "".join(f"<th>{esc(c)}</th>" for c in t.get("columns") or [])
-                       + "</tr></thead><tbody>" + "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in r) + "</tr>"
+                       + "</tr></thead><tbody>" + "".join("<tr>" + "".join(f"<td>{lk(c)}</td>" for c in r) + "</tr>"
                                                           for r in t["rows"]) + "</tbody></table></div>")
         if i == 0 and "timeline" in pics:
             out.append(f'<figure>{pics["timeline"]["svg"]}<figcaption>{esc(pics["timeline"]["caption"])}</figcaption></figure>')
@@ -364,7 +370,7 @@ def render(engine, ctx: Ctx, stories: list[dict], out_dir: Path, *, notes: list[
         pics = pictures(ctx, engine, s, row["article"], log=log)
         for k, v in pics.items():
             (out_dir / "pictures" / f"{s['id']}-{k}.svg").write_text(v["svg"], encoding="utf-8")
-        block = article_html(s, row, research, pics)
+        block = article_html(s, row, research, pics, links=news_links.find(s, row["article"], files=ctx.files))
         blocks.append(block)
         (out_dir / f"{s['id']}.html").write_text(page(row["article"]["headline"], block), encoding="utf-8")
         a = row["article"]

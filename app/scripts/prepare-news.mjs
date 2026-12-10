@@ -1,4 +1,4 @@
-// Before `next build`: the approved news articles (backend `tracker news export`, contract "news 2.0", in
+// Before `next build`: the approved news articles (backend `tracker news export`, contract "news 2.1", in
 // public/data/news/) into .data/ for the pages, the share images and the RSS feed.
 //
 //   .data/news.json            the index (rows newest first, by_project: project id -> article slugs)
@@ -20,7 +20,7 @@ const DATA = join(ROOT, '.data');
 const PUB = join(ROOT, 'public', 'news');
 const SITE = (process.env.SITE_URL ?? 'https://kaamchaluhai.in').replace(/\/$/, '');
 
-const empty = {note: 'news 2.0', count: 0, rows: [], by_project: {}};
+const empty = {note: 'news 2.1', count: 0, rows: [], by_project: {}, by_builder: {}};
 const index = existsSync(join(SRC, 'index.json')) ? JSON.parse(readFileSync(join(SRC, 'index.json'), 'utf8')) : empty;
 mkdirSync(DATA, {recursive: true});
 rmSync(join(DATA, 'news'), {recursive: true, force: true});

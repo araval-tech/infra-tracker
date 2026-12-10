@@ -8,7 +8,7 @@ export {SECTOR_WORD} from './news-types';
 
 const DIR = join(process.cwd(), '.data');
 
-type NewsIndex = {count: number; rows: NewsRow[]; by_project: Record<string, string[]>; preview_drafts?: boolean};
+type NewsIndex = {count: number; rows: NewsRow[]; by_project: Record<string, string[]>; by_builder?: Record<string, string[]>; preview_drafts?: boolean};
 
 let cache: NewsIndex | null = null;
 export function getNews(): NewsIndex {
@@ -26,5 +26,11 @@ export function getNewsArticle(slug: string): NewsArticle | null {
 export function newsFor(...ids: (string | null | undefined)[]): NewsRow[] {
   const n = getNews();
   const slugs = new Set(ids.flatMap((id) => (id ? n.by_project[id] ?? [] : [])));
+  return n.rows.filter((r) => slugs.has(r.slug));
+}
+/** The approved articles that name one builder (contract news 2.1, index.by_builder). */
+export function newsForBuilder(slug: string): NewsRow[] {
+  const n = getNews();
+  const slugs = new Set(n.by_builder?.[slug] ?? []);
   return n.rows.filter((r) => slugs.has(r.slug));
 }

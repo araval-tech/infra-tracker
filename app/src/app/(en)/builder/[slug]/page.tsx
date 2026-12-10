@@ -5,6 +5,7 @@ import {getMeta} from '@/lib/data';
 import {pageMeta, pageLd, describe, inPageTitles, inPageNames} from '@/lib/seo';
 import {getBuilders, getBuilder, getAgencies, builderHref, bucketParts, type Builder} from '@/lib/firms';
 import {getHub} from '@/lib/hub';
+import {newsForBuilder} from '@/lib/news';
 import {slugOf, stateHref} from '@/lib/paths';
 import {pageT, pageLocale} from '@/i18n/page';
 import {here} from '@/lib/lang-links';
@@ -65,6 +66,7 @@ function builderModel(b: Builder): BuilderModel {
     meta: {as_of: meta.as_of, data_mode: meta.data_mode},
     ld: pageLd({path: builderHref(b.slug), name: b.name, description: seo(b).description, crumbs: [{name: t('firms.nav_builders'), path: builderHref()}], type: 'CollectionPage'}),
     here: here(builderHref(b.slug)),
+    news: newsForBuilder(b.slug),
   };
 }
 

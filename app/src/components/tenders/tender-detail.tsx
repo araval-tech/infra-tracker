@@ -17,6 +17,7 @@ import {loadTenderDir} from './tender-list';
 import {Check, Chevron, External, Link as LinkIcon} from '../icons';
 import {readOn, useTenderOutage} from './outage';
 import {OutageLine} from './outage-note';
+import {PORTAL_LABEL} from '@/lib/tender-portals';
 
 type When = string; // "2026-12-30" or "2026-12-30T11:00" (IST, as the portal gives it)
 export type TenderDetail = {
@@ -79,7 +80,6 @@ const when = (t: Tt, w: When | null | undefined) => (w ? date(t, w.slice(0, 10))
 const nowIst = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 16);
 
 // portals, the metro corporations' and the state departments' own tender pages (config/*tender_pages.toml keys)
-const PORTAL_LABEL: Record<string, string> = {cppp: 'CPPP etenders.gov.in', eprocure: 'CPPP eprocure.gov.in', gmrc: 'GMRC (Gujarat Metro)', punemetro: 'Pune Metro', cmrl: 'CMRL (Chennai Metro)', cgpwd: 'Chhattisgarh PWD', apcrda: 'APCRDA (Amaravati)', nhai_web: 'nhai.gov.in', nhidcl_web: 'nhidcl.com', nhsrcl_web: 'nhsrcl.in', rvnl_web: 'rvnl.org', kride_web: 'kride.in'};
 const portalName = (t: Tt, id: string | null) => (id ? PORTAL_LABEL[id] ?? t('tenders.portal_generic', {portal: id.toUpperCase()}) : t('tenders.portal_word'));
 
 /** The copy button: the Tender ID to the clipboard, "Copied" for a moment (announced). */

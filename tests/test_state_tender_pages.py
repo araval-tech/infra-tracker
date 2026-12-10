@@ -325,3 +325,23 @@ def test_export_lists_the_sites_tenders(engine):
     assert det["money"] == {"value": 653000, "value_basis": "tender_value"}
     ap = files["tenders/andhra-pradesh.json"]
     assert [x["portal"] for x in ap["rows"]] == ["apcrda"] and ap["rows"][0]["est_cost_inr"] == 245000000
+
+
+def test_every_enabled_source_has_a_site_label():
+    """The site names a tender's source from app/src/lib/tender-portals.ts; a source missing there shows as
+    "<ID> eProcurement" with a GePNIC "Search ID" hint (10 Dec 2026: RITES and KPPP rows did)."""
+    import re
+    import tomllib
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    ts = (root / "app" / "src" / "lib" / "tender-portals.ts").read_text(encoding="utf-8")
+    labels = set(re.findall(r"^\s*([a-z_]+):\s*'", ts.split("export const OWN_PAGE")[0], re.M))
+    own = set(re.findall(r"'([a-z_]+)'", ts.split("export const OWN_PAGE")[1]))
+    keys = set()
+    for name, table in (("state_tender_pages.toml", "site"), ("metro_tender_pages.toml", "corp_tender_page")):
+        cfg = tomllib.loads((root / "config" / name).read_text(encoding="utf-8"))
+        rows = [s for s in cfg.get(table, []) if s.get("enabled", True)]
+        assert rows, (name, table)
+        keys |= {s["key"] for s in rows}
+    assert keys <= labels, sorted(keys - labels)
+    assert keys <= own, sorted(keys - own)

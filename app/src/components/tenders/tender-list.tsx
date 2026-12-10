@@ -19,6 +19,7 @@ import {External} from '../icons';
 import {DeadlineSlide} from '../hubs/deadline-slide';
 import {TenderDetailToggle} from './tender-detail';
 import {ListOutageNote} from './outage';
+import {PORTAL_LABEL, OWN_PAGE} from '@/lib/tender-portals';
 
 /** c and d[][2] count LIVE tenders (the files also list those closed in the last 60 days) */
 type DirState = {n: string; s: string; sp: 0 | 1; c: number; x: number; d: [name: string, slug: string, live: number, x: number, file: 0 | 1][]};
@@ -121,25 +122,7 @@ export function findArea(dir: TenderDir, state: string | null | undefined, distr
 export {projectLink};
 
 type Sort = 'extended' | 'closing' | 'biggest' | 'newest';
-// portals, the metro corporations' own tender pages (config/metro_tender_pages.toml keys) and the state departments'
-// (config/state_tender_pages.toml keys)
-const PORTAL_LABEL: Record<string, string> = {
-  cppp: 'CPPP etenders.gov.in',
-  eprocure: 'CPPP eprocure.gov.in',
-  gmrc: 'GMRC (Gujarat Metro)',
-  punemetro: 'Pune Metro',
-  cmrl: 'CMRL (Chennai Metro)',
-  cgpwd: 'Chhattisgarh PWD',
-  apcrda: 'APCRDA (Amaravati)',
-  // the central agencies' own websites (since 09-Dec-2026, while the GePNIC portals are behind a captcha)
-  nhai_web: 'nhai.gov.in',
-  nhidcl_web: 'nhidcl.com',
-  nhsrcl_web: 'nhsrcl.in',
-  rvnl_web: 'rvnl.org',
-  kride_web: 'kride.in',
-};
-// the publishers' own pages: a row there is found by its reference, not by a GePNIC Tender ID
-const OWN_PAGE = new Set(['gmrc', 'punemetro', 'cmrl', 'cgpwd', 'apcrda', 'nhai_web', 'nhidcl_web', 'nhsrcl_web', 'rvnl_web', 'kride_web']);
+// the GePNIC hint only for a portal row (lib/tender-portals.ts: the agencies' own pages are found by reference)
 const idHint = (t: ReturnType<typeof useT>, r: TenderRow) => (r.tid && !OWN_PAGE.has(r.portal ?? '') ? t('tenders.portal_hint', {id: r.tid}) : undefined);
 
 /** A portal's name: its own for the ones we know, else "<ID> eProcurement" */

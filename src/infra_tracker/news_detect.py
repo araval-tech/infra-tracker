@@ -1435,7 +1435,8 @@ def project_facts(ctx: Ctx, story: Story, limit: int = 60) -> list[dict]:
             out.append(_fact(line, src.get("snapshot_date"), rec_url, rec_name))
         if st.get("late_text"):
             out.append(_fact(f"{name}: {st['late_text']}", src.get("snapshot_date"), rec_url, rec_name))
-        ss = st.get("source") or {}
+        ss = st.get("source")  # metro: {quote, url, ...}; rail keeps a source key ("rail_sansad") and source_url
+        ss = ss if isinstance(ss, dict) else {}
         if ss.get("quote") and ss.get("url"):
             out.append(_fact(f"{name}: the source's row reads: {clean(ss['quote'], 300)}", iso10(ss.get("date")),
                              ss["url"], ss.get("title") or host(ss["url"]), _tier_of(ss["url"], ctx)))

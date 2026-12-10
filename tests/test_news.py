@@ -412,3 +412,17 @@ def test_pipeline_skips_a_story_when_research_is_over_budget(tmp_path, monkeypat
     stats = news_ai.pipeline(eng, [{"id": "s1", "facts": {"lines": []}}], today=date(2026, 12, 9),
                              cfg={"budget": {"calls_per_day": 0}}, log=lambda *_: None)
     assert stats["skipped"] == 1 and wrote == []
+
+
+def test_project_facts_takes_a_rail_status_source_key():
+    """Rail records keep their status source as a key ("rail_sansad") with source_url beside it, not the metro
+    {quote, url} object: the facts are still built (10 Dec 2026: an RVNL tender story stopped every draft)."""
+    from types import SimpleNamespace
+    card = {"source": {"url": "https://sansad.in/x.docx", "label": "Lok Sabha answer", "snapshot_date": "2026-08-12"},
+            "facts": {"length_km": 174.0},
+            "status": {"key": "under_construction", "label": "Being built", "raw": "under_construction",
+                       "source": "rail_sansad", "source_url": "https://sansad.in/x.docx"}}
+    ctx = SimpleNamespace(card=lambda kind, pid: card, files={}, extra_hosts=())
+    story = SimpleNamespace(projects=[{"kind": "rail", "id": "rail-ir-jalna-jalgaon-new-line", "name": "Jalna–Jalgaon"}])
+    claims = [f["claim"] for f in N.project_facts(ctx, story)]
+    assert any("status in the record: being built" in c for c in claims)

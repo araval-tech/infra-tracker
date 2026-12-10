@@ -192,7 +192,8 @@ def daily_cmd(today: Optional[str] = typer.Option(None),
     """The daily drafts: detect today's stories, research, write and check the most important new ones (headless
     Claude Code, at most 2 calls at a time, `per_run` stories, `attempts_per_day` rounds a story and [budget]
     calls_per_day calls a day), and render the owner's review page. Drafts only:
-    nothing is published here (`tracker news approve`, then `tracker news export`). Never fails the run."""
+    nothing is published here (`tracker news approve`, then `tracker news export`). It is the run's last step: a failure
+    exits 1 so the daily summary shows it (failed=1), and nothing after it depends on it."""
     import os
     from . import news_ai, news_detect as N, news_preview, news_store as S
     d = _today(today)
@@ -219,3 +220,4 @@ def daily_cmd(today: Optional[str] = typer.Option(None),
             typer.echo(f"news daily: review page {path}")
     except Exception as exc:  # noqa: BLE001 - drafts are a side job of the daily run
         typer.echo(f"news daily failed: {type(exc).__name__}: {exc}")
+        raise typer.Exit(1)

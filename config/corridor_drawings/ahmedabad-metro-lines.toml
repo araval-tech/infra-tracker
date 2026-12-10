@@ -13,16 +13,30 @@
 # Stations sit at the drawing's own chainage labels. Names: the drawing (Ashram Road, Sardar Nagar, Airport), the
 # tender (all four elevated stations, in order) and the Cabinet's release (all five).
 #
-# Not here: Phase 2B, GIFT City – Shahpur (3.33 km, three elevated stations): neither its tender
-# (GMRC/CONS/VDCT+STNS/PH-2B/2026) nor the Cabinet's release names a station.
+# Phase 2B, GIFT City – Shahpur (3.33 km, three elevated stations), mapped the same way on 10 December 2026. Neither
+# its tender's notice (GMRC/CONS/VDCT+STNS/PH-2B/2026) nor the Cabinet's release names a station, but Addendum no. 2
+# to that tender (25 May 2026) attaches GMRC's soil investigation report (Annexure-1), and the report's location plan
+# is the project's General Alignment Drawing (DMRC for GMRC, DMRC/BD/KOTESHWAR-AIRPORT/GAD/2024, R0, 1 March 2024,
+# "GIFT CITY HOUSE TO SHAHPUR AHMEDABAD", plan and profile on 5 sheets). The drawing names the three stations with
+# their chainages and labels 10 surveyed control points in UTM 43N (E, N). Its pages are vector PDF: the centre line
+# (a vertex every 10 m of chainage) was read from each sheet, the sheets tied to one another by the features drawn
+# on both (residuals under 0.2 pt), and one similarity transform fitted to the 10 control points (residuals
+# 0.01–0.13 m; leaving out any one sheet's points, they still fall within 0.19 m). Only the centre line's
+# coordinates are kept (data/corridors/gmrc-ahd-2b-official.geojson); the report stays in data/gmrc-drawings/
+# ph2b-tender/ (git-ignored), never republished. Checks: the line runs 3,331.9 m (UTM) from "EoP: 4+982.685"
+# (the end of Phase 2's tail track past GIFT City station, 5 m from OpenStreetMap's dead end) to the drawing's end
+# at 8+314.286 (3,331.6 m by chainage); the stations' chainage gaps match the drawn line within 0.3 m; 12 of the
+# report's 15 boreholes (coordinates "decided by clients", i.e. GMRC) lie within 8 m of the line, among them
+# "Shahpur station 4" (3.8 m), while BH-12 and BH-14 lie 230 m and 460 m off (their table rows are inconsistent:
+# BH-12's easting repeats control point GPS 5's).
 id = "ahmedabad-metro-lines"
-title = "Ahmedabad Metro Phase 2A: Koteshwar Road – Airport, station by station"
+title = "Ahmedabad Metro Phase 2A and 2B, station by station"
 city = "Ahmedabad"
 area = "ahmedabad"
 system = "ahmedabad-metro"
 agency = "GMRC"
 method = "stations"
-names_credit = "GMRC (its Phase 2A tender and tender drawing) and the Union Cabinet"
+names_credit = "GMRC (its Phase 2A and 2B tenders and tender drawings) and the Union Cabinet"
 out = "data/corridors/ahmedabad-metro-lines.geojson"
 png_dir = "data/corridors/check"
 
@@ -102,3 +116,74 @@ km = 5.98
 record = "tender:gmrc:gmrc-cons-stns-vdct-ug-ph-2a-2026"
 not_stations = ["Koteshwar Road"]
 source = ["nit2a", "pkg"]
+
+# ------------------------------------------------------------------------------------------------ Phase 2B
+[[sources]]
+id = "drg2b"
+title = "GMRC tender GMRC/CONS/VDCT+STNS/PH-2B/2026, Addendum no. 2 (25 May 2026), Annexure-1: soil testing report (K.C.T. Consultancy Services for GMRC, May 2026), location plan: General Alignment Drawing for GIFT City House to Shahpur, Ahmedabad (DMRC for GMRC, DMRC/BD/KOTESHWAR-AIRPORT/GAD/2024, R0, 1 March 2024), sheets 1–5"
+date = "2026-05-25"
+url = "https://www.gujaratmetrorail.com/wp-content/uploads/2026/05/20260525-Addendum-no.-2.zip"
+where = "\"2. Annexure -1, Soil testing Report.pdf\", pages 162–166 of 204: the station labels \"① GIFT City House CH: 5908.952m\", \"② Gujarat Biotechnology University CH: 7132.675m\", \"③ Shahpur CH: 7864.286m\"; \"EoP:4+982.685\" at the start and \"Chainage=8314.286m\" with \"END OF\" at the end; control points labelled E, N, Z (\"GPS 5 E=263260.786 N=2562795.750\", \"G 3\", \"G 4\", \"G 5\" and six more); the report's borehole table (\"BH-9 Shahpur station 6 261856 2564814\", \"BH-10 Shahpur station 4 261853 2564776\" ... \"Note: Coordinates were decided by clients.\")"
+
+[[sources]]
+id = "nit2b"
+title = "GMRC, notice inviting tender GMRC/CONS/VDCT+STNS/PH-2B/2026 (6 April 2026)"
+date = "2026-04-06"
+url = "https://www.gujaratmetrorail.com/wp-content/uploads/2026/04/20260406-NIT.pdf"
+where = "\"Construction of 3.33 KM Elevated Viaducts and 3 Nos. Stations from GIFT City to Shahpur Circle including Civil Structural Works, Architectural Finishing Works, Structural Steel Roofing, Signages, PHE Works and E&M Works of Ahmedabad Metro Rail Project Phase – 2B\""
+
+[[sources]]
+id = "pib2b"
+title = "PIB: Cabinet approves extension of existing North-South corridor from GIFT City to Shahpur of GMRC"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2232103"
+where = "\"the extension, from GIFT City to Shahpur, will be 3.33 kilometers long and include three elevated stations\""
+
+[[sources]]
+id = "pkg2b"
+title = "Our tender records (GMRC's tender page, read by sources/metro_corp_tenders.py): Phase 2B's civil tender, closed 29 May 2026, not yet awarded in our records"
+where = "tender:gmrc:gmrc-cons-vdct-stns-ph-2b-2026, GMRC/CONS/VDCT+STNS/PH-2B/2026"
+
+[[lines]]
+id = "2b"
+name = "Phase 2B: GIFT City – Shahpur"
+metro_line = "gmrc-ahd-2b-shahpur"
+structure = "elevated"
+official_km = 3.33
+km_source = ["pib2b", "nit2b"]
+# the drawing's line runs from the end of Phase 2's tail track ("EoP: 4+982.685", past GIFT City station: MoSPI
+# lists the project as "GIFT City (excluding) to Shahpur") to its end at 8+314.286, 3,331.6 m by chainage
+official_line = "data/corridors/gmrc-ahd-2b-official.geojson"
+
+stations = [
+  { name = "GIFT City House", source = ["drg2b"], chainage_m = 5908.952, position_source = "GMRC's tender drawing: chainage 5+908.952 on its centre line (station 1, \"GIFT City House\")", note = "the name is the alignment drawing's (2024); the tender and the Cabinet's release name no station" },
+  { name = "Gujarat Biotechnology University", source = ["drg2b"], chainage_m = 7132.675, position_source = "GMRC's tender drawing: chainage 7+132.675 on its centre line (station 2, \"Gujarat Biotechnology University\")", note = "the name is the alignment drawing's (2024); the tender and the Cabinet's release name no station" },
+  { name = "Shahpur", source = ["drg2b", "pib2b", "nit2b"], chainage_m = 7864.286, position_source = "GMRC's tender drawing: chainage 7+864.286 on its centre line (station 3, \"Shahpur\"); the soil report's borehole \"Shahpur station 4\" lies 3.8 m from it", note = "the Cabinet's release and the tender name Shahpur (\"Shahpur Circle\") as the line's end" },
+]
+
+# where Phase 2B starts: the dead end of Phase 2's tail track past GIFT City station (the existing station is 0.4 km
+# back along Phase 2's track, not one of Phase 2B's three stations)
+[[lines.marks]]
+id = "start-2b"
+kind = "boundary"
+name = "End of Phase 2's track past GIFT City station"
+chainage_m = 4982.685
+position_source = "GMRC's tender drawing: \"EoP:4+982.685\", where its centre line starts"
+source = ["drg2b"]
+
+# the end of the line past Shahpur station
+[[lines.marks]]
+id = "end-2b"
+kind = "boundary"
+name = "End of the line"
+chainage_m = 8314.286
+position_source = "GMRC's tender drawing: \"Chainage=8314.286m\" and \"END OF\", where its centre line ends"
+source = ["drg2b"]
+
+[[lines.packages]]
+code = "PH-2B"
+from = "start-2b"
+to = "end-2b"
+title = "3.33 km of elevated viaduct with 3 elevated stations, GIFT City to Shahpur Circle"
+km = 3.33
+record = "tender:gmrc:gmrc-cons-vdct-stns-ph-2b-2026"
+source = ["nit2b", "pkg2b"]

@@ -14,10 +14,9 @@ out = "data/corridors/ahmedabad-metro.geojson"
 # Held back from the site (owner, 2026-12-09: "redo his way"): a bare traced line, to be redone with every station
 # named and placed from official sources before it is shown again (corridor_lines.held_back).
 #
-# Redone station by station in ahmedabad-metro-lines.toml: Phase 2A from GMRC's own tender drawing (its centre line
-# and station chainages). Phase 2B waits for an official station list: its tender (GMRC/CONS/VDCT+STNS/PH-2B/2026,
-# "3.33 KM Elevated Viaducts and 3 Nos. Stations from GIFT City to Shahpur Circle") and the Cabinet's release name
-# none of the three stations.
+# Redone station by station in ahmedabad-metro-lines.toml, both from GMRC's own tender drawings (centre line and
+# station chainages): Phase 2A from its tender's DWG, Phase 2B (10 December 2026) from the General Alignment Drawing
+# in Addendum no. 2 to its tender (GMRC/CONS/VDCT+STNS/PH-2B/2026), which names the three stations.
 publish = false
 png_dir = "data/corridors/check"
 

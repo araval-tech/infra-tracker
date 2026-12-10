@@ -1,0 +1,297 @@
+{
+ "type": "FeatureCollection",
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "estimated": true,
+ "method": "stations",
+ "spec": "config/corridor_drawings/delhi-metro-phase4-lines.toml",
+ "names_credit": "DMRC (its influence-zone maps) and the Union Cabinet; found through The Metro Rail Guy",
+ "lines": [
+  {
+   "id": "inderlok-indraprastha",
+   "metro_line": "dmrc-p4-inderlok-indraprastha",
+   "name": "Green Line extension: Inderlok – Indraprastha",
+   "official_km": 12.377,
+   "km_source": [
+    "pib2024"
+   ],
+   "drawn_km": 11.293,
+   "diff_pct": -8.8,
+   "check": "ok",
+   "km_by_kind": {
+    "estimate": 11.293
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Inderlok",
+     "role": "station",
+     "name_source": [
+      "dmrc-inderlok",
+      "pib2024"
+     ],
+     "position_source": "DMRC's influence-zone map (INDERLOK STATION)",
+     "confidence": "official",
+     "chainage_km": 0.0,
+     "off_line_m": 0
+    },
+    {
+     "order": 2,
+     "name": "Daya Basti",
+     "role": "station",
+     "name_source": [
+      "dmrc-inderlok"
+     ],
+     "position_source": "DMRC's influence-zone map (DAYA BASTI)",
+     "confidence": "official",
+     "chainage_km": 1.625,
+     "off_line_m": 0
+    },
+    {
+     "order": 3,
+     "name": "Sarai Rohilla",
+     "role": "station",
+     "name_source": [
+      "dmrc-inderlok"
+     ],
+     "position_source": "DMRC's influence-zone map (SARAI ROHILLA)",
+     "confidence": "official",
+     "chainage_km": 2.467,
+     "off_line_m": 0
+    },
+    {
+     "order": 4,
+     "name": "Ajmal Khan Park",
+     "role": "station",
+     "name_source": [
+      "dmrc-inderlok"
+     ],
+     "position_source": "DMRC's influence-zone map (AJMAL KHAN PARK)",
+     "confidence": "official",
+     "chainage_km": 4.402,
+     "off_line_m": 0
+    },
+    {
+     "order": 5,
+     "name": "Nabi Karim",
+     "role": "station",
+     "name_source": [
+      "dmrc-inderlok",
+      "pib2024"
+     ],
+     "position_source": "DMRC's influence-zone map (NABI KARIM)",
+     "confidence": "official",
+     "chainage_km": 5.337,
+     "off_line_m": 0
+    },
+    {
+     "order": 6,
+     "name": "New Delhi",
+     "role": "station",
+     "name_source": [
+      "dmrc-inderlok",
+      "pib2024"
+     ],
+     "position_source": "DMRC's influence-zone map (NEW DELHI)",
+     "confidence": "official",
+     "chainage_km": 7.068,
+     "off_line_m": 0
+    },
+    {
+     "order": 7,
+     "name": "LNJP Hospital",
+     "role": "station",
+     "name_source": [
+      "dmrc-inderlok"
+     ],
+     "position_source": "DMRC's influence-zone map (LNJP HOSPITAL)",
+     "confidence": "official",
+     "chainage_km": 8.091,
+     "off_line_m": 0
+    },
+    {
+     "order": 8,
+     "name": "Delhi Gate",
+     "role": "station",
+     "name_source": [
+      "dmrc-inderlok",
+      "pib2024"
+     ],
+     "position_source": "DMRC's influence-zone map (DELHI GATE)",
+     "confidence": "official",
+     "chainage_km": 8.768,
+     "off_line_m": 0
+    },
+    {
+     "order": 9,
+     "name": "Indira Gandhi Stadium",
+     "role": "station",
+     "name_source": [
+      "dmrc-inderlok"
+     ],
+     "position_source": "DMRC's influence-zone map (INDIRA GANDHI STADIUM)",
+     "confidence": "official",
+     "chainage_km": 10.2,
+     "off_line_m": 0
+    },
+    {
+     "order": 10,
+     "name": "Indraprastha",
+     "role": "station",
+     "name_source": [
+      "dmrc-inderlok",
+      "pib2024"
+     ],
+     "position_source": "DMRC's influence-zone map (INDRAPRASTHA)",
+     "confidence": "official",
+     "chainage_km": 11.288,
+     "off_line_m": 0
+    }
+   ]
+  },
+  {
+   "id": "lajpat-nagar-saket",
+   "metro_line": "dmrc-p4-lajpat-nagar-saket",
+   "name": "Lajpat Nagar – Saket G-Block",
+   "official_km": 8.385,
+   "km_source": [
+    "pib2024"
+   ],
+   "drawn_km": 7.598,
+   "diff_pct": -9.4,
+   "check": "ok",
+   "km_by_kind": {
+    "estimate": 7.598
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Lajpat Nagar",
+     "role": "station",
+     "name_source": [
+      "dmrc-saket",
+      "pib2024"
+     ],
+     "position_source": "DMRC's influence-zone map (LAJPAT NAGAR)",
+     "confidence": "official",
+     "chainage_km": 0.0,
+     "off_line_m": 0
+    },
+    {
+     "order": 2,
+     "name": "Andrews Ganj",
+     "role": "station",
+     "name_source": [
+      "dmrc-saket"
+     ],
+     "position_source": "DMRC's influence-zone map (ANDREWS GANJ)",
+     "confidence": "official",
+     "chainage_km": 1.053,
+     "off_line_m": 0
+    },
+    {
+     "order": 3,
+     "name": "Greater Kailash-1",
+     "role": "station",
+     "name_source": [
+      "dmrc-saket",
+      "tmrg2024"
+     ],
+     "position_source": "DMRC's influence-zone map (G.K. 1)",
+     "confidence": "official",
+     "chainage_km": 2.175,
+     "off_line_m": 0
+    },
+    {
+     "order": 4,
+     "name": "Chirag Dilli",
+     "role": "station",
+     "name_source": [
+      "dmrc-saket",
+      "pib2024"
+     ],
+     "position_source": "DMRC's influence-zone map (Chirag Delhi)",
+     "confidence": "official",
+     "chainage_km": 3.96,
+     "off_line_m": 0
+    },
+    {
+     "order": 5,
+     "name": "Pushpa Bhawan",
+     "role": "station",
+     "name_source": [
+      "dmrc-saket"
+     ],
+     "position_source": "DMRC's influence-zone map (Pushpa Bhawan)",
+     "confidence": "official",
+     "chainage_km": 5.216,
+     "off_line_m": 0
+    },
+    {
+     "order": 6,
+     "name": "Saket District Center",
+     "role": "station",
+     "name_source": [
+      "dmrc-saket"
+     ],
+     "position_source": "DMRC's influence-zone map (Saket District Center)",
+     "confidence": "official",
+     "chainage_km": 6.286,
+     "off_line_m": 0
+    },
+    {
+     "order": 7,
+     "name": "Pushp Vihar",
+     "role": "station",
+     "name_source": [
+      "dmrc-saket"
+     ],
+     "position_source": "DMRC's influence-zone map (Pushp Vihar)",
+     "confidence": "official",
+     "chainage_km": 6.866,
+     "off_line_m": 0
+    },
+    {
+     "order": 8,
+     "name": "Saket G Block",
+     "role": "station",
+     "name_source": [
+      "pib2024"
+     ],
+     "position_source": "OpenStreetMap node/5215706162 (construction/station, named “Saket G Block”)",
+     "confidence": "osm",
+     "chainage_km": 7.593,
+     "off_line_m": 0
+    }
+   ]
+  }
+ ],
+ "features": [
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.1684912,28.6716867],[77.1686829,28.6716182],[77.1688769,28.6715505],[77.1690733,28.6714836],[77.1692718,28.6714175],[77.1694724,28.6713522],[77.1696751,28.6712875],[77.1698796,28.6712235],[77.170086,28.6711602],[77.1702941,28.6710975],[77.1705038,28.6710353],[77.1707151,28.6709737],[77.1709278,28.6709126],[77.1711419,28.670852],[77.1713573,28.6707918],[77.1715738,28.6707321],[77.1717914,28.6706727],[77.17201,28.6706137],[77.1722295,28.670555],[77.1724498,28.6704965],[77.1726708,28.6704384],[77.1728924,28.6703804],[77.1731146,28.6703226],[77.1733372,28.670265],[77.1735601,28.6702075],[77.1737832,28.6701501],[77.1740066,28.6700927],[77.1742299,28.6700354],[77.1744533,28.669978],[77.1746765,28.6699206],[77.1748995,28.6698632],[77.1751222,28.6698056],[77.1753445,28.6697479],[77.1755664,28.66969],[77.1757876,28.6696319],[77.1760081,28.6695735],[77.1762279,28.6695149],[77.1764468,28.669456],[77.1766648,28.6693967],[77.1768816,28.6693371],[77.1770974,28.6692771],[77.1773119,28.6692166],[77.1775251,28.6691557],[77.1777369,28.6690943],[77.1779472,28.6690323],[77.1781558,28.6689698],[77.1783628,28.6689066],[77.1785679,28.6688429],[77.1787712,28.6687784],[77.1789725,28.6687133],[77.1791718,28.6686475],[77.1793688,28.6685809],[77.1795637,28.6685135],[77.1797561,28.6684452],[77.1799462,28.6683761],[77.1801337,28.6683061],[77.1803186,28.6682352],[77.1805007,28.6681634],[77.1806801,28.6680905],[77.1808565,28.6680166],[77.18103,28.6679417],[77.1812004,28.6678657],[77.1813675,28.6677885],[77.1815315,28.6677102],[77.181692,28.6676307],[77.1818491,28.66755],[77.1820026,28.6674681],[77.1821525,28.6673848],[77.1822987,28.6673003],[77.182441,28.6672144],[77.1825794,28.6671271],[77.1827138,28.6670384],[77.1828441,28.6669482],[77.1829702,28.6668566],[77.183092,28.6667635],[77.1832094,28.6666688],[77.1833224,28.6665725],[77.1834307,28.6664746],[77.1835344,28.6663751],[77.1836334,28.6662739],[77.1837275,28.666171],[77.1838482,28.666024],[77.1839552,28.6658728],[77.1840492,28.6657175],[77.1841308,28.6655583],[77.1842008,28.6653955],[77.1842598,28.6652292],[77.1843087,28.6650596],[77.184348,28.664887],[77.1843785,28.6647115],[77.1844009,28.6645334],[77.184416,28.6643529],[77.1844243,28.6641701],[77.1844267,28.6639852],[77.1844238,28.6637986],[77.1844163,28.6636103],[77.1844049,28.6634206],[77.1843904,28.6632297],[77.1843734,28.6630377],[77.1843547,28.662845],[77.184335,28.6626516],[77.1843149,28.6624579],[77.1842952,28.6622639],[77.1842765,28.66207],[77.1842596,28.6618762],[77.1842453,28.6616829],[77.1842341,28.6614902],[77.1842268,28.6612983],[77.1842241,28.6611075],[77.1842267,28.6609178],[77.1842354,28.6607297],[77.1842507,28.6605431],[77.1842735,28.6603584],[77.1843044,28.6601758],[77.1843442,28.6599954],[77.1843935,28.6598174],[77.1844531,28.6596421],[77.1845236,28.6594697],[77.1846058,28.6593003],[77.1847003,28.6591342],[77.1848079,28.6589716],[77.1849293,28.6588127],[77.185016,28.6587095],[77.1851073,28.658606],[77.1852031,28.6585023],[77.1853033,28.6583984],[77.185408,28.6582942],[77.1855169,28.6581899],[77.18563,28.6580854],[77.1857472,28.6579807],[77.1858685,28.657876],[77.1859937,28.6577712],[77.1861228,28.6576663],[77.1862557,28.6575614],[77.1863923,28.6574565],[77.1865325,28.6573516],[77.1866763,28.6572467],[77.1868235,28.6571419],[77.1869741,28.6570372],[77.1871279,28.6569326],[77.187285,28.6568281],[77.1874453,28.6567238],[77.1876085,28.6566197],[77.1877748,28.6565158],[77.1879439,28.6564121],[77.1881158,28.6563087],[77.1882904,28.6562056],[77.1884677,28.6561028],[77.1886475,28.6560003],[77.1888298,28.6558982],[77.1890144,28.6557964],[77.1892014,28.6556951],[77.1893906,28.6555942],[77.1895819,28.6554937],[77.1897753,28.6553937],[77.1899707,28.6552943],[77.190168,28.6551953],[77.190367,28.6550969],[77.1905678,28.6549991],[77.1907702,28.6549019],[77.1909742,28.6548053],[77.1911797,28.6547094],[77.1913866,28.6546141],[77.1915948,28.6545196],[77.1918042,28.6544258],[77.1920148,28.6543327],[77.1922264,28.6542404],[77.192439,28.6541489],[77.1926525,28.6540582],[77.1928669,28.6539683],[77.193082,28.6538793],[77.1932977,28.6537913],[77.193514,28.6537041],[77.1937308,28.6536179],[77.193948,28.6535327],[77.1941655,28.6534484],[77.1943833,28.6533652],[77.1946012,28.653283],[77.1948192,28.6532019],[77.1950372,28.6531218],[77.1952551,28.6530429],[77.1954728,28.6529651],[77.1956903,28.6528885],[77.1959075,28.6528131],[77.1961242,28.6527389],[77.1963404,28.6526659],[77.1965561,28.6525942],[77.1967711,28.6525238],[77.1969853,28.6524547],[77.1971987,28.6523869],[77.1974112,28.6523205],[77.1976227,28.6522555],[77.1978331,28.6521919],[77.1980424,28.6521297],[77.1982504,28.652069],[77.1984571,28.6520097],[77.1986624,28.651952],[77.1988662,28.6518958],[77.1990684,28.6518411],[77.199269,28.651788],[77.1994678,28.6517366],[77.1996648,28.6516868],[77.1998599,28.6516386],[77.200053,28.6515921],[77.2002441,28.6515473],[77.200433,28.6515042],[77.2006196,28.6514629],[77.200804,28.6514233],[77.200986,28.6513856],[77.2011654,28.6513497],[77.2013423,28.6513156],[77.2015166,28.6512834],[77.2016882,28.6512531],[77.2018569,28.6512247],[77.2020227,28.6511983],[77.2021856,28.6511739],[77.2023454,28.6511514],[77.2025716,28.6511247],[77.2027953,28.651106],[77.2030166,28.6510948],[77.2032356,28.651091],[77.2034524,28.6510939],[77.2036671,28.6511034],[77.2038797,28.651119],[77.2040904,28.6511402],[77.2042994,28.6511669],[77.2045066,28.6511985],[77.2047121,28.6512347],[77.2049162,28.6512751],[77.2051188,28.6513193],[77.2053202,28.651367],[77.2055202,28.6514178],[77.2057192,28.6514712],[77.2059172,28.651527],[77.2061142,28.6515848],[77.2063104,28.6516441],[77.2065058,28.6517046],[77.2067007,28.6517659],[77.206895,28.6518277],[77.2070888,28.6518895],[77.2072824,28.651951],[77.2074757,28.6520117],[77.2076689,28.6520715],[77.207862,28.6521297],[77.2080552,28.6521861],[77.2082486,28.6522404],[77.2084422,28.652292],[77.2086362,28.6523406],[77.2088306,28.652386],[77.2090256,28.6524276],[77.2092213,28.6524651],[77.2094177,28.6524981],[77.2096149,28.6525262],[77.2098132,28.6525492],[77.2100124,28.6525665],[77.2102129,28.6525778],[77.2104145,28.6525828],[77.2106176,28.652581],[77.210822,28.6525721],[77.2110281,28.6525558],[77.2112357,28.6525315],[77.2114451,28.652499],[77.2116564,28.6524578],[77.2118119,28.6524224],[77.2119681,28.6523827],[77.2121248,28.6523391],[77.2122823,28.6522914],[77.2124403,28.6522399],[77.2125989,28.6521845],[77.2127581,28.6521255],[77.2129179,28.6520628],[77.2130782,28.6519965],[77.213239,28.6519268],[77.2134004,28.6518538],[77.2135622,28.6517775],[77.2137246,28.6516979],[77.2138874,28.6516153],[77.2140506,28.6515297],[77.2142143,28.6514412],[77.2143785,28.6513498],[77.214543,28.6512556],[77.2147079,28.6511588],[77.2148732,28.6510595],[77.2150389,28.6509576],[77.2152049,28.6508534],[77.2153713,28.6507468],[77.2155379,28.6506381],[77.2157049,28.6505272],[77.2158721,28.6504142],[77.2160396,28.6502993],[77.2162074,28.6501826],[77.2163754,28.650064],[77.2165436,28.6499438],[77.2167121,28.649822],[77.2168807,28.6496986],[77.2170495,28.6495738],[77.2172185,28.6494477],[77.2173876,28.6493203],[77.2175568,28.6491918],[77.2177262,28.6490622],[77.2178956,28.6489316],[77.2180652,28.6488001],[77.2182348,28.6486678],[77.2184044,28.6485348],[77.2185741,28.6484012],[77.2187438,28.648267],[77.2189136,28.6481323],[77.2190833,28.6479973],[77.219253,28.647862],[77.2194226,28.6477265],[77.2195922,28.6475909],[77.2197617,28.6474552],[77.2199312,28.6473197],[77.2201005,28.6471843],[77.2202697,28.6470492],[77.2204388,28.6469143],[77.2206077,28.6467799],[77.2207765,28.6466461],[77.2209451,28.6465128],[77.2211135,28.6463802],[77.2212817,28.6462484],[77.2214496,28.6461174],[77.2216174,28.6459874],[77.2217848,28.6458584],[77.221952,28.6457306],[77.2221189,28.645604],[77.2222855,28.6454787],[77.2224518,28.6453547],[77.2226178,28.6452323],[77.2227834,28.6451114],[77.2229486,28.6449922],[77.2231135,28.6448747],[77.223278,28.6447591],[77.223442,28.6446453],[77.2236056,28.6445336],[77.2237688,28.644424],[77.2239315,28.6443166],[77.2240938,28.6442114],[77.2242556,28.6441086],[77.2244168,28.6440082],[77.2245776,28.6439104],[77.2247378,28.6438152],[77.2248974,28.6437227],[77.2250565,28.643633],[77.2252151,28.6435462],[77.225373,28.6434624],[77.2255303,28.6433817],[77.225687,28.6433041],[77.225843,28.6432297],[77.2260448,28.6431362],[77.2262465,28.6430444],[77.226448,28.6429541],[77.2266493,28.6428654],[77.2268504,28.6427783],[77.2270514,28.6426927],[77.2272521,28.6426086],[77.2274526,28.6425261],[77.2276528,28.642445],[77.2278528,28.6423654],[77.2280526,28.6422873],[77.228252,28.6422106],[77.2284511,28.6421354],[77.22865,28.6420615],[77.2288485,28.6419891],[77.2290467,28.6419181],[77.2292445,28.6418484],[77.229442,28.6417801],[77.2296391,28.6417131],[77.2298358,28.6416474],[77.2300321,28.6415831],[77.230228,28.64152],[77.2304235,28.6414582],[77.2306185,28.6413976],[77.2308131,28.6413383],[77.2310072,28.6412803],[77.2312008,28.6412234],[77.2313939,28.6411677],[77.2315866,28.6411132],[77.2317787,28.6410599],[77.2319702,28.6410077],[77.2321612,28.6409567],[77.2323517,28.6409067],[77.2325416,28.6408579],[77.2327309,28.6408101],[77.2329195,28.6407635],[77.2331076,28.6407178],[77.2332951,28.6406732],[77.2334819,28.6406297],[77.233668,28.6405871],[77.2338535,28.6405455],[77.2340383,28.6405049],[77.2342224,28.6404652],[77.2344058,28.6404265],[77.2345885,28.6403888],[77.2347704,28.6403519],[77.2349516,28.6403159],[77.235132,28.6402808],[77.2353117,28.6402466],[77.2354905,28.6402132],[77.2356686,28.6401806],[77.2358841,28.640145],[77.2360979,28.6401163],[77.2363101,28.6400939],[77.2365206,28.6400773],[77.2367297,28.6400661],[77.2369374,28.6400597],[77.2371438,28.6400576],[77.2373489,28.6400593],[77.2375528,28.6400643],[77.2377557,28.640072],[77.2379577,28.6400821],[77.2381587,28.640094],[77.2383589,28.6401071],[77.2385583,28.6401209],[77.2387571,28.6401351],[77.2389554,28.640149],[77.2391532,28.6401621],[77.2393505,28.640174],[77.2395476,28.6401841],[77.2397444,28.6401919],[77.2399411,28.6401969],[77.2401377,28.6401987],[77.2403343,28.6401966],[77.2405311,28.6401903],[77.240728,28.6401791],[77.2409252,28.6401626],[77.2411228,28.6401403],[77.2413208,28.6401117],[77.2415193,28.6400762],[77.2417184,28.6400334],[77.2419182,28.6399827],[77.2421188,28.6399237],[77.2423203,28.6398558],[77.2425227,28.6397785],[77.2426666,28.639719],[77.2428136,28.6396558],[77.2429636,28.639589],[77.2431163,28.6395186],[77.2432717,28.6394448],[77.2434297,28.6393675],[77.2435901,28.6392869],[77.2437527,28.6392031],[77.2439174,28.6391161],[77.2440841,28.639026],[77.2442527,28.6389328],[77.244423,28.6388367],[77.2445949,28.6387377],[77.2447682,28.6386359],[77.2449429,28.6385314],[77.2451187,28.6384242],[77.2452955,28.6383144],[77.2454732,28.6382022],[77.2456518,28.6380874],[77.2458309,28.6379704],[77.2460105,28.637851],[77.2461905,28.6377295],[77.2463707,28.6376058],[77.246551,28.63748],[77.2467312,28.6373523],[77.2469113,28.6372226],[77.247091,28.6370911],[77.2472702,28.6369579],[77.2474489,28.6368229],[77.2476268,28.6366864],[77.2478039,28.6365483],[77.2479799,28.6364088],[77.2481548,28.6362678],[77.2483285,28.6361256],[77.2485007,28.6359821],[77.2486713,28.6358374],[77.2488403,28.6356917],[77.2490075,28.6355449],[77.2491727,28.6353973],[77.2493358,28.6352487],[77.2494966,28.6350993],[77.2496551,28.6349493],[77.2498111,28.6347986],[77.2499645,28.6346473],[77.2501151,28.6344955],[77.2502628,28.6343434],[77.2504074,28.6341908],[77.2505488,28.634038],[77.2506869,28.633885],[77.2508216,28.6337319],[77.2509527,28.6335788],[77.25108,28.6334257],[77.2512035,28.6332727],[77.251323,28.6331198],[77.2514383,28.6329673],[77.2515494,28.632815],[77.251656,28.6326632],[77.2517582,28.6325118],[77.2518556,28.632361],[77.2519482,28.6322108],[77.2520359,28.6320613],[77.2521184,28.6319126],[77.2521958,28.6317648],[77.2522678,28.6316179],[77.2523342,28.631472],[77.2523951,28.6313271],[77.2524502,28.6311834],[77.2524993,28.631041],[77.2525425,28.6308998],[77.2525794,28.63076],[77.2526142,28.6305993],[77.252641,28.6304378],[77.2526599,28.6302756],[77.2526711,28.6301127],[77.2526749,28.6299491],[77.2526716,28.6297849],[77.2526614,28.62962],[77.2526444,28.6294544],[77.252621,28.6292883],[77.2525914,28.6291216],[77.2525559,28.6289543],[77.2525145,28.6287865],[77.2524677,28.6286182],[77.2524156,28.6284494],[77.2523584,28.6282801],[77.2522965,28.6281104],[77.25223,28.6279402],[77.2521591,28.6277697],[77.2520842,28.6275987],[77.2520054,28.6274274],[77.251923,28.6272558],[77.2518372,28.6270839],[77.2517483,28.6269116],[77.2516565,28.6267391],[77.2515619,28.6265663],[77.251465,28.6263933],[77.2513658,28.6262201],[77.2512647,28.6260468],[77.2511618,28.6258732],[77.2510575,28.6256995],[77.2509518,28.6255257],[77.2508452,28.6253518],[77.2507378,28.6251779],[77.2506298,28.6250039],[77.2505215,28.6248298],[77.2504131,28.6246558],[77.2503049,28.6244817],[77.2501971,28.6243077],[77.2500899,28.6241338],[77.2499836,28.6239599],[77.2498783,28.6237861],[77.2497745,28.6236125],[77.2496721,28.623439],[77.2495716,28.6232657],[77.2494732,28.6230925],[77.249377,28.6229196],[77.2492833,28.6227469],[77.2491924,28.6225745],[77.2491045,28.6224024],[77.2490198,28.6222305],[77.2489386,28.622059],[77.2488611,28.6218878],[77.2487875,28.621717]]},"properties":{"metro_line":"dmrc-p4-inderlok-indraprastha","line":"inderlok-indraprastha","agency":"DMRC","corridor":"delhi-metro-phase4-lines","corridor_name":"Green Line extension: Inderlok – Indraprastha","feature":"segment","piece":1,"kind":"estimate","from":"Inderlok","to":"Indraprastha","source":"our estimate","structure":"underground","estimated":true,"basis":"estimate","drawn_km":11.293}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.1684912,28.6716867]},"properties":{"metro_line":"dmrc-p4-inderlok-indraprastha","line":"inderlok-indraprastha","agency":"DMRC","corridor":"delhi-metro-phase4-lines","corridor_name":"Green Line extension: Inderlok – Indraprastha","feature":"station","name":"Inderlok","order":1,"name_source":[{"id":"dmrc-inderlok","title":"DMRC: influence zone of the Inderlok – Indraprastha corridor (map page and its KML file)","url":"https://influencezone.delhimetrorail.com/inderlok.html"},{"id":"pib2024","title":"PIB, 13 March 2024: Cabinet approves two corridors of Delhi Metro Phase-IV projects namely (i) Lajpat Nagar to Saket G-Block and (ii) Inderlok to Indraprastha","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2014128"}],"position_source":"DMRC's influence-zone map (INDERLOK STATION)","confidence":"official","chainage_km":0.0,"interchange":["Red Line"],"note":"an interchange (pib2024; the line it meets: tmrg2024); the elevated stretch (1.028 km, pib2024) is at this end, where the Green Line's viaduct ends today"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.1837275,28.666171]},"properties":{"metro_line":"dmrc-p4-inderlok-indraprastha","line":"inderlok-indraprastha","agency":"DMRC","corridor":"delhi-metro-phase4-lines","corridor_name":"Green Line extension: Inderlok – Indraprastha","feature":"station","name":"Daya Basti","order":2,"name_source":[{"id":"dmrc-inderlok","title":"DMRC: influence zone of the Inderlok – Indraprastha corridor (map page and its KML file)","url":"https://influencezone.delhimetrorail.com/inderlok.html"}],"position_source":"DMRC's influence-zone map (DAYA BASTI)","confidence":"official","chainage_km":1.625,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.1849293,28.6588127]},"properties":{"metro_line":"dmrc-p4-inderlok-indraprastha","line":"inderlok-indraprastha","agency":"DMRC","corridor":"delhi-metro-phase4-lines","corridor_name":"Green Line extension: Inderlok – Indraprastha","feature":"station","name":"Sarai Rohilla","order":3,"name_source":[{"id":"dmrc-inderlok","title":"DMRC: influence zone of the Inderlok – Indraprastha corridor (map page and its KML file)","url":"https://influencezone.delhimetrorail.com/inderlok.html"}],"position_source":"DMRC's influence-zone map (SARAI ROHILLA)","confidence":"official","chainage_km":2.467,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.2023454,28.6511514]},"properties":{"metro_line":"dmrc-p4-inderlok-indraprastha","line":"inderlok-indraprastha","agency":"DMRC","corridor":"delhi-metro-phase4-lines","corridor_name":"Green Line extension: Inderlok – Indraprastha","feature":"station","name":"Ajmal Khan Park","order":4,"name_source":[{"id":"dmrc-inderlok","title":"DMRC: influence zone of the Inderlok – Indraprastha corridor (map page and its KML file)","url":"https://influencezone.delhimetrorail.com/inderlok.html"}],"position_source":"DMRC's influence-zone map (AJMAL KHAN PARK)","confidence":"official","chainage_km":4.402,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.2116564,28.6524578]},"properties":{"metro_line":"dmrc-p4-inderlok-indraprastha","line":"inderlok-indraprastha","agency":"DMRC","corridor":"delhi-metro-phase4-lines","corridor_name":"Green Line extension: Inderlok – Indraprastha","feature":"station","name":"Nabi Karim","order":5,"name_source":[{"id":"dmrc-inderlok","title":"DMRC: influence zone of the Inderlok – Indraprastha corridor (map page and its KML file)","url":"https://influencezone.delhimetrorail.com/inderlok.html"},{"id":"pib2024","title":"PIB, 13 March 2024: Cabinet approves two corridors of Delhi Metro Phase-IV projects namely (i) Lajpat Nagar to Saket G-Block and (ii) Inderlok to Indraprastha","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2014128"}],"position_source":"DMRC's influence-zone map (NABI KARIM)","confidence":"official","chainage_km":5.337,"interchange":["Magenta Line"],"note":"an interchange (pib2024; the line it meets: tmrg2024)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.225843,28.6432297]},"properties":{"metro_line":"dmrc-p4-inderlok-indraprastha","line":"inderlok-indraprastha","agency":"DMRC","corridor":"delhi-metro-phase4-lines","corridor_name":"Green Line extension: Inderlok – Indraprastha","feature":"station","name":"New Delhi","order":6,"name_source":[{"id":"dmrc-inderlok","title":"DMRC: influence zone of the Inderlok – Indraprastha corridor (map page and its KML file)","url":"https://influencezone.delhimetrorail.com/inderlok.html"},{"id":"pib2024","title":"PIB, 13 March 2024: Cabinet approves two corridors of Delhi Metro Phase-IV projects namely (i) Lajpat Nagar to Saket G-Block and (ii) Inderlok to Indraprastha","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2014128"}],"position_source":"DMRC's influence-zone map (NEW DELHI)","confidence":"official","chainage_km":7.068,"interchange":["Yellow Line","Airport Express"],"note":"an interchange (pib2024; the line it meets: tmrg2024)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.2356686,28.6401806]},"properties":{"metro_line":"dmrc-p4-inderlok-indraprastha","line":"inderlok-indraprastha","agency":"DMRC","corridor":"delhi-metro-phase4-lines","corridor_name":"Green Line extension: Inderlok – Indraprastha","feature":"station","name":"LNJP Hospital","order":7,"name_source":[{"id":"dmrc-inderlok","title":"DMRC: influence zone of the Inderlok – Indraprastha corridor (map page and its KML file)","url":"https://influencezone.delhimetrorail.com/inderlok.html"}],"position_source":"DMRC's influence-zone map (LNJP HOSPITAL)","confidence":"official","chainage_km":8.091,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.2425227,28.6397785]},"properties":{"metro_line":"dmrc-p4-inderlok-indraprastha","line":"inderlok-indraprastha","agency":"DMRC","corridor":"delhi-metro-phase4-lines","corridor_name":"Green Line extension: Inderlok – Indraprastha","feature":"station","name":"Delhi Gate","order":8,"name_source":[{"id":"dmrc-inderlok","title":"DMRC: influence zone of the Inderlok – Indraprastha corridor (map page and its KML file)","url":"https://influencezone.delhimetrorail.com/inderlok.html"},{"id":"pib2024","title":"PIB, 13 March 2024: Cabinet approves two corridors of Delhi Metro Phase-IV projects namely (i) Lajpat Nagar to Saket G-Block and (ii) Inderlok to Indraprastha","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2014128"}],"position_source":"DMRC's influence-zone map (DELHI GATE)","confidence":"official","chainage_km":8.768,"interchange":["Violet Line"],"note":"an interchange (pib2024; the line it meets: tmrg2024)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.2525794,28.63076]},"properties":{"metro_line":"dmrc-p4-inderlok-indraprastha","line":"inderlok-indraprastha","agency":"DMRC","corridor":"delhi-metro-phase4-lines","corridor_name":"Green Line extension: Inderlok – Indraprastha","feature":"station","name":"Indira Gandhi Stadium","order":9,"name_source":[{"id":"dmrc-inderlok","title":"DMRC: influence zone of the Inderlok – Indraprastha corridor (map page and its KML file)","url":"https://influencezone.delhimetrorail.com/inderlok.html"}],"position_source":"DMRC's influence-zone map (INDIRA GANDHI STADIUM)","confidence":"official","chainage_km":10.2,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.2487875,28.621717]},"properties":{"metro_line":"dmrc-p4-inderlok-indraprastha","line":"inderlok-indraprastha","agency":"DMRC","corridor":"delhi-metro-phase4-lines","corridor_name":"Green Line extension: Inderlok – Indraprastha","feature":"station","name":"Indraprastha","order":10,"name_source":[{"id":"dmrc-inderlok","title":"DMRC: influence zone of the Inderlok – Indraprastha corridor (map page and its KML file)","url":"https://influencezone.delhimetrorail.com/inderlok.html"},{"id":"pib2024","title":"PIB, 13 March 2024: Cabinet approves two corridors of Delhi Metro Phase-IV projects namely (i) Lajpat Nagar to Saket G-Block and (ii) Inderlok to Indraprastha","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2014128"}],"position_source":"DMRC's influence-zone map (INDRAPRASTHA)","confidence":"official","chainage_km":11.288,"interchange":["Blue Line"],"note":"an interchange (pib2024; the line it meets: tmrg2024)"}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.2357544,28.5707],[77.2360679,28.5706232],[77.2358071,28.5701283],[77.2348106,28.5683887],[77.2347064,28.5681861],[77.2345422,28.5678664],[77.2343746,28.5673434],[77.2341222,28.5658868],[77.2340059,28.5655455],[77.2337846,28.5649703],[77.23321,28.5639322],[77.2329909,28.5635499],[77.2328877,28.5633784],[77.2326768,28.5630038],[77.2325119,28.5627194],[77.2324964,28.5626927],[77.2317751,28.5626294],[77.2324964,28.5626927],[77.231759,28.5614211],[77.2316231,28.5611854],[77.23149,28.5609546],[77.2313761,28.5608285],[77.2311751,28.5605818],[77.2310918,28.560443],[77.2308076,28.5599109],[77.2306652,28.5594828],[77.2305701,28.5592189],[77.2300335,28.5580406],[77.2293984,28.5565712],[77.2288118,28.5553012],[77.2288071,28.555291],[77.2286693,28.5549928],[77.2285683,28.5547741],[77.2283988,28.5544072],[77.2280277,28.5546309],[77.2283988,28.5544072],[77.228238,28.554059],[77.2281911,28.5539543],[77.2281546,28.5538606],[77.2281156,28.5534913],[77.2281083,28.5534223],[77.2281144,28.5533409],[77.2281173,28.5533015],[77.2284034,28.5494664],[77.228494,28.5488581],[77.2286369,28.5484424],[77.2286945,28.5482748],[77.2287432,28.5481703],[77.2287911,28.5480403],[77.2289283,28.5477586],[77.2290578,28.5474679],[77.2294822,28.5465148],[77.229656,28.5461486],[77.2299191,28.5456481],[77.2306971,28.5439793],[77.2314801,28.5422997],[77.2316021,28.5420381],[77.2317403,28.5417447],[77.2318721,28.5414522],[77.2319571,28.5412636],[77.2320079,28.5410568],[77.2320775,28.5405825],[77.2320831,28.5403933],[77.2321002,28.5398104],[77.2320285,28.5398086],[77.2316093,28.5398841],[77.2320285,28.5398086],[77.2321002,28.5398104],[77.2320861,28.539318],[77.2320281,28.537345],[77.2319757,28.5354769],[77.2319515,28.5346332],[77.2319222,28.5339705],[77.2319166,28.5334577],[77.2319145,28.5333907],[77.2319064,28.5330627],[77.2319133,28.5329584],[77.2319081,28.5328494],[77.2318945,28.5325611],[77.2318813,28.5321711],[77.2319022,28.5315658],[77.2318852,28.5310426],[77.2318377,28.5295764],[77.231364,28.5300158],[77.2318377,28.5295764],[77.2318311,28.5291973],[77.2318053,28.5290014],[77.2317319,28.5287994],[77.2315753,28.5284962],[77.2314947,28.5282832],[77.2314415,28.5281426],[77.2312741,28.5277001],[77.2312216,28.5275614],[77.2311558,28.5275657],[77.2311111,28.5275687],[77.2305496,28.5276014],[77.2300826,28.5276286],[77.2296708,28.5276525],[77.2295302,28.5276607],[77.2287776,28.5277166],[77.2286823,28.5277237],[77.2284387,28.5277418],[77.2283671,28.5277471],[77.2280298,28.5277721],[77.2279477,28.5277793],[77.2271739,28.5278468],[77.2270568,28.527857],[77.2267295,28.5278855],[77.2257556,28.5279587],[77.2256257,28.5279725],[77.2254892,28.5279653],[77.2253334,28.5279339],[77.2252325,28.5279109],[77.2248313,28.5278193],[77.2244637,28.5277353],[77.2239758,28.5276239],[77.223927,28.5276128],[77.223781,28.527977],[77.2220833,28.5229608],[77.2182186,28.5173464]]},"properties":{"metro_line":"dmrc-p4-lajpat-nagar-saket","line":"lajpat-nagar-saket","agency":"DMRC","corridor":"delhi-metro-phase4-lines","corridor_name":"Lajpat Nagar – Saket G-Block","feature":"segment","piece":1,"kind":"estimate","from":"Lajpat Nagar","to":"Saket G Block","source":"our estimate","structure":"elevated","estimated":true,"basis":"estimate","drawn_km":7.598}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.2357544,28.5707]},"properties":{"metro_line":"dmrc-p4-lajpat-nagar-saket","line":"lajpat-nagar-saket","agency":"DMRC","corridor":"delhi-metro-phase4-lines","corridor_name":"Lajpat Nagar – Saket G-Block","feature":"station","name":"Lajpat Nagar","order":1,"name_source":[{"id":"dmrc-saket","title":"DMRC: influence zone of the Saket G Block – Lajpat Nagar corridor (map page and its KML file)","url":"https://influencezone.delhimetrorail.com/saket.html"},{"id":"pib2024","title":"PIB, 13 March 2024: Cabinet approves two corridors of Delhi Metro Phase-IV projects namely (i) Lajpat Nagar to Saket G-Block and (ii) Inderlok to Indraprastha","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2014128"}],"position_source":"DMRC's influence-zone map (LAJPAT NAGAR)","confidence":"official","chainage_km":0.0,"interchange":["Violet Line","Pink Line"],"note":"an interchange (pib2024; the line it meets: tmrg2024)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.2317751,28.5626294]},"properties":{"metro_line":"dmrc-p4-lajpat-nagar-saket","line":"lajpat-nagar-saket","agency":"DMRC","corridor":"delhi-metro-phase4-lines","corridor_name":"Lajpat Nagar – Saket G-Block","feature":"station","name":"Andrews Ganj","order":2,"name_source":[{"id":"dmrc-saket","title":"DMRC: influence zone of the Saket G Block – Lajpat Nagar corridor (map page and its KML file)","url":"https://influencezone.delhimetrorail.com/saket.html"}],"position_source":"DMRC's influence-zone map (ANDREWS GANJ)","confidence":"official","chainage_km":1.053,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.2280277,28.5546309]},"properties":{"metro_line":"dmrc-p4-lajpat-nagar-saket","line":"lajpat-nagar-saket","agency":"DMRC","corridor":"delhi-metro-phase4-lines","corridor_name":"Lajpat Nagar – Saket G-Block","feature":"station","name":"Greater Kailash-1","order":3,"name_source":[{"id":"dmrc-saket","title":"DMRC: influence zone of the Saket G Block – Lajpat Nagar corridor (map page and its KML file)","url":"https://influencezone.delhimetrorail.com/saket.html"},{"id":"tmrg2024","title":"The Metro Rail Guy, 13 March 2024: Delhi Metro's Lajpat Nagar – Saket & Inderlok – Indraprastha Lines Approved by Central Govt","url":"https://themetrorailguy.com/2024/03/13/delhi-metros-lajpat-nagar-saket-inderlok-indraprastha-lines-approved-by-central-govt/"}],"position_source":"DMRC's influence-zone map (G.K. 1)","confidence":"official","chainage_km":2.175,"interchange":[],"note":"\"G.K. 1\" on DMRC's map; the full name as The Metro Rail Guy gives it"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.2316093,28.5398841]},"properties":{"metro_line":"dmrc-p4-lajpat-nagar-saket","line":"lajpat-nagar-saket","agency":"DMRC","corridor":"delhi-metro-phase4-lines","corridor_name":"Lajpat Nagar – Saket G-Block","feature":"station","name":"Chirag Dilli","order":4,"name_source":[{"id":"dmrc-saket","title":"DMRC: influence zone of the Saket G Block – Lajpat Nagar corridor (map page and its KML file)","url":"https://influencezone.delhimetrorail.com/saket.html"},{"id":"pib2024","title":"PIB, 13 March 2024: Cabinet approves two corridors of Delhi Metro Phase-IV projects namely (i) Lajpat Nagar to Saket G-Block and (ii) Inderlok to Indraprastha","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2014128"}],"position_source":"DMRC's influence-zone map (Chirag Delhi)","confidence":"official","chainage_km":3.96,"interchange":["Magenta Line"],"note":"an interchange (pib2024; the line it meets: tmrg2024); \"Chirag Delhi\" on DMRC's map"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.231364,28.5300158]},"properties":{"metro_line":"dmrc-p4-lajpat-nagar-saket","line":"lajpat-nagar-saket","agency":"DMRC","corridor":"delhi-metro-phase4-lines","corridor_name":"Lajpat Nagar – Saket G-Block","feature":"station","name":"Pushpa Bhawan","order":5,"name_source":[{"id":"dmrc-saket","title":"DMRC: influence zone of the Saket G Block – Lajpat Nagar corridor (map page and its KML file)","url":"https://influencezone.delhimetrorail.com/saket.html"}],"position_source":"DMRC's influence-zone map (Pushpa Bhawan)","confidence":"official","chainage_km":5.216,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.223781,28.527977]},"properties":{"metro_line":"dmrc-p4-lajpat-nagar-saket","line":"lajpat-nagar-saket","agency":"DMRC","corridor":"delhi-metro-phase4-lines","corridor_name":"Lajpat Nagar – Saket G-Block","feature":"station","name":"Saket District Center","order":6,"name_source":[{"id":"dmrc-saket","title":"DMRC: influence zone of the Saket G Block – Lajpat Nagar corridor (map page and its KML file)","url":"https://influencezone.delhimetrorail.com/saket.html"}],"position_source":"DMRC's influence-zone map (Saket District Center)","confidence":"official","chainage_km":6.286,"interchange":[],"note":"\"Saket District Court\" in The Metro Rail Guy's list (tmrg2024)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.2220833,28.5229608]},"properties":{"metro_line":"dmrc-p4-lajpat-nagar-saket","line":"lajpat-nagar-saket","agency":"DMRC","corridor":"delhi-metro-phase4-lines","corridor_name":"Lajpat Nagar – Saket G-Block","feature":"station","name":"Pushp Vihar","order":7,"name_source":[{"id":"dmrc-saket","title":"DMRC: influence zone of the Saket G Block – Lajpat Nagar corridor (map page and its KML file)","url":"https://influencezone.delhimetrorail.com/saket.html"}],"position_source":"DMRC's influence-zone map (Pushp Vihar)","confidence":"official","chainage_km":6.866,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.2182186,28.5173464]},"properties":{"metro_line":"dmrc-p4-lajpat-nagar-saket","line":"lajpat-nagar-saket","agency":"DMRC","corridor":"delhi-metro-phase4-lines","corridor_name":"Lajpat Nagar – Saket G-Block","feature":"station","name":"Saket G Block","order":8,"name_source":[{"id":"pib2024","title":"PIB, 13 March 2024: Cabinet approves two corridors of Delhi Metro Phase-IV projects namely (i) Lajpat Nagar to Saket G-Block and (ii) Inderlok to Indraprastha","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2014128"}],"position_source":"OpenStreetMap node/5215706162 (construction/station, named “Saket G Block”)","confidence":"osm","chainage_km":7.593,"interchange":["Golden Line"],"note":"an interchange (pib2024); not on DMRC's map: placed at OpenStreetMap's \"Saket G Block\" station node"}}
+ ]
+}

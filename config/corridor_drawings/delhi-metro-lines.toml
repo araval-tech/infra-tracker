@@ -1,9 +1,10 @@
 # Delhi Metro lines being built, mapped station by station (src/infra_tracker/corridor_mapped.py), the way the owner
 # approved for the Golden Line (config/corridor_drawings/delhi-golden-line.toml). Approved by the owner on 9 December
-# 2026 ("Go"); Tughlakabad – Kalindi Kunj stays held (its length check fails, +25 %).
+# 2026 ("Go"). Tughlakabad – Kalindi Kunj stays held: redrawn from Sarita Vihar Depot on 10 December 2026, it is
+# -24.7 % against the official 3.9 km (from Tughlakabad it was +25 %).
 #
-# Not here yet: Lajpat Nagar – Saket G Block and Inderlok – Indraprastha. The Cabinet release (PIB, 13 March 2024)
-# names only their interchanges; no official full station list is in the sources we hold.
+# Lajpat Nagar – Saket G Block and Inderlok – Indraprastha are in delhi-metro-phase4-lines.toml (DMRC's influence-zone
+# maps name and place their stations); the Pink Line's Majlis Park – Maujpur extension in delhi-metro-pink-ext.toml.
 id = "delhi-metro-lines"
 title = "Delhi Metro lines being built, station by station"
 city = "Delhi"
@@ -26,6 +27,14 @@ id = "pib-5a"
 title = "PIB, 24 December 2025: Cabinet approves three new corridors as part of Delhi Metro's Phase V (A) Project"
 url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2208096"
 where = "\"R.K Ashram Marg to Indraprastha (9.913 Kms), 2. Aerocity to IGD Airport T-1 (2.263 kms) 3. Tughlakabad to Kalindi Kunj (3.9 kms) ... The stations, which shall come up on the RK Ashram Marg - Indraprastha section are: R.K Ashram Marg, Shivaji Stadium, Central Secretariat, Kartavya Bhawan, India Gate, War Memorial - High Court, Baroda House, Bharat Mandapam, and Indraprastha. The stations on the Tughlakabad – Kalindi Kunj section will be Sarita Vihar Depot, Madanpur Khadar, and Kalindi Kunj, while the Aerocity station will be connected further with the IGD T-1 station.\""
+
+[[sources]]
+id = "tmrg-p5"
+title = "The Metro Rail Guy: Delhi Metro Phase 5 – Information, Route Maps, Tenders & Updates (page last updated 3 January 2026)"
+date = "2026-01-03"
+url = "https://themetrorailguy.com/delhi-metro-phase-5-information-route-maps-tenders-updates/"
+tier = "specialist"
+where = "\"Line-10 – Golden Line: Sarita Vihar Depot – Kalindi Kunj\", \"Length: 3.9 km\", \"Type: Elevated\", \"Station Names: Sarita Vihar Depot, Madanpur Khadar, and Kalindi Kunj (new station box)\""
 
 [[sources]]
 id = "t-d2c04"
@@ -137,15 +146,19 @@ source = ["t-ec06"]
 id = "tughlakabad-kalindi-kunj"
 name = "Golden Line extension: Tughlakabad – Kalindi Kunj"
 metro_line = "dmrc-golden-ext-kalindi-kunj"
-# held: drawn 4.87 km against the official 3.9 km (+25 %), probably because the Golden Line's own tracks already reach
-# Sarita Vihar Depot; an open question with the owner
+# Redrawn 10 December 2026 from the Sarita Vihar Depot station, not from Tughlakabad: the Cabinet's three stations
+# (Sarita Vihar Depot, Madanpur Khadar, Kalindi Kunj) are its "03 stations ... elevated", and The Metro Rail Guy's
+# Phase 5 page gives the 3.9 km as "Sarita Vihar Depot – Kalindi Kunj", elevated. The Golden Line's own works
+# (DC-26: ramp and remodelling of the Sarita Vihar Depot) already take it from Tughlakabad into the depot.
+# Still held: drawn 2.94 km from the depot against the official 3.9 km (-24.7 %), as the earlier drawing from
+# Tughlakabad was +25 %: the 3.9 km starts somewhere between the two (probably where the Golden Line enters the depot),
+# and no source we hold places that start or the depot station. An open question with the owner.
 publish = false
 official_km = 3.9
 km_source = "pib-5a"
-structure = "underground"
+structure = "elevated"
 stations = [
-  { name = "Tughlakabad", source = "pib-5a", near = "node/1835677720", note = "placed from the Violet Line's Tughlakabad station, as on the Golden Line" },
-  { name = "Sarita Vihar Depot", source = "pib-5a", near = "way/158400679", note = "placed at the Sarita Vihar depot on OpenStreetMap" },
+  { name = "Sarita Vihar Depot", source = "pib-5a", near = "way/158400679", note = "placed at the Sarita Vihar depot on OpenStreetMap (where in the depot the station stands is not in any source we hold)" },
   { name = "Madanpur Khadar", source = "pib-5a", near = "node/2716596288" },
   { name = "Kalindi Kunj", source = "pib-5a", near = "node/2833058718", note = "placed from the Magenta Line's Kalindi Kunj station on OpenStreetMap" },
 ]

@@ -1,0 +1,63 @@
+# Delhi Metro Pink Line extension, Majlis Park – Maujpur-Babarpur (Phase IV, open), mapped station by station
+# (src/infra_tracker/corridor_mapped.py): a PROPOSAL, held back (`publish = false`).
+#
+# The extension runs, so its line is OpenStreetMap's finished track (solid), not an estimate: the Pink Line's ways from
+# Majlis Park to Maujpur-Babarpur, the stretch the route relations of the whole Pink Line (8241298, 8242437) already
+# run through. metro_osm gives the extension nothing, as its parent-extension rule keeps only the ways the parent's
+# relations lack (corridors handover, #71). This drawing is one way to split it: by the extension's end stations, so
+# the extension's page shows only its own 13.6 km while the Pink Line's page keeps the whole ring. How to split the
+# extension from the rest of the Pink Line is the owner's question, so the line stays held until the owner decides.
+#
+# Names and order: The Metro Rail Guy's Delhi Metro Phase 4 page (no official station list in the sources we hold;
+# the Prime Minister's opening release names the areas served). Positions: OpenStreetMap's station nodes of the
+# running line, matched by hand (three carry the names the stations opened with: Burari, Jagatpur - Wazirabad,
+# Nanaksar - Sonia Vihar).
+id = "delhi-metro-pink-ext"
+title = "Delhi Metro Pink Line extension (Majlis Park – Maujpur), station by station"
+city = "Delhi"
+area = "ncr"
+system = "delhi-metro"
+agency = "The Metro Rail Guy"
+method = "stations"
+names_credit = "The Metro Rail Guy (his Delhi Metro Phase 4 page)"
+out = "data/corridors/delhi-metro-pink-ext.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "tmrg-p4"
+title = "The Metro Rail Guy: Delhi Metro Phase 4 – Information, Route Maps, Tenders & Updates (page last updated 24 December 2025)"
+date = "2025-12-24"
+url = "https://themetrorailguy.com/delhi-metro-phase-4-information-map/"
+tier = "specialist"
+where = "\"Line-7 – Pink Line Extension: Mukundpur – Maujpur\", \"Length: 12.558 km\", \"Number of Stations: 10\", \"Station Names: Majlis Park, Burari Crossing, Jharoda Majra, Jagatpur Village, Soorghat, Sonia Vihar, Khajuri Khas, Bhajanpura, Yamuna Vihar and Maujpur-Babarpur\""
+
+[[sources]]
+id = "pib2026"
+title = "PIB, 6 March 2026: PM to inaugurate and lay the foundation stone of multiple development projects worth around ₹33,500 crore in Delhi on 8th March"
+date = "2026-03-06"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2236008"
+where = "\"the Majlis Park-Maujpur Babarpur (Pink Line) corridor of around 12.3 km\"; \"The new connectivity will benefit several areas of Delhi including Burari, Jagatpur-Wazirabad, Khajuri Khas, Bhajanpura, Yamuna Vihar ...\""
+
+[[lines]]
+id = "majlis-park-maujpur"
+name = "Pink Line extension: Majlis Park – Maujpur-Babarpur"
+metro_line = "dmrc-pink-ext-majlis-maujpur"
+publish = false     # a proposal: how the extension is split from the Pink Line is the owner's question
+official_km = 12.3
+km_source = "pib2026"
+# the Pink Line's finished track from Majlis Park to Maujpur-Babarpur (one track; the relation's other direction runs
+# beside it)
+osm_ways = [661827638, 1183304781, 364876209, 1181394345, 1181485297, 538930434, 1184476784]
+structure = "elevated"
+stations = [
+  { name = "Majlis Park", source = ["tmrg-p4"], osm = "node/6196100475", note = "the Pink Line's station before the extension opened (its end then)" },
+  { name = "Burari Crossing", source = ["tmrg-p4"], osm = "node/5215706767", note = "\"Burari\" on OpenStreetMap and in the opening release (pib2026)" },
+  { name = "Jharoda Majra", source = ["tmrg-p4"], osm = "node/13628489720" },
+  { name = "Jagatpur Village", source = ["tmrg-p4"], osm = "node/5215706768", note = "\"Jagatpur - Wazirabad\" on OpenStreetMap; \"Jagatpur-Wazirabad\" in the opening release (pib2026)" },
+  { name = "Soorghat", source = ["tmrg-p4"], osm = "node/5215706793" },
+  { name = "Sonia Vihar", source = ["tmrg-p4"], osm = "node/13628489714", note = "\"Nanaksar - Sonia Vihar\" on OpenStreetMap" },
+  { name = "Khajuri Khas", source = ["tmrg-p4"], osm = "node/5215706769" },
+  { name = "Bhajanpura", source = ["tmrg-p4"], osm = "node/5215706782" },
+  { name = "Yamuna Vihar", source = ["tmrg-p4"], osm = "node/5215706770" },
+  { name = "Maujpur-Babarpur", source = ["tmrg-p4"], osm = "node/6049373294", note = "the Pink Line's station before the extension opened" },
+]

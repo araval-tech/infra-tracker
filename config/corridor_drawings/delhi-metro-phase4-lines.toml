@@ -1,0 +1,93 @@
+# Delhi Metro's two Phase IV corridors approved in March 2024, Inderlok – Indraprastha and Lajpat Nagar – Saket
+# G-Block, mapped station by station (src/infra_tracker/corridor_mapped.py) under the owner's decision of 10 December
+# 2026 to draw our own routes for the 21 lines the map lacked (#68).
+#
+# Names and positions: DMRC's own influence-zone maps of the two corridors (a KML file per corridor that DMRC's
+# influence-zone pages load: one point per station and the zone around the alignment), found through The Metro Rail
+# Guy's post of 13 March 2024, which links both pages; the Union Cabinet's release names the interchanges and Saket G
+# Block, which DMRC's map leaves out. Station points are taken from DMRC's file as they are (official positions); the
+# zone around the alignment is not used. Saket G Block is at OpenStreetMap's node of that name.
+#
+# Lines: our own estimate through the official station points (dashed): a smooth curve for the underground
+# Inderlok – Indraprastha line, the wide-road viaduct routing for the elevated Lajpat Nagar – Saket G-Block line.
+# OpenStreetMap's proposed ways of both corridors follow an older alignment in places (DMRC's Indira Gandhi Stadium
+# station is 560 m from it, Pushp Vihar 440 m), so they are not used.
+id = "delhi-metro-phase4-lines"
+title = "Delhi Metro Phase IV corridors of 2024, station by station"
+city = "Delhi"
+area = "ncr"
+system = "delhi-metro"
+agency = "DMRC"
+method = "stations"
+names_credit = "DMRC (its influence-zone maps) and the Union Cabinet; found through The Metro Rail Guy"
+out = "data/corridors/delhi-metro-phase4-lines.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "pib2024"
+title = "PIB, 13 March 2024: Cabinet approves two corridors of Delhi Metro Phase-IV projects namely (i) Lajpat Nagar to Saket G-Block and (ii) Inderlok to Indraprastha"
+date = "2024-03-13"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2014128"
+where = "\"Inderlok - Indraprastha 12.377 km\", \"Lajpat Nagar - Saket G Block 8.385 km\"; \"The Lajpat Nagar - Saket G Block corridor will be entirely elevated and will have eight stations\"; Inderlok – Indraprastha: 11.349 km underground and 1.028 km elevated, 10 stations; \"Eight new interchange stations will come up on these corridors at Inderlok, Nabi Karim, New Delhi, Delhi Gate, Indraprastha, Lajpat Nagar, Chirag Dilli and Saket G Block.\""
+
+[[sources]]
+id = "dmrc-inderlok"
+title = "DMRC: influence zone of the Inderlok – Indraprastha corridor (map page and its KML file)"
+date = "2026-12-10"
+url = "https://influencezone.delhimetrorail.com/inderlok.html"
+where = "the page loads https://influencezone.delhimetrorail.com/inderlok.kml (read 10 December 2026): station points INDERLOK STATION, DAYA BASTI, SARAI ROHILLA, AJMAL KHAN PARK, NABI KARIM, NEW DELHI, LNJP HOSPITAL, DELHI GATE, INDIRA GANDHI STADIUM, INDRAPRASTHA, and the influence zone around the alignment"
+
+[[sources]]
+id = "dmrc-saket"
+title = "DMRC: influence zone of the Saket G Block – Lajpat Nagar corridor (map page and its KML file)"
+date = "2026-12-10"
+url = "https://influencezone.delhimetrorail.com/saket.html"
+where = "the page loads http://influencezone.delhimetrorail.com/saket_to_lajpat.kml (\"Saket G block to Lajpat Nagar\", read 10 December 2026): station points LAJPAT NAGAR, ANDREWS GANJ, G.K. 1, Chirag Delhi, Pushpa Bhawan, Pushp Vihar, Saket District Center, and the influence zone around the alignment (no point for Saket G Block)"
+
+[[sources]]
+id = "tmrg2024"
+title = "The Metro Rail Guy, 13 March 2024: Delhi Metro's Lajpat Nagar – Saket & Inderlok – Indraprastha Lines Approved by Central Govt"
+date = "2024-03-13"
+url = "https://themetrorailguy.com/2024/03/13/delhi-metros-lajpat-nagar-saket-inderlok-indraprastha-lines-approved-by-central-govt/"
+tier = "specialist"
+where = "links DMRC's alignment pages for both lines (influencezone.delhimetrorail.com/inderlok.html and /saket.html); lists the eight elevated stations \"Saket-G Block, Pushp Vihar, Saket District Court, Pushpa Bhawan, Chirag Dilli (interchange with Magenta Line) Greater Kailash-1, Andrews Ganj and Lajpat Nagar\""
+
+# ---------------------------------------------------------------------------------------------------------------------
+[[lines]]
+id = "inderlok-indraprastha"
+name = "Green Line extension: Inderlok – Indraprastha"
+metro_line = "dmrc-p4-inderlok-indraprastha"
+official_km = 12.377
+km_source = "pib2024"
+structure = "underground"
+stations = [
+  { name = "Inderlok", source = ["dmrc-inderlok", "pib2024"], lonlat = [77.1684912, 28.6716867], position_source = "DMRC's influence-zone map (INDERLOK STATION)", interchange = ["Red Line"], note = "an interchange (pib2024; the line it meets: tmrg2024); the elevated stretch (1.028 km, pib2024) is at this end, where the Green Line's viaduct ends today" },
+  { name = "Daya Basti", source = ["dmrc-inderlok"], lonlat = [77.1837275, 28.666171], position_source = "DMRC's influence-zone map (DAYA BASTI)" },
+  { name = "Sarai Rohilla", source = ["dmrc-inderlok"], lonlat = [77.1849293, 28.6588127], position_source = "DMRC's influence-zone map (SARAI ROHILLA)" },
+  { name = "Ajmal Khan Park", source = ["dmrc-inderlok"], lonlat = [77.2023454, 28.6511514], position_source = "DMRC's influence-zone map (AJMAL KHAN PARK)" },
+  { name = "Nabi Karim", source = ["dmrc-inderlok", "pib2024"], lonlat = [77.2116564, 28.6524578], position_source = "DMRC's influence-zone map (NABI KARIM)", interchange = ["Magenta Line"], note = "an interchange (pib2024; the line it meets: tmrg2024)" },
+  { name = "New Delhi", source = ["dmrc-inderlok", "pib2024"], lonlat = [77.225843, 28.6432297], position_source = "DMRC's influence-zone map (NEW DELHI)", interchange = ["Yellow Line", "Airport Express"], note = "an interchange (pib2024; the line it meets: tmrg2024)" },
+  { name = "LNJP Hospital", source = ["dmrc-inderlok"], lonlat = [77.2356686, 28.6401806], position_source = "DMRC's influence-zone map (LNJP HOSPITAL)" },
+  { name = "Delhi Gate", source = ["dmrc-inderlok", "pib2024"], lonlat = [77.2425227, 28.6397785], position_source = "DMRC's influence-zone map (DELHI GATE)", interchange = ["Violet Line"], note = "an interchange (pib2024; the line it meets: tmrg2024)" },
+  { name = "Indira Gandhi Stadium", source = ["dmrc-inderlok"], lonlat = [77.2525794, 28.63076], position_source = "DMRC's influence-zone map (INDIRA GANDHI STADIUM)" },
+  { name = "Indraprastha", source = ["dmrc-inderlok", "pib2024"], lonlat = [77.2487875, 28.621717], position_source = "DMRC's influence-zone map (INDRAPRASTHA)", interchange = ["Blue Line"], note = "an interchange (pib2024; the line it meets: tmrg2024)" },
+]
+
+# ---------------------------------------------------------------------------------------------------------------------
+[[lines]]
+id = "lajpat-nagar-saket"
+name = "Lajpat Nagar – Saket G-Block"
+metro_line = "dmrc-p4-lajpat-nagar-saket"
+official_km = 8.385
+km_source = "pib2024"
+structure = "elevated"
+stations = [
+  { name = "Lajpat Nagar", source = ["dmrc-saket", "pib2024"], lonlat = [77.2357544, 28.5707], position_source = "DMRC's influence-zone map (LAJPAT NAGAR)", interchange = ["Violet Line", "Pink Line"], note = "an interchange (pib2024; the line it meets: tmrg2024)" },
+  { name = "Andrews Ganj", source = ["dmrc-saket"], lonlat = [77.2317751, 28.5626294], position_source = "DMRC's influence-zone map (ANDREWS GANJ)" },
+  { name = "Greater Kailash-1", source = ["dmrc-saket", "tmrg2024"], lonlat = [77.2280277, 28.5546309], position_source = "DMRC's influence-zone map (G.K. 1)", note = "\"G.K. 1\" on DMRC's map; the full name as The Metro Rail Guy gives it" },
+  { name = "Chirag Dilli", source = ["dmrc-saket", "pib2024"], lonlat = [77.2316093, 28.5398841], position_source = "DMRC's influence-zone map (Chirag Delhi)", interchange = ["Magenta Line"], note = "an interchange (pib2024; the line it meets: tmrg2024); \"Chirag Delhi\" on DMRC's map" },
+  { name = "Pushpa Bhawan", source = ["dmrc-saket"], lonlat = [77.231364, 28.5300158], position_source = "DMRC's influence-zone map (Pushpa Bhawan)" },
+  { name = "Saket District Center", source = ["dmrc-saket"], lonlat = [77.223781, 28.527977], position_source = "DMRC's influence-zone map (Saket District Center)", note = "\"Saket District Court\" in The Metro Rail Guy's list (tmrg2024)" },
+  { name = "Pushp Vihar", source = ["dmrc-saket"], lonlat = [77.2220833, 28.5229608], position_source = "DMRC's influence-zone map (Pushp Vihar)" },
+  { name = "Saket G Block", source = ["pib2024"], osm = "node/5215706162", interchange = ["Golden Line"], note = "an interchange (pib2024); not on DMRC's map: placed at OpenStreetMap's \"Saket G Block\" station node" },
+]

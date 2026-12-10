@@ -1,0 +1,172 @@
+{
+ "type": "FeatureCollection",
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "estimated": true,
+ "method": "stations",
+ "spec": "config/corridor_drawings/delhi-metro-pink-ext.toml",
+ "names_credit": "The Metro Rail Guy (his Delhi Metro Phase 4 page)",
+ "lines": [
+  {
+   "id": "majlis-park-maujpur",
+   "metro_line": "dmrc-pink-ext-majlis-maujpur",
+   "name": "Pink Line extension: Majlis Park – Maujpur-Babarpur",
+   "official_km": 12.3,
+   "km_source": [
+    "pib2026"
+   ],
+   "drawn_km": 13.362,
+   "diff_pct": 8.6,
+   "check": "ok",
+   "km_by_kind": {
+    "track": 13.361
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Majlis Park",
+     "role": "station",
+     "name_source": [
+      "tmrg-p4"
+     ],
+     "position_source": "OpenStreetMap node/6196100475 (station/subway, named “Majlis Park”)",
+     "confidence": "osm",
+     "chainage_km": 0.0,
+     "off_line_m": 13
+    },
+    {
+     "order": 2,
+     "name": "Burari Crossing",
+     "role": "station",
+     "name_source": [
+      "tmrg-p4"
+     ],
+     "position_source": "OpenStreetMap node/5215706767 (station/subway, named “Burari”)",
+     "confidence": "osm",
+     "chainage_km": 2.363,
+     "off_line_m": 2
+    },
+    {
+     "order": 3,
+     "name": "Jharoda Majra",
+     "role": "station",
+     "name_source": [
+      "tmrg-p4"
+     ],
+     "position_source": "OpenStreetMap node/13628489720 (station/subway, named “Jharoda Majra”)",
+     "confidence": "osm",
+     "chainage_km": 3.851,
+     "off_line_m": 7
+    },
+    {
+     "order": 4,
+     "name": "Jagatpur Village",
+     "role": "station",
+     "name_source": [
+      "tmrg-p4"
+     ],
+     "position_source": "OpenStreetMap node/5215706768 (station/subway, named “Jagatpur - Wazirabad”)",
+     "confidence": "osm",
+     "chainage_km": 4.943,
+     "off_line_m": 2
+    },
+    {
+     "order": 5,
+     "name": "Soorghat",
+     "role": "station",
+     "name_source": [
+      "tmrg-p4"
+     ],
+     "position_source": "OpenStreetMap node/5215706793 (station/subway, named “Soorghat”)",
+     "confidence": "osm",
+     "chainage_km": 6.334,
+     "off_line_m": 8
+    },
+    {
+     "order": 6,
+     "name": "Sonia Vihar",
+     "role": "station",
+     "name_source": [
+      "tmrg-p4"
+     ],
+     "position_source": "OpenStreetMap node/13628489714 (station/subway, named “Nanaksar - Sonia Vihar”)",
+     "confidence": "osm",
+     "chainage_km": 8.027,
+     "off_line_m": 5
+    },
+    {
+     "order": 7,
+     "name": "Khajuri Khas",
+     "role": "station",
+     "name_source": [
+      "tmrg-p4"
+     ],
+     "position_source": "OpenStreetMap node/5215706769 (station/subway, named “Khajuri Khas”)",
+     "confidence": "osm",
+     "chainage_km": 9.26,
+     "off_line_m": 5
+    },
+    {
+     "order": 8,
+     "name": "Bhajanpura",
+     "role": "station",
+     "name_source": [
+      "tmrg-p4"
+     ],
+     "position_source": "OpenStreetMap node/5215706782 (station/subway, named “Bhajanpura”)",
+     "confidence": "osm",
+     "chainage_km": 10.08,
+     "off_line_m": 2
+    },
+    {
+     "order": 9,
+     "name": "Yamuna Vihar",
+     "role": "station",
+     "name_source": [
+      "tmrg-p4"
+     ],
+     "position_source": "OpenStreetMap node/5215706770 (station/subway, named “Yamuna Vihar”)",
+     "confidence": "osm",
+     "chainage_km": 11.518,
+     "off_line_m": 3
+    },
+    {
+     "order": 10,
+     "name": "Maujpur-Babarpur",
+     "role": "station",
+     "name_source": [
+      "tmrg-p4"
+     ],
+     "position_source": "OpenStreetMap node/6049373294 (station/subway, named “Maujpur-Babarpur”)",
+     "confidence": "osm",
+     "chainage_km": 13.357,
+     "off_line_m": 18
+    }
+   ]
+  }
+ ],
+ "features": [
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.18181,28.724518],[77.181816,28.724605],[77.181871,28.725462],[77.181878,28.725621],[77.1819,28.72583],[77.181937,28.726041],[77.182014,28.726447],[77.182044,28.726645],[77.182202,28.727426],[77.182235,28.727614],[77.182267,28.72792],[77.182299,28.728518],[77.18232,28.728856],[77.182333,28.728982],[77.182353,28.729108],[77.182384,28.729251],[77.182422,28.729385],[77.182474,28.729528],[77.182524,28.729649],[77.182585,28.729773],[77.182659,28.729901],[77.18273,28.730016],[77.182777,28.730085],[77.182846,28.730182],[77.182919,28.730273],[77.183014,28.73038],[77.183137,28.730504],[77.183259,28.730605],[77.183375,28.730698],[77.183484,28.730778],[77.183678,28.730897],[77.183852,28.730992],[77.183989,28.731052],[77.184133,28.731106],[77.184439,28.731197],[77.184731,28.731244],[77.184991,28.731253],[77.185236,28.731237],[77.185515,28.731186],[77.186537,28.730927],[77.187355,28.730711],[77.1879,28.730563],[77.191687,28.729639],[77.19192,28.729587],[77.192119,28.729559],[77.192291,28.729544],[77.192443,28.729537],[77.192588,28.729535],[77.19291,28.729547],[77.193184,28.729573],[77.193433,28.72962],[77.19365,28.729676],[77.193884,28.729763],[77.194136,28.729867],[77.19442,28.729984],[77.194758,28.730107],[77.195257,28.730278],[77.195445,28.73033],[77.195611,28.73037],[77.195812,28.730401],[77.196172,28.730429],[77.196545,28.730422],[77.196735,28.730403],[77.197188,28.730318],[77.197749,28.730205],[77.198478,28.730064],[77.199679,28.729829]]},"properties":{"metro_line":"dmrc-pink-ext-majlis-maujpur","line":"majlis-park-maujpur","agency":"The Metro Rail Guy","corridor":"delhi-metro-pink-ext","corridor_name":"Pink Line extension: Majlis Park – Maujpur-Babarpur","feature":"segment","piece":1,"kind":"track","from":"Majlis Park","to":"Burari Crossing","source":"OpenStreetMap contributors (finished track): ways 661827638, 1183304781, 364876209, 1181394345, 1181485297, 538930434, 1184476784","structure":null,"estimated":true,"basis":"osm","drawn_km":2.376}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.199679,28.729829],[77.199837,28.729798],[77.200302,28.729707],[77.200817,28.729601],[77.201364,28.72946],[77.20192,28.729286],[77.20244,28.729091],[77.202974,28.728872],[77.207654,28.726981],[77.208183,28.726785],[77.209038,28.726494],[77.213683,28.724905],[77.213784,28.724871]]},"properties":{"metro_line":"dmrc-pink-ext-majlis-maujpur","line":"majlis-park-maujpur","agency":"The Metro Rail Guy","corridor":"delhi-metro-pink-ext","corridor_name":"Pink Line extension: Majlis Park – Maujpur-Babarpur","feature":"segment","piece":2,"kind":"track","from":"Burari Crossing","to":"Jharoda Majra","source":"OpenStreetMap contributors (finished track): ways 661827638, 1183304781, 364876209, 1181394345, 1181485297, 538930434, 1184476784","structure":null,"estimated":true,"basis":"osm","drawn_km":1.484}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.213784,28.724871],[77.216678,28.723881],[77.217798,28.723528],[77.221821,28.722143],[77.222343,28.721958],[77.222857,28.721739],[77.223355,28.72148],[77.223944,28.721169],[77.224097,28.721088]]},"properties":{"metro_line":"dmrc-pink-ext-majlis-maujpur","line":"majlis-park-maujpur","agency":"The Metro Rail Guy","corridor":"delhi-metro-pink-ext","corridor_name":"Pink Line extension: Majlis Park – Maujpur-Babarpur","feature":"segment","piece":3,"kind":"track","from":"Jharoda Majra","to":"Jagatpur Village","source":"OpenStreetMap contributors (finished track): ways 661827638, 1183304781, 364876209, 1181394345, 1181485297, 538930434, 1184476784","structure":null,"estimated":true,"basis":"osm","drawn_km":1.092}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.224097,28.721088],[77.224874,28.720677],[77.225365,28.720383],[77.225796,28.720061],[77.226447,28.719555],[77.227048,28.719037],[77.227223,28.718809],[77.22777,28.717859],[77.227873,28.717555],[77.227929,28.71728],[77.227965,28.716887],[77.227936,28.716631],[77.227844,28.716244],[77.227617,28.715522],[77.227535,28.715267],[77.227094,28.713572],[77.226996,28.713196],[77.226921,28.712746],[77.226879,28.712304],[77.226895,28.712078],[77.227005,28.711619],[77.227338,28.710717],[77.22752,28.710282],[77.227534,28.710249],[77.227548,28.710216]]},"properties":{"metro_line":"dmrc-pink-ext-majlis-maujpur","line":"majlis-park-maujpur","agency":"The Metro Rail Guy","corridor":"delhi-metro-pink-ext","corridor_name":"Pink Line extension: Majlis Park – Maujpur-Babarpur","feature":"segment","piece":4,"kind":"track","from":"Jagatpur Village","to":"Soorghat","source":"OpenStreetMap contributors (finished track): ways 661827638, 1183304781, 364876209, 1181394345, 1181485297, 538930434, 1184476784","structure":null,"estimated":true,"basis":"osm","drawn_km":1.391}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.227548,28.710216],[77.227717,28.709813],[77.228025,28.709214],[77.228391,28.708832],[77.228919,28.708567],[77.230251,28.708355],[77.232464,28.707867],[77.233244,28.707676],[77.235484,28.70714],[77.236244,28.706965],[77.23673,28.706943],[77.237158,28.707026],[77.237712,28.707245],[77.237982,28.707411],[77.238259,28.707643],[77.238874,28.708402],[77.239165,28.70871],[77.239469,28.708917],[77.239868,28.709059],[77.240328,28.709131],[77.240798,28.709144],[77.241309,28.709105],[77.242523,28.708759],[77.242556,28.708749]]},"properties":{"metro_line":"dmrc-pink-ext-majlis-maujpur","line":"majlis-park-maujpur","agency":"The Metro Rail Guy","corridor":"delhi-metro-pink-ext","corridor_name":"Pink Line extension: Majlis Park – Maujpur-Babarpur","feature":"segment","piece":5,"kind":"track","from":"Soorghat","to":"Sonia Vihar","source":"OpenStreetMap contributors (finished track): ways 661827638, 1183304781, 364876209, 1181394345, 1181485297, 538930434, 1184476784","structure":null,"estimated":true,"basis":"osm","drawn_km":1.688}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.242556,28.708749],[77.244328,28.708244],[77.245954,28.707797],[77.247584,28.70731],[77.253636,28.705486],[77.254483,28.70522],[77.254518,28.705209]]},"properties":{"metro_line":"dmrc-pink-ext-majlis-maujpur","line":"majlis-park-maujpur","agency":"The Metro Rail Guy","corridor":"delhi-metro-pink-ext","corridor_name":"Pink Line extension: Majlis Park – Maujpur-Babarpur","feature":"segment","piece":6,"kind":"track","from":"Sonia Vihar","to":"Khajuri Khas","source":"OpenStreetMap contributors (finished track): ways 661827638, 1183304781, 364876209, 1181394345, 1181485297, 538930434, 1184476784","structure":null,"estimated":true,"basis":"osm","drawn_km":1.231}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.254518,28.705209],[77.254836,28.705109],[77.255872,28.704829],[77.257134,28.704551],[77.258391,28.704173],[77.258879,28.704045],[77.260495,28.703752],[77.262644,28.70362],[77.262692,28.703617]]},"properties":{"metro_line":"dmrc-pink-ext-majlis-maujpur","line":"majlis-park-maujpur","agency":"The Metro Rail Guy","corridor":"delhi-metro-pink-ext","corridor_name":"Pink Line extension: Majlis Park – Maujpur-Babarpur","feature":"segment","piece":7,"kind":"track","from":"Khajuri Khas","to":"Bhajanpura","source":"OpenStreetMap contributors (finished track): ways 661827638, 1183304781, 364876209, 1181394345, 1181485297, 538930434, 1184476784","structure":null,"estimated":true,"basis":"osm","drawn_km":0.821}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.262692,28.703617],[77.263128,28.70359],[77.265879,28.703371],[77.268652,28.703137],[77.270786,28.70295],[77.275917,28.702528],[77.277308,28.7024],[77.277372,28.702394]]},"properties":{"metro_line":"dmrc-pink-ext-majlis-maujpur","line":"majlis-park-maujpur","agency":"The Metro Rail Guy","corridor":"delhi-metro-pink-ext","corridor_name":"Pink Line extension: Majlis Park – Maujpur-Babarpur","feature":"segment","piece":8,"kind":"track","from":"Bhajanpura","to":"Yamuna Vihar","source":"OpenStreetMap contributors (finished track): ways 661827638, 1183304781, 364876209, 1181394345, 1181485297, 538930434, 1184476784","structure":null,"estimated":true,"basis":"osm","drawn_km":1.438}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.277372,28.702394],[77.278635,28.702279],[77.280288,28.702275],[77.280971,28.702259],[77.281304,28.702322],[77.28177,28.702372],[77.282027,28.702376],[77.282308,28.702369],[77.282613,28.70233],[77.283217,28.702153],[77.283542,28.701989],[77.283891,28.701667],[77.284065,28.701359],[77.284171,28.700861],[77.284167,28.700409],[77.284083,28.700047],[77.283895,28.699671],[77.283497,28.699129],[77.283058,28.698795],[77.282624,28.698242],[77.281312,28.695743],[77.281097,28.695317],[77.280935,28.695011],[77.280804,28.694747],[77.280627,28.694342],[77.280505,28.694081],[77.280331,28.693752],[77.280131,28.693368],[77.279824,28.692779],[77.279527,28.692149],[77.27952,28.692133]]},"properties":{"metro_line":"dmrc-pink-ext-majlis-maujpur","line":"majlis-park-maujpur","agency":"The Metro Rail Guy","corridor":"delhi-metro-pink-ext","corridor_name":"Pink Line extension: Majlis Park – Maujpur-Babarpur","feature":"segment","piece":9,"kind":"track","from":"Yamuna Vihar","to":"Maujpur-Babarpur","source":"OpenStreetMap contributors (finished track): ways 661827638, 1183304781, 364876209, 1181394345, 1181485297, 538930434, 1184476784","structure":null,"estimated":true,"basis":"osm","drawn_km":1.84}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.1818406,28.724403]},"properties":{"metro_line":"dmrc-pink-ext-majlis-maujpur","line":"majlis-park-maujpur","agency":"The Metro Rail Guy","corridor":"delhi-metro-pink-ext","corridor_name":"Pink Line extension: Majlis Park – Maujpur-Babarpur","feature":"station","name":"Majlis Park","order":1,"name_source":[{"id":"tmrg-p4","title":"The Metro Rail Guy: Delhi Metro Phase 4 – Information, Route Maps, Tenders & Updates (page last updated 24 December 2025)","url":"https://themetrorailguy.com/delhi-metro-phase-4-information-map/"}],"position_source":"OpenStreetMap node/6196100475 (station/subway, named “Majlis Park”)","confidence":"osm","chainage_km":0.0,"interchange":[],"note":"the Pink Line's station before the extension opened (its end then)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.1995697,28.7298286]},"properties":{"metro_line":"dmrc-pink-ext-majlis-maujpur","line":"majlis-park-maujpur","agency":"The Metro Rail Guy","corridor":"delhi-metro-pink-ext","corridor_name":"Pink Line extension: Majlis Park – Maujpur-Babarpur","feature":"station","name":"Burari Crossing","order":2,"name_source":[{"id":"tmrg-p4","title":"The Metro Rail Guy: Delhi Metro Phase 4 – Information, Route Maps, Tenders & Updates (page last updated 24 December 2025)","url":"https://themetrorailguy.com/delhi-metro-phase-4-information-map/"}],"position_source":"OpenStreetMap node/5215706767 (station/subway, named “Burari”)","confidence":"osm","chainage_km":2.363,"interchange":[],"note":"\"Burari\" on OpenStreetMap and in the opening release (pib2026)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.2137118,28.7249649]},"properties":{"metro_line":"dmrc-pink-ext-majlis-maujpur","line":"majlis-park-maujpur","agency":"The Metro Rail Guy","corridor":"delhi-metro-pink-ext","corridor_name":"Pink Line extension: Majlis Park – Maujpur-Babarpur","feature":"station","name":"Jharoda Majra","order":3,"name_source":[{"id":"tmrg-p4","title":"The Metro Rail Guy: Delhi Metro Phase 4 – Information, Route Maps, Tenders & Updates (page last updated 24 December 2025)","url":"https://themetrorailguy.com/delhi-metro-phase-4-information-map/"}],"position_source":"OpenStreetMap node/13628489720 (station/subway, named “Jharoda Majra”)","confidence":"osm","chainage_km":3.851,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.223995,28.7211162]},"properties":{"metro_line":"dmrc-pink-ext-majlis-maujpur","line":"majlis-park-maujpur","agency":"The Metro Rail Guy","corridor":"delhi-metro-pink-ext","corridor_name":"Pink Line extension: Majlis Park – Maujpur-Babarpur","feature":"station","name":"Jagatpur Village","order":4,"name_source":[{"id":"tmrg-p4","title":"The Metro Rail Guy: Delhi Metro Phase 4 – Information, Route Maps, Tenders & Updates (page last updated 24 December 2025)","url":"https://themetrorailguy.com/delhi-metro-phase-4-information-map/"}],"position_source":"OpenStreetMap node/5215706768 (station/subway, named “Jagatpur - Wazirabad”)","confidence":"osm","chainage_km":4.943,"interchange":[],"note":"\"Jagatpur - Wazirabad\" on OpenStreetMap; \"Jagatpur-Wazirabad\" in the opening release (pib2026)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.2274526,28.7102223]},"properties":{"metro_line":"dmrc-pink-ext-majlis-maujpur","line":"majlis-park-maujpur","agency":"The Metro Rail Guy","corridor":"delhi-metro-pink-ext","corridor_name":"Pink Line extension: Majlis Park – Maujpur-Babarpur","feature":"station","name":"Soorghat","order":5,"name_source":[{"id":"tmrg-p4","title":"The Metro Rail Guy: Delhi Metro Phase 4 – Information, Route Maps, Tenders & Updates (page last updated 24 December 2025)","url":"https://themetrorailguy.com/delhi-metro-phase-4-information-map/"}],"position_source":"OpenStreetMap node/5215706793 (station/subway, named “Soorghat”)","confidence":"osm","chainage_km":6.334,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.2425095,28.7087185]},"properties":{"metro_line":"dmrc-pink-ext-majlis-maujpur","line":"majlis-park-maujpur","agency":"The Metro Rail Guy","corridor":"delhi-metro-pink-ext","corridor_name":"Pink Line extension: Majlis Park – Maujpur-Babarpur","feature":"station","name":"Sonia Vihar","order":6,"name_source":[{"id":"tmrg-p4","title":"The Metro Rail Guy: Delhi Metro Phase 4 – Information, Route Maps, Tenders & Updates (page last updated 24 December 2025)","url":"https://themetrorailguy.com/delhi-metro-phase-4-information-map/"}],"position_source":"OpenStreetMap node/13628489714 (station/subway, named “Nanaksar - Sonia Vihar”)","confidence":"osm","chainage_km":8.027,"interchange":[],"note":"\"Nanaksar - Sonia Vihar\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.2544989,28.7052606]},"properties":{"metro_line":"dmrc-pink-ext-majlis-maujpur","line":"majlis-park-maujpur","agency":"The Metro Rail Guy","corridor":"delhi-metro-pink-ext","corridor_name":"Pink Line extension: Majlis Park – Maujpur-Babarpur","feature":"station","name":"Khajuri Khas","order":7,"name_source":[{"id":"tmrg-p4","title":"The Metro Rail Guy: Delhi Metro Phase 4 – Information, Route Maps, Tenders & Updates (page last updated 24 December 2025)","url":"https://themetrorailguy.com/delhi-metro-phase-4-information-map/"}],"position_source":"OpenStreetMap node/5215706769 (station/subway, named “Khajuri Khas”)","confidence":"osm","chainage_km":9.26,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.2626474,28.7035987]},"properties":{"metro_line":"dmrc-pink-ext-majlis-maujpur","line":"majlis-park-maujpur","agency":"The Metro Rail Guy","corridor":"delhi-metro-pink-ext","corridor_name":"Pink Line extension: Majlis Park – Maujpur-Babarpur","feature":"station","name":"Bhajanpura","order":8,"name_source":[{"id":"tmrg-p4","title":"The Metro Rail Guy: Delhi Metro Phase 4 – Information, Route Maps, Tenders & Updates (page last updated 24 December 2025)","url":"https://themetrorailguy.com/delhi-metro-phase-4-information-map/"}],"position_source":"OpenStreetMap node/5215706782 (station/subway, named “Bhajanpura”)","confidence":"osm","chainage_km":10.08,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.2773106,28.7023762]},"properties":{"metro_line":"dmrc-pink-ext-majlis-maujpur","line":"majlis-park-maujpur","agency":"The Metro Rail Guy","corridor":"delhi-metro-pink-ext","corridor_name":"Pink Line extension: Majlis Park – Maujpur-Babarpur","feature":"station","name":"Yamuna Vihar","order":9,"name_source":[{"id":"tmrg-p4","title":"The Metro Rail Guy: Delhi Metro Phase 4 – Information, Route Maps, Tenders & Updates (page last updated 24 December 2025)","url":"https://themetrorailguy.com/delhi-metro-phase-4-information-map/"}],"position_source":"OpenStreetMap node/5215706770 (station/subway, named “Yamuna Vihar”)","confidence":"osm","chainage_km":11.518,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.2796973,28.6920781]},"properties":{"metro_line":"dmrc-pink-ext-majlis-maujpur","line":"majlis-park-maujpur","agency":"The Metro Rail Guy","corridor":"delhi-metro-pink-ext","corridor_name":"Pink Line extension: Majlis Park – Maujpur-Babarpur","feature":"station","name":"Maujpur-Babarpur","order":10,"name_source":[{"id":"tmrg-p4","title":"The Metro Rail Guy: Delhi Metro Phase 4 – Information, Route Maps, Tenders & Updates (page last updated 24 December 2025)","url":"https://themetrorailguy.com/delhi-metro-phase-4-information-map/"}],"position_source":"OpenStreetMap node/6049373294 (station/subway, named “Maujpur-Babarpur”)","confidence":"osm","chainage_km":13.357,"interchange":[],"note":"the Pink Line's station before the extension opened"}}
+ ]
+}

@@ -1,0 +1,214 @@
+{
+ "type": "FeatureCollection",
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "estimated": true,
+ "method": "stations",
+ "spec": "config/corridor_drawings/kochi-metro-lines.toml",
+ "names_credit": "KMRL (its due diligence report for AIIB, 2024, and the station works contracts, 2025)",
+ "lines": [
+  {
+   "id": "phase-2",
+   "metro_line": "kmrl-phase-2",
+   "name": "Phase II (Pink): JLN Stadium – Smart City",
+   "official_km": 11.2,
+   "km_source": [
+    "apd",
+    "sddr"
+   ],
+   "drawn_km": 11.357,
+   "diff_pct": 1.4,
+   "check": "ok",
+   "km_by_kind": {
+    "estimate": 0.497,
+    "osm": 10.858
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "JLN Stadium",
+     "role": "station",
+     "name_source": [
+      "sddr",
+      "apd"
+     ],
+     "position_source": "OpenStreetMap node/4903755244 (station/subway, named “JLN Stadium”)",
+     "confidence": "osm",
+     "chainage_km": 0.0,
+     "off_line_m": 0
+    },
+    {
+     "order": 2,
+     "name": "Palarivattom Junction",
+     "role": "station",
+     "name_source": [
+      "sddr",
+      "proc2025"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/2509577615 (“Palarivattom”, place=suburb), put on the mapped line 4 m from it",
+     "confidence": "estimate",
+     "chainage_km": 0.863,
+     "off_line_m": 0
+    },
+    {
+     "order": 3,
+     "name": "Alinchuvadu",
+     "role": "station",
+     "name_source": [
+      "sddr",
+      "proc2025"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/9468204393 (“Alinchuvadu Junction”, public_transport=platform), put on the mapped line 21 m from it",
+     "confidence": "estimate",
+     "chainage_km": 1.936,
+     "off_line_m": 0
+    },
+    {
+     "order": 4,
+     "name": "Chembumukku",
+     "role": "station",
+     "name_source": [
+      "sddr",
+      "proc2025"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/4292039789 (“Chembumukku”, public_transport=platform), put on the mapped line 15 m from it",
+     "confidence": "estimate",
+     "chainage_km": 2.974,
+     "off_line_m": 0
+    },
+    {
+     "order": 5,
+     "name": "Vazhakkala",
+     "role": "station",
+     "name_source": [
+      "sddr",
+      "proc2025"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/5757830544 (“Vazhakkala”, public_transport=platform), put on the mapped line 9 m from it",
+     "confidence": "estimate",
+     "chainage_km": 3.503,
+     "off_line_m": 0
+    },
+    {
+     "order": 6,
+     "name": "Padamughal",
+     "role": "station",
+     "name_source": [
+      "sddr",
+      "proc2025"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/5757830546 (“Padamugal”, public_transport=platform), put on the mapped line 8 m from it",
+     "confidence": "estimate",
+     "chainage_km": 4.214,
+     "off_line_m": 0
+    },
+    {
+     "order": 7,
+     "name": "Civil Station Junction",
+     "role": "station",
+     "name_source": [
+      "sddr",
+      "proc2025"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/9399129070 (“Kakkanad Civil Station”, public_transport=platform), put on the mapped line 395 m from it",
+     "confidence": "estimate",
+     "chainage_km": 5.248,
+     "off_line_m": 0
+    },
+    {
+     "order": 8,
+     "name": "Cochin SEZ",
+     "role": "station",
+     "name_source": [
+      "sddr",
+      "proc2025"
+     ],
+     "position_source": "OpenStreetMap way/1288338936 (construction:railway=station, named “Cochin SEZ Metro Station”)",
+     "confidence": "osm",
+     "chainage_km": 6.459,
+     "off_line_m": 31
+    },
+    {
+     "order": 9,
+     "name": "Chittethukara",
+     "role": "station",
+     "name_source": [
+      "sddr",
+      "proc2025"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/5757830312 (“Chittethukara”, public_transport=platform), put on the mapped line 15 m from it",
+     "confidence": "estimate",
+     "chainage_km": 7.09,
+     "off_line_m": 0
+    },
+    {
+     "order": 10,
+     "name": "KINFRA Park",
+     "role": "station",
+     "name_source": [
+      "sddr",
+      "proc2025"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/1417183066 (“KINFRA International Exhibition Centre”, amenity=events_venue), put on the mapped line 113 m from it",
+     "confidence": "estimate",
+     "chainage_km": 9.041,
+     "off_line_m": 0
+    },
+    {
+     "order": 11,
+     "name": "Info Park I",
+     "role": "station",
+     "name_source": [
+      "sddr"
+     ],
+     "position_source": "OpenStreetMap node/7944686345 (station/subway, named “InfoPark I Station”)",
+     "confidence": "osm",
+     "chainage_km": 9.852,
+     "off_line_m": 4
+    },
+    {
+     "order": 12,
+     "name": "Smart City",
+     "role": "station",
+     "name_source": [
+      "sddr",
+      "apd"
+     ],
+     "position_source": "estimate: where OpenStreetMap way 1101687680 ends (the line as its contributors map it ends there)",
+     "confidence": "estimate",
+     "chainage_km": 11.353,
+     "off_line_m": 19
+    }
+   ]
+  }
+ ],
+ "features": [
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[76.2990841,10.0002723],[76.2989456,10.0002188],[76.2993246,10.0004683],[76.2994988,10.0005726],[76.299539,10.0005943],[76.2997897,10.0007332],[76.3000894,10.0009244],[76.3002161,10.0009819],[76.3003293,10.0010393],[76.3005202,10.001092],[76.3012236,10.0012509],[76.3013512,10.0012784],[76.3014608,10.001299],[76.3022868,10.0014545],[76.3027423,10.0015676],[76.3029366,10.0016148],[76.3030107,10.001682]]},"properties":{"metro_line":"kmrl-phase-2","line":"phase-2","agency":"KMRL","corridor":"kochi-metro-lines","corridor_name":"Phase II (Pink): JLN Stadium – Smart City","feature":"segment","piece":1,"kind":"estimate","from":"JLN Stadium","to":"end of OpenStreetMap way 483016323","source":"our estimate","structure":"elevated","estimated":true,"basis":"estimate","drawn_km":0.497}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[76.3030107,10.001682],[76.304049,10.001882],[76.305717,10.002245],[76.305983,10.002353],[76.306225,10.002501]]},"properties":{"metro_line":"kmrl-phase-2","line":"phase-2","agency":"KMRL","corridor":"kochi-metro-lines","corridor_name":"Phase II (Pink): JLN Stadium – Smart City","feature":"segment","piece":2,"kind":"osm","from":"end of OpenStreetMap way 483016323","to":"Palarivattom Junction","source":"OpenStreetMap contributors (works or proposal): ways 483016323, 1309309596, 1101687680","structure":null,"estimated":true,"basis":"osm","drawn_km":0.366}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[76.306225,10.002501],[76.306845,10.002879],[76.307344,10.003219],[76.307873,10.003499],[76.308332,10.003684],[76.309132,10.003994],[76.309734,10.004218],[76.310017,10.004342],[76.310646,10.004566],[76.31179,10.004879],[76.312654,10.005001],[76.313183,10.005083],[76.313698,10.005244],[76.314211,10.005416],[76.314679,10.005596],[76.315035,10.005739],[76.315304,10.005854],[76.315327,10.005874]]},"properties":{"metro_line":"kmrl-phase-2","line":"phase-2","agency":"KMRL","corridor":"kochi-metro-lines","corridor_name":"Phase II (Pink): JLN Stadium – Smart City","feature":"segment","piece":3,"kind":"osm","from":"Palarivattom Junction","to":"Alinchuvadu","source":"OpenStreetMap contributors (works or proposal): ways 483016323, 1309309596, 1101687680","structure":null,"estimated":true,"basis":"osm","drawn_km":1.073}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[76.315327,10.005874],[76.31538,10.005921],[76.315445,10.00602],[76.315469,10.006135],[76.31553,10.006732],[76.315563,10.006987],[76.315601,10.007222],[76.31586,10.00789],[76.315966,10.008162],[76.316088,10.008402],[76.316299,10.008699],[76.316497,10.008947],[76.316721,10.009133],[76.316954,10.009295],[76.317275,10.009529],[76.317594,10.009791],[76.317878,10.009906],[76.318878,10.010306],[76.319397,10.01042],[76.320229,10.010676],[76.321001,10.010941],[76.321603,10.011221],[76.321976,10.01141]]},"properties":{"metro_line":"kmrl-phase-2","line":"phase-2","agency":"KMRL","corridor":"kochi-metro-lines","corridor_name":"Phase II (Pink): JLN Stadium – Smart City","feature":"segment","piece":4,"kind":"osm","from":"Alinchuvadu","to":"Chembumukku","source":"OpenStreetMap contributors (works or proposal): ways 483016323, 1309309596, 1101687680","structure":null,"estimated":true,"basis":"osm","drawn_km":1.039}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[76.321976,10.01141],[76.322097,10.011472],[76.322658,10.011695],[76.323278,10.01189],[76.323657,10.011963],[76.324004,10.012018],[76.324432,10.012045],[76.324903,10.012127],[76.325436,10.012238],[76.325995,10.012386],[76.326285,10.012479],[76.326565,10.01251],[76.326632,10.012519]]},"properties":{"metro_line":"kmrl-phase-2","line":"phase-2","agency":"KMRL","corridor":"kochi-metro-lines","corridor_name":"Phase II (Pink): JLN Stadium – Smart City","feature":"segment","piece":5,"kind":"osm","from":"Chembumukku","to":"Vazhakkala","source":"OpenStreetMap contributors (works or proposal): ways 483016323, 1309309596, 1101687680","structure":null,"estimated":true,"basis":"osm","drawn_km":0.527}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[76.326632,10.012519],[76.327175,10.012599],[76.328158,10.012736],[76.328525,10.012828],[76.329044,10.012995],[76.329411,10.013129],[76.329829,10.013238],[76.330045,10.01331],[76.330279,10.013342],[76.33054,10.01336],[76.330931,10.013401],[76.331103,10.013426],[76.331534,10.01354],[76.332532,10.013934],[76.33289,10.014068]]},"properties":{"metro_line":"kmrl-phase-2","line":"phase-2","agency":"KMRL","corridor":"kochi-metro-lines","corridor_name":"Phase II (Pink): JLN Stadium – Smart City","feature":"segment","piece":6,"kind":"osm","from":"Vazhakkala","to":"Padamughal","source":"OpenStreetMap contributors (works or proposal): ways 483016323, 1309309596, 1101687680","structure":null,"estimated":true,"basis":"osm","drawn_km":0.71}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[76.33289,10.014068],[76.333233,10.014197],[76.33382,10.014393],[76.334258,10.014543],[76.335289,10.015044],[76.335469,10.015139],[76.335545,10.015173],[76.335611,10.015197],[76.335692,10.015208],[76.335767,10.015217],[76.335877,10.015214],[76.335959,10.015198],[76.336103,10.015171],[76.336169,10.015165],[76.337156,10.015197],[76.33742,10.015153],[76.338151,10.014938],[76.338345,10.014915],[76.338531,10.014902],[76.338818,10.015014],[76.339796,10.015487],[76.34016,10.015597],[76.340642,10.015687],[76.341078,10.015771],[76.341253,10.015809],[76.341404,10.015844],[76.341534,10.015853],[76.341675,10.015819],[76.341754,10.015749],[76.341805,10.015673]]},"properties":{"metro_line":"kmrl-phase-2","line":"phase-2","agency":"KMRL","corridor":"kochi-metro-lines","corridor_name":"Phase II (Pink): JLN Stadium – Smart City","feature":"segment","piece":7,"kind":"osm","from":"Padamughal","to":"Civil Station Junction","source":"OpenStreetMap contributors (works or proposal): ways 483016323, 1309309596, 1101687680","structure":null,"estimated":true,"basis":"osm","drawn_km":1.034}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[76.341805,10.015673],[76.341805,10.015672],[76.341836,10.015612],[76.341842,10.015561],[76.34184,10.015486],[76.341823,10.015319],[76.341761,10.014946],[76.341723,10.014592],[76.341703,10.013858],[76.341686,10.013659],[76.341694,10.013383],[76.341805,10.012581],[76.342031,10.011755],[76.342208,10.011129],[76.342419,10.010509],[76.342587,10.010121],[76.342797,10.009675],[76.342958,10.009392],[76.343427,10.008629],[76.343736,10.008161],[76.344251,10.007443],[76.345007,10.006335],[76.345418,10.005739]]},"properties":{"metro_line":"kmrl-phase-2","line":"phase-2","agency":"KMRL","corridor":"kochi-metro-lines","corridor_name":"Phase II (Pink): JLN Stadium – Smart City","feature":"segment","piece":8,"kind":"osm","from":"Civil Station Junction","to":"Cochin SEZ","source":"OpenStreetMap contributors (works or proposal): ways 483016323, 1309309596, 1101687680","structure":null,"estimated":true,"basis":"osm","drawn_km":1.212}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[76.345418,10.005739],[76.345738,10.005277],[76.346062,10.00486],[76.346776,10.004057],[76.346965,10.003861],[76.347198,10.003657],[76.347852,10.003128],[76.348876,10.002307],[76.349059,10.002153],[76.349236,10.00199],[76.349349,10.001839],[76.349433,10.001701]]},"properties":{"metro_line":"kmrl-phase-2","line":"phase-2","agency":"KMRL","corridor":"kochi-metro-lines","corridor_name":"Phase II (Pink): JLN Stadium – Smart City","feature":"segment","piece":9,"kind":"osm","from":"Cochin SEZ","to":"Chittethukara","source":"OpenStreetMap contributors (works or proposal): ways 483016323, 1309309596, 1101687680","structure":null,"estimated":true,"basis":"osm","drawn_km":0.632}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[76.349433,10.001701],[76.34949,10.001607],[76.349599,10.001359],[76.34968,10.001086],[76.349768,10.000673],[76.349901,9.999946],[76.349985,9.999573],[76.350097,9.999194],[76.350263,9.998819],[76.350442,9.998507],[76.350901,9.997683],[76.35106,9.997349],[76.35122,9.996953],[76.351277,9.996798],[76.351325,9.996701],[76.351397,9.996591],[76.351488,9.996509],[76.351599,9.996443],[76.351713,9.996394],[76.35185,9.99634],[76.351966,9.996308],[76.352087,9.996285],[76.352494,9.996252],[76.353133,9.996141],[76.353504,9.996106],[76.353889,9.996098],[76.354415,9.996118],[76.354834,9.996158],[76.355222,9.996203],[76.355506,9.996253],[76.355757,9.996315],[76.356135,9.996448],[76.35646,9.996598],[76.356796,9.99679],[76.357036,9.996964],[76.357179,9.997086],[76.357317,9.997216],[76.357453,9.99736],[76.358136,9.998114],[76.359543,9.999671],[76.360533,10.000759],[76.360998,10.00128],[76.361214,10.001545],[76.361261,10.001613]]},"properties":{"metro_line":"kmrl-phase-2","line":"phase-2","agency":"KMRL","corridor":"kochi-metro-lines","corridor_name":"Phase II (Pink): JLN Stadium – Smart City","feature":"segment","piece":10,"kind":"osm","from":"Chittethukara","to":"KINFRA Park","source":"OpenStreetMap contributors (works or proposal): ways 483016323, 1309309596, 1101687680","structure":null,"estimated":true,"basis":"osm","drawn_km":1.954}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[76.361261,10.001613],[76.361355,10.001751],[76.361488,10.001976],[76.361592,10.002196],[76.361677,10.002419],[76.361799,10.002794],[76.361876,10.00312],[76.361913,10.003481],[76.361918,10.003868],[76.36189,10.004275],[76.361816,10.005285],[76.361778,10.00553],[76.361611,10.006112],[76.361585,10.006313],[76.361598,10.006513],[76.361658,10.006699],[76.361731,10.006823],[76.361834,10.006931],[76.362313,10.007342],[76.36244,10.007495],[76.362563,10.007691],[76.362656,10.007914],[76.362722,10.008179],[76.362729,10.008211]]},"properties":{"metro_line":"kmrl-phase-2","line":"phase-2","agency":"KMRL","corridor":"kochi-metro-lines","corridor_name":"Phase II (Pink): JLN Stadium – Smart City","feature":"segment","piece":11,"kind":"osm","from":"KINFRA Park","to":"Info Park I","source":"OpenStreetMap contributors (works or proposal): ways 483016323, 1309309596, 1101687680","structure":null,"estimated":true,"basis":"osm","drawn_km":0.795}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[76.362729,10.008211],[76.362903,10.008989],[76.362973,10.009267],[76.363045,10.009469],[76.363142,10.009628],[76.363264,10.009749],[76.363448,10.009868],[76.363777,10.010016],[76.364033,10.010114],[76.365587,10.010649],[76.365762,10.010676],[76.365901,10.010656],[76.366037,10.010607],[76.366187,10.010473],[76.366572,10.009691],[76.36666,10.009447],[76.366712,10.009161],[76.366716,10.009006],[76.366695,10.008833],[76.366594,10.008226],[76.366589,10.008118],[76.366591,10.008011],[76.366607,10.00789],[76.366645,10.007767],[76.366691,10.007635],[76.366854,10.007225],[76.366966,10.006956],[76.367054,10.006805],[76.367169,10.006668],[76.367305,10.006524],[76.367454,10.00639],[76.367577,10.006314],[76.367785,10.006231],[76.367976,10.006155],[76.368076,10.006086],[76.368456,10.005696],[76.36864,10.00551],[76.368861,10.005274],[76.369466,10.004638],[76.369793,10.004295],[76.369985,10.004112],[76.370389,10.003721],[76.370693,10.003391]]},"properties":{"metro_line":"kmrl-phase-2","line":"phase-2","agency":"KMRL","corridor":"kochi-metro-lines","corridor_name":"Phase II (Pink): JLN Stadium – Smart City","feature":"segment","piece":12,"kind":"osm","from":"Info Park I","to":"Smart City","source":"OpenStreetMap contributors (works or proposal): ways 483016323, 1309309596, 1101687680","structure":null,"estimated":true,"basis":"osm","drawn_km":1.516}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[76.2990841,10.0002723]},"properties":{"metro_line":"kmrl-phase-2","line":"phase-2","agency":"KMRL","corridor":"kochi-metro-lines","corridor_name":"Phase II (Pink): JLN Stadium – Smart City","feature":"station","name":"JLN Stadium","order":1,"name_source":[{"id":"sddr","title":"KMRL: Social Due Diligence Report for Kochi Metro Phase 2, JLN Stadium to Info Park (January 2024, R0), disclosed by AIIB","url":"https://www.aiib.org/en/projects/details/2023/_download/India/20240124-SDDR-AIIB-PHASE-2-R0-FIRST-ISSUE-WITH-ANNEXURE.pdf"},{"id":"apd","title":"AIIB: Project Document, India: Kochi Metro Rail Project – Phase II (2024)","url":"https://www.aiib.org/en/projects/details/2024/_download/India/AIIB-APD-Project-Document-Kochi-Metro-Rail-Project-Ph-II.pdf"}],"position_source":"OpenStreetMap node/4903755244 (station/subway, named “JLN Stadium”)","confidence":"osm","chainage_km":0.0,"interchange":["Blue Line"],"note":"the Blue Line's station, where the line begins (\"connect Jawaharlal Nehru International Stadium to Info Park\": sddr)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[76.3062251,10.0025008]},"properties":{"metro_line":"kmrl-phase-2","line":"phase-2","agency":"KMRL","corridor":"kochi-metro-lines","corridor_name":"Phase II (Pink): JLN Stadium – Smart City","feature":"station","name":"Palarivattom Junction","order":2,"name_source":[{"id":"sddr","title":"KMRL: Social Due Diligence Report for Kochi Metro Phase 2, JLN Stadium to Info Park (January 2024, R0), disclosed by AIIB","url":"https://www.aiib.org/en/projects/details/2023/_download/India/20240124-SDDR-AIIB-PHASE-2-R0-FIRST-ISSUE-WITH-ANNEXURE.pdf"},{"id":"proc2025","title":"AIIB: Procurement Plan, India: Kochi Metro Rail Project – Phase II (August 2025)","url":"https://www.aiib.org/en/projects/details/2025/_download/India/P000795-IND-Procurement-Plan-August-2025.pdf"}],"position_source":"estimate: near OpenStreetMap node/2509577615 (“Palarivattom”, place=suburb), put on the mapped line 4 m from it","confidence":"estimate","chainage_km":0.863,"interchange":[],"note":"\"Palarivattam Junction\" in sddr; placed from Palarivattom on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[76.3153267,10.0058744]},"properties":{"metro_line":"kmrl-phase-2","line":"phase-2","agency":"KMRL","corridor":"kochi-metro-lines","corridor_name":"Phase II (Pink): JLN Stadium – Smart City","feature":"station","name":"Alinchuvadu","order":3,"name_source":[{"id":"sddr","title":"KMRL: Social Due Diligence Report for Kochi Metro Phase 2, JLN Stadium to Info Park (January 2024, R0), disclosed by AIIB","url":"https://www.aiib.org/en/projects/details/2023/_download/India/20240124-SDDR-AIIB-PHASE-2-R0-FIRST-ISSUE-WITH-ANNEXURE.pdf"},{"id":"proc2025","title":"AIIB: Procurement Plan, India: Kochi Metro Rail Project – Phase II (August 2025)","url":"https://www.aiib.org/en/projects/details/2025/_download/India/P000795-IND-Procurement-Plan-August-2025.pdf"}],"position_source":"estimate: near OpenStreetMap node/9468204393 (“Alinchuvadu Junction”, public_transport=platform), put on the mapped line 21 m from it","confidence":"estimate","chainage_km":1.936,"interchange":[],"note":"placed at the Alinchuvadu Junction bus stop on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[76.3219755,10.0114103]},"properties":{"metro_line":"kmrl-phase-2","line":"phase-2","agency":"KMRL","corridor":"kochi-metro-lines","corridor_name":"Phase II (Pink): JLN Stadium – Smart City","feature":"station","name":"Chembumukku","order":4,"name_source":[{"id":"sddr","title":"KMRL: Social Due Diligence Report for Kochi Metro Phase 2, JLN Stadium to Info Park (January 2024, R0), disclosed by AIIB","url":"https://www.aiib.org/en/projects/details/2023/_download/India/20240124-SDDR-AIIB-PHASE-2-R0-FIRST-ISSUE-WITH-ANNEXURE.pdf"},{"id":"proc2025","title":"AIIB: Procurement Plan, India: Kochi Metro Rail Project – Phase II (August 2025)","url":"https://www.aiib.org/en/projects/details/2025/_download/India/P000795-IND-Procurement-Plan-August-2025.pdf"}],"position_source":"estimate: near OpenStreetMap node/4292039789 (“Chembumukku”, public_transport=platform), put on the mapped line 15 m from it","confidence":"estimate","chainage_km":2.974,"interchange":[],"note":"placed at the Chembumukku bus stop on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[76.3266324,10.0125195]},"properties":{"metro_line":"kmrl-phase-2","line":"phase-2","agency":"KMRL","corridor":"kochi-metro-lines","corridor_name":"Phase II (Pink): JLN Stadium – Smart City","feature":"station","name":"Vazhakkala","order":5,"name_source":[{"id":"sddr","title":"KMRL: Social Due Diligence Report for Kochi Metro Phase 2, JLN Stadium to Info Park (January 2024, R0), disclosed by AIIB","url":"https://www.aiib.org/en/projects/details/2023/_download/India/20240124-SDDR-AIIB-PHASE-2-R0-FIRST-ISSUE-WITH-ANNEXURE.pdf"},{"id":"proc2025","title":"AIIB: Procurement Plan, India: Kochi Metro Rail Project – Phase II (August 2025)","url":"https://www.aiib.org/en/projects/details/2025/_download/India/P000795-IND-Procurement-Plan-August-2025.pdf"}],"position_source":"estimate: near OpenStreetMap node/5757830544 (“Vazhakkala”, public_transport=platform), put on the mapped line 9 m from it","confidence":"estimate","chainage_km":3.503,"interchange":[],"note":"placed at the Vazhakkala bus stop on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[76.3328896,10.014068]},"properties":{"metro_line":"kmrl-phase-2","line":"phase-2","agency":"KMRL","corridor":"kochi-metro-lines","corridor_name":"Phase II (Pink): JLN Stadium – Smart City","feature":"station","name":"Padamughal","order":6,"name_source":[{"id":"sddr","title":"KMRL: Social Due Diligence Report for Kochi Metro Phase 2, JLN Stadium to Info Park (January 2024, R0), disclosed by AIIB","url":"https://www.aiib.org/en/projects/details/2023/_download/India/20240124-SDDR-AIIB-PHASE-2-R0-FIRST-ISSUE-WITH-ANNEXURE.pdf"},{"id":"proc2025","title":"AIIB: Procurement Plan, India: Kochi Metro Rail Project – Phase II (August 2025)","url":"https://www.aiib.org/en/projects/details/2025/_download/India/P000795-IND-Procurement-Plan-August-2025.pdf"}],"position_source":"estimate: near OpenStreetMap node/5757830546 (“Padamugal”, public_transport=platform), put on the mapped line 8 m from it","confidence":"estimate","chainage_km":4.214,"interchange":[],"note":"placed at the Padamugal bus stop on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[76.3418046,10.0156726]},"properties":{"metro_line":"kmrl-phase-2","line":"phase-2","agency":"KMRL","corridor":"kochi-metro-lines","corridor_name":"Phase II (Pink): JLN Stadium – Smart City","feature":"station","name":"Civil Station Junction","order":7,"name_source":[{"id":"sddr","title":"KMRL: Social Due Diligence Report for Kochi Metro Phase 2, JLN Stadium to Info Park (January 2024, R0), disclosed by AIIB","url":"https://www.aiib.org/en/projects/details/2023/_download/India/20240124-SDDR-AIIB-PHASE-2-R0-FIRST-ISSUE-WITH-ANNEXURE.pdf"},{"id":"proc2025","title":"AIIB: Procurement Plan, India: Kochi Metro Rail Project – Phase II (August 2025)","url":"https://www.aiib.org/en/projects/details/2025/_download/India/P000795-IND-Procurement-Plan-August-2025.pdf"}],"position_source":"estimate: near OpenStreetMap node/9399129070 (“Kakkanad Civil Station”, public_transport=platform), put on the mapped line 395 m from it","confidence":"estimate","chainage_km":5.248,"interchange":[],"note":"placed at the Kakkanad Civil Station bus stop on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[76.3456782,10.0058564]},"properties":{"metro_line":"kmrl-phase-2","line":"phase-2","agency":"KMRL","corridor":"kochi-metro-lines","corridor_name":"Phase II (Pink): JLN Stadium – Smart City","feature":"station","name":"Cochin SEZ","order":8,"name_source":[{"id":"sddr","title":"KMRL: Social Due Diligence Report for Kochi Metro Phase 2, JLN Stadium to Info Park (January 2024, R0), disclosed by AIIB","url":"https://www.aiib.org/en/projects/details/2023/_download/India/20240124-SDDR-AIIB-PHASE-2-R0-FIRST-ISSUE-WITH-ANNEXURE.pdf"},{"id":"proc2025","title":"AIIB: Procurement Plan, India: Kochi Metro Rail Project – Phase II (August 2025)","url":"https://www.aiib.org/en/projects/details/2025/_download/India/P000795-IND-Procurement-Plan-August-2025.pdf"}],"position_source":"OpenStreetMap way/1288338936 (construction:railway=station, named “Cochin SEZ Metro Station”)","confidence":"osm","chainage_km":6.459,"interchange":[],"note":"\"Cochin Special Economic Zone\" in sddr"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[76.3494327,10.0017011]},"properties":{"metro_line":"kmrl-phase-2","line":"phase-2","agency":"KMRL","corridor":"kochi-metro-lines","corridor_name":"Phase II (Pink): JLN Stadium – Smart City","feature":"station","name":"Chittethukara","order":9,"name_source":[{"id":"sddr","title":"KMRL: Social Due Diligence Report for Kochi Metro Phase 2, JLN Stadium to Info Park (January 2024, R0), disclosed by AIIB","url":"https://www.aiib.org/en/projects/details/2023/_download/India/20240124-SDDR-AIIB-PHASE-2-R0-FIRST-ISSUE-WITH-ANNEXURE.pdf"},{"id":"proc2025","title":"AIIB: Procurement Plan, India: Kochi Metro Rail Project – Phase II (August 2025)","url":"https://www.aiib.org/en/projects/details/2025/_download/India/P000795-IND-Procurement-Plan-August-2025.pdf"}],"position_source":"estimate: near OpenStreetMap node/5757830312 (“Chittethukara”, public_transport=platform), put on the mapped line 15 m from it","confidence":"estimate","chainage_km":7.09,"interchange":[],"note":"\"Chittethualara\" in proc2025; placed at the Chittethukara bus stop on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[76.3612608,10.0016134]},"properties":{"metro_line":"kmrl-phase-2","line":"phase-2","agency":"KMRL","corridor":"kochi-metro-lines","corridor_name":"Phase II (Pink): JLN Stadium – Smart City","feature":"station","name":"KINFRA Park","order":10,"name_source":[{"id":"sddr","title":"KMRL: Social Due Diligence Report for Kochi Metro Phase 2, JLN Stadium to Info Park (January 2024, R0), disclosed by AIIB","url":"https://www.aiib.org/en/projects/details/2023/_download/India/20240124-SDDR-AIIB-PHASE-2-R0-FIRST-ISSUE-WITH-ANNEXURE.pdf"},{"id":"proc2025","title":"AIIB: Procurement Plan, India: Kochi Metro Rail Project – Phase II (August 2025)","url":"https://www.aiib.org/en/projects/details/2025/_download/India/P000795-IND-Procurement-Plan-August-2025.pdf"}],"position_source":"estimate: near OpenStreetMap way/1417183066 (“KINFRA International Exhibition Centre”, amenity=events_venue), put on the mapped line 113 m from it","confidence":"estimate","chainage_km":9.041,"interchange":[],"note":"placed at the KINFRA International Exhibition Centre on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[76.362724,10.0083511]},"properties":{"metro_line":"kmrl-phase-2","line":"phase-2","agency":"KMRL","corridor":"kochi-metro-lines","corridor_name":"Phase II (Pink): JLN Stadium – Smart City","feature":"station","name":"Info Park I","order":11,"name_source":[{"id":"sddr","title":"KMRL: Social Due Diligence Report for Kochi Metro Phase 2, JLN Stadium to Info Park (January 2024, R0), disclosed by AIIB","url":"https://www.aiib.org/en/projects/details/2023/_download/India/20240124-SDDR-AIIB-PHASE-2-R0-FIRST-ISSUE-WITH-ANNEXURE.pdf"}],"position_source":"OpenStreetMap node/7944686345 (station/subway, named “InfoPark I Station”)","confidence":"osm","chainage_km":9.852,"interchange":[],"note":"\"Infopark\" in the station works contract (proc2025), whose list ends here"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[76.3708094,10.0032652]},"properties":{"metro_line":"kmrl-phase-2","line":"phase-2","agency":"KMRL","corridor":"kochi-metro-lines","corridor_name":"Phase II (Pink): JLN Stadium – Smart City","feature":"station","name":"Smart City","order":12,"name_source":[{"id":"sddr","title":"KMRL: Social Due Diligence Report for Kochi Metro Phase 2, JLN Stadium to Info Park (January 2024, R0), disclosed by AIIB","url":"https://www.aiib.org/en/projects/details/2023/_download/India/20240124-SDDR-AIIB-PHASE-2-R0-FIRST-ISSUE-WITH-ANNEXURE.pdf"},{"id":"apd","title":"AIIB: Project Document, India: Kochi Metro Rail Project – Phase II (2024)","url":"https://www.aiib.org/en/projects/details/2024/_download/India/AIIB-APD-Project-Document-Kochi-Metro-Rail-Project-Ph-II.pdf"}],"position_source":"estimate: where OpenStreetMap way 1101687680 ends (the line as its contributors map it ends there)","confidence":"estimate","chainage_km":11.353,"interchange":[],"note":"the line's end (apd); placed where OpenStreetMap's works of the line end, by the InfoPark Second Gate and Smart City"}}
+ ]
+}

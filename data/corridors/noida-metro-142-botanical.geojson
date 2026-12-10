@@ -1,0 +1,162 @@
+{
+ "type": "FeatureCollection",
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "estimated": true,
+ "method": "stations",
+ "spec": "config/corridor_drawings/noida-metro-142-botanical.toml",
+ "names_credit": "NMRC (its expression of interest for the extensions' stations, June 2026)",
+ "lines": [
+  {
+   "id": "142-botanical",
+   "metro_line": "nmrc-aqua-ext-142-botanical",
+   "name": "Aqua Line extension: Sector 142 – Botanical Garden",
+   "official_km": 11.56,
+   "km_source": [
+    "ls845"
+   ],
+   "drawn_km": 11.443,
+   "diff_pct": -1.0,
+   "check": "ok",
+   "km_by_kind": {
+    "osm": 11.359,
+    "estimate": 0.084
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Noida Sector 142",
+     "role": "station",
+     "name_source": [
+      "ls845",
+      "nit2026"
+     ],
+     "position_source": "OpenStreetMap way/1008841199 (station/subway, named “Noida Sector 142”)",
+     "confidence": "osm",
+     "chainage_km": 0.0,
+     "off_line_m": 20
+    },
+    {
+     "order": 2,
+     "name": "Panchsheel Balak Inter College",
+     "role": "station",
+     "name_source": [
+      "eoi2026"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/474676869 (“Panchsheel Balak Inter College”, amenity=college), put on the mapped line 209 m from it",
+     "confidence": "estimate",
+     "chainage_km": 2.397,
+     "off_line_m": 0
+    },
+    {
+     "order": 3,
+     "name": "Noida Sector 93",
+     "role": "station",
+     "name_source": [
+      "eoi2026"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/71866004 (“Sector 93”, landuse=residential), put on the mapped line 852 m from it",
+     "confidence": "estimate",
+     "chainage_km": 3.95,
+     "off_line_m": 0
+    },
+    {
+     "order": 4,
+     "name": "Noida Sector 108",
+     "role": "station",
+     "name_source": [
+      "eoi2026"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/71866008 (“Sector 108”, landuse=residential), put on the mapped line 372 m from it",
+     "confidence": "estimate",
+     "chainage_km": 4.69,
+     "off_line_m": 0
+    },
+    {
+     "order": 5,
+     "name": "Noida Sector 105",
+     "role": "station",
+     "name_source": [
+      "eoi2026"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/170566136 (“Sector 105”, landuse=residential), put on the mapped line 735 m from it",
+     "confidence": "estimate",
+     "chainage_km": 5.963,
+     "off_line_m": 0
+    },
+    {
+     "order": 6,
+     "name": "Noida Sector 97",
+     "role": "station",
+     "name_source": [
+      "eoi2026"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/71866021 (“Sector 97”, landuse=residential), put on the mapped line 533 m from it",
+     "confidence": "estimate",
+     "chainage_km": 7.477,
+     "off_line_m": 0
+    },
+    {
+     "order": 7,
+     "name": "Noida Office",
+     "role": "station",
+     "name_source": [
+      "eoi2026"
+     ],
+     "position_source": "OpenStreetMap node/13451058327 (proposed/subway, named “Noida Office”)",
+     "confidence": "osm",
+     "chainage_km": 9.089,
+     "off_line_m": 5
+    },
+    {
+     "order": 8,
+     "name": "Noida Sector 44",
+     "role": "station",
+     "name_source": [
+      "eoi2026"
+     ],
+     "position_source": "OpenStreetMap node/13451058326 (proposed/subway, named “Noida Sector 44”)",
+     "confidence": "osm",
+     "chainage_km": 9.948,
+     "off_line_m": 1
+    },
+    {
+     "order": 9,
+     "name": "Botanical Garden",
+     "role": "station",
+     "name_source": [
+      "eoi2026"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/1182820256 (“Botanical Garden”, railway=station), put on the mapped line 53 m from it",
+     "confidence": "estimate",
+     "chainage_km": 11.436,
+     "off_line_m": 0
+    }
+   ]
+  }
+ ],
+ "features": [
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.412686,28.498888],[77.41119,28.499486]]},"properties":{"metro_line":"nmrc-aqua-ext-142-botanical","line":"142-botanical","agency":"NMRC","corridor":"noida-metro-142-botanical","corridor_name":"Aqua Line extension: Sector 142 – Botanical Garden","feature":"segment","piece":1,"kind":"osm","from":"Noida Sector 142","to":"end of OpenStreetMap way 1466105434","source":"OpenStreetMap contributors (works or proposal): way 1466105434","structure":null,"estimated":true,"basis":"osm","drawn_km":0.161}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.41119,28.499486],[77.4111633,28.4995931],[77.4106179,28.4997879],[77.4104704,28.4997728]]},"properties":{"metro_line":"nmrc-aqua-ext-142-botanical","line":"142-botanical","agency":"NMRC","corridor":"noida-metro-142-botanical","corridor_name":"Aqua Line extension: Sector 142 – Botanical Garden","feature":"segment","piece":2,"kind":"estimate","from":"end of OpenStreetMap way 1466105434","to":"end of OpenStreetMap way 1466105436","source":"our estimate","structure":"elevated","estimated":true,"basis":"estimate","drawn_km":0.084}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.4104704,28.4997728],[77.410008,28.499951],[77.40973,28.50002],[77.406991,28.500392],[77.406651,28.500476],[77.401844,28.502403],[77.391419,28.50674],[77.390351,28.507378]]},"properties":{"metro_line":"nmrc-aqua-ext-142-botanical","line":"142-botanical","agency":"NMRC","corridor":"noida-metro-142-botanical","corridor_name":"Aqua Line extension: Sector 142 – Botanical Garden","feature":"segment","piece":3,"kind":"osm","from":"end of OpenStreetMap way 1466105436","to":"Panchsheel Balak Inter College","source":"OpenStreetMap contributors (works or proposal): ways 1466105436, 538930428","structure":null,"estimated":true,"basis":"osm","drawn_km":2.152}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.390351,28.507378],[77.390198,28.507469],[77.388977,28.508508],[77.387811,28.509874],[77.385916,28.511934],[77.383128,28.514449],[77.381178,28.516362],[77.379686,28.517752]]},"properties":{"metro_line":"nmrc-aqua-ext-142-botanical","line":"142-botanical","agency":"NMRC","corridor":"noida-metro-142-botanical","corridor_name":"Aqua Line extension: Sector 142 – Botanical Garden","feature":"segment","piece":4,"kind":"osm","from":"Panchsheel Balak Inter College","to":"Noida Sector 93","source":"OpenStreetMap contributors (works or proposal): ways 1466105436, 538930428","structure":null,"estimated":true,"basis":"osm","drawn_km":1.557}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.379686,28.517752],[77.377733,28.51957],[77.376221,28.520937],[77.374945,28.52172],[77.374096,28.522148]]},"properties":{"metro_line":"nmrc-aqua-ext-142-botanical","line":"142-botanical","agency":"NMRC","corridor":"noida-metro-142-botanical","corridor_name":"Aqua Line extension: Sector 142 – Botanical Garden","feature":"segment","piece":5,"kind":"osm","from":"Noida Sector 93","to":"Noida Sector 108","source":"OpenStreetMap contributors (works or proposal): ways 1466105436, 538930428","structure":null,"estimated":true,"basis":"osm","drawn_km":0.738}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.374096,28.522148],[77.372776,28.522814],[77.371136,28.523779],[77.369423,28.525092],[77.367455,28.526641],[77.365195,28.527843],[77.363523,28.528759]]},"properties":{"metro_line":"nmrc-aqua-ext-142-botanical","line":"142-botanical","agency":"NMRC","corridor":"noida-metro-142-botanical","corridor_name":"Aqua Line extension: Sector 142 – Botanical Garden","feature":"segment","piece":6,"kind":"osm","from":"Noida Sector 108","to":"Noida Sector 105","source":"OpenStreetMap contributors (works or proposal): ways 1466105436, 538930428","structure":null,"estimated":true,"basis":"osm","drawn_km":1.272}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.363523,28.528759],[77.362534,28.529301],[77.360493,28.530559],[77.359017,28.53167],[77.357742,28.532563],[77.355121,28.534303],[77.353623,28.535297],[77.351098,28.536901]]},"properties":{"metro_line":"nmrc-aqua-ext-142-botanical","line":"142-botanical","agency":"NMRC","corridor":"noida-metro-142-botanical","corridor_name":"Aqua Line extension: Sector 142 – Botanical Garden","feature":"segment","piece":7,"kind":"osm","from":"Noida Sector 105","to":"Noida Sector 97","source":"OpenStreetMap contributors (works or proposal): ways 1466105436, 538930428","structure":null,"estimated":true,"basis":"osm","drawn_km":1.515}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.351098,28.536901],[77.348374,28.538632],[77.347737,28.539026],[77.342251,28.542423],[77.339044,28.544445],[77.337678,28.54547]]},"properties":{"metro_line":"nmrc-aqua-ext-142-botanical","line":"142-botanical","agency":"NMRC","corridor":"noida-metro-142-botanical","corridor_name":"Aqua Line extension: Sector 142 – Botanical Garden","feature":"segment","piece":8,"kind":"osm","from":"Noida Sector 97","to":"Noida Office","source":"OpenStreetMap contributors (works or proposal): ways 1466105436, 538930428","structure":null,"estimated":true,"basis":"osm","drawn_km":1.621}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.337678,28.54547],[77.33744,28.545648],[77.335745,28.547015],[77.334028,28.548619],[77.333872,28.548864],[77.33378,28.549131],[77.333773,28.549427],[77.333835,28.549702],[77.333975,28.549967],[77.335059,28.551095],[77.335282,28.551328]]},"properties":{"metro_line":"nmrc-aqua-ext-142-botanical","line":"142-botanical","agency":"NMRC","corridor":"noida-metro-142-botanical","corridor_name":"Aqua Line extension: Sector 142 – Botanical Garden","feature":"segment","piece":9,"kind":"osm","from":"Noida Office","to":"Noida Sector 44","source":"OpenStreetMap contributors (works or proposal): ways 1466105436, 538930428","structure":null,"estimated":true,"basis":"osm","drawn_km":0.857}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.335282,28.551328],[77.336142,28.552224],[77.337119,28.553239],[77.337293,28.553541],[77.337397,28.553904],[77.337443,28.554219],[77.337475,28.554985],[77.337432,28.555294],[77.336748,28.557169],[77.336445,28.557921],[77.335549,28.559728],[77.335466,28.560095],[77.335442,28.560427],[77.335405,28.561353],[77.335354,28.561718],[77.335241,28.562039],[77.335123,28.562281],[77.334989,28.5625],[77.334278,28.563483]]},"properties":{"metro_line":"nmrc-aqua-ext-142-botanical","line":"142-botanical","agency":"NMRC","corridor":"noida-metro-142-botanical","corridor_name":"Aqua Line extension: Sector 142 – Botanical Garden","feature":"segment","piece":10,"kind":"osm","from":"Noida Sector 44","to":"Botanical Garden","source":"OpenStreetMap contributors (works or proposal): ways 1466105436, 538930428","structure":null,"estimated":true,"basis":"osm","drawn_km":1.486}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.4127688,28.4990498]},"properties":{"metro_line":"nmrc-aqua-ext-142-botanical","line":"142-botanical","agency":"NMRC","corridor":"noida-metro-142-botanical","corridor_name":"Aqua Line extension: Sector 142 – Botanical Garden","feature":"station","name":"Noida Sector 142","order":1,"name_source":[{"id":"ls845","title":"Lok Sabha 18 Unstarred Q.845 (23 July 2026): Status of Metro Rail Projects","url":"https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU845_ss9ty3.pdf?source=lsapps"},{"id":"nit2026","title":"NMRC: Contract NGNEGC, General Consultant for Elevated Sections of Extension Projects of Aqua Line, NIT (NMRC/Projects/NGNEGC/2026/454)","url":"https://nmrcnoida.com/Upload/TenderRecentItems/327/Volume1NIT.pdf"}],"position_source":"OpenStreetMap way/1008841199 (station/subway, named “Noida Sector 142”)","confidence":"osm","chainage_km":0.0,"interchange":[],"note":"the Aqua Line's station, where the corridor begins (\"Sector 142 to Botanical Garden\": ls845, nit2026)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.3903508,28.5073781]},"properties":{"metro_line":"nmrc-aqua-ext-142-botanical","line":"142-botanical","agency":"NMRC","corridor":"noida-metro-142-botanical","corridor_name":"Aqua Line extension: Sector 142 – Botanical Garden","feature":"station","name":"Panchsheel Balak Inter College","order":2,"name_source":[{"id":"eoi2026","title":"NMRC: Expression of Interest (EOI) for Co-Branding Partnerships on PPP Model at Upcoming Metro Stations (15 June 2026)","url":"https://www.nmrcnoida.com/Upload/TenderRecentItems/343/EOI.pdf"}],"position_source":"estimate: near OpenStreetMap way/474676869 (“Panchsheel Balak Inter College”, amenity=college), put on the mapped line 209 m from it","confidence":"estimate","chainage_km":2.397,"interchange":[],"note":"placed at the college on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.3796857,28.5177516]},"properties":{"metro_line":"nmrc-aqua-ext-142-botanical","line":"142-botanical","agency":"NMRC","corridor":"noida-metro-142-botanical","corridor_name":"Aqua Line extension: Sector 142 – Botanical Garden","feature":"station","name":"Noida Sector 93","order":3,"name_source":[{"id":"eoi2026","title":"NMRC: Expression of Interest (EOI) for Co-Branding Partnerships on PPP Model at Upcoming Metro Stations (15 June 2026)","url":"https://www.nmrcnoida.com/Upload/TenderRecentItems/343/EOI.pdf"}],"position_source":"estimate: near OpenStreetMap way/71866004 (“Sector 93”, landuse=residential), put on the mapped line 852 m from it","confidence":"estimate","chainage_km":3.95,"interchange":[],"note":"\"Noida Sec – 93\"; placed from Sector 93 on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.3740964,28.522148]},"properties":{"metro_line":"nmrc-aqua-ext-142-botanical","line":"142-botanical","agency":"NMRC","corridor":"noida-metro-142-botanical","corridor_name":"Aqua Line extension: Sector 142 – Botanical Garden","feature":"station","name":"Noida Sector 108","order":4,"name_source":[{"id":"eoi2026","title":"NMRC: Expression of Interest (EOI) for Co-Branding Partnerships on PPP Model at Upcoming Metro Stations (15 June 2026)","url":"https://www.nmrcnoida.com/Upload/TenderRecentItems/343/EOI.pdf"}],"position_source":"estimate: near OpenStreetMap way/71866008 (“Sector 108”, landuse=residential), put on the mapped line 372 m from it","confidence":"estimate","chainage_km":4.69,"interchange":[],"note":"\"Noida Sec – 108\"; placed from Sector 108 on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.3635235,28.5287594]},"properties":{"metro_line":"nmrc-aqua-ext-142-botanical","line":"142-botanical","agency":"NMRC","corridor":"noida-metro-142-botanical","corridor_name":"Aqua Line extension: Sector 142 – Botanical Garden","feature":"station","name":"Noida Sector 105","order":5,"name_source":[{"id":"eoi2026","title":"NMRC: Expression of Interest (EOI) for Co-Branding Partnerships on PPP Model at Upcoming Metro Stations (15 June 2026)","url":"https://www.nmrcnoida.com/Upload/TenderRecentItems/343/EOI.pdf"}],"position_source":"estimate: near OpenStreetMap way/170566136 (“Sector 105”, landuse=residential), put on the mapped line 735 m from it","confidence":"estimate","chainage_km":5.963,"interchange":[],"note":"\"Noida Sec – 105\"; placed from Sector 105 on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.3510983,28.5369012]},"properties":{"metro_line":"nmrc-aqua-ext-142-botanical","line":"142-botanical","agency":"NMRC","corridor":"noida-metro-142-botanical","corridor_name":"Aqua Line extension: Sector 142 – Botanical Garden","feature":"station","name":"Noida Sector 97","order":6,"name_source":[{"id":"eoi2026","title":"NMRC: Expression of Interest (EOI) for Co-Branding Partnerships on PPP Model at Upcoming Metro Stations (15 June 2026)","url":"https://www.nmrcnoida.com/Upload/TenderRecentItems/343/EOI.pdf"}],"position_source":"estimate: near OpenStreetMap way/71866021 (“Sector 97”, landuse=residential), put on the mapped line 533 m from it","confidence":"estimate","chainage_km":7.477,"interchange":[],"note":"\"Noida Sec – 97\"; placed from Sector 97 on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.3377141,28.5453808]},"properties":{"metro_line":"nmrc-aqua-ext-142-botanical","line":"142-botanical","agency":"NMRC","corridor":"noida-metro-142-botanical","corridor_name":"Aqua Line extension: Sector 142 – Botanical Garden","feature":"station","name":"Noida Office","order":7,"name_source":[{"id":"eoi2026","title":"NMRC: Expression of Interest (EOI) for Co-Branding Partnerships on PPP Model at Upcoming Metro Stations (15 June 2026)","url":"https://www.nmrcnoida.com/Upload/TenderRecentItems/343/EOI.pdf"}],"position_source":"OpenStreetMap node/13451058327 (proposed/subway, named “Noida Office”)","confidence":"osm","chainage_km":9.089,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.3352465,28.5512763]},"properties":{"metro_line":"nmrc-aqua-ext-142-botanical","line":"142-botanical","agency":"NMRC","corridor":"noida-metro-142-botanical","corridor_name":"Aqua Line extension: Sector 142 – Botanical Garden","feature":"station","name":"Noida Sector 44","order":8,"name_source":[{"id":"eoi2026","title":"NMRC: Expression of Interest (EOI) for Co-Branding Partnerships on PPP Model at Upcoming Metro Stations (15 June 2026)","url":"https://www.nmrcnoida.com/Upload/TenderRecentItems/343/EOI.pdf"}],"position_source":"OpenStreetMap node/13451058326 (proposed/subway, named “Noida Sector 44”)","confidence":"osm","chainage_km":9.948,"interchange":[],"note":"\"Noida Sec – 44\""}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.3342781,28.5634827]},"properties":{"metro_line":"nmrc-aqua-ext-142-botanical","line":"142-botanical","agency":"NMRC","corridor":"noida-metro-142-botanical","corridor_name":"Aqua Line extension: Sector 142 – Botanical Garden","feature":"station","name":"Botanical Garden","order":9,"name_source":[{"id":"eoi2026","title":"NMRC: Expression of Interest (EOI) for Co-Branding Partnerships on PPP Model at Upcoming Metro Stations (15 June 2026)","url":"https://www.nmrcnoida.com/Upload/TenderRecentItems/343/EOI.pdf"}],"position_source":"estimate: near OpenStreetMap way/1182820256 (“Botanical Garden”, railway=station), put on the mapped line 53 m from it","confidence":"estimate","chainage_km":11.436,"interchange":[],"note":"placed at the Blue and Magenta Lines' Botanical Garden station on OpenStreetMap"}}
+ ]
+}

@@ -1,0 +1,67 @@
+# Kochi Metro Phase II (Pink Line), JLN Stadium – Smart City via Kakkanad, mapped station by station
+# (src/infra_tracker/corridor_mapped.py) under the owner's decision of 10 December 2026 to draw our own routes for the
+# lines the map lacked (#68).
+#
+# Names and order: KMRL's Social Due Diligence Report for the Asian Infrastructure Investment Bank (January 2024: the
+# eleven new stations, and KMRL's network map in its annexure); AIIB's project document (the corridor runs from JLN
+# Stadium to Smart City, 11.2 km) and its procurement plan of August 2025 (the station works contracts, which name the
+# stations as KMRL now spells them and end their list at Infopark). JLN Stadium is the Blue Line's station, where the
+# line begins.
+# Positions: OpenStreetMap's station nodes and works site (JLN Stadium, Cochin SEZ, Info Park I), else the bus stop or
+# junction a station is named after; Smart City where OpenStreetMap's works of the line end. Line: OpenStreetMap's ways
+# of the works (one track), and our estimate from JLN Stadium to where they begin.
+id = "kochi-metro-lines"
+title = "Kochi Metro Phase II, station by station"
+city = "Kochi"
+area = "kochi"
+system = "kochi-metro"
+agency = "KMRL"
+method = "stations"
+names_credit = "KMRL (its due diligence report for AIIB, 2024, and the station works contracts, 2025)"
+out = "data/corridors/kochi-metro-lines.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "sddr"
+title = "KMRL: Social Due Diligence Report for Kochi Metro Phase 2, JLN Stadium to Info Park (January 2024, R0), disclosed by AIIB"
+date = "2024-01-24"
+url = "https://www.aiib.org/en/projects/details/2023/_download/India/20240124-SDDR-AIIB-PHASE-2-R0-FIRST-ISSUE-WITH-ANNEXURE.pdf"
+where = "\"This will be 11.2 km new Metro line and will connect Jawaharlal Nehru International Stadium to Info Park via Kakkanad\"; \"There will be eleven new stations on the line viz. Palarivattam Junction, Alinchuvadu, Chembumukku, Vazhakkala, Padamughal, Civil Station Junction, Cochin Special Economic Zone, Chittethukara, KINFRA Park, Info Park I and Smart City\"; Annexure 1, KMRL's network map: \"Phase 2 | J L N Stadium - Infopark (11.20 kms ; 11 Stations)\""
+
+[[sources]]
+id = "apd"
+title = "AIIB: Project Document, India: Kochi Metro Rail Project – Phase II (2024)"
+date = "2024-08-01"
+url = "https://www.aiib.org/en/projects/details/2024/_download/India/AIIB-APD-Project-Document-Kochi-Metro-Rail-Project-Ph-II.pdf"
+where = "\"Phase II of Kochi Metro Rail from Jawaharlal Nehru (JLN) Stadium to Smart City via Kakkanad in Kochi (11.2 km and 11 stations)\"; \"elevated, electrified metro rail system of 11.2 km and 11 stations along the JLN Stadium – Smart City corridor\""
+
+[[sources]]
+id = "proc2025"
+title = "AIIB: Procurement Plan, India: Kochi Metro Rail Project – Phase II (August 2025)"
+date = "2025-08-01"
+url = "https://www.aiib.org/en/projects/details/2025/_download/India/P000795-IND-Procurement-Plan-August-2025.pdf"
+where = "KBE 01: \"E&M ... Works from JLN stadium Station to Infopark station including 10 Elevated Stations\"; KBC 07: \"Five elevated metro stations (Palarivattom Junction, Alinchuvadu, Chembumukku, Vazhakkala and Padamughal\"; KBC 08: \"Five elevated metro stations (Civil Station Junction, Cochin SEZ, Chittethualara, Kinfra Park & Infopark\""
+
+[[lines]]
+id = "phase-2"
+name = "Phase II (Pink): JLN Stadium – Smart City"
+metro_line = "kmrl-phase-2"
+official_km = 11.2
+km_source = ["apd", "sddr"]
+structure = "elevated"
+# OpenStreetMap's works of the line, one track ("Kochi Metro Rail Phase II")
+osm_ways = [483016323, 1309309596, 1101687680]
+stations = [
+  { name = "JLN Stadium", source = ["sddr", "apd"], osm = "node/4903755244", interchange = ["Blue Line"], note = "the Blue Line's station, where the line begins (\"connect Jawaharlal Nehru International Stadium to Info Park\": sddr)" },
+  { name = "Palarivattom Junction", source = ["sddr", "proc2025"], near = "node/2509577615", note = "\"Palarivattam Junction\" in sddr; placed from Palarivattom on OpenStreetMap" },
+  { name = "Alinchuvadu", source = ["sddr", "proc2025"], near = "node/9468204393", note = "placed at the Alinchuvadu Junction bus stop on OpenStreetMap" },
+  { name = "Chembumukku", source = ["sddr", "proc2025"], near = "node/4292039789", note = "placed at the Chembumukku bus stop on OpenStreetMap" },
+  { name = "Vazhakkala", source = ["sddr", "proc2025"], near = "node/5757830544", note = "placed at the Vazhakkala bus stop on OpenStreetMap" },
+  { name = "Padamughal", source = ["sddr", "proc2025"], near = "node/5757830546", note = "placed at the Padamugal bus stop on OpenStreetMap" },
+  { name = "Civil Station Junction", source = ["sddr", "proc2025"], near = "node/9399129070", note = "placed at the Kakkanad Civil Station bus stop on OpenStreetMap" },
+  { name = "Cochin SEZ", source = ["sddr", "proc2025"], osm = "way/1288338936", note = "\"Cochin Special Economic Zone\" in sddr" },
+  { name = "Chittethukara", source = ["sddr", "proc2025"], near = "node/5757830312", note = "\"Chittethualara\" in proc2025; placed at the Chittethukara bus stop on OpenStreetMap" },
+  { name = "KINFRA Park", source = ["sddr", "proc2025"], near = "way/1417183066", note = "placed at the KINFRA International Exhibition Centre on OpenStreetMap" },
+  { name = "Info Park I", source = ["sddr"], osm = "node/7944686345", note = "\"Infopark\" in the station works contract (proc2025), whose list ends here" },
+  { name = "Smart City", source = ["sddr", "apd"], at_way_end = 1101687680, note = "the line's end (apd); placed where OpenStreetMap's works of the line end, by the InfoPark Second Gate and Smart City" },
+]

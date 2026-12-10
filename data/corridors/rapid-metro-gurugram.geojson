@@ -1,0 +1,201 @@
+{
+ "type": "FeatureCollection",
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "estimated": true,
+ "method": "stations",
+ "spec": "config/corridor_drawings/rapid-metro-gurugram.toml",
+ "names_credit": "The Metro Rail Guy (his Gurgaon Metro page)",
+ "lines": [
+  {
+   "id": "rapid",
+   "metro_line": "rapid-metro-gurugram",
+   "name": "Rapid Metro Gurugram: Sector 55–56 – Sikanderpur – Cyber City loop",
+   "official_km": 11.6,
+   "km_source": [
+    "pib2023"
+   ],
+   "drawn_km": 11.204,
+   "diff_pct": -3.4,
+   "check": "ok",
+   "km_by_kind": {
+    "track": 11.205
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Sector 55–56",
+     "role": "station",
+     "name_source": [
+      "tmrg-ggn"
+     ],
+     "position_source": "OpenStreetMap node/3953773598 (station/subway, named “Sector 55–56”)",
+     "confidence": "osm",
+     "chainage_km": 0.002,
+     "off_line_m": 1
+    },
+    {
+     "order": 2,
+     "name": "Sector 54 Chowk",
+     "role": "station",
+     "name_source": [
+      "tmrg-ggn"
+     ],
+     "position_source": "OpenStreetMap node/3181132316 (station/subway, named “Sector 54 Chowk”)",
+     "confidence": "osm",
+     "chainage_km": 1.069,
+     "off_line_m": 4
+    },
+    {
+     "order": 3,
+     "name": "Sector 53–54",
+     "role": "station",
+     "name_source": [
+      "tmrg-ggn"
+     ],
+     "position_source": "OpenStreetMap node/3181132336 (station/subway, named “Sector 53-54”)",
+     "confidence": "osm",
+     "chainage_km": 2.62,
+     "off_line_m": 2
+    },
+    {
+     "order": 4,
+     "name": "Sector 42–43",
+     "role": "station",
+     "name_source": [
+      "tmrg-ggn"
+     ],
+     "position_source": "OpenStreetMap node/3181132346 (station/subway, named “Sector 42-43”)",
+     "confidence": "osm",
+     "chainage_km": 3.895,
+     "off_line_m": 2
+    },
+    {
+     "order": 5,
+     "name": "DLF Phase 1",
+     "role": "station",
+     "name_source": [
+      "tmrg-ggn"
+     ],
+     "position_source": "OpenStreetMap node/3953773571 (station/subway, named “DLF Phase 1”)",
+     "confidence": "osm",
+     "chainage_km": 5.482,
+     "off_line_m": 2
+    },
+    {
+     "order": 6,
+     "name": "Sikanderpur",
+     "role": "station",
+     "name_source": [
+      "tmrg-ggn",
+      "pib2023"
+     ],
+     "position_source": "OpenStreetMap node/1988848900 (station/subway, named “Sikanderpur RMRG Station”)",
+     "confidence": "osm",
+     "chainage_km": 6.555,
+     "off_line_m": 2
+    },
+    {
+     "order": 7,
+     "name": "DLF Phase 2",
+     "role": "station",
+     "name_source": [
+      "tmrg-ggn"
+     ],
+     "position_source": "OpenStreetMap node/1988848882 (station/subway, named “DLF Phase 2”)",
+     "confidence": "osm",
+     "chainage_km": 7.4,
+     "off_line_m": 3
+    },
+    {
+     "order": 8,
+     "name": "DLF Phase 3",
+     "role": "station",
+     "name_source": [
+      "tmrg-ggn"
+     ],
+     "position_source": "OpenStreetMap node/2533456422 (station/subway, named “Phase 3 Station”)",
+     "confidence": "osm",
+     "chainage_km": 8.178,
+     "off_line_m": 0
+    },
+    {
+     "order": 9,
+     "name": "Moulsari Avenue",
+     "role": "station",
+     "name_source": [
+      "tmrg-ggn"
+     ],
+     "position_source": "OpenStreetMap node/2533456421 (station/subway, named “Moulsari Avenue Station”)",
+     "confidence": "osm",
+     "chainage_km": 9.145,
+     "off_line_m": 0
+    },
+    {
+     "order": 10,
+     "name": "Cyber City",
+     "role": "station",
+     "name_source": [
+      "tmrg-ggn"
+     ],
+     "position_source": "OpenStreetMap node/13289640468 (station/subway, named “Cyber City”)",
+     "confidence": "osm",
+     "chainage_km": 9.865,
+     "off_line_m": 7
+    },
+    {
+     "order": 11,
+     "name": "Belvedere Towers",
+     "role": "station",
+     "name_source": [
+      "tmrg-ggn"
+     ],
+     "position_source": "OpenStreetMap node/1988848864 (station/subway, named “Belvedere Towers”)",
+     "confidence": "osm",
+     "chainage_km": 10.703,
+     "off_line_m": 0
+    },
+    {
+     "order": null,
+     "name": "Loop back at DLF Phase 2",
+     "role": "end",
+     "name_source": [
+      "pib2023"
+     ],
+     "position_source": "estimate: where OpenStreetMap way 360422867 ends (the line as its contributors map it ends there)",
+     "confidence": "estimate",
+     "chainage_km": 11.203,
+     "off_line_m": 52
+    }
+   ]
+  }
+ ],
+ "features": [
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.105139,28.423337],[77.105148,28.42372],[77.105159,28.424438],[77.105163,28.424676],[77.105212,28.427357],[77.105239,28.429199],[77.105252,28.430144],[77.105258,28.430561],[77.105263,28.430824],[77.105254,28.431051],[77.105237,28.431296],[77.105217,28.431471],[77.105183,28.431661],[77.105123,28.431946],[77.105087,28.432092],[77.104875,28.432899]]},"properties":{"metro_line":"rapid-metro-gurugram","line":"rapid","agency":"HMRTC (run by DMRC)","corridor":"rapid-metro-gurugram","corridor_name":"Rapid Metro Gurugram: Sector 55–56 – Sikanderpur – Cyber City loop","feature":"segment","piece":1,"kind":"track","from":"Sector 55–56","to":"Sector 54 Chowk","source":"OpenStreetMap contributors (finished track): ways 483037274, 1148873600, 1148873599, 1148873604, 1148873603, 360422867","structure":null,"estimated":true,"basis":"osm","drawn_km":1.067}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.104875,28.432899],[77.104855,28.432974],[77.103574,28.437522],[77.10278,28.439676],[77.10275,28.439758],[77.102347,28.440852],[77.101248,28.443742],[77.100525,28.44625]]},"properties":{"metro_line":"rapid-metro-gurugram","line":"rapid","agency":"HMRTC (run by DMRC)","corridor":"rapid-metro-gurugram","corridor_name":"Rapid Metro Gurugram: Sector 55–56 – Sikanderpur – Cyber City loop","feature":"segment","piece":2,"kind":"track","from":"Sector 54 Chowk","to":"Sector 53–54","source":"OpenStreetMap contributors (finished track): ways 483037274, 1148873600, 1148873599, 1148873604, 1148873603, 360422867","structure":null,"estimated":true,"basis":"osm","drawn_km":1.545}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.100525,28.44625],[77.100485,28.446387],[77.100075,28.447783],[77.098745,28.451628],[77.098116,28.453427],[77.097545,28.455384],[77.097184,28.456708],[77.097031,28.457236]]},"properties":{"metro_line":"rapid-metro-gurugram","line":"rapid","agency":"HMRTC (run by DMRC)","corridor":"rapid-metro-gurugram","corridor_name":"Rapid Metro Gurugram: Sector 55–56 – Sikanderpur – Cyber City loop","feature":"segment","piece":3,"kind":"track","from":"Sector 53–54","to":"Sector 42–43","source":"OpenStreetMap contributors (finished track): ways 483037274, 1148873600, 1148873599, 1148873604, 1148873603, 360422867","structure":null,"estimated":true,"basis":"osm","drawn_km":1.269}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.097031,28.457236],[77.096975,28.457429],[77.096735,28.458218],[77.096135,28.460279],[77.095566,28.462157],[77.095437,28.462654],[77.095207,28.463593],[77.094588,28.466866],[77.09415,28.469291],[77.094054,28.469861],[77.093979,28.470414],[77.093982,28.470967],[77.093983,28.471148]]},"properties":{"metro_line":"rapid-metro-gurugram","line":"rapid","agency":"HMRTC (run by DMRC)","corridor":"rapid-metro-gurugram","corridor_name":"Rapid Metro Gurugram: Sector 55–56 – Sikanderpur – Cyber City loop","feature":"segment","piece":4,"kind":"track","from":"Sector 42–43","to":"DLF Phase 1","source":"OpenStreetMap contributors (finished track): ways 483037274, 1148873600, 1148873599, 1148873604, 1148873603, 360422867","structure":null,"estimated":true,"basis":"osm","drawn_km":1.579}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.093983,28.471148],[77.093985,28.471428],[77.093953,28.472817],[77.093857,28.478158],[77.093874,28.478874],[77.093986,28.47933],[77.094305,28.480453],[77.094366,28.480672]]},"properties":{"metro_line":"rapid-metro-gurugram","line":"rapid","agency":"HMRTC (run by DMRC)","corridor":"rapid-metro-gurugram","corridor_name":"Rapid Metro Gurugram: Sector 55–56 – Sikanderpur – Cyber City loop","feature":"segment","piece":5,"kind":"track","from":"DLF Phase 1","to":"Sikanderpur","source":"OpenStreetMap contributors (finished track): ways 483037274, 1148873600, 1148873599, 1148873604, 1148873603, 360422867","structure":null,"estimated":true,"basis":"osm","drawn_km":1.065}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.094366,28.480672],[77.094454,28.480994],[77.094749,28.482063],[77.09488,28.482517],[77.09511,28.484055],[77.095256,28.485039],[77.095258,28.485053],[77.095281,28.48556],[77.095252,28.485723],[77.09518,28.485944],[77.095084,28.486127],[77.094964,28.486272],[77.094737,28.486466],[77.094414,28.486676],[77.09334,28.487366]]},"properties":{"metro_line":"rapid-metro-gurugram","line":"rapid","agency":"HMRTC (run by DMRC)","corridor":"rapid-metro-gurugram","corridor_name":"Rapid Metro Gurugram: Sector 55–56 – Sikanderpur – Cyber City loop","feature":"segment","piece":6,"kind":"track","from":"Sikanderpur","to":"DLF Phase 2","source":"OpenStreetMap contributors (finished track): ways 483037274, 1148873600, 1148873599, 1148873604, 1148873603, 360422867","structure":null,"estimated":true,"basis":"osm","drawn_km":0.839}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.09334,28.487366],[77.093279,28.487404],[77.093006,28.48758],[77.092537,28.487881],[77.092226,28.488081],[77.091924,28.488308],[77.091747,28.488486],[77.091638,28.488677],[77.09153,28.488891],[77.091476,28.489197],[77.091491,28.489424],[77.091539,28.489687],[77.091562,28.489753],[77.091672,28.490006],[77.092003,28.490638],[77.092909,28.492348],[77.093385,28.493102],[77.093456,28.493222]]},"properties":{"metro_line":"rapid-metro-gurugram","line":"rapid","agency":"HMRTC (run by DMRC)","corridor":"rapid-metro-gurugram","corridor_name":"Rapid Metro Gurugram: Sector 55–56 – Sikanderpur – Cyber City loop","feature":"segment","piece":7,"kind":"track","from":"DLF Phase 2","to":"DLF Phase 3","source":"OpenStreetMap contributors (finished track): ways 483037274, 1148873600, 1148873599, 1148873604, 1148873603, 360422867","structure":null,"estimated":true,"basis":"osm","drawn_km":0.775}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.093456,28.493222],[77.093661,28.493568],[77.09393,28.493996],[77.094916,28.495566],[77.095448,28.496439],[77.095654,28.496742],[77.096155,28.497595],[77.096402,28.498021],[77.096577,28.49837],[77.096663,28.498622],[77.096687,28.49889],[77.096632,28.499191],[77.09655,28.499373],[77.096475,28.499492],[77.096418,28.499554],[77.096159,28.499829],[77.095729,28.500102],[77.095413,28.500296],[77.095023,28.500536]]},"properties":{"metro_line":"rapid-metro-gurugram","line":"rapid","agency":"HMRTC (run by DMRC)","corridor":"rapid-metro-gurugram","corridor_name":"Rapid Metro Gurugram: Sector 55–56 – Sikanderpur – Cyber City loop","feature":"segment","piece":8,"kind":"track","from":"DLF Phase 3","to":"Moulsari Avenue","source":"OpenStreetMap contributors (finished track): ways 483037274, 1148873600, 1148873599, 1148873604, 1148873603, 360422867","structure":null,"estimated":true,"basis":"osm","drawn_km":0.963}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.095023,28.500536],[77.094631,28.500778],[77.09395,28.50119],[77.093806,28.501278],[77.093505,28.501387],[77.093267,28.501441],[77.092899,28.501449],[77.09264,28.501401],[77.092403,28.501337],[77.092354,28.501323],[77.092141,28.501211],[77.091943,28.501048],[77.091247,28.500324],[77.090578,28.499602],[77.089623,28.498573],[77.089579,28.498521],[77.089511,28.498446]]},"properties":{"metro_line":"rapid-metro-gurugram","line":"rapid","agency":"HMRTC (run by DMRC)","corridor":"rapid-metro-gurugram","corridor_name":"Rapid Metro Gurugram: Sector 55–56 – Sikanderpur – Cyber City loop","feature":"segment","piece":9,"kind":"track","from":"Moulsari Avenue","to":"Cyber City","source":"OpenStreetMap contributors (finished track): ways 483037274, 1148873600, 1148873599, 1148873604, 1148873603, 360422867","structure":null,"estimated":true,"basis":"osm","drawn_km":0.717}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.089511,28.498446],[77.08916,28.498061],[77.087,28.495832],[77.086799,28.495606],[77.086683,28.495407],[77.086601,28.495135],[77.086575,28.494855],[77.086592,28.494697],[77.086657,28.494492],[77.086864,28.494121],[77.08705,28.493837],[77.087543,28.49325],[77.087727,28.493007],[77.087821,28.492846],[77.087898,28.492665],[77.087987,28.492366],[77.088033,28.492154]]},"properties":{"metro_line":"rapid-metro-gurugram","line":"rapid","agency":"HMRTC (run by DMRC)","corridor":"rapid-metro-gurugram","corridor_name":"Rapid Metro Gurugram: Sector 55–56 – Sikanderpur – Cyber City loop","feature":"segment","piece":10,"kind":"track","from":"Cyber City","to":"Belvedere Towers","source":"OpenStreetMap contributors (finished track): ways 483037274, 1148873600, 1148873599, 1148873604, 1148873603, 360422867","structure":null,"estimated":true,"basis":"osm","drawn_km":0.837}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.088033,28.492154],[77.088132,28.491702],[77.088263,28.491166],[77.088383,28.490745],[77.088491,28.490536],[77.088683,28.49026],[77.088949,28.490006],[77.089674,28.489555],[77.090526,28.489],[77.091349,28.488494]]},"properties":{"metro_line":"rapid-metro-gurugram","line":"rapid","agency":"HMRTC (run by DMRC)","corridor":"rapid-metro-gurugram","corridor_name":"Rapid Metro Gurugram: Sector 55–56 – Sikanderpur – Cyber City loop","feature":"segment","piece":11,"kind":"track","from":"Belvedere Towers","to":"Loop back at DLF Phase 2","source":"OpenStreetMap contributors (finished track): ways 483037274, 1148873600, 1148873599, 1148873604, 1148873603, 360422867","structure":null,"estimated":true,"basis":"osm","drawn_km":0.549}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.1051327,28.4233556]},"properties":{"metro_line":"rapid-metro-gurugram","line":"rapid","agency":"HMRTC (run by DMRC)","corridor":"rapid-metro-gurugram","corridor_name":"Rapid Metro Gurugram: Sector 55–56 – Sikanderpur – Cyber City loop","feature":"station","name":"Sector 55–56","order":1,"name_source":[{"id":"tmrg-ggn","title":"The Metro Rail Guy: Gurgaon Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 13 September 2025)","url":"https://themetrorailguy.com/gurgaon-metro-information-map-updates/"}],"position_source":"OpenStreetMap node/3953773598 (station/subway, named “Sector 55–56”)","confidence":"osm","chainage_km":0.002,"interchange":[],"note":"the end of Phase 2 (\"Sector-56\": pib2023)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.1048971,28.4329768]},"properties":{"metro_line":"rapid-metro-gurugram","line":"rapid","agency":"HMRTC (run by DMRC)","corridor":"rapid-metro-gurugram","corridor_name":"Rapid Metro Gurugram: Sector 55–56 – Sikanderpur – Cyber City loop","feature":"station","name":"Sector 54 Chowk","order":2,"name_source":[{"id":"tmrg-ggn","title":"The Metro Rail Guy: Gurgaon Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 13 September 2025)","url":"https://themetrorailguy.com/gurgaon-metro-information-map-updates/"}],"position_source":"OpenStreetMap node/3181132316 (station/subway, named “Sector 54 Chowk”)","confidence":"osm","chainage_km":1.069,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.1004632,28.4463829]},"properties":{"metro_line":"rapid-metro-gurugram","line":"rapid","agency":"HMRTC (run by DMRC)","corridor":"rapid-metro-gurugram","corridor_name":"Rapid Metro Gurugram: Sector 55–56 – Sikanderpur – Cyber City loop","feature":"station","name":"Sector 53–54","order":3,"name_source":[{"id":"tmrg-ggn","title":"The Metro Rail Guy: Gurgaon Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 13 September 2025)","url":"https://themetrorailguy.com/gurgaon-metro-information-map-updates/"}],"position_source":"OpenStreetMap node/3181132336 (station/subway, named “Sector 53-54”)","confidence":"osm","chainage_km":2.62,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0969529,28.4574254]},"properties":{"metro_line":"rapid-metro-gurugram","line":"rapid","agency":"HMRTC (run by DMRC)","corridor":"rapid-metro-gurugram","corridor_name":"Rapid Metro Gurugram: Sector 55–56 – Sikanderpur – Cyber City loop","feature":"station","name":"Sector 42–43","order":4,"name_source":[{"id":"tmrg-ggn","title":"The Metro Rail Guy: Gurgaon Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 13 September 2025)","url":"https://themetrorailguy.com/gurgaon-metro-information-map-updates/"}],"position_source":"OpenStreetMap node/3181132346 (station/subway, named “Sector 42-43”)","confidence":"osm","chainage_km":3.895,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0939606,28.4714258]},"properties":{"metro_line":"rapid-metro-gurugram","line":"rapid","agency":"HMRTC (run by DMRC)","corridor":"rapid-metro-gurugram","corridor_name":"Rapid Metro Gurugram: Sector 55–56 – Sikanderpur – Cyber City loop","feature":"station","name":"DLF Phase 1","order":5,"name_source":[{"id":"tmrg-ggn","title":"The Metro Rail Guy: Gurgaon Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 13 September 2025)","url":"https://themetrorailguy.com/gurgaon-metro-information-map-updates/"}],"position_source":"OpenStreetMap node/3953773571 (station/subway, named “DLF Phase 1”)","confidence":"osm","chainage_km":5.482,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0944367,28.4809969]},"properties":{"metro_line":"rapid-metro-gurugram","line":"rapid","agency":"HMRTC (run by DMRC)","corridor":"rapid-metro-gurugram","corridor_name":"Rapid Metro Gurugram: Sector 55–56 – Sikanderpur – Cyber City loop","feature":"station","name":"Sikanderpur","order":6,"name_source":[{"id":"tmrg-ggn","title":"The Metro Rail Guy: Gurgaon Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 13 September 2025)","url":"https://themetrorailguy.com/gurgaon-metro-information-map-updates/"},{"id":"pib2023","title":"PIB, 7 June 2023: Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (background: other metro lines in Gurugram)","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=1930450"}],"position_source":"OpenStreetMap node/1988848900 (station/subway, named “Sikanderpur RMRG Station”)","confidence":"osm","chainage_km":6.555,"interchange":[],"note":"where the two phases meet (pib2023); by the Yellow Line's Sikanderpur station (tmrg-ggn); \"Sikanderpur RMRG Station\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0929909,28.4875596]},"properties":{"metro_line":"rapid-metro-gurugram","line":"rapid","agency":"HMRTC (run by DMRC)","corridor":"rapid-metro-gurugram","corridor_name":"Rapid Metro Gurugram: Sector 55–56 – Sikanderpur – Cyber City loop","feature":"station","name":"DLF Phase 2","order":7,"name_source":[{"id":"tmrg-ggn","title":"The Metro Rail Guy: Gurgaon Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 13 September 2025)","url":"https://themetrorailguy.com/gurgaon-metro-information-map-updates/"}],"position_source":"OpenStreetMap node/1988848882 (station/subway, named “DLF Phase 2”)","confidence":"osm","chainage_km":7.4,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.093661,28.4935677]},"properties":{"metro_line":"rapid-metro-gurugram","line":"rapid","agency":"HMRTC (run by DMRC)","corridor":"rapid-metro-gurugram","corridor_name":"Rapid Metro Gurugram: Sector 55–56 – Sikanderpur – Cyber City loop","feature":"station","name":"DLF Phase 3","order":8,"name_source":[{"id":"tmrg-ggn","title":"The Metro Rail Guy: Gurgaon Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 13 September 2025)","url":"https://themetrorailguy.com/gurgaon-metro-information-map-updates/"}],"position_source":"OpenStreetMap node/2533456422 (station/subway, named “Phase 3 Station”)","confidence":"osm","chainage_km":8.178,"interchange":[],"note":"\"Phase 3 Station\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0946306,28.5007775]},"properties":{"metro_line":"rapid-metro-gurugram","line":"rapid","agency":"HMRTC (run by DMRC)","corridor":"rapid-metro-gurugram","corridor_name":"Rapid Metro Gurugram: Sector 55–56 – Sikanderpur – Cyber City loop","feature":"station","name":"Moulsari Avenue","order":9,"name_source":[{"id":"tmrg-ggn","title":"The Metro Rail Guy: Gurgaon Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 13 September 2025)","url":"https://themetrorailguy.com/gurgaon-metro-information-map-updates/"}],"position_source":"OpenStreetMap node/2533456421 (station/subway, named “Moulsari Avenue Station”)","confidence":"osm","chainage_km":9.145,"interchange":[],"note":"\"Micromax Moulsari Avenue\" on The Metro Rail Guy's page (a sponsor's name)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0892567,28.4980703]},"properties":{"metro_line":"rapid-metro-gurugram","line":"rapid","agency":"HMRTC (run by DMRC)","corridor":"rapid-metro-gurugram","corridor_name":"Rapid Metro Gurugram: Sector 55–56 – Sikanderpur – Cyber City loop","feature":"station","name":"Cyber City","order":10,"name_source":[{"id":"tmrg-ggn","title":"The Metro Rail Guy: Gurgaon Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 13 September 2025)","url":"https://themetrorailguy.com/gurgaon-metro-information-map-updates/"}],"position_source":"OpenStreetMap node/13289640468 (station/subway, named “Cyber City”)","confidence":"osm","chainage_km":9.865,"interchange":[],"note":"\"IndusInd Bank Cyber City\" on The Metro Rail Guy's page (a sponsor's name); \"Cyber Hub\" in pib2023"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0881318,28.4917023]},"properties":{"metro_line":"rapid-metro-gurugram","line":"rapid","agency":"HMRTC (run by DMRC)","corridor":"rapid-metro-gurugram","corridor_name":"Rapid Metro Gurugram: Sector 55–56 – Sikanderpur – Cyber City loop","feature":"station","name":"Belvedere Towers","order":11,"name_source":[{"id":"tmrg-ggn","title":"The Metro Rail Guy: Gurgaon Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 13 September 2025)","url":"https://themetrorailguy.com/gurgaon-metro-information-map-updates/"}],"position_source":"OpenStreetMap node/1988848864 (station/subway, named “Belvedere Towers”)","confidence":"osm","chainage_km":10.703,"interchange":[],"note":"\"Vodafone Belvedere Towers\" on The Metro Rail Guy's page (a sponsor's name)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.0917953,28.4882333]},"properties":{"metro_line":"rapid-metro-gurugram","line":"rapid","agency":"HMRTC (run by DMRC)","corridor":"rapid-metro-gurugram","corridor_name":"Rapid Metro Gurugram: Sector 55–56 – Sikanderpur – Cyber City loop","feature":"mark","id":"end-Loop back at DLF Phase 2","kind":"end","name":"Loop back at DLF Phase 2","source":[{"id":"pib2023","title":"PIB, 7 June 2023: Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (background: other metro lines in Gurugram)","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=1930450"}],"position_source":"estimate: where OpenStreetMap way 360422867 ends (the line as its contributors map it ends there)","chainage_km":11.203,"on_line":true,"note":"the Phase 1 loop (pib2023) closes where it began, north of DLF Phase 2"}}
+ ]
+}

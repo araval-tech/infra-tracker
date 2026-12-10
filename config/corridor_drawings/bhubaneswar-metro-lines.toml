@@ -10,7 +10,9 @@
 # Line: our estimate along the wide roads a viaduct would follow (dashed); every station is elevated.
 #
 # HELD (publish = false): drawn to Nandankanan the line is 21.2 km against the 26.024 km (-18.6 %), as the last two
-# stations cannot be placed.
+# stations cannot be placed. Looked at again on 10 December 2026 with the wider OpenStreetMap extract (north to 20.50,
+# past Cuttack's edge): still no place, junction, road or address named Trisulia or Phulapokhari, and no official
+# station list or chainage table found.
 id = "bhubaneswar-metro-lines"
 title = "Bhubaneswar Metro Phase 1, station by station"
 city = "Bhubaneswar"

@@ -8,9 +8,14 @@
 # up to Parliament's 43.80 km for the phase). Positions: only a few stations have a place of their name on
 # OpenStreetMap; the rest are spaced between them. Line: our estimate along the wide roads (dashed).
 #
-# HELD (publish = false): four end stations cannot be placed (Mhada Colony, MIDC KEC and MIDC-ESR beyond Butibori;
+# HELD (publish = false): four end stations cannot be placed (MHADA Colony, MIDC KEC and MIDC ESR beyond Butibori;
 # Transport Nagar beyond Kapsi Khurd), so Reach 1A (-18.6 %) and Reach 4A (-27.7 %) end short and fail their length
 # checks; Reach 2 (+30.1 %) runs long, its stations being mostly spaced between three places. Only Reach 3A passes.
+# Looked at again on 10 December 2026: Maha-Metro's tender for Reach 1A's stations (C-09, March 2024, from a web
+# archive copy: the corporation's site no longer serves it) names eight of them, now cited; the wider OpenStreetMap
+# extract (to Butibori and Kapsi) still has no place of the four end stations' names, and OpenStreetMap maps none of
+# Phase 2's works. The street map of the line's page now covers all four reaches (one file per metro line), so each
+# reach's picture shows its own streets.
 id = "nagpur-metro-lines"
 title = "Nagpur Metro Phase 2, station by station"
 city = "Nagpur"
@@ -18,7 +23,7 @@ area = "nagpur"
 system = "nagpur-metro"
 agency = "Maha-Metro and The Metro Rail Guy"
 method = "stations"
-names_credit = "Maha-Metro's contracts and The Metro Rail Guy (his Nagpur Metro Phase 2 page)"
+names_credit = "Maha-Metro (its Reach 1A stations tender) and The Metro Rail Guy (his Nagpur Metro Phase 2 page)"
 out = "data/corridors/nagpur-metro-lines.geojson"
 png_dir = "data/corridors/check"
 publish = false
@@ -30,6 +35,13 @@ date = "2025-09-14"
 url = "https://themetrorailguy.com/nagpur-metro-phase-2-information-route-map-updates/"
 tier = "specialist"
 where = "\"Reach 1A: Khapri to Butibori MIDC ESR\", \"Length: 18.7 km\", \"Station Names: Eco Park, Metro City, Ashokvan, Dongargaon, Mohgaon, Meghdoot CIDCO, Butibori Police Station, Mhada Colony, MIDC KEC and MIDC-ESR\"; \"Reach 2A & Reach 2B: Automotive Square to Kanhan\", \"Length: 13 km\", \"Station Names: Pili Nadi, Khasara Fata, All India Radio, Kheri Fata, Lok Vihar, Lekha Nagar, Cantonment, Kamptee Police Station, Kamptee Municipal Council, Dragon Palace, Golf Club and Kanhan\"; \"Reach 3A: Lokmanya Nagar to Hingna\", \"Length: 6.6 km\"; \"Reach 4A: Prajapati Square to Transport Nagar\", \"Length: 5.5 km\", \"Stations: Pardi, Kapsi Khurd, Transport Nagar\"; contract C-06: \"7 elevated metro stations in Reach 3A (Hingna Mount View, Rajiv Nagar, Wanadongri, APMC, Raipur, Hingna Bus Station, Hingna) and 3 elevated metro stations in Reach 4A (Pardi, Kapsi Khurd & Transport Nagar)\""
+
+[[sources]]
+id = "c09"
+title = "Maha-Metro: E-Tender Notice N2-028/C-09/2024, Nagpur Metro Rail Project Phase-2 (11 March 2024; web archive copy)"
+date = "2024-03-11"
+url = "https://web.archive.org/web/2024/https://www.metrorailnagpur.com/pdf/NIT%20N2028-C09-2024.pdf"
+where = "\"Construction of Eight Elevated Metro Stations viz. Ashokvan, Dongargaon, Mohgaon, Meghdoot CIDCO, Butibori Police Station, MHADA Colony, MIDC KEC and MIDC ESR in Reach-1A of NMRP Phase-2\""
 
 [[sources]]
 id = "ls1943"
@@ -49,14 +61,14 @@ stations = [
   { name = "Khapri", source = "tmrg-ngp2", osm = "node/11368300696", note = "the Orange Line's end station today" },
   { name = "Eco Park", source = "tmrg-ngp2", between = true },
   { name = "Metro City", source = "tmrg-ngp2", between = true },
-  { name = "Ashokvan", source = "tmrg-ngp2", between = true },
-  { name = "Dongargaon", source = "tmrg-ngp2", between = true },
-  { name = "Mohgaon", source = "tmrg-ngp2", between = true },
-  { name = "Meghdoot CIDCO", source = "tmrg-ngp2", between = true },
-  { name = "Butibori Police Station", source = "tmrg-ngp2", near = "node/245691842", note = "placed from Butibori on OpenStreetMap" },
-  { name = "Mhada Colony", source = "tmrg-ngp2", unplaced = true, why = "no place of this name near Butibori on OpenStreetMap" },
-  { name = "MIDC KEC", source = "tmrg-ngp2", unplaced = true, why = "no place of this name on OpenStreetMap" },
-  { name = "MIDC-ESR", source = "tmrg-ngp2", unplaced = true, why = "no place of this name on OpenStreetMap" },
+  { name = "Ashokvan", source = ["c09", "tmrg-ngp2"], between = true },
+  { name = "Dongargaon", source = ["c09", "tmrg-ngp2"], between = true },
+  { name = "Mohgaon", source = ["c09", "tmrg-ngp2"], between = true },
+  { name = "Meghdoot CIDCO", source = ["c09", "tmrg-ngp2"], between = true },
+  { name = "Butibori Police Station", source = ["c09", "tmrg-ngp2"], near = "node/245691842", note = "placed from Butibori on OpenStreetMap" },
+  { name = "MHADA Colony", source = ["c09", "tmrg-ngp2"], unplaced = true, why = "no place of this name near Butibori on OpenStreetMap" },
+  { name = "MIDC KEC", source = ["c09", "tmrg-ngp2"], unplaced = true, why = "no place of this name on OpenStreetMap" },
+  { name = "MIDC ESR", source = ["c09", "tmrg-ngp2"], unplaced = true, why = "no place of this name on OpenStreetMap" },
 ]
 
 [[lines]]

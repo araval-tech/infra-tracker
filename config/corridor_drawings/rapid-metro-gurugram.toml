@@ -1,0 +1,61 @@
+# Rapid Metro Gurugram, Sector 55–56 – Sikanderpur and the Cyber City loop, mapped station by station
+# (src/infra_tracker/corridor_mapped.py) under the owner's decision of 10 December 2026 to draw our own routes for the
+# lines the map lacked (#68). The line is open: OpenStreetMap's route relations of it run out and back (S55 – loop –
+# S55, 19.5 km), so its length was far off the line's.
+#
+# Names and order: The Metro Rail Guy's Gurgaon Metro page (no official station list in the sources we hold; the
+# Union Cabinet's note of 2023 gives the two phases and their lengths). The Phase 1 loop is listed in the direction
+# OpenStreetMap's route runs it (Phase 3, Moulsari Avenue, Cyber City, Belvedere Towers); his page lists it the other
+# way round, from DLF Phase 2. Station names without the sponsors' brands his page carries ("Vodafone Belvedere
+# Towers").
+# Positions: OpenStreetMap's station nodes. Line: OpenStreetMap's finished track, one track: Sector 55–56 to
+# Sikanderpur, the link to the loop and the loop, drawn back to where it starts.
+id = "rapid-metro-gurugram"
+title = "Rapid Metro Gurugram, station by station"
+city = "Gurugram"
+area = "ncr"
+system = "rapid-metro-gurugram"
+agency = "HMRTC (run by DMRC)"
+method = "stations"
+names_credit = "The Metro Rail Guy (his Gurgaon Metro page)"
+out = "data/corridors/rapid-metro-gurugram.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "pib2023"
+title = "PIB, 7 June 2023: Cabinet approves Metro Connectivity from HUDA City Centre to Cyber City, Gurugram with Spur to Dwarka Expressway (background: other metro lines in Gurugram)"
+date = "2023-06-07"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1930450"
+where = "\"b) Rapid Metro Gurugram ... i) Route length-11.6 km\"; \"First phase is loop between Sikandarpur to Cyber Hub with total route length 5.1 km\"; \"Second phase is between Sikandarpur to Sector-56 with route length of 6.5 km\"; \"The operation of this line has been entrusted to DMRC by HMRTC\""
+
+[[sources]]
+id = "tmrg-ggn"
+title = "The Metro Rail Guy: Gurgaon Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 13 September 2025)"
+date = "2025-09-13"
+url = "https://themetrorailguy.com/gurgaon-metro-information-map-updates/"
+tier = "specialist"
+where = "\"In Phase 1 of the project, a 5.1 km line was built to link the Delhi Metro's Sikanderpur Station (Yellow Line) with DLF Cybercity business district\"; \"Line-1 : Moulsari Avenue (Cybercity) – Sector 55-56\", \"Number of Stations : 11\", \"Station Names (Built Phase 1) : Sikanderpur, DLF Phase 2, Vodafone Belvedere Towers, IndusInd Bank Cyber City, Micromax Moulsari Avenue, DLF Phase 3\", \"Phase 2 Stations (5): DLF Phase 1, Sector 42-43, Sector 53-54, Sector 54 Chowk and Sector 55-56\""
+
+[[lines]]
+id = "rapid"
+name = "Rapid Metro Gurugram: Sector 55–56 – Sikanderpur – Cyber City loop"
+metro_line = "rapid-metro-gurugram"
+official_km = 11.6
+km_source = "pib2023"
+structure = "elevated"
+# OpenStreetMap's finished track, one track: Sector 55–56 – Sikanderpur, the link north to the loop, the loop
+osm_ways = [483037274, 1148873600, 1148873599, 1148873604, 1148873603, 360422867]
+stations = [
+  { name = "Sector 55–56", source = "tmrg-ggn", osm = "node/3953773598", note = "the end of Phase 2 (\"Sector-56\": pib2023)" },
+  { name = "Sector 54 Chowk", source = "tmrg-ggn", osm = "node/3181132316" },
+  { name = "Sector 53–54", source = "tmrg-ggn", osm = "node/3181132336" },
+  { name = "Sector 42–43", source = "tmrg-ggn", osm = "node/3181132346" },
+  { name = "DLF Phase 1", source = "tmrg-ggn", osm = "node/3953773571" },
+  { name = "Sikanderpur", source = ["tmrg-ggn", "pib2023"], osm = "node/1988848900", note = "where the two phases meet (pib2023); by the Yellow Line's Sikanderpur station (tmrg-ggn); \"Sikanderpur RMRG Station\" on OpenStreetMap" },
+  { name = "DLF Phase 2", source = "tmrg-ggn", osm = "node/1988848882" },
+  { name = "DLF Phase 3", source = "tmrg-ggn", osm = "node/2533456422", note = "\"Phase 3 Station\" on OpenStreetMap" },
+  { name = "Moulsari Avenue", source = "tmrg-ggn", osm = "node/2533456421", note = "\"Micromax Moulsari Avenue\" on The Metro Rail Guy's page (a sponsor's name)" },
+  { name = "Cyber City", source = "tmrg-ggn", osm = "node/13289640468", note = "\"IndusInd Bank Cyber City\" on The Metro Rail Guy's page (a sponsor's name); \"Cyber Hub\" in pib2023" },
+  { name = "Belvedere Towers", source = "tmrg-ggn", osm = "node/1988848864", note = "\"Vodafone Belvedere Towers\" on The Metro Rail Guy's page (a sponsor's name)" },
+  { name = "Loop back at DLF Phase 2", role = "end", source = "pib2023", at_way_end = 360422867, way_node = "last", note = "the Phase 1 loop (pib2023) closes where it began, north of DLF Phase 2" },
+]

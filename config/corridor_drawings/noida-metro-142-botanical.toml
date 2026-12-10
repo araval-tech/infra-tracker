@@ -1,0 +1,67 @@
+# Noida Metro's Aqua Line extension Sector 142 – Botanical Garden, mapped station by station
+# (src/infra_tracker/corridor_mapped.py) under the owner's decision of 10 December 2026 to draw our own routes for the
+# lines the map lacked (#68). (Depot – Boraki is in noida-metro-lines.toml, Sector 51 – Greater Noida Sector 4 in
+# noida-metro-west-line.toml.)
+#
+# Names and order: NMRC's expression of interest for co-branding the extensions' stations (15 June 2026), which lists
+# the corridor's eight new stations from Botanical Garden; the line begins at the Aqua Line's Noida Sector 142 station
+# (Parliament's and NMRC's tender's name for the corridor). Drawn from Sector 142.
+# Length: Parliament's 11.56 km (the sanctioned corridor); NMRC's consultancy tender of 2026 gives 12.513 km of
+# elevated line.
+# Positions: the Aqua Line's Sector 142 station and the Botanical Garden stations, OpenStreetMap's proposed nodes of
+# Noida Sector 44 and Noida Office, Panchsheel Balak Inter College at the college; the sector stations estimates at the
+# sector they are named after, put on the line. Line: OpenStreetMap's proposed ways of the corridor ("Botanical Garden
+# to Noida Sector 142 (Route-2)", one track).
+id = "noida-metro-142-botanical"
+title = "Noida Metro Aqua Line extension Sector 142 – Botanical Garden, station by station"
+city = "Noida"
+area = "ncr"
+system = "noida-metro"
+agency = "NMRC"
+method = "stations"
+names_credit = "NMRC (its expression of interest for the extensions' stations, June 2026)"
+out = "data/corridors/noida-metro-142-botanical.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "eoi2026"
+title = "NMRC: Expression of Interest (EOI) for Co-Branding Partnerships on PPP Model at Upcoming Metro Stations (15 June 2026)"
+date = "2026-06-15"
+url = "https://www.nmrcnoida.com/Upload/TenderRecentItems/343/EOI.pdf"
+where = "\"B) Extension of Aqua line from Botanical Garden to Noida Sec -142 Metro Corridor. (12.5 kms) This extension of aqua line consists of 08 elevated metro stations i.e. Botanical Garden, Noida Sec – 44, Noida Office, Noida Sec – 97, Noida Sec – 105, Noida Sec – 108, Noida Sec – 93, Panchsheel Balak Inter College Metro Station.\""
+
+[[sources]]
+id = "nit2026"
+title = "NMRC: Contract NGNEGC, General Consultant for Elevated Sections of Extension Projects of Aqua Line, NIT (NMRC/Projects/NGNEGC/2026/454)"
+date = "2026-05-01"
+url = "https://nmrcnoida.com/Upload/TenderRecentItems/327/Volume1NIT.pdf"
+where = "\"Noida Sec-142 to Botanical Garden of 12.513 km with 8 metro station\"; \"Extension of Aqua Line from Noida Sector-142 to Botanical Garden (Noida) 12.513 8\""
+
+[[sources]]
+id = "ls845"
+title = "Lok Sabha 18 Unstarred Q.845 (23 July 2026): Status of Metro Rail Projects"
+date = "2026-07-23"
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU845_ss9ty3.pdf?source=lsapps"
+where = "\"Extension of Noida Metro from Sector 142 to Botanical Garden 2,254.35 11.56 Preliminary works under progress\""
+
+[[lines]]
+id = "142-botanical"
+name = "Aqua Line extension: Sector 142 – Botanical Garden"
+metro_line = "nmrc-aqua-ext-142-botanical"
+official_km = 11.56
+km_source = "ls845"
+km_note = "Parliament's length of the sanctioned corridor; NMRC's consultancy tender gives 12.513 km of elevated line (nit2026)"
+structure = "elevated"
+# OpenStreetMap's proposed ways of the corridor (one track)
+osm_ways = [1466105434, 1466105436, 538930428]
+stations = [
+  { name = "Noida Sector 142", source = ["ls845", "nit2026"], osm = "way/1008841199", note = "the Aqua Line's station, where the corridor begins (\"Sector 142 to Botanical Garden\": ls845, nit2026)" },
+  { name = "Panchsheel Balak Inter College", source = "eoi2026", near = "way/474676869", note = "placed at the college on OpenStreetMap" },
+  { name = "Noida Sector 93", source = "eoi2026", near = "way/71866004", note = "\"Noida Sec – 93\"; placed from Sector 93 on OpenStreetMap" },
+  { name = "Noida Sector 108", source = "eoi2026", near = "way/71866008", note = "\"Noida Sec – 108\"; placed from Sector 108 on OpenStreetMap" },
+  { name = "Noida Sector 105", source = "eoi2026", near = "way/170566136", note = "\"Noida Sec – 105\"; placed from Sector 105 on OpenStreetMap" },
+  { name = "Noida Sector 97", source = "eoi2026", near = "way/71866021", note = "\"Noida Sec – 97\"; placed from Sector 97 on OpenStreetMap" },
+  { name = "Noida Office", source = "eoi2026", osm = "node/13451058327" },
+  { name = "Noida Sector 44", source = "eoi2026", osm = "node/13451058326", note = "\"Noida Sec – 44\"" },
+  { name = "Botanical Garden", source = "eoi2026", near = "way/1182820256", note = "placed at the Blue and Magenta Lines' Botanical Garden station on OpenStreetMap" },
+]

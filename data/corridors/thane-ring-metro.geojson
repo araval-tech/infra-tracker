@@ -1,0 +1,354 @@
+{
+ "type": "FeatureCollection",
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "estimated": true,
+ "method": "stations",
+ "spec": "config/corridor_drawings/thane-ring-metro.toml",
+ "names_credit": "The Metro Rail Guy (his Thane Metro page)",
+ "lines": [
+  {
+   "id": "ring",
+   "metro_line": "thane-ring-metro",
+   "name": "Thane Integral Ring Metro",
+   "official_km": 29.0,
+   "km_source": [
+    "pib2024"
+   ],
+   "drawn_km": 27.681,
+   "diff_pct": -4.5,
+   "check": "ok",
+   "km_by_kind": {
+    "osm": 27.682
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Azad Nagar Bus Stop",
+     "role": "station",
+     "name_source": [
+      "tmrg-thane"
+     ],
+     "position_source": "OpenStreetMap node/8462838145 (station/subway, named “Azad Nagar Bus Stop”)",
+     "confidence": "osm",
+     "chainage_km": 0.0,
+     "off_line_m": 0
+    },
+    {
+     "order": 2,
+     "name": "Patlipada",
+     "role": "station",
+     "name_source": [
+      "tmrg-thane"
+     ],
+     "position_source": "OpenStreetMap node/13621027119 (proposed/subway, named “Patlipada”)",
+     "confidence": "osm",
+     "chainage_km": 0.837,
+     "off_line_m": 0
+    },
+    {
+     "order": 3,
+     "name": "Waterfront",
+     "role": "station",
+     "name_source": [
+      "tmrg-thane"
+     ],
+     "position_source": "OpenStreetMap node/13621005391 (proposed/subway, named “Waterfront”)",
+     "confidence": "osm",
+     "chainage_km": 2.863,
+     "off_line_m": 0
+    },
+    {
+     "order": 4,
+     "name": "Waghbil",
+     "role": "station",
+     "name_source": [
+      "tmrg-thane"
+     ],
+     "position_source": "OpenStreetMap node/13621005380 (proposed/subway, named “Waghbil”)",
+     "confidence": "osm",
+     "chainage_km": 3.942,
+     "off_line_m": 0
+    },
+    {
+     "order": 5,
+     "name": "Vijaynagari",
+     "role": "station",
+     "name_source": [
+      "tmrg-thane"
+     ],
+     "position_source": "OpenStreetMap node/13621005346 (proposed/subway, named “Vijay Nagari”)",
+     "confidence": "osm",
+     "chainage_km": 5.178,
+     "off_line_m": 0
+    },
+    {
+     "order": 6,
+     "name": "Dongripada",
+     "role": "station",
+     "name_source": [
+      "tmrg-thane",
+      "pib2024"
+     ],
+     "position_source": "OpenStreetMap node/13621005336 (proposed/subway, named “Dongripada”)",
+     "confidence": "osm",
+     "chainage_km": 5.994,
+     "off_line_m": 0
+    },
+    {
+     "order": 7,
+     "name": "Manpada",
+     "role": "station",
+     "name_source": [
+      "tmrg-thane"
+     ],
+     "position_source": "OpenStreetMap node/9392521746 (proposed/subway, named “Manpada”)",
+     "confidence": "osm",
+     "chainage_km": 7.709,
+     "off_line_m": 0
+    },
+    {
+     "order": 8,
+     "name": "Dr. Kashinath Ghanekar Natyagraha",
+     "role": "station",
+     "name_source": [
+      "tmrg-thane"
+     ],
+     "position_source": "OpenStreetMap node/13620913301 (proposed/subway, named “Dr. Kashinath Ghanekar Natyagruha”)",
+     "confidence": "osm",
+     "chainage_km": 8.462,
+     "off_line_m": 0
+    },
+    {
+     "order": 9,
+     "name": "Gandhi Nagar",
+     "role": "station",
+     "name_source": [
+      "tmrg-thane"
+     ],
+     "position_source": "OpenStreetMap node/13620907777 (proposed/subway, named “Ghandi Nagar”)",
+     "confidence": "osm",
+     "chainage_km": 9.865,
+     "off_line_m": 0
+    },
+    {
+     "order": 10,
+     "name": "Neelkanth Terminal",
+     "role": "station",
+     "name_source": [
+      "tmrg-thane"
+     ],
+     "position_source": "OpenStreetMap node/13620907772 (proposed/subway, named “Neelkanth Terminal”)",
+     "confidence": "osm",
+     "chainage_km": 10.759,
+     "off_line_m": 0
+    },
+    {
+     "order": 11,
+     "name": "Shivaji Nagar",
+     "role": "station",
+     "name_source": [
+      "tmrg-thane"
+     ],
+     "position_source": "OpenStreetMap node/13620907750 (proposed/subway, named “Shivai Nagar”)",
+     "confidence": "osm",
+     "chainage_km": 12.017,
+     "off_line_m": 0
+    },
+    {
+     "order": 12,
+     "name": "Lokmanya Nagar Bus Depot",
+     "role": "station",
+     "name_source": [
+      "tmrg-thane"
+     ],
+     "position_source": "OpenStreetMap node/8462838052 (proposed/subway, named “Lokmanya Nagar Bus Depot”)",
+     "confidence": "osm",
+     "chainage_km": 13.252,
+     "off_line_m": 0
+    },
+    {
+     "order": 13,
+     "name": "Wagle Circle",
+     "role": "station",
+     "name_source": [
+      "tmrg-thane"
+     ],
+     "position_source": "OpenStreetMap node/13620907738 (proposed/subway, named “Wagle Circle”)",
+     "confidence": "osm",
+     "chainage_km": 14.686,
+     "off_line_m": 0
+    },
+    {
+     "order": 14,
+     "name": "Raila Devi",
+     "role": "station",
+     "name_source": [
+      "tmrg-thane"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/151861332 (“Rayladevi Lake”, natural=water), put on the mapped line 213 m from it",
+     "confidence": "estimate",
+     "chainage_km": 15.753,
+     "off_line_m": 0
+    },
+    {
+     "order": 15,
+     "name": "New Thane",
+     "role": "station",
+     "name_source": [
+      "tmrg-thane"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/1458510332 (“New Thane Station”, railway=construction), put on the mapped line 38 m from it",
+     "confidence": "estimate",
+     "chainage_km": 17.375,
+     "off_line_m": 0
+    },
+    {
+     "order": 16,
+     "name": "Thane Junction",
+     "role": "station",
+     "name_source": [
+      "tmrg-thane"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/246582717 (“Thane”, railway=station), put on the mapped line 70 m from it",
+     "confidence": "estimate",
+     "chainage_km": 18.95,
+     "off_line_m": 0
+    },
+    {
+     "order": 17,
+     "name": "Shivaji Chowk",
+     "role": "station",
+     "name_source": [
+      "tmrg-thane"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 20.002,
+     "off_line_m": 0
+    },
+    {
+     "order": 18,
+     "name": "Rabodi",
+     "role": "station",
+     "name_source": [
+      "tmrg-thane"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/10054380631 (“Rabodi”, public_transport=platform), put on the mapped line 693 m from it",
+     "confidence": "estimate",
+     "chainage_km": 21.053,
+     "off_line_m": 0
+    },
+    {
+     "order": 19,
+     "name": "Balkumpada",
+     "role": "station",
+     "name_source": [
+      "tmrg-thane"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 22.117,
+     "off_line_m": 0
+    },
+    {
+     "order": 20,
+     "name": "Balkum Naka",
+     "role": "station",
+     "name_source": [
+      "tmrg-thane"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/10247412270 (“Balkum Naka”, public_transport=platform), put on the mapped line 666 m from it",
+     "confidence": "estimate",
+     "chainage_km": 23.18,
+     "off_line_m": 0
+    },
+    {
+     "order": 21,
+     "name": "Kolshet Industrial Area",
+     "role": "station",
+     "name_source": [
+      "tmrg-thane",
+      "pib2024"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/8639993897 (“Kolshet Industrial Estate”, place=locality), put on the mapped line 43 m from it",
+     "confidence": "estimate",
+     "chainage_km": 25.204,
+     "off_line_m": 0
+    },
+    {
+     "order": 22,
+     "name": "Manorma Nagar",
+     "role": "station",
+     "name_source": [
+      "tmrg-thane"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/10247412260 (“Manorama Nagar”, public_transport=platform), put on the mapped line 433 m from it",
+     "confidence": "estimate",
+     "chainage_km": 26.466,
+     "off_line_m": 0
+    },
+    {
+     "order": null,
+     "name": "Ring closes at Azad Nagar Bus Stop",
+     "role": "end",
+     "name_source": [
+      "pib2024"
+     ],
+     "position_source": "estimate: where OpenStreetMap way 1303905892 ends (the line as its contributors map it ends there)",
+     "confidence": "estimate",
+     "chainage_km": 27.678,
+     "off_line_m": 0
+    }
+   ]
+  }
+ ],
+ "features": [
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.980999,19.241037],[72.981846,19.241239],[72.98223,19.241399],[72.982479,19.241636],[72.982686,19.241943],[72.982785,19.242293],[72.982868,19.243063],[72.982866,19.243513],[72.982761,19.24391],[72.982624,19.244242],[72.982439,19.244755],[72.982344,19.245303],[72.982355,19.245705],[72.982438,19.246021],[72.983167,19.247275]]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"segment","piece":1,"kind":"osm","from":"Azad Nagar Bus Stop","to":"Patlipada","source":"OpenStreetMap contributors (works or proposal): ways 911424044, 1303905892","structure":null,"estimated":true,"basis":"osm","drawn_km":0.837}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.983167,19.247275],[72.983182,19.247301],[72.983603,19.248059],[72.983936,19.248552],[72.984022,19.248749],[72.98406,19.248958],[72.984088,19.250312],[72.984139,19.250594],[72.985211,19.252175],[72.985334,19.252473],[72.985395,19.253175],[72.985498,19.253474],[72.9858,19.25385],[72.985935,19.254065],[72.986327,19.25479],[72.986495,19.255143],[72.986629,19.255543],[72.986738,19.255832],[72.986954,19.256103],[72.987245,19.256294],[72.989588,19.257357],[72.989887,19.257605],[72.990144,19.25791],[72.990233,19.258221],[72.990266,19.258559],[72.990217,19.258886],[72.990051,19.259196],[72.989443,19.260045],[72.989301,19.260306],[72.988901,19.261423],[72.98845,19.262405]]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"segment","piece":2,"kind":"osm","from":"Patlipada","to":"Waterfront","source":"OpenStreetMap contributors (works or proposal): ways 911424044, 1303905892","structure":null,"estimated":true,"basis":"osm","drawn_km":2.024}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.98845,19.262405],[72.988409,19.262495],[72.98807,19.263234],[72.98777,19.263759],[72.987352,19.264159],[72.986699,19.264341],[72.985986,19.264315],[72.984867,19.264023],[72.983615,19.263712],[72.983051,19.26359],[72.982466,19.263487],[72.981728,19.263463],[72.980362,19.263625],[72.979526,19.263889]]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"segment","piece":3,"kind":"osm","from":"Waterfront","to":"Waghbil","source":"OpenStreetMap contributors (works or proposal): ways 911424044, 1303905892","structure":null,"estimated":true,"basis":"osm","drawn_km":1.071}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.979526,19.263889],[72.979427,19.263921],[72.979006,19.264046],[72.978671,19.264078],[72.978349,19.264049],[72.978061,19.263935],[72.977838,19.26377],[72.977622,19.263556],[72.977444,19.263312],[72.977323,19.26303],[72.976654,19.260173],[72.976511,19.259799],[72.976259,19.259444],[72.975914,19.259078],[72.975303,19.258601],[72.974765,19.258087],[72.974238,19.25752],[72.974085,19.257343],[72.973984,19.257144],[72.973555,19.255599]]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"segment","piece":4,"kind":"osm","from":"Waghbil","to":"Vijaynagari","source":"OpenStreetMap contributors (works or proposal): ways 911424044, 1303905892","structure":null,"estimated":true,"basis":"osm","drawn_km":1.235}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.973555,19.255599],[72.973519,19.255467],[72.9734,19.255031],[72.973352,19.254885],[72.972862,19.253787],[72.972728,19.253492],[72.972645,19.253173],[72.972621,19.252838],[72.972662,19.252561],[72.973254,19.251095],[72.97464,19.248915]]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"segment","piece":5,"kind":"osm","from":"Vijaynagari","to":"Dongripada","source":"OpenStreetMap contributors (works or proposal): ways 911424044, 1303905892","structure":null,"estimated":true,"basis":"osm","drawn_km":0.813}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.97464,19.248915],[72.974732,19.248771],[72.975686,19.247232],[72.975842,19.24689],[72.975907,19.246539],[72.975924,19.24553],[72.975871,19.245256],[72.975734,19.244982],[72.975431,19.244666],[72.975098,19.244434],[72.973063,19.243461],[72.972683,19.243098],[72.972447,19.242703],[72.972292,19.240897],[72.971914,19.236511],[72.971851,19.236235],[72.971709,19.235954],[72.971452,19.235656]]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"segment","piece":6,"kind":"osm","from":"Dongripada","to":"Manpada","source":"OpenStreetMap contributors (works or proposal): ways 911424044, 1303905892","structure":null,"estimated":true,"basis":"osm","drawn_km":1.712}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.971452,19.235656],[72.971299,19.235478],[72.970405,19.234432],[72.970204,19.234159],[72.970073,19.233905],[72.969975,19.233574],[72.969925,19.233208],[72.969899,19.232454],[72.96995,19.231894],[72.970053,19.23144],[72.970084,19.230799],[72.970065,19.230458],[72.969921,19.229427]]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"segment","piece":7,"kind":"osm","from":"Manpada","to":"Dr. Kashinath Ghanekar Natyagraha","source":"OpenStreetMap contributors (works or proposal): ways 911424044, 1303905892","structure":null,"estimated":true,"basis":"osm","drawn_km":0.746}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.969921,19.229427],[72.969884,19.229168],[72.969805,19.228482],[72.969777,19.228277],[72.969779,19.227969],[72.969814,19.22766],[72.970039,19.22676],[72.970101,19.22646],[72.970109,19.226166],[72.970081,19.225904],[72.969893,19.224931],[72.969852,19.22465],[72.969905,19.223475],[72.969922,19.221933],[72.969973,19.221591],[72.970299,19.220695],[72.970382,19.22037],[72.970393,19.220025],[72.970324,19.219701],[72.970151,19.219397],[72.969886,19.219129],[72.969594,19.218963],[72.96925,19.218866],[72.968866,19.218835],[72.96843,19.218873],[72.967837,19.219029]]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"segment","piece":8,"kind":"osm","from":"Dr. Kashinath Ghanekar Natyagraha","to":"Gandhi Nagar","source":"OpenStreetMap contributors (works or proposal): ways 911424044, 1303905892","structure":null,"estimated":true,"basis":"osm","drawn_km":1.4}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.967837,19.219029],[72.967518,19.219113],[72.963149,19.219941],[72.9625,19.22013],[72.961617,19.22048],[72.960599,19.220801],[72.959701,19.221088]]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"segment","piece":9,"kind":"osm","from":"Gandhi Nagar","to":"Neelkanth Terminal","source":"OpenStreetMap contributors (works or proposal): ways 911424044, 1303905892","structure":null,"estimated":true,"basis":"osm","drawn_km":0.887}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.959701,19.221088],[72.959392,19.221187],[72.958778,19.221384],[72.958508,19.221505],[72.958312,19.22167],[72.958,19.222159],[72.957869,19.222544],[72.957627,19.222785],[72.957296,19.222933],[72.956918,19.222971],[72.956535,19.222923],[72.955657,19.222652],[72.955349,19.222533],[72.955145,19.222352],[72.95498,19.222136],[72.954251,19.220962],[72.954084,19.220781],[72.95348,19.220366],[72.952945,19.219878],[72.952751,19.219583],[72.952669,19.219267],[72.952711,19.218916],[72.952887,19.218608],[72.953486,19.217981],[72.953912,19.217614]]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"segment","piece":10,"kind":"osm","from":"Neelkanth Terminal","to":"Shivaji Nagar","source":"OpenStreetMap contributors (works or proposal): ways 911424044, 1303905892","structure":null,"estimated":true,"basis":"osm","drawn_km":1.259}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.953912,19.217614],[72.954171,19.21739],[72.956048,19.215692],[72.956278,19.215394],[72.956378,19.215068],[72.956354,19.2147],[72.956032,19.213811],[72.955844,19.213424],[72.955484,19.213006],[72.9551,19.212664],[72.954176,19.211955],[72.953358,19.211353],[72.952981,19.211008],[72.952643,19.210613],[72.951775,19.209311],[72.95167,19.20916]]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"segment","piece":11,"kind":"osm","from":"Shivaji Nagar","to":"Lokmanya Nagar Bus Depot","source":"OpenStreetMap contributors (works or proposal): ways 911424044, 1303905892","structure":null,"estimated":true,"basis":"osm","drawn_km":1.233}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.95167,19.20916],[72.95146,19.208858],[72.951196,19.208478],[72.95111,19.208351],[72.950708,19.207585],[72.95063,19.207374],[72.950455,19.206687],[72.950055,19.205136],[72.94995,19.204741],[72.949402,19.202396],[72.949139,19.201051],[72.949112,19.200875],[72.949134,19.19991],[72.949236,19.196709]]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"segment","piece":12,"kind":"osm","from":"Lokmanya Nagar Bus Depot","to":"Wagle Circle","source":"OpenStreetMap contributors (works or proposal): ways 911424044, 1303905892","structure":null,"estimated":true,"basis":"osm","drawn_km":1.431}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.949236,19.196709],[72.94925,19.196284],[72.949276,19.195448],[72.949313,19.19519],[72.949453,19.19492],[72.949676,19.194735],[72.949949,19.19464],[72.950245,19.194584],[72.951128,19.194513],[72.952017,19.194287],[72.953119,19.193948],[72.953611,19.193712],[72.953769,19.193566],[72.954946,19.19255],[72.955083,19.192379],[72.955165,19.192002],[72.9555,19.190579],[72.955527,19.190347]]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"segment","piece":13,"kind":"osm","from":"Wagle Circle","to":"Raila Devi","source":"OpenStreetMap contributors (works or proposal): ways 911424044, 1303905892","structure":null,"estimated":true,"basis":"osm","drawn_km":1.111}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.955527,19.190347],[72.95555,19.190149],[72.955401,19.188825],[72.955299,19.187592],[72.95532,19.187223],[72.955388,19.186609],[72.955761,19.185465],[72.956186,19.184704],[72.957096,19.183435],[72.958241,19.182266],[72.95862,19.181806],[72.959714,19.180082],[72.959978,19.179801],[72.960278,19.179613],[72.960647,19.179494],[72.961081,19.179422],[72.961523,19.179386],[72.961941,19.179395],[72.962415,19.179495],[72.962701,19.179623]]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"segment","piece":14,"kind":"osm","from":"Raila Devi","to":"New Thane","source":"OpenStreetMap contributors (works or proposal): ways 911424044, 1303905892","structure":null,"estimated":true,"basis":"osm","drawn_km":1.624}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.962701,19.179623],[72.962773,19.179655],[72.963082,19.179939],[72.963759,19.180674],[72.964937,19.181692],[72.965509,19.182149],[72.966961,19.183287],[72.967705,19.183795],[72.969924,19.18506],[72.970451,19.185343],[72.970995,19.185575],[72.971801,19.185865],[72.974365,19.186784],[72.974758,19.186915],[72.975178,19.187039],[72.975183,19.18704]]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"segment","piece":15,"kind":"osm","from":"New Thane","to":"Thane Junction","source":"OpenStreetMap contributors (works or proposal): ways 911424044, 1303905892","structure":null,"estimated":true,"basis":"osm","drawn_km":1.571}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.975183,19.18704],[72.975515,19.1871],[72.977893,19.187296],[72.978236,19.187334],[72.978582,19.187392],[72.979142,19.187389],[72.97963,19.187567],[72.980043,19.18771],[72.980551,19.187861],[72.981268,19.188163],[72.981587,19.188586],[72.981809,19.189094],[72.981926,19.189683],[72.981939,19.190302],[72.982108,19.192578],[72.982576,19.19359],[72.98287,19.193995],[72.983055,19.194454],[72.984127,19.197379],[72.98434,19.197817],[72.985455,19.19934],[72.985701,19.199828],[72.985862,19.200213]]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"segment","piece":16,"kind":"osm","from":"Thane Junction","to":"Rabodi","source":"OpenStreetMap contributors (works or proposal): ways 911424044, 1303905892","structure":null,"estimated":true,"basis":"osm","drawn_km":2.107}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.985862,19.200213],[72.986004,19.200549],[72.986264,19.201169],[72.988287,19.203111],[72.988256,19.20425],[72.988057,19.205331],[72.986906,19.209885],[72.98677,19.210549],[72.986814,19.211205],[72.987696,19.212838],[72.988518,19.213629],[72.989302,19.214222],[72.990418,19.214754],[72.991217,19.215321],[72.991833,19.215803],[72.992171,19.215992]]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"segment","piece":17,"kind":"osm","from":"Rabodi","to":"Balkum Naka","source":"OpenStreetMap contributors (works or proposal): ways 911424044, 1303905892","structure":null,"estimated":true,"basis":"osm","drawn_km":2.129}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.992171,19.215992],[72.994258,19.21716],[72.997262,19.22025],[72.998372,19.22254],[72.998716,19.2253],[72.998742,19.226075],[72.998302,19.22725],[72.99796,19.228702],[72.99669,19.229985],[72.996116,19.230333],[72.995624,19.230507]]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"segment","piece":18,"kind":"osm","from":"Balkum Naka","to":"Kolshet Industrial Area","source":"OpenStreetMap contributors (works or proposal): ways 911424044, 1303905892","structure":null,"estimated":true,"basis":"osm","drawn_km":2.022}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.995624,19.230507],[72.99429,19.230978],[72.99238,19.231586],[72.990208,19.232305],[72.990029,19.232322],[72.989578,19.232269],[72.988968,19.232452],[72.988274,19.232746],[72.987236,19.232782],[72.98566,19.232967],[72.984672,19.232832],[72.984259,19.233169]]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"segment","piece":19,"kind":"osm","from":"Kolshet Industrial Area","to":"Manorma Nagar","source":"OpenStreetMap contributors (works or proposal): ways 911424044, 1303905892","structure":null,"estimated":true,"basis":"osm","drawn_km":1.254}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[72.984259,19.233169],[72.984237,19.233187],[72.981949,19.237278],[72.981728,19.237556],[72.981489,19.237766],[72.979659,19.238757],[72.97941,19.238951],[72.979199,19.239201],[72.979086,19.239583],[72.9791,19.239963],[72.979193,19.240267],[72.979388,19.240492],[72.979653,19.240642],[72.980038,19.240797],[72.980999,19.241037]]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"segment","piece":20,"kind":"osm","from":"Manorma Nagar","to":"Ring closes at Azad Nagar Bus Stop","source":"OpenStreetMap contributors (works or proposal): ways 911424044, 1303905892","structure":null,"estimated":true,"basis":"osm","drawn_km":1.216}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9809993,19.2410366]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"station","name":"Azad Nagar Bus Stop","order":1,"name_source":[{"id":"tmrg-thane","title":"The Metro Rail Guy: Thane Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 3 December 2025)","url":"https://themetrorailguy.com/thane-metrolite-information-route-map-fares-tenders-updates/"}],"position_source":"OpenStreetMap node/8462838145 (station/subway, named “Azad Nagar Bus Stop”)","confidence":"osm","chainage_km":0.0,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9831819,19.247301]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"station","name":"Patlipada","order":2,"name_source":[{"id":"tmrg-thane","title":"The Metro Rail Guy: Thane Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 3 December 2025)","url":"https://themetrorailguy.com/thane-metrolite-information-route-map-fares-tenders-updates/"}],"position_source":"OpenStreetMap node/13621027119 (proposed/subway, named “Patlipada”)","confidence":"osm","chainage_km":0.837,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9884092,19.2624949]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"station","name":"Waterfront","order":3,"name_source":[{"id":"tmrg-thane","title":"The Metro Rail Guy: Thane Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 3 December 2025)","url":"https://themetrorailguy.com/thane-metrolite-information-route-map-fares-tenders-updates/"}],"position_source":"OpenStreetMap node/13621005391 (proposed/subway, named “Waterfront”)","confidence":"osm","chainage_km":2.863,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9794268,19.2639208]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"station","name":"Waghbil","order":4,"name_source":[{"id":"tmrg-thane","title":"The Metro Rail Guy: Thane Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 3 December 2025)","url":"https://themetrorailguy.com/thane-metrolite-information-route-map-fares-tenders-updates/"}],"position_source":"OpenStreetMap node/13621005380 (proposed/subway, named “Waghbil”)","confidence":"osm","chainage_km":3.942,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9735187,19.2554671]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"station","name":"Vijaynagari","order":5,"name_source":[{"id":"tmrg-thane","title":"The Metro Rail Guy: Thane Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 3 December 2025)","url":"https://themetrorailguy.com/thane-metrolite-information-route-map-fares-tenders-updates/"}],"position_source":"OpenStreetMap node/13621005346 (proposed/subway, named “Vijay Nagari”)","confidence":"osm","chainage_km":5.178,"interchange":[],"note":"\"Vijay Nagari\" in the design contract (tmrg-thane) and on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9747318,19.2487708]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"station","name":"Dongripada","order":6,"name_source":[{"id":"tmrg-thane","title":"The Metro Rail Guy: Thane Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 3 December 2025)","url":"https://themetrorailguy.com/thane-metrolite-information-route-map-fares-tenders-updates/"},{"id":"pib2024","title":"PIB, 16 August 2024: Cabinet approves Thane integral Ring Metro Rail Project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2046084"}],"position_source":"OpenStreetMap node/13621005336 (proposed/subway, named “Dongripada”)","confidence":"osm","chainage_km":5.994,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9712987,19.235478]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"station","name":"Manpada","order":7,"name_source":[{"id":"tmrg-thane","title":"The Metro Rail Guy: Thane Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 3 December 2025)","url":"https://themetrorailguy.com/thane-metrolite-information-route-map-fares-tenders-updates/"}],"position_source":"OpenStreetMap node/9392521746 (proposed/subway, named “Manpada”)","confidence":"osm","chainage_km":7.709,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9698844,19.2291679]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"station","name":"Dr. Kashinath Ghanekar Natyagraha","order":8,"name_source":[{"id":"tmrg-thane","title":"The Metro Rail Guy: Thane Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 3 December 2025)","url":"https://themetrorailguy.com/thane-metrolite-information-route-map-fares-tenders-updates/"}],"position_source":"OpenStreetMap node/13620913301 (proposed/subway, named “Dr. Kashinath Ghanekar Natyagruha”)","confidence":"osm","chainage_km":8.462,"interchange":[],"note":"\"Dr. Kashinath Ghanekar Natyagruha\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9675181,19.2191133]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"station","name":"Gandhi Nagar","order":9,"name_source":[{"id":"tmrg-thane","title":"The Metro Rail Guy: Thane Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 3 December 2025)","url":"https://themetrorailguy.com/thane-metrolite-information-route-map-fares-tenders-updates/"}],"position_source":"OpenStreetMap node/13620907777 (proposed/subway, named “Ghandi Nagar”)","confidence":"osm","chainage_km":9.865,"interchange":[],"note":"\"Ghandi Nagar\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9593918,19.2211866]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"station","name":"Neelkanth Terminal","order":10,"name_source":[{"id":"tmrg-thane","title":"The Metro Rail Guy: Thane Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 3 December 2025)","url":"https://themetrorailguy.com/thane-metrolite-information-route-map-fares-tenders-updates/"}],"position_source":"OpenStreetMap node/13620907772 (proposed/subway, named “Neelkanth Terminal”)","confidence":"osm","chainage_km":10.759,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9541706,19.2173904]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"station","name":"Shivaji Nagar","order":11,"name_source":[{"id":"tmrg-thane","title":"The Metro Rail Guy: Thane Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 3 December 2025)","url":"https://themetrorailguy.com/thane-metrolite-information-route-map-fares-tenders-updates/"}],"position_source":"OpenStreetMap node/13620907750 (proposed/subway, named “Shivai Nagar”)","confidence":"osm","chainage_km":12.017,"interchange":[],"note":"\"Shivai Nagar\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9514605,19.2088584]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"station","name":"Lokmanya Nagar Bus Depot","order":12,"name_source":[{"id":"tmrg-thane","title":"The Metro Rail Guy: Thane Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 3 December 2025)","url":"https://themetrorailguy.com/thane-metrolite-information-route-map-fares-tenders-updates/"}],"position_source":"OpenStreetMap node/8462838052 (proposed/subway, named “Lokmanya Nagar Bus Depot”)","confidence":"osm","chainage_km":13.252,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9492497,19.1962836]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"station","name":"Wagle Circle","order":13,"name_source":[{"id":"tmrg-thane","title":"The Metro Rail Guy: Thane Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 3 December 2025)","url":"https://themetrorailguy.com/thane-metrolite-information-route-map-fares-tenders-updates/"}],"position_source":"OpenStreetMap node/13620907738 (proposed/subway, named “Wagle Circle”)","confidence":"osm","chainage_km":14.686,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.955527,19.1903473]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"station","name":"Raila Devi","order":14,"name_source":[{"id":"tmrg-thane","title":"The Metro Rail Guy: Thane Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 3 December 2025)","url":"https://themetrorailguy.com/thane-metrolite-information-route-map-fares-tenders-updates/"}],"position_source":"estimate: near OpenStreetMap way/151861332 (“Rayladevi Lake”, natural=water), put on the mapped line 213 m from it","confidence":"estimate","chainage_km":15.753,"interchange":[],"note":"placed from Rayladevi Lake on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9627009,19.179623]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"station","name":"New Thane","order":15,"name_source":[{"id":"tmrg-thane","title":"The Metro Rail Guy: Thane Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 3 December 2025)","url":"https://themetrorailguy.com/thane-metrolite-information-route-map-fares-tenders-updates/"}],"position_source":"estimate: near OpenStreetMap way/1458510332 (“New Thane Station”, railway=construction), put on the mapped line 38 m from it","confidence":"estimate","chainage_km":17.375,"interchange":[],"note":"underground (tmrg-thane); placed at the New Thane suburban railway station OpenStreetMap maps under works"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9751825,19.1870395]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"station","name":"Thane Junction","order":16,"name_source":[{"id":"tmrg-thane","title":"The Metro Rail Guy: Thane Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 3 December 2025)","url":"https://themetrorailguy.com/thane-metrolite-information-route-map-fares-tenders-updates/"}],"position_source":"estimate: near OpenStreetMap node/246582717 (“Thane”, railway=station), put on the mapped line 70 m from it","confidence":"estimate","chainage_km":18.95,"interchange":[],"note":"underground (tmrg-thane); placed at Thane railway station on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9820308,19.1915379]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"station","name":"Shivaji Chowk","order":17,"name_source":[{"id":"tmrg-thane","title":"The Metro Rail Guy: Thane Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 3 December 2025)","url":"https://themetrorailguy.com/thane-metrolite-information-route-map-fares-tenders-updates/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":20.002,"interchange":[],"note":"no place of this name on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9858625,19.2002131]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"station","name":"Rabodi","order":18,"name_source":[{"id":"tmrg-thane","title":"The Metro Rail Guy: Thane Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 3 December 2025)","url":"https://themetrorailguy.com/thane-metrolite-information-route-map-fares-tenders-updates/"}],"position_source":"estimate: near OpenStreetMap node/10054380631 (“Rabodi”, public_transport=platform), put on the mapped line 693 m from it","confidence":"estimate","chainage_km":21.053,"interchange":[],"note":"placed at the Rabodi bus stop on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9871919,19.2087537]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"station","name":"Balkumpada","order":19,"name_source":[{"id":"tmrg-thane","title":"The Metro Rail Guy: Thane Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 3 December 2025)","url":"https://themetrorailguy.com/thane-metrolite-information-route-map-fares-tenders-updates/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":22.117,"interchange":[],"note":"Balkum Pada on OpenStreetMap lies 600 m off the mapped line, as close to it as Balkum Naka: spaced between its neighbours"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9921709,19.2159919]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"station","name":"Balkum Naka","order":20,"name_source":[{"id":"tmrg-thane","title":"The Metro Rail Guy: Thane Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 3 December 2025)","url":"https://themetrorailguy.com/thane-metrolite-information-route-map-fares-tenders-updates/"}],"position_source":"estimate: near OpenStreetMap node/10247412270 (“Balkum Naka”, public_transport=platform), put on the mapped line 666 m from it","confidence":"estimate","chainage_km":23.18,"interchange":[],"note":"placed at the Balkum Naka bus stop on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9956243,19.2305069]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"station","name":"Kolshet Industrial Area","order":21,"name_source":[{"id":"tmrg-thane","title":"The Metro Rail Guy: Thane Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 3 December 2025)","url":"https://themetrorailguy.com/thane-metrolite-information-route-map-fares-tenders-updates/"},{"id":"pib2024","title":"PIB, 16 August 2024: Cabinet approves Thane integral Ring Metro Rail Project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2046084"}],"position_source":"estimate: near OpenStreetMap node/8639993897 (“Kolshet Industrial Estate”, place=locality), put on the mapped line 43 m from it","confidence":"estimate","chainage_km":25.204,"interchange":[],"note":"placed from Kolshet Industrial Estate on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9842589,19.2331688]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"station","name":"Manorma Nagar","order":22,"name_source":[{"id":"tmrg-thane","title":"The Metro Rail Guy: Thane Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 3 December 2025)","url":"https://themetrorailguy.com/thane-metrolite-information-route-map-fares-tenders-updates/"}],"position_source":"estimate: near OpenStreetMap node/10247412260 (“Manorama Nagar”, public_transport=platform), put on the mapped line 433 m from it","confidence":"estimate","chainage_km":26.466,"interchange":[],"note":"placed at the Manorama Nagar bus stop on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[72.9809993,19.2410366]},"properties":{"metro_line":"thane-ring-metro","line":"ring","agency":"Maha-Metro","corridor":"thane-ring-metro","corridor_name":"Thane Integral Ring Metro","feature":"mark","id":"end-Ring closes at Azad Nagar Bus Stop","kind":"end","name":"Ring closes at Azad Nagar Bus Stop","source":[{"id":"pib2024","title":"PIB, 16 August 2024: Cabinet approves Thane integral Ring Metro Rail Project","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2046084"}],"position_source":"estimate: where OpenStreetMap way 1303905892 ends (the line as its contributors map it ends there)","chainage_km":27.678,"on_line":true,"note":"the ring corridor (pib2024) closes where this drawing began"}}
+ ]
+}

@@ -1,0 +1,73 @@
+# Thane Integral Ring Metro, mapped station by station (src/infra_tracker/corridor_mapped.py) under the owner's
+# decision of 10 December 2026 to draw our own routes for the lines the map lacked (#68).
+#
+# Names and order: The Metro Rail Guy's Thane Metro page (no official station list in the sources we hold: the Union
+# Cabinet's release gives the ring's length and its 22 stations; Maha-Metro's design contract names six of them, as he
+# quotes it). The ring is listed from Azad Nagar Bus Stop in the direction OpenStreetMap's ways run it (Patlipada,
+# Waterfront ... Wagle Circle, Raila Devi, New Thane, Thane Junction ... Manorma Nagar); his page lists it the other
+# way round, from Raila Devi.
+# Positions: OpenStreetMap's proposed station nodes of the ring (Azad Nagar Bus Stop to Wagle Circle); the others
+# estimates at the lake, railway station, bus stop or locality they are named after, put on the line, and Shivaji
+# Chowk between its neighbours. Line: OpenStreetMap's proposed ways of the ring ("Thane Ring Metro", one track), back
+# to where it began.
+id = "thane-ring-metro"
+title = "Thane Integral Ring Metro, station by station"
+city = "Thane"
+area = "mumbai"
+system = "thane-metro"
+agency = "Maha-Metro"
+method = "stations"
+names_credit = "The Metro Rail Guy (his Thane Metro page)"
+out = "data/corridors/thane-ring-metro.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "pib2024"
+title = "PIB, 16 August 2024: Cabinet approves Thane integral Ring Metro Rail Project"
+date = "2024-08-16"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2046084"
+where = "\"Total Length of the ring corridor is 29-km (26 km Elevated and 3 km underground) and includes 22 Stations\"; \"Connects prominent areas like Naupada, Wagle Estate, Dongripada, Hiranandani Estate, Kolshet, Saket etc.\"; \"The 29-km corridor will run along the periphery of west side of Thane city with 22 Stations\""
+
+[[sources]]
+id = "tmrg-thane"
+title = "The Metro Rail Guy: Thane Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 3 December 2025)"
+date = "2025-12-03"
+url = "https://themetrorailguy.com/thane-metrolite-information-route-map-fares-tenders-updates/"
+tier = "specialist"
+where = "\"Thane Metro will loop around Thane city and consist of 22 stations (20 elevated and 2 underground)\"; \"Station Names : Raila Devi, Wagle Circle, Lokmanya Nagar Bus Depot, Shivaji Nagar, Neelkanth Terminal, Gandhi Nagar, Dr. Kashinath Ghanekar Natyagraha, Manpada, Dongripada, Vijaynagari, Waghbil, Waterfront, Patlipada, Azad Nagar Bus Stop, Manorma Nagar, Kolshet Industrial Area, Balkum Naka, Balkumpada, Rabodi, Shivaji Chowk, Thane Junction (underground) and New Thane (underground)\"; \"DDC-01: Detailed Design Consultancy Services for 6 (Six) elevated stations at Dr. Kashinath Ghanekar Natyagraha, Manpada, Dongripada, Vijay Nagari, Waghbil and Waterfront, of Thane Integral Ring Metro Project\""
+
+[[lines]]
+id = "ring"
+name = "Thane Integral Ring Metro"
+metro_line = "thane-ring-metro"
+official_km = 29.0
+km_source = "pib2024"
+structure = "elevated"
+# OpenStreetMap's proposed ways of the ring, one track: Azad Nagar Bus Stop - Wagle Circle - New Thane, and New Thane -
+# Thane - Kolshet - Azad Nagar Bus Stop
+osm_ways = [911424044, 1303905892]
+stations = [
+  { name = "Azad Nagar Bus Stop", source = "tmrg-thane", osm = "node/8462838145" },
+  { name = "Patlipada", source = "tmrg-thane", osm = "node/13621027119" },
+  { name = "Waterfront", source = "tmrg-thane", osm = "node/13621005391" },
+  { name = "Waghbil", source = "tmrg-thane", osm = "node/13621005380" },
+  { name = "Vijaynagari", source = "tmrg-thane", osm = "node/13621005346", note = "\"Vijay Nagari\" in the design contract (tmrg-thane) and on OpenStreetMap" },
+  { name = "Dongripada", source = ["tmrg-thane", "pib2024"], osm = "node/13621005336" },
+  { name = "Manpada", source = "tmrg-thane", osm = "node/9392521746" },
+  { name = "Dr. Kashinath Ghanekar Natyagraha", source = "tmrg-thane", osm = "node/13620913301", note = "\"Dr. Kashinath Ghanekar Natyagruha\" on OpenStreetMap" },
+  { name = "Gandhi Nagar", source = "tmrg-thane", osm = "node/13620907777", note = "\"Ghandi Nagar\" on OpenStreetMap" },
+  { name = "Neelkanth Terminal", source = "tmrg-thane", osm = "node/13620907772" },
+  { name = "Shivaji Nagar", source = "tmrg-thane", osm = "node/13620907750", note = "\"Shivai Nagar\" on OpenStreetMap" },
+  { name = "Lokmanya Nagar Bus Depot", source = "tmrg-thane", osm = "node/8462838052" },
+  { name = "Wagle Circle", source = "tmrg-thane", osm = "node/13620907738" },
+  { name = "Raila Devi", source = "tmrg-thane", near = "way/151861332", note = "placed from Rayladevi Lake on OpenStreetMap" },
+  { name = "New Thane", source = "tmrg-thane", near = "way/1458510332", note = "underground (tmrg-thane); placed at the New Thane suburban railway station OpenStreetMap maps under works" },
+  { name = "Thane Junction", source = "tmrg-thane", near = "node/246582717", note = "underground (tmrg-thane); placed at Thane railway station on OpenStreetMap" },
+  { name = "Shivaji Chowk", source = "tmrg-thane", between = true, note = "no place of this name on OpenStreetMap" },
+  { name = "Rabodi", source = "tmrg-thane", near = "node/10054380631", note = "placed at the Rabodi bus stop on OpenStreetMap" },
+  { name = "Balkumpada", source = "tmrg-thane", between = true, note = "Balkum Pada on OpenStreetMap lies 600 m off the mapped line, as close to it as Balkum Naka: spaced between its neighbours" },
+  { name = "Balkum Naka", source = "tmrg-thane", near = "node/10247412270", note = "placed at the Balkum Naka bus stop on OpenStreetMap" },
+  { name = "Kolshet Industrial Area", source = ["tmrg-thane", "pib2024"], near = "node/8639993897", note = "placed from Kolshet Industrial Estate on OpenStreetMap" },
+  { name = "Manorma Nagar", source = "tmrg-thane", near = "node/10247412260", note = "placed at the Manorama Nagar bus stop on OpenStreetMap" },
+  { name = "Ring closes at Azad Nagar Bus Stop", role = "end", source = "pib2024", at_way_end = 1303905892, way_node = "first", note = "the ring corridor (pib2024) closes where this drawing began" },
+]

@@ -153,6 +153,9 @@ metro_line = "dmrc-golden-ext-kalindi-kunj"
 # Still held: drawn 2.94 km from the depot against the official 3.9 km (-24.7 %), as the earlier drawing from
 # Tughlakabad was +25 %: the 3.9 km starts somewhere between the two (probably where the Golden Line enters the depot),
 # and no source we hold places that start or the depot station. An open question with the owner.
+# Looked at again on 10 December 2026: DMRC's influence-zone site has no page for the Phase V(A) corridors, its
+# station design tender (CPM-6/ECDD-01/2026) is known only from news summaries, and The Metro Rail Guy's post on
+# Phase 5A (2 January 2026) gives the 3.9 km and the three stations without a start; still held.
 publish = false
 official_km = 3.9
 km_source = "pib-5a"

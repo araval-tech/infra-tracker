@@ -1,9 +1,13 @@
 # Kanpur Metro Corridor 2 (Blue Line), Agriculture University – Barra-8, mapped station by station
 # (src/infra_tracker/corridor_mapped.py), the way the owner approved for Delhi's Golden Line. Held: drawn 7.08 km from
 # Agriculture University to Barra-8 (station to station) against the corridor's 8.6 km (-17.7 %, fails the 15 %
-# check); the official length must count more than the stretch between the end stations (a depot line or an overrun
-# the documents we hold do not place). Replaces the traced line of kanpur-metro.toml (held back since 9 December
-# 2026).
+# check). Replaces the traced line of kanpur-metro.toml (held back since 9 December 2026).
+# Looked at again on 10 December 2026: UPMRC's scope for package KNPCC-12 (as The Metro Rail Guy quotes it) puts the
+# line's chainages at Barra-8 (7528.566 m) and the depot end of the 557.8 m viaduct at Agriculture University
+# ((-)855.339 m): 8.38 km between the two end stations themselves. The shortfall is in the drawn line, not in what
+# the official length counts: OpenStreetMap's way of the works runs 1.3 km shorter between them (mostly on the
+# underground stretch, which contributors map straighter than the alignment). Still held until a drawing or a
+# chainage table of the stations is found.
 #
 # Names: UPMRC's Final Social Impact Assessment (September 2022) and its Resettlement Action Plan note (2025), both
 # disclosed by the European Investment Bank, which lends to the project. Positions: OpenStreetMap station nodes matched
@@ -39,6 +43,14 @@ url = "https://www.eib.org/attachments/registers/248305941.pdf"
 where = "Table 2.1: \"Agriculture University to Bara-8 4.410 4.190 8.600 4 4* 8*\", \"*Excluding Govind Nagar metro station, which has been identified as future station\"; \"CSA Metro Station, an elevated station located at one end of Corridor 2 ... is followed by three underground stations and four more elevated stations\"; \"The final two stations on Corridor 2—Barra 7 and Barra 8—are elevated stations\""
 
 [[sources]]
+id = "tmrg-knpcc12"
+title = "The Metro Rail Guy, 10 November 2023: Bids Invited for Kanpur Metro's KNPCC-12 Elevated Contract on Line-2"
+date = "2023-11-10"
+url = "https://themetrorailguy.com/2023/11/10/bids-invited-for-kanpur-metros-knpcc-12-elevated-contract-on-line-2/"
+tier = "specialist"
+where = "UPMRC's brief scope as quoted: \"Design and Construction of elevated viaduct and 5 Nos. elevated stations (viz. Agriculture University Station, Vijay Nagar Chauraha Station, Shastri Chowk Station, Barra-7 Station & Barra-8 Station) ... from end of ramp after Double Pullia Station to Barra-8 Station i.e., from chainage 3783.000m to 7528.566m and end of ramp in Depot to Agriculture University Station i.e. from Chainage (-)297.460m to (-)855.339 on Corridor-2\"; \"a small 557.8m viaduct will be built with one elevated station at Agriculture University next to Line-2's Agriculture University Depot\"; \"8.38 km Kanpur Metro Line-2 (Agriculture University – Barra-8)\""
+
+[[sources]]
 id = "pib2021"
 title = "PIB, 28 December 2021: Prime Minister Shri Narendra Modi today inaugurated Kanpur Metro Rail Project"
 url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1785815"
@@ -48,7 +60,7 @@ where = "\"second corridor from 'Chandrashekar Azad Agriculture University to Ba
 id = "2"
 name = "Corridor 2 (Blue Line): Agriculture University – Barra-8"
 metro_line = "upmrc-kanpur-line-2"
-publish = false     # held: the length check fails (-17.7 %)
+publish = false     # held: the length check fails (-17.7 %); the drawn line is 1.3 km short of the chainages (tmrg-knpcc12)
 official_km = 8.6
 km_source = "pib2021"
 # one track of the works as OpenStreetMap contributors map them ("Line 2 – Chandra Shekher Azad University to

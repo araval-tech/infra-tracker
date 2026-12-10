@@ -1,0 +1,59 @@
+# Agra Metro Line 2, Agra Cantt – Kalindi Vihar, mapped station by station (src/infra_tracker/corridor_mapped.py) under
+# the owner's decision of 10 December 2026 to draw our own routes for the lines the map lacked (#68).
+#
+# Names and order: UPMRC's Environmental and Social Management Plan (updated, December 2023) and Resettlement Action
+# Plan (October 2023), both disclosed by the European Investment Bank, which lends to the project. Pratap Pura, which
+# both list as a future station, is left out (14 stations, as the corridor's are counted).
+# Positions: OpenStreetMap's proposed station nodes of the line, matched by hand to the official names; Hariparvat
+# Chauraha, which OpenStreetMap does not map, between its neighbours. Line: OpenStreetMap's way of the line's works
+# ("Line 2: Agra Cantt. – Kalindi Vihar", one track), from Agra Cantt to Kalindi Vihar.
+id = "agra-metro-lines"
+title = "Agra Metro Line 2, station by station"
+city = "Agra"
+area = "agra"
+system = "agra-metro"
+agency = "UPMRC"
+method = "stations"
+names_credit = "UPMRC (its management and resettlement plans for the European Investment Bank, 2023)"
+out = "data/corridors/agra-metro-lines.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "esmp2023"
+title = "UPMRC: Environmental and Social Management Plan (updated version) for Rail Based Mass Rapid Transit System in Agra (20 December 2023), disclosed by the European Investment Bank"
+date = "2023-12-20"
+url = "https://www.eib.org/attachments/registers/186780991.pdf"
+where = "\"Corridor-2: Agra Cantt. to Kalindi Vihar\": \"Considering centre line of Agra Cantt. Metro Station as 0.00m, this corridor is 15400m long starting from (-)50m and running upto 15350m ... Depot entry having a length of about 800m has been proposed after Kalindi Vihar Station\"; \"Total of 14 elevated stations have been proposed for the corridor namely, Agra Cantt., Sadar Bazar, Partap-pura, Collectorate, Subhash park, Agra College, Hariparvat Chauraha, Sanjay Place, MG Road, Sultanganj Crossing, Kamla Nagar, Ram Bagh, Foundary Nagar, Agra Mandi and Kalindi Vihar. Sultanpura Station has been proposed as future Station.\"; \"The corridor integrates with Corridor-1 at Agra College station.\""
+
+[[sources]]
+id = "rap2023"
+title = "UPMRC: Social Impact Assessment Study for Agra Metro, Final Resettlement Action Plan (October 2023), disclosed by the European Investment Bank"
+date = "2023-10-01"
+url = "https://www.eib.org/attachments/registers/182737112.pdf"
+where = "Table 1-2 (Line-2): \"Length 15.40 km\", \"Type Elevated\", \"Number of Stations 15\", \"Station Names Agra Cantt., Sadar Bazaar, Pratap Pura (future), Collectorate, Subhash Park, Interchange Station St. John's (Agra College), Hariparvat Chauraha, Sanjay Place, MG Road, Sultanganj Crossing, Kamla Nagar, Rambagh, Foundry Nagar, Agra Mandi & Kalindi Vihar\""
+
+[[lines]]
+id = "2"
+name = "Line 2: Agra Cantt – Kalindi Vihar"
+metro_line = "upmrc-agra-line-2"
+official_km = 15.4
+km_source = ["esmp2023", "rap2023"]
+structure = "elevated"
+# OpenStreetMap's way of the line's works (one track)
+osm_ways = [851795112]
+stations = [
+  { name = "Agra Cantt", source = ["esmp2023", "rap2023"], osm = "node/7944687160", note = "\"Agra Cantt.\" in both; at the railway station (esmp2023); \"Agra Cantonment Station\" on OpenStreetMap" },
+  { name = "Sadar Bazaar", source = ["esmp2023", "rap2023"], osm = "node/7944686796", note = "\"Sadar Bazar\" in esmp2023" },
+  { name = "Collectorate", source = ["esmp2023", "rap2023"], osm = "node/7944677253", note = "Pratap Pura, between Sadar Bazaar and Collectorate, is a future station (rap2023) and left out" },
+  { name = "Subhash Park", source = ["esmp2023", "rap2023"], osm = "node/7944687006" },
+  { name = "Agra College", source = ["esmp2023", "rap2023"], osm = "node/7944687118", interchange = ["Line 1 (Yellow)"], note = "\"St. John's (Agra College)\", the interchange station with Line 1 (rap2023, esmp2023); \"St John's (Agra University) Station\" on OpenStreetMap" },
+  { name = "Hariparvat Chauraha", source = ["esmp2023", "rap2023"], between = true, note = "no station of this name on OpenStreetMap" },
+  { name = "Sanjay Place", source = ["esmp2023", "rap2023"], osm = "node/7944685936" },
+  { name = "MG Road", source = ["esmp2023", "rap2023"], osm = "node/7944687295" },
+  { name = "Sultanganj Crossing", source = ["esmp2023", "rap2023"], osm = "node/7944686663", note = "\"Sultan Ganj Station\" on OpenStreetMap" },
+  { name = "Kamla Nagar", source = ["esmp2023", "rap2023"], osm = "node/7944685775" },
+  { name = "Rambagh", source = ["esmp2023", "rap2023"], osm = "node/7944686617", note = "\"Ram Bagh\" in esmp2023" },
+  { name = "Foundry Nagar", source = ["esmp2023", "rap2023"], osm = "node/7944686642", note = "\"Foundary Nagar\" in esmp2023" },
+  { name = "Agra Mandi", source = ["esmp2023", "rap2023"], osm = "node/7944686959", note = "\"Mandi Samati Station\" on OpenStreetMap" },
+  { name = "Kalindi Vihar", source = ["esmp2023", "rap2023"], osm = "node/7944686255" },
+]

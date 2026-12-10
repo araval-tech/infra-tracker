@@ -1,0 +1,1314 @@
+{
+ "type": "FeatureCollection",
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "estimated": true,
+ "method": "stations",
+ "spec": "config/corridor_drawings/chennai-metro-lines.toml",
+ "names_credit": "CMRL (its environmental impact assessments of the Phase II corridors, 2022–2024)",
+ "lines": [
+  {
+   "id": "corridor-3",
+   "metro_line": "cmrl-line-3",
+   "name": "Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2",
+   "official_km": 45.8,
+   "km_source": [
+    "salient"
+   ],
+   "drawn_km": 44.43,
+   "diff_pct": -3.0,
+   "check": "ok",
+   "km_by_kind": {
+    "osm": 44.432
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Madhavaram Milk Colony",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "OpenStreetMap node/14018223514 (station/station, named “Madhavaram Milk Colony”)",
+     "confidence": "osm",
+     "chainage_km": 0.0,
+     "off_line_m": 3
+    },
+    {
+     "order": 2,
+     "name": "Murari Hospital",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: 1.7 km along the drawn line after Madhavaram Milk Colony, the official distance between them (eia-pc)",
+     "confidence": "estimate",
+     "chainage_km": 1.7,
+     "off_line_m": 0
+    },
+    {
+     "order": 3,
+     "name": "Moolakadai",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/7821736173 (“Moolakadai Junction”, junction=yes), put on the mapped line 28 m from it",
+     "confidence": "estimate",
+     "chainage_km": 2.424,
+     "off_line_m": 0
+    },
+    {
+     "order": 4,
+     "name": "Sembiyam",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: 0.96 km along the drawn line after Moolakadai, the official distance between them (eia-pc)",
+     "confidence": "estimate",
+     "chainage_km": 3.384,
+     "off_line_m": 0
+    },
+    {
+     "order": 5,
+     "name": "Perambur Market",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: 0.861 km along the drawn line after Sembiyam, the official distance between them (eia-pc)",
+     "confidence": "estimate",
+     "chainage_km": 4.245,
+     "off_line_m": 0
+    },
+    {
+     "order": 6,
+     "name": "Perambur Metro",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/5276205560 (“Perambur”, railway=station), put on the mapped line 25 m from it",
+     "confidence": "estimate",
+     "chainage_km": 4.859,
+     "off_line_m": 0
+    },
+    {
+     "order": 7,
+     "name": "Ayanavaram",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: 0.957 km along the drawn line after Perambur Metro, the official distance between them (eia-pc)",
+     "confidence": "estimate",
+     "chainage_km": 5.816,
+     "off_line_m": 0
+    },
+    {
+     "order": 8,
+     "name": "Otteri",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: 1.11 km along the drawn line after Ayanavaram, the official distance between them (eia-pc)",
+     "confidence": "estimate",
+     "chainage_km": 6.926,
+     "off_line_m": 0
+    },
+    {
+     "order": 9,
+     "name": "Pattalam",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: 0.776 km along the drawn line after Otteri, the official distance between them (eia-pc)",
+     "confidence": "estimate",
+     "chainage_km": 7.702,
+     "off_line_m": 0
+    },
+    {
+     "order": 10,
+     "name": "Perambur Barracks Road",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: 0.869 km along the drawn line after Pattalam, the official distance between them (eia-pc)",
+     "confidence": "estimate",
+     "chainage_km": 8.571,
+     "off_line_m": 0
+    },
+    {
+     "order": 11,
+     "name": "Purasaiwakkam High Road",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: 1.443 km along the drawn line after Perambur Barracks Road, the official distance between them (eia-pc)",
+     "confidence": "estimate",
+     "chainage_km": 10.014,
+     "off_line_m": 0
+    },
+    {
+     "order": 12,
+     "name": "Kelleys",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: 0.677 km along the drawn line after Purasaiwakkam High Road, the official distance between them (eia-pc)",
+     "confidence": "estimate",
+     "chainage_km": 10.691,
+     "off_line_m": 0
+    },
+    {
+     "order": 13,
+     "name": "KMC",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/28295766 (“Kilpauk Medical College”, landuse=college), put on the mapped line 131 m from it",
+     "confidence": "estimate",
+     "chainage_km": 11.15,
+     "off_line_m": 0
+    },
+    {
+     "order": 14,
+     "name": "Chetpet Metro",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/1188126151 (“Chetpet Metro Station”, landuse=construction), put on the mapped line 13 m from it",
+     "confidence": "estimate",
+     "chainage_km": 11.894,
+     "off_line_m": 0
+    },
+    {
+     "order": 15,
+     "name": "Sterling Road Junction",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/1188126144 (“Sterling Road Junction Metro”, landuse=construction), put on the mapped line 7 m from it",
+     "confidence": "estimate",
+     "chainage_km": 12.769,
+     "off_line_m": 0
+    },
+    {
+     "order": 16,
+     "name": "Nungambakkam",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/1188126132 (“Nungambakkam Metro Station”, landuse=construction)",
+     "confidence": "estimate",
+     "chainage_km": 13.604,
+     "off_line_m": 0
+    },
+    {
+     "order": 17,
+     "name": "Gemini",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/1188126131 (“Gemini Metro Station”, landuse=construction), put on the mapped line 2 m from it",
+     "confidence": "estimate",
+     "chainage_km": 14.096,
+     "off_line_m": 0
+    },
+    {
+     "order": 18,
+     "name": "Thousand Lights",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/1188126130 (“Thousand Lights Metro Station”, landuse=construction), put on the mapped line 3 m from it",
+     "confidence": "estimate",
+     "chainage_km": 15.128,
+     "off_line_m": 0
+    },
+    {
+     "order": 19,
+     "name": "Royapettah Govt. Hospital",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "OpenStreetMap node/14023780633 (station/subway, named “Royapettah Metro”)",
+     "confidence": "osm",
+     "chainage_km": 16.128,
+     "off_line_m": 4
+    },
+    {
+     "order": 20,
+     "name": "Radhakrishnan Salai Jn",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: 1.082 km along the drawn line after Royapettah Govt. Hospital, the official distance between them (eia-pc)",
+     "confidence": "estimate",
+     "chainage_km": 17.21,
+     "off_line_m": 0
+    },
+    {
+     "order": 21,
+     "name": "Thirumayilai Metro",
+     "role": "station",
+     "name_source": [
+      "eia-pc",
+      "map2026"
+     ],
+     "position_source": "OpenStreetMap node/14018223531 (station/subway, named “Thirumayilai Metro”)",
+     "confidence": "osm",
+     "chainage_km": 18.167,
+     "off_line_m": 1
+    },
+    {
+     "order": 22,
+     "name": "Mandaiveli",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: 1.163 km along the drawn line after Thirumayilai Metro, the official distance between them (eia-pc)",
+     "confidence": "estimate",
+     "chainage_km": 19.33,
+     "off_line_m": 0
+    },
+    {
+     "order": 23,
+     "name": "Greenways Road Metro",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: 0.919 km along the drawn line after Mandaiveli, the official distance between them (eia-pc)",
+     "confidence": "estimate",
+     "chainage_km": 20.249,
+     "off_line_m": 0
+    },
+    {
+     "order": 24,
+     "name": "Adyar Junction",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: 1.323 km along the drawn line after Greenways Road Metro, the official distance between them (eia-pc)",
+     "confidence": "estimate",
+     "chainage_km": 21.572,
+     "off_line_m": 0
+    },
+    {
+     "order": 25,
+     "name": "Adyar Depot",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/2587520213 (“Adyar Depot”, highway=bus_stop), put on the mapped line 34 m from it",
+     "confidence": "estimate",
+     "chainage_km": 22.603,
+     "off_line_m": 0
+    },
+    {
+     "order": 26,
+     "name": "Indira Nagar",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: 0.708 km along the drawn line after Adyar Depot, the official distance between them (eia-pc)",
+     "confidence": "estimate",
+     "chainage_km": 23.311,
+     "off_line_m": 0
+    },
+    {
+     "order": 27,
+     "name": "Thiruvanmiyur Metro",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: 0.731 km along the drawn line after Indira Nagar, the official distance between them (eia-pc)",
+     "confidence": "estimate",
+     "chainage_km": 24.042,
+     "off_line_m": 0
+    },
+    {
+     "order": 28,
+     "name": "Tharamani Link Road",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: 0.993 km along the drawn line after Thiruvanmiyur Metro, the official distance between them (eia-pc)",
+     "confidence": "estimate",
+     "chainage_km": 25.035,
+     "off_line_m": 0
+    },
+    {
+     "order": 29,
+     "name": "Nehru Nagar",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: 1.077 km along the drawn line after Tharamani Link Road, the official distance between them (eia-pc)",
+     "confidence": "estimate",
+     "chainage_km": 26.112,
+     "off_line_m": 0
+    },
+    {
+     "order": 30,
+     "name": "Kandanchavadi",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/1453592061 (“Kandanchavadi Signal”, highway=traffic_signals), put on the mapped line 2 m from it",
+     "confidence": "estimate",
+     "chainage_km": 27.054,
+     "off_line_m": 0
+    },
+    {
+     "order": 31,
+     "name": "Perungudi",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: 0.796 km along the drawn line after Kandanchavadi, the official distance between them (eia-pc)",
+     "confidence": "estimate",
+     "chainage_km": 27.85,
+     "off_line_m": 0
+    },
+    {
+     "order": 32,
+     "name": "Thoraipakkam",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: 1.051 km along the drawn line after Perungudi, the official distance between them (eia-pc)",
+     "confidence": "estimate",
+     "chainage_km": 28.901,
+     "off_line_m": 0
+    },
+    {
+     "order": 33,
+     "name": "Mettukuppam",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/2083090427 (“Mettukuppam”, public_transport=platform), put on the mapped line 22 m from it",
+     "confidence": "estimate",
+     "chainage_km": 29.949,
+     "off_line_m": 0
+    },
+    {
+     "order": 34,
+     "name": "PTC Colony",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: 0.998 km along the drawn line after Mettukuppam, the official distance between them (eia-pc)",
+     "confidence": "estimate",
+     "chainage_km": 30.947,
+     "off_line_m": 0
+    },
+    {
+     "order": 35,
+     "name": "Okkiyampet",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: 0.86 km along the drawn line after PTC Colony, the official distance between them (eia-pc)",
+     "confidence": "estimate",
+     "chainage_km": 31.807,
+     "off_line_m": 0
+    },
+    {
+     "order": 36,
+     "name": "Karapakkam",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: 0.872 km along the drawn line after Okkiyampet, the official distance between them (eia-pc)",
+     "confidence": "estimate",
+     "chainage_km": 32.679,
+     "off_line_m": 0
+    },
+    {
+     "order": 37,
+     "name": "Okkiyam Thoraipakkam",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: 0.808 km along the drawn line after Karapakkam, the official distance between them (eia-pc)",
+     "confidence": "estimate",
+     "chainage_km": 33.487,
+     "off_line_m": 0
+    },
+    {
+     "order": 38,
+     "name": "Sholinganallur",
+     "role": "station",
+     "name_source": [
+      "eia-pc",
+      "eia-mdb3",
+      "eia-bc5"
+     ],
+     "position_source": "OpenStreetMap node/14018223515 (station/station, named “Sholinganallur Metro”)",
+     "confidence": "osm",
+     "chainage_km": 34.502,
+     "off_line_m": 1
+    },
+    {
+     "order": 39,
+     "name": "Sholinganallur Lake",
+     "role": "station",
+     "name_source": [
+      "eia-mdb3"
+     ],
+     "position_source": "estimate: 1.191 km along the drawn line after Sholinganallur, the official distance between them (eia-mdb3)",
+     "confidence": "estimate",
+     "chainage_km": 35.693,
+     "off_line_m": 0
+    },
+    {
+     "order": 40,
+     "name": "Sri Ponniamman Temple",
+     "role": "station",
+     "name_source": [
+      "eia-mdb3"
+     ],
+     "position_source": "estimate: 0.818 km along the drawn line after Sholinganallur Lake, the official distance between them (eia-mdb3)",
+     "confidence": "estimate",
+     "chainage_km": 36.511,
+     "off_line_m": 0
+    },
+    {
+     "order": 41,
+     "name": "Sathyabama University",
+     "role": "station",
+     "name_source": [
+      "eia-mdb3"
+     ],
+     "position_source": "estimate: 0.866 km along the drawn line after Sri Ponniamman Temple, the official distance between them (eia-mdb3)",
+     "confidence": "estimate",
+     "chainage_km": 37.377,
+     "off_line_m": 0
+    },
+    {
+     "order": 42,
+     "name": "Semmancheri",
+     "role": "station",
+     "name_source": [
+      "eia-mdb3"
+     ],
+     "position_source": "estimate: 1.632 km along the drawn line after Sathyabama University, the official distance between them (eia-mdb3)",
+     "confidence": "estimate",
+     "chainage_km": 39.009,
+     "off_line_m": 0
+    },
+    {
+     "order": 43,
+     "name": "Gandhi Nagar",
+     "role": "station",
+     "name_source": [
+      "eia-mdb3"
+     ],
+     "position_source": "estimate: 1.151 km along the drawn line after Semmancheri, the official distance between them (eia-mdb3)",
+     "confidence": "estimate",
+     "chainage_km": 40.16,
+     "off_line_m": 0
+    },
+    {
+     "order": 44,
+     "name": "Navallur",
+     "role": "station",
+     "name_source": [
+      "eia-mdb3"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/1200694624 (“Navalur”, public_transport=platform), put on the mapped line 21 m from it",
+     "confidence": "estimate",
+     "chainage_km": 40.613,
+     "off_line_m": 0
+    },
+    {
+     "order": 45,
+     "name": "Siruseri",
+     "role": "station",
+     "name_source": [
+      "eia-mdb3"
+     ],
+     "position_source": "estimate: 1.102 km along the drawn line after Navallur, the official distance between them (eia-mdb3)",
+     "confidence": "estimate",
+     "chainage_km": 41.715,
+     "off_line_m": 0
+    },
+    {
+     "order": 46,
+     "name": "SIPCOT 1",
+     "role": "station",
+     "name_source": [
+      "eia-mdb3"
+     ],
+     "position_source": "estimate: 1.069 km along the drawn line after Siruseri, the official distance between them (eia-mdb3)",
+     "confidence": "estimate",
+     "chainage_km": 42.784,
+     "off_line_m": 0
+    },
+    {
+     "order": 47,
+     "name": "SIPCOT 2",
+     "role": "station",
+     "name_source": [
+      "eia-mdb3"
+     ],
+     "position_source": "estimate: where OpenStreetMap way 1188056520 ends (the line as its contributors map it ends there)",
+     "confidence": "estimate",
+     "chainage_km": 44.416,
+     "off_line_m": 178
+    }
+   ]
+  },
+  {
+   "id": "corridor-5",
+   "metro_line": "cmrl-line-5",
+   "name": "Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur",
+   "official_km": 47.0,
+   "km_source": [
+    "salient"
+   ],
+   "drawn_km": 44.635,
+   "diff_pct": -5.0,
+   "check": "ok",
+   "km_by_kind": {
+    "osm": 44.637
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Madhavaram Milk Colony",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "OpenStreetMap node/14018223514 (station/station, named “Madhavaram Milk Colony”)",
+     "confidence": "osm",
+     "chainage_km": 0.0,
+     "off_line_m": 133
+    },
+    {
+     "order": 2,
+     "name": "Venugopal Nagar",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: 0.87 km along the drawn line after Madhavaram Milk Colony, the official distance between them (eia-pc)",
+     "confidence": "estimate",
+     "chainage_km": 0.87,
+     "off_line_m": 0
+    },
+    {
+     "order": 3,
+     "name": "Assissi Nagar",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "OpenStreetMap node/14185647961 (station/subway, named “Assissi Nagar”)",
+     "confidence": "osm",
+     "chainage_km": 1.584,
+     "off_line_m": 3
+    },
+    {
+     "order": 4,
+     "name": "Manjambakkam",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "OpenStreetMap node/14185647962 (station/subway, named “Manjampakkam”)",
+     "confidence": "osm",
+     "chainage_km": 2.345,
+     "off_line_m": 2
+    },
+    {
+     "order": 5,
+     "name": "Velmurugan Nagar",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "OpenStreetMap node/14185647963 (station/subway, named “Velmurugan Nagar”)",
+     "confidence": "osm",
+     "chainage_km": 3.324,
+     "off_line_m": 3
+    },
+    {
+     "order": 6,
+     "name": "MMBT",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "OpenStreetMap node/14178350594 (station/subway, named “Madhavaram Bus Terminal Metro”)",
+     "confidence": "osm",
+     "chainage_km": 4.23,
+     "off_line_m": 4
+    },
+    {
+     "order": 7,
+     "name": "Shastri Nagar",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "OpenStreetMap node/14185647964 (station/subway, named “Shastri Nagar”)",
+     "confidence": "osm",
+     "chainage_km": 5.048,
+     "off_line_m": 3
+    },
+    {
+     "order": 8,
+     "name": "Retteri",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "OpenStreetMap node/14185647965 (station/subway, named “Retteri Junction Metro”)",
+     "confidence": "osm",
+     "chainage_km": 5.85,
+     "off_line_m": 2
+    },
+    {
+     "order": 9,
+     "name": "Kolathur",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "OpenStreetMap node/14185647966 (station/subway, named “Kolathur”)",
+     "confidence": "osm",
+     "chainage_km": 7.185,
+     "off_line_m": 3
+    },
+    {
+     "order": 10,
+     "name": "Srinivasa Nagar",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "OpenStreetMap node/14185647971 (station/subway, named “Srinivasa Nagar”)",
+     "confidence": "osm",
+     "chainage_km": 8.234,
+     "off_line_m": 3
+    },
+    {
+     "order": 11,
+     "name": "Villivakkam Metro",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "OpenStreetMap node/14185647972 (station/subway, named “Villivakkam Metro”)",
+     "confidence": "osm",
+     "chainage_km": 9.249,
+     "off_line_m": 3
+    },
+    {
+     "order": 12,
+     "name": "Villivakkam Bus Terminus",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "OpenStreetMap node/14349944269 (station/subway, named “Villivakkam Bus Terminus Metro”)",
+     "confidence": "osm",
+     "chainage_km": 9.946,
+     "off_line_m": 4
+    },
+    {
+     "order": 13,
+     "name": "Nathamuni",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "OpenStreetMap node/14349944272 (station/subway, named “Villivakkam CTH Road”)",
+     "confidence": "osm",
+     "chainage_km": 10.773,
+     "off_line_m": 2
+    },
+    {
+     "order": 14,
+     "name": "Anna Nagar Depot",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "OpenStreetMap node/14349944270 (station/subway, named “Anna Nagar West”)",
+     "confidence": "osm",
+     "chainage_km": 11.998,
+     "off_line_m": 2
+    },
+    {
+     "order": 15,
+     "name": "Thirumangalam",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "OpenStreetMap node/14349944271 (station/subway, named “Thirumangalam Junction”)",
+     "confidence": "osm",
+     "chainage_km": 12.978,
+     "off_line_m": 4
+    },
+    {
+     "order": 16,
+     "name": "Kendriya Vidyalaya, Anna Nagar",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "OpenStreetMap node/14349944277 (station/subway, named “Anna Nagar KV”)",
+     "confidence": "osm",
+     "chainage_km": 13.807,
+     "off_line_m": 3
+    },
+    {
+     "order": 17,
+     "name": "Kaliamman Koil Street",
+     "role": "station",
+     "name_source": [
+      "eia-pc"
+     ],
+     "position_source": "estimate: 0.782 km along the drawn line after Kendriya Vidyalaya, Anna Nagar, the official distance between them (eia-pc)",
+     "confidence": "estimate",
+     "chainage_km": 14.589,
+     "off_line_m": 0
+    },
+    {
+     "order": 18,
+     "name": "CMBT",
+     "role": "station",
+     "name_source": [
+      "eia-pc",
+      "eia-bc5"
+     ],
+     "position_source": "estimate: 0.73 km along the drawn line after Kaliamman Koil Street, the official distance between them (eia-pc)",
+     "confidence": "estimate",
+     "chainage_km": 15.319,
+     "off_line_m": 0
+    },
+    {
+     "order": 19,
+     "name": "Koyambedu Market",
+     "role": "station",
+     "name_source": [
+      "eia-bc5"
+     ],
+     "position_source": "OpenStreetMap node/14127634039 (station/subway, named “Koyambedu Market”)",
+     "confidence": "osm",
+     "chainage_km": 16.177,
+     "off_line_m": 1
+    },
+    {
+     "order": 20,
+     "name": "Natesan Nagar",
+     "role": "station",
+     "name_source": [
+      "eia-bc5"
+     ],
+     "position_source": "OpenStreetMap node/14127634038 (station/subway, named “Natesan Nagar”)",
+     "confidence": "osm",
+     "chainage_km": 17.007,
+     "off_line_m": 3
+    },
+    {
+     "order": 21,
+     "name": "Virugambakkam",
+     "role": "station",
+     "name_source": [
+      "eia-bc5"
+     ],
+     "position_source": "OpenStreetMap node/14127634037 (station/subway, named “Virugambakkam North”)",
+     "confidence": "osm",
+     "chainage_km": 17.886,
+     "off_line_m": 1
+    },
+    {
+     "order": 22,
+     "name": "Alwar Thirunagar",
+     "role": "station",
+     "name_source": [
+      "eia-bc5"
+     ],
+     "position_source": "OpenStreetMap node/14125845269 (station/subway, named “Alwarthirunagar”)",
+     "confidence": "osm",
+     "chainage_km": 18.726,
+     "off_line_m": 2
+    },
+    {
+     "order": 23,
+     "name": "Valasaravakkam",
+     "role": "station",
+     "name_source": [
+      "eia-bc5"
+     ],
+     "position_source": "OpenStreetMap node/14125845270 (station/subway, named “Valasaravakkam”)",
+     "confidence": "osm",
+     "chainage_km": 19.746,
+     "off_line_m": 1
+    },
+    {
+     "order": 24,
+     "name": "Karambakkam",
+     "role": "station",
+     "name_source": [
+      "eia-bc5"
+     ],
+     "position_source": "OpenStreetMap node/14125845275 (station/subway, named “Karambakkam”)",
+     "confidence": "osm",
+     "chainage_km": 20.901,
+     "off_line_m": 5
+    },
+    {
+     "order": 25,
+     "name": "Alapakkam",
+     "role": "station",
+     "name_source": [
+      "eia-bc5"
+     ],
+     "position_source": "OpenStreetMap node/14125845276 (station/subway, named “Alapakkam”)",
+     "confidence": "osm",
+     "chainage_km": 21.646,
+     "off_line_m": 4
+    },
+    {
+     "order": 26,
+     "name": "Mugalivakkam",
+     "role": "station",
+     "name_source": [
+      "eia-bc5"
+     ],
+     "position_source": "OpenStreetMap node/14185676079 (station/subway, named “Mugalivakkam”)",
+     "confidence": "osm",
+     "chainage_km": 22.984,
+     "off_line_m": 2
+    },
+    {
+     "order": 27,
+     "name": "Ramapuram",
+     "role": "station",
+     "name_source": [
+      "eia-bc5"
+     ],
+     "position_source": "OpenStreetMap node/14185676080 (station/subway, named “Ramapuram”)",
+     "confidence": "osm",
+     "chainage_km": 24.281,
+     "off_line_m": 2
+    },
+    {
+     "order": 28,
+     "name": "Manapakkam",
+     "role": "station",
+     "name_source": [
+      "eia-bc5"
+     ],
+     "position_source": "OpenStreetMap node/14185676081 (station/subway, named “Manapakkam”)",
+     "confidence": "osm",
+     "chainage_km": 25.364,
+     "off_line_m": 3
+    },
+    {
+     "order": 29,
+     "name": "CTC",
+     "role": "station",
+     "name_source": [
+      "eia-bc5"
+     ],
+     "position_source": "OpenStreetMap node/14185676082 (station/subway, named “Chennai Trade Centre”)",
+     "confidence": "osm",
+     "chainage_km": 26.527,
+     "off_line_m": 1
+    },
+    {
+     "order": 30,
+     "name": "Butt Road",
+     "role": "station",
+     "name_source": [
+      "eia-bc5"
+     ],
+     "position_source": "OpenStreetMap node/14185676083 (station/subway, named “Butt Road”)",
+     "confidence": "osm",
+     "chainage_km": 27.824,
+     "off_line_m": 1
+    },
+    {
+     "order": 31,
+     "name": "Alandur",
+     "role": "station",
+     "name_source": [
+      "eia-bc5",
+      "map2026"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/5308690568 (“Alandur”, railway=station), put on the mapped line 39 m from it",
+     "confidence": "estimate",
+     "chainage_km": 29.005,
+     "off_line_m": 0
+    },
+    {
+     "order": 32,
+     "name": "St. Thomas Mount",
+     "role": "station",
+     "name_source": [
+      "eia-bc5",
+      "map2026"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/5319202812 (“St. Thomas Mount Metro”, railway=station), put on the mapped line 38 m from it",
+     "confidence": "estimate",
+     "chainage_km": 30.17,
+     "off_line_m": 0
+    },
+    {
+     "order": 33,
+     "name": "Adambakkam",
+     "role": "station",
+     "name_source": [
+      "eia-bc5"
+     ],
+     "position_source": "estimate: 0.852 km along the drawn line after St. Thomas Mount, the official distance between them (eia-bc5)",
+     "confidence": "estimate",
+     "chainage_km": 31.022,
+     "off_line_m": 0
+    },
+    {
+     "order": 34,
+     "name": "Vanuvampet",
+     "role": "station",
+     "name_source": [
+      "eia-bc5"
+     ],
+     "position_source": "estimate: 0.956 km along the drawn line after Adambakkam, the official distance between them (eia-bc5)",
+     "confidence": "estimate",
+     "chainage_km": 31.978,
+     "off_line_m": 0
+    },
+    {
+     "order": 35,
+     "name": "Ullagaram",
+     "role": "station",
+     "name_source": [
+      "eia-bc5"
+     ],
+     "position_source": "estimate: 0.851 km along the drawn line after Vanuvampet, the official distance between them (eia-bc5)",
+     "confidence": "estimate",
+     "chainage_km": 32.829,
+     "off_line_m": 0
+    },
+    {
+     "order": 36,
+     "name": "Madipakkam",
+     "role": "station",
+     "name_source": [
+      "eia-bc5"
+     ],
+     "position_source": "estimate: 0.941 km along the drawn line after Ullagaram, the official distance between them (eia-bc5)",
+     "confidence": "estimate",
+     "chainage_km": 33.77,
+     "off_line_m": 0
+    },
+    {
+     "order": 37,
+     "name": "Kilkattalai",
+     "role": "station",
+     "name_source": [
+      "eia-bc5"
+     ],
+     "position_source": "estimate: 1.069 km along the drawn line after Madipakkam, the official distance between them (eia-bc5)",
+     "confidence": "estimate",
+     "chainage_km": 34.839,
+     "off_line_m": 0
+    },
+    {
+     "order": 38,
+     "name": "Echangadu",
+     "role": "station",
+     "name_source": [
+      "eia-bc5"
+     ],
+     "position_source": "estimate: 0.752 km along the drawn line after Kilkattalai, the official distance between them (eia-bc5)",
+     "confidence": "estimate",
+     "chainage_km": 35.591,
+     "off_line_m": 0
+    },
+    {
+     "order": 39,
+     "name": "Kovilambakkam",
+     "role": "station",
+     "name_source": [
+      "eia-bc5"
+     ],
+     "position_source": "estimate: 1.014 km along the drawn line after Echangadu, the official distance between them (eia-bc5)",
+     "confidence": "estimate",
+     "chainage_km": 36.605,
+     "off_line_m": 0
+    },
+    {
+     "order": 40,
+     "name": "Vellakkal",
+     "role": "station",
+     "name_source": [
+      "eia-bc5"
+     ],
+     "position_source": "estimate: 1.072 km along the drawn line after Kovilambakkam, the official distance between them (eia-bc5)",
+     "confidence": "estimate",
+     "chainage_km": 37.677,
+     "off_line_m": 0
+    },
+    {
+     "order": 41,
+     "name": "Medavakkam I",
+     "role": "station",
+     "name_source": [
+      "eia-bc5"
+     ],
+     "position_source": "estimate: 1.657 km along the drawn line after Vellakkal, the official distance between them (eia-bc5)",
+     "confidence": "estimate",
+     "chainage_km": 39.334,
+     "off_line_m": 0
+    },
+    {
+     "order": 42,
+     "name": "Medavakkam II",
+     "role": "station",
+     "name_source": [
+      "eia-bc5"
+     ],
+     "position_source": "estimate: 1.067 km along the drawn line after Medavakkam I, the official distance between them (eia-bc5)",
+     "confidence": "estimate",
+     "chainage_km": 40.401,
+     "off_line_m": 0
+    },
+    {
+     "order": 43,
+     "name": "Perumbakkam",
+     "role": "station",
+     "name_source": [
+      "eia-bc5"
+     ],
+     "position_source": "estimate: 1.078 km along the drawn line after Medavakkam II, the official distance between them (eia-bc5)",
+     "confidence": "estimate",
+     "chainage_km": 41.479,
+     "off_line_m": 0
+    },
+    {
+     "order": 44,
+     "name": "Classic Tamil Institute",
+     "role": "station",
+     "name_source": [
+      "eia-bc5"
+     ],
+     "position_source": "estimate: 0.999 km along the drawn line after Perumbakkam, the official distance between them (eia-bc5)",
+     "confidence": "estimate",
+     "chainage_km": 42.478,
+     "off_line_m": 0
+    },
+    {
+     "order": 45,
+     "name": "Elcot Park",
+     "role": "station",
+     "name_source": [
+      "eia-bc5"
+     ],
+     "position_source": "estimate: 1.18 km along the drawn line after Classic Tamil Institute, the official distance between them (eia-bc5)",
+     "confidence": "estimate",
+     "chainage_km": 43.658,
+     "off_line_m": 0
+    },
+    {
+     "order": 46,
+     "name": "Sholinganallur",
+     "role": "station",
+     "name_source": [
+      "eia-bc5",
+      "eia-pc"
+     ],
+     "position_source": "OpenStreetMap node/14018223515 (station/station, named “Sholinganallur Metro”)",
+     "confidence": "osm",
+     "chainage_km": 44.589,
+     "off_line_m": 2
+    }
+   ]
+  }
+ ],
+ "features": [
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.241446,13.149658],[80.23917,13.143755],[80.239127,13.143599],[80.239095,13.143514],[80.238065,13.141151],[80.237869,13.140584],[80.237814,13.140451],[80.237729,13.140206],[80.237695,13.139997],[80.237651,13.139681],[80.237661,13.139432],[80.237685,13.139152],[80.237712,13.138854],[80.237787,13.138314],[80.23797,13.137601],[80.238008,13.137474],[80.238152,13.136497],[80.23841,13.135743],[80.23886,13.134679],[80.239882,13.132623],[80.240503,13.131449],[80.240669,13.131135],[80.24086,13.130821],[80.241308,13.129123]]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"segment","piece":1,"kind":"osm","from":"Madhavaram Milk Colony","to":"Moolakadai","source":"OpenStreetMap contributors (works or proposal): ways 952378463, 1188056520","structure":null,"estimated":true,"basis":"osm","drawn_km":2.436}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.241308,13.129123],[80.24141,13.128732],[80.241438,13.126891],[80.242128,13.123709],[80.242576,13.121644],[80.242676,13.121235],[80.242686,13.120829],[80.242663,13.119794],[80.242488,13.118397],[80.242376,13.117802],[80.242361,13.117305],[80.242739,13.116214],[80.24383,13.114835],[80.243882,13.11442],[80.243625,13.113119],[80.243573,13.112926],[80.243571,13.112823],[80.24358,13.110424],[80.244009,13.10938],[80.244164,13.107914]]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"segment","piece":2,"kind":"osm","from":"Moolakadai","to":"Perambur Metro","source":"OpenStreetMap contributors (works or proposal): ways 952378463, 1188056520","structure":null,"estimated":true,"basis":"osm","drawn_km":2.437}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.244164,13.107914],[80.244203,13.107536],[80.244302,13.106606],[80.244167,13.105237],[80.242763,13.099306],[80.242728,13.09911],[80.24274,13.09896],[80.242768,13.098748],[80.242833,13.098427],[80.242893,13.098147],[80.243022,13.097654],[80.243076,13.097458],[80.243122,13.097382],[80.243192,13.09729],[80.243251,13.09724],[80.243349,13.097205],[80.246532,13.09706],[80.246959,13.097067],[80.247219,13.097093],[80.247986,13.097287],[80.250647,13.097926],[80.257903,13.097433],[80.257997,13.097423],[80.258174,13.097354],[80.25846,13.097243],[80.258681,13.097123],[80.258882,13.096966],[80.258995,13.096781],[80.259029,13.096607],[80.259048,13.09643],[80.258925,13.094784],[80.258844,13.094057],[80.258467,13.08786],[80.258371,13.087532],[80.258301,13.087292],[80.2582,13.087072],[80.257998,13.086922],[80.256413,13.086368],[80.25477,13.085794],[80.253882,13.085602],[80.25154,13.085754],[80.249757,13.085869],[80.246394,13.085644],[80.245559,13.085391],[80.245004,13.084986],[80.244155,13.083216],[80.24373,13.082331],[80.243712,13.081798],[80.244492,13.079915],[80.244575,13.079382],[80.244477,13.078556]]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"segment","piece":3,"kind":"osm","from":"Perambur Metro","to":"KMC","source":"OpenStreetMap contributors (works or proposal): ways 952378463, 1188056520","structure":null,"estimated":true,"basis":"osm","drawn_km":6.292}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.244477,13.078556],[80.244382,13.077759],[80.244189,13.0772],[80.241646,13.074425],[80.241373,13.073981],[80.241303,13.073307],[80.24138,13.07304]]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"segment","piece":4,"kind":"osm","from":"KMC","to":"Chetpet Metro","source":"OpenStreetMap contributors (works or proposal): ways 952378463, 1188056520","structure":null,"estimated":true,"basis":"osm","drawn_km":0.732}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.24138,13.07304],[80.242183,13.070265],[80.243601,13.066389],[80.243649,13.06615],[80.243633,13.065508]]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"segment","piece":5,"kind":"osm","from":"Chetpet Metro","to":"Sterling Road Junction","source":"OpenStreetMap contributors (works or proposal): ways 952378463, 1188056520","structure":null,"estimated":true,"basis":"osm","drawn_km":0.877}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.243633,13.065508],[80.243596,13.064024],[80.243665,13.063792],[80.243786,13.063588],[80.246281,13.061931],[80.24646,13.061812],[80.246619,13.061705],[80.24707,13.061143],[80.247567,13.060299],[80.247596,13.060214]]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"segment","piece":6,"kind":"osm","from":"Sterling Road Junction","to":"Nungambakkam","source":"OpenStreetMap contributors (works or proposal): ways 952378463, 1188056520","structure":null,"estimated":true,"basis":"osm","drawn_km":0.787}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.247596,13.060214],[80.248239,13.058344],[80.248456,13.057706],[80.248694,13.057005],[80.248909,13.056381],[80.249074,13.055897],[80.249192,13.055633]]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"segment","piece":7,"kind":"osm","from":"Nungambakkam","to":"Gemini","source":"OpenStreetMap contributors (works or proposal): ways 952378463, 1188056520","structure":null,"estimated":true,"basis":"osm","drawn_km":0.538}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.249192,13.055633],[80.249337,13.05531],[80.249941,13.054317],[80.250473,13.053897],[80.251208,13.053667],[80.252196,13.053907],[80.255697,13.055921],[80.256257,13.056254],[80.256753,13.056422],[80.256993,13.056469]]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"segment","piece":8,"kind":"osm","from":"Gemini","to":"Thousand Lights","source":"OpenStreetMap contributors (works or proposal): ways 952378463, 1188056520","structure":null,"estimated":true,"basis":"osm","drawn_km":1.031}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.256993,13.056469],[80.258179,13.056703],[80.259156,13.056747],[80.263469,13.056617],[80.263858,13.056505],[80.264241,13.05624],[80.264397,13.056013],[80.264449,13.055575],[80.264347,13.054949]]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"segment","piece":9,"kind":"osm","from":"Thousand Lights","to":"Royapettah Govt. Hospital","source":"OpenStreetMap contributors (works or proposal): ways 952378463, 1188056520","structure":null,"estimated":true,"basis":"osm","drawn_km":0.949}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.264347,13.054949],[80.264193,13.053999],[80.264218,13.053119],[80.265474,13.048695],[80.266267,13.046527],[80.266551,13.045936],[80.266628,13.045564],[80.266796,13.044632],[80.267317,13.043586],[80.267894,13.042712],[80.268082,13.042235],[80.26814,13.041602],[80.268144,13.041241],[80.267649,13.038994],[80.267642,13.038371],[80.26765,13.038196],[80.267641,13.037947],[80.26764,13.0378],[80.267638,13.037712],[80.267637,13.037635],[80.267637,13.037558],[80.267621,13.037371]]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"segment","piece":10,"kind":"osm","from":"Royapettah Govt. Hospital","to":"Thirumayilai Metro","source":"OpenStreetMap contributors (works or proposal): ways 952378463, 1188056520","structure":null,"estimated":true,"basis":"osm","drawn_km":2.04}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.267621,13.037371],[80.26761,13.037234],[80.267622,13.037066],[80.267924,13.035277],[80.267904,13.034817],[80.266162,13.027259],[80.265952,13.026326],[80.265865,13.026071],[80.265681,13.025806],[80.265326,13.025254],[80.26504,13.024878],[80.264634,13.024344],[80.264415,13.024008],[80.264197,13.023602],[80.264017,13.023265],[80.263786,13.022849],[80.263539,13.022361],[80.263344,13.021963],[80.263183,13.021627],[80.263118,13.021465],[80.26306,13.0213],[80.263002,13.020968],[80.262968,13.020607],[80.262943,13.020417],[80.262935,13.020278],[80.262806,13.020062],[80.261702,13.018965],[80.261187,13.018486],[80.261115,13.018392],[80.259619,13.016121],[80.259654,13.015699],[80.25968,13.015402],[80.259729,13.014858],[80.259741,13.013775],[80.259685,13.012362],[80.259667,13.011654],[80.259644,13.011567],[80.259614,13.01088],[80.259269,13.00939],[80.259028,13.008709],[80.258851,13.008211],[80.257847,13.006841],[80.257568,13.006027],[80.256381,12.999558]]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"segment","piece":11,"kind":"osm","from":"Thirumayilai Metro","to":"Adyar Depot","source":"OpenStreetMap contributors (works or proposal): ways 952378463, 1188056520","structure":null,"estimated":true,"basis":"osm","drawn_km":4.507}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.256381,12.999558],[80.256038,12.99769],[80.255994,12.997487],[80.255957,12.99736],[80.255911,12.99728],[80.255627,12.997082],[80.255078,12.996905],[80.254564,12.996762],[80.254004,12.996248],[80.25319,12.995458],[80.252993,12.99527],[80.252811,12.995176],[80.251399,12.994757],[80.250733,12.994444],[80.250358,12.993874],[80.250286,12.993174],[80.250746,12.990785],[80.25296,12.982912],[80.252829,12.979365],[80.252611,12.978459],[80.251633,12.977476],[80.251398,12.977032],[80.250912,12.975426],[80.250364,12.973488],[80.249931,12.971884],[80.249715,12.97103],[80.248652,12.968167],[80.247044,12.964271]]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"segment","piece":12,"kind":"osm","from":"Adyar Depot","to":"Kandanchavadi","source":"OpenStreetMap contributors (works or proposal): ways 952378463, 1188056520","structure":null,"estimated":true,"basis":"osm","drawn_km":4.452}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.247044,12.964271],[80.246914,12.963957],[80.24672,12.963503],[80.245525,12.960801],[80.244331,12.958099],[80.242742,12.954503],[80.240782,12.949029],[80.240479,12.948246],[80.239638,12.94624],[80.239456,12.945809],[80.239104,12.945219],[80.237288,12.943492],[80.236887,12.943094],[80.236613,12.942611],[80.23639,12.94184],[80.236126,12.940882]]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"segment","piece":13,"kind":"osm","from":"Kandanchavadi","to":"Mettukuppam","source":"OpenStreetMap contributors (works or proposal): ways 952378463, 1188056520","structure":null,"estimated":true,"basis":"osm","drawn_km":2.886}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.236126,12.940882],[80.236042,12.940577],[80.235903,12.94011],[80.235256,12.938698],[80.234683,12.93753],[80.234102,12.936326],[80.233519,12.935096],[80.233014,12.934035],[80.232604,12.933067],[80.23222,12.932035],[80.231933,12.931143],[80.231598,12.929936],[80.231377,12.929004],[80.231207,12.927814],[80.231073,12.926865],[80.230952,12.925832],[80.230764,12.924399],[80.230661,12.92355],[80.23046,12.922078],[80.230267,12.920723],[80.230096,12.91943],[80.22975,12.916764],[80.229551,12.915482],[80.229375,12.914374],[80.229077,12.912021],[80.228804,12.910183],[80.228528,12.908378],[80.228296,12.906676],[80.228189,12.904856],[80.2281,12.903301],[80.228038,12.902153]]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"segment","piece":14,"kind":"osm","from":"Mettukuppam","to":"Sholinganallur","source":"OpenStreetMap contributors (works or proposal): ways 952378463, 1188056520","structure":null,"estimated":true,"basis":"osm","drawn_km":4.431}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.228038,12.902153],[80.227966,12.900814],[80.227692,12.896341],[80.227553,12.893856],[80.227389,12.892395],[80.227319,12.888121],[80.22721,12.887177],[80.226818,12.885771],[80.22672,12.88496],[80.226721,12.882828],[80.226736,12.881073],[80.22676,12.879969],[80.226802,12.87882],[80.226872,12.877902],[80.226893,12.877618],[80.226958,12.876714],[80.226969,12.876285],[80.226935,12.875323],[80.226717,12.873421],[80.226629,12.870883],[80.226398,12.868635],[80.226521,12.866813],[80.226606,12.865764],[80.226535,12.863063],[80.226533,12.862713],[80.226612,12.861327],[80.226496,12.860002],[80.226246,12.858521],[80.226254,12.857624],[80.226681,12.853346],[80.22664,12.850263],[80.226582,12.848052],[80.226601,12.846546],[80.226609,12.846086]]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"segment","piece":15,"kind":"osm","from":"Sholinganallur","to":"Navallur","source":"OpenStreetMap contributors (works or proposal): ways 952378463, 1188056520","structure":null,"estimated":true,"basis":"osm","drawn_km":6.254}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.226609,12.846086],[80.226626,12.845141],[80.226655,12.84458],[80.2269,12.842901],[80.227337,12.841107],[80.227722,12.839608],[80.228241,12.837441],[80.228436,12.836354],[80.228612,12.835184],[80.228782,12.834124],[80.228867,12.83383],[80.229051,12.832645],[80.229036,12.832558],[80.228986,12.832442],[80.228759,12.832152],[80.228361,12.831715],[80.228225,12.831596],[80.228131,12.831528],[80.227994,12.831463],[80.227335,12.831309],[80.226555,12.831145],[80.226349,12.831128],[80.224759,12.831128],[80.22233,12.831125],[80.220553,12.831148],[80.220476,12.83114],[80.220382,12.831107],[80.220299,12.831049],[80.220189,12.830933],[80.220003,12.83071],[80.219725,12.830412],[80.219597,12.830247],[80.21955,12.830172],[80.219503,12.830098],[80.219482,12.829983],[80.219473,12.828584],[80.21946,12.824427],[80.219449,12.822755],[80.219457,12.822015],[80.219489,12.821882],[80.219553,12.821766],[80.219939,12.821206],[80.220029,12.8211],[80.220086,12.821037],[80.220205,12.820965],[80.220287,12.820945],[80.220772,12.820941]]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"segment","piece":16,"kind":"osm","from":"Navallur","to":"SIPCOT 2","source":"OpenStreetMap contributors (works or proposal): ways 952378463, 1188056520","structure":null,"estimated":true,"basis":"osm","drawn_km":3.783}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2414206,13.1496674]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Madhavaram Milk Colony","order":1,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"OpenStreetMap node/14018223514 (station/station, named “Madhavaram Milk Colony”)","confidence":"osm","chainage_km":0.0,"interchange":["Corridor 5 (Red)"],"note":"the first station of both Corridor 3 and Corridor 5 (eia-pc)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2386485,13.135179]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Murari Hospital","order":2,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: 1.7 km along the drawn line after Madhavaram Milk Colony, the official distance between them (eia-pc)","confidence":"estimate","chainage_km":1.7,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2413076,13.1291226]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Moolakadai","order":3,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: near OpenStreetMap node/7821736173 (“Moolakadai Junction”, junction=yes), put on the mapped line 28 m from it","confidence":"estimate","chainage_km":2.424,"interchange":[],"note":"placed at Moolakadai Junction on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2426839,13.1207353]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Sembiyam","order":4,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: 0.96 km along the drawn line after Moolakadai, the official distance between them (eia-pc)","confidence":"estimate","chainage_km":3.384,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2436915,13.1134559]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Perambur Market","order":5,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: 0.861 km along the drawn line after Sembiyam, the official distance between them (eia-pc)","confidence":"estimate","chainage_km":4.245,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2441635,13.1079138]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Perambur Metro","order":6,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: near OpenStreetMap node/5276205560 (“Perambur”, railway=station), put on the mapped line 25 m from it","confidence":"estimate","chainage_km":4.859,"interchange":[],"note":"placed from Perambur railway station on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2428302,13.0995899]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Ayanavaram","order":7,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: 0.957 km along the drawn line after Perambur Metro, the official distance between them (eia-pc)","confidence":"estimate","chainage_km":5.816,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2508592,13.0979116]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Otteri","order":8,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: 1.11 km along the drawn line after Ayanavaram, the official distance between them (eia-pc)","confidence":"estimate","chainage_km":6.926,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2580059,13.0974195]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Pattalam","order":9,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: 0.776 km along the drawn line after Otteri, the official distance between them (eia-pc)","confidence":"estimate","chainage_km":7.702,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2586078,13.0901743]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Perambur Barracks Road","order":10,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: 0.869 km along the drawn line after Pattalam, the official distance between them (eia-pc)","confidence":"estimate","chainage_km":8.571,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.248398,13.0857781]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Purasaiwakkam High Road","order":11,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: 1.443 km along the drawn line after Perambur Barracks Road, the official distance between them (eia-pc)","confidence":"estimate","chainage_km":10.014,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2438719,13.0826264]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Kelleys","order":12,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: 0.677 km along the drawn line after Purasaiwakkam High Road, the official distance between them (eia-pc)","confidence":"estimate","chainage_km":10.691,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2444769,13.0785561]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"KMC","order":13,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: near OpenStreetMap way/28295766 (“Kilpauk Medical College”, landuse=college), put on the mapped line 131 m from it","confidence":"estimate","chainage_km":11.15,"interchange":[],"note":"placed at Kilpauk Medical College on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.24138,13.0730402]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Chetpet Metro","order":14,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: near OpenStreetMap way/1188126151 (“Chetpet Metro Station”, landuse=construction), put on the mapped line 13 m from it","confidence":"estimate","chainage_km":11.894,"interchange":[],"note":"placed at OpenStreetMap's works site \"Chetpet Metro Station\""}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2436327,13.0655079]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Sterling Road Junction","order":15,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: near OpenStreetMap way/1188126144 (“Sterling Road Junction Metro”, landuse=construction), put on the mapped line 7 m from it","confidence":"estimate","chainage_km":12.769,"interchange":[],"note":"placed at OpenStreetMap's works site \"Sterling Road Junction Metro\""}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2477339,13.0598157]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Nungambakkam","order":16,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: near OpenStreetMap way/1188126132 (“Nungambakkam Metro Station”, landuse=construction)","confidence":"estimate","chainage_km":13.604,"interchange":[],"note":"placed at OpenStreetMap's works site \"Nungambakkam Metro Station\""}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2491925,13.0556326]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Gemini","order":17,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: near OpenStreetMap way/1188126131 (“Gemini Metro Station”, landuse=construction), put on the mapped line 2 m from it","confidence":"estimate","chainage_km":14.096,"interchange":[],"note":"placed at OpenStreetMap's works site \"Gemini Metro Station\""}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2569934,13.0564694]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Thousand Lights","order":18,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: near OpenStreetMap way/1188126130 (“Thousand Lights Metro Station”, landuse=construction), put on the mapped line 3 m from it","confidence":"estimate","chainage_km":15.128,"interchange":[],"note":"placed at OpenStreetMap's works site \"Thousand Lights Metro Station\""}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2642393,13.0545082]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Royapettah Govt. Hospital","order":19,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"OpenStreetMap node/14023780633 (station/subway, named “Royapettah Metro”)","confidence":"osm","chainage_km":16.128,"interchange":[],"note":"\"Royapettah Metro\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2667011,13.0451582]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Radhakrishnan Salai Jn","order":20,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: 1.082 km along the drawn line after Royapettah Govt. Hospital, the official distance between them (eia-pc)","confidence":"estimate","chainage_km":17.21,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2676492,13.0368318]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Thirumayilai Metro","order":21,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"},{"id":"map2026","title":"CMRL: Chennai Metro Rail Phase I & II map (name changes, 28 July 2026)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/11/Phase-I-II-Updated-Map_Name-change-28.07.2026.pdf"}],"position_source":"OpenStreetMap node/14018223531 (station/subway, named “Thirumayilai Metro”)","confidence":"osm","chainage_km":18.167,"interchange":["Corridor 4 (Orange)"],"note":"labelled \"(C3 & C4)\" on CMRL's map (map2026)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2660357,13.026698]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Mandaiveli","order":22,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: 1.163 km along the drawn line after Thirumayilai Metro, the official distance between them (eia-pc)","confidence":"estimate","chainage_km":19.33,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2622182,13.0194779]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Greenways Road Metro","order":23,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: 0.919 km along the drawn line after Mandaiveli, the official distance between them (eia-pc)","confidence":"estimate","chainage_km":20.249,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2589702,13.0085464]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Adyar Junction","order":24,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: 1.323 km along the drawn line after Greenways Road Metro, the official distance between them (eia-pc)","confidence":"estimate","chainage_km":21.572,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2563805,12.9995577]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Adyar Depot","order":25,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: near OpenStreetMap node/2587520213 (“Adyar Depot”, highway=bus_stop), put on the mapped line 34 m from it","confidence":"estimate","chainage_km":22.603,"interchange":[],"note":"placed at the Adyar Depot bus stop on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2527333,12.9951529]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Indira Nagar","order":26,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: 0.708 km along the drawn line after Adyar Depot, the official distance between them (eia-pc)","confidence":"estimate","chainage_km":23.311,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2509313,12.9901261]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Thiruvanmiyur Metro","order":27,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: 0.731 km along the drawn line after Indira Nagar, the official distance between them (eia-pc)","confidence":"estimate","chainage_km":24.042,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2529065,12.9814627]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Tharamani Link Road","order":28,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: 0.993 km along the drawn line after Thiruvanmiyur Metro, the official distance between them (eia-pc)","confidence":"estimate","chainage_km":25.035,"interchange":[],"note":"the last underground station (eia-pc)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2500761,12.9724216]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Nehru Nagar","order":29,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: 1.077 km along the drawn line after Tharamani Link Road, the official distance between them (eia-pc)","confidence":"estimate","chainage_km":26.112,"interchange":[],"note":"the first elevated station (eia-pc)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2470437,12.9642713]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Kandanchavadi","order":30,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: near OpenStreetMap node/1453592061 (“Kandanchavadi Signal”, highway=traffic_signals), put on the mapped line 2 m from it","confidence":"estimate","chainage_km":27.054,"interchange":[],"note":"placed at the Kandanchavadi signal on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2442351,12.957882]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Perungudi","order":31,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: 0.796 km along the drawn line after Kandanchavadi, the official distance between them (eia-pc)","confidence":"estimate","chainage_km":27.85,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2407904,12.9490524]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Thoraipakkam","order":32,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: 1.051 km along the drawn line after Perungudi, the official distance between them (eia-pc)","confidence":"estimate","chainage_km":28.901,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.236126,12.9408817]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Mettukuppam","order":33,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: near OpenStreetMap node/2083090427 (“Mettukuppam”, public_transport=platform), put on the mapped line 22 m from it","confidence":"estimate","chainage_km":29.949,"interchange":[],"note":"placed at the Mettukuppam bus stop on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2324984,12.9327831]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"PTC Colony","order":34,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: 0.998 km along the drawn line after Mettukuppam, the official distance between them (eia-pc)","confidence":"estimate","chainage_km":30.947,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2308742,12.9252393]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Okkiyampet","order":35,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: 0.86 km along the drawn line after PTC Colony, the official distance between them (eia-pc)","confidence":"estimate","chainage_km":31.807,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2298406,12.9174624]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Karapakkam","order":36,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: 0.872 km along the drawn line after Okkiyampet, the official distance between them (eia-pc)","confidence":"estimate","chainage_km":32.679,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2288162,12.9102654]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Okkiyam Thoraipakkam","order":37,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: 0.808 km along the drawn line after Karapakkam, the official distance between them (eia-pc)","confidence":"estimate","chainage_km":33.487,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2279647,12.9009583]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Sholinganallur","order":38,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"},{"id":"eia-mdb3","title":"CMRL for the Asian Development Bank: Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Corridor 3 (January 2022)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/01.-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-MDB-Corridor-3.pdf"},{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"}],"position_source":"OpenStreetMap node/14018223515 (station/station, named “Sholinganallur Metro”)","confidence":"osm","chainage_km":34.502,"interchange":["Corridor 5 (Red)"],"note":"\"Sholinganallur Metro\" on OpenStreetMap; where the ADB-financed stretch to SIPCOT takes off (eia-mdb3) and Corridor 5 ends (eia-bc5)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2273578,12.8904916]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Sholinganallur Lake","order":39,"name_source":[{"id":"eia-mdb3","title":"CMRL for the Asian Development Bank: Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Corridor 3 (January 2022)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/01.-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-MDB-Corridor-3.pdf"}],"position_source":"estimate: 1.191 km along the drawn line after Sholinganallur, the official distance between them (eia-mdb3)","confidence":"estimate","chainage_km":35.693,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2267208,12.883198]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Sri Ponniamman Temple","order":40,"name_source":[{"id":"eia-mdb3","title":"CMRL for the Asian Development Bank: Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Corridor 3 (January 2022)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/01.-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-MDB-Corridor-3.pdf"}],"position_source":"estimate: 0.818 km along the drawn line after Sholinganallur Lake, the official distance between them (eia-mdb3)","confidence":"estimate","chainage_km":36.511,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2269383,12.8754171]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Sathyabama University","order":41,"name_source":[{"id":"eia-mdb3","title":"CMRL for the Asian Development Bank: Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Corridor 3 (January 2022)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/01.-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-MDB-Corridor-3.pdf"}],"position_source":"estimate: 0.866 km along the drawn line after Sri Ponniamman Temple, the official distance between them (eia-mdb3)","confidence":"estimate","chainage_km":37.377,"interchange":[],"note":"St. Joseph's College, next in the DPR, has been dropped (eia-mdb3)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2265638,12.860777]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Semmancheri","order":42,"name_source":[{"id":"eia-mdb3","title":"CMRL for the Asian Development Bank: Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Corridor 3 (January 2022)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/01.-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-MDB-Corridor-3.pdf"}],"position_source":"estimate: 1.632 km along the drawn line after Sathyabama University, the official distance between them (eia-mdb3)","confidence":"estimate","chainage_km":39.009,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2266427,12.850469]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Gandhi Nagar","order":43,"name_source":[{"id":"eia-mdb3","title":"CMRL for the Asian Development Bank: Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Corridor 3 (January 2022)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/01.-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-MDB-Corridor-3.pdf"}],"position_source":"estimate: 1.151 km along the drawn line after Semmancheri, the official distance between them (eia-mdb3)","confidence":"estimate","chainage_km":40.16,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2266087,12.8460865]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Navallur","order":44,"name_source":[{"id":"eia-mdb3","title":"CMRL for the Asian Development Bank: Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Corridor 3 (January 2022)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/01.-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-MDB-Corridor-3.pdf"}],"position_source":"estimate: near OpenStreetMap node/1200694624 (“Navalur”, public_transport=platform), put on the mapped line 21 m from it","confidence":"estimate","chainage_km":40.613,"interchange":[],"note":"placed at the Navalur bus stop on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2283794,12.8366695]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"Siruseri","order":45,"name_source":[{"id":"eia-mdb3","title":"CMRL for the Asian Development Bank: Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Corridor 3 (January 2022)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/01.-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-MDB-Corridor-3.pdf"}],"position_source":"estimate: 1.102 km along the drawn line after Navallur, the official distance between them (eia-mdb3)","confidence":"estimate","chainage_km":41.715,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2240007,12.8311271]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"SIPCOT 1","order":46,"name_source":[{"id":"eia-mdb3","title":"CMRL for the Asian Development Bank: Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Corridor 3 (January 2022)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/01.-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-MDB-Corridor-3.pdf"}],"position_source":"estimate: 1.069 km along the drawn line after Siruseri, the official distance between them (eia-mdb3)","confidence":"estimate","chainage_km":42.784,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2224114,12.8209249]},"properties":{"metro_line":"cmrl-line-3","line":"corridor-3","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2","feature":"station","name":"SIPCOT 2","order":47,"name_source":[{"id":"eia-mdb3","title":"CMRL for the Asian Development Bank: Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Corridor 3 (January 2022)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/01.-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-MDB-Corridor-3.pdf"}],"position_source":"estimate: where OpenStreetMap way 1188056520 ends (the line as its contributors map it ends there)","confidence":"estimate","chainage_km":44.416,"interchange":[],"note":"the line's end, where OpenStreetMap's works of the line end (stabling sidings beyond the station: eia-mdb3)"}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.241869,13.150786],[80.242199,13.151532],[80.242246,13.151727],[80.242247,13.15191],[80.242229,13.152029],[80.242152,13.15244],[80.242114,13.152651],[80.242089,13.152795],[80.242004,13.153009],[80.241946,13.153091],[80.241556,13.15349],[80.23792,13.15631],[80.237484,13.156645],[80.236965,13.157041],[80.236904,13.157089],[80.2356,13.158069],[80.234849,13.158615],[80.2337,13.159428],[80.232992,13.159888],[80.232294,13.160379],[80.231452,13.161029],[80.231414,13.161058]]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"segment","piece":1,"kind":"osm","from":"Madhavaram Milk Colony","to":"Assissi Nagar","source":"OpenStreetMap contributors (works or proposal): ways 952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543","structure":null,"estimated":true,"basis":"osm","drawn_km":1.715}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.231414,13.161058],[80.230971,13.161406],[80.230646,13.161648],[80.229416,13.162553],[80.229067,13.162792],[80.228861,13.162909],[80.228693,13.162948],[80.228632,13.162946],[80.22845,13.162933],[80.228213,13.162898],[80.227979,13.162818],[80.227819,13.162704],[80.227539,13.162373],[80.227332,13.162006],[80.22721,13.161724],[80.22687,13.16093],[80.226676,13.160445],[80.226632,13.160341]]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"segment","piece":2,"kind":"osm","from":"Assissi Nagar","to":"Manjambakkam","source":"OpenStreetMap contributors (works or proposal): ways 952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543","structure":null,"estimated":true,"basis":"osm","drawn_km":0.759}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.226632,13.160341],[80.226437,13.159872],[80.226151,13.159169],[80.225864,13.158457],[80.225759,13.158213],[80.225442,13.15741],[80.224195,13.154375],[80.223303,13.152176]]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"segment","piece":3,"kind":"osm","from":"Manjambakkam","to":"Velmurugan Nagar","source":"OpenStreetMap contributors (works or proposal): ways 952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543","structure":null,"estimated":true,"basis":"osm","drawn_km":0.977}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.223303,13.152176],[80.223044,13.151538],[80.222517,13.150223],[80.222494,13.149669],[80.222322,13.149232],[80.222167,13.148743],[80.221994,13.148333],[80.221737,13.1477],[80.221227,13.146543],[80.220705,13.145344],[80.220368,13.144626]]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"segment","piece":4,"kind":"osm","from":"Velmurugan Nagar","to":"MMBT","source":"OpenStreetMap contributors (works or proposal): ways 952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543","structure":null,"estimated":true,"basis":"osm","drawn_km":0.901}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.220368,13.144626],[80.220349,13.144585],[80.220261,13.144343],[80.219962,13.14346],[80.21952,13.142474],[80.219049,13.141426],[80.21852,13.140191],[80.218274,13.139856],[80.217965,13.139378],[80.217352,13.137952]]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"segment","piece":5,"kind":"osm","from":"MMBT","to":"Shastri Nagar","source":"OpenStreetMap contributors (works or proposal): ways 952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543","structure":null,"estimated":true,"basis":"osm","drawn_km":0.813}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.217352,13.137952],[80.2158,13.13434],[80.214454,13.13136]]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"segment","piece":6,"kind":"osm","from":"Shastri Nagar","to":"Retteri","source":"OpenStreetMap contributors (works or proposal): ways 952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543","structure":null,"estimated":true,"basis":"osm","drawn_km":0.797}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.214454,13.13136],[80.214158,13.130707],[80.213762,13.130093],[80.212964,13.129465],[80.212072,13.128971],[80.209344,13.127532],[80.207128,13.126259],[80.20677,13.126079],[80.20648,13.125901],[80.206235,13.12576],[80.205494,13.125371],[80.205388,13.125313],[80.204623,13.124888],[80.204458,13.12475]]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"segment","piece":7,"kind":"osm","from":"Retteri","to":"Kolathur","source":"OpenStreetMap contributors (works or proposal): ways 952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543","structure":null,"estimated":true,"basis":"osm","drawn_km":1.332}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.204458,13.12475],[80.204368,13.124674],[80.20418,13.124408],[80.204095,13.124279],[80.204031,13.123957],[80.203985,13.123547],[80.204047,13.12324],[80.204147,13.123036],[80.204542,13.122567],[80.20727,13.119538],[80.207749,13.1191],[80.209454,13.118069],[80.209743,13.117958]]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"segment","piece":8,"kind":"osm","from":"Kolathur","to":"Srinivasa Nagar","source":"OpenStreetMap contributors (works or proposal): ways 952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543","structure":null,"estimated":true,"basis":"osm","drawn_km":1.046}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.209743,13.117958],[80.210438,13.117693],[80.211057,13.116989],[80.211245,13.115445],[80.211466,13.114902],[80.211639,13.11448],[80.211769,13.114275],[80.211808,13.114191],[80.211869,13.113874],[80.211909,13.113734],[80.211911,13.113452],[80.21193,13.112735],[80.211904,13.112322],[80.21187,13.112061],[80.211752,13.111862],[80.211624,13.111738],[80.210216,13.11042],[80.21019,13.110358]]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"segment","piece":9,"kind":"osm","from":"Srinivasa Nagar","to":"Villivakkam Metro","source":"OpenStreetMap contributors (works or proposal): ways 952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543","structure":null,"estimated":true,"basis":"osm","drawn_km":1.012}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.21019,13.110358],[80.208244,13.105637],[80.207886,13.104543]]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"segment","piece":10,"kind":"osm","from":"Villivakkam Metro","to":"Villivakkam Bus Terminus","source":"OpenStreetMap contributors (works or proposal): ways 952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543","structure":null,"estimated":true,"basis":"osm","drawn_km":0.693}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.207886,13.104543],[80.207792,13.104256],[80.207534,13.104012],[80.207072,13.103923],[80.202703,13.10358],[80.200604,13.103341]]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"segment","piece":11,"kind":"osm","from":"Villivakkam Bus Terminus","to":"Nathamuni","source":"OpenStreetMap contributors (works or proposal): ways 952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543","structure":null,"estimated":true,"basis":"osm","drawn_km":0.827}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.200604,13.103341],[80.199326,13.103196],[80.197316,13.102528],[80.197249,13.102485],[80.197198,13.102442],[80.197142,13.102381],[80.197014,13.102162],[80.196901,13.101899],[80.196827,13.101633],[80.196809,13.101217],[80.19686,13.100664],[80.196933,13.100011],[80.197018,13.09946],[80.197143,13.099205],[80.197343,13.098893],[80.197662,13.098595],[80.198097,13.098223],[80.198275,13.098044],[80.198411,13.097857],[80.198536,13.097609],[80.198633,13.097303],[80.19868,13.096901],[80.198672,13.095587]]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"segment","piece":12,"kind":"osm","from":"Nathamuni","to":"Anna Nagar Depot","source":"OpenStreetMap contributors (works or proposal): ways 952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543","structure":null,"estimated":true,"basis":"osm","drawn_km":1.221}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.198672,13.095587],[80.198656,13.092902],[80.19861,13.091253],[80.198612,13.091162],[80.198654,13.091028],[80.198742,13.090747],[80.198791,13.090557],[80.198808,13.090402],[80.198816,13.08999],[80.198844,13.089509],[80.198857,13.089151],[80.198851,13.088908],[80.19888,13.087291],[80.198862,13.086832]]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"segment","piece":13,"kind":"osm","from":"Anna Nagar Depot","to":"Thirumangalam","source":"OpenStreetMap contributors (works or proposal): ways 952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543","structure":null,"estimated":true,"basis":"osm","drawn_km":0.977}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.198862,13.086832],[80.198839,13.086221],[80.198807,13.085637],[80.198753,13.08442],[80.198742,13.083024],[80.198578,13.082326],[80.198567,13.08175],[80.198543,13.080954],[80.198668,13.08005],[80.198715,13.079459]]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"segment","piece":14,"kind":"osm","from":"Thirumangalam","to":"Kendriya Vidyalaya, Anna Nagar","source":"OpenStreetMap contributors (works or proposal): ways 952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543","structure":null,"estimated":true,"basis":"osm","drawn_km":0.823}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.198715,13.079459],[80.198747,13.079035],[80.198714,13.078793],[80.198633,13.078568],[80.198493,13.078281],[80.198374,13.078135],[80.198276,13.078041],[80.198166,13.077974],[80.198015,13.077936],[80.197798,13.077896],[80.197573,13.077871],[80.197325,13.077851],[80.196642,13.077854],[80.196417,13.077837],[80.196224,13.077813],[80.19604,13.077763],[80.19585,13.077677],[80.195682,13.07759],[80.19551,13.077464],[80.195349,13.07726],[80.19524,13.076968],[80.19517,13.076724],[80.19514,13.076254],[80.195329,13.07431],[80.195239,13.072878],[80.195197,13.072036],[80.195158,13.071253],[80.195086,13.07064],[80.195039,13.070299],[80.195036,13.070071],[80.195076,13.069928],[80.19511,13.069845],[80.195171,13.069762],[80.195385,13.069563],[80.195542,13.069464],[80.195695,13.069377],[80.195821,13.069328],[80.196069,13.069262],[80.196319,13.069239],[80.196881,13.069247],[80.197377,13.069257],[80.198173,13.06928],[80.198525,13.069188],[80.19876,13.069119],[80.198937,13.069073],[80.19914,13.068919],[80.199301,13.068735],[80.199377,13.068592],[80.199425,13.068439],[80.199498,13.068147],[80.19951,13.067974],[80.199509,13.067802],[80.199485,13.067579],[80.199457,13.067434],[80.199401,13.067266],[80.199369,13.067184],[80.19887,13.066235],[80.197916,13.064401]]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"segment","piece":15,"kind":"osm","from":"Kendriya Vidyalaya, Anna Nagar","to":"Koyambedu Market","source":"OpenStreetMap contributors (works or proposal): ways 952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543","structure":null,"estimated":true,"basis":"osm","drawn_km":2.364}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.197916,13.064401],[80.196882,13.062411],[80.196055,13.060902],[80.195687,13.060201],[80.194492,13.0578]]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"segment","piece":16,"kind":"osm","from":"Koyambedu Market","to":"Natesan Nagar","source":"OpenStreetMap contributors (works or proposal): ways 952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543","structure":null,"estimated":true,"basis":"osm","drawn_km":0.822}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.194492,13.0578],[80.19434,13.057494],[80.192248,13.053291],[80.192169,13.052912],[80.192071,13.051007],[80.192081,13.050443]]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"segment","piece":17,"kind":"osm","from":"Natesan Nagar","to":"Virugambakkam","source":"OpenStreetMap contributors (works or proposal): ways 952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543","structure":null,"estimated":true,"basis":"osm","drawn_km":0.875}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.192081,13.050443],[80.192095,13.049637],[80.192133,13.049011],[80.192224,13.048336],[80.192309,13.047965],[80.192335,13.047767],[80.19232,13.047607],[80.192295,13.047507],[80.192265,13.047407],[80.192176,13.04721],[80.192101,13.04707],[80.192013,13.046926],[80.191874,13.046795],[80.191756,13.04671],[80.191665,13.046654],[80.191583,13.046617],[80.191533,13.046597],[80.191415,13.046587],[80.190812,13.046522],[80.189841,13.046474],[80.18934,13.046449],[80.188817,13.04631],[80.188166,13.046083]]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"segment","piece":18,"kind":"osm","from":"Virugambakkam","to":"Alwar Thirunagar","source":"OpenStreetMap contributors (works or proposal): ways 952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543","structure":null,"estimated":true,"basis":"osm","drawn_km":0.837}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.188166,13.046083],[80.187301,13.045781],[80.187045,13.045624],[80.186368,13.045112],[80.185926,13.044828],[80.184979,13.044354],[80.182227,13.043119],[80.181785,13.042661],[80.1812,13.04244],[80.180276,13.042171],[80.179848,13.042081]]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"segment","piece":19,"kind":"osm","from":"Alwar Thirunagar","to":"Valasaravakkam","source":"OpenStreetMap contributors (works or proposal): ways 952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543","structure":null,"estimated":true,"basis":"osm","drawn_km":1.016}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.179848,13.042081],[80.179586,13.042026],[80.179008,13.041979],[80.177128,13.042012],[80.176267,13.041832],[80.174377,13.04127],[80.173085,13.040884],[80.172838,13.040814],[80.172266,13.040526],[80.170362,13.039573],[80.169758,13.039272]]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"segment","piece":20,"kind":"osm","from":"Valasaravakkam","to":"Karambakkam","source":"OpenStreetMap contributors (works or proposal): ways 952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543","structure":null,"estimated":true,"basis":"osm","drawn_km":1.154}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.169758,13.039272],[80.169468,13.039126],[80.168927,13.038901],[80.16775,13.038649],[80.166085,13.038356],[80.16504,13.038254],[80.163382,13.038129],[80.163032,13.038059]]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"segment","piece":21,"kind":"osm","from":"Karambakkam","to":"Alapakkam","source":"OpenStreetMap contributors (works or proposal): ways 952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543","structure":null,"estimated":true,"basis":"osm","drawn_km":0.746}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.163032,13.038059],[80.161968,13.037849],[80.160152,13.037596],[80.159907,13.037546],[80.159773,13.037518],[80.159573,13.037473],[80.159549,13.037463],[80.15953,13.037452],[80.159505,13.03744],[80.159217,13.037273],[80.159143,13.037187],[80.159093,13.037093],[80.159047,13.03699],[80.158984,13.036856],[80.158959,13.03676],[80.158952,13.036613],[80.158968,13.036477],[80.159005,13.03628],[80.159046,13.036072],[80.159135,13.035652],[80.159316,13.034987],[80.159345,13.0349],[80.159388,13.034812],[80.159477,13.034693],[80.159604,13.034546],[80.159836,13.034347],[80.164287,13.031864]]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"segment","piece":22,"kind":"osm","from":"Alapakkam","to":"Mugalivakkam","source":"OpenStreetMap contributors (works or proposal): ways 952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543","structure":null,"estimated":true,"basis":"osm","drawn_km":1.339}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.164287,13.031864],[80.174666,13.026072]]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"segment","piece":23,"kind":"osm","from":"Mugalivakkam","to":"Ramapuram","source":"OpenStreetMap contributors (works or proposal): ways 952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543","structure":null,"estimated":true,"basis":"osm","drawn_km":1.296}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.174666,13.026072],[80.183332,13.021237]]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"segment","piece":24,"kind":"osm","from":"Ramapuram","to":"Manapakkam","source":"OpenStreetMap contributors (works or proposal): ways 952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543","structure":null,"estimated":true,"basis":"osm","drawn_km":1.082}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.183332,13.021237],[80.183966,13.020883],[80.184561,13.02076],[80.184722,13.02072],[80.185106,13.020648],[80.185466,13.020512],[80.185722,13.020374],[80.186086,13.020103],[80.186247,13.019961],[80.186815,13.019058],[80.187017,13.018608],[80.187179,13.018235],[80.187253,13.018057],[80.187325,13.017968],[80.187438,13.017906],[80.189438,13.016707],[80.191761,13.015398]]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"segment","piece":25,"kind":"osm","from":"Manapakkam","to":"CTC","source":"OpenStreetMap contributors (works or proposal): ways 952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543","structure":null,"estimated":true,"basis":"osm","drawn_km":1.163}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.191761,13.015398],[80.191841,13.015353],[80.193676,13.014196],[80.195798,13.010896],[80.195939,13.010548],[80.195944,13.009523],[80.19628,13.008709],[80.196468,13.008616],[80.198485,13.008604],[80.199598,13.008612]]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"segment","piece":26,"kind":"osm","from":"CTC","to":"Butt Road","source":"OpenStreetMap contributors (works or proposal): ways 952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543","structure":null,"estimated":true,"basis":"osm","drawn_km":1.295}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.199598,13.008612],[80.200883,13.008621],[80.202113,13.008577],[80.203499,13.008579],[80.20386,13.008475],[80.204093,13.008295],[80.204198,13.008144],[80.204244,13.008015],[80.204268,13.007871],[80.204284,13.007691],[80.204284,13.007424],[80.204262,13.00722],[80.204221,13.007049],[80.204142,13.006857],[80.204093,13.006769],[80.204053,13.006706],[80.204011,13.006654],[80.20397,13.006615],[80.203903,13.006578],[80.202398,13.005554],[80.202216,13.005282],[80.20208,13.004938],[80.201897,13.004432],[80.201639,13.003697]]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"segment","piece":27,"kind":"osm","from":"Butt Road","to":"Alandur","source":"OpenStreetMap contributors (works or proposal): ways 952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543","structure":null,"estimated":true,"basis":"osm","drawn_km":1.126}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.201639,13.003697],[80.201558,13.003469],[80.201268,13.002903],[80.201057,13.002473],[80.200957,13.002233],[80.200766,13.001934],[80.200647,13.001723],[80.200457,13.001423],[80.200408,13.001315],[80.200278,13.000452],[80.200279,12.999736],[80.200279,12.999182],[80.200299,12.998883],[80.200341,12.998681],[80.200386,12.998113],[80.200544,12.99736],[80.200584,12.996751],[80.200577,12.996595],[80.200547,12.996488],[80.200453,12.996365],[80.200319,12.996238],[80.200204,12.99612],[80.199976,12.995994],[80.199686,12.995893],[80.199359,12.995776],[80.197842,12.99522]]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"segment","piece":28,"kind":"osm","from":"Alandur","to":"St. Thomas Mount","source":"OpenStreetMap contributors (works or proposal): ways 952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543","structure":null,"estimated":true,"basis":"osm","drawn_km":1.169}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[80.197842,12.99522],[80.197086,12.994942],[80.196892,12.994884],[80.19679,12.994836],[80.196678,12.994766],[80.196619,12.994699],[80.196558,12.994619],[80.196388,12.994422],[80.196098,12.994089],[80.195837,12.993742],[80.195692,12.993469],[80.19558,12.993171],[80.195504,12.992719],[80.195477,12.992081],[80.195469,12.991711],[80.195482,12.991395],[80.195492,12.991225],[80.195532,12.990945],[80.195582,12.990735],[80.195599,12.990614],[80.19562,12.990521],[80.195692,12.990214],[80.195682,12.989566],[80.195661,12.988792],[80.195661,12.988461],[80.195636,12.988137],[80.195691,12.987494],[80.195722,12.987392],[80.196018,12.986768],[80.196199,12.986254],[80.196274,12.985683],[80.196254,12.985098],[80.196273,12.984851],[80.196314,12.984613],[80.196381,12.984323],[80.196418,12.98419],[80.196449,12.984085],[80.196458,12.983999],[80.19645,12.98388],[80.19643,12.983637],[80.196401,12.983367],[80.196364,12.983074],[80.196299,12.982876],[80.196194,12.982636],[80.195442,12.98115],[80.194738,12.979854],[80.194011,12.978733],[80.193712,12.977305],[80.192887,12.97611],[80.192336,12.974807],[80.191374,12.972307],[80.188736,12.9664],[80.187768,12.963715],[80.187325,12.961381],[80.18713,12.960141],[80.18697,12.956416],[80.186476,12.953297],[80.186304,12.952209],[80.185371,12.94942],[80.184779,12.947829],[80.183369,12.945925],[80.183138,12.945622],[80.18309,12.945499],[80.183005,12.944249],[80.182931,12.942763],[80.182796,12.941252],[80.182622,12.939694],[80.18228,12.938341],[80.182266,12.936363],[80.182387,12.935367],[80.181537,12.931277],[80.1815,12.931073],[80.181481,12.930763],[80.181563,12.930341],[80.18229,12.927381],[80.18305,12.923043],[80.183717,12.920805],[80.183927,12.920608],[80.184166,12.920501],[80.185722,12.920347],[80.186039,12.92025],[80.188226,12.918363],[80.188998,12.917768],[80.189843,12.917391],[80.193635,12.916935],[80.193946,12.91682],[80.194171,12.916595],[80.194349,12.91623],[80.195143,12.912718],[80.195345,12.912363],[80.19835,12.908054],[80.19859,12.907829],[80.198798,12.907749],[80.202454,12.907496],[80.202596,12.907486],[80.203708,12.907358],[80.204342,12.907172],[80.20438,12.907162],[80.20495,12.90675],[80.205398,12.906505],[80.216789,12.901985],[80.2174,12.901818],[80.223388,12.901094],[80.227962,12.900973]]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"segment","piece":29,"kind":"osm","from":"St. Thomas Mount","to":"Sholinganallur","source":"OpenStreetMap contributors (works or proposal): ways 952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543","structure":null,"estimated":true,"basis":"osm","drawn_km":14.46}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2414206,13.1496674]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Madhavaram Milk Colony","order":1,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"OpenStreetMap node/14018223514 (station/station, named “Madhavaram Milk Colony”)","confidence":"osm","chainage_km":0.0,"interchange":["Corridor 3 (Purple)"],"note":"shared with Corridor 3"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2376588,13.1565107]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Venugopal Nagar","order":2,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: 0.87 km along the drawn line after Madhavaram Milk Colony, the official distance between them (eia-pc)","confidence":"estimate","chainage_km":0.87,"interchange":[],"note":"at grade (eia-pc)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2323562,13.1603731]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Assissi Nagar","order":3,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"OpenStreetMap node/14185647961 (station/subway, named “Assissi Nagar”)","confidence":"osm","chainage_km":1.584,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2270498,13.161402]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Manjambakkam","order":4,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"OpenStreetMap node/14185647962 (station/subway, named “Manjampakkam”)","confidence":"osm","chainage_km":2.345,"interchange":[],"note":"\"Manjampakkam\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2236866,13.1531998]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Velmurugan Nagar","order":5,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"OpenStreetMap node/14185647963 (station/subway, named “Velmurugan Nagar”)","confidence":"osm","chainage_km":3.324,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2207755,13.1455939]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"MMBT","order":6,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"OpenStreetMap node/14178350594 (station/subway, named “Madhavaram Bus Terminal Metro”)","confidence":"osm","chainage_km":4.23,"interchange":[],"note":"the Madhavaram bus terminus; \"Madhavaram Bus Terminal Metro\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2177241,13.1388939]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Shastri Nagar","order":7,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"OpenStreetMap node/14185647964 (station/subway, named “Shastri Nagar”)","confidence":"osm","chainage_km":5.048,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2148373,13.1322567]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Retteri","order":8,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"OpenStreetMap node/14185647965 (station/subway, named “Retteri Junction Metro”)","confidence":"osm","chainage_km":5.85,"interchange":[],"note":"underground from here to CMBT (eia-pc); \"Retteri Junction Metro\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2052708,13.1252742]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Kolathur","order":9,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"OpenStreetMap node/14185647966 (station/subway, named “Kolathur”)","confidence":"osm","chainage_km":7.185,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2088978,13.1183718]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Srinivasa Nagar","order":10,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"OpenStreetMap node/14185647971 (station/subway, named “Srinivasa Nagar”)","confidence":"osm","chainage_km":8.234,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2108042,13.1110058]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Villivakkam Metro","order":11,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"OpenStreetMap node/14185647972 (station/subway, named “Villivakkam Metro”)","confidence":"osm","chainage_km":9.249,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2081151,13.1053691]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Villivakkam Bus Terminus","order":12,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"OpenStreetMap node/14349944269 (station/subway, named “Villivakkam Bus Terminus Metro”)","confidence":"osm","chainage_km":9.946,"interchange":[],"note":"\"Villivakkam Bus Terminus Metro\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2014724,13.1034585]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Nathamuni","order":13,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"OpenStreetMap node/14349944272 (station/subway, named “Villivakkam CTH Road”)","confidence":"osm","chainage_km":10.773,"interchange":[],"note":"\"Villivakkam CTH Road\" on OpenStreetMap, the station's place in the official order"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.1986581,13.0964107]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Anna Nagar Depot","order":14,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"OpenStreetMap node/14349944270 (station/subway, named “Anna Nagar West”)","confidence":"osm","chainage_km":11.998,"interchange":[],"note":"\"Anna Nagar West\" on OpenStreetMap, the station's place in the official order"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.1988371,13.0876006]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Thirumangalam","order":15,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"OpenStreetMap node/14349944271 (station/subway, named “Thirumangalam Junction”)","confidence":"osm","chainage_km":12.978,"interchange":[],"note":"\"Thirumangalam Junction\" on OpenStreetMap (the Green Line's Thirumangalam station is 300 m away)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.1986254,13.0801768]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Kendriya Vidyalaya, Anna Nagar","order":16,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"OpenStreetMap node/14349944277 (station/subway, named “Anna Nagar KV”)","confidence":"osm","chainage_km":13.807,"interchange":[],"note":"\"Anna Nagar KV\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.195199,13.0756469]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Kaliamman Koil Street","order":17,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"estimate: 0.782 km along the drawn line after Kendriya Vidyalaya, Anna Nagar, the official distance between them (eia-pc)","confidence":"estimate","chainage_km":14.589,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.1956852,13.0693826]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"CMBT","order":18,"name_source":[{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"},{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"}],"position_source":"estimate: 0.73 km along the drawn line after Kaliamman Koil Street, the official distance between them (eia-pc)","confidence":"estimate","chainage_km":15.319,"interchange":[],"note":"the CMBT bus terminus, where the AIIB-financed stretch begins (eia-bc5); the drawn line passes 500 m from the Green Line's CMBT station"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.1982045,13.0649846]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Koyambedu Market","order":19,"name_source":[{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"}],"position_source":"OpenStreetMap node/14127634039 (station/subway, named “Koyambedu Market”)","confidence":"osm","chainage_km":16.177,"interchange":[],"note":"\"Koyambedu market\" in eia-bc5"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.1947458,13.0583617]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Natesan Nagar","order":20,"name_source":[{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"}],"position_source":"OpenStreetMap node/14127634038 (station/subway, named “Natesan Nagar”)","confidence":"osm","chainage_km":17.007,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.1920622,13.0510152]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Virugambakkam","order":21,"name_source":[{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"}],"position_source":"OpenStreetMap node/14127634037 (station/subway, named “Virugambakkam North”)","confidence":"osm","chainage_km":17.886,"interchange":[],"note":"\"Virugambakkam North\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.18869,13.0462885]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Alwar Thirunagar","order":22,"name_source":[{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"}],"position_source":"OpenStreetMap node/14125845269 (station/subway, named “Alwarthirunagar”)","confidence":"osm","chainage_km":18.726,"interchange":["Corridor 4 (Orange)"],"note":"one of the 4 stations shared with Corridor 4 (eia-bc5); \"Alwarthirunagar\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.1803891,13.0422173]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Valasaravakkam","order":23,"name_source":[{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"}],"position_source":"OpenStreetMap node/14125845270 (station/subway, named “Valasaravakkam”)","confidence":"osm","chainage_km":19.746,"interchange":["Corridor 4 (Orange)"],"note":"shared with Corridor 4 (eia-bc5)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.1702379,13.0395651]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Karambakkam","order":24,"name_source":[{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"}],"position_source":"OpenStreetMap node/14125845275 (station/subway, named “Karambakkam”)","confidence":"osm","chainage_km":20.901,"interchange":["Corridor 4 (Orange)"],"note":"shared with Corridor 4 (eia-bc5)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.1635898,13.0381814]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Alapakkam","order":25,"name_source":[{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"}],"position_source":"OpenStreetMap node/14125845276 (station/subway, named “Alapakkam”)","confidence":"osm","chainage_km":21.646,"interchange":["Corridor 4 (Orange)"],"note":"shared with Corridor 4 (eia-bc5)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.1637971,13.0321133]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Mugalivakkam","order":26,"name_source":[{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"}],"position_source":"OpenStreetMap node/14185676079 (station/subway, named “Mugalivakkam”)","confidence":"osm","chainage_km":22.984,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.174184,13.0263174]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Ramapuram","order":27,"name_source":[{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"}],"position_source":"OpenStreetMap node/14185676080 (station/subway, named “Ramapuram”)","confidence":"osm","chainage_km":24.281,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.1828529,13.0214749]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Manapakkam","order":28,"name_source":[{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"}],"position_source":"OpenStreetMap node/14185676081 (station/subway, named “Manapakkam”)","confidence":"osm","chainage_km":25.364,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.1913035,13.015643]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"CTC","order":29,"name_source":[{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"}],"position_source":"OpenStreetMap node/14185676082 (station/subway, named “Chennai Trade Centre”)","confidence":"osm","chainage_km":26.527,"interchange":[],"note":"the Chennai Trade Centre; \"Chennai Trade Centre\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.1991037,13.0085967]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Butt Road","order":30,"name_source":[{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"}],"position_source":"OpenStreetMap node/14185676083 (station/subway, named “Butt Road”)","confidence":"osm","chainage_km":27.824,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2016385,13.0036975]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Alandur","order":31,"name_source":[{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"},{"id":"map2026","title":"CMRL: Chennai Metro Rail Phase I & II map (name changes, 28 July 2026)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/11/Phase-I-II-Updated-Map_Name-change-28.07.2026.pdf"}],"position_source":"estimate: near OpenStreetMap node/5308690568 (“Alandur”, railway=station), put on the mapped line 39 m from it","confidence":"estimate","chainage_km":29.005,"interchange":["Blue Line"],"note":"placed at the Blue Line's Alandur station on OpenStreetMap; \"Arignar Anna Alandur Metro (C1 & C5)\" on CMRL's map (map2026)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.1978424,12.9952197]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"St. Thomas Mount","order":32,"name_source":[{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"},{"id":"map2026","title":"CMRL: Chennai Metro Rail Phase I & II map (name changes, 28 July 2026)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/11/Phase-I-II-Updated-Map_Name-change-28.07.2026.pdf"}],"position_source":"estimate: near OpenStreetMap node/5319202812 (“St. Thomas Mount Metro”, railway=station), put on the mapped line 38 m from it","confidence":"estimate","chainage_km":30.17,"interchange":["Green Line"],"note":"placed at the Green Line's St. Thomas Mount station on OpenStreetMap; \"St.Thomas Mount (C2 & C5)\" on CMRL's map (map2026)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.195661,12.9887429]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Adambakkam","order":33,"name_source":[{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"}],"position_source":"estimate: 0.852 km along the drawn line after St. Thomas Mount, the official distance between them (eia-bc5)","confidence":"estimate","chainage_km":31.022,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.1951193,12.9805559]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Vanuvampet","order":34,"name_source":[{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"}],"position_source":"estimate: 0.956 km along the drawn line after Adambakkam, the official distance between them (eia-bc5)","confidence":"estimate","chainage_km":31.978,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.1918943,12.9736591]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Ullagaram","order":35,"name_source":[{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"}],"position_source":"estimate: 0.851 km along the drawn line after Vanuvampet, the official distance between them (eia-bc5)","confidence":"estimate","chainage_km":32.829,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.1885399,12.9658562]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Madipakkam","order":36,"name_source":[{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"}],"position_source":"estimate: 0.941 km along the drawn line after Ullagaram, the official distance between them (eia-bc5)","confidence":"estimate","chainage_km":33.77,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.1869705,12.956428]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Kilkattalai","order":37,"name_source":[{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"}],"position_source":"estimate: 1.069 km along the drawn line after Madipakkam, the official distance between them (eia-bc5)","confidence":"estimate","chainage_km":34.839,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.1855108,12.9498378]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Echangadu","order":38,"name_source":[{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"}],"position_source":"estimate: 0.752 km along the drawn line after Kilkattalai, the official distance between them (eia-bc5)","confidence":"estimate","chainage_km":35.591,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.1828073,12.9413786]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Kovilambakkam","order":39,"name_source":[{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"}],"position_source":"estimate: 1.014 km along the drawn line after Echangadu, the official distance between them (eia-bc5)","confidence":"estimate","chainage_km":36.605,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.1816594,12.9318661]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Vellakkal","order":40,"name_source":[{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"}],"position_source":"estimate: 1.072 km along the drawn line after Kovilambakkam, the official distance between them (eia-bc5)","confidence":"estimate","chainage_km":37.677,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.1869531,12.9194613]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Medavakkam I","order":41,"name_source":[{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"}],"position_source":"estimate: 1.657 km along the drawn line after Vellakkal, the official distance between them (eia-bc5)","confidence":"estimate","chainage_km":39.334,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.1946376,12.9149536]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Medavakkam II","order":42,"name_source":[{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"}],"position_source":"estimate: 1.067 km along the drawn line after Medavakkam I, the official distance between them (eia-bc5)","confidence":"estimate","chainage_km":40.401,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2000738,12.9076607]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Perumbakkam","order":43,"name_source":[{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"}],"position_source":"estimate: 1.078 km along the drawn line after Medavakkam II, the official distance between them (eia-bc5)","confidence":"estimate","chainage_km":41.479,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2087731,12.9051657]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Classic Tamil Institute","order":44,"name_source":[{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"}],"position_source":"estimate: 0.999 km along the drawn line after Perumbakkam, the official distance between them (eia-bc5)","confidence":"estimate","chainage_km":42.478,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2189855,12.9016263]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Elcot Park","order":45,"name_source":[{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"}],"position_source":"estimate: 1.18 km along the drawn line after Classic Tamil Institute, the official distance between them (eia-bc5)","confidence":"estimate","chainage_km":43.658,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2279647,12.9009583]},"properties":{"metro_line":"cmrl-line-5","line":"corridor-5","agency":"CMRL","corridor":"chennai-metro-lines","corridor_name":"Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur","feature":"station","name":"Sholinganallur","order":46,"name_source":[{"id":"eia-bc5","title":"CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)","url":"https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"},{"id":"eia-pc","title":"CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)","url":"https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"}],"position_source":"OpenStreetMap node/14018223515 (station/station, named “Sholinganallur Metro”)","confidence":"osm","chainage_km":44.589,"interchange":["Corridor 3 (Purple)"],"note":"Corridor 3's station, where Corridor 5 ends (eia-bc5: the stretch runs to \"Sholinganallur Metro Station (excluded)\")"}}
+ ]
+}

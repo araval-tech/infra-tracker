@@ -1,0 +1,180 @@
+# Chennai Metro Phase II Corridors 3 (Madhavaram – SIPCOT) and 5 (Madhavaram – Sholinganallur), mapped station by
+# station (src/infra_tracker/corridor_mapped.py) under the owner's decision of 10 December 2026 to draw our own routes
+# for the lines the map lacked (#68).
+#
+# Names and order: CMRL's own environmental impact assessments, each with a station table and the stations'
+# chainages: the priority corridors (October 2023: Corridor 3 Madhavaram Milk Colony – Sholinganallur, Corridor 5
+# Madhavaram Milk Colony – CMBT), the ADB-financed stretch of Corridor 3 (January 2022: Sholinganallur Lake – SIPCOT 2)
+# and Balance Corridor 5 (April 2024: CMBT – Elcot Park, with the four stations it shares with Corridor 4 named in its
+# text). The names are those of the tables; CMRL's network map of 28 July 2026 renames some stations, which is not
+# followed here station by station. Corridor 3's table lists 47 stations against the 50 of the sanction (Doveton and
+# St. Joseph's College dropped); Corridor 5's 46 against 48.
+# Positions: OpenStreetMap station nodes where contributors map them (most of Corridor 5; Corridor 3's ends,
+# Royapettah and Thirumayilai), else the works site OpenStreetMap maps for the station or the landmark it is named
+# after, else an estimate at the official distance from the station before (the tables' chainages) along the drawn
+# line. Line: OpenStreetMap's ways of each corridor's works (one track each).
+id = "chennai-metro-lines"
+title = "Chennai Metro Phase II Corridors 3 and 5, station by station"
+city = "Chennai"
+area = "chennai"
+system = "chennai-metro"
+agency = "CMRL"
+method = "stations"
+names_credit = "CMRL (its environmental impact assessments of the Phase II corridors, 2022–2024)"
+out = "data/corridors/chennai-metro-lines.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "salient"
+title = "CMRL: Salient Features of Phase II of Chennai Metro Rail Project (21 November 2020)"
+date = "2020-11-21"
+url = "https://chennaimetrorail.org/wp-content/uploads/2023/12/Salient-Features-of-Phase-II-of-Chennai-Metro-Rail-Project-English.pdf"
+where = "\"Corridor-3: Madhavaram to SIPCOT covering 45.8 Km ... with 50 Metro Stations comprising of 20 Elevated Metro stations and 30 Underground Metro Stations\"; \"Corridor-5: Madhavaram to Sholinganallur covering 47.0 Km ... with 48 Metro Stations comprising of 42 Elevated Metro stations and 6 Underground Metro Stations\""
+
+[[sources]]
+id = "eia-pc"
+title = "CMRL: Updated Environmental Impact Assessment (EIA) for Chennai Metro Rail Phase-II Priority Corridors (October 2023)"
+date = "2023-10-01"
+url = "https://chennaimetrorail.org/wp-content/uploads/2026/10/Updated-Environmental-Impact-Assessment-Report-of-CMRL-Phase-II-Priority-Corridors.pdf"
+where = "Table 2.2 List of Stations for Corridor-3 (Madhavaram Milk Colony to Sholinganallur), 38 stations with chainages: \"1 Madhavaram Milk Colony ... 0\", \"2 Murari Hospital ... 1700\" ... \"21 Thirumayilai Metro ... 18811\" ... \"28 Tharamani Link Road ... 25718 UG\", \"29 Nehru Nagar ... 26795 Elevated\" ... \"38 Sholinganallur ... 35044\"; Table 2.4 List of Stations for Corridor-5 (Madhavaram Milk Colony to CMBT), 18 stations: \"1 Madhavaram Milk Colony 0\", \"2 Venugopal Nagar ... 870 At Grade\" ... \"8 Retteri ... 6404 UG\" ... \"18 CMBT ... 15264\""
+
+[[sources]]
+id = "eia-mdb3"
+title = "CMRL for the Asian Development Bank: Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Corridor 3 (January 2022)"
+date = "2022-01-01"
+url = "https://chennaimetrorail.org/wp-content/uploads/2024/07/01.-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-MDB-Corridor-3.pdf"
+where = "\"The MDB corridor 3 alignment will take off from Sholinganallur metro station which will be constructed as part of Corridor 3 segment from Madhavaram to Sholinganallur being financed by JICA ... terminate at SIPCOT 2 station\"; \"St. Joseph College station has been dropped\"; Table 3-1 List of stations MDB Corridor 3, chainage as part of composite corridor 3: \"1 Sholinganallur Lake 1191 36235\", \"2 Sri Ponniamman Temple 818 37053\", \"3 Sathyabama University 866 37919\", \"St. Joseph's College dropped\", \"4 Semmancheri 1632 39551\", \"5 Gandhi Nagar 1151 40702\", \"6 Navallur 733 41435\", \"7 Siruseri 1102 42537\", \"8 SIPCOT 1 1069 43606\", \"9 SIPCOT 2 1065 44671\"; \"stabling sidings\" beyond SIPCOT 2"
+
+[[sources]]
+id = "eia-bc5"
+title = "CMRL for the project lenders: Updated Environmental Impact Assessment, India: Chennai Metro Rail Investment Project, Balance Corridor 5 (April 2024, Revision 01)"
+date = "2024-04-01"
+url = "https://chennaimetrorail.org/wp-content/uploads/2024/07/08.-Updated-Environmental-Impact-Assessment-Report-for-CMRL-Phase-II-Balance-Corridor-5.pdf"
+where = "\"23 elevated metro stations and viaducts of approximately 30.002 km length, between CMBT Metro Station (excluded) to Sholinganallur Metro Station (excluded)\"; \"sharing 4 stations (namely Alwar Thirunagar, Valasaravakkam, Karambakkam and Alapakkam) in common with Corridor 4; allowing interchange with Corridor 3, Corridor 1 and Corridor 2\"; Table 3.1 List of Stations – Balance C5, chainages (m): \"CMBT (Part of JICA C5) 15352\", \"Koyambedu market 16632\", \"Natesan Nagar 17895\", \"Virugambakkam 18737\", \"Mugalivakkam 23855\", \"Ramapuram 25121\", \"Manapakkam 26155\", \"CTC 27367\", \"Butt Road 28680\", \"Alandur 29785\", \"St. Thomas Mount 30936\", \"Adambakkam 31788\", \"Vanuvampet 32744\", \"Ullagaram 33595\", \"Madipakkam 34536\", \"Kilkattalai 35605\", \"Echangadu 36357\", \"Kovilambakkam 37371\", \"Vellakkal 38443\", \"Medavakkam I 40100\", \"Medavakkam II 41167\", \"Perumbakkam 42245\", \"Classic Tamil Institute 43244\", \"Elcot Park 44424\", \"Balance C5 End 45354\""
+
+[[sources]]
+id = "map2026"
+title = "CMRL: Chennai Metro Rail Phase I & II map (name changes, 28 July 2026)"
+date = "2026-07-28"
+url = "https://chennaimetrorail.org/wp-content/uploads/2026/11/Phase-I-II-Updated-Map_Name-change-28.07.2026.pdf"
+where = "station labels with the corridors they serve: \"ARIGNAR ANNA ALANDUR METRO (C1 & C5)\", \"ST.THOMAS MOUNT (C2 & C5)\", and Thirumayilai's label with \"(C3 & C4)\"; legend \"CORRIDOR-3 (PURPLE)\", \"CORRIDOR-5 (RED)\" (names only: nothing is taken from the map's drawing)"
+
+# ---------------------------------------------------------------------------------------------------------------------
+[[lines]]
+id = "corridor-3"
+name = "Corridor 3 (Purple): Madhavaram Milk Colony – SIPCOT 2"
+metro_line = "cmrl-line-3"
+official_km = 45.8
+km_source = "salient"
+structure = "underground"
+# OpenStreetMap's works of the line, one track ("Line 3: Madhavaram → SIPCOT (u/c)")
+osm_ways = [952378463, 1188056520]
+stretches = [{ from = "Tharamani Link Road", to = "Nehru Nagar", structure = "elevated" }]
+stations = [
+  { name = "Madhavaram Milk Colony", source = "eia-pc", osm = "node/14018223514", interchange = ["Corridor 5 (Red)"], note = "the first station of both Corridor 3 and Corridor 5 (eia-pc)" },
+  { name = "Murari Hospital", source = "eia-pc", between = true, after_km = 1.7, after_source = "eia-pc" },
+  { name = "Moolakadai", source = "eia-pc", near = "node/7821736173", note = "placed at Moolakadai Junction on OpenStreetMap" },
+  { name = "Sembiyam", source = "eia-pc", between = true, after_km = 0.96, after_source = "eia-pc" },
+  { name = "Perambur Market", source = "eia-pc", between = true, after_km = 0.861, after_source = "eia-pc" },
+  { name = "Perambur Metro", source = "eia-pc", near = "node/5276205560", note = "placed from Perambur railway station on OpenStreetMap" },
+  { name = "Ayanavaram", source = "eia-pc", between = true, after_km = 0.957, after_source = "eia-pc" },
+  { name = "Otteri", source = "eia-pc", between = true, after_km = 1.11, after_source = "eia-pc" },
+  { name = "Pattalam", source = "eia-pc", between = true, after_km = 0.776, after_source = "eia-pc" },
+  { name = "Perambur Barracks Road", source = "eia-pc", between = true, after_km = 0.869, after_source = "eia-pc" },
+  { name = "Purasaiwakkam High Road", source = "eia-pc", between = true, after_km = 1.443, after_source = "eia-pc" },
+  { name = "Kelleys", source = "eia-pc", between = true, after_km = 0.677, after_source = "eia-pc" },
+  { name = "KMC", source = "eia-pc", near = "way/28295766", note = "placed at Kilpauk Medical College on OpenStreetMap" },
+  { name = "Chetpet Metro", source = "eia-pc", near = "way/1188126151", note = "placed at OpenStreetMap's works site \"Chetpet Metro Station\"" },
+  { name = "Sterling Road Junction", source = "eia-pc", near = "way/1188126144", note = "placed at OpenStreetMap's works site \"Sterling Road Junction Metro\"" },
+  { name = "Nungambakkam", source = "eia-pc", near = "way/1188126132", note = "placed at OpenStreetMap's works site \"Nungambakkam Metro Station\"" },
+  { name = "Gemini", source = "eia-pc", near = "way/1188126131", note = "placed at OpenStreetMap's works site \"Gemini Metro Station\"" },
+  { name = "Thousand Lights", source = "eia-pc", near = "way/1188126130", note = "placed at OpenStreetMap's works site \"Thousand Lights Metro Station\"" },
+  { name = "Royapettah Govt. Hospital", source = "eia-pc", osm = "node/14023780633", note = "\"Royapettah Metro\" on OpenStreetMap" },
+  { name = "Radhakrishnan Salai Jn", source = "eia-pc", between = true, after_km = 1.082, after_source = "eia-pc" },
+  { name = "Thirumayilai Metro", source = ["eia-pc", "map2026"], osm = "node/14018223531", interchange = ["Corridor 4 (Orange)"], note = "labelled \"(C3 & C4)\" on CMRL's map (map2026)" },
+  { name = "Mandaiveli", source = "eia-pc", between = true, after_km = 1.163, after_source = "eia-pc" },
+  { name = "Greenways Road Metro", source = "eia-pc", between = true, after_km = 0.919, after_source = "eia-pc" },
+  { name = "Adyar Junction", source = "eia-pc", between = true, after_km = 1.323, after_source = "eia-pc" },
+  { name = "Adyar Depot", source = "eia-pc", near = "node/2587520213", note = "placed at the Adyar Depot bus stop on OpenStreetMap" },
+  { name = "Indira Nagar", source = "eia-pc", between = true, after_km = 0.708, after_source = "eia-pc" },
+  { name = "Thiruvanmiyur Metro", source = "eia-pc", between = true, after_km = 0.731, after_source = "eia-pc" },
+  { name = "Tharamani Link Road", source = "eia-pc", between = true, after_km = 0.993, after_source = "eia-pc", note = "the last underground station (eia-pc)" },
+  { name = "Nehru Nagar", source = "eia-pc", between = true, after_km = 1.077, after_source = "eia-pc", note = "the first elevated station (eia-pc)" },
+  { name = "Kandanchavadi", source = "eia-pc", near = "node/1453592061", note = "placed at the Kandanchavadi signal on OpenStreetMap" },
+  { name = "Perungudi", source = "eia-pc", between = true, after_km = 0.796, after_source = "eia-pc" },
+  { name = "Thoraipakkam", source = "eia-pc", between = true, after_km = 1.051, after_source = "eia-pc" },
+  { name = "Mettukuppam", source = "eia-pc", near = "node/2083090427", note = "placed at the Mettukuppam bus stop on OpenStreetMap" },
+  { name = "PTC Colony", source = "eia-pc", between = true, after_km = 0.998, after_source = "eia-pc" },
+  { name = "Okkiyampet", source = "eia-pc", between = true, after_km = 0.86, after_source = "eia-pc" },
+  { name = "Karapakkam", source = "eia-pc", between = true, after_km = 0.872, after_source = "eia-pc" },
+  { name = "Okkiyam Thoraipakkam", source = "eia-pc", between = true, after_km = 0.808, after_source = "eia-pc" },
+  { name = "Sholinganallur", source = ["eia-pc", "eia-mdb3", "eia-bc5"], osm = "node/14018223515", interchange = ["Corridor 5 (Red)"], note = "\"Sholinganallur Metro\" on OpenStreetMap; where the ADB-financed stretch to SIPCOT takes off (eia-mdb3) and Corridor 5 ends (eia-bc5)" },
+  { name = "Sholinganallur Lake", source = "eia-mdb3", between = true, after_km = 1.191, after_source = "eia-mdb3" },
+  { name = "Sri Ponniamman Temple", source = "eia-mdb3", between = true, after_km = 0.818, after_source = "eia-mdb3" },
+  { name = "Sathyabama University", source = "eia-mdb3", between = true, after_km = 0.866, after_source = "eia-mdb3", note = "St. Joseph's College, next in the DPR, has been dropped (eia-mdb3)" },
+  { name = "Semmancheri", source = "eia-mdb3", between = true, after_km = 1.632, after_source = "eia-mdb3" },
+  { name = "Gandhi Nagar", source = "eia-mdb3", between = true, after_km = 1.151, after_source = "eia-mdb3" },
+  { name = "Navallur", source = "eia-mdb3", near = "node/1200694624", note = "placed at the Navalur bus stop on OpenStreetMap" },
+  { name = "Siruseri", source = "eia-mdb3", between = true, after_km = 1.102, after_source = "eia-mdb3" },
+  { name = "SIPCOT 1", source = "eia-mdb3", between = true, after_km = 1.069, after_source = "eia-mdb3" },
+  { name = "SIPCOT 2", source = "eia-mdb3", at_way_end = 1188056520, note = "the line's end, where OpenStreetMap's works of the line end (stabling sidings beyond the station: eia-mdb3)" },
+]
+
+# ---------------------------------------------------------------------------------------------------------------------
+[[lines]]
+id = "corridor-5"
+name = "Corridor 5 (Red): Madhavaram Milk Colony – Sholinganallur"
+metro_line = "cmrl-line-5"
+official_km = 47.0
+km_source = "salient"
+structure = "elevated"
+# OpenStreetMap's works of the line, one track ("Line 5: Madhavaram → Shozhinganallur (u/c)")
+osm_ways = [952696682, 1188056517, 1288635109, 1533466785, 1540116146, 1558761543]
+stations = [
+  { name = "Madhavaram Milk Colony", source = "eia-pc", osm = "node/14018223514", interchange = ["Corridor 3 (Purple)"], note = "shared with Corridor 3" },
+  { name = "Venugopal Nagar", source = "eia-pc", between = true, after_km = 0.87, after_source = "eia-pc", note = "at grade (eia-pc)" },
+  { name = "Assissi Nagar", source = "eia-pc", osm = "node/14185647961" },
+  { name = "Manjambakkam", source = "eia-pc", osm = "node/14185647962", note = "\"Manjampakkam\" on OpenStreetMap" },
+  { name = "Velmurugan Nagar", source = "eia-pc", osm = "node/14185647963" },
+  { name = "MMBT", source = "eia-pc", osm = "node/14178350594", note = "the Madhavaram bus terminus; \"Madhavaram Bus Terminal Metro\" on OpenStreetMap" },
+  { name = "Shastri Nagar", source = "eia-pc", osm = "node/14185647964" },
+  { name = "Retteri", source = "eia-pc", osm = "node/14185647965", note = "underground from here to CMBT (eia-pc); \"Retteri Junction Metro\" on OpenStreetMap" },
+  { name = "Kolathur", source = "eia-pc", osm = "node/14185647966" },
+  { name = "Srinivasa Nagar", source = "eia-pc", osm = "node/14185647971" },
+  { name = "Villivakkam Metro", source = "eia-pc", osm = "node/14185647972" },
+  { name = "Villivakkam Bus Terminus", source = "eia-pc", osm = "node/14349944269", note = "\"Villivakkam Bus Terminus Metro\" on OpenStreetMap" },
+  { name = "Nathamuni", source = "eia-pc", osm = "node/14349944272", note = "\"Villivakkam CTH Road\" on OpenStreetMap, the station's place in the official order" },
+  { name = "Anna Nagar Depot", source = "eia-pc", osm = "node/14349944270", note = "\"Anna Nagar West\" on OpenStreetMap, the station's place in the official order" },
+  { name = "Thirumangalam", source = "eia-pc", osm = "node/14349944271", note = "\"Thirumangalam Junction\" on OpenStreetMap (the Green Line's Thirumangalam station is 300 m away)" },
+  { name = "Kendriya Vidyalaya, Anna Nagar", source = "eia-pc", osm = "node/14349944277", note = "\"Anna Nagar KV\" on OpenStreetMap" },
+  { name = "Kaliamman Koil Street", source = "eia-pc", between = true, after_km = 0.782, after_source = "eia-pc" },
+  { name = "CMBT", source = ["eia-pc", "eia-bc5"], between = true, after_km = 0.73, after_source = "eia-pc", note = "the CMBT bus terminus, where the AIIB-financed stretch begins (eia-bc5); the drawn line passes 500 m from the Green Line's CMBT station" },
+  { name = "Koyambedu Market", source = "eia-bc5", osm = "node/14127634039", note = "\"Koyambedu market\" in eia-bc5" },
+  { name = "Natesan Nagar", source = "eia-bc5", osm = "node/14127634038" },
+  { name = "Virugambakkam", source = "eia-bc5", osm = "node/14127634037", note = "\"Virugambakkam North\" on OpenStreetMap" },
+  { name = "Alwar Thirunagar", source = "eia-bc5", osm = "node/14125845269", interchange = ["Corridor 4 (Orange)"], note = "one of the 4 stations shared with Corridor 4 (eia-bc5); \"Alwarthirunagar\" on OpenStreetMap" },
+  { name = "Valasaravakkam", source = "eia-bc5", osm = "node/14125845270", interchange = ["Corridor 4 (Orange)"], note = "shared with Corridor 4 (eia-bc5)" },
+  { name = "Karambakkam", source = "eia-bc5", osm = "node/14125845275", interchange = ["Corridor 4 (Orange)"], note = "shared with Corridor 4 (eia-bc5)" },
+  { name = "Alapakkam", source = "eia-bc5", osm = "node/14125845276", interchange = ["Corridor 4 (Orange)"], note = "shared with Corridor 4 (eia-bc5)" },
+  { name = "Mugalivakkam", source = "eia-bc5", osm = "node/14185676079" },
+  { name = "Ramapuram", source = "eia-bc5", osm = "node/14185676080" },
+  { name = "Manapakkam", source = "eia-bc5", osm = "node/14185676081" },
+  { name = "CTC", source = "eia-bc5", osm = "node/14185676082", note = "the Chennai Trade Centre; \"Chennai Trade Centre\" on OpenStreetMap" },
+  { name = "Butt Road", source = "eia-bc5", osm = "node/14185676083" },
+  { name = "Alandur", source = ["eia-bc5", "map2026"], near = "node/5308690568", interchange = ["Blue Line"], note = "placed at the Blue Line's Alandur station on OpenStreetMap; \"Arignar Anna Alandur Metro (C1 & C5)\" on CMRL's map (map2026)" },
+  { name = "St. Thomas Mount", source = ["eia-bc5", "map2026"], near = "node/5319202812", interchange = ["Green Line"], note = "placed at the Green Line's St. Thomas Mount station on OpenStreetMap; \"St.Thomas Mount (C2 & C5)\" on CMRL's map (map2026)" },
+  { name = "Adambakkam", source = "eia-bc5", between = true, after_km = 0.852, after_source = "eia-bc5" },
+  { name = "Vanuvampet", source = "eia-bc5", between = true, after_km = 0.956, after_source = "eia-bc5" },
+  { name = "Ullagaram", source = "eia-bc5", between = true, after_km = 0.851, after_source = "eia-bc5" },
+  { name = "Madipakkam", source = "eia-bc5", between = true, after_km = 0.941, after_source = "eia-bc5" },
+  { name = "Kilkattalai", source = "eia-bc5", between = true, after_km = 1.069, after_source = "eia-bc5" },
+  { name = "Echangadu", source = "eia-bc5", between = true, after_km = 0.752, after_source = "eia-bc5" },
+  { name = "Kovilambakkam", source = "eia-bc5", between = true, after_km = 1.014, after_source = "eia-bc5" },
+  { name = "Vellakkal", source = "eia-bc5", between = true, after_km = 1.072, after_source = "eia-bc5" },
+  { name = "Medavakkam I", source = "eia-bc5", between = true, after_km = 1.657, after_source = "eia-bc5" },
+  { name = "Medavakkam II", source = "eia-bc5", between = true, after_km = 1.067, after_source = "eia-bc5" },
+  { name = "Perumbakkam", source = "eia-bc5", between = true, after_km = 1.078, after_source = "eia-bc5" },
+  { name = "Classic Tamil Institute", source = "eia-bc5", between = true, after_km = 0.999, after_source = "eia-bc5" },
+  { name = "Elcot Park", source = "eia-bc5", between = true, after_km = 1.18, after_source = "eia-bc5" },
+  { name = "Sholinganallur", source = ["eia-bc5", "eia-pc"], osm = "node/14018223515", interchange = ["Corridor 3 (Purple)"], note = "Corridor 3's station, where Corridor 5 ends (eia-bc5: the stretch runs to \"Sholinganallur Metro Station (excluded)\")" },
+]

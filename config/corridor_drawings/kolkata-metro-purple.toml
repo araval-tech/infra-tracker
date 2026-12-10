@@ -1,0 +1,60 @@
+# Kolkata Metro Purple Line (Line 3), Joka – Esplanade, mapped station by station (src/infra_tracker/corridor_mapped.py)
+# under the owner's decision of 10 December 2026 to draw our own routes for the lines the map lacked (#68). Joka –
+# Majerhat is open (OpenStreetMap's route of it is the open stretch); Majerhat – Esplanade is being built. (The Pink
+# Line is in kolkata-metro-lines.toml.)
+#
+# Names and order: The Metro Rail Guy's Kolkata Metro page (no official station list in the sources we hold).
+# Length: Parliament's 14 km for Joka – Majerhat – Esplanade.
+# Positions: OpenStreetMap's station nodes of the open stretch; on the stretch being built, estimates at the locality
+# or landmark a station is named after (Mominpur, Kidderpore, the Victoria Memorial), and at the Blue Line's Park
+# Street and Esplanade stations, put on the line. Line: OpenStreetMap's finished track Joka – Majerhat (one track) and
+# its ways of the works on to Esplanade (viaduct, then tunnel).
+id = "kolkata-metro-purple"
+title = "Kolkata Metro Purple Line, station by station"
+city = "Kolkata"
+area = "kolkata"
+system = "kolkata-metro"
+agency = "Metro Railway Kolkata (RVNL builds)"
+method = "stations"
+names_credit = "The Metro Rail Guy (his Kolkata Metro page)"
+out = "data/corridors/kolkata-metro-purple.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "tmrg-kol"
+title = "The Metro Rail Guy: Kolkata Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 February 2026)"
+date = "2026-02-02"
+url = "https://themetrorailguy.com/kolkata-metro-information-map-updates/"
+tier = "specialist"
+where = "\"Purple Line (Line-3): Joka to Majerhat\", \"Length : 7.75 km\", \"Type : Elevated\", \"Number of Stations : 7\", \"Station Names : Joka, Thakurpukur, Sakherbazar, Behala Chowrasta, Behala Bazar, Taratala, and Majerhat\"; \"Purple Line (Line-3) – Majerhat to Esplanade\", \"Length : 7.55 km\", \"Type : Elevated (2.5 km) & Underground (5.05 km)\", \"Number of Stations : 5\", \"Station Names : Mominpur, Kidderpore, Victoria Memorial, Park Street and Esplanade\"; \"30 December 2022: Joka – Taratala ( Line-3 ) – 6.5 km\", \"6 March 2024: Taratala – Majerhat ( Line-3 ) – 1.25 km\"; the Blue Line's station names \"... Chandni Chowk, Esplanade, Park Street, Maidan ...\" and the Green Line's \"... Howrah, Mahakaran, Esplanade, Sealdah ...\""
+
+[[sources]]
+id = "ls6118"
+title = "Lok Sabha 18 Unstarred Q.6118: metro corridors of Kolkata"
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU6118_nVe1vc.pdf?source=lsapps"
+where = "\"Joka – Majerhat - Esplanade (14 Km) (Purple Line)\""
+
+[[lines]]
+id = "purple"
+name = "Purple Line (Line 3): Joka – Esplanade"
+metro_line = "kolkata-purple-line"
+official_km = 14
+km_source = "ls6118"
+structure = "elevated"
+# OpenStreetMap's finished track Joka -> Majerhat (the route "Purple Line (Joka → Majerhat)", one track), then its ways
+# of the works Majerhat -> Esplanade (viaduct, then tunnel)
+osm_ways = [1266568230, 1266568231, 1146853645, 1266824695, 1266824691, 1266824697, 1210497578, 1364908634, 1128141380]
+stations = [
+  { name = "Joka", source = "tmrg-kol", osm = "node/10296539478" },
+  { name = "Thakurpukur", source = "tmrg-kol", osm = "node/10296539469" },
+  { name = "Sakherbazar", source = "tmrg-kol", osm = "node/10296539474", note = "\"Sakher Bazar\" on OpenStreetMap" },
+  { name = "Behala Chowrasta", source = "tmrg-kol", osm = "node/9321292345" },
+  { name = "Behala Bazar", source = "tmrg-kol", osm = "node/9321290815" },
+  { name = "Taratala", source = "tmrg-kol", osm = "node/10296539476" },
+  { name = "Majerhat", source = "tmrg-kol", osm = "node/11699268226", note = "the end of the open stretch (since 6 March 2024: tmrg-kol)" },
+  { name = "Mominpur", source = "tmrg-kol", near = "node/1562324608", note = "placed from Mominpur on OpenStreetMap" },
+  { name = "Kidderpore", source = "tmrg-kol", near = "node/1562324630", note = "placed from Kidderpore on OpenStreetMap" },
+  { name = "Victoria Memorial", source = "tmrg-kol", near = "node/6375289885", note = "placed from the Victoria Memorial Hall on OpenStreetMap" },
+  { name = "Park Street", source = "tmrg-kol", near = "node/5421528503", note = "a Blue Line station too (tmrg-kol's station lists); placed at the Blue Line's Park Street station on OpenStreetMap" },
+  { name = "Esplanade", source = "tmrg-kol", near = "node/5421545051", note = "a Blue Line and Green Line station too (tmrg-kol's station lists); placed at the Blue Line's Esplanade station on OpenStreetMap" },
+]

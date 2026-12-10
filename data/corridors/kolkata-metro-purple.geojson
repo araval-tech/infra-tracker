@@ -1,0 +1,202 @@
+{
+ "type": "FeatureCollection",
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "estimated": true,
+ "method": "stations",
+ "spec": "config/corridor_drawings/kolkata-metro-purple.toml",
+ "names_credit": "The Metro Rail Guy (his Kolkata Metro page)",
+ "lines": [
+  {
+   "id": "purple",
+   "metro_line": "kolkata-purple-line",
+   "name": "Purple Line (Line 3): Joka – Esplanade",
+   "official_km": 14,
+   "km_source": [
+    "ls6118"
+   ],
+   "drawn_km": 14.098,
+   "diff_pct": 0.7,
+   "check": "ok",
+   "km_by_kind": {
+    "track": 7.897,
+    "osm": 6.203
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Joka",
+     "role": "station",
+     "name_source": [
+      "tmrg-kol"
+     ],
+     "position_source": "OpenStreetMap node/10296539478 (station/subway, named “Joka”)",
+     "confidence": "osm",
+     "chainage_km": 0.0,
+     "off_line_m": 5
+    },
+    {
+     "order": 2,
+     "name": "Thakurpukur",
+     "role": "station",
+     "name_source": [
+      "tmrg-kol"
+     ],
+     "position_source": "OpenStreetMap node/10296539469 (station/subway, named “Thakurpukur”)",
+     "confidence": "osm",
+     "chainage_km": 1.477,
+     "off_line_m": 6
+    },
+    {
+     "order": 3,
+     "name": "Sakherbazar",
+     "role": "station",
+     "name_source": [
+      "tmrg-kol"
+     ],
+     "position_source": "OpenStreetMap node/10296539474 (station/subway, named “Sakher Bazar”)",
+     "confidence": "osm",
+     "chainage_km": 2.688,
+     "off_line_m": 7
+    },
+    {
+     "order": 4,
+     "name": "Behala Chowrasta",
+     "role": "station",
+     "name_source": [
+      "tmrg-kol"
+     ],
+     "position_source": "OpenStreetMap node/9321292345 (station/subway, named “Behala Chowrasta”)",
+     "confidence": "osm",
+     "chainage_km": 4.139,
+     "off_line_m": 11
+    },
+    {
+     "order": 5,
+     "name": "Behala Bazar",
+     "role": "station",
+     "name_source": [
+      "tmrg-kol"
+     ],
+     "position_source": "OpenStreetMap node/9321290815 (station/subway, named “Behala Bazar”)",
+     "confidence": "osm",
+     "chainage_km": 5.478,
+     "off_line_m": 8
+    },
+    {
+     "order": 6,
+     "name": "Taratala",
+     "role": "station",
+     "name_source": [
+      "tmrg-kol"
+     ],
+     "position_source": "OpenStreetMap node/10296539476 (station/subway, named “Taratala”)",
+     "confidence": "osm",
+     "chainage_km": 6.523,
+     "off_line_m": 8
+    },
+    {
+     "order": 7,
+     "name": "Majerhat",
+     "role": "station",
+     "name_source": [
+      "tmrg-kol"
+     ],
+     "position_source": "OpenStreetMap node/11699268226 (station/subway, named “Majerhat”)",
+     "confidence": "osm",
+     "chainage_km": 7.84,
+     "off_line_m": 2
+    },
+    {
+     "order": 8,
+     "name": "Mominpur",
+     "role": "station",
+     "name_source": [
+      "tmrg-kol"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/1562324608 (“Mominpur”, place=suburb), put on the mapped line 338 m from it",
+     "confidence": "estimate",
+     "chainage_km": 8.352,
+     "off_line_m": 0
+    },
+    {
+     "order": 9,
+     "name": "Kidderpore",
+     "role": "station",
+     "name_source": [
+      "tmrg-kol"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/1562324630 (“Kidderpore”, place=suburb), put on the mapped line 700 m from it",
+     "confidence": "estimate",
+     "chainage_km": 9.554,
+     "off_line_m": 0
+    },
+    {
+     "order": 10,
+     "name": "Victoria Memorial",
+     "role": "station",
+     "name_source": [
+      "tmrg-kol"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/6375289885 (“Victoria Memorial Hall”, tourism=attraction), put on the mapped line 337 m from it",
+     "confidence": "estimate",
+     "chainage_km": 11.941,
+     "off_line_m": 0
+    },
+    {
+     "order": 11,
+     "name": "Park Street",
+     "role": "station",
+     "name_source": [
+      "tmrg-kol"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/5421528503 (“Park Street”, railway=station), put on the mapped line 118 m from it",
+     "confidence": "estimate",
+     "chainage_km": 13.175,
+     "off_line_m": 0
+    },
+    {
+     "order": 12,
+     "name": "Esplanade",
+     "role": "station",
+     "name_source": [
+      "tmrg-kol"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/5421545051 (“Esplanade (Line 1)”, railway=station), put on the mapped line 57 m from it",
+     "confidence": "estimate",
+     "chainage_km": 14.091,
+     "off_line_m": 0
+    }
+   ]
+  }
+ ],
+ "features": [
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[88.301781,22.45237],[88.301802,22.452401],[88.302177,22.452907],[88.302416,22.453273],[88.302537,22.453447],[88.303357,22.454628],[88.304891,22.456839],[88.305575,22.457799],[88.306037,22.458493],[88.30628,22.458944],[88.306378,22.459252],[88.306509,22.459759],[88.306637,22.4609],[88.306687,22.461241],[88.30685,22.462166],[88.307045,22.462941],[88.307456,22.464324]]},"properties":{"metro_line":"kolkata-purple-line","line":"purple","agency":"Metro Railway Kolkata (RVNL builds)","corridor":"kolkata-metro-purple","corridor_name":"Purple Line (Line 3): Joka – Esplanade","feature":"segment","piece":1,"kind":"track","from":"Joka","to":"Thakurpukur","source":"OpenStreetMap contributors (finished track): ways 1266568230, 1266568231, 1146853645, 1266824695, 1266824691, 1266824697, 1210497578","structure":null,"estimated":true,"basis":"osm","drawn_km":1.477}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[88.307456,22.464324],[88.307485,22.46442],[88.307846,22.465657],[88.308342,22.467033],[88.308682,22.467738],[88.309126,22.468557],[88.309396,22.469072],[88.309576,22.469434],[88.309759,22.469972],[88.30983,22.470396],[88.309886,22.471412],[88.30985,22.471926],[88.309793,22.472507],[88.309772,22.472808],[88.309785,22.473209],[88.309837,22.473909],[88.30988,22.47474]]},"properties":{"metro_line":"kolkata-purple-line","line":"purple","agency":"Metro Railway Kolkata (RVNL builds)","corridor":"kolkata-metro-purple","corridor_name":"Purple Line (Line 3): Joka – Esplanade","feature":"segment","piece":2,"kind":"track","from":"Thakurpukur","to":"Sakherbazar","source":"OpenStreetMap contributors (finished track): ways 1266568230, 1266568231, 1146853645, 1266824695, 1266824691, 1266824697, 1210497578","structure":null,"estimated":true,"basis":"osm","drawn_km":1.205}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[88.30988,22.47474],[88.309889,22.474897],[88.309948,22.47562],[88.310012,22.476378],[88.310085,22.476927],[88.310169,22.477541],[88.31025,22.478631],[88.310286,22.478915],[88.31032,22.479499],[88.310387,22.480197],[88.310442,22.480674],[88.310503,22.48098],[88.310571,22.481248],[88.310672,22.481535],[88.310913,22.482068],[88.311261,22.482779],[88.311778,22.483863],[88.31231,22.485019],[88.312367,22.485143],[88.31267,22.485812],[88.313018,22.486677],[88.313217,22.487213]]},"properties":{"metro_line":"kolkata-purple-line","line":"purple","agency":"Metro Railway Kolkata (RVNL builds)","corridor":"kolkata-metro-purple","corridor_name":"Purple Line (Line 3): Joka – Esplanade","feature":"segment","piece":3,"kind":"track","from":"Sakherbazar","to":"Behala Chowrasta","source":"OpenStreetMap contributors (finished track): ways 1266568230, 1266568231, 1146853645, 1266824695, 1266824691, 1266824697, 1210497578","structure":null,"estimated":true,"basis":"osm","drawn_km":1.445}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[88.313217,22.487213],[88.313293,22.48742],[88.313588,22.488175],[88.313759,22.488602],[88.313901,22.488901],[88.314323,22.489781],[88.314803,22.490782],[88.315261,22.491775],[88.315834,22.493135],[88.315932,22.493359],[88.316053,22.493643],[88.316212,22.494071],[88.316404,22.494726],[88.316685,22.495776],[88.316968,22.496838],[88.31703,22.497108],[88.317083,22.497342],[88.317172,22.497964],[88.317266,22.49853]]},"properties":{"metro_line":"kolkata-purple-line","line":"purple","agency":"Metro Railway Kolkata (RVNL builds)","corridor":"kolkata-metro-purple","corridor_name":"Purple Line (Line 3): Joka – Esplanade","feature":"segment","piece":4,"kind":"track","from":"Behala Chowrasta","to":"Behala Bazar","source":"OpenStreetMap contributors (finished track): ways 1266568230, 1266568231, 1146853645, 1266824695, 1266824691, 1266824697, 1210497578","structure":null,"estimated":true,"basis":"osm","drawn_km":1.331}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[88.317266,22.49853],[88.317312,22.498805],[88.317431,22.499566],[88.317503,22.499947],[88.317633,22.500504],[88.317923,22.501579],[88.318055,22.502075],[88.318224,22.502573],[88.318367,22.50291],[88.318532,22.503284],[88.318964,22.504341],[88.319227,22.504969],[88.31974,22.506261],[88.319984,22.506902],[88.320199,22.50744]]},"properties":{"metro_line":"kolkata-purple-line","line":"purple","agency":"Metro Railway Kolkata (RVNL builds)","corridor":"kolkata-metro-purple","corridor_name":"Purple Line (Line 3): Joka – Esplanade","feature":"segment","piece":5,"kind":"track","from":"Behala Bazar","to":"Taratala","source":"OpenStreetMap contributors (finished track): ways 1266568230, 1266568231, 1146853645, 1266824695, 1266824691, 1266824697, 1210497578","structure":null,"estimated":true,"basis":"osm","drawn_km":1.039}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[88.320199,22.50744],[88.320307,22.507711],[88.32077,22.508937],[88.320882,22.509276],[88.321007,22.509736],[88.321112,22.510179],[88.321145,22.510318],[88.321261,22.510754],[88.321436,22.511286],[88.321557,22.511649],[88.321673,22.511996],[88.322153,22.513423],[88.322421,22.51425],[88.32259,22.514806],[88.322783,22.515602],[88.323553,22.518809]]},"properties":{"metro_line":"kolkata-purple-line","line":"purple","agency":"Metro Railway Kolkata (RVNL builds)","corridor":"kolkata-metro-purple","corridor_name":"Purple Line (Line 3): Joka – Esplanade","feature":"segment","piece":6,"kind":"track","from":"Taratala","to":"Majerhat","source":"OpenStreetMap contributors (finished track): ways 1266568230, 1266568231, 1146853645, 1266824695, 1266824691, 1266824697, 1210497578","structure":null,"estimated":true,"basis":"osm","drawn_km":1.312}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[88.323553,22.518809],[88.323618,22.519079],[88.323745,22.519579]]},"properties":{"metro_line":"kolkata-purple-line","line":"purple","agency":"Metro Railway Kolkata (RVNL builds)","corridor":"kolkata-metro-purple","corridor_name":"Purple Line (Line 3): Joka – Esplanade","feature":"segment","piece":7,"kind":"track","from":"Majerhat","to":"OpenStreetMap way 1210497578 ends","source":"OpenStreetMap contributors (finished track): ways 1266568230, 1266568231, 1146853645, 1266824695, 1266824691, 1266824697, 1210497578","structure":null,"estimated":true,"basis":"osm","drawn_km":0.088}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[88.323745,22.519579],[88.323813,22.519846],[88.323985,22.520362],[88.324488,22.52198],[88.324931,22.523276],[88.324998,22.523554]]},"properties":{"metro_line":"kolkata-purple-line","line":"purple","agency":"Metro Railway Kolkata (RVNL builds)","corridor":"kolkata-metro-purple","corridor_name":"Purple Line (Line 3): Joka – Esplanade","feature":"segment","piece":8,"kind":"osm","from":"OpenStreetMap way 1364908634 starts","to":"Mominpur","source":"OpenStreetMap contributors (works or proposal): ways 1364908634, 1128141380","structure":null,"estimated":true,"basis":"osm","drawn_km":0.461}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[88.324998,22.523554],[88.325158,22.524222],[88.325917,22.527321],[88.326561,22.530082],[88.326631,22.530383],[88.326772,22.531044],[88.326904,22.531708],[88.327026,22.532373],[88.327123,22.532939],[88.327212,22.533506],[88.327295,22.534073],[88.327308,22.534172]]},"properties":{"metro_line":"kolkata-purple-line","line":"purple","agency":"Metro Railway Kolkata (RVNL builds)","corridor":"kolkata-metro-purple","corridor_name":"Purple Line (Line 3): Joka – Esplanade","feature":"segment","piece":9,"kind":"osm","from":"Mominpur","to":"Kidderpore","source":"OpenStreetMap contributors (works or proposal): ways 1364908634, 1128141380","structure":null,"estimated":true,"basis":"osm","drawn_km":1.205}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[88.327308,22.534172],[88.32737,22.534642],[88.327439,22.535211],[88.327503,22.53701],[88.327421,22.538816],[88.327421,22.538938],[88.327427,22.53906],[88.327439,22.539181],[88.327456,22.5393],[88.32748,22.539417],[88.327509,22.539534],[88.327632,22.539921],[88.32772,22.540196],[88.328143,22.540579],[88.328573,22.540956],[88.329009,22.541327],[88.329452,22.541691],[88.329901,22.542049],[88.330355,22.5424],[88.330816,22.542745],[88.331282,22.543083],[88.331755,22.543413],[88.332232,22.543738],[88.332716,22.544055],[88.333204,22.544365],[88.333698,22.544668],[88.334198,22.544964],[88.334702,22.545253],[88.335212,22.545535],[88.335726,22.545809],[88.336245,22.546076],[88.336769,22.546335],[88.337296,22.546586],[88.337828,22.54683],[88.338364,22.547065],[88.338904,22.547293],[88.339448,22.547514],[88.339996,22.547726],[88.340547,22.54793],[88.341488,22.548027],[88.341769,22.548056]]},"properties":{"metro_line":"kolkata-purple-line","line":"purple","agency":"Metro Railway Kolkata (RVNL builds)","corridor":"kolkata-metro-purple","corridor_name":"Purple Line (Line 3): Joka – Esplanade","feature":"segment","piece":10,"kind":"osm","from":"Kidderpore","to":"Victoria Memorial","source":"OpenStreetMap contributors (works or proposal): ways 1364908634, 1128141380","structure":null,"estimated":true,"basis":"osm","drawn_km":2.385}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[88.341769,22.548056],[88.344573,22.548343],[88.345947,22.548484],[88.346119,22.54859],[88.346286,22.548702],[88.346448,22.548821],[88.346604,22.548945],[88.346755,22.549076],[88.3469,22.549212],[88.347038,22.549353],[88.347171,22.5495],[88.347297,22.549651],[88.347416,22.549807],[88.347527,22.549968],[88.347632,22.550132],[88.347729,22.550301],[88.347819,22.550473],[88.347901,22.550648],[88.347976,22.550826],[88.348878,22.554877]]},"properties":{"metro_line":"kolkata-purple-line","line":"purple","agency":"Metro Railway Kolkata (RVNL builds)","corridor":"kolkata-metro-purple","corridor_name":"Purple Line (Line 3): Joka – Esplanade","feature":"segment","piece":11,"kind":"osm","from":"Victoria Memorial","to":"Park Street","source":"OpenStreetMap contributors (works or proposal): ways 1364908634, 1128141380","structure":null,"estimated":true,"basis":"osm","drawn_km":1.231}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[88.348878,22.554877],[88.348918,22.555055],[88.349379,22.557126],[88.350554,22.563012]]},"properties":{"metro_line":"kolkata-purple-line","line":"purple","agency":"Metro Railway Kolkata (RVNL builds)","corridor":"kolkata-metro-purple","corridor_name":"Purple Line (Line 3): Joka – Esplanade","feature":"segment","piece":12,"kind":"osm","from":"Park Street","to":"Esplanade","source":"OpenStreetMap contributors (works or proposal): ways 1364908634, 1128141380","structure":null,"estimated":true,"basis":"osm","drawn_km":0.921}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[88.3018236,22.452347]},"properties":{"metro_line":"kolkata-purple-line","line":"purple","agency":"Metro Railway Kolkata (RVNL builds)","corridor":"kolkata-metro-purple","corridor_name":"Purple Line (Line 3): Joka – Esplanade","feature":"station","name":"Joka","order":1,"name_source":[{"id":"tmrg-kol","title":"The Metro Rail Guy: Kolkata Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 February 2026)","url":"https://themetrorailguy.com/kolkata-metro-information-map-updates/"}],"position_source":"OpenStreetMap node/10296539478 (station/subway, named “Joka”)","confidence":"osm","chainage_km":0.0,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[88.3075322,22.4643677]},"properties":{"metro_line":"kolkata-purple-line","line":"purple","agency":"Metro Railway Kolkata (RVNL builds)","corridor":"kolkata-metro-purple","corridor_name":"Purple Line (Line 3): Joka – Esplanade","feature":"station","name":"Thakurpukur","order":2,"name_source":[{"id":"tmrg-kol","title":"The Metro Rail Guy: Kolkata Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 February 2026)","url":"https://themetrorailguy.com/kolkata-metro-information-map-updates/"}],"position_source":"OpenStreetMap node/10296539469 (station/subway, named “Thakurpukur”)","confidence":"osm","chainage_km":1.477,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[88.3099593,22.4748533]},"properties":{"metro_line":"kolkata-purple-line","line":"purple","agency":"Metro Railway Kolkata (RVNL builds)","corridor":"kolkata-metro-purple","corridor_name":"Purple Line (Line 3): Joka – Esplanade","feature":"station","name":"Sakherbazar","order":3,"name_source":[{"id":"tmrg-kol","title":"The Metro Rail Guy: Kolkata Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 February 2026)","url":"https://themetrorailguy.com/kolkata-metro-information-map-updates/"}],"position_source":"OpenStreetMap node/10296539474 (station/subway, named “Sakher Bazar”)","confidence":"osm","chainage_km":2.688,"interchange":[],"note":"\"Sakher Bazar\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[88.3133794,22.4873548]},"properties":{"metro_line":"kolkata-purple-line","line":"purple","agency":"Metro Railway Kolkata (RVNL builds)","corridor":"kolkata-metro-purple","corridor_name":"Purple Line (Line 3): Joka – Esplanade","feature":"station","name":"Behala Chowrasta","order":4,"name_source":[{"id":"tmrg-kol","title":"The Metro Rail Guy: Kolkata Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 February 2026)","url":"https://themetrorailguy.com/kolkata-metro-information-map-updates/"}],"position_source":"OpenStreetMap node/9321292345 (station/subway, named “Behala Chowrasta”)","confidence":"osm","chainage_km":4.139,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[88.3173872,22.4987585]},"properties":{"metro_line":"kolkata-purple-line","line":"purple","agency":"Metro Railway Kolkata (RVNL builds)","corridor":"kolkata-metro-purple","corridor_name":"Purple Line (Line 3): Joka – Esplanade","feature":"station","name":"Behala Bazar","order":5,"name_source":[{"id":"tmrg-kol","title":"The Metro Rail Guy: Kolkata Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 February 2026)","url":"https://themetrorailguy.com/kolkata-metro-information-map-updates/"}],"position_source":"OpenStreetMap node/9321290815 (station/subway, named “Behala Bazar”)","confidence":"osm","chainage_km":5.478,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[88.3203842,22.5076863]},"properties":{"metro_line":"kolkata-purple-line","line":"purple","agency":"Metro Railway Kolkata (RVNL builds)","corridor":"kolkata-metro-purple","corridor_name":"Purple Line (Line 3): Joka – Esplanade","feature":"station","name":"Taratala","order":6,"name_source":[{"id":"tmrg-kol","title":"The Metro Rail Guy: Kolkata Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 February 2026)","url":"https://themetrorailguy.com/kolkata-metro-information-map-updates/"}],"position_source":"OpenStreetMap node/10296539476 (station/subway, named “Taratala”)","confidence":"osm","chainage_km":6.523,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[88.3236555,22.5191466]},"properties":{"metro_line":"kolkata-purple-line","line":"purple","agency":"Metro Railway Kolkata (RVNL builds)","corridor":"kolkata-metro-purple","corridor_name":"Purple Line (Line 3): Joka – Esplanade","feature":"station","name":"Majerhat","order":7,"name_source":[{"id":"tmrg-kol","title":"The Metro Rail Guy: Kolkata Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 February 2026)","url":"https://themetrorailguy.com/kolkata-metro-information-map-updates/"}],"position_source":"OpenStreetMap node/11699268226 (station/subway, named “Majerhat”)","confidence":"osm","chainage_km":7.84,"interchange":[],"note":"the end of the open stretch (since 6 March 2024: tmrg-kol)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[88.324998,22.5235539]},"properties":{"metro_line":"kolkata-purple-line","line":"purple","agency":"Metro Railway Kolkata (RVNL builds)","corridor":"kolkata-metro-purple","corridor_name":"Purple Line (Line 3): Joka – Esplanade","feature":"station","name":"Mominpur","order":8,"name_source":[{"id":"tmrg-kol","title":"The Metro Rail Guy: Kolkata Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 February 2026)","url":"https://themetrorailguy.com/kolkata-metro-information-map-updates/"}],"position_source":"estimate: near OpenStreetMap node/1562324608 (“Mominpur”, place=suburb), put on the mapped line 338 m from it","confidence":"estimate","chainage_km":8.352,"interchange":[],"note":"placed from Mominpur on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[88.3273077,22.5341715]},"properties":{"metro_line":"kolkata-purple-line","line":"purple","agency":"Metro Railway Kolkata (RVNL builds)","corridor":"kolkata-metro-purple","corridor_name":"Purple Line (Line 3): Joka – Esplanade","feature":"station","name":"Kidderpore","order":9,"name_source":[{"id":"tmrg-kol","title":"The Metro Rail Guy: Kolkata Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 February 2026)","url":"https://themetrorailguy.com/kolkata-metro-information-map-updates/"}],"position_source":"estimate: near OpenStreetMap node/1562324630 (“Kidderpore”, place=suburb), put on the mapped line 700 m from it","confidence":"estimate","chainage_km":9.554,"interchange":[],"note":"placed from Kidderpore on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[88.3417695,22.5480555]},"properties":{"metro_line":"kolkata-purple-line","line":"purple","agency":"Metro Railway Kolkata (RVNL builds)","corridor":"kolkata-metro-purple","corridor_name":"Purple Line (Line 3): Joka – Esplanade","feature":"station","name":"Victoria Memorial","order":10,"name_source":[{"id":"tmrg-kol","title":"The Metro Rail Guy: Kolkata Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 February 2026)","url":"https://themetrorailguy.com/kolkata-metro-information-map-updates/"}],"position_source":"estimate: near OpenStreetMap node/6375289885 (“Victoria Memorial Hall”, tourism=attraction), put on the mapped line 337 m from it","confidence":"estimate","chainage_km":11.941,"interchange":[],"note":"placed from the Victoria Memorial Hall on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[88.3488784,22.5548772]},"properties":{"metro_line":"kolkata-purple-line","line":"purple","agency":"Metro Railway Kolkata (RVNL builds)","corridor":"kolkata-metro-purple","corridor_name":"Purple Line (Line 3): Joka – Esplanade","feature":"station","name":"Park Street","order":11,"name_source":[{"id":"tmrg-kol","title":"The Metro Rail Guy: Kolkata Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 February 2026)","url":"https://themetrorailguy.com/kolkata-metro-information-map-updates/"}],"position_source":"estimate: near OpenStreetMap node/5421528503 (“Park Street”, railway=station), put on the mapped line 118 m from it","confidence":"estimate","chainage_km":13.175,"interchange":[],"note":"a Blue Line station too (tmrg-kol's station lists); placed at the Blue Line's Park Street station on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[88.3505537,22.5630119]},"properties":{"metro_line":"kolkata-purple-line","line":"purple","agency":"Metro Railway Kolkata (RVNL builds)","corridor":"kolkata-metro-purple","corridor_name":"Purple Line (Line 3): Joka – Esplanade","feature":"station","name":"Esplanade","order":12,"name_source":[{"id":"tmrg-kol","title":"The Metro Rail Guy: Kolkata Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 2 February 2026)","url":"https://themetrorailguy.com/kolkata-metro-information-map-updates/"}],"position_source":"estimate: near OpenStreetMap node/5421545051 (“Esplanade (Line 1)”, railway=station), put on the mapped line 57 m from it","confidence":"estimate","chainage_km":14.091,"interchange":[],"note":"a Blue Line and Green Line station too (tmrg-kol's station lists); placed at the Blue Line's Esplanade station on OpenStreetMap"}}
+ ]
+}

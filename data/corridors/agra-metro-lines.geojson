@@ -1,0 +1,242 @@
+{
+ "type": "FeatureCollection",
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "estimated": true,
+ "method": "stations",
+ "spec": "config/corridor_drawings/agra-metro-lines.toml",
+ "names_credit": "UPMRC (its management and resettlement plans for the European Investment Bank, 2023)",
+ "lines": [
+  {
+   "id": "2",
+   "metro_line": "upmrc-agra-line-2",
+   "name": "Line 2: Agra Cantt – Kalindi Vihar",
+   "official_km": 15.4,
+   "km_source": [
+    "esmp2023",
+    "rap2023"
+   ],
+   "drawn_km": 15.765,
+   "diff_pct": 2.4,
+   "check": "ok",
+   "km_by_kind": {
+    "osm": 15.765
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Agra Cantt",
+     "role": "station",
+     "name_source": [
+      "esmp2023",
+      "rap2023"
+     ],
+     "position_source": "OpenStreetMap node/7944687160 (proposed, named “Agra Cantonment Station”)",
+     "confidence": "osm",
+     "chainage_km": 0.001,
+     "off_line_m": 1
+    },
+    {
+     "order": 2,
+     "name": "Sadar Bazaar",
+     "role": "station",
+     "name_source": [
+      "esmp2023",
+      "rap2023"
+     ],
+     "position_source": "OpenStreetMap node/7944686796 (proposed, named “Sadar Bazar Station”)",
+     "confidence": "osm",
+     "chainage_km": 1.987,
+     "off_line_m": 1
+    },
+    {
+     "order": 3,
+     "name": "Collectorate",
+     "role": "station",
+     "name_source": [
+      "esmp2023",
+      "rap2023"
+     ],
+     "position_source": "OpenStreetMap node/7944677253 (proposed, named “Collectorate Station”)",
+     "confidence": "osm",
+     "chainage_km": 3.794,
+     "off_line_m": 0
+    },
+    {
+     "order": 4,
+     "name": "Subhash Park",
+     "role": "station",
+     "name_source": [
+      "esmp2023",
+      "rap2023"
+     ],
+     "position_source": "OpenStreetMap node/7944687006 (proposed, named “Subhash Park Station”)",
+     "confidence": "osm",
+     "chainage_km": 4.746,
+     "off_line_m": 0
+    },
+    {
+     "order": 5,
+     "name": "Agra College",
+     "role": "station",
+     "name_source": [
+      "esmp2023",
+      "rap2023"
+     ],
+     "position_source": "OpenStreetMap node/7944687118 (proposed, named “St John's (Agra University) Station”)",
+     "confidence": "osm",
+     "chainage_km": 6.364,
+     "off_line_m": 4
+    },
+    {
+     "order": 6,
+     "name": "Hariparvat Chauraha",
+     "role": "station",
+     "name_source": [
+      "esmp2023",
+      "rap2023"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 6.769,
+     "off_line_m": 0
+    },
+    {
+     "order": 7,
+     "name": "Sanjay Place",
+     "role": "station",
+     "name_source": [
+      "esmp2023",
+      "rap2023"
+     ],
+     "position_source": "OpenStreetMap node/7944685936 (proposed, named “Sanjay Place Station”)",
+     "confidence": "osm",
+     "chainage_km": 7.175,
+     "off_line_m": 1
+    },
+    {
+     "order": 8,
+     "name": "MG Road",
+     "role": "station",
+     "name_source": [
+      "esmp2023",
+      "rap2023"
+     ],
+     "position_source": "OpenStreetMap node/7944687295 (proposed, named “MG Road Station”)",
+     "confidence": "osm",
+     "chainage_km": 7.96,
+     "off_line_m": 0
+    },
+    {
+     "order": 9,
+     "name": "Sultanganj Crossing",
+     "role": "station",
+     "name_source": [
+      "esmp2023",
+      "rap2023"
+     ],
+     "position_source": "OpenStreetMap node/7944686663 (proposed, named “Sultan Ganj Station”)",
+     "confidence": "osm",
+     "chainage_km": 9.462,
+     "off_line_m": 4
+    },
+    {
+     "order": 10,
+     "name": "Kamla Nagar",
+     "role": "station",
+     "name_source": [
+      "esmp2023",
+      "rap2023"
+     ],
+     "position_source": "OpenStreetMap node/7944685775 (proposed, named “Kamla Nagar Station”)",
+     "confidence": "osm",
+     "chainage_km": 10.657,
+     "off_line_m": 7
+    },
+    {
+     "order": 11,
+     "name": "Rambagh",
+     "role": "station",
+     "name_source": [
+      "esmp2023",
+      "rap2023"
+     ],
+     "position_source": "OpenStreetMap node/7944686617 (proposed, named “Rambagh Station”)",
+     "confidence": "osm",
+     "chainage_km": 11.961,
+     "off_line_m": 0
+    },
+    {
+     "order": 12,
+     "name": "Foundry Nagar",
+     "role": "station",
+     "name_source": [
+      "esmp2023",
+      "rap2023"
+     ],
+     "position_source": "OpenStreetMap node/7944686642 (proposed, named “Foundary Nagar Station”)",
+     "confidence": "osm",
+     "chainage_km": 13.197,
+     "off_line_m": 9
+    },
+    {
+     "order": 13,
+     "name": "Agra Mandi",
+     "role": "station",
+     "name_source": [
+      "esmp2023",
+      "rap2023"
+     ],
+     "position_source": "OpenStreetMap node/7944686959 (proposed, named “Mandi Samati Station”)",
+     "confidence": "osm",
+     "chainage_km": 14.752,
+     "off_line_m": 7
+    },
+    {
+     "order": 14,
+     "name": "Kalindi Vihar",
+     "role": "station",
+     "name_source": [
+      "esmp2023",
+      "rap2023"
+     ],
+     "position_source": "OpenStreetMap node/7944686255 (proposed, named “Kalindi Vihar Station”)",
+     "confidence": "osm",
+     "chainage_km": 15.764,
+     "off_line_m": 29
+    }
+   ]
+  }
+ ],
+ "features": [
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[77.991175,27.156957],[77.991343,27.15799],[77.991503,27.158458],[77.991713,27.158615],[77.99201,27.158713],[77.992438,27.158752],[77.992856,27.158763],[77.994964,27.158233],[77.996511,27.157959],[77.997146,27.157879],[77.997559,27.157896],[77.998842,27.158372],[77.999287,27.158458],[78.000088,27.158531],[78.000522,27.158521],[78.001107,27.158472],[78.001965,27.158375],[78.003692,27.158163],[78.005859,27.157875],[78.006749,27.157775],[78.006875,27.157767],[78.007118,27.157772],[78.007232,27.157789],[78.007353,27.157815],[78.007457,27.157851],[78.007578,27.157902],[78.007683,27.157961],[78.007779,27.158031],[78.007865,27.158111],[78.007944,27.158205],[78.008004,27.15831],[78.00805,27.15844],[78.008085,27.158577],[78.008165,27.158939],[78.008234,27.15938]]},"properties":{"metro_line":"upmrc-agra-line-2","line":"2","agency":"UPMRC","corridor":"agra-metro-lines","corridor_name":"Line 2: Agra Cantt – Kalindi Vihar","feature":"segment","piece":1,"kind":"osm","from":"Agra Cantt","to":"Sadar Bazaar","source":"OpenStreetMap contributors (works or proposal): way 851795112","structure":null,"estimated":true,"basis":"osm","drawn_km":1.986}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[78.008234,27.15938],[78.008546,27.161383],[78.008913,27.16406],[78.008949,27.164318],[78.00901,27.165009],[78.008818,27.16609],[78.00879,27.1667],[78.008822,27.167078],[78.008847,27.167444],[78.00941,27.170074],[78.009432,27.170637],[78.008702,27.172331],[78.00853,27.173035],[78.008498,27.173769],[78.008557,27.174394],[78.008737,27.174954],[78.008691,27.17536]]},"properties":{"metro_line":"upmrc-agra-line-2","line":"2","agency":"UPMRC","corridor":"agra-metro-lines","corridor_name":"Line 2: Agra Cantt – Kalindi Vihar","feature":"segment","piece":2,"kind":"osm","from":"Sadar Bazaar","to":"Collectorate","source":"OpenStreetMap contributors (works or proposal): way 851795112","structure":null,"estimated":true,"basis":"osm","drawn_km":1.807}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[78.008691,27.17536],[78.008679,27.17546],[78.00848,27.175866],[78.008098,27.176425],[78.007466,27.176772],[78.006717,27.177309],[78.006513,27.177543],[78.006267,27.178158],[78.005661,27.179585],[78.005325,27.179869],[78.004943,27.179973],[78.004408,27.179996],[78.003186,27.179903],[78.00258,27.180046],[78.002211,27.180275]]},"properties":{"metro_line":"upmrc-agra-line-2","line":"2","agency":"UPMRC","corridor":"agra-metro-lines","corridor_name":"Line 2: Agra Cantt – Kalindi Vihar","feature":"segment","piece":3,"kind":"osm","from":"Collectorate","to":"Subhash Park","source":"OpenStreetMap contributors (works or proposal): way 851795112","structure":null,"estimated":true,"basis":"osm","drawn_km":0.943}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[78.002211,27.180275],[78.002103,27.180342],[78.001664,27.180706],[78.001363,27.181241],[78.001117,27.181947],[78.001036,27.182682],[78.001157,27.183203],[78.001417,27.183828],[78.001508,27.184319],[78.001489,27.184842],[78.001143,27.186298],[78.001167,27.18689],[78.001212,27.188284],[78.001212,27.189353],[78.000956,27.191128],[78.000875,27.192297],[78.000914,27.192678],[78.000946,27.192914],[78.001082,27.193531],[78.001202,27.194115],[78.001262,27.194337]]},"properties":{"metro_line":"upmrc-agra-line-2","line":"2","agency":"UPMRC","corridor":"agra-metro-lines","corridor_name":"Line 2: Agra Cantt – Kalindi Vihar","feature":"segment","piece":4,"kind":"osm","from":"Subhash Park","to":"Agra College","source":"OpenStreetMap contributors (works or proposal): way 851795112","structure":null,"estimated":true,"basis":"osm","drawn_km":1.615}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[78.001262,27.194337],[78.001878,27.196606],[78.004022,27.201107]]},"properties":{"metro_line":"upmrc-agra-line-2","line":"2","agency":"UPMRC","corridor":"agra-metro-lines","corridor_name":"Line 2: Agra Cantt – Kalindi Vihar","feature":"segment","piece":5,"kind":"osm","from":"Agra College","to":"Sanjay Place","source":"OpenStreetMap contributors (works or proposal): way 851795112","structure":null,"estimated":true,"basis":"osm","drawn_km":0.803}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[78.004022,27.201107],[78.00426,27.201606],[78.004668,27.202203],[78.004786,27.202739],[78.004641,27.204411],[78.004496,27.204956],[78.003455,27.206487],[78.003407,27.206795],[78.003445,27.207064],[78.003687,27.207674]]},"properties":{"metro_line":"upmrc-agra-line-2","line":"2","agency":"UPMRC","corridor":"agra-metro-lines","corridor_name":"Line 2: Agra Cantt – Kalindi Vihar","feature":"segment","piece":6,"kind":"osm","from":"Sanjay Place","to":"MG Road","source":"OpenStreetMap contributors (works or proposal): way 851795112","structure":null,"estimated":true,"basis":"osm","drawn_km":0.783}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[78.003687,27.207674],[78.004088,27.208686],[78.004335,27.209292],[78.00448,27.209548],[78.004797,27.209765],[78.005236,27.209977],[78.005762,27.210075],[78.006235,27.21003],[78.006395,27.210015],[78.007028,27.209918],[78.011148,27.208782],[78.01471,27.208668],[78.016988,27.208601]]},"properties":{"metro_line":"upmrc-agra-line-2","line":"2","agency":"UPMRC","corridor":"agra-metro-lines","corridor_name":"Line 2: Agra Cantt – Kalindi Vihar","feature":"segment","piece":7,"kind":"osm","from":"MG Road","to":"Sultanganj Crossing","source":"OpenStreetMap contributors (works or proposal): way 851795112","structure":null,"estimated":true,"basis":"osm","drawn_km":1.496}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[78.016988,27.208601],[78.018615,27.208553],[78.020482,27.208429],[78.022306,27.208172],[78.022785,27.208098],[78.026426,27.207542],[78.02891,27.207024]]},"properties":{"metro_line":"upmrc-agra-line-2","line":"2","agency":"UPMRC","corridor":"agra-metro-lines","corridor_name":"Line 2: Agra Cantt – Kalindi Vihar","feature":"segment","piece":8,"kind":"osm","from":"Sultanganj Crossing","to":"Kamla Nagar","source":"OpenStreetMap contributors (works or proposal): way 851795112","structure":null,"estimated":true,"basis":"osm","drawn_km":1.194}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[78.02891,27.207024],[78.030267,27.20674],[78.037434,27.204669],[78.038324,27.204145],[78.040566,27.203028],[78.041174,27.202883]]},"properties":{"metro_line":"upmrc-agra-line-2","line":"2","agency":"UPMRC","corridor":"agra-metro-lines","corridor_name":"Line 2: Agra Cantt – Kalindi Vihar","feature":"segment","piece":9,"kind":"osm","from":"Kamla Nagar","to":"Rambagh","source":"OpenStreetMap contributors (works or proposal): way 851795112","structure":null,"estimated":true,"basis":"osm","drawn_km":1.305}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[78.041174,27.202883],[78.041446,27.202818],[78.041843,27.202785],[78.042262,27.20279],[78.043034,27.202885],[78.045303,27.203577],[78.052501,27.207119]]},"properties":{"metro_line":"upmrc-agra-line-2","line":"2","agency":"UPMRC","corridor":"agra-metro-lines","corridor_name":"Line 2: Agra Cantt – Kalindi Vihar","feature":"segment","piece":10,"kind":"osm","from":"Rambagh","to":"Foundry Nagar","source":"OpenStreetMap contributors (works or proposal): way 851795112","structure":null,"estimated":true,"basis":"osm","drawn_km":1.237}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[78.052501,27.207119],[78.055498,27.208594],[78.058087,27.209889],[78.058972,27.210242],[78.06009,27.210562],[78.0672,27.211486]]},"properties":{"metro_line":"upmrc-agra-line-2","line":"2","agency":"UPMRC","corridor":"agra-metro-lines","corridor_name":"Line 2: Agra Cantt – Kalindi Vihar","feature":"segment","piece":11,"kind":"osm","from":"Foundry Nagar","to":"Agra Mandi","source":"OpenStreetMap contributors (works or proposal): way 851795112","structure":null,"estimated":true,"basis":"osm","drawn_km":1.555}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[78.0672,27.211486],[78.068933,27.211711],[78.069762,27.211897],[78.070638,27.212162],[78.071449,27.212503],[78.07232,27.213023],[78.072886,27.213449],[78.07334,27.213791],[78.074695,27.215032],[78.075156,27.215392],[78.075583,27.215881],[78.075958,27.216112]]},"properties":{"metro_line":"upmrc-agra-line-2","line":"2","agency":"UPMRC","corridor":"agra-metro-lines","corridor_name":"Line 2: Agra Cantt – Kalindi Vihar","feature":"segment","piece":12,"kind":"osm","from":"Agra Mandi","to":"Kalindi Vihar","source":"OpenStreetMap contributors (works or proposal): way 851795112","structure":null,"estimated":true,"basis":"osm","drawn_km":1.041}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[77.991183,27.1569623]},"properties":{"metro_line":"upmrc-agra-line-2","line":"2","agency":"UPMRC","corridor":"agra-metro-lines","corridor_name":"Line 2: Agra Cantt – Kalindi Vihar","feature":"station","name":"Agra Cantt","order":1,"name_source":[{"id":"esmp2023","title":"UPMRC: Environmental and Social Management Plan (updated version) for Rail Based Mass Rapid Transit System in Agra (20 December 2023), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/186780991.pdf"},{"id":"rap2023","title":"UPMRC: Social Impact Assessment Study for Agra Metro, Final Resettlement Action Plan (October 2023), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/182737112.pdf"}],"position_source":"OpenStreetMap node/7944687160 (proposed, named “Agra Cantonment Station”)","confidence":"osm","chainage_km":0.001,"interchange":[],"note":"\"Agra Cantt.\" in both; at the railway station (esmp2023); \"Agra Cantonment Station\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[78.00823,27.1593912]},"properties":{"metro_line":"upmrc-agra-line-2","line":"2","agency":"UPMRC","corridor":"agra-metro-lines","corridor_name":"Line 2: Agra Cantt – Kalindi Vihar","feature":"station","name":"Sadar Bazaar","order":2,"name_source":[{"id":"esmp2023","title":"UPMRC: Environmental and Social Management Plan (updated version) for Rail Based Mass Rapid Transit System in Agra (20 December 2023), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/186780991.pdf"},{"id":"rap2023","title":"UPMRC: Social Impact Assessment Study for Agra Metro, Final Resettlement Action Plan (October 2023), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/182737112.pdf"}],"position_source":"OpenStreetMap node/7944686796 (proposed, named “Sadar Bazar Station”)","confidence":"osm","chainage_km":1.987,"interchange":[],"note":"\"Sadar Bazar\" in esmp2023"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[78.0086792,27.1754598]},"properties":{"metro_line":"upmrc-agra-line-2","line":"2","agency":"UPMRC","corridor":"agra-metro-lines","corridor_name":"Line 2: Agra Cantt – Kalindi Vihar","feature":"station","name":"Collectorate","order":3,"name_source":[{"id":"esmp2023","title":"UPMRC: Environmental and Social Management Plan (updated version) for Rail Based Mass Rapid Transit System in Agra (20 December 2023), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/186780991.pdf"},{"id":"rap2023","title":"UPMRC: Social Impact Assessment Study for Agra Metro, Final Resettlement Action Plan (October 2023), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/182737112.pdf"}],"position_source":"OpenStreetMap node/7944677253 (proposed, named “Collectorate Station”)","confidence":"osm","chainage_km":3.794,"interchange":[],"note":"Pratap Pura, between Sadar Bazaar and Collectorate, is a future station (rap2023) and left out"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[78.0021031,27.1803425]},"properties":{"metro_line":"upmrc-agra-line-2","line":"2","agency":"UPMRC","corridor":"agra-metro-lines","corridor_name":"Line 2: Agra Cantt – Kalindi Vihar","feature":"station","name":"Subhash Park","order":4,"name_source":[{"id":"esmp2023","title":"UPMRC: Environmental and Social Management Plan (updated version) for Rail Based Mass Rapid Transit System in Agra (20 December 2023), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/186780991.pdf"},{"id":"rap2023","title":"UPMRC: Social Impact Assessment Study for Agra Metro, Final Resettlement Action Plan (October 2023), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/182737112.pdf"}],"position_source":"OpenStreetMap node/7944687006 (proposed, named “Subhash Park Station”)","confidence":"osm","chainage_km":4.746,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[78.0012775,27.1945353]},"properties":{"metro_line":"upmrc-agra-line-2","line":"2","agency":"UPMRC","corridor":"agra-metro-lines","corridor_name":"Line 2: Agra Cantt – Kalindi Vihar","feature":"station","name":"Agra College","order":5,"name_source":[{"id":"esmp2023","title":"UPMRC: Environmental and Social Management Plan (updated version) for Rail Based Mass Rapid Transit System in Agra (20 December 2023), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/186780991.pdf"},{"id":"rap2023","title":"UPMRC: Social Impact Assessment Study for Agra Metro, Final Resettlement Action Plan (October 2023), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/182737112.pdf"}],"position_source":"OpenStreetMap node/7944687118 (proposed, named “St John's (Agra University) Station”)","confidence":"osm","chainage_km":6.364,"interchange":["Line 1 (Yellow)"],"note":"\"St. John's (Agra College)\", the interchange station with Line 1 (rap2023, esmp2023); \"St John's (Agra University) Station\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[78.0025062,27.1979248]},"properties":{"metro_line":"upmrc-agra-line-2","line":"2","agency":"UPMRC","corridor":"agra-metro-lines","corridor_name":"Line 2: Agra Cantt – Kalindi Vihar","feature":"station","name":"Hariparvat Chauraha","order":6,"name_source":[{"id":"esmp2023","title":"UPMRC: Environmental and Social Management Plan (updated version) for Rail Based Mass Rapid Transit System in Agra (20 December 2023), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/186780991.pdf"},{"id":"rap2023","title":"UPMRC: Social Impact Assessment Study for Agra Metro, Final Resettlement Action Plan (October 2023), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/182737112.pdf"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":6.769,"interchange":[],"note":"no station of this name on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[78.0041184,27.2013228]},"properties":{"metro_line":"upmrc-agra-line-2","line":"2","agency":"UPMRC","corridor":"agra-metro-lines","corridor_name":"Line 2: Agra Cantt – Kalindi Vihar","feature":"station","name":"Sanjay Place","order":7,"name_source":[{"id":"esmp2023","title":"UPMRC: Environmental and Social Management Plan (updated version) for Rail Based Mass Rapid Transit System in Agra (20 December 2023), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/186780991.pdf"},{"id":"rap2023","title":"UPMRC: Social Impact Assessment Study for Agra Metro, Final Resettlement Action Plan (October 2023), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/182737112.pdf"}],"position_source":"OpenStreetMap node/7944685936 (proposed, named “Sanjay Place Station”)","confidence":"osm","chainage_km":7.175,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[78.0037891,27.2079253]},"properties":{"metro_line":"upmrc-agra-line-2","line":"2","agency":"UPMRC","corridor":"agra-metro-lines","corridor_name":"Line 2: Agra Cantt – Kalindi Vihar","feature":"station","name":"MG Road","order":8,"name_source":[{"id":"esmp2023","title":"UPMRC: Environmental and Social Management Plan (updated version) for Rail Based Mass Rapid Transit System in Agra (20 December 2023), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/186780991.pdf"},{"id":"rap2023","title":"UPMRC: Social Impact Assessment Study for Agra Metro, Final Resettlement Action Plan (October 2023), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/182737112.pdf"}],"position_source":"OpenStreetMap node/7944687295 (proposed, named “MG Road Station”)","confidence":"osm","chainage_km":7.96,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[78.0172888,27.2086262]},"properties":{"metro_line":"upmrc-agra-line-2","line":"2","agency":"UPMRC","corridor":"agra-metro-lines","corridor_name":"Line 2: Agra Cantt – Kalindi Vihar","feature":"station","name":"Sultanganj Crossing","order":9,"name_source":[{"id":"esmp2023","title":"UPMRC: Environmental and Social Management Plan (updated version) for Rail Based Mass Rapid Transit System in Agra (20 December 2023), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/186780991.pdf"},{"id":"rap2023","title":"UPMRC: Social Impact Assessment Study for Agra Metro, Final Resettlement Action Plan (October 2023), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/182737112.pdf"}],"position_source":"OpenStreetMap node/7944686663 (proposed, named “Sultan Ganj Station”)","confidence":"osm","chainage_km":9.462,"interchange":[],"note":"\"Sultan Ganj Station\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[78.0292043,27.2070232]},"properties":{"metro_line":"upmrc-agra-line-2","line":"2","agency":"UPMRC","corridor":"agra-metro-lines","corridor_name":"Line 2: Agra Cantt – Kalindi Vihar","feature":"station","name":"Kamla Nagar","order":10,"name_source":[{"id":"esmp2023","title":"UPMRC: Environmental and Social Management Plan (updated version) for Rail Based Mass Rapid Transit System in Agra (20 December 2023), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/186780991.pdf"},{"id":"rap2023","title":"UPMRC: Social Impact Assessment Study for Agra Metro, Final Resettlement Action Plan (October 2023), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/182737112.pdf"}],"position_source":"OpenStreetMap node/7944685775 (proposed, named “Kamla Nagar Station”)","confidence":"osm","chainage_km":10.657,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[78.0414463,27.2028182]},"properties":{"metro_line":"upmrc-agra-line-2","line":"2","agency":"UPMRC","corridor":"agra-metro-lines","corridor_name":"Line 2: Agra Cantt – Kalindi Vihar","feature":"station","name":"Rambagh","order":11,"name_source":[{"id":"esmp2023","title":"UPMRC: Environmental and Social Management Plan (updated version) for Rail Based Mass Rapid Transit System in Agra (20 December 2023), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/186780991.pdf"},{"id":"rap2023","title":"UPMRC: Social Impact Assessment Study for Agra Metro, Final Resettlement Action Plan (October 2023), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/182737112.pdf"}],"position_source":"OpenStreetMap node/7944686617 (proposed, named “Rambagh Station”)","confidence":"osm","chainage_km":11.961,"interchange":[],"note":"\"Ram Bagh\" in esmp2023"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[78.0527073,27.2073128]},"properties":{"metro_line":"upmrc-agra-line-2","line":"2","agency":"UPMRC","corridor":"agra-metro-lines","corridor_name":"Line 2: Agra Cantt – Kalindi Vihar","feature":"station","name":"Foundry Nagar","order":12,"name_source":[{"id":"esmp2023","title":"UPMRC: Environmental and Social Management Plan (updated version) for Rail Based Mass Rapid Transit System in Agra (20 December 2023), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/186780991.pdf"},{"id":"rap2023","title":"UPMRC: Social Impact Assessment Study for Agra Metro, Final Resettlement Action Plan (October 2023), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/182737112.pdf"}],"position_source":"OpenStreetMap node/7944686642 (proposed, named “Foundary Nagar Station”)","confidence":"osm","chainage_km":13.197,"interchange":[],"note":"\"Foundary Nagar\" in esmp2023"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[78.0674702,27.2115875]},"properties":{"metro_line":"upmrc-agra-line-2","line":"2","agency":"UPMRC","corridor":"agra-metro-lines","corridor_name":"Line 2: Agra Cantt – Kalindi Vihar","feature":"station","name":"Agra Mandi","order":13,"name_source":[{"id":"esmp2023","title":"UPMRC: Environmental and Social Management Plan (updated version) for Rail Based Mass Rapid Transit System in Agra (20 December 2023), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/186780991.pdf"},{"id":"rap2023","title":"UPMRC: Social Impact Assessment Study for Agra Metro, Final Resettlement Action Plan (October 2023), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/182737112.pdf"}],"position_source":"OpenStreetMap node/7944686959 (proposed, named “Mandi Samati Station”)","confidence":"osm","chainage_km":14.752,"interchange":[],"note":"\"Mandi Samati Station\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[78.0762022,27.2162624]},"properties":{"metro_line":"upmrc-agra-line-2","line":"2","agency":"UPMRC","corridor":"agra-metro-lines","corridor_name":"Line 2: Agra Cantt – Kalindi Vihar","feature":"station","name":"Kalindi Vihar","order":14,"name_source":[{"id":"esmp2023","title":"UPMRC: Environmental and Social Management Plan (updated version) for Rail Based Mass Rapid Transit System in Agra (20 December 2023), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/186780991.pdf"},{"id":"rap2023","title":"UPMRC: Social Impact Assessment Study for Agra Metro, Final Resettlement Action Plan (October 2023), disclosed by the European Investment Bank","url":"https://www.eib.org/attachments/registers/182737112.pdf"}],"position_source":"OpenStreetMap node/7944686255 (proposed, named “Kalindi Vihar Station”)","confidence":"osm","chainage_km":15.764,"interchange":[],"note":null}}
+ ]
+}

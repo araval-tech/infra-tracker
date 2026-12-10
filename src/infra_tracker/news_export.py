@@ -11,13 +11,15 @@ Writes, under <out>/news/ (contract "news 2.2", app/scripts/prepare-news.mjs rea
                     our own pages only; never a news site), sign_off {text, href}, pictures [{kind, src, caption, w, h}],
                     projects [{kind, id, href, name}], links [{text, href, kind, name}] (the first mention of
                     each builder, package, line or corridor with a page of ours, news_links.py)
-  img/<id>-<kind>.svg  the article's pictures, drawn by news_pictures.py from our own data; img/<id>-line_map.png
-                    (news 2.2) the style-v2 map of a metro story's drawn lines, as the line pages show it
+  img/<id>-<kind>-<fingerprint>.svg  the article's pictures, drawn by news_pictures.py from our own data (the name
+                    carries a fingerprint of the content); img/<id>-line_map-<fingerprint>.png (news 2.2) the
+                    style-v2 map of a metro story's drawn lines, as the line pages show it
 Nothing else: a draft, a rejected or a dropped article is never written. `--preview-drafts` (a local preview only,
 never for the published bundle) writes the drafts whose last version passed its checks as if approved.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import shutil
@@ -70,12 +72,16 @@ def build(engine, ctx: Ctx, out_dir: Path, *, preview_drafts: bool = False, log=
         pictures = []
         for k in order:
             p = pics[k]
+            # the file name carries a fingerprint of the picture: a redrawn map gets a new address, so the CDN (4 h
+            # cache) never shows the old one beside the new article (10-Dec-2026)
+            body = p["png"] if p.get("png") else p["svg"].encode("utf-8")
+            tag = hashlib.sha256(body).hexdigest()[:10]
             if p.get("png"):
-                name = f"{s['id']}-{k}.png"
+                name = f"{s['id']}-{k}-{tag}.png"
                 (tmp / "img" / name).write_bytes(p["png"])
                 w, h = p.get("w") or 1200, p.get("h") or 760
             else:
-                name = f"{s['id']}-{k}.svg"
+                name = f"{s['id']}-{k}-{tag}.svg"
                 (tmp / "img" / name).write_text(p["svg"], encoding="utf-8")
                 m = re.search(r'viewBox="0 0 (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)"', p["svg"])
                 w, h = (round(float(m.group(1))), round(float(m.group(2)))) if m else (1200, 640)

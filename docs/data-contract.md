@@ -191,7 +191,7 @@ or re-tender still comes first); `closed` now means the source delisted the tend
 none). The site says "Bids closed <date>" and keeps the closing date.
 2.43 (2026-12-10), additive only: a news article about a metro line drawn station by station leads with the line's
 style-v2 map (owner, 10 December 2026: "why is this old map"): picture kind `line_map`, a PNG
-(`news/img/<id>-line_map.png`), in place of the older `map` / `estimated_map`; the news files carry `note: "news 2.2"`.
+(`news/img/<id>-line_map-<fingerprint>.png`), in place of the older `map` / `estimated_map`; the news files carry `note: "news 2.2"`.
 2.42 (2026-12-10), additive only: links inside the news articles (owner, 10 December 2026: "add links when we are
 using bidder's name, for better interconnectivity"; "packages can link back to the packages page"). The news files carry
 `note: "news 2.1"`: `news/s/<slug>.json` gains `links`, `news/index.json` gains `by_builder` (see "News" in 2.39).
@@ -271,7 +271,7 @@ Conventions
 | `builders/index.json` | ~1 MB, 213 rows (2026-11-30) | the builder pages: each builder's contracts from official lists, with source and date; held-back counts (2.21) |
 | `tenders/d/<id>.json` | ~1.7 KB each, 21,839 files (2026-11-30; R2) | one listed tender's curated detail page: dates, money, terms, where, documents, linked project (2.22, see "Tender details") |
 | `news/index.json` | small (2026-12-09) | the news articles the owner approved, newest first, and `by_project` (2.39, see "2.39: news articles and drawn metro corridors") |
-| `news/s/<slug>.json`, `news/img/<id>-<kind>.svg` | one per article / picture | one article; its pictures drawn by code (2.38) |
+| `news/s/<slug>.json`, `news/img/<id>-<kind>-<fingerprint>.svg` (or `.png`) | one per article / picture | one article; its pictures drawn by code (2.38) |
 | `DATA_CONTRACT.md` | | this file |
 
 Prefer `routes.pmtiles` for the map when present (sharper when zoomed in, one file); fall back to the GeoJSON files.
@@ -2064,8 +2064,9 @@ news/s/<slug>.json   row + { projects [{kind, id, href, name}], draft_preview (t
         only; never a news site), sign_off {text, href}, pictures [{kind (line_map | map | estimated_map | chart | timeline),
         src, caption, w, h}], size (big | small),
         links [{text, href, kind (builder | package | metro | rail | corridor), name}] (2.42) }
-news/img/<id>-<kind>.svg   the pictures, drawn by code from our own data (no photos, no map tiles); 2.43:
-                     news/img/<id>-line_map.png, the style-v2 map of the story's drawn metro lines (our own
+news/img/<id>-<kind>-<fingerprint>.svg   the pictures, drawn by code from our own data (no photos, no map tiles); the
+                     name carries a fingerprint of the content, so a redrawn picture gets a new address (read `src`,
+                     never build the name); 2.43: news/img/<id>-line_map-<fingerprint>.png, the style-v2 map of the story's drawn metro lines (our own
                      drawing on OpenStreetMap data, as the line pages show it)
 ```
 

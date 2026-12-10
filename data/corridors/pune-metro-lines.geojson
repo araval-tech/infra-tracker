@@ -29,6 +29,7 @@
     {
      "order": 1,
      "name": "PCMC",
+     "role": "station",
      "name_source": [
       "tenders"
      ],
@@ -40,6 +41,7 @@
     {
      "order": 2,
      "name": "Chinchwad",
+     "role": "station",
      "name_source": [
       "tenders"
      ],
@@ -51,6 +53,7 @@
     {
      "order": 3,
      "name": "Akurdi",
+     "role": "station",
      "name_source": [
       "tenders"
      ],
@@ -62,6 +65,7 @@
     {
      "order": 4,
      "name": "Nigdi",
+     "role": "station",
      "name_source": [
       "tenders"
      ],
@@ -73,6 +77,7 @@
     {
      "order": 5,
      "name": "Bhakti Shakti",
+     "role": "station",
      "name_source": [
       "tenders"
      ],
@@ -106,6 +111,7 @@
     {
      "order": 1,
      "name": "Swargate",
+     "role": "station",
      "name_source": [
       "pib1b",
       "page1b"
@@ -118,6 +124,7 @@
     {
      "order": 2,
      "name": "Market Yard",
+     "role": "station",
      "name_source": [
       "tenders",
       "page1b"
@@ -130,6 +137,7 @@
     {
      "order": 3,
      "name": "Bibwewadi",
+     "role": "station",
      "name_source": [
       "tenders"
      ],
@@ -141,6 +149,7 @@
     {
      "order": 4,
      "name": "Padmavati",
+     "role": "station",
      "name_source": [
       "tenders",
       "page1b"
@@ -153,6 +162,7 @@
     {
      "order": 5,
      "name": "Balaji Nagar",
+     "role": "station",
      "name_source": [
       "tenders"
      ],
@@ -164,6 +174,7 @@
     {
      "order": 6,
      "name": "Katraj",
+     "role": "station",
      "name_source": [
       "tenders",
       "page1b"
@@ -183,51 +194,54 @@
    "km_source": [
     "page2ab"
    ],
-   "drawn_km": 1.978,
-   "diff_pct": 76.6,
-   "check": "fail",
+   "drawn_km": 1.25,
+   "diff_pct": 11.6,
+   "check": "ok",
    "km_by_kind": {
-    "track": 0.711,
-    "osm": 1.267
+    "osm": 1.25
    },
    "gaps": [],
    "osm_missing": [],
    "chainage_checks": [],
    "stations": [
     {
-     "order": 1,
-     "name": "Vanaz",
+     "order": null,
+     "name": "end of the running track west of Vanaz",
+     "role": "end",
      "name_source": [
-      "page2ab"
+      "page2ab",
+      "tenders"
      ],
-     "position_source": "OpenStreetMap node/9599243853 (station/subway, named “Vanaz”)",
-     "confidence": "osm",
-     "chainage_km": 0.002,
-     "off_line_m": 2
+     "position_source": "estimate: where OpenStreetMap way 1489774106 ends (the line as its contributors map it ends there)",
+     "confidence": "estimate",
+     "chainage_km": 0.0,
+     "off_line_m": 0
     },
     {
-     "order": 2,
+     "order": 1,
      "name": "Kothrud Bus Depot",
+     "role": "station",
      "name_source": [
       "page2ab",
       "tenders"
      ],
      "position_source": "OpenStreetMap node/7944597709 (proposed/subway, named “Kothrud Bus Depot”)",
      "confidence": "osm",
-     "chainage_km": 1.307,
-     "off_line_m": 4
+     "chainage_km": 0.578,
+     "off_line_m": 1
     },
     {
-     "order": 3,
+     "order": 2,
      "name": "Chandani Chowk",
+     "role": "station",
      "name_source": [
       "page2ab",
       "tenders"
      ],
      "position_source": "OpenStreetMap node/13654973659 (proposed/subway, named “Chandani Chowk”)",
      "confidence": "osm",
-     "chainage_km": 1.979,
-     "off_line_m": 4
+     "chainage_km": 1.249,
+     "off_line_m": 3
     }
    ]
   },
@@ -253,6 +267,7 @@
     {
      "order": 1,
      "name": "Ramwadi",
+     "role": "station",
      "name_source": [
       "page2ab"
      ],
@@ -264,6 +279,7 @@
     {
      "order": 2,
      "name": "Viman Nagar",
+     "role": "station",
      "name_source": [
       "page2ab"
      ],
@@ -275,6 +291,7 @@
     {
      "order": 3,
      "name": "Somnath Nagar",
+     "role": "station",
      "name_source": [
       "page2ab"
      ],
@@ -286,6 +303,7 @@
     {
      "order": 4,
      "name": "Kharadi Bypass",
+     "role": "station",
      "name_source": [
       "page2ab"
      ],
@@ -297,6 +315,7 @@
     {
      "order": 5,
      "name": "Tulaja Bhavani",
+     "role": "station",
      "name_source": [
       "page2ab",
       "tenders"
@@ -309,6 +328,7 @@
     {
      "order": 6,
      "name": "Ubale Nagar",
+     "role": "station",
      "name_source": [
       "page2ab"
      ],
@@ -320,6 +340,7 @@
     {
      "order": 7,
      "name": "Upper Kharadi Road",
+     "role": "station",
      "name_source": [
       "page2ab"
      ],
@@ -331,6 +352,7 @@
     {
      "order": 8,
      "name": "Wagheshwar Temple",
+     "role": "station",
      "name_source": [
       "page2ab"
      ],
@@ -342,6 +364,7 @@
     {
      "order": 9,
      "name": "Wagholi",
+     "role": "station",
      "name_source": [
       "page2ab"
      ],
@@ -353,6 +376,7 @@
     {
      "order": 10,
      "name": "Siddharth Nagar",
+     "role": "station",
      "name_source": [
       "page2ab"
      ],
@@ -364,6 +388,7 @@
     {
      "order": 11,
      "name": "Bakori Phata",
+     "role": "station",
      "name_source": [
       "page2ab"
      ],
@@ -375,6 +400,7 @@
     {
      "order": 12,
      "name": "Vitthalwadi",
+     "role": "station",
      "name_source": [
       "page2ab"
      ],
@@ -412,14 +438,12 @@
 {"type":"Feature","geometry":{"type":"Point","coordinates":[73.8583793,18.4532267]},"properties":{"metro_line":"pune-purple-ext-katraj","line":"1b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Purple Line extension (Line 1B): Swargate – Katraj","feature":"station","name":"Balaji Nagar","order":5,"name_source":[{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"}],"position_source":"OpenStreetMap node/13659087397 (proposed/subway, named “Balaji Nagar”)","confidence":"osm","chainage_km":5.204,"interchange":[],"note":null}},
 {"type":"Feature","geometry":{"type":"Point","coordinates":[73.8590089,18.4465735]},"properties":{"metro_line":"pune-purple-ext-katraj","line":"1b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Purple Line extension (Line 1B): Swargate – Katraj","feature":"station","name":"Katraj","order":6,"name_source":[{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"},{"id":"page1b","title":"Maha-Metro, Pune Metro Rail Project: Line 1 B Extension (Swargate – Katraj)","url":"https://www.punemetrorail.org/Line_b.aspx"}],"position_source":"OpenStreetMap node/13659088612 (proposed/subway, named “Katraj”)","confidence":"osm","chainage_km":5.965,"interchange":[],"note":null}},
 {"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.857339,18.499455],[73.857216,18.498914],[73.856835,18.497118],[73.857673,18.492283],[73.857638,18.491152],[73.857412,18.489229],[73.857469,18.487548],[73.857553,18.48504],[73.857479,18.484189],[73.85718,18.482237],[73.857198,18.478455],[73.857167,18.477783],[73.8571,18.477424],[73.856966,18.477147],[73.856773,18.476895],[73.856427,18.476424],[73.856247,18.476081],[73.856183,18.475671],[73.856198,18.475064],[73.856202,18.474916],[73.85629,18.473655],[73.856504,18.472683],[73.856815,18.471579],[73.857304,18.469968],[73.857483,18.469273],[73.857682,18.468211],[73.858099,18.463807],[73.858116,18.462721],[73.85804,18.460919],[73.857957,18.458924],[73.858519,18.455577],[73.858562,18.455095],[73.858524,18.454629],[73.858425,18.454054],[73.858263,18.453199],[73.858106,18.452374],[73.857972,18.451231],[73.857982,18.450402],[73.858196,18.448978],[73.858551,18.44778],[73.858937,18.446592]]},"properties":{"metro_line":"pune-purple-ext-katraj","line":"1b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Purple Line extension (Line 1B): Swargate – Katraj","feature":"package","code":"P1A-UGC(R)","title":"Underground stations at Market Yard, Padmavati and Katraj and the tunnels (stage I), and stations at Bibwewadi and Balaji Nagar (stage II), Swargate – Katraj (P1A-UGC(R)/2025)","from":"Swargate","to":"Katraj","from_name":"Swargate","to_name":"Katraj","from_km":0.0,"to_km":5.965,"drawn_km":5.965,"record_km":null,"contractor":"Cemindia Projects","record":null,"kind":"underground","stations":["Market Yard","Bibwewadi","Padmavati","Balaji Nagar","Katraj"],"source":[{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"}]}},
-{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.805216,18.507173],[73.804129,18.507063],[73.803244,18.506962],[73.803111,18.506949],[73.802983,18.506941],[73.802763,18.50694],[73.802633,18.50695],[73.802483,18.506974],[73.802363,18.507003],[73.802252,18.507034],[73.801862,18.507164],[73.801762,18.507191],[73.80165,18.507217],[73.801534,18.507244],[73.801394,18.507268],[73.801056,18.507311],[73.800411,18.507387],[73.800235,18.507407],[73.799813,18.507455],[73.799307,18.507513],[73.798551,18.5076]]},"properties":{"metro_line":"pune-aqua-ext-chandani-chowk","line":"2a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2A): Vanaz – Chandani Chowk","feature":"segment","piece":1,"kind":"track","from":"Vanaz","to":"OpenStreetMap way 1039564319 ends","source":"OpenStreetMap contributors (finished track): way 1039564319","structure":null,"estimated":true,"basis":"osm","drawn_km":0.711}},
-{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.798551,18.5076],[73.798405,18.507665],[73.796632,18.507856],[73.795987,18.507911],[73.794665,18.507971],[73.792965,18.508165]]},"properties":{"metro_line":"pune-aqua-ext-chandani-chowk","line":"2a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2A): Vanaz – Chandani Chowk","feature":"segment","piece":2,"kind":"osm","from":"OpenStreetMap way 1489774107 starts","to":"Kothrud Bus Depot","source":"OpenStreetMap contributors (works or proposal): way 1489774107","structure":null,"estimated":true,"basis":"osm","drawn_km":0.594}},
-{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.792965,18.508165],[73.792482,18.50822],[73.790883,18.508408],[73.790417,18.508406],[73.789958,18.508337],[73.789545,18.508248],[73.789194,18.508123],[73.788652,18.507953],[73.788113,18.507826],[73.787464,18.507727],[73.786697,18.507674]]},"properties":{"metro_line":"pune-aqua-ext-chandani-chowk","line":"2a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2A): Vanaz – Chandani Chowk","feature":"segment","piece":3,"kind":"osm","from":"Kothrud Bus Depot","to":"Chandani Chowk","source":"OpenStreetMap contributors (works or proposal): way 1489774107","structure":null,"estimated":true,"basis":"osm","drawn_km":0.673}},
-{"type":"Feature","geometry":{"type":"Point","coordinates":[73.8051948,18.5071853]},"properties":{"metro_line":"pune-aqua-ext-chandani-chowk","line":"2a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2A): Vanaz – Chandani Chowk","feature":"station","name":"Vanaz","order":1,"name_source":[{"id":"page2ab","title":"Maha-Metro, Pune Metro Rail Project: Line 2A & 2B","url":"https://www.punemetrorail.org/Line_2a_b.aspx"}],"position_source":"OpenStreetMap node/9599243853 (station/subway, named “Vanaz”)","confidence":"osm","chainage_km":0.002,"interchange":[],"note":"the Aqua Line's end station today"}},
-{"type":"Feature","geometry":{"type":"Point","coordinates":[73.7929525,18.5081264]},"properties":{"metro_line":"pune-aqua-ext-chandani-chowk","line":"2a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2A): Vanaz – Chandani Chowk","feature":"station","name":"Kothrud Bus Depot","order":2,"name_source":[{"id":"page2ab","title":"Maha-Metro, Pune Metro Rail Project: Line 2A & 2B","url":"https://www.punemetrorail.org/Line_2a_b.aspx"},{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"}],"position_source":"OpenStreetMap node/7944597709 (proposed/subway, named “Kothrud Bus Depot”)","confidence":"osm","chainage_km":1.307,"interchange":[],"note":null}},
-{"type":"Feature","geometry":{"type":"Point","coordinates":[73.7866978,18.5076364]},"properties":{"metro_line":"pune-aqua-ext-chandani-chowk","line":"2a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2A): Vanaz – Chandani Chowk","feature":"station","name":"Chandani Chowk","order":3,"name_source":[{"id":"page2ab","title":"Maha-Metro, Pune Metro Rail Project: Line 2A & 2B","url":"https://www.punemetrorail.org/Line_2a_b.aspx"},{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"}],"position_source":"OpenStreetMap node/13654973659 (proposed/subway, named “Chandani Chowk”)","confidence":"osm","chainage_km":1.979,"interchange":[],"note":null}},
-{"type":"Feature","geometry":{"type":"Point","coordinates":[73.798414,18.507661]},"properties":{"metro_line":"pune-aqua-ext-chandani-chowk","line":"2a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2A): Vanaz – Chandani Chowk","feature":"mark","id":"vanaz-track-end","kind":"boundary","name":"end of the running track west of Vanaz","source":[{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"}],"position_source":"OpenStreetMap: where way 1039564319 (railway=subway, bridge=yes) meets way 1489774107 (railway=proposed, bridge=viaduct)","chainage_km":0.727,"on_line":true,"note":"where OpenStreetMap's running track beyond Vanaz ends and the extension's way begins; the contract's 1.123 km viaduct runs on from there"}},
-{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.798418,18.507659],[73.798405,18.507665],[73.796632,18.507856],[73.795987,18.507911],[73.794665,18.507971],[73.792965,18.508165],[73.792482,18.50822],[73.790883,18.508408],[73.790417,18.508406],[73.789958,18.508337],[73.789545,18.508248],[73.789194,18.508123],[73.788652,18.507953],[73.788113,18.507826],[73.787464,18.507727],[73.786697,18.507674],[73.786697,18.507674]]},"properties":{"metro_line":"pune-aqua-ext-chandani-chowk","line":"2a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2A): Vanaz – Chandani Chowk","feature":"package","code":"P2-C01","title":"Elevated viaduct of 1.123 km and two stations, Kothrud Bus Depot and Chandani Chowk, with a double-decker flyover at Kothrud Depot (P2-C01/2025)","from":"vanaz-track-end","to":"Chandani Chowk","from_name":"end of the running track west of Vanaz","to_name":"Chandani Chowk","from_km":0.727,"to_km":1.979,"drawn_km":1.252,"record_km":1.123,"contractor":"T & T – Univastu JV","record":null,"kind":"elevated","stations":["Kothrud Bus Depot","Chandani Chowk"],"source":[{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"}]}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.7984,18.507617],[73.796631,18.507804],[73.795991,18.507859],[73.794654,18.507915],[73.792945,18.508114]]},"properties":{"metro_line":"pune-aqua-ext-chandani-chowk","line":"2a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2A): Vanaz – Chandani Chowk","feature":"segment","piece":1,"kind":"osm","from":"end of the running track west of Vanaz","to":"Kothrud Bus Depot","source":"OpenStreetMap contributors (works or proposal): way 1489774106","structure":null,"estimated":true,"basis":"osm","drawn_km":0.578}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.792945,18.508114],[73.792471,18.508169],[73.79087,18.508355],[73.790419,18.508355],[73.789966,18.508276],[73.78955,18.50819],[73.789204,18.508073],[73.788687,18.507907],[73.788113,18.507762],[73.787477,18.507671],[73.786688,18.507612]]},"properties":{"metro_line":"pune-aqua-ext-chandani-chowk","line":"2a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2A): Vanaz – Chandani Chowk","feature":"segment","piece":2,"kind":"osm","from":"Kothrud Bus Depot","to":"Chandani Chowk","source":"OpenStreetMap contributors (works or proposal): way 1489774106","structure":null,"estimated":true,"basis":"osm","drawn_km":0.672}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.7983999,18.5076175]},"properties":{"metro_line":"pune-aqua-ext-chandani-chowk","line":"2a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2A): Vanaz – Chandani Chowk","feature":"mark","id":"end-end of the running track west of Vanaz","kind":"end","name":"end of the running track west of Vanaz","source":[{"id":"page2ab","title":"Maha-Metro, Pune Metro Rail Project: Line 2A & 2B","url":"https://www.punemetrorail.org/Line_2a_b.aspx"},{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"}],"position_source":"estimate: where OpenStreetMap way 1489774106 ends (the line as its contributors map it ends there)","chainage_km":0.0,"on_line":true,"note":"where OpenStreetMap's running track beyond Vanaz (way 1039564319) ends and the extension's way begins; the contract's 1.123 km viaduct runs on from there"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.7929525,18.5081264]},"properties":{"metro_line":"pune-aqua-ext-chandani-chowk","line":"2a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2A): Vanaz – Chandani Chowk","feature":"station","name":"Kothrud Bus Depot","order":1,"name_source":[{"id":"page2ab","title":"Maha-Metro, Pune Metro Rail Project: Line 2A & 2B","url":"https://www.punemetrorail.org/Line_2a_b.aspx"},{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"}],"position_source":"OpenStreetMap node/7944597709 (proposed/subway, named “Kothrud Bus Depot”)","confidence":"osm","chainage_km":0.578,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.7866978,18.5076364]},"properties":{"metro_line":"pune-aqua-ext-chandani-chowk","line":"2a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2A): Vanaz – Chandani Chowk","feature":"station","name":"Chandani Chowk","order":2,"name_source":[{"id":"page2ab","title":"Maha-Metro, Pune Metro Rail Project: Line 2A & 2B","url":"https://www.punemetrorail.org/Line_2a_b.aspx"},{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"}],"position_source":"OpenStreetMap node/13654973659 (proposed/subway, named “Chandani Chowk”)","confidence":"osm","chainage_km":1.249,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.7984,18.507617],[73.796631,18.507804],[73.795991,18.507859],[73.794654,18.507915],[73.792945,18.508114],[73.792471,18.508169],[73.79087,18.508355],[73.790419,18.508355],[73.789966,18.508276],[73.78955,18.50819],[73.789204,18.508073],[73.788687,18.507907],[73.788113,18.507762],[73.787477,18.507671],[73.786695,18.507613]]},"properties":{"metro_line":"pune-aqua-ext-chandani-chowk","line":"2a","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2A): Vanaz – Chandani Chowk","feature":"package","code":"P2-C01","title":"Elevated viaduct of 1.123 km and two stations, Kothrud Bus Depot and Chandani Chowk, with a double-decker flyover at Kothrud Depot (P2-C01/2025)","from":"end of the running track west of Vanaz","to":"Chandani Chowk","from_name":"end of the running track west of Vanaz","to_name":"Chandani Chowk","from_km":0.0,"to_km":1.249,"drawn_km":1.249,"record_km":1.123,"contractor":"T & T – Univastu JV","record":null,"kind":"elevated","stations":["Kothrud Bus Depot","Chandani Chowk"],"source":[{"id":"tenders","title":"Maha-Metro, Pune Metro Rail Project: awarded tenders","url":"https://punemetrorail.org/tenders"}]}},
 {"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.9086,18.557038],[73.909128,18.557383],[73.90913,18.557445],[73.909495,18.557671],[73.9098,18.557832],[73.910401,18.558141],[73.911021,18.558472],[73.911236,18.558577],[73.911451,18.558665],[73.911725,18.558747],[73.912629,18.55901]]},"properties":{"metro_line":"pune-aqua-ext-wagholi","line":"2b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi","feature":"segment","piece":1,"kind":"track","from":"Ramwadi","to":"OpenStreetMap way 1260594561 ends","source":"OpenStreetMap contributors (finished track): ways 1489080775, 1260594561","structure":null,"estimated":true,"basis":"osm","drawn_km":0.484}},
 {"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.912629,18.55901],[73.912854,18.559038],[73.913337,18.559184],[73.913853,18.559375],[73.915951,18.560164],[73.917395,18.560613],[73.918426,18.560938],[73.919594,18.561213],[73.920432,18.561479]]},"properties":{"metro_line":"pune-aqua-ext-wagholi","line":"2b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi","feature":"segment","piece":2,"kind":"osm","from":"OpenStreetMap way 1490541622 starts","to":"Viman Nagar","source":"OpenStreetMap contributors (works or proposal): ways 1490541622, 1489088560","structure":null,"estimated":true,"basis":"osm","drawn_km":0.868}},
 {"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.920432,18.561479],[73.920949,18.561643],[73.921565,18.561804],[73.92273,18.562071],[73.92406,18.562411],[73.924621,18.562533],[73.925136,18.562612],[73.927814,18.562792],[73.928451,18.562846]]},"properties":{"metro_line":"pune-aqua-ext-wagholi","line":"2b","agency":"Maha-Metro","corridor":"pune-metro-lines","corridor_name":"Aqua Line extension (Line 2B): Ramwadi – Wagholi / Vitthalwadi","feature":"segment","piece":3,"kind":"osm","from":"Viman Nagar","to":"Somnath Nagar","source":"OpenStreetMap contributors (works or proposal): ways 1490541622, 1489088560","structure":null,"estimated":true,"basis":"osm","drawn_km":0.862}},

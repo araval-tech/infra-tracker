@@ -1,6 +1,7 @@
 # Pune Metro lines being built, mapped station by station (src/infra_tracker/corridor_mapped.py), the way the owner
 # approved for Delhi's Golden Line (config/corridor_drawings/delhi-golden-line.toml). Published with the owner's go of
-# 9 December 2026, except Line 2A, whose length check fails (held: `publish = false` on the line). Replaces the traced
+# 9 December 2026; Line 2A, held then (+77 % from Vanaz), is drawn from the running track's end since 10 December
+# 2026 (below). Replaces the traced
 # lines of pune-metro.toml (held back since 9 December 2026).
 #
 # Names: Maha-Metro's own pages for Pune (punemetrorail.org: the Line 2A & 2B station list, the Line 1B page) and its
@@ -10,7 +11,7 @@
 #
 # Not here: Line 4 (Kharadi – Khadakwasla) and Line 4A (Nal Stop – Warje – Manik Baug). Maha-Metro gives their length
 # and station count (25.52 km with 22 stations, 6.12 km with 6) but no station list we could find in any official page,
-# tender or release; OpenStreetMap's proposed station names are not used.
+# tender or release: drawn in pune-metro-phase2-lines.toml (10 December 2026) with The Metro Rail Guy's station lists.
 id = "pune-metro-lines"
 title = "Pune Metro lines being built, station by station"
 city = "Pune"
@@ -133,32 +134,25 @@ source = ["tenders"]
 id = "2a"
 name = "Aqua Line extension (Line 2A): Vanaz – Chandani Chowk"
 metro_line = "pune-aqua-ext-chandani-chowk"
-publish = false     # held: the length check fails (+77 %, below)
 official_km = 1.12
 km_source = "page2ab"
-# the 1.12 km (and the tender's 1.123 km viaduct) is the new line beyond the running track's end, 0.7 km west of
-# Vanaz: station to station the line is about 2 km, and the length check fails for that reason
-# the running line's track beyond Vanaz, then the extension's proposal
-osm_ways = [1039564319, 1039564320, 1489774106, 1489774107]
+# The 1.12 km (and the tender's 1.123 km viaduct, P2-C01) is the new line beyond the running track's end, 0.73 km west
+# of Vanaz: drawn from Vanaz station to station the line was 1.98 km (+77 %, held until 10 December 2026). Drawn from
+# that track end (a line end, not a station) to Chandani Chowk it is the stretch the official length counts; Vanaz
+# stays the Aqua Line's station.
+# the extension's proposal on OpenStreetMap (one track), from the running track's end west to Chandani Chowk
+osm_ways = [1489774106]
 structure = "elevated"
 
 stations = [
-  { name = "Vanaz", source = "page2ab", osm = "node/9599243853", note = "the Aqua Line's end station today" },
+  { name = "end of the running track west of Vanaz", role = "end", source = ["page2ab", "tenders"], at_way_end = 1489774106, way_node = "first", note = "where OpenStreetMap's running track beyond Vanaz (way 1039564319) ends and the extension's way begins; the contract's 1.123 km viaduct runs on from there" },
   { name = "Kothrud Bus Depot", source = ["page2ab", "tenders"], osm = "node/7944597709" },
   { name = "Chandani Chowk", source = ["page2ab", "tenders"], osm = "node/13654973659" },
 ]
 
-[[lines.marks]]
-id = "vanaz-track-end"
-kind = "boundary"
-name = "end of the running track west of Vanaz"
-osm_junction = [1039564319, 1489774107]
-source = ["tenders"]
-note = "where OpenStreetMap's running track beyond Vanaz ends and the extension's way begins; the contract's 1.123 km viaduct runs on from there"
-
 [[lines.packages]]
 code = "P2-C01"
-from = "vanaz-track-end"
+from = "end of the running track west of Vanaz"
 to = "Chandani Chowk"
 title = "Elevated viaduct of 1.123 km and two stations, Kothrud Bus Depot and Chandani Chowk, with a double-decker flyover at Kothrud Depot (P2-C01/2025)"
 km = 1.123

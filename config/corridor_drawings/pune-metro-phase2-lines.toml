@@ -1,0 +1,98 @@
+# Pune Metro Phase 2: Line 4 (Kharadi – Khadakwasla) and Line 4A (Nal Stop – Warje – Manik Baug), mapped station by
+# station (src/infra_tracker/corridor_mapped.py) under the owner's decision of 10 December 2026 to draw our own routes
+# for the 21 lines the map lacked (#68).
+#
+# Names and order: The Metro Rail Guy's Pune Metro Phase 2 page (his "Line-5" and its spur are Maha-Metro's Lines 4 and
+# 4A); the Union Cabinet's release names the interchanges Kharadi Bypass and Nal Stop (Line 2), Swargate (Line 1) and
+# Hadapsar Railway Station, and those official names are used for the stations there. Positions: OpenStreetMap's
+# proposed station nodes of both lines, matched by hand (several carry other spellings); east of Hadapsar, which
+# OpenStreetMap does not map, an estimate at the place a station is named after or between its neighbours.
+# Lines: OpenStreetMap's proposed ways (Khadakwasla – Hadapsar and Nal Stop – Manik Baug, one track each), then our
+# estimate along the wide roads from Hadapsar to Kharadi Bypass (dashed); every station is elevated (the release).
+id = "pune-metro-phase2-lines"
+title = "Pune Metro Lines 4 and 4A, station by station"
+city = "Pune"
+area = "pune"
+system = "pune-metro"
+agency = "The Metro Rail Guy"
+method = "stations"
+names_credit = "The Metro Rail Guy (his Pune Metro Phase 2 page), with the Union Cabinet's names of the interchanges"
+out = "data/corridors/pune-metro-phase2-lines.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "pib4"
+title = "PIB, 26 November 2025: Cabinet approves Pune Metro Rail Project Phase-2: Kharadi–Khadakwasla (Line 4) & Nal Stop–Warje–Manik Baug (Line 4A)"
+date = "2025-11-26"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2194691"
+where = "\"Together spanning 31.636 km with 28 elevated stations, Line 4 and 4A\"; \"will seamlessly integrate with operational and sanctioned corridors at Kharadi Bypass & Nal Stop (Line 2), and Swargate(Line 1). They will also provide an interchange at Hadapsar Railway Station\""
+
+[[sources]]
+id = "pib2026"
+title = "PIB, 2 November 2026: PM to Inaugurate and Lay Foundation Stone of Pune Metro Projects Worth Around ₹21,800 Crore on 3rd November"
+date = "2026-11-02"
+url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2331557"
+where = "\"Line 4, spanning around 25.52 kilometres, will connect Kharadi to Khadakwasla. Line 4A, spanning 6.12 kilometres, will connect Nal Stop to Manik Baug.\"; \"interchange facilities at Swargate, Nal Stop and Kharadi Bypass\""
+
+[[sources]]
+id = "tmrg-p2"
+title = "The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)"
+date = "2025-09-14"
+url = "https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"
+tier = "specialist"
+where = "\"Line-5: Khadakwasla – Swargate – Hadapsar – Kharadi\", \"Length: 25.518 km\", \"Type: Elevated\", \"Number of Stations: 22\", \"Station Names: Khadakwasla, Dalvewadi, Nanded City, Dhayari Phata, Manik Baug, Hingane Chowk, Rajaram Bridge, Deshpande Udyan, Dandekar Pul, Swargate North, Seven Loves Chowk, PCB, Race Couse, Fatima Nagar, Ramtekdi, Hadapsar, Magarpatta South, Magarpatta Main, Magarpatta North, Hadapsar Railway Station, Sainath Nagar and Kharadi Chowk\"; \"Spur Line: SNDT – Warje – Manik Baug\", \"Length: 6.118 km\", \"Number of Stations: 6\", \"Station Names: Paud Phata, Karve Putla, Dhunkar Colony, Karve Nagar, Warje and Daulat Nagar\""
+
+# ---------------------------------------------------------------------------------------------------------------------
+[[lines]]
+id = "line-4"
+name = "Line 4: Kharadi – Khadakwasla"
+metro_line = "pune-line-4"
+official_km = 25.52
+km_source = "pib2026"
+# OpenStreetMap's proposed Line 4 (one track), Khadakwasla to Hadapsar
+osm_ways = [1489755529]
+structure = "elevated"
+stations = [
+  { name = "Kharadi Bypass", source = ["pib4", "tmrg-p2"], osm = "node/13650679304", interchange = ["Line 2"], note = "\"Kharadi Chowk\" in The Metro Rail Guy's list; the Cabinet names the interchange with Line 2 Kharadi Bypass (pib4): placed at Line 2B's proposed Kharadi Bypass station on OpenStreetMap" },
+  { name = "Sainath Nagar", source = "tmrg-p2", between = true },
+  { name = "Hadapsar Railway Station", source = ["pib4", "tmrg-p2"], near = "node/2539975310", note = "an interchange with the railway (pib4); placed from Hadapsar railway station on OpenStreetMap" },
+  { name = "Magarpatta North", source = "tmrg-p2", between = true },
+  { name = "Magarpatta Main", source = "tmrg-p2", near = "node/637811263", note = "placed from Magarpatta City's main gate on OpenStreetMap" },
+  { name = "Magarpatta South", source = "tmrg-p2", near = "node/638385005", snap_m = 100, note = "placed from Magarpatta City's south gate on OpenStreetMap" },
+  { name = "Hadapsar", source = "tmrg-p2", osm = "node/13661267088", note = "where OpenStreetMap's proposed Line 4 ends" },
+  { name = "Ramtekdi", source = "tmrg-p2", osm = "node/13661267081", note = "\"Ramtekadi\" on OpenStreetMap" },
+  { name = "Fatima Nagar", source = "tmrg-p2", osm = "node/13661267070" },
+  { name = "Race Course", source = "tmrg-p2", osm = "node/13661267047", note = "\"Race Couse\" in The Metro Rail Guy's list" },
+  { name = "PCB", source = "tmrg-p2", osm = "node/13661267008", note = "\"Pune Cantonment Board\" on OpenStreetMap" },
+  { name = "Seven Loves Chowk", source = "tmrg-p2", osm = "node/13661246197" },
+  { name = "Swargate North", source = ["tmrg-p2", "pib4"], osm = "node/13654857952", interchange = ["Line 1"], note = "the interchange with Line 1 at Swargate (pib4)" },
+  { name = "Dandekar Pul", source = "tmrg-p2", osm = "node/13654857891" },
+  { name = "Deshpande Udyan", source = "tmrg-p2", osm = "node/13654857874" },
+  { name = "Rajaram Bridge", source = "tmrg-p2", osm = "node/13654857857", note = "\"Rajaram Pul\" on OpenStreetMap" },
+  { name = "Hingane Chowk", source = "tmrg-p2", osm = "node/13654857836" },
+  { name = "Manik Baug", source = "tmrg-p2", osm = "node/13652090944", interchange = ["Line 4A"], note = "where Line 4A meets Line 4" },
+  { name = "Dhayari Phata", source = "tmrg-p2", osm = "node/13654853683" },
+  { name = "Nanded City", source = "tmrg-p2", osm = "node/13654853672" },
+  { name = "Dalvewadi", source = "tmrg-p2", osm = "node/13654853657" },
+  { name = "Khadakwasla", source = "tmrg-p2", at_way_end = 1489755529, way_node = "first", note = "no station node: placed where OpenStreetMap's proposed Line 4 begins, near Khadakwasla" },
+]
+
+# ---------------------------------------------------------------------------------------------------------------------
+[[lines]]
+id = "line-4a"
+name = "Line 4A: Nal Stop – Warje – Manik Baug"
+metro_line = "pune-line-4a"
+official_km = 6.12
+km_source = "pib2026"
+# OpenStreetMap's proposed Line 4A (one track)
+osm_ways = [1489429535]
+structure = "elevated"
+stations = [
+  { name = "Nal Stop", source = ["pib4", "tmrg-p2"], osm = "node/13652090805", interchange = ["Line 2"], note = "the interchange with Line 2 (pib4); \"Paud Phata\" heads The Metro Rail Guy's list of the spur's stations" },
+  { name = "Karve Putla", source = "tmrg-p2", osm = "node/13652090804", note = "\"Karve Putala\" on OpenStreetMap" },
+  { name = "Dhunkar Colony", source = "tmrg-p2", osm = "node/13652090836", note = "\"Dahanukar Colony\" on OpenStreetMap" },
+  { name = "Karve Nagar", source = "tmrg-p2", osm = "node/13652090882" },
+  { name = "Warje", source = "tmrg-p2", osm = "node/13652090903" },
+  { name = "Daulat Nagar", source = "tmrg-p2", osm = "node/13652090927" },
+  { name = "Manik Baug", source = "tmrg-p2", osm = "node/13652090944", interchange = ["Line 4"], note = "Line 4's station, where the spur ends" },
+]

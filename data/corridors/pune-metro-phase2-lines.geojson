@@ -1,0 +1,457 @@
+{
+ "type": "FeatureCollection",
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "estimated": true,
+ "method": "stations",
+ "spec": "config/corridor_drawings/pune-metro-phase2-lines.toml",
+ "names_credit": "The Metro Rail Guy (his Pune Metro Phase 2 page), with the Union Cabinet's names of the interchanges",
+ "lines": [
+  {
+   "id": "line-4",
+   "metro_line": "pune-line-4",
+   "name": "Line 4: Kharadi – Khadakwasla",
+   "official_km": 25.52,
+   "km_source": [
+    "pib2026"
+   ],
+   "drawn_km": 26.314,
+   "diff_pct": 3.1,
+   "check": "ok",
+   "km_by_kind": {
+    "estimate": 8.302,
+    "osm": 18.012
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Kharadi Bypass",
+     "role": "station",
+     "name_source": [
+      "pib4",
+      "tmrg-p2"
+     ],
+     "position_source": "OpenStreetMap node/13650679304 (proposed/subway, named “Kharadi Bypass”)",
+     "confidence": "osm",
+     "chainage_km": 0.0,
+     "off_line_m": 0
+    },
+    {
+     "order": 2,
+     "name": "Sainath Nagar",
+     "role": "station",
+     "name_source": [
+      "tmrg-p2"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 2.347,
+     "off_line_m": 0
+    },
+    {
+     "order": 3,
+     "name": "Hadapsar Railway Station",
+     "role": "station",
+     "name_source": [
+      "pib4",
+      "tmrg-p2"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/2539975310 (“Hadapsar”, railway=station)",
+     "confidence": "estimate",
+     "chainage_km": 4.694,
+     "off_line_m": 0
+    },
+    {
+     "order": 4,
+     "name": "Magarpatta North",
+     "role": "station",
+     "name_source": [
+      "tmrg-p2"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 5.421,
+     "off_line_m": 0
+    },
+    {
+     "order": 5,
+     "name": "Magarpatta Main",
+     "role": "station",
+     "name_source": [
+      "tmrg-p2"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/637811263 (“Magarpatta City Main Gate”, place)",
+     "confidence": "estimate",
+     "chainage_km": 6.147,
+     "off_line_m": 0
+    },
+    {
+     "order": 6,
+     "name": "Magarpatta South",
+     "role": "station",
+     "name_source": [
+      "tmrg-p2"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/638385005 (“Magarpatta City South Gate”, place)",
+     "confidence": "estimate",
+     "chainage_km": 7.0,
+     "off_line_m": 0
+    },
+    {
+     "order": 7,
+     "name": "Hadapsar",
+     "role": "station",
+     "name_source": [
+      "tmrg-p2"
+     ],
+     "position_source": "OpenStreetMap node/13661267088 (station/subway, named “Hadapsar”)",
+     "confidence": "osm",
+     "chainage_km": 8.299,
+     "off_line_m": 0
+    },
+    {
+     "order": 8,
+     "name": "Ramtekdi",
+     "role": "station",
+     "name_source": [
+      "tmrg-p2"
+     ],
+     "position_source": "OpenStreetMap node/13661267081 (proposed/subway, named “Ramtekadi”)",
+     "confidence": "osm",
+     "chainage_km": 9.52,
+     "off_line_m": 4
+    },
+    {
+     "order": 9,
+     "name": "Fatima Nagar",
+     "role": "station",
+     "name_source": [
+      "tmrg-p2"
+     ],
+     "position_source": "OpenStreetMap node/13661267070 (proposed/subway, named “Fatima Nagar”)",
+     "confidence": "osm",
+     "chainage_km": 10.692,
+     "off_line_m": 3
+    },
+    {
+     "order": 10,
+     "name": "Race Course",
+     "role": "station",
+     "name_source": [
+      "tmrg-p2"
+     ],
+     "position_source": "OpenStreetMap node/13661267047 (proposed/subway, named “Race Course”)",
+     "confidence": "osm",
+     "chainage_km": 11.876,
+     "off_line_m": 3
+    },
+    {
+     "order": 11,
+     "name": "PCB",
+     "role": "station",
+     "name_source": [
+      "tmrg-p2"
+     ],
+     "position_source": "OpenStreetMap node/13661267008 (proposed/subway, named “Pune Cantonment Board”)",
+     "confidence": "osm",
+     "chainage_km": 13.179,
+     "off_line_m": 2
+    },
+    {
+     "order": 12,
+     "name": "Seven Loves Chowk",
+     "role": "station",
+     "name_source": [
+      "tmrg-p2"
+     ],
+     "position_source": "OpenStreetMap node/13661246197 (proposed/subway, named “Seven Loves Chowk”)",
+     "confidence": "osm",
+     "chainage_km": 14.118,
+     "off_line_m": 2
+    },
+    {
+     "order": 13,
+     "name": "Swargate North",
+     "role": "station",
+     "name_source": [
+      "tmrg-p2",
+      "pib4"
+     ],
+     "position_source": "OpenStreetMap node/13654857952 (proposed/subway, named “Swargate North”)",
+     "confidence": "osm",
+     "chainage_km": 15.497,
+     "off_line_m": 4
+    },
+    {
+     "order": 14,
+     "name": "Dandekar Pul",
+     "role": "station",
+     "name_source": [
+      "tmrg-p2"
+     ],
+     "position_source": "OpenStreetMap node/13654857891 (proposed/subway, named “Dandekar Pul”)",
+     "confidence": "osm",
+     "chainage_km": 16.854,
+     "off_line_m": 3
+    },
+    {
+     "order": 15,
+     "name": "Deshpande Udyan",
+     "role": "station",
+     "name_source": [
+      "tmrg-p2"
+     ],
+     "position_source": "OpenStreetMap node/13654857874 (proposed/subway, named “Deshpande Udyan”)",
+     "confidence": "osm",
+     "chainage_km": 17.939,
+     "off_line_m": 6
+    },
+    {
+     "order": 16,
+     "name": "Rajaram Bridge",
+     "role": "station",
+     "name_source": [
+      "tmrg-p2"
+     ],
+     "position_source": "OpenStreetMap node/13654857857 (proposed/subway, named “Rajaram Pul”)",
+     "confidence": "osm",
+     "chainage_km": 19.048,
+     "off_line_m": 3
+    },
+    {
+     "order": 17,
+     "name": "Hingane Chowk",
+     "role": "station",
+     "name_source": [
+      "tmrg-p2"
+     ],
+     "position_source": "OpenStreetMap node/13654857836 (proposed/subway, named “Hingane Chowk”)",
+     "confidence": "osm",
+     "chainage_km": 19.933,
+     "off_line_m": 4
+    },
+    {
+     "order": 18,
+     "name": "Manik Baug",
+     "role": "station",
+     "name_source": [
+      "tmrg-p2"
+     ],
+     "position_source": "OpenStreetMap node/13652090944 (proposed/subway, named “Manik Baug”)",
+     "confidence": "osm",
+     "chainage_km": 21.703,
+     "off_line_m": 4
+    },
+    {
+     "order": 19,
+     "name": "Dhayari Phata",
+     "role": "station",
+     "name_source": [
+      "tmrg-p2"
+     ],
+     "position_source": "OpenStreetMap node/13654853683 (proposed/subway, named “Dhayari Phata”)",
+     "confidence": "osm",
+     "chainage_km": 23.059,
+     "off_line_m": 4
+    },
+    {
+     "order": 20,
+     "name": "Nanded City",
+     "role": "station",
+     "name_source": [
+      "tmrg-p2"
+     ],
+     "position_source": "OpenStreetMap node/13654853672 (proposed/subway, named “Nanded City”)",
+     "confidence": "osm",
+     "chainage_km": 23.786,
+     "off_line_m": 5
+    },
+    {
+     "order": 21,
+     "name": "Dalvewadi",
+     "role": "station",
+     "name_source": [
+      "tmrg-p2"
+     ],
+     "position_source": "OpenStreetMap node/13654853657 (proposed/subway, named “Dalvewadi”)",
+     "confidence": "osm",
+     "chainage_km": 24.451,
+     "off_line_m": 5
+    },
+    {
+     "order": 22,
+     "name": "Khadakwasla",
+     "role": "station",
+     "name_source": [
+      "tmrg-p2"
+     ],
+     "position_source": "estimate: where OpenStreetMap way 1489755529 ends (the line as its contributors map it ends there)",
+     "confidence": "estimate",
+     "chainage_km": 26.31,
+     "off_line_m": 0
+    }
+   ]
+  },
+  {
+   "id": "line-4a",
+   "metro_line": "pune-line-4a",
+   "name": "Line 4A: Nal Stop – Warje – Manik Baug",
+   "official_km": 6.12,
+   "km_source": [
+    "pib2026"
+   ],
+   "drawn_km": 6.059,
+   "diff_pct": -1.0,
+   "check": "ok",
+   "km_by_kind": {
+    "osm": 6.059
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Nal Stop",
+     "role": "station",
+     "name_source": [
+      "pib4",
+      "tmrg-p2"
+     ],
+     "position_source": "OpenStreetMap node/13652090805 (proposed/subway, named “Nal Stop”)",
+     "confidence": "osm",
+     "chainage_km": 0.0,
+     "off_line_m": 2
+    },
+    {
+     "order": 2,
+     "name": "Karve Putla",
+     "role": "station",
+     "name_source": [
+      "tmrg-p2"
+     ],
+     "position_source": "OpenStreetMap node/13652090804 (proposed/subway, named “Karve Putala”)",
+     "confidence": "osm",
+     "chainage_km": 0.759,
+     "off_line_m": 2
+    },
+    {
+     "order": 3,
+     "name": "Dhunkar Colony",
+     "role": "station",
+     "name_source": [
+      "tmrg-p2"
+     ],
+     "position_source": "OpenStreetMap node/13652090836 (proposed/subway, named “Dahanukar Colony”)",
+     "confidence": "osm",
+     "chainage_km": 1.757,
+     "off_line_m": 3
+    },
+    {
+     "order": 4,
+     "name": "Karve Nagar",
+     "role": "station",
+     "name_source": [
+      "tmrg-p2"
+     ],
+     "position_source": "OpenStreetMap node/13652090882 (proposed/subway, named “Karve Nagar”)",
+     "confidence": "osm",
+     "chainage_km": 2.806,
+     "off_line_m": 4
+    },
+    {
+     "order": 5,
+     "name": "Warje",
+     "role": "station",
+     "name_source": [
+      "tmrg-p2"
+     ],
+     "position_source": "OpenStreetMap node/13652090903 (proposed/subway, named “Warje”)",
+     "confidence": "osm",
+     "chainage_km": 4.046,
+     "off_line_m": 5
+    },
+    {
+     "order": 6,
+     "name": "Daulat Nagar",
+     "role": "station",
+     "name_source": [
+      "tmrg-p2"
+     ],
+     "position_source": "OpenStreetMap node/13652090927 (proposed/subway, named “Daulat Nagar”)",
+     "confidence": "osm",
+     "chainage_km": 5.101,
+     "off_line_m": 7
+    },
+    {
+     "order": 7,
+     "name": "Manik Baug",
+     "role": "station",
+     "name_source": [
+      "tmrg-p2"
+     ],
+     "position_source": "OpenStreetMap node/13652090944 (proposed/subway, named “Manik Baug”)",
+     "confidence": "osm",
+     "chainage_km": 6.056,
+     "off_line_m": 20
+    }
+   ]
+  }
+ ],
+ "features": [
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.9378087,18.5623586],[73.9377875,18.5623712],[73.9380097,18.5623103],[73.9382258,18.5622577],[73.9383336,18.5622312],[73.9385213,18.5622152],[73.9385178,18.562151],[73.9385159,18.5621148],[73.938492,18.5617539],[73.9384408,18.5613117],[73.9383289,18.560228],[73.9382658,18.5597987],[73.9382153,18.5593699],[73.9382026,18.5592625],[73.9381628,18.5589069],[73.9381459,18.5587875],[73.9381169,18.5585825],[73.9381065,18.5585354],[73.9380747,18.5583679],[73.9379628,18.5578079],[73.9379501,18.5577343],[73.9379271,18.5575947],[73.9378294,18.5569311],[73.9378209,18.5568731],[73.9378107,18.556804],[73.9377733,18.5565501],[73.9377249,18.5562213],[73.9376771,18.555897],[73.9375763,18.5551524],[73.9374925,18.5545686],[73.9374573,18.5542591],[73.9374311,18.5540034],[73.9373996,18.5536958],[73.9373683,18.5533904],[73.9372882,18.552608],[73.9371801,18.5517399],[73.9371719,18.5516742],[73.9371543,18.5515019],[73.937129,18.5513231],[73.9370854,18.5511254],[73.9370521,18.5509717],[73.9370047,18.550769],[73.9369791,18.5506611],[73.9368445,18.5500575],[73.9367357,18.5495755],[73.9364887,18.5484811],[73.936384,18.5480172],[73.9362468,18.5474095],[73.9361759,18.5470913],[73.9361158,18.5468353],[73.935717,18.5452644],[73.9356634,18.5450687],[73.9356288,18.5449426],[73.9354555,18.5442508],[73.9353988,18.5440181],[73.9352053,18.5431622],[73.9350085,18.542292],[73.9348832,18.5416418],[73.9346789,18.5406367],[73.9345051,18.5397984],[73.9344598,18.5395753],[73.9343947,18.5392551],[73.9343782,18.5391738],[73.9343295,18.5389339],[73.9342144,18.5383073],[73.9341974,18.5382116],[73.9341845,18.5381413],[73.9341716,18.5380709],[73.93413,18.5379924],[73.9341214,18.537911],[73.9341025,18.5377324],[73.9340402,18.5375272],[73.9337846,18.5363995],[73.933637,18.5356895],[73.9334527,18.5348588],[73.9333648,18.5345094],[73.9333796,18.534416],[73.9333267,18.5342521],[73.9332359,18.5339388],[73.9331386,18.5336028],[73.9330886,18.5334009],[73.9330057,18.5330785],[73.9329788,18.532989],[73.9328488,18.5325967],[73.9327317,18.5323805],[73.932639,18.5322279],[73.9324402,18.5319771],[73.9323075,18.5318321],[73.9322236,18.5317034],[73.9321948,18.531572],[73.9321894,18.5314775],[73.932205,18.5313333],[73.9322492,18.5309245],[73.9322794,18.5306448],[73.9323161,18.5303051],[73.9323485,18.5300068],[73.9323765,18.5297494],[73.9323446,18.5297043],[73.9323342,18.5296617],[73.9323286,18.5294939],[73.9323234,18.5293353],[73.9322912,18.5287605],[73.9322706,18.5285092],[73.9321934,18.5275647],[73.9321912,18.5275374],[73.9321785,18.5273821],[73.9321585,18.5266742],[73.9321528,18.5266064],[73.9320216,18.5265998],[73.9318366,18.5266066],[73.9310427,18.5266778],[73.929968,18.5268301],[73.9297891,18.5268525],[73.9290732,18.5269712],[73.9272546,18.5272549],[73.9278252,18.526967],[73.9321605,18.5146917],[73.9321605,18.5146917],[73.9323665,18.5146807],[73.9324024,18.5146883],[73.9325228,18.5147136],[73.932481,18.5145194],[73.9324762,18.5144711],[73.9324618,18.5143275],[73.9323744,18.5119333],[73.9323498,18.5116811],[73.9323205,18.5115457],[73.9322767,18.5113919],[73.9322211,18.5112682],[73.9321441,18.5111541],[73.9320569,18.5110449],[73.9319514,18.5109152],[73.9311635,18.5100538],[73.9305103,18.5093396],[73.9298116,18.5085747],[73.9297546,18.5085136],[73.9297243,18.5084778],[73.9296366,18.5085066],[73.9295097,18.50854],[73.9295097,18.50854],[73.9295097,18.50854],[73.9296366,18.5085066],[73.9297243,18.5084778],[73.9296493,18.5083889],[73.9295822,18.5083095],[73.9294797,18.508181],[73.9292705,18.5079201],[73.9290666,18.5076743],[73.9290031,18.5076043],[73.9289206,18.5075133],[73.9284762,18.5070203],[73.9280689,18.5065681],[73.9280311,18.5065249],[73.9279348,18.5064202],[73.9278729,18.5063451],[73.9278118,18.5062533],[73.9277869,18.5061991],[73.927764,18.5061493],[73.9277278,18.5060439],[73.9277142,18.5059872],[73.9277003,18.505929],[73.9276866,18.5058257],[73.9276777,18.5056854],[73.9276701,18.5055652],[73.9276687,18.5055428],[73.9276659,18.5052509],[73.9276114,18.5051839],[73.9276041,18.5050957],[73.9275664,18.5046774],[73.9275192,18.5041811],[73.9274942,18.5039091],[73.927468,18.5036248],[73.9274255,18.5031628],[73.9274034,18.5028931],[73.9273855,18.5027134],[73.927361,18.502671],[73.927326,18.5026349],[73.9272699,18.5026026],[73.9272165,18.5025779],[73.9272257,18.5025512],[73.927225,18.5025191],[73.9272124,18.5024827],[73.9271914,18.5024583],[73.9271594,18.5024421],[73.9270444,18.5024864],[73.9266639,18.5025967],[73.9263928,18.5026695],[73.9257331,18.5028466],[73.925522,18.5028333],[73.9254192,18.5028618],[73.9252178,18.5029176],[73.9247486,18.5030476],[73.9245936,18.5030906],[73.9243988,18.5031439],[73.9242225,18.5031922],[73.9236201,18.503357],[73.9234498,18.5034036],[73.9233592,18.5034284],[73.9232443,18.5034571],[73.9228906,18.5035456],[73.922854,18.5035547],[73.9226535,18.5036045],[73.9227746,18.5036702]]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"segment","piece":1,"kind":"estimate","from":"Kharadi Bypass","to":"Hadapsar","source":"our estimate","structure":"elevated","estimated":true,"basis":"estimate","drawn_km":8.302}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.9227746,18.5036702],[73.920549,18.504307],[73.91678,18.505397],[73.914289,18.506074],[73.913774,18.506196],[73.913249,18.506272],[73.912735,18.506318],[73.91146,18.506353]]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"segment","piece":2,"kind":"osm","from":"Hadapsar","to":"Ramtekdi","source":"OpenStreetMap contributors (works or proposal): way 1489755529","structure":null,"estimated":true,"basis":"osm","drawn_km":1.235}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.91146,18.506353],[73.910676,18.506374],[73.908157,18.50644],[73.905535,18.506507],[73.902401,18.506535],[73.900911,18.506571],[73.900344,18.506573]]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"segment","piece":3,"kind":"osm","from":"Ramtekdi","to":"Fatima Nagar","source":"OpenStreetMap contributors (works or proposal): way 1489755529","structure":null,"estimated":true,"basis":"osm","drawn_km":1.172}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.900344,18.506573],[73.899164,18.506576],[73.898477,18.506607],[73.897004,18.506764],[73.896613,18.506786],[73.896237,18.506776],[73.89455,18.506491],[73.892945,18.506223],[73.892572,18.506162],[73.89219,18.506164],[73.891713,18.50621],[73.890112,18.506453],[73.889196,18.5065]]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"segment","piece":4,"kind":"osm","from":"Fatima Nagar","to":"Race Course","source":"OpenStreetMap contributors (works or proposal): way 1489755529","structure":null,"estimated":true,"basis":"osm","drawn_km":1.185}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.889196,18.5065],[73.887742,18.506576],[73.885694,18.506671],[73.885226,18.50668],[73.884785,18.506662],[73.884518,18.506605],[73.884242,18.506528],[73.883971,18.506404],[73.883799,18.506247],[73.883352,18.505718],[73.88314,18.505484],[73.882904,18.505308],[73.882173,18.504859],[73.881411,18.504539],[73.88077,18.504155],[73.879873,18.503421],[73.879571,18.503191],[73.879241,18.503013],[73.878852,18.502888],[73.878181,18.502729]]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"segment","piece":5,"kind":"osm","from":"Race Course","to":"PCB","source":"OpenStreetMap contributors (works or proposal): way 1489755529","structure":null,"estimated":true,"basis":"osm","drawn_km":1.305}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.878181,18.502729],[73.876571,18.502348],[73.875125,18.502039],[73.874611,18.501966],[73.874099,18.501953],[73.872561,18.501787],[73.870871,18.50173],[73.86942,18.501435]]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"segment","piece":6,"kind":"osm","from":"PCB","to":"Seven Loves Chowk","source":"OpenStreetMap contributors (works or proposal): way 1489755529","structure":null,"estimated":true,"basis":"osm","drawn_km":0.938}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.86942,18.501435],[73.869332,18.501417],[73.868637,18.501237],[73.867918,18.500988],[73.866843,18.500537],[73.865848,18.500181],[73.865204,18.500029],[73.864517,18.499929],[73.863828,18.499934],[73.862972,18.500026],[73.860698,18.500339],[73.859585,18.500474],[73.857992,18.500652],[73.857499,18.500746],[73.857153,18.50077],[73.856803,18.500736],[73.856666,18.500698]]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"segment","piece":7,"kind":"osm","from":"Seven Loves Chowk","to":"Swargate North","source":"OpenStreetMap contributors (works or proposal): way 1489755529","structure":null,"estimated":true,"basis":"osm","drawn_km":1.381}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.856666,18.500698],[73.856479,18.500646],[73.855445,18.5001],[73.855186,18.500016],[73.854928,18.500002],[73.854252,18.500088],[73.853973,18.500092],[73.853809,18.500041],[73.853627,18.499901],[73.85348,18.499735],[73.85325,18.499572],[73.853014,18.499455],[73.852142,18.499172],[73.851823,18.499118],[73.851486,18.499129],[73.851192,18.499185],[73.850905,18.499317],[73.850422,18.499653],[73.849988,18.499949],[73.848985,18.500623],[73.848585,18.500816],[73.847197,18.501198],[73.846794,18.501251],[73.845853,18.501211],[73.845637,18.501162],[73.845427,18.501071],[73.845002,18.500736]]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"segment","piece":8,"kind":"osm","from":"Swargate North","to":"Dandekar Pul","source":"OpenStreetMap contributors (works or proposal): way 1489755529","structure":null,"estimated":true,"basis":"osm","drawn_km":1.358}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.845002,18.500736],[73.844349,18.500221],[73.843514,18.499575],[73.842326,18.498927],[73.841906,18.498666],[73.840446,18.497606],[73.838523,18.496175],[73.837367,18.495236],[73.836873,18.494785]]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"segment","piece":9,"kind":"osm","from":"Dandekar Pul","to":"Deshpande Udyan","source":"OpenStreetMap contributors (works or proposal): way 1489755529","structure":null,"estimated":true,"basis":"osm","drawn_km":1.085}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.836873,18.494785],[73.835041,18.49311],[73.834604,18.492583],[73.833201,18.491169],[73.832195,18.490129],[73.831182,18.489449],[73.830144,18.488806],[73.829635,18.488429],[73.829266,18.487998]]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"segment","piece":10,"kind":"osm","from":"Deshpande Udyan","to":"Rajaram Bridge","source":"OpenStreetMap contributors (works or proposal): way 1489755529","structure":null,"estimated":true,"basis":"osm","drawn_km":1.107}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.829266,18.487998],[73.829134,18.487843],[73.828781,18.487337],[73.828494,18.486828],[73.828304,18.486378],[73.828006,18.484979],[73.827797,18.484153],[73.827566,18.483499],[73.827249,18.482864],[73.8266,18.482171],[73.826116,18.481518],[73.825696,18.480973]]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"segment","piece":11,"kind":"osm","from":"Rajaram Bridge","to":"Hingane Chowk","source":"OpenStreetMap contributors (works or proposal): way 1489755529","structure":null,"estimated":true,"basis":"osm","drawn_km":0.883}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.825696,18.480973],[73.825483,18.480696],[73.824823,18.479865],[73.824518,18.479387],[73.824024,18.478395],[73.823208,18.476845],[73.822944,18.476274],[73.822674,18.475599],[73.822068,18.474185],[73.821577,18.473263],[73.821283,18.472474],[73.820625,18.470842],[73.820212,18.469818],[73.819969,18.469284],[73.81959,18.468725],[73.819012,18.468066],[73.818707,18.467765],[73.818269,18.467357],[73.817878,18.467141]]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"segment","piece":12,"kind":"osm","from":"Hingane Chowk","to":"Manik Baug","source":"OpenStreetMap contributors (works or proposal): way 1489755529","structure":null,"estimated":true,"basis":"osm","drawn_km":1.767}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.817878,18.467141],[73.817593,18.466984],[73.816725,18.466837],[73.815695,18.466664],[73.815258,18.46645],[73.814546,18.465855],[73.81408,18.465303],[73.813386,18.464077],[73.812263,18.461985],[73.811488,18.460723],[73.810911,18.460202],[73.809346,18.458929]]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"segment","piece":13,"kind":"osm","from":"Manik Baug","to":"Dhayari Phata","source":"OpenStreetMap contributors (works or proposal): way 1489755529","structure":null,"estimated":true,"basis":"osm","drawn_km":1.348}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.809346,18.458929],[73.808975,18.458627],[73.808438,18.458306],[73.807869,18.458096],[73.804266,18.457351],[73.803567,18.457243],[73.802833,18.457227]]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"segment","piece":14,"kind":"osm","from":"Dhayari Phata","to":"Nanded City","source":"OpenStreetMap contributors (works or proposal): way 1489755529","structure":null,"estimated":true,"basis":"osm","drawn_km":0.724}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.802833,18.457227],[73.802424,18.457217],[73.801592,18.457095],[73.7998,18.456579],[73.799098,18.456238],[73.797612,18.455355],[73.797086,18.45502]]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"segment","piece":15,"kind":"osm","from":"Nanded City","to":"Dalvewadi","source":"OpenStreetMap contributors (works or proposal): way 1489755529","structure":null,"estimated":true,"basis":"osm","drawn_km":0.664}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.797086,18.45502],[73.796582,18.454699],[73.796218,18.454549],[73.795818,18.454496],[73.795282,18.454267],[73.794812,18.453906],[73.794426,18.453537],[73.793873,18.453135],[73.79258,18.452389],[73.792068,18.451916],[73.791669,18.451443],[73.791331,18.450959],[73.790588,18.449725],[73.790137,18.449005],[73.789756,18.448352],[73.78944,18.447749],[73.788675,18.446082],[73.78845,18.445677],[73.788254,18.445405],[73.787986,18.445222],[73.787645,18.44511],[73.78727,18.445052],[73.786621,18.445013],[73.784689,18.44469]]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"segment","piece":16,"kind":"osm","from":"Dalvewadi","to":"Khadakwasla","source":"OpenStreetMap contributors (works or proposal): way 1489755529","structure":null,"estimated":true,"basis":"osm","drawn_km":1.86}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.9378087,18.5623586]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"station","name":"Kharadi Bypass","order":1,"name_source":[{"id":"pib4","title":"PIB, 26 November 2025: Cabinet approves Pune Metro Rail Project Phase-2: Kharadi–Khadakwasla (Line 4) & Nal Stop–Warje–Manik Baug (Line 4A)","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2194691"},{"id":"tmrg-p2","title":"The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)","url":"https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"}],"position_source":"OpenStreetMap node/13650679304 (proposed/subway, named “Kharadi Bypass”)","confidence":"osm","chainage_km":0.0,"interchange":["Line 2"],"note":"\"Kharadi Chowk\" in The Metro Rail Guy's list; the Cabinet names the interchange with Line 2 Kharadi Bypass (pib4): placed at Line 2B's proposed Kharadi Bypass station on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.9349821,18.5421548]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"station","name":"Sainath Nagar","order":2,"name_source":[{"id":"tmrg-p2","title":"The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)","url":"https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":2.347,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.9278252,18.526967]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"station","name":"Hadapsar Railway Station","order":3,"name_source":[{"id":"pib4","title":"PIB, 26 November 2025: Cabinet approves Pune Metro Rail Project Phase-2: Kharadi–Khadakwasla (Line 4) & Nal Stop–Warje–Manik Baug (Line 4A)","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2194691"},{"id":"tmrg-p2","title":"The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)","url":"https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"}],"position_source":"estimate: near OpenStreetMap node/2539975310 (“Hadapsar”, railway=station)","confidence":"estimate","chainage_km":4.694,"interchange":[],"note":"an interchange with the railway (pib4); placed from Hadapsar railway station on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.9299505,18.5209493]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"station","name":"Magarpatta North","order":4,"name_source":[{"id":"tmrg-p2","title":"The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)","url":"https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":5.421,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.9321605,18.5146917]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"station","name":"Magarpatta Main","order":5,"name_source":[{"id":"tmrg-p2","title":"The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)","url":"https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"}],"position_source":"estimate: near OpenStreetMap node/637811263 (“Magarpatta City Main Gate”, place)","confidence":"estimate","chainage_km":6.147,"interchange":[],"note":"placed from Magarpatta City's main gate on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.9295097,18.50854]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"station","name":"Magarpatta South","order":6,"name_source":[{"id":"tmrg-p2","title":"The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)","url":"https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"}],"position_source":"estimate: near OpenStreetMap node/638385005 (“Magarpatta City South Gate”, place)","confidence":"estimate","chainage_km":7.0,"interchange":[],"note":"placed from Magarpatta City's south gate on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.9227746,18.5036702]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"station","name":"Hadapsar","order":7,"name_source":[{"id":"tmrg-p2","title":"The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)","url":"https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"}],"position_source":"OpenStreetMap node/13661267088 (station/subway, named “Hadapsar”)","confidence":"osm","chainage_km":8.299,"interchange":[],"note":"where OpenStreetMap's proposed Line 4 ends"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.9116278,18.5063079]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"station","name":"Ramtekdi","order":8,"name_source":[{"id":"tmrg-p2","title":"The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)","url":"https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"}],"position_source":"OpenStreetMap node/13661267081 (proposed/subway, named “Ramtekadi”)","confidence":"osm","chainage_km":9.52,"interchange":[],"note":"\"Ramtekadi\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.9005261,18.506547]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"station","name":"Fatima Nagar","order":9,"name_source":[{"id":"tmrg-p2","title":"The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)","url":"https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"}],"position_source":"OpenStreetMap node/13661267070 (proposed/subway, named “Fatima Nagar”)","confidence":"osm","chainage_km":10.692,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.8893882,18.5064646]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"station","name":"Race Course","order":10,"name_source":[{"id":"tmrg-p2","title":"The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)","url":"https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"}],"position_source":"OpenStreetMap node/13661267047 (proposed/subway, named “Race Course”)","confidence":"osm","chainage_km":11.876,"interchange":[],"note":"\"Race Couse\" in The Metro Rail Guy's list"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.8783694,18.5027557]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"station","name":"PCB","order":11,"name_source":[{"id":"tmrg-p2","title":"The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)","url":"https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"}],"position_source":"OpenStreetMap node/13661267008 (proposed/subway, named “Pune Cantonment Board”)","confidence":"osm","chainage_km":13.179,"interchange":[],"note":"\"Pune Cantonment Board\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.8696161,18.5014581]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"station","name":"Seven Loves Chowk","order":12,"name_source":[{"id":"tmrg-p2","title":"The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)","url":"https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"}],"position_source":"OpenStreetMap node/13661246197 (proposed/subway, named “Seven Loves Chowk”)","confidence":"osm","chainage_km":14.118,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.8568717,18.5007043]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"station","name":"Swargate North","order":13,"name_source":[{"id":"tmrg-p2","title":"The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)","url":"https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"},{"id":"pib4","title":"PIB, 26 November 2025: Cabinet approves Pune Metro Rail Project Phase-2: Kharadi–Khadakwasla (Line 4) & Nal Stop–Warje–Manik Baug (Line 4A)","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2194691"}],"position_source":"OpenStreetMap node/13654857952 (proposed/subway, named “Swargate North”)","confidence":"osm","chainage_km":15.497,"interchange":["Line 1"],"note":"the interchange with Line 1 at Swargate (pib4)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.8451802,18.5008404]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"station","name":"Dandekar Pul","order":14,"name_source":[{"id":"tmrg-p2","title":"The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)","url":"https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"}],"position_source":"OpenStreetMap node/13654857891 (proposed/subway, named “Dandekar Pul”)","confidence":"osm","chainage_km":16.854,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.8370477,18.494875]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"station","name":"Deshpande Udyan","order":15,"name_source":[{"id":"tmrg-p2","title":"The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)","url":"https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"}],"position_source":"OpenStreetMap node/13654857874 (proposed/subway, named “Deshpande Udyan”)","confidence":"osm","chainage_km":17.939,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.8293979,18.4881031]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"station","name":"Rajaram Bridge","order":16,"name_source":[{"id":"tmrg-p2","title":"The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)","url":"https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"}],"position_source":"OpenStreetMap node/13654857857 (proposed/subway, named “Rajaram Pul”)","confidence":"osm","chainage_km":19.048,"interchange":[],"note":"\"Rajaram Pul\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.8258017,18.4810557]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"station","name":"Hingane Chowk","order":17,"name_source":[{"id":"tmrg-p2","title":"The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)","url":"https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"}],"position_source":"OpenStreetMap node/13654857836 (proposed/subway, named “Hingane Chowk”)","confidence":"osm","chainage_km":19.933,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.817952,18.4671378]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"station","name":"Manik Baug","order":18,"name_source":[{"id":"tmrg-p2","title":"The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)","url":"https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"}],"position_source":"OpenStreetMap node/13652090944 (proposed/subway, named “Manik Baug”)","confidence":"osm","chainage_km":21.703,"interchange":["Line 4A"],"note":"where Line 4A meets Line 4"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.8093956,18.4589198]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"station","name":"Dhayari Phata","order":19,"name_source":[{"id":"tmrg-p2","title":"The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)","url":"https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"}],"position_source":"OpenStreetMap node/13654853683 (proposed/subway, named “Dhayari Phata”)","confidence":"osm","chainage_km":23.059,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.8028688,18.4571846]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"station","name":"Nanded City","order":20,"name_source":[{"id":"tmrg-p2","title":"The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)","url":"https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"}],"position_source":"OpenStreetMap node/13654853672 (proposed/subway, named “Nanded City”)","confidence":"osm","chainage_km":23.786,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.797143,18.4549986]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"station","name":"Dalvewadi","order":21,"name_source":[{"id":"tmrg-p2","title":"The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)","url":"https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"}],"position_source":"OpenStreetMap node/13654853657 (proposed/subway, named “Dalvewadi”)","confidence":"osm","chainage_km":24.451,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.7846895,18.4446902]},"properties":{"metro_line":"pune-line-4","line":"line-4","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4: Kharadi – Khadakwasla","feature":"station","name":"Khadakwasla","order":22,"name_source":[{"id":"tmrg-p2","title":"The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)","url":"https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"}],"position_source":"estimate: where OpenStreetMap way 1489755529 ends (the line as its contributors map it ends there)","confidence":"estimate","chainage_km":26.31,"interchange":[],"note":"no station node: placed where OpenStreetMap's proposed Line 4 begins, near Khadakwasla"}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.82429,18.505468],[73.824207,18.505446],[73.82341,18.50523],[73.82308,18.505121],[73.822564,18.504901],[73.821822,18.504561],[73.821468,18.504375],[73.820983,18.504091],[73.820542,18.503812],[73.819954,18.503383],[73.819735,18.503254],[73.818712,18.502853],[73.817823,18.502582]]},"properties":{"metro_line":"pune-line-4a","line":"line-4a","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4A: Nal Stop – Warje – Manik Baug","feature":"segment","piece":1,"kind":"osm","from":"Nal Stop","to":"Karve Putla","source":"OpenStreetMap contributors (works or proposal): way 1489429535","structure":null,"estimated":true,"basis":"osm","drawn_km":0.759}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.817823,18.502582],[73.817112,18.502366],[73.816451,18.502216],[73.815699,18.502072],[73.815425,18.501977],[73.815197,18.501845],[73.814685,18.501525],[73.81447,18.501316],[73.814309,18.5011],[73.814186,18.500863],[73.813848,18.500075],[73.813749,18.499805],[73.813703,18.499457],[73.813706,18.499037],[73.813768,18.498007],[73.81377,18.497625],[73.813751,18.497155],[73.813671,18.496715],[73.813512,18.49601]]},"properties":{"metro_line":"pune-line-4a","line":"line-4a","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4A: Nal Stop – Warje – Manik Baug","feature":"segment","piece":2,"kind":"osm","from":"Karve Putla","to":"Dhunkar Colony","source":"OpenStreetMap contributors (works or proposal): way 1489429535","structure":null,"estimated":true,"basis":"osm","drawn_km":0.998}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.813512,18.49601],[73.813282,18.49499],[73.81326,18.494774],[73.813282,18.4945],[73.813359,18.494311],[73.813499,18.494126],[73.813676,18.493971],[73.813882,18.493826],[73.814877,18.493322],[73.815073,18.493195],[73.815189,18.493009],[73.815242,18.492778],[73.815259,18.492549],[73.815253,18.491898],[73.815195,18.490888],[73.815129,18.490223],[73.815069,18.489912],[73.815006,18.489732],[73.814875,18.489487],[73.814663,18.489218],[73.814289,18.488808],[73.813806,18.48841],[73.813535,18.488101]]},"properties":{"metro_line":"pune-line-4a","line":"line-4a","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4A: Nal Stop – Warje – Manik Baug","feature":"segment","piece":3,"kind":"osm","from":"Dhunkar Colony","to":"Karve Nagar","source":"OpenStreetMap contributors (works or proposal): way 1489429535","structure":null,"estimated":true,"basis":"osm","drawn_km":1.047}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.813535,18.488101],[73.813157,18.487672],[73.812503,18.486898],[73.811151,18.485311],[73.809998,18.483876],[73.80966,18.483487],[73.809156,18.483072],[73.808241,18.482386],[73.80689,18.481376],[73.806164,18.48076],[73.805917,18.480503],[73.8057,18.480251],[73.805592,18.480024]]},"properties":{"metro_line":"pune-line-4a","line":"line-4a","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4A: Nal Stop – Warje – Manik Baug","feature":"segment","piece":4,"kind":"osm","from":"Karve Nagar","to":"Warje","source":"OpenStreetMap contributors (works or proposal): way 1489429535","structure":null,"estimated":true,"basis":"osm","drawn_km":1.236}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.805592,18.480024],[73.805539,18.47991],[73.805425,18.479467],[73.805446,18.479098],[73.805594,18.478712],[73.805915,18.478342],[73.806984,18.477369],[73.808402,18.475809],[73.80984,18.474148],[73.811331,18.472769],[73.811353,18.472744]]},"properties":{"metro_line":"pune-line-4a","line":"line-4a","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4A: Nal Stop – Warje – Manik Baug","feature":"segment","piece":5,"kind":"osm","from":"Warje","to":"Daulat Nagar","source":"OpenStreetMap contributors (works or proposal): way 1489429535","structure":null,"estimated":true,"basis":"osm","drawn_km":1.052}},
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[73.811353,18.472744],[73.812604,18.471336],[73.814077,18.469677],[73.815429,18.468159],[73.816274,18.467299],[73.816741,18.467042],[73.817181,18.466993],[73.817568,18.467058],[73.817769,18.467168]]},"properties":{"metro_line":"pune-line-4a","line":"line-4a","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4A: Nal Stop – Warje – Manik Baug","feature":"segment","piece":6,"kind":"osm","from":"Daulat Nagar","to":"Manik Baug","source":"OpenStreetMap contributors (works or proposal): way 1489429535","structure":null,"estimated":true,"basis":"osm","drawn_km":0.967}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.8242845,18.5054876]},"properties":{"metro_line":"pune-line-4a","line":"line-4a","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4A: Nal Stop – Warje – Manik Baug","feature":"station","name":"Nal Stop","order":1,"name_source":[{"id":"pib4","title":"PIB, 26 November 2025: Cabinet approves Pune Metro Rail Project Phase-2: Kharadi–Khadakwasla (Line 4) & Nal Stop–Warje–Manik Baug (Line 4A)","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2194691"},{"id":"tmrg-p2","title":"The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)","url":"https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"}],"position_source":"OpenStreetMap node/13652090805 (proposed/subway, named “Nal Stop”)","confidence":"osm","chainage_km":0.0,"interchange":["Line 2"],"note":"the interchange with Line 2 (pib4); \"Paud Phata\" heads The Metro Rail Guy's list of the spur's stations"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.817815,18.5026032]},"properties":{"metro_line":"pune-line-4a","line":"line-4a","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4A: Nal Stop – Warje – Manik Baug","feature":"station","name":"Karve Putla","order":2,"name_source":[{"id":"tmrg-p2","title":"The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)","url":"https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"}],"position_source":"OpenStreetMap node/13652090804 (proposed/subway, named “Karve Putala”)","confidence":"osm","chainage_km":0.759,"interchange":[],"note":"\"Karve Putala\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.8134796,18.4959875]},"properties":{"metro_line":"pune-line-4a","line":"line-4a","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4A: Nal Stop – Warje – Manik Baug","feature":"station","name":"Dhunkar Colony","order":3,"name_source":[{"id":"tmrg-p2","title":"The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)","url":"https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"}],"position_source":"OpenStreetMap node/13652090836 (proposed/subway, named “Dahanukar Colony”)","confidence":"osm","chainage_km":1.757,"interchange":[],"note":"\"Dahanukar Colony\" on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.8134605,18.4880762]},"properties":{"metro_line":"pune-line-4a","line":"line-4a","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4A: Nal Stop – Warje – Manik Baug","feature":"station","name":"Karve Nagar","order":4,"name_source":[{"id":"tmrg-p2","title":"The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)","url":"https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"}],"position_source":"OpenStreetMap node/13652090882 (proposed/subway, named “Karve Nagar”)","confidence":"osm","chainage_km":2.806,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.8055078,18.4799601]},"properties":{"metro_line":"pune-line-4a","line":"line-4a","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4A: Nal Stop – Warje – Manik Baug","feature":"station","name":"Warje","order":5,"name_source":[{"id":"tmrg-p2","title":"The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)","url":"https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"}],"position_source":"OpenStreetMap node/13652090903 (proposed/subway, named “Warje”)","confidence":"osm","chainage_km":4.046,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.8113846,18.4726158]},"properties":{"metro_line":"pune-line-4a","line":"line-4a","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4A: Nal Stop – Warje – Manik Baug","feature":"station","name":"Daulat Nagar","order":6,"name_source":[{"id":"tmrg-p2","title":"The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)","url":"https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"}],"position_source":"OpenStreetMap node/13652090927 (proposed/subway, named “Daulat Nagar”)","confidence":"osm","chainage_km":5.101,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[73.817952,18.4671378]},"properties":{"metro_line":"pune-line-4a","line":"line-4a","agency":"The Metro Rail Guy","corridor":"pune-metro-phase2-lines","corridor_name":"Line 4A: Nal Stop – Warje – Manik Baug","feature":"station","name":"Manik Baug","order":7,"name_source":[{"id":"tmrg-p2","title":"The Metro Rail Guy: Pune Metro Phase 2 – Information & Update (page last updated 14 September 2025)","url":"https://themetrorailguy.com/pune-metro-phase-2-route-map-tenders-status-updates/"}],"position_source":"OpenStreetMap node/13652090944 (proposed/subway, named “Manik Baug”)","confidence":"osm","chainage_km":6.056,"interchange":["Line 4"],"note":"Line 4's station, where the spur ends"}}
+ ]
+}

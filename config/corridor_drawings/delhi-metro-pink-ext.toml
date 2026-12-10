@@ -1,12 +1,14 @@
 # Delhi Metro Pink Line extension, Majlis Park – Maujpur-Babarpur (Phase IV, open), mapped station by station
-# (src/infra_tracker/corridor_mapped.py): a PROPOSAL, held back (`publish = false`).
+# (src/infra_tracker/corridor_mapped.py). Published on the owner's go of 10 December 2026.
 #
 # The extension runs, so its line is OpenStreetMap's finished track (solid), not an estimate: the Pink Line's ways from
 # Majlis Park to Maujpur-Babarpur, the stretch the route relations of the whole Pink Line (8241298, 8242437) already
 # run through. metro_osm gives the extension nothing, as its parent-extension rule keeps only the ways the parent's
 # relations lack (corridors handover, #71). This drawing is one way to split it: by the extension's end stations, so
-# the extension's page shows only its own 13.6 km while the Pink Line's page keeps the whole ring. How to split the
-# extension from the rest of the Pink Line is the owner's question, so the line stays held until the owner decides.
+# the extension's page shows only its own 13.36 km while the Pink Line's page keeps the whole ring. The owner chose this
+# split on 10 December 2026: officially the stretch is a Phase IV extension of the Pink Line (DMRC: with it the Pink
+# Line becomes a ring of about 70 km; PIB: the "Majlis Park – Maujpur Babarpur (Pink Line) corridor", about 12.3 km),
+# so the Pink Line's page shows the ring and this page its own 12.3 km project.
 #
 # Names and order: The Metro Rail Guy's Delhi Metro Phase 4 page (no official station list in the sources we hold;
 # the Prime Minister's opening release names the areas served). Positions: OpenStreetMap's station nodes of the
@@ -42,7 +44,7 @@ where = "\"the Majlis Park-Maujpur Babarpur (Pink Line) corridor of around 12.3 
 id = "majlis-park-maujpur"
 name = "Pink Line extension: Majlis Park – Maujpur-Babarpur"
 metro_line = "dmrc-pink-ext-majlis-maujpur"
-publish = false     # a proposal: how the extension is split from the Pink Line is the owner's question
+publish = true      # owner, 10-Dec-2026: the extension's page shows its own stretch, the Pink Line's the ring
 official_km = 12.3
 km_source = "pib2026"
 # the Pink Line's finished track from Majlis Park to Maujpur-Babarpur (one track; the relation's other direction runs

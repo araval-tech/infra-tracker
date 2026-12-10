@@ -20,6 +20,12 @@ Each station is placed, in this order of preference (the spec says which, per st
   between = true             an estimate: halfway along the line between its placed neighbours (with after_km =
                              <km> and after_source: that official distance along the line after the station before it)
 
+An entry with `role = "end"` is a line end that is not a station: the dead end or tail track past a terminal, or where
+an extension leaves the running line's track, placed by the same rules (`at_way_end` with `way_node = "first" |
+"last"` takes that node of the way). It is drawn as part of the line, so the length check measures the stretch the
+official length counts (a length from dead end to dead end, or a new viaduct beyond a running track's end), and
+written as a mark of kind "end", never as a station; the document that says the line runs there is its `source`.
+
 The line between the stations, in this order: the agency's drawing (`official_line`: a centre line taken from it
 by corridor_cad.py, coordinates only, e.g. `tracker corridors cad-alignment`; the whole line, solid), OpenStreetMap ways of the line whatever their railway tag (construction, proposed, or
 finished subway / light_rail / monorail track: `osm_ways`; joined end to end whatever their tag, each stretch keeping
@@ -211,13 +217,22 @@ def resolve(line: dict, metro: dict, points: dict[str, dict], sources: dict) -> 
     """The line's stations in official order with their positions (None for `between`, placed later)."""
     st_by_id = {s["id"]: s for s in metro.get("stations") or []}
     out = []
+    order = 0
     for i, s in enumerate(line.get("stations") or []):
         for sid in D._as_list(s.get("source")):
             if sid not in sources:
                 raise ValueError(f"station {s.get('name')!r} cites unknown source {sid!r}")
         if not D._as_list(s.get("source")):
             raise ValueError(f"station {s.get('name')!r} names no official source")
-        row = {"name": s["name"], "order": i + 1, "name_source": D._as_list(s.get("source")),
+        role = s.get("role", "station")
+        if role not in ("station", "end"):
+            raise ValueError(f"station {s.get('name')!r}: role {role!r} is neither \"station\" nor \"end\"")
+        if role == "end" and 0 < i < len(line.get("stations") or []) - 1:
+            raise ValueError(f"{s.get('name')!r}: a line end (role \"end\") comes first or last")
+        if role == "station":
+            order += 1
+        row = {"name": s["name"], "order": order if role == "station" else None, "role": role,
+               "name_source": D._as_list(s.get("source")),
                "interchange": D._as_list(s.get("interchange")), "lon": None, "lat": None,
                "position_source": None, "confidence": None, "note": s.get("note")}
         if s.get("lonlat"):
@@ -263,6 +278,10 @@ def resolve(line: dict, metro: dict, points: dict[str, dict], sources: dict) -> 
             if ref is None:
                 raise ValueError(f"station {s['name']!r}: at_way_end needs a station OpenStreetMap places")
             end = max((way["coords"][0], way["coords"][-1]), key=lambda c: D.km_between(c, ref))
+            if s.get("way_node") in ("first", "last"):
+                end = way["coords"][0 if s["way_node"] == "first" else -1]
+            elif s.get("way_node") is not None:
+                raise ValueError(f"station {s['name']!r}: way_node is \"first\" or \"last\"")
             row.update(lon=end[0], lat=end[1], confidence="estimate",
                        position_source=f"estimate: where OpenStreetMap way {way['id']} ends (the line as its "
                                        f"contributors map it ends there)")
@@ -585,7 +604,8 @@ def cut_packages(line: dict, stations: list[dict], marks: list[dict], coords: li
     where = {s["name"]: s for s in stations}
     where.update({m["id"]: m for m in marks})
     # where the line's first station is (a node a few metres off the line's start projects a little way along it)
-    first = min((s["chainage_km"] for s in stations if s.get("chainage_km") is not None), default=0.0)
+    first = min((s["chainage_km"] for s in stations if s.get("chainage_km") is not None and s.get("role") != "end"),
+                default=0.0)
     out = []
     for p in line.get("packages") or []:
         ends = []
@@ -605,6 +625,7 @@ def cut_packages(line: dict, stations: list[dict], marks: list[dict], coords: li
                     # station to the first package), unless the spec names it as another package's (`not_stations`:
                     # an extension's package that starts at the line's existing end station)
                     "stations": [s["name"] for s in stations if s.get("chainage_km") is not None and
+                                 s.get("role") != "end" and
                                  s["name"] not in D._as_list(p.get("not_stations")) and
                                  (a < s["chainage_km"] <= b or (s["chainage_km"] == a and a <= first + 0.0005))]})
     return out
@@ -709,8 +730,9 @@ def build_line(spec: dict, line: dict, metro: dict, points: dict, graph=None, rt
                         "check": None if official is None else ("ok" if abs(diff) <= 100 * D.TOLERANCE else "fail"),
                         "km_by_kind": km_by_kind, "gaps": gaps(seg_parts), "osm_missing": missing,
                         "chainage_checks": checks,
-                        "stations": [{k: s.get(k) for k in ("order", "name", "name_source", "position_source",
-                                                            "confidence", "chainage_km", "off_line_m")}
+                        "stations": [{k: s.get(k) for k in ("order", "name", "role", "name_source",
+                                                            "position_source", "confidence", "chainage_km",
+                                                            "off_line_m")}
                                      for s in stations]}}
 
 
@@ -741,6 +763,15 @@ def features(spec: dict, built: list[dict]) -> dict:
         for s in b["stations"]:
             if s["lon"] is None:
                 continue   # listed in the line's summary, not drawn
+            if s.get("role") == "end":
+                # where the line ends past (or before) its end station: a mark, never a station
+                feats.append({"type": "Feature", "geometry": {"type": "Point", "coordinates": [s["lon"], s["lat"]]},
+                              "properties": {**base, "feature": "mark", "id": f"end-{s['name']}", "kind": "end",
+                                             "name": s["name"], "source": cite(s["name_source"]),
+                                             "position_source": s["position_source"],
+                                             "chainage_km": s.get("chainage_km"), "on_line": True,
+                                             "note": s.get("note")}})
+                continue
             feats.append({"type": "Feature", "geometry": {"type": "Point", "coordinates": [s["lon"], s["lat"]]},
                           "properties": {**base, "feature": "station", "name": s["name"], "order": s["order"],
                                          "name_source": cite(s["name_source"]),

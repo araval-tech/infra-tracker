@@ -180,7 +180,8 @@ def pictures_v2_cmd(spec: Path = typer.Argument(..., help="a mapped spec (config
                     package: list[str] = typer.Option([], "--package", "-p", help="package codes (none: every one)"),
                     out: Path = typer.Option(config.REPO_ROOT / "data" / "corridors" / "check" / "style-v2")):
     """Style v2 pictures (corridor_style2) of a drawn spec's packages, from its committed drawing and street context,
-    for review (the citizen export renders the published lines' pictures itself: metro/pictures/)."""
+    for review (the citizen export renders the published lines' pictures itself: metro/pictures/); a line with no
+    package gets one picture of the whole line."""
     import json
     from . import corridor_draw as D
     from . import corridor_style2 as S2
@@ -195,11 +196,15 @@ def pictures_v2_cmd(spec: Path = typer.Argument(..., help="a mapped spec (config
             continue
         codes = [f["properties"]["code"] for f in fc["features"] if f["properties"].get("feature") == "package"
                  and f["properties"].get("line") == line["id"]]
-        codes = [c for c in codes if not package or c.lower() in {x.lower() for x in package}]
+        if not codes and not package:
+            codes = [None]      # no package: the whole line
+        codes = [c for c in codes if not package or (c and c.lower() in {x.lower() for x in package})]
         if not codes:
             continue
         ctx = json.loads(ctx_path.read_text(encoding="utf-8"))
-        for made in S2.render(fc, ctx, line["id"], ml, out, codes):
+        # several lines of one metro line (a phase of reaches): one file name per line
+        name = ml if sum(1 for x in fc["lines"] if x.get("metro_line") == ml) == 1 else f"{ml}-{line['id']}"
+        for made in S2.render(fc, ctx, line["id"], name, out, codes):
             typer.echo(str(made))
 
 
@@ -257,7 +262,8 @@ def draw_cmd(spec: Path = typer.Argument(..., help="a corridor spec (config/corr
             typer.echo(f"{'#':>2}  {'station':28} {'confidence':10} {'km':>7}  position")
             for st in s["stations"]:
                 km = "-" if st["chainage_km"] is None else f"{st['chainage_km']:.3f}"
-                typer.echo(f"{st['order']:>2}  {st['name']:28} {st['confidence']:10} {km:>7}  {st['position_source']}")
+                n = "end" if st.get("role") == "end" else st["order"]
+                typer.echo(f"{n:>2}  {st['name']:28} {st['confidence']:10} {km:>7}  {st['position_source']}")
             for c in s["chainage_checks"]:
                 typer.echo(f"chainage {c['what']}: official km {c['official_km']}, drawn km {c['drawn_km']} "
                            f"({c['diff_km']:+.3f})" + (f" [{c['note']}]" if c.get("note") else ""))

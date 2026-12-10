@@ -300,3 +300,30 @@ def test_first_station_where_the_mapped_line_begins():
     _fc, b = _build(stations=st, marks=[], packages=[], chainages=[])
     s = b["stations"][0]
     assert s["confidence"] == "estimate" and [s["lon"], s["lat"]] == pytest.approx(_xy(-1))
+
+
+def test_line_ends_that_are_not_stations():
+    """A dead end past the last station (role "end"): drawn as part of the line, so the length check measures what
+    the official length counts, written as a mark of kind "end" and never as a station; stations alone are numbered
+    and belong to packages."""
+    st = [{"name": "Way start", "role": "end", "source": "doc", "at_way_end": 1, "way_node": "first"}] + \
+        _spec()["lines"][0]["stations"][:2]
+    pk = [{"code": "P", "from": "Way start", "to": "Bravo", "source": "doc"}]
+    fc, b = _build(stations=st, marks=[], packages=pk, chainages=[], official_km=3.0)
+    by = {s["name"]: s for s in b["stations"]}
+    assert [by["Way start"]["lon"], by["Way start"]["lat"]] == pytest.approx(_xy(-1))
+    assert by["Way start"]["order"] is None and [by["Alpha"]["order"], by["Bravo"]["order"]] == [1, 2]
+    # the line runs from the way's first node (one step before Alpha) to Bravo: about 2 steps
+    assert b["summary"]["drawn_km"] == pytest.approx(2 * D.km_between(_xy(0), _xy(1)), abs=0.02)
+    feats = [f["properties"] for f in fc["features"]]
+    assert [f["name"] for f in feats if f["feature"] == "station"] == ["Alpha", "Bravo"]
+    end = next(f for f in feats if f["feature"] == "mark")
+    assert end["kind"] == "end" and end["name"] == "Way start"
+    assert b["packages"][0]["stations"] == ["Alpha", "Bravo"]
+    # the site's line takes the stations only
+    c = L._blank({"agency": "AG"})
+    for f in fc["features"]:
+        L._mapped(c, f["properties"], f["geometry"], L.config.REPO_ROOT / "x.geojson")
+    assert [s["name"] for s in c["stations"]] == ["Alpha", "Bravo"]
+    with pytest.raises(ValueError, match="comes first or last"):
+        _build(stations=[st[1], st[0], st[2]], marks=[], packages=[], chainages=[])

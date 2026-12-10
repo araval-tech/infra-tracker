@@ -1,0 +1,279 @@
+{
+ "type": "FeatureCollection",
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "estimated": true,
+ "method": "stations",
+ "spec": "config/corridor_drawings/bhubaneswar-metro-lines.toml",
+ "names_credit": "The Metro Rail Guy (his Bhubaneswar Metro page)",
+ "lines": [
+  {
+   "id": "phase-1",
+   "metro_line": "bhubaneswar-metro-phase-1",
+   "name": "Phase 1: Biju Patnaik Airport – Trisulia Square",
+   "official_km": 26.024,
+   "km_source": [
+    "tmrg-bbs"
+   ],
+   "drawn_km": 21.183,
+   "diff_pct": -18.6,
+   "check": "fail",
+   "km_by_kind": {
+    "estimate": 21.183
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": 1,
+     "name": "Biju Patnaik Airport",
+     "role": "station",
+     "name_source": [
+      "tmrg-bbs"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/90617075 (“Biju Patnaik International Airport”, place)",
+     "confidence": "estimate",
+     "chainage_km": 0.0,
+     "off_line_m": 0
+    },
+    {
+     "order": 2,
+     "name": "Capital Hospital",
+     "role": "station",
+     "name_source": [
+      "tmrg-bbs"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/293465022 (“Capital Hospital Square”, junction=yes)",
+     "confidence": "estimate",
+     "chainage_km": 1.199,
+     "off_line_m": 0
+    },
+    {
+     "order": 3,
+     "name": "Bapuji Nagar",
+     "role": "station",
+     "name_source": [
+      "tmrg-bbs"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 2.399,
+     "off_line_m": 0
+    },
+    {
+     "order": 4,
+     "name": "Bhubaneswar Railway Station",
+     "role": "station",
+     "name_source": [
+      "tmrg-bbs"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/2669102677 (“Bhubaneswar”, railway=station)",
+     "confidence": "estimate",
+     "chainage_km": 3.598,
+     "off_line_m": 0
+    },
+    {
+     "order": 5,
+     "name": "Ram Mandir Square",
+     "role": "station",
+     "name_source": [
+      "tmrg-bbs"
+     ],
+     "position_source": "estimate: near OpenStreetMap way/305234015 (“Ram Mandir”, amenity=place_of_worship)",
+     "confidence": "estimate",
+     "chainage_km": 4.79,
+     "off_line_m": 0
+    },
+    {
+     "order": 6,
+     "name": "Vani Vihar",
+     "role": "station",
+     "name_source": [
+      "tmrg-bbs"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/3141329297 (“Vani Vihar”, public_transport=stop_position)",
+     "confidence": "estimate",
+     "chainage_km": 6.852,
+     "off_line_m": 0
+    },
+    {
+     "order": 7,
+     "name": "Acharya Vihar Square",
+     "role": "station",
+     "name_source": [
+      "tmrg-bbs"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/3141329288 (“Acharya Vihar Square”, place=neighbourhood)",
+     "confidence": "estimate",
+     "chainage_km": 7.752,
+     "off_line_m": 0
+    },
+    {
+     "order": 8,
+     "name": "Jaydev Vihar Square",
+     "role": "station",
+     "name_source": [
+      "tmrg-bbs"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/3141329291 (“Jayadev Vihar Square”, place=neighbourhood)",
+     "confidence": "estimate",
+     "chainage_km": 8.794,
+     "off_line_m": 0
+    },
+    {
+     "order": 9,
+     "name": "Xavier Square",
+     "role": "station",
+     "name_source": [
+      "tmrg-bbs"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/2895067339 (“Xavier Institute of Management”, amenity=college)",
+     "confidence": "estimate",
+     "chainage_km": 10.442,
+     "off_line_m": 0
+    },
+    {
+     "order": 10,
+     "name": "Rail Sadan",
+     "role": "station",
+     "name_source": [
+      "tmrg-bbs"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 11.779,
+     "off_line_m": 0
+    },
+    {
+     "order": 11,
+     "name": "District Centre",
+     "role": "station",
+     "name_source": [
+      "tmrg-bbs"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 13.115,
+     "off_line_m": 0
+    },
+    {
+     "order": 12,
+     "name": "Damana Square",
+     "role": "station",
+     "name_source": [
+      "tmrg-bbs"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 14.451,
+     "off_line_m": 0
+    },
+    {
+     "order": 13,
+     "name": "Patia Square",
+     "role": "station",
+     "name_source": [
+      "tmrg-bbs"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 15.788,
+     "off_line_m": 0
+    },
+    {
+     "order": 14,
+     "name": "KIIT Square",
+     "role": "station",
+     "name_source": [
+      "tmrg-bbs"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 17.125,
+     "off_line_m": 0
+    },
+    {
+     "order": 15,
+     "name": "Nandan Vihar",
+     "role": "station",
+     "name_source": [
+      "tmrg-bbs"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 18.461,
+     "off_line_m": 0
+    },
+    {
+     "order": 16,
+     "name": "Raghunathpur",
+     "role": "station",
+     "name_source": [
+      "tmrg-bbs"
+     ],
+     "position_source": "estimate: spaced evenly between its neighbours on the line",
+     "confidence": "estimate",
+     "chainage_km": 19.797,
+     "off_line_m": 0
+    },
+    {
+     "order": 17,
+     "name": "Nandankanan Zoological Park",
+     "role": "station",
+     "name_source": [
+      "tmrg-bbs"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/4556843148 (“Nandankanan Zoological Park”, tourism=zoo)",
+     "confidence": "estimate",
+     "chainage_km": 21.134,
+     "off_line_m": 0
+    },
+    {
+     "order": 18,
+     "name": "Phulapokhari",
+     "role": "station",
+     "name_source": [
+      "tmrg-bbs"
+     ],
+     "position_source": "not placed: no place of this name on OpenStreetMap",
+     "confidence": "not placed",
+     "chainage_km": null,
+     "off_line_m": null
+    },
+    {
+     "order": 19,
+     "name": "Trisulia Square",
+     "role": "station",
+     "name_source": [
+      "tmrg-bbs"
+     ],
+     "position_source": "not placed: no place of this name on OpenStreetMap",
+     "confidence": "not placed",
+     "chainage_km": null,
+     "off_line_m": null
+    }
+   ]
+  }
+ ],
+ "features": [
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[85.8144652,20.252248],[85.8180708,20.2522029],[85.8180712,20.2523667],[85.8180813,20.2524457],[85.8181064,20.2524737],[85.8181538,20.2525023],[85.8181959,20.2525263],[85.8183383,20.2526138],[85.8183788,20.2526387],[85.8184802,20.2526649],[85.818579,20.2526824],[85.8186552,20.2526998],[85.8187211,20.2527247],[85.8191965,20.2530396],[85.8195179,20.2532525],[85.8197599,20.2534128],[85.8196885,20.2534751],[85.8196429,20.2535559],[85.8196282,20.2536462],[85.819646,20.2537361],[85.8196942,20.2538155],[85.8197354,20.2538606],[85.8198389,20.2539053],[85.819916,20.2539161],[85.8199934,20.2539075],[85.8200657,20.2538799],[85.8211788,20.255223],[85.8215861,20.2557352],[85.8222203,20.2566738],[85.8226865,20.2573639],[85.8227458,20.2574516],[85.8227994,20.257528],[85.8227994,20.257528],[85.8435592,20.2667774],[85.8429757,20.2775409],[85.8414286,20.2961298],[85.841501,20.2962597],[85.8412177,20.296279],[85.8403052,20.2963497],[85.8387611,20.2964615],[85.8375906,20.29655],[85.8364402,20.2966531],[85.8353879,20.296737],[85.8335993,20.2968794],[85.8332132,20.2969035],[85.8332624,20.2969696],[85.8332132,20.2969035],[85.832879,20.2969354],[85.8326187,20.2969624],[85.8320969,20.2970032],[85.8317356,20.2970317],[85.8310919,20.2970624],[85.8307686,20.2970681],[85.8304481,20.2970618],[85.8300342,20.2970361],[85.8297503,20.2970092],[85.8295161,20.2969829],[85.8293369,20.2969516],[85.8289745,20.2968861],[85.8289418,20.2968802],[85.828654,20.2968249],[85.8290535,20.2967753],[85.8289401,20.2967573],[85.8286275,20.2966799],[85.827936,20.2965084],[85.8273592,20.2963288],[85.827256,20.2962967],[85.8267274,20.296077],[85.826336,20.2959028],[85.8259274,20.2956964],[85.8258724,20.2956617],[85.8255159,20.2954365],[85.8253619,20.2953346],[85.8251811,20.2952151],[85.8249639,20.2950886],[85.8249204,20.2952283],[85.8248969,20.2953039],[85.8248421,20.2953226],[85.8248969,20.2953039],[85.8248071,20.295578],[85.824704,20.2959146],[85.8246861,20.29598],[85.8246599,20.2960766],[85.8244557,20.2967665],[85.8243812,20.2970181],[85.8242834,20.2973484],[85.8239549,20.2984324],[85.8237244,20.2991783],[85.8236738,20.2993438],[85.8235865,20.2993139],[85.8234345,20.2998032],[85.8228764,20.3015996],[85.8227502,20.3020402],[85.8226004,20.3025285],[85.8222291,20.3037905],[85.82202,20.30449],[85.8219453,20.304701],[85.8218668,20.3049595],[85.8217533,20.3052942],[85.82161,20.30561],[85.8212043,20.3061952],[85.8210089,20.306477],[85.8208928,20.3066437],[85.8208678,20.3066735],[85.8205799,20.3071006],[85.8204073,20.3074258],[85.8202784,20.3077002],[85.8202201,20.3078278],[85.8201813,20.3079128],[85.8200831,20.3082094],[85.8200192,20.3084887],[85.8200045,20.3087096],[85.819474,20.3086099],[85.8200045,20.3087096],[85.8200258,20.3090499],[85.8200307,20.3092353],[85.8200299,20.309461],[85.8201037,20.3099903],[85.8201079,20.3100643],[85.8201242,20.3107297],[85.8201265,20.3108238],[85.820147,20.3116432],[85.820163,20.3122847],[85.8201712,20.3126123],[85.8201777,20.312915],[85.8201964,20.3137928],[85.8202,20.31396],[85.8201968,20.3146496],[85.82022,20.31475],[85.8202727,20.3160629],[85.8202909,20.3164666],[85.8203154,20.3170605],[85.8203244,20.3172774],[85.8203287,20.3178233],[85.8203179,20.3187092],[85.8203525,20.3200262],[85.8203619,20.3207918],[85.820378,20.3211475],[85.8203921,20.3213831],[85.8204062,20.3220417],[85.8204604,20.3233013],[85.8204751,20.3238366],[85.8204811,20.3241943],[85.8204921,20.3243546],[85.820497,20.3245184],[85.8204997,20.3248842],[85.820579,20.3256258],[85.8205942,20.3257289],[85.8206553,20.3261424],[85.8206715,20.3262524],[85.8206777,20.3263088],[85.8207039,20.326528],[85.8207794,20.3271587],[85.8208801,20.3279576],[85.8208808,20.3279632],[85.8209122,20.3282125],[85.8209184,20.3282619],[85.8210487,20.3292017],[85.8211207,20.3297623],[85.8212013,20.3303799],[85.8212301,20.3305999],[85.821314,20.3312412],[85.8213715,20.3316459],[85.821435,20.3322111],[85.8214541,20.3324387],[85.8215748,20.3332709],[85.8216385,20.3337508],[85.8216525,20.3338756],[85.8217145,20.3343445],[85.8217351,20.3345269],[85.8217657,20.3347103],[85.8218079,20.3350799],[85.8218377,20.3353498],[85.8218683,20.3356516],[85.821926,20.3360703],[85.8220102,20.3367127],[85.8221056,20.3374114],[85.8221522,20.3378112],[85.8221654,20.3379244],[85.8221716,20.3379778],[85.8222062,20.3382013],[85.8222125,20.3382423],[85.822245,20.3384517],[85.8222664,20.33859],[85.8223254,20.339022],[85.8226093,20.3411023],[85.8227322,20.3420027],[85.8227982,20.3423328],[85.8228334,20.3424736],[85.8229776,20.3429096],[85.8229917,20.3429522],[85.8230567,20.3431863],[85.8231832,20.3435329],[85.8232681,20.3437902],[85.8232876,20.3438419],[85.8234523,20.3443053],[85.823635,20.3448162],[85.8237281,20.3450767],[85.8238619,20.3454702],[85.8243012,20.3467394],[85.8245736,20.3474755],[85.8246157,20.3476079],[85.8247418,20.3479937],[85.8247811,20.3481175],[85.8248194,20.3482297],[85.8248952,20.3484517],[85.8249581,20.3486362],[85.8250868,20.3490118],[85.8252016,20.3493542],[85.8253299,20.3497041],[85.8253776,20.3498476],[85.825393,20.349894],[85.8254495,20.3500577],[85.8255099,20.3502475],[85.8257201,20.3508392],[85.8262826,20.3524845],[85.826468,20.3530227],[85.8265299,20.3531938],[85.8265555,20.3532687],[85.8266456,20.3534882],[85.8267272,20.353735],[85.826924,20.3542569],[85.8270877,20.3547035],[85.8272175,20.3550935],[85.8273003,20.355327],[85.8273308,20.3554224],[85.8273647,20.3555282],[85.8273989,20.3556421],[85.82741,20.35571],[85.8275247,20.3563659],[85.8275693,20.3567043],[85.8276194,20.356981],[85.8276674,20.3573249],[85.8277202,20.3576042],[85.8277493,20.3577799],[85.8277764,20.3579684],[85.8278099,20.3581636],[85.8278549,20.3584536],[85.8279205,20.3587673],[85.8280107,20.3593383],[85.828181,20.3604172],[85.8283962,20.3617507],[85.8285148,20.3624375],[85.8285708,20.3628028],[85.8286273,20.3631258],[85.8286812,20.3634111],[85.8287411,20.3636549],[85.8288433,20.3638952],[85.8289265,20.3640874],[85.8289916,20.3642023],[85.8291269,20.364431],[85.8292595,20.3646003],[85.8294401,20.3648494],[85.8296797,20.3650884],[85.830115,20.3655445],[85.8308334,20.366346],[85.8308617,20.3663775],[85.8309261,20.3664657],[85.8311958,20.3668475],[85.8312448,20.366917],[85.8316107,20.3674662],[85.8319748,20.3680647],[85.831988,20.3680894],[85.8320549,20.3682149],[85.8320864,20.3683017],[85.8321187,20.368391],[85.8321876,20.3685684],[85.8322052,20.3688268],[85.8321734,20.3695319],[85.8321468,20.3702114],[85.8321139,20.370937],[85.8320751,20.3712899],[85.83203,20.3714459],[85.8315507,20.3722766],[85.8315234,20.3723299],[85.831459,20.372457],[85.8313568,20.3726432],[85.8311857,20.3729671],[85.8310624,20.3732469],[85.8309403,20.3735185],[85.8308419,20.3737286],[85.830718,20.3739476],[85.8304598,20.3743847],[85.830229,20.3747755],[85.8301375,20.3749459],[85.8300949,20.3750213],[85.8299654,20.3752502],[85.8298624,20.3754782],[85.8297533,20.375712],[85.8295091,20.3761655],[85.8292817,20.3765879],[85.8292499,20.3766469],[85.8289011,20.3771948],[85.8286344,20.3775676],[85.8284648,20.377745],[85.8279921,20.3781121],[85.8278791,20.3781885],[85.8276957,20.3783125],[85.8276443,20.3783472],[85.8272135,20.3786187],[85.8268865,20.3788354],[85.8267012,20.3789582],[85.8265907,20.3790493],[85.8265,20.3791241],[85.8263859,20.3792395],[85.8262112,20.3794163],[85.8260018,20.3796406],[85.8259385,20.3797084],[85.8256316,20.3800533],[85.8253318,20.3804015],[85.8248242,20.3810048],[85.8247359,20.3811097],[85.8241834,20.3818307],[85.8236309,20.3825568],[85.8235356,20.3826947],[85.8233787,20.3829217],[85.8232107,20.3832147],[85.8230874,20.3835186],[85.8230218,20.3838518],[85.8230183,20.3838777],[85.8229686,20.3842487],[85.8229584,20.3845321],[85.8229707,20.3847583],[85.8229899,20.3849747],[85.8230288,20.3851377],[85.823036,20.3851676],[85.823272,20.3858757],[85.8235113,20.3866071],[85.8235496,20.3867242],[85.8235956,20.3868694],[85.8238034,20.3875019],[85.8239281,20.3878814],[85.824099,20.3884015],[85.8241632,20.3885969],[85.8244941,20.3895679],[85.8245615,20.3897815],[85.8246889,20.3901857],[85.8247804,20.3904564],[85.8248405,20.3906345],[85.8248873,20.3907729],[85.8250886,20.3913685],[85.8253276,20.3920478],[85.8254679,20.3924465],[85.8256598,20.3929798],[85.8257141,20.3931309],[85.8260098,20.3938256],[85.8260382,20.3938924],[85.8205637,20.3960996]]},"properties":{"metro_line":"bhubaneswar-metro-phase-1","line":"phase-1","agency":"The Metro Rail Guy","corridor":"bhubaneswar-metro-lines","corridor_name":"Phase 1: Biju Patnaik Airport – Trisulia Square","feature":"segment","piece":1,"kind":"estimate","from":"Biju Patnaik Airport","to":"Nandankanan Zoological Park","source":"our estimate","structure":"elevated","estimated":true,"basis":"estimate","drawn_km":21.183}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.8144652,20.252248]},"properties":{"metro_line":"bhubaneswar-metro-phase-1","line":"phase-1","agency":"The Metro Rail Guy","corridor":"bhubaneswar-metro-lines","corridor_name":"Phase 1: Biju Patnaik Airport – Trisulia Square","feature":"station","name":"Biju Patnaik Airport","order":1,"name_source":[{"id":"tmrg-bbs","title":"The Metro Rail Guy: Bhubaneswar Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 13 September 2025)","url":"https://themetrorailguy.com/bhubaneswar-metro-information-map-updates/"}],"position_source":"estimate: near OpenStreetMap way/90617075 (“Biju Patnaik International Airport”, place)","confidence":"estimate","chainage_km":0.0,"interchange":[],"note":"placed at the airport on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.8227994,20.257528]},"properties":{"metro_line":"bhubaneswar-metro-phase-1","line":"phase-1","agency":"The Metro Rail Guy","corridor":"bhubaneswar-metro-lines","corridor_name":"Phase 1: Biju Patnaik Airport – Trisulia Square","feature":"station","name":"Capital Hospital","order":2,"name_source":[{"id":"tmrg-bbs","title":"The Metro Rail Guy: Bhubaneswar Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 13 September 2025)","url":"https://themetrorailguy.com/bhubaneswar-metro-information-map-updates/"}],"position_source":"estimate: near OpenStreetMap node/293465022 (“Capital Hospital Square”, junction=yes)","confidence":"estimate","chainage_km":1.199,"interchange":[],"note":"placed at Capital Hospital Square on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.8331697,20.2621484]},"properties":{"metro_line":"bhubaneswar-metro-phase-1","line":"phase-1","agency":"The Metro Rail Guy","corridor":"bhubaneswar-metro-lines","corridor_name":"Phase 1: Biju Patnaik Airport – Trisulia Square","feature":"station","name":"Bapuji Nagar","order":3,"name_source":[{"id":"tmrg-bbs","title":"The Metro Rail Guy: Bhubaneswar Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 13 September 2025)","url":"https://themetrorailguy.com/bhubaneswar-metro-information-map-updates/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":2.399,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.8435592,20.2667774]},"properties":{"metro_line":"bhubaneswar-metro-phase-1","line":"phase-1","agency":"The Metro Rail Guy","corridor":"bhubaneswar-metro-lines","corridor_name":"Phase 1: Biju Patnaik Airport – Trisulia Square","feature":"station","name":"Bhubaneswar Railway Station","order":4,"name_source":[{"id":"tmrg-bbs","title":"The Metro Rail Guy: Bhubaneswar Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 13 September 2025)","url":"https://themetrorailguy.com/bhubaneswar-metro-information-map-updates/"}],"position_source":"estimate: near OpenStreetMap node/2669102677 (“Bhubaneswar”, railway=station)","confidence":"estimate","chainage_km":3.598,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.8429757,20.2775409]},"properties":{"metro_line":"bhubaneswar-metro-phase-1","line":"phase-1","agency":"The Metro Rail Guy","corridor":"bhubaneswar-metro-lines","corridor_name":"Phase 1: Biju Patnaik Airport – Trisulia Square","feature":"station","name":"Ram Mandir Square","order":5,"name_source":[{"id":"tmrg-bbs","title":"The Metro Rail Guy: Bhubaneswar Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 13 September 2025)","url":"https://themetrorailguy.com/bhubaneswar-metro-information-map-updates/"}],"position_source":"estimate: near OpenStreetMap way/305234015 (“Ram Mandir”, amenity=place_of_worship)","confidence":"estimate","chainage_km":4.79,"interchange":[],"note":"placed from the Ram Mandir on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.8414286,20.2961298]},"properties":{"metro_line":"bhubaneswar-metro-phase-1","line":"phase-1","agency":"The Metro Rail Guy","corridor":"bhubaneswar-metro-lines","corridor_name":"Phase 1: Biju Patnaik Airport – Trisulia Square","feature":"station","name":"Vani Vihar","order":6,"name_source":[{"id":"tmrg-bbs","title":"The Metro Rail Guy: Bhubaneswar Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 13 September 2025)","url":"https://themetrorailguy.com/bhubaneswar-metro-information-map-updates/"}],"position_source":"estimate: near OpenStreetMap node/3141329297 (“Vani Vihar”, public_transport=stop_position)","confidence":"estimate","chainage_km":6.852,"interchange":[],"note":"placed from the Vani Vihar stop on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.8332624,20.2969696]},"properties":{"metro_line":"bhubaneswar-metro-phase-1","line":"phase-1","agency":"The Metro Rail Guy","corridor":"bhubaneswar-metro-lines","corridor_name":"Phase 1: Biju Patnaik Airport – Trisulia Square","feature":"station","name":"Acharya Vihar Square","order":7,"name_source":[{"id":"tmrg-bbs","title":"The Metro Rail Guy: Bhubaneswar Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 13 September 2025)","url":"https://themetrorailguy.com/bhubaneswar-metro-information-map-updates/"}],"position_source":"estimate: near OpenStreetMap node/3141329288 (“Acharya Vihar Square”, place=neighbourhood)","confidence":"estimate","chainage_km":7.752,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.8248421,20.2953226]},"properties":{"metro_line":"bhubaneswar-metro-phase-1","line":"phase-1","agency":"The Metro Rail Guy","corridor":"bhubaneswar-metro-lines","corridor_name":"Phase 1: Biju Patnaik Airport – Trisulia Square","feature":"station","name":"Jaydev Vihar Square","order":8,"name_source":[{"id":"tmrg-bbs","title":"The Metro Rail Guy: Bhubaneswar Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 13 September 2025)","url":"https://themetrorailguy.com/bhubaneswar-metro-information-map-updates/"}],"position_source":"estimate: near OpenStreetMap node/3141329291 (“Jayadev Vihar Square”, place=neighbourhood)","confidence":"estimate","chainage_km":8.794,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.819474,20.3086099]},"properties":{"metro_line":"bhubaneswar-metro-phase-1","line":"phase-1","agency":"The Metro Rail Guy","corridor":"bhubaneswar-metro-lines","corridor_name":"Phase 1: Biju Patnaik Airport – Trisulia Square","feature":"station","name":"Xavier Square","order":9,"name_source":[{"id":"tmrg-bbs","title":"The Metro Rail Guy: Bhubaneswar Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 13 September 2025)","url":"https://themetrorailguy.com/bhubaneswar-metro-information-map-updates/"}],"position_source":"estimate: near OpenStreetMap node/2895067339 (“Xavier Institute of Management”, amenity=college)","confidence":"estimate","chainage_km":10.442,"interchange":[],"note":"placed from the Xavier Institute of Management on OpenStreetMap"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.8203539,20.3201369]},"properties":{"metro_line":"bhubaneswar-metro-phase-1","line":"phase-1","agency":"The Metro Rail Guy","corridor":"bhubaneswar-metro-lines","corridor_name":"Phase 1: Biju Patnaik Airport – Trisulia Square","feature":"station","name":"Rail Sadan","order":10,"name_source":[{"id":"tmrg-bbs","title":"The Metro Rail Guy: Bhubaneswar Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 13 September 2025)","url":"https://themetrorailguy.com/bhubaneswar-metro-information-map-updates/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":11.779,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.8214227,20.3321017]},"properties":{"metro_line":"bhubaneswar-metro-phase-1","line":"phase-1","agency":"The Metro Rail Guy","corridor":"bhubaneswar-metro-lines","corridor_name":"Phase 1: Biju Patnaik Airport – Trisulia Square","feature":"station","name":"District Centre","order":11,"name_source":[{"id":"tmrg-bbs","title":"The Metro Rail Guy: Bhubaneswar Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 13 September 2025)","url":"https://themetrorailguy.com/bhubaneswar-metro-information-map-updates/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":13.115,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.8233307,20.343963]},"properties":{"metro_line":"bhubaneswar-metro-phase-1","line":"phase-1","agency":"The Metro Rail Guy","corridor":"bhubaneswar-metro-lines","corridor_name":"Phase 1: Biju Patnaik Airport – Trisulia Square","feature":"station","name":"Damana Square","order":12,"name_source":[{"id":"tmrg-bbs","title":"The Metro Rail Guy: Bhubaneswar Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 13 September 2025)","url":"https://themetrorailguy.com/bhubaneswar-metro-information-map-updates/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":14.451,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.8273188,20.3553848]},"properties":{"metro_line":"bhubaneswar-metro-phase-1","line":"phase-1","agency":"The Metro Rail Guy","corridor":"bhubaneswar-metro-lines","corridor_name":"Phase 1: Biju Patnaik Airport – Trisulia Square","feature":"station","name":"Patia Square","order":13,"name_source":[{"id":"tmrg-bbs","title":"The Metro Rail Guy: Bhubaneswar Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 13 September 2025)","url":"https://themetrorailguy.com/bhubaneswar-metro-information-map-updates/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":15.788,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.8310056,20.3665782]},"properties":{"metro_line":"bhubaneswar-metro-phase-1","line":"phase-1","agency":"The Metro Rail Guy","corridor":"bhubaneswar-metro-lines","corridor_name":"Phase 1: Biju Patnaik Airport – Trisulia Square","feature":"station","name":"KIIT Square","order":14,"name_source":[{"id":"tmrg-bbs","title":"The Metro Rail Guy: Bhubaneswar Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 13 September 2025)","url":"https://themetrorailguy.com/bhubaneswar-metro-information-map-updates/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":17.125,"interchange":[],"note":"no square of this name on OpenStreetMap (KIIT's main gate is 600 m off the road)"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.8286711,20.3775163]},"properties":{"metro_line":"bhubaneswar-metro-phase-1","line":"phase-1","agency":"The Metro Rail Guy","corridor":"bhubaneswar-metro-lines","corridor_name":"Phase 1: Biju Patnaik Airport – Trisulia Square","feature":"station","name":"Nandan Vihar","order":15,"name_source":[{"id":"tmrg-bbs","title":"The Metro Rail Guy: Bhubaneswar Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 13 September 2025)","url":"https://themetrorailguy.com/bhubaneswar-metro-information-map-updates/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":18.461,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.8237571,20.3873609]},"properties":{"metro_line":"bhubaneswar-metro-phase-1","line":"phase-1","agency":"The Metro Rail Guy","corridor":"bhubaneswar-metro-lines","corridor_name":"Phase 1: Biju Patnaik Airport – Trisulia Square","feature":"station","name":"Raghunathpur","order":16,"name_source":[{"id":"tmrg-bbs","title":"The Metro Rail Guy: Bhubaneswar Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 13 September 2025)","url":"https://themetrorailguy.com/bhubaneswar-metro-information-map-updates/"}],"position_source":"estimate: spaced evenly between its neighbours on the line","confidence":"estimate","chainage_km":19.797,"interchange":[],"note":null}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[85.8205637,20.3960996]},"properties":{"metro_line":"bhubaneswar-metro-phase-1","line":"phase-1","agency":"The Metro Rail Guy","corridor":"bhubaneswar-metro-lines","corridor_name":"Phase 1: Biju Patnaik Airport – Trisulia Square","feature":"station","name":"Nandankanan Zoological Park","order":17,"name_source":[{"id":"tmrg-bbs","title":"The Metro Rail Guy: Bhubaneswar Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 13 September 2025)","url":"https://themetrorailguy.com/bhubaneswar-metro-information-map-updates/"}],"position_source":"estimate: near OpenStreetMap node/4556843148 (“Nandankanan Zoological Park”, tourism=zoo)","confidence":"estimate","chainage_km":21.134,"interchange":[],"note":null}}
+ ]
+}

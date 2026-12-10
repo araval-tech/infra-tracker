@@ -1,0 +1,115 @@
+# Nagpur Metro Phase 2, its four extensions, mapped station by station (src/infra_tracker/corridor_mapped.py) under the
+# owner's decision of 10 December 2026 to draw our own routes for the 21 lines the map lacked (#68). All four are one
+# line in our catalogue (nagpur-phase-2), so each reach is checked against its own length and the whole is held while
+# any reach cannot be drawn.
+#
+# Names and order: The Metro Rail Guy's Nagpur Metro Phase 2 page: each reach's station list, and Maha-Metro's contract
+# titles as he lists them (C-05, C-06, C-08, C-09 name the stations they build). Lengths per reach: his page (they add
+# up to Parliament's 43.80 km for the phase). Positions: only a few stations have a place of their name on
+# OpenStreetMap; the rest are spaced between them. Line: our estimate along the wide roads (dashed).
+#
+# HELD (publish = false): four end stations cannot be placed (Mhada Colony, MIDC KEC and MIDC-ESR beyond Butibori;
+# Transport Nagar beyond Kapsi Khurd), so Reach 1A (-18.6 %) and Reach 4A (-27.7 %) end short and fail their length
+# checks; Reach 2 (+30.1 %) runs long, its stations being mostly spaced between three places. Only Reach 3A passes.
+id = "nagpur-metro-lines"
+title = "Nagpur Metro Phase 2, station by station"
+city = "Nagpur"
+area = "nagpur"
+system = "nagpur-metro"
+agency = "Maha-Metro and The Metro Rail Guy"
+method = "stations"
+names_credit = "Maha-Metro's contracts and The Metro Rail Guy (his Nagpur Metro Phase 2 page)"
+out = "data/corridors/nagpur-metro-lines.geojson"
+png_dir = "data/corridors/check"
+publish = false
+
+[[sources]]
+id = "tmrg-ngp2"
+title = "The Metro Rail Guy: Nagpur Metro Phase 2 – Information, Route Maps, Tenders & Updates (page last updated 14 September 2025)"
+date = "2025-09-14"
+url = "https://themetrorailguy.com/nagpur-metro-phase-2-information-route-map-updates/"
+tier = "specialist"
+where = "\"Reach 1A: Khapri to Butibori MIDC ESR\", \"Length: 18.7 km\", \"Station Names: Eco Park, Metro City, Ashokvan, Dongargaon, Mohgaon, Meghdoot CIDCO, Butibori Police Station, Mhada Colony, MIDC KEC and MIDC-ESR\"; \"Reach 2A & Reach 2B: Automotive Square to Kanhan\", \"Length: 13 km\", \"Station Names: Pili Nadi, Khasara Fata, All India Radio, Kheri Fata, Lok Vihar, Lekha Nagar, Cantonment, Kamptee Police Station, Kamptee Municipal Council, Dragon Palace, Golf Club and Kanhan\"; \"Reach 3A: Lokmanya Nagar to Hingna\", \"Length: 6.6 km\"; \"Reach 4A: Prajapati Square to Transport Nagar\", \"Length: 5.5 km\", \"Stations: Pardi, Kapsi Khurd, Transport Nagar\"; contract C-06: \"7 elevated metro stations in Reach 3A (Hingna Mount View, Rajiv Nagar, Wanadongri, APMC, Raipur, Hingna Bus Station, Hingna) and 3 elevated metro stations in Reach 4A (Pardi, Kapsi Khurd & Transport Nagar)\""
+
+[[sources]]
+id = "ls1943"
+title = "Lok Sabha 18 Unstarred Q.1943 (30 July 2026): Status of Metro Rail Projects"
+date = "2026-07-30"
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU1943_vmUqd2.pdf?source=lsapps"
+where = "\"Nagpur Metro Rail Project Phase-II. 43.80\""
+
+[[lines]]
+id = "reach-1a"
+name = "Reach 1A: Khapri – Butibori MIDC ESR"
+metro_line = "nagpur-phase-2"
+official_km = 18.7
+km_source = "tmrg-ngp2"
+structure = "elevated"
+stations = [
+  { name = "Khapri", source = "tmrg-ngp2", osm = "node/11368300696", note = "the Orange Line's end station today" },
+  { name = "Eco Park", source = "tmrg-ngp2", between = true },
+  { name = "Metro City", source = "tmrg-ngp2", between = true },
+  { name = "Ashokvan", source = "tmrg-ngp2", between = true },
+  { name = "Dongargaon", source = "tmrg-ngp2", between = true },
+  { name = "Mohgaon", source = "tmrg-ngp2", between = true },
+  { name = "Meghdoot CIDCO", source = "tmrg-ngp2", between = true },
+  { name = "Butibori Police Station", source = "tmrg-ngp2", near = "node/245691842", note = "placed from Butibori on OpenStreetMap" },
+  { name = "Mhada Colony", source = "tmrg-ngp2", unplaced = true, why = "no place of this name near Butibori on OpenStreetMap" },
+  { name = "MIDC KEC", source = "tmrg-ngp2", unplaced = true, why = "no place of this name on OpenStreetMap" },
+  { name = "MIDC-ESR", source = "tmrg-ngp2", unplaced = true, why = "no place of this name on OpenStreetMap" },
+]
+
+[[lines]]
+id = "reach-2"
+name = "Reach 2A and 2B: Automotive Square – Kanhan"
+metro_line = "nagpur-phase-2"
+official_km = 13.0
+km_source = "tmrg-ngp2"
+structure = "elevated"
+stations = [
+  { name = "Automotive Square", source = "tmrg-ngp2", osm = "node/7944685834", note = "the Orange Line's end station today" },
+  { name = "Pili Nadi", source = "tmrg-ngp2", between = true },
+  { name = "Khasara Fata", source = "tmrg-ngp2", between = true },
+  { name = "All India Radio", source = "tmrg-ngp2", near = "node/6192668851" },
+  { name = "Kheri Fata", source = "tmrg-ngp2", between = true },
+  { name = "Lok Vihar", source = "tmrg-ngp2", between = true },
+  { name = "Lekha Nagar", source = "tmrg-ngp2", between = true },
+  { name = "Cantonment", source = "tmrg-ngp2", between = true },
+  { name = "Kamptee Police Station", source = "tmrg-ngp2", near = "node/13921081502" },
+  { name = "Kamptee Municipal Council", source = "tmrg-ngp2", between = true },
+  { name = "Dragon Palace", source = "tmrg-ngp2", near = "way/664385048" },
+  { name = "Golf Club", source = "tmrg-ngp2", between = true },
+  { name = "Kanhan", source = "tmrg-ngp2", near = "node/3090629798", note = "\"Kanhan River\" station in contract C-08; placed from Kanhan town on OpenStreetMap" },
+]
+
+[[lines]]
+id = "reach-3a"
+name = "Reach 3A: Lokmanya Nagar – Hingna"
+metro_line = "nagpur-phase-2"
+official_km = 6.6
+km_source = "tmrg-ngp2"
+structure = "elevated"
+stations = [
+  { name = "Lokmanya Nagar", source = "tmrg-ngp2", osm = "node/11369581746", note = "the Aqua Line's end station today" },
+  { name = "Hingna Mount View", source = "tmrg-ngp2", between = true },
+  { name = "Rajiv Nagar", source = "tmrg-ngp2", between = true },
+  { name = "Wanadongri", source = "tmrg-ngp2", between = true },
+  { name = "APMC", source = "tmrg-ngp2", between = true },
+  { name = "Raipur", source = "tmrg-ngp2", between = true },
+  { name = "Hingna Bus Station", source = "tmrg-ngp2", between = true },
+  { name = "Hingna", source = "tmrg-ngp2", near = "node/2843797216" },
+]
+
+[[lines]]
+id = "reach-4a"
+name = "Reach 4A: Prajapati Nagar – Transport Nagar"
+metro_line = "nagpur-phase-2"
+official_km = 5.5
+km_source = "tmrg-ngp2"
+structure = "elevated"
+stations = [
+  { name = "Prajapati Nagar", source = "tmrg-ngp2", osm = "node/7944687085", note = "the Aqua Line's end station today (\"Prajapati Square\" on The Metro Rail Guy's page)" },
+  { name = "Pardi", source = "tmrg-ngp2", between = true },
+  { name = "Kapsi Khurd", source = "tmrg-ngp2", near = "node/7569457661" },
+  { name = "Transport Nagar", source = "tmrg-ngp2", unplaced = true, why = "no place of this name on OpenStreetMap" },
+]

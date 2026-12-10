@@ -1,0 +1,61 @@
+# Bhubaneswar Metro Phase 1, Biju Patnaik Airport – Trisulia Square, mapped station by station
+# (src/infra_tracker/corridor_mapped.py) under the owner's decision of 10 December 2026 to draw our own routes for the
+# 21 lines the map lacked (#68).
+#
+# Names and order: The Metro Rail Guy's Bhubaneswar Metro page (no official station list in the sources we hold; the
+# project's contracts are cancelled). His page also gives the DPR's length, 26.024 km, the only length we hold.
+# Positions: no station of the line is on OpenStreetMap; each is an estimate at the square, landmark or railway station
+# it is named after, or between its neighbours. Phulapokhari and Trisulia Square are not on OpenStreetMap under any
+# spelling (nor in Odia), so they are left out of the drawing and listed: the line is drawn to Nandankanan only.
+# Line: our estimate along the wide roads a viaduct would follow (dashed); every station is elevated.
+#
+# HELD (publish = false): drawn to Nandankanan the line is 21.2 km against the 26.024 km (-18.6 %), as the last two
+# stations cannot be placed.
+id = "bhubaneswar-metro-lines"
+title = "Bhubaneswar Metro Phase 1, station by station"
+city = "Bhubaneswar"
+area = "bhubaneswar"
+system = "bhubaneswar-metro"
+agency = "The Metro Rail Guy"
+method = "stations"
+names_credit = "The Metro Rail Guy (his Bhubaneswar Metro page)"
+out = "data/corridors/bhubaneswar-metro-lines.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "tmrg-bbs"
+title = "The Metro Rail Guy: Bhubaneswar Metro – Information, Route Map, Fares, Tenders & Updates (page last updated 13 September 2025)"
+date = "2025-09-13"
+url = "https://themetrorailguy.com/bhubaneswar-metro-information-map-updates/"
+tier = "specialist"
+where = "\"Line-1: Trisulia Square – Biju Patnaik Airport\", \"Length: 26.024 km\", \"Type: Elevated\", \"Number of Stations: 20 (19 + 1 future)\", \"Station Names: Biju Patnaik Airport, Capital Hospital, Bapuji Nagar, Bhubaneswar Railway Station, Ram Mandir Square, Vani Vihar, Acharya Vihar Square, Jaydev Vihar Square, Xavier Square, Rail Sadan, District Centre, Damana Square, Patia Square, KIIT Square, Nandan Vihar, Raghunathpur, Nandankanan Zoological Park, Phulapokhari and Trisulia Square\"; packages \"BBC-03: Elevated Viaduct and Six Elevated Stations from Capital Hospital to Acharya Vihar Square\", \"BBC-04: ... Seven Elevated Stations from Acharya Vihar Square to KIIT Square\", \"BBC-05: ... Six Elevated Stations from KIIT Square to Trisulia Square\""
+
+[[lines]]
+id = "phase-1"
+name = "Phase 1: Biju Patnaik Airport – Trisulia Square"
+metro_line = "bhubaneswar-metro-phase-1"
+publish = false     # held: Phulapokhari and Trisulia Square cannot be placed; drawn to Nandankanan the line fails the length check
+official_km = 26.024
+km_source = "tmrg-bbs"
+structure = "elevated"
+stations = [
+  { name = "Biju Patnaik Airport", source = "tmrg-bbs", near = "way/90617075", note = "placed at the airport on OpenStreetMap" },
+  { name = "Capital Hospital", source = "tmrg-bbs", near = "node/293465022", note = "placed at Capital Hospital Square on OpenStreetMap" },
+  { name = "Bapuji Nagar", source = "tmrg-bbs", between = true },
+  { name = "Bhubaneswar Railway Station", source = "tmrg-bbs", near = "node/2669102677" },
+  { name = "Ram Mandir Square", source = "tmrg-bbs", near = "way/305234015", note = "placed from the Ram Mandir on OpenStreetMap" },
+  { name = "Vani Vihar", source = "tmrg-bbs", near = "node/3141329297", note = "placed from the Vani Vihar stop on OpenStreetMap" },
+  { name = "Acharya Vihar Square", source = "tmrg-bbs", near = "node/3141329288" },
+  { name = "Jaydev Vihar Square", source = "tmrg-bbs", near = "node/3141329291" },
+  { name = "Xavier Square", source = "tmrg-bbs", near = "node/2895067339", note = "placed from the Xavier Institute of Management on OpenStreetMap" },
+  { name = "Rail Sadan", source = "tmrg-bbs", between = true },
+  { name = "District Centre", source = "tmrg-bbs", between = true },
+  { name = "Damana Square", source = "tmrg-bbs", between = true },
+  { name = "Patia Square", source = "tmrg-bbs", between = true },
+  { name = "KIIT Square", source = "tmrg-bbs", between = true, note = "no square of this name on OpenStreetMap (KIIT's main gate is 600 m off the road)" },
+  { name = "Nandan Vihar", source = "tmrg-bbs", between = true },
+  { name = "Raghunathpur", source = "tmrg-bbs", between = true },
+  { name = "Nandankanan Zoological Park", source = "tmrg-bbs", near = "node/4556843148" },
+  { name = "Phulapokhari", source = "tmrg-bbs", unplaced = true, why = "no place of this name on OpenStreetMap" },
+  { name = "Trisulia Square", source = "tmrg-bbs", unplaced = true, why = "no place of this name on OpenStreetMap" },
+]

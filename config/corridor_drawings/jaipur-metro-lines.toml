@@ -1,0 +1,51 @@
+# Jaipur Metro Phase 1D, Mansarovar – Ajmer Road, mapped station by station (src/infra_tracker/corridor_mapped.py) under
+# the owner's decision of 10 December 2026 to draw our own routes for the 21 lines the map lacked (#68).
+#
+# Name: The Metro Rail Guy's Jaipur Metro page (one station, "Ajmer Road Chauraha"); Parliament gives the length,
+# 1.35 km. Position: an estimate at the crossing of Ajmer Road and the 200 ft bypass (OpenStreetMap's "200ft Bypass"),
+# where the extension from Mansarovar meets Ajmer Road. Line: the Pink Line's running track already runs 0.58 km west of
+# Mansarovar station; the 1.35 km is drawn from where that track ends (a line end, not a station) to Ajmer Road, our
+# estimate (dashed), elevated.
+#
+# Not here: Phase 2 (Prahladpura – Todi Mod, 36 stations). The Cabinet's release names no station, the DPR linked from
+# The Metro Rail Guy's page is the 2020 one for the older 21-station alignment, and only the first package's ten
+# stations are named anywhere we looked.
+id = "jaipur-metro-lines"
+title = "Jaipur Metro Phase 1D, station by station"
+city = "Jaipur"
+area = "jaipur"
+system = "jaipur-metro"
+agency = "The Metro Rail Guy"
+method = "stations"
+names_credit = "The Metro Rail Guy (his Jaipur Metro page)"
+out = "data/corridors/jaipur-metro-lines.geojson"
+png_dir = "data/corridors/check"
+
+[[sources]]
+id = "ls1943"
+title = "Lok Sabha 18 Unstarred Q.1943 (30 July 2026): Status of Metro Rail Projects"
+date = "2026-07-30"
+url = "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU1943_vmUqd2.pdf?source=lsapps"
+where = "\"Jaipur Metro Phase 1D 1.35\""
+
+[[sources]]
+id = "tmrg-jpr"
+title = "The Metro Rail Guy: Jaipur Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 3 December 2025)"
+date = "2025-12-03"
+url = "https://themetrorailguy.com/jaipur-metro-information-map-updates/"
+tier = "specialist"
+where = "\"Line-1 – Pink Line: Mansarovar to Ajmer Road Chauraha (Phase 1D)\", \"Length: 1.35 km\", \"Type: Elevated\", \"Number of Stations: 1\", \"Station Names: Ajmer Road Chauraha\""
+
+[[lines]]
+id = "1d"
+name = "Phase 1D: Mansarovar – Ajmer Road"
+metro_line = "jmrc-pink-ext-1d"
+official_km = 1.35
+km_source = "ls1943"
+# the Pink Line's running track west of Mansarovar (one track): only its end is used, where the extension begins
+osm_ways = [872691902]
+structure = "elevated"
+stations = [
+  { name = "end of the running track west of Mansarovar", role = "end", source = ["tmrg-jpr", "ls1943"], at_way_end = 872691902, way_node = "last", note = "where OpenStreetMap's Pink Line track beyond Mansarovar station ends: the extension to Ajmer Road starts there" },
+  { name = "Ajmer Road Chauraha", source = "tmrg-jpr", near = "node/6968230698", note = "placed at the crossing of Ajmer Road and the 200 ft bypass (OpenStreetMap's \"200ft Bypass\")" },
+]

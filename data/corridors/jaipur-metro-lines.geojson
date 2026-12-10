@@ -1,0 +1,61 @@
+{
+ "type": "FeatureCollection",
+ "attribution": "Map data © OpenStreetMap contributors",
+ "licence": "ODbL 1.0 (OpenStreetMap); station names from the official documents cited per station",
+ "estimated": true,
+ "method": "stations",
+ "spec": "config/corridor_drawings/jaipur-metro-lines.toml",
+ "names_credit": "The Metro Rail Guy (his Jaipur Metro page)",
+ "lines": [
+  {
+   "id": "1d",
+   "metro_line": "jmrc-pink-ext-1d",
+   "name": "Phase 1D: Mansarovar – Ajmer Road",
+   "official_km": 1.35,
+   "km_source": [
+    "ls1943"
+   ],
+   "drawn_km": 1.37,
+   "diff_pct": 1.5,
+   "check": "ok",
+   "km_by_kind": {
+    "estimate": 1.37
+   },
+   "gaps": [],
+   "osm_missing": [],
+   "chainage_checks": [],
+   "stations": [
+    {
+     "order": null,
+     "name": "end of the running track west of Mansarovar",
+     "role": "end",
+     "name_source": [
+      "tmrg-jpr",
+      "ls1943"
+     ],
+     "position_source": "estimate: where OpenStreetMap way 872691902 ends (the line as its contributors map it ends there)",
+     "confidence": "estimate",
+     "chainage_km": 0.0,
+     "off_line_m": 0
+    },
+    {
+     "order": 1,
+     "name": "Ajmer Road Chauraha",
+     "role": "station",
+     "name_source": [
+      "tmrg-jpr"
+     ],
+     "position_source": "estimate: near OpenStreetMap node/6968230698 (“200ft Bypass”, place=locality)",
+     "confidence": "estimate",
+     "chainage_km": 1.366,
+     "off_line_m": 0
+    }
+   ]
+  }
+ ],
+ "features": [
+{"type":"Feature","geometry":{"type":"LineString","coordinates":[[75.7444529,26.8793799],[75.7444896,26.8793481],[75.7441563,26.8793683],[75.7439766,26.8793792],[75.7437791,26.8793965],[75.7436574,26.8794072],[75.7435374,26.8794229],[75.7434418,26.8794414],[75.7433287,26.8794764],[75.7432041,26.879585],[75.7430513,26.8797581],[75.7428017,26.8800896],[75.7427094,26.8802188],[75.742144,26.8810096],[75.7408458,26.8827752],[75.7401918,26.8836675],[75.7398519,26.8842106],[75.7398001,26.8842899],[75.7389348,26.8856296],[75.7380063,26.8870354],[75.737429,26.8878908],[75.7372856,26.8880959],[75.7370346,26.888462],[75.7369017,26.8886589],[75.73679,26.8888254],[75.7367193,26.8889323],[75.7368021,26.8889511]]},"properties":{"metro_line":"jmrc-pink-ext-1d","line":"1d","agency":"The Metro Rail Guy","corridor":"jaipur-metro-lines","corridor_name":"Phase 1D: Mansarovar – Ajmer Road","feature":"segment","piece":1,"kind":"estimate","from":"end of the running track west of Mansarovar","to":"Ajmer Road Chauraha","source":"our estimate","structure":"elevated","estimated":true,"basis":"estimate","drawn_km":1.37}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[75.7444529,26.8793799]},"properties":{"metro_line":"jmrc-pink-ext-1d","line":"1d","agency":"The Metro Rail Guy","corridor":"jaipur-metro-lines","corridor_name":"Phase 1D: Mansarovar – Ajmer Road","feature":"mark","id":"end-end of the running track west of Mansarovar","kind":"end","name":"end of the running track west of Mansarovar","source":[{"id":"tmrg-jpr","title":"The Metro Rail Guy: Jaipur Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 3 December 2025)","url":"https://themetrorailguy.com/jaipur-metro-information-map-updates/"},{"id":"ls1943","title":"Lok Sabha 18 Unstarred Q.1943 (30 July 2026): Status of Metro Rail Projects","url":"https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU1943_vmUqd2.pdf?source=lsapps"}],"position_source":"estimate: where OpenStreetMap way 872691902 ends (the line as its contributors map it ends there)","chainage_km":0.0,"on_line":true,"note":"where OpenStreetMap's Pink Line track beyond Mansarovar station ends: the extension to Ajmer Road starts there"}},
+{"type":"Feature","geometry":{"type":"Point","coordinates":[75.7368021,26.8889511]},"properties":{"metro_line":"jmrc-pink-ext-1d","line":"1d","agency":"The Metro Rail Guy","corridor":"jaipur-metro-lines","corridor_name":"Phase 1D: Mansarovar – Ajmer Road","feature":"station","name":"Ajmer Road Chauraha","order":1,"name_source":[{"id":"tmrg-jpr","title":"The Metro Rail Guy: Jaipur Metro – Information, Route Maps, Fares, Tenders & Updates (page last updated 3 December 2025)","url":"https://themetrorailguy.com/jaipur-metro-information-map-updates/"}],"position_source":"estimate: near OpenStreetMap node/6968230698 (“200ft Bypass”, place=locality)","confidence":"estimate","chainage_km":1.366,"interchange":[],"note":"placed at the crossing of Ajmer Road and the 200 ft bypass (OpenStreetMap's \"200ft Bypass\")"}}
+ ]
+}

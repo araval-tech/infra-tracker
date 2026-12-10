@@ -219,8 +219,16 @@ def _ramp_icon(x, y) -> str:
 
 
 # ------------------------------------------------------------------------------------------------ the picture
+STORY = "#c2410c"   # a news story's own lines (the news maps' "This story" orange, news_pictures.C["accent"])
+MUTED = "#9aa09a"   # the running lines behind a news story: grey, so only the story stands out
+
+
 def package_picture(fc: dict, ctx: dict, line_id: str, package: str | None = None, w: int | None = None,
-                    h: int | None = None, credit_names: str | None = None) -> str:
+                    h: int | None = None, credit_names: str | None = None, colour: str | None = None,
+                    muted_context: bool = False) -> str:
+    """One style-v2 picture of a drawn line (or one package of it). For a news story (`muted_context`), the story's
+    lines take `colour` and the running lines behind them are grey with a legend, so only the story stands out
+    (owner, 10-Dec-2026: "when the news is talking about phase 3, why are other phases also highlighted")."""
     feats = [f for f in fc["features"] if f["properties"].get("line") == line_id]
     segs = [f for f in feats if f["properties"]["feature"] == "segment"]
     stations = [f for f in feats if f["properties"]["feature"] == "station"]
@@ -228,7 +236,7 @@ def package_picture(fc: dict, ctx: dict, line_id: str, package: str | None = Non
     pk = next((f for f in feats if f["properties"]["feature"] == "package" and f["properties"]["code"] == package),
               None) if package else None
     summary = next(s for s in fc["lines"] if s["id"] == line_id)
-    col = line_colour(summary.get("name"))
+    col = colour or line_colour(summary.get("name"))
     focus = pk["geometry"]["coordinates"] if pk else [c for f in segs for c in f["geometry"]["coordinates"]]
     box = _grow(_bbox([focus]), 0.45 if pk else 0.9)
     # enough context to orient: the nearest running metro station (or the strongest landmark) within 2.5 km
@@ -251,7 +259,12 @@ def package_picture(fc: dict, ctx: dict, line_id: str, package: str | None = Non
     # running metro lines, in their colours, with their stations
     metro = ctx.get("metro") or {}
     for mcol, _name, coords in metro.get("lines") or []:
-        if v.hits(coords):
+        if v.hits(coords) and muted_context:
+            d = v.path(coords)
+            body.append(f'<path d="{d}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" '
+                        f'stroke-linejoin="round" opacity="0.8"/><path d="{d}" fill="none" stroke="{MUTED}" '
+                        f'stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>')
+        elif v.hits(coords):
             d = v.path(coords)
             body.append(f'<path d="{d}" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" '
                         f'stroke-linejoin="round"/><path d="{d}" fill="none" stroke="#2b2f33" stroke-width="6.6" '
@@ -315,6 +328,8 @@ def package_picture(fc: dict, ctx: dict, line_id: str, package: str | None = Non
     lab.boxes.append((0, 0, 470, 58))                 # the title chip
     lab.boxes.append((0, h - 30, w, h))               # the credit strip
     lab.boxes.append((0, h - 58, 170, h))             # the scale
+    if muted_context:
+        lab.boxes.append((0, h - 120, 200, h - 50))   # the legend
     # labels, most important first: our stations, the ramp, the running stations, landmarks, places, roads
     names, dots = [], []
     for f in sorted(shown, key=lambda f: 0 if (in_pkg is None or f["properties"]["name"] in in_pkg) else 1):
@@ -332,8 +347,11 @@ def package_picture(fc: dict, ctx: dict, line_id: str, package: str | None = Non
     for nm, x, y in mst:
         if nm.lower() in own:
             continue
-        mdots.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5.4" fill="#fff" stroke="#3b3f45" stroke-width="2.2"/>')
-        names.append(_label2(lab, x, y, nm, "", 13, 650, "#3b3f45", 9))
+        ring = MUTED if muted_context else "#3b3f45"
+        mdots.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{4.6 if muted_context else 5.4}" fill="#fff" '
+                     f'stroke="{ring}" stroke-width="2.2"/>')
+        names.append(_label2(lab, x, y, nm, "", 12.5 if muted_context else 13, 600 if muted_context else 650,
+                             "#6b706a" if muted_context else "#3b3f45", 9))
     icons = []
     local = (ctx.get("local_names") or {})
     marks_left = LANDMARKS_SHOWN
@@ -392,9 +410,17 @@ def package_picture(fc: dict, ctx: dict, line_id: str, package: str | None = Non
               f'<text x="{w - 12}" y="{h - 8}" text-anchor="end" font-size="11.5" fill="{C["muted"]}">'
               f'Map data © OpenStreetMap contributors · station names: {esc(credit_names or fc.get("names_credit") or "official documents")}'
               f' · Kaam Chalu Hai</text>' + _scale2(v, 14, h - 38))
+    legend = ""
+    if muted_context:   # what the two colours mean, above the scale
+        ly = h - 112
+        legend = (f'<rect x="14" y="{ly}" width="178" height="58" rx="8" fill="{C["chip"]}" stroke="{C["chip_rule"]}"/>'
+                  f'<path d="M28,{ly + 19}h30" stroke="{col}" stroke-width="7" stroke-linecap="round"/>'
+                  f'<text x="68" y="{ly + 24}" font-size="14" font-weight="700" fill="{C["ink"]}">This story</text>'
+                  f'<path d="M28,{ly + 41}h30" stroke="{MUTED}" stroke-width="4" stroke-linecap="round"/>'
+                  f'<text x="68" y="{ly + 46}" font-size="14" fill="{C["ink"]}">Running lines</text>')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
             f'font-family="{FONT}">' + "".join(body) + "".join(mdots) + "".join(icons) + "".join(dots)
-            + "".join(roads) + "".join(n for n in names if n) + chip + credit + "</svg>")
+            + "".join(roads) + "".join(n for n in names if n) + chip + legend + credit + "</svg>")
 
 
 def _clip(coords: list, pkg: list) -> list:
@@ -599,11 +625,11 @@ def story_picture(line_ids: list[str], context_dir: Path, packages: set[str] | N
     if len(codes) == 1:
         ml, code = codes[0]
         feats = own(ml)
-        svg = package_picture(drawings[ml][0], ctx[ml], drawings[ml][1], code)
+        svg = package_picture(drawings[ml][0], ctx[ml], drawings[ml][1], code, colour=STORY, muted_context=True)
     elif len(have) == 1:
         ml = have[0]
         feats = own(ml)
-        svg = package_picture(drawings[ml][0], ctx[ml], drawings[ml][1], None)
+        svg = package_picture(drawings[ml][0], ctx[ml], drawings[ml][1], None, colour=STORY, muted_context=True)
     else:
         feats, named = [], set()
         for ml in have:
@@ -618,7 +644,8 @@ def story_picture(line_ids: list[str], context_dir: Path, packages: set[str] | N
         fc0 = drawings[have[0]][0]
         fc = {"lines": [{"id": "story", "metro_line": "story", "name": title or "The story's lines"}],
               "features": feats, "names_credit": fc0.get("names_credit")}
-        svg = package_picture(fc, _merged_context([ctx[ml] for ml in have]), "story", None)
+        svg = package_picture(fc, _merged_context([ctx[ml] for ml in have]), "story", None, colour=STORY,
+                              muted_context=True)
     key = hashlib.sha256(svg.encode("utf-8")).hexdigest()[:32]
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     png = CACHE_DIR / f"{key}.png"

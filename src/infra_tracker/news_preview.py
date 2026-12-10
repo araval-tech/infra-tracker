@@ -266,9 +266,9 @@ def _line_map(ctx: Ctx, story: dict, article: dict) -> dict | None:
         return None
     if not pic:
         return None
-    cap = ("Map: Kaam Chalu Hai. The line as we mapped it, station by station"
+    cap = ("Map: Kaam Chalu Hai. The story's lines in orange, as we mapped them station by station"
            + (" (dashed: our estimate, not the official alignment)" if pic["estimate"] else "")
-           + ". Map data © OpenStreetMap contributors.")
+           + "; the lines already running in grey. Map data © OpenStreetMap contributors.")
     return {"png": pic["png"], "w": pic["w"], "h": pic["h"], "caption": cap}
 
 

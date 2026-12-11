@@ -17,7 +17,7 @@ What counts as a story (thresholds in config/news.toml [detect]); one story per 
                    (>= extension_min_cr or a metro / rail tender); one story per tender (a later extension supersedes
                    the draft)
   bids_closed      the bid deadline of big works passed in the window: one story per project phase (a metro phase's
-                   packages together), total estimate >= bids_closed_min_cr
+                   packages together), total estimate >= bids_closed_min_cr; only from a portal read after the deadline
   lowest_bidder    a company's filing: it is the lowest bidder (L1), with the quoted price (>= award_min_cr)
   award            a letter of award: a company's filing or NHAI's award list, with the value (>= award_min_cr)
   cost_revised     a project's cost changed by >= cost_min_pct in a comparable figure (the change feed)
@@ -702,12 +702,24 @@ def _phase_of(ctx: Ctx, pid: str | None) -> tuple[str, str] | None:
     return (f"corridor:{c['id']}", c.get("name") or c["id"]) if c.get("id") else None
 
 
+def _portals_read(ctx: Ctx) -> dict[str, str]:
+    """The day each tender portal's list was last read (tenders/index.json portals[].last_read)."""
+    idx = ctx.files.get("tenders/index.json") or {}
+    return {p["key"]: p["last_read"] for p in idx.get("portals") or [] if p.get("key") and p.get("last_read")}
+
+
 def d_bids_closed(ctx: Ctx) -> list[Story]:
     groups: dict[str, list[dict]] = {}
     names: dict[str, str] = {}
+    read = _portals_read(ctx)
     for r in _tender_rows(ctx):
         due = iso10(r.get("closing_current") or r.get("closing_original"))
         if not due or len(due) != 10 or not ctx.in_window(due) or r.get("kind") != "works":
+            continue
+        # the deadline we hold is only the last one we read: a portal not read after it (CPPP behind a captcha since
+        # 28-Nov-2026) may have extended it again, as NHAI did 6 to 8 times on the Nashik-Solapur packages
+        if (read.get(r.get("portal")) or "") <= due:
+            ctx.skip("bids_closed: the portal was not read after the deadline")
             continue
         detail = ctx.files.get(f"tenders/d/{r['id']}.json") or {}
         kind = _tender_kind(r, detail)

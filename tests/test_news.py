@@ -541,3 +541,21 @@ def test_metro_story_leads_with_the_style2_line_map(tmp_path, monkeypatch):
     assert "dashed: our estimate" in pics["line_map"]["caption"]
     html = news_preview.figure(pics["line_map"])
     assert html.startswith("<figure><img") and "data:image/png;base64," in html
+
+
+def test_bids_closed_only_from_a_portal_read_after_the_deadline(tmp_path):
+    d = tmp_path / "data"
+    (d / "tenders").mkdir(parents=True)
+    (d / "tenders" / "index.json").write_text(json.dumps({"portals": [
+        {"key": "cppp", "last_read": "2026-11-28"}, {"key": "nhai_web", "last_read": "2026-12-11"}]}))
+    row = {"org": "National Highways Authority of India", "sector": "road", "kind": "works", "published": "2026-05-09",
+           "closing_original": "2026-07-08T11:00", "closing_current": "2026-12-10T11:00",
+           "est_cost_inr": 90303800000, "est_cost_basis": "tender_value", "est_cost_is_estimate": False}
+    rows = [{**row, "id": "cppp-1", "portal": "cppp", "title": "Construction of 6-lane highway from A km 290 to B km 512"},
+            {**row, "id": "nhai-1", "portal": "nhai_web", "title": "Construction of 4-lane highway from C km 10 to D km 60"}]
+    (d / "tenders" / "maharashtra.json").write_text(json.dumps({"rows": rows}))
+    ctx = N.Ctx(d, None, date(2026, 12, 11), cfg={"detect": dict(N.DEFAULTS), "official_hosts": []})
+    st = N.detect(ctx, only=["bids_closed"])
+    # CPPP was last read on 28 November: its 10 December deadline may have moved since, so no story
+    assert [s.subject for s in st] == ["bids_closed:tender:nhai-1"]
+    assert ctx.skipped["bids_closed: the portal was not read after the deadline"] == 1

@@ -64,12 +64,26 @@ the checkout's commit) and `data/`. On the release `data-latest`:
 |---|---|
 | `site-data-<UTC time>.tar.zst` | a bundle; the newest three are kept |
 | `site-data.json` | the pointer: the newest bundle's name, sha256, size, export time, contract version |
+| `site-pictures-<sha12>.tar` | the drawn pictures of the highway, corridor and rail cards (contract 2.44, about 4,500 WebP files), apart from the daily bundle; the newest two are kept |
+| `site-pictures.json` | its pointer: the bundle's name, sha256, size, manifest hash, file count |
 
 The bundle is uploaded under its own new name, GitHub's copy is checked (fully uploaded, same size, same sha256
 digest), and only then is the pointer replaced. A reader follows the pointer, so it never sees a half-uploaded bundle;
 the pointer itself is missing for about a second while `gh` replaces it, which the reader retries through. Older
 bundles are deleted only after the pointer has moved on, so a reader that read the previous pointer still finds its
 bundle.
+
+**The pictures** (`data/projects/*.webp`, `data/rail/projects/*.webp`: about 300 MB that do not compress) are left
+out of the daily bundle, which stays about 13 MB. `publish-data.sh` lists them in a manifest (path, size, sha256) and,
+only when the manifest's hash differs from the one `site-pictures.json` names, packs them as an uncompressed
+`site-pictures-<first 12 of that hash>.tar` (fixed owners and times: the same pictures make the same file) and uploads
+it before the data bundle, with the same upload, check, then pointer order. Most days nothing is uploaded. A failed
+pictures upload is a warning; the data still goes out. A page whose card names a picture the pictures bundle does not
+hold shows none (`app/scripts/prepare-views.mjs`, `pictureOf`). `fetch-data.mjs` fetches the pictures after the data:
+from `app/.cache/site-pictures` when that holds the pointer's bundle, else downloaded and checked there (the bundle's
+sha256 and size, then every file against the manifest), then linked into `app/public/data`. The CI and Deploy
+workflows keep `app/.cache/site-pictures` in the Actions cache under the bundle's sha256 (`fetch-data.mjs
+--pictures-sha`), so a runner downloads the pictures only on the day they changed.
 
 `app/scripts/fetch-data.mjs` (`npm run data:fetch` in `app/`) downloads the pointer's bundle, checks its sha256 and
 file count, and swaps it into `app/public/data` (it refuses to replace a folder it did not write, such as a real local

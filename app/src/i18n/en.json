@@ -3792,5 +3792,16 @@
       "asof": "Data as of {date}",
       "links": "About this site"
     }
+  },
+  "picture": {
+    "title": "The route, drawn",
+    "alt": "Map of {name}: the route with the towns, roads, rivers and railways around it",
+    "open": "Open the full-size picture",
+    "caption": {
+      "nhai": "Drawn from NHAI's published route. Towns, roads, rivers and railways from OpenStreetMap.",
+      "approximate": "An approximate line, not the alignment: no route is published. Towns, roads and rivers from OpenStreetMap.",
+      "osm_rail": "Drawn along the railway as OpenStreetMap maps it, between the stations the project names. Stations from OpenStreetMap.",
+      "straight": "A straight line between the end stations: the alignment is not published. Towns and roads from OpenStreetMap."
+    }
   }
 }

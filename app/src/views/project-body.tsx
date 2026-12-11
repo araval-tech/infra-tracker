@@ -44,6 +44,7 @@ import {titleOf} from '@/lib/titles';
 import {BName} from '@/components/lang/official';
 import type {NewsRow} from '@/lib/news-types';
 import {InTheNews} from '@/components/news/in-the-news';
+import {RoutePicture} from '@/components/project/route-picture';
 /** a label inside a sentence: its first letter in lower case (scripts without case are unchanged) */
 const lower = (x: string) => x.charAt(0).toLowerCase() + x.slice(1);
 
@@ -178,6 +179,8 @@ export default function ProjectBody({m, t}: {m: ProjectModel; t: T}) {
         }
         map={mapGeom ? <ProjectLive geometry={mapGeom} bbox={mapBox} approximate={approximate} name={name} fill={fill} /> : null}
       >
+        {/* the route drawn with the towns, roads and rivers around it (contract 2.44) */}
+        <RoutePicture pic={p.picture} name={name} t={t} />
         {/* 3. observed: the work done, drawn along the route */}
         {fill && caption ? (
           <Section id="s-work" title={t('w2p.fill.title')} className="w2-work">

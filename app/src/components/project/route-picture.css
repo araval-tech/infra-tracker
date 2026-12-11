@@ -1,0 +1,5 @@
+/* the drawn route picture (route-picture.tsx): the whole picture in view, never taller than most of the screen */
+.rp-fig { margin: 0; }
+.rp-img { display: block; border-radius: var(--radius, 8px); border: 1px solid var(--line); background: var(--surface-2); overflow: hidden; }
+.rp-img img { display: block; margin: 0 auto; max-width: 100%; width: auto; height: auto; max-height: min(78vh, 760px); }
+.rp-fig figcaption { font-size: 14px; color: var(--muted); margin-top: 6px; line-height: 1.45; }

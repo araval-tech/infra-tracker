@@ -643,6 +643,9 @@ li[data-k='late'] .f-hist-note { color: var(--late-text); font-weight: 600; }
     width: 100%; margin: calc(var(--band) - var(--lap)) 0 0; padding-bottom: calc(var(--tab-h) + 6px); min-height: calc(100svh - var(--band));
     border-inline: 0; border-bottom: 0; border-radius: calc(var(--r-sheet) + 6px) calc(var(--r-sheet) + 6px) 0 0;
     box-shadow: 0 -14px 30px -18px rgb(0 0 0 / 0.45);
+    /* opaque: the fixed map under the sheet keeps its legend chip and zoom buttons at the top of the window, and the
+       sheet's 98.5% let them show faintly through whatever text scrolled over them (12-Dec-2026) */
+    background: var(--sheet-solid);
   }
   /* a grab handle: the sheet can be pulled up (it is the page's own scroll) */
   .frame:has(.map-slot, .f-map, .w2-mapcol):not(:has([data-w2='hub']))::before {

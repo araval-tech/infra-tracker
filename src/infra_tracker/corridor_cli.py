@@ -1,4 +1,5 @@
-"""tracker corridors osm-extract | draw: estimated alignments for tendered lines (corridor_osm.py, corridor_draw.py).
+"""tracker corridors osm-extract | draw | national-context | route-pictures: estimated alignments for tendered lines
+(corridor_osm.py, corridor_draw.py) and the highway and rail pictures (picture_context.py, route_pictures.py).
 
     uv run --frozen tracker corridors osm-extract data/osm/gujarat-latest.osm.pbf --area ahmedabad
     uv run --frozen tracker corridors draw config/corridor_drawings/ahmedabad-phase3.toml
@@ -325,3 +326,36 @@ def propose_cmd(area: str = typer.Argument(..., help="an area of corridor_osm.CI
     typer.echo("ways: " + ", ".join(f"{w['id']} ({w['railway']}, {w['km']} km, {w['hits']} stations"
                                     f"{', tunnel' if w['tunnel'] else ''}{', ' + w['name'] if w['name'] else ''})"
                                     for w in res["ways"]))
+
+
+@app.command("national-context")
+def national_context_cmd(pbf: Path = typer.Argument(..., help="the country extract (*.osm.pbf) on disk"),
+                         out: Optional[Path] = typer.Option(None, help="file to write (default data/osm/national/context.json.gz)")):
+    """The country's OpenStreetMap context for the highway and rail pictures (picture_context.py; ~3 minutes)."""
+    from . import picture_context as PC
+    res = PC.extract(pbf, out)
+    typer.echo(f"{res['out']}: {res['places']} places, {res['roads']} roads, {res['rail_edges']} railway edges, "
+               f"{res['stations']} stations, {res['bytes'] / 1e6:.1f} MB")
+
+
+@app.command("route-pictures")
+def route_pictures_cmd(ids: list[str] = typer.Argument(None, help="card ids (projects/ or rail/projects/); none: all"),
+                       export_dir: Path = typer.Option(config.CITIZEN_OUT, help="the citizen export to read"),
+                       out: Path = typer.Option(config.DATA_DIR / "corridors" / "check" / "route-pictures",
+                                                help="folder for the PNGs (the export is not written)")):
+    """Owner-check copies of the highway, corridor and rail pictures (route_pictures.py) from an existing export,
+    without writing the export: what the next citizen export will attach."""
+    import json
+    from . import route_pictures as RP
+    files = {}
+    for sub in ("projects", "rail/projects"):
+        for f in sorted((export_dir / sub).glob("*.json")):
+            files[f"{sub}/{f.name}"] = json.loads(f.read_text(encoding="utf-8"))
+    stats = RP.attach(files, only=set(ids) if ids else None, log=typer.echo)
+    out.mkdir(parents=True, exist_ok=True)
+    n = 0
+    for rel, v in files.items():
+        if rel.endswith(".png"):
+            (out / Path(rel).name).write_bytes(v)
+            n += 1
+    typer.echo(f"{n} pictures in {out}: {stats}")

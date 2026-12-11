@@ -190,7 +190,8 @@ h2 { font-weight: var(--head-weight); }
   .lm-home {
     --band: 53svh;
     position: relative; margin-top: calc(var(--band) - var(--lap)); padding-bottom: calc(var(--tab-h) + 6px); min-height: calc(100svh - var(--band));
-    background: var(--sheet-bg); border-top: 1px solid var(--sheet-edge); border-radius: calc(var(--r-sheet) + 6px) calc(var(--r-sheet) + 6px) 0 0;
+    /* opaque, as the other pages' sheets on phones (components/frame/frame.css): the map's overlays never show through */
+    background: var(--sheet-solid); border-top: 1px solid var(--sheet-edge); border-radius: calc(var(--r-sheet) + 6px) calc(var(--r-sheet) + 6px) 0 0;
     box-shadow: 0 -14px 30px -18px rgb(0 0 0 / 0.45);
   }
   .lm-home::before { content: ''; display: block; width: 40px; height: 4px; margin: 8px auto 0; border-radius: 2px; background: var(--line-strong); }

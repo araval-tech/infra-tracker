@@ -611,7 +611,7 @@ def remove_stale(out_dir, files: dict) -> int:
     from pathlib import Path
     keep = {Path(rel).name for rel in files if rel.startswith(f"{DIR}/projects/")}
     n = 0
-    for pattern in ("*.json", "*.png"):   # 2.44: a card's picture (route_pictures.py) goes with it
+    for pattern in ("*.json", "*.webp", "*.png"):   # 2.44: a card's picture (route_pictures.py) goes with it
         for p in (Path(out_dir) / DIR / "projects").glob(pattern):
             if p.name not in keep:
                 p.unlink()

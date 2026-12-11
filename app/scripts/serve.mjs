@@ -9,7 +9,7 @@ const port = Number(process.argv[3] ?? 4173);
 const base = (process.env.BASE_PATH ?? '').replace(/\/$/, '');
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
-  '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.geojson': 'application/geo+json',
+  '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.geojson': 'application/geo+json',
   '.pmtiles': 'application/octet-stream', '': 'text/plain; charset=utf-8', '.md': 'text/markdown; charset=utf-8', '.ico': 'image/x-icon',
 };
 createServer((req, res) => {

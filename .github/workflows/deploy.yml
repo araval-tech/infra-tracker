@@ -93,6 +93,17 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - name: Install (package-lock.json)
         run: npm ci --no-audit --no-fund
+      # the drawn pictures (contract 2.44) come in their own bundle, refreshed only when they change: the runner keeps
+      # them in the Actions cache under the bundle's sha256 and downloads them only when that changed
+      - name: Find the pictures bundle (release data-latest)
+        id: pictures
+        run: echo "sha=$(node scripts/fetch-data.mjs --pictures-sha)" >> "$GITHUB_OUTPUT"
+      - name: Restore the pictures (cached by the bundle's sha256)
+        if: ${{ steps.pictures.outputs.sha != 'none' }}
+        uses: actions/cache@v6
+        with:
+          path: app/.cache/site-pictures
+          key: site-pictures-${{ steps.pictures.outputs.sha }}
       - name: Download the data bundle (release data-latest; refuses one over MAX_DATA_AGE_DAYS)
         run: node scripts/fetch-data.mjs --max-age-days="$MAX_DATA_AGE_DAYS"
       # share cards (app/.cache/og, keyed by content): about 2,400 PNGs; a cold cache renders them all (docs/deploy.md)
@@ -201,6 +212,17 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - name: Install (package-lock.json)
         run: npm ci --no-audit --no-fund
+      # the drawn pictures (contract 2.44) come in their own bundle, refreshed only when they change: the runner keeps
+      # them in the Actions cache under the bundle's sha256 and downloads them only when that changed
+      - name: Find the pictures bundle (release data-latest)
+        id: pictures
+        run: echo "sha=$(node scripts/fetch-data.mjs --pictures-sha)" >> "$GITHUB_OUTPUT"
+      - name: Restore the pictures (cached by the bundle's sha256)
+        if: ${{ steps.pictures.outputs.sha != 'none' }}
+        uses: actions/cache@v6
+        with:
+          path: app/.cache/site-pictures
+          key: site-pictures-${{ steps.pictures.outputs.sha }}
       - name: Download the data bundle (release data-latest; refuses one over MAX_DATA_AGE_DAYS)
         run: node scripts/fetch-data.mjs --max-age-days="$MAX_DATA_AGE_DAYS"
       - name: Restore the share-card cache

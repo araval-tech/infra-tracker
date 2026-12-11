@@ -690,7 +690,7 @@ function buildBackend() {
       as_of: AS_OF,
       details: `data/projects/${c.id}.json`,
       // contract 2.44: the drawn picture of the route (data/projects/<id>.png), when the export made one
-      picture: pictureOf(c),
+      picture: pictureOf(c, src.dir),
       unit: bm(c.plain?.who?.unit),
       contractor: companyName(c.facts?.contractor),
     };

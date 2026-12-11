@@ -64,7 +64,7 @@ export type Geometry =
   | {type: 'Point'; coordinates: number[]};
 
 /** The drawn picture of a highway package, corridor or rail project (contract 2.44, backend route_pictures.py): the
- *  data path of its PNG, its size, and what the line is drawn from (nhai | approximate | osm_rail | straight). */
+ *  data path of its WebP, its size, and what the line is drawn from (nhai | approximate | osm_rail | straight). */
 export type RoutePic = {src: string; w: number; h: number; basis: string};
 
 export type ProjectView = {

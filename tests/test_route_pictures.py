@@ -206,9 +206,10 @@ def test_rail_pictures(tmp_path):
 
 
 def _fake_png(svg: str, dest) -> bool:
+    """what a renderer makes of an SVG: a PNG of its size (a flat colour; the drawing is tested on the SVG)"""
+    from PIL import Image
     m = re.search(r'width="(\d+)" height="(\d+)"', svg)
-    w, h = int(m.group(1)), int(m.group(2))
-    dest.write_bytes(b"\x89PNG\r\n\x1a\n" + b"\x00\x00\x00\rIHDR" + w.to_bytes(4, "big") + h.to_bytes(4, "big") + b"x")
+    Image.new("RGB", (int(m.group(1)), int(m.group(2))), "#f3efe6").save(dest, "PNG")
     return True
 
 
@@ -216,7 +217,8 @@ def test_attach_in_the_export_and_the_cache(tmp_path, monkeypatch):
     ctx_path = _context(tmp_path)
     monkeypatch.setattr(RP, "CACHE_DIR", tmp_path / "cache")
     drawn = []
-    monkeypatch.setattr(RP.S2, "to_png", lambda svg, dest: drawn.append(1) or _fake_png(svg, dest))
+    from infra_tracker import corridor_pictures
+    monkeypatch.setattr(corridor_pictures, "svg_to_png", lambda svg, dest: drawn.append(1) or _fake_png(svg, dest))
     a, b, cor = _corridor()
     rail = {"id": "rail-x-alpha-charlie-doubling", "name": "Alpha – Charlie doubling",
             "facts": {"kind": "doubling", "length_km": 20}}
@@ -227,30 +229,36 @@ def test_attach_in_the_export_and_the_cache(tmp_path, monkeypatch):
     stats = RP.attach(files, context_path=ctx_path, workers=2, log=lambda m: None)
     assert stats["highway"] == 2 and stats["corridor"] == 1 and stats["rail"] == 1 and stats["rail_routed"] == 1
     assert stats["no_route"] == 1 and len(drawn) == 4
-    assert b["picture"] == {"path": "projects/nhai-b.png", "w": 1200, "h": 760, "basis": "nhai"}
+    assert b["picture"] == {"path": "projects/nhai-b.webp", "w": 1200, "h": 760, "basis": "nhai"}
     assert rail["picture"]["basis"] == "osm_rail" and "picture" not in nothing
-    assert files["rail/projects/rail-x-alpha-charlie-doubling.png"].startswith(b"\x89PNG")
+    pic = files["rail/projects/rail-x-alpha-charlie-doubling.webp"]
+    assert pic[:4] == b"RIFF" and pic[8:12] == b"WEBP"                     # WebP, not the metro pictures' PNG
     # the next day: the same cards draw nothing, every picture from the cache, the same bytes
     files2 = {k: (json.loads(json.dumps({x: y for x, y in v.items() if x != "picture"})) if isinstance(v, dict) else v)
               for k, v in files.items() if k.endswith(".json")}
     stats2 = RP.attach(files2, context_path=ctx_path, workers=2, log=lambda m: None)
     assert len(drawn) == 4 and stats2["cached"] == 4 and stats2["no_route"] == 1
-    assert files2["projects/nhai-b.png"] == files["projects/nhai-b.png"]
+    assert files2["projects/nhai-b.webp"] == files["projects/nhai-b.webp"]
     # no national context: nothing attached, nothing fails
     files3 = {"projects/nhai-a.json": _corridor()[0]}
     assert RP.attach(files3, context_path=tmp_path / "missing.json.gz", log=lambda m: None)["highway"] == 0
     assert "picture" not in files3["projects/nhai-a.json"]
 
 
+def _webp(dest, w=3, h=2):
+    from PIL import Image
+    Image.new("RGB", (w, h), "#ffffff").save(dest, "WEBP", quality=85, method=6)
+
+
 def test_check_finds_a_picture_without_its_card(tmp_path):
     (tmp_path / "projects").mkdir()
-    (tmp_path / "projects" / "a.json").write_text(json.dumps({"picture": {"path": "projects/a.png", "w": 3, "h": 2}}))
-    _fake_png('width="3" height="2"', tmp_path / "projects" / "a.png")
+    (tmp_path / "projects" / "a.json").write_text(json.dumps({"picture": {"path": "projects/a.webp", "w": 3, "h": 2}}))
+    _webp(tmp_path / "projects" / "a.webp")
     assert RP.check(tmp_path) == []
-    _fake_png('width="3" height="2"', tmp_path / "projects" / "gone.png")
+    _webp(tmp_path / "projects" / "gone.webp")
     assert any("without a card" in e for e in RP.check(tmp_path))
-    (tmp_path / "projects" / "gone.png").unlink()
-    (tmp_path / "projects" / "a.json").write_text(json.dumps({"picture": {"path": "projects/a.png", "w": 9, "h": 2}}))
+    (tmp_path / "projects" / "gone.webp").unlink()
+    (tmp_path / "projects" / "a.json").write_text(json.dumps({"picture": {"path": "projects/a.webp", "w": 9, "h": 2}}))
     assert any("size differs" in e for e in RP.check(tmp_path))
 
 

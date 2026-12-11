@@ -13,6 +13,8 @@ export const BUCKET = 'kaam-chalu-hai-blobs';
 export const TYPES = {
   '.json': {ct: 'application/json', cc: 'public, max-age=600, stale-while-revalidate=86400'},
   '.png': {ct: 'image/png', cc: 'public, max-age=86400, stale-while-revalidate=604800'},
+  // the drawn pictures of highway, corridor and rail cards (contract 2.44): data/projects/<id>.webp, data/rail/projects/
+  '.webp': {ct: 'image/webp', cc: 'public, max-age=86400, stale-while-revalidate=604800'},
 };
 
 export function countFiles(dir) {

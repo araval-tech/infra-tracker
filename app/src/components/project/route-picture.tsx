@@ -1,6 +1,7 @@
 // The drawn picture of a highway package, a highway corridor or a rail project (backend route_pictures.py, contract
-// 2.44): the work in its colour over towns, roads, rivers and railways, in the metro pictures' style. A PNG in the data
-// (data/projects/<id>.png, data/rail/projects/<id>.png); tap to open it full size (names are small at phone width).
+// 2.44): the work in its colour over towns, roads, rivers and railways, in the metro pictures' style. A WebP in the
+// data (data/projects/<id>.webp, data/rail/projects/<id>.webp; its own bundle, scripts/publish-data.sh); tap to open it
+// full size (names are small at phone width).
 import type {T} from '@/i18n';
 import {asset} from '@/lib/paths';
 import {Section} from '@/components/frame/frame';

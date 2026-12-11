@@ -13,8 +13,9 @@ draw up all railway or highways similar to metro"), in the metro pictures' visua
     credit line. Our own design throughout; nothing is traced from anyone's map.
 
 The context is the national OpenStreetMap extract (picture_context.py). attach() is the citizen export's step: one
-PNG per highway card (projects/<id>.png), corridor card (projects/corridor-<slug>.png) and rail card
-(rail/projects/<id>.png), named on the card as `picture` (contract 2.44). A picture is cached by everything it is
+WebP per highway card (projects/<id>.webp), corridor card (projects/corridor-<slug>.webp) and rail card
+(rail/projects/<id>.webp), named on the card as `picture` (contract 2.44): lossy, quality 85, about a third smaller
+than the metro pictures' 256-colour PNG for no visible loss. A picture is cached by everything it is
 drawn from (data/corridors/check/pictures-cache, git-ignored): a day redraws only what changed. Without the national
 context on the machine, only cached pictures are attached.
 """
@@ -31,7 +32,8 @@ from .corridor_pictures import View, _grow, esc, FONT
 from .corridor_style2 import C, Lab, _label2, _tw
 from .rail_route import skeleton
 
-STYLE = "hwrail-1"             # change to redraw every picture
+STYLE = "hwrail-2"             # change to redraw every picture (2: WebP)
+WEBP = {"quality": 85, "method": 6}
 HW = "#1f5aa6"                 # a highway's own colour (the trunk roads under it are orange)
 HW_ALT = "#6f9bd6"             # a corridor's every other package
 RAIL = "#6a4ea3"               # the site's rail colour (globals.css --rail)
@@ -44,7 +46,7 @@ STATE_LANG = {"Gujarat": "gu", "Maharashtra": "mr", "West Bengal": "bn", "Telang
               "Goa": "kok", "Puducherry": "ta", "Tripura": "bn"}
 HINDI = {"Uttar Pradesh", "Bihar", "Madhya Pradesh", "Rajasthan", "Haryana", "Delhi", "Uttarakhand", "Himachal Pradesh",
          "Jharkhand", "Chhattisgarh", "Chandigarh"}
-PICTURE = {"road": "projects/{id}.png", "rail": "rail/projects/{id}.png"}
+EXT = ".webp"
 
 
 # ------------------------------------------------------------------------------------------------ geometry helpers
@@ -810,9 +812,27 @@ def _key(spec_or_inputs, ctx_key: str) -> str:
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:32]
 
 
-def png_size(data: bytes) -> tuple[int, int]:
-    """width and height from a PNG's header"""
-    return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+def image_size(data: bytes) -> tuple[int, int]:
+    """width and height of an encoded picture (WebP or PNG)"""
+    import io
+    from PIL import Image
+    with Image.open(io.BytesIO(data)) as im:
+        return im.size
+
+
+def render_webp(svg: str, dest: Path) -> bool:
+    """The SVG as a lossy WebP (corridor_pictures.svg_to_png at full colour, then Pillow), or False when the machine
+    has no renderer. The metro pictures keep their PNG (corridor_style2.to_png)."""
+    import tempfile
+    from PIL import Image
+    from .corridor_pictures import svg_to_png
+    with tempfile.TemporaryDirectory() as td:
+        png = Path(td) / "p.png"
+        if not svg_to_png(svg, png):
+            return False
+        with Image.open(png) as im:
+            im.convert("RGB").save(dest, "WEBP", **WEBP)
+    return True
 
 
 def _ctx_key(path: Path | None = None) -> str | None:
@@ -828,7 +848,7 @@ def _ctx_key(path: Path | None = None) -> str | None:
 def attach(files: dict, *, context_path: Path | None = None, workers: int = 12, only: set[str] | None = None,
            log=print) -> dict:
     """The export step: a picture for every highway package, corridor and rail card in `files` that can be drawn.
-    Adds files[<card path>.png] = PNG bytes and card["picture"] = {path, w, h, basis}. Returns counts."""
+    Adds files[<card path>.webp] = WebP bytes and card["picture"] = {path, w, h, basis}. Returns counts."""
     import time
     from concurrent.futures import ThreadPoolExecutor
     from . import picture_context as PC
@@ -867,7 +887,7 @@ def attach(files: dict, *, context_path: Path | None = None, workers: int = 12, 
             if not spec:
                 stats["no_route"] += 1
                 continue
-            jobs.append((card, f"projects/{pid}.png", basis, _key(spec, ctx_key), spec))
+            jobs.append((card, f"projects/{pid}{EXT}", basis, _key(spec, ctx_key), spec))
         elif rel.startswith("rail/projects/"):
             pid = rel[len("rail/projects/"):-5]
             if only and pid not in only:
@@ -875,22 +895,22 @@ def attach(files: dict, *, context_path: Path | None = None, workers: int = 12, 
             inputs = {k: card.get(k) for k in ("name", "geometry", "states")}
             inputs["facts"] = {k: (card.get("facts") or {}).get(k) for k in ("kind", "kind_label", "length_km")}
             inputs["stations"] = [s.get("name") for s in (card.get("geometry_info") or {}).get("stations") or []]
-            jobs.append((card, f"rail/projects/{pid}.png", None, _key(inputs, ctx_key), None))
+            jobs.append((card, f"rail/projects/{pid}{EXT}", None, _key(inputs, ctx_key), None))
     todo = []
-    for card, png_rel, basis, key, spec in jobs:
-        cached = CACHE_DIR / f"{key}.png"
+    for card, pic_rel, basis, key, spec in jobs:
+        cached = CACHE_DIR / f"{key}{EXT}"
         meta = CACHE_DIR / f"{key}.json"
         if cached.exists() and meta.exists():
             m = json.loads(meta.read_text(encoding="utf-8"))
             if m.get("basis") is None:      # a rail project nothing could be drawn for
                 stats["no_route"] += 1
                 continue
-            _use(files, card, png_rel, cached.read_bytes(), m["basis"], stats)
+            _use(files, card, pic_rel, cached.read_bytes(), m["basis"], stats)
             stats["cached"] += 1
         elif meta.exists() and json.loads(meta.read_text(encoding="utf-8")).get("basis") is None:
             stats["no_route"] += 1
         else:
-            todo.append((card, png_rel, basis, key, spec))
+            todo.append((card, pic_rel, basis, key, spec))
     if todo:
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         global _CTX, _NET
@@ -916,15 +936,15 @@ def attach(files: dict, *, context_path: Path | None = None, workers: int = 12, 
                 res = _draw_job(job)
                 results[res[0]] = res
         _CTX = _NET = None
-        # 2. render: each SVG to a PNG (headless renderers, in threads)
+        # 2. render: each SVG to a WebP (headless renderers, in threads)
 
         def render(key):
             svg_path = CACHE_DIR / f"{key}.svg"
-            ok = S2.to_png(svg_path.read_text(encoding="utf-8"), CACHE_DIR / f"{key}.png")
+            ok = render_webp(svg_path.read_text(encoding="utf-8"), CACHE_DIR / f"{key}{EXT}")
             svg_path.unlink(missing_ok=True)
             return ok
-        todo_png = []
-        for card, png_rel, basis, key, spec in todo:
+        todo_img = []
+        for card, pic_rel, basis, key, spec in todo:
             _k, got_basis, state, msg = results[key]
             if msg:
                 log(f"pictures: {card.get('id')}: {msg}")
@@ -934,15 +954,15 @@ def attach(files: dict, *, context_path: Path | None = None, workers: int = 12, 
             elif state == "failed":
                 stats["failed"] += 1
             else:
-                todo_png.append((card, png_rel, got_basis or basis, key))
+                todo_img.append((card, pic_rel, got_basis or basis, key))
         with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-            done = list(pool.map(render, [t[3] for t in todo_png]))
-        for ok, (card, png_rel, basis, key) in zip(done, todo_png):
+            done = list(pool.map(render, [t[3] for t in todo_img]))
+        for ok, (card, pic_rel, basis, key) in zip(done, todo_img):
             if not ok:
                 stats["failed"] += 1
                 continue
             (CACHE_DIR / f"{key}.json").write_text(json.dumps({"basis": basis}), encoding="utf-8")
-            _use(files, card, png_rel, (CACHE_DIR / f"{key}.png").read_bytes(), basis, stats)
+            _use(files, card, pic_rel, (CACHE_DIR / f"{key}{EXT}").read_bytes(), basis, stats)
             stats["drawn"] += 1
     log(f"pictures: {stats} in {time.monotonic() - t0:.1f} s")
     return stats
@@ -975,11 +995,11 @@ def _draw_job(job) -> tuple:
         return key, basis, "failed", f"not drawn ({exc})"
 
 
-def _use(files: dict, card: dict, png_rel: str, data: bytes, basis: str, stats: dict) -> None:
-    w, h = png_size(data)
-    files[png_rel] = data
-    card["picture"] = {"path": png_rel, "w": w, "h": h, "basis": basis}
-    kind = "rail" if png_rel.startswith("rail/") else "corridor" if card.get("type") == "corridor" else "highway"
+def _use(files: dict, card: dict, pic_rel: str, data: bytes, basis: str, stats: dict) -> None:
+    w, h = image_size(data)
+    files[pic_rel] = data
+    card["picture"] = {"path": pic_rel, "w": w, "h": h, "basis": basis}
+    kind = "rail" if pic_rel.startswith("rail/") else "corridor" if card.get("type") == "corridor" else "highway"
     stats[kind] += 1
     stats["rail_routed"] += basis == "osm_rail"
 
@@ -992,17 +1012,17 @@ def check(out_dir) -> list[str]:
         d = out_dir / folder
         if not d.exists():
             continue
-        pngs = sorted(d.glob("*.png"))
-        orphans = [p.name for p in pngs if not p.with_suffix(".json").exists()]
+        pics = sorted(d.glob(f"*{EXT}"))
+        orphans = [p.name for p in pics if not p.with_suffix(".json").exists()]
         if orphans:
             errs.append(f"{folder}: {len(orphans)} pictures without a card, e.g. {orphans[:3]}")
-        for p in pngs[:: max(1, len(pngs) // 60)]:
+        for p in pics[:: max(1, len(pics) // 60)]:
             card = p.with_suffix(".json")
             if not card.exists():
                 continue
             pic = json.loads(card.read_text(encoding="utf-8")).get("picture") or {}
             if pic.get("path") != f"{folder}/{p.name}":
                 errs.append(f"{folder}/{card.name}: picture {pic.get('path')!r}, file {p.name}")
-            elif (pic.get("w"), pic.get("h")) != png_size(p.read_bytes()[:32]):
+            elif (pic.get("w"), pic.get("h")) != image_size(p.read_bytes()):
                 errs.append(f"{folder}/{p.name}: size differs from the card's")
     return errs

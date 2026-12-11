@@ -190,8 +190,8 @@ last 90 days (`tender_status.py`). Every count of live tenders follows (index / 
 or re-tender still comes first); `closed` now means the source delisted the tender before its closing date (or gave
 none). The site says "Bids closed <date>" and keeps the closing date.
 2.44 (2026-12-12), additive only: a drawn picture of every highway package, highway corridor and rail project the
-data allows (owner, 12 December 2026: "we need to draw up all railway or highways similar to metro"): PNG files
-`projects/<id>.png`, `projects/corridor-<slug>.png` and `rail/projects/<id>.png`, named on the card as `picture`
+data allows (owner, 12 December 2026: "we need to draw up all railway or highways similar to metro"): WebP files
+`projects/<id>.webp`, `projects/corridor-<slug>.webp` and `rail/projects/<id>.webp`, named on the card as `picture`
 (see "2.44: drawn pictures of highways and rail").
 2.43 (2026-12-10), additive only: a news article about a metro line drawn station by station leads with the line's
 style-v2 map (owner, 10 December 2026: "why is this old map"): picture kind `line_map`, a PNG
@@ -2098,15 +2098,15 @@ the country extract; ODbL); a title chip, a scale bar and a credit line. Our own
 anyone's map.
 
 ```
-projects/<id>.png              a highway package: its route strong, the rest of its corridor paler; the chainage of its
+projects/<id>.webp             a highway package: its route strong, the rest of its corridor paler; the chainage of its
                                ends and km marks where the corridor's neighbouring packages say which end is which and
                                the drawn length agrees with the chainage, else the places its name gives at its ends
-projects/corridor-<slug>.png   a corridor: its drawn packages in two shades, numbered (P1, P2 ...)
-rail/projects/<id>.png         a rail project: along the railway as OpenStreetMap maps it between the stations its name
+projects/corridor-<slug>.webp  a corridor: its drawn packages in two shades, numbered (P1, P2 ...)
+rail/projects/<id>.webp        a rail project: along the railway as OpenStreetMap maps it between the stations its name
                                gives (rail_route.py), with the stations on the line; else the registry's straight line
                                between its end stations, dashed
 
-card.picture   { path (the PNG, relative to data/), w, h (pixels), basis }
+card.picture   { path (the WebP, relative to data/), w, h (pixels), basis }
   basis        nhai         NHAI's published alignment (the card's geometry)
                approximate  the card's route_approx line (not the alignment)
                osm_rail     along OpenStreetMap's railway between the end stations the project's name gives
@@ -2122,6 +2122,9 @@ it runs fairly straight; a high-speed line or freight corridor always needs the 
 changed: the picture may follow the railway where the map still shows the straight line.
 
 Without the national context on the machine that exports (`tracker corridors national-context <extract>`, written to
-`data/osm/national/`, not in git), cards carry no `picture`. Pictures are cached by everything they are drawn from, so
-an unchanged card keeps byte-identical PNG bytes from day to day (`data/corridors/check/pictures-cache`). The pictures
-live with the per-project files (served from R2, "Served per-project files (2.22)").
+`data/osm/national/`, not in git), cards carry no `picture`. Pictures are lossy WebP (quality 85; the metro pictures
+stay PNG) and cached by everything they are drawn from, so an unchanged card keeps byte-identical bytes from day to day
+(`data/corridors/check/pictures-cache`). They live with the per-project files (served from R2, "Served per-project
+files (2.22)"), but travel in their own bundle on the release, `site-pictures-<sha12>.tar`, published only when they
+change (`docs/deploy.md`, "The data bundle"): a reader of the daily data bundle alone gets cards whose `picture` file is
+missing, and should show none.

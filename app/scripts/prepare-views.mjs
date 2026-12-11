@@ -164,10 +164,14 @@ const shortName = (name) => {
   return s.length > 70 ? s.slice(0, 67).replace(/\s+\S*$/, '') + '…' : s;
 };
 // ---------------------------------------------------------------- corridors
-/** A card's drawn picture (contract 2.44, backend route_pictures.py) as the pages use it: {src, w, h, basis}. */
-export function pictureOf(c) {
+/** A card's drawn picture (contract 2.44, backend route_pictures.py) as the pages use it: {src, w, h, basis}. The
+ *  pictures come in their own bundle (scripts/publish-data.sh, site-pictures-<sha12>.tar), which may be a day apart
+ *  from the data: a card whose picture is not in `dir` shows none rather than a broken image. */
+export function pictureOf(c, dir) {
   const p = c?.picture;
-  return p?.path && p.w && p.h ? {src: `data/${p.path}`, w: p.w, h: p.h, basis: p.basis ?? 'nhai'} : null;
+  if (!(p?.path && p.w && p.h)) return null;
+  if (dir && !existsSync(join(dir, p.path))) return null;
+  return {src: `data/${p.path}`, w: p.w, h: p.h, basis: p.basis ?? 'nhai'};
 }
 
 export function buildCorridors(X, {dir, views, hasProjectPage}) {
@@ -336,7 +340,7 @@ export function buildCorridors(X, {dir, views, hasProjectPage}) {
       map: {type: 'FeatureCollection', features},
       bbox: bbox ? bbox.map((x) => Math.round(x * 1e4) / 1e4) : card.bbox ?? null,
       approx_label: card.geometry_approx_label ?? null,
-      picture: pictureOf(card),
+      picture: pictureOf(card, dir),
       timeline: tl,
       story: pr.story,
       recon: pr.recon,
@@ -766,7 +770,7 @@ export function buildRail(X, {dir, tendersFor}) {
       dq: c.data_quality?.flagged ? {headline: bm(c.data_quality.headline, c.data_quality.headline_i18n), flags: (c.data_quality.flags ?? []).map((x) => ({flag: x.flag, msg: bm(x) ?? {text: ''}}))} : null,
       sources: (c.sources ?? []).map((s) => ({label: bm(s.label, s.label_i18n) ?? {text: ''}, kind: s.kind, url: s.url, title: s.title ?? null, date: s.date ?? null, facts: (s.facts ?? []).filter((x) => !x.unverified).slice(0, 8).map((x) => ({field: x.field, quote: x.quote ?? null, ok: x.quote_verified !== false}))})),
       geometry_info: c.geometry_info ? {approximate: c.geometry_info.approximate ?? null, method: c.geometry_info.method ?? null, text: bm(c.geometry_info.text, c.geometry_info.text_i18n), note: bm(c.geometry_info.note, c.geometry_info.note_i18n), stations: (c.geometry_info.stations ?? []).map((s) => s.name), attribution: bm(c.geometry_info.attribution, c.geometry_info.attribution_i18n)} : null,
-      picture: pictureOf(c),
+      picture: pictureOf(c, dir),
       geometry: simpleGeom(c.geometry, X.simplify, 0.0003, 500),
       bbox: Array.isArray(r.bbox) && r.bbox.length === 4 ? r.bbox : null,
       events: (c.events ?? []).map((e) => ({date: e.date, type: e.event_type, title: bm(plainTitle(e.title), e.title_i18n) ?? {text: ''}, label: e.source_label ?? e.source, url: e.source_url ?? null, date_kind: e.date_kind})).sort((a, b) => String(a.date).localeCompare(String(b.date))),

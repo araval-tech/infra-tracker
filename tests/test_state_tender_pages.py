@@ -9,7 +9,8 @@ from __future__ import annotations
 import gzip
 import json
 import re
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
+from itertools import count
 from pathlib import Path
 
 import httpx
@@ -30,6 +31,15 @@ CONTACT = re.compile(r"9876543210|@example\.com")
 
 def fx(name: str) -> str:
     return (FIX / name).read_text(encoding="utf-8")
+
+
+@pytest.fixture
+def cg_day(monkeypatch):
+    """The crawler stamps what it reads with db.now_iso(). The saved CGPWD page lists closing days from 10-Dec-2026,
+    so read it as of 5-Dec-2026 (the export's day below), not the day the tests run: from 11-Dec its rows had passed
+    their closing day and were stored closed. The clock still moves a second a call, so a second crawl is later."""
+    t0, n = datetime(2026, 12, 5, 6, 0, tzinfo=timezone.utc), count()
+    monkeypatch.setattr(m.db, "now_iso", lambda: (t0 + timedelta(seconds=next(n))).isoformat())
 
 
 @pytest.fixture(scope="module")
@@ -167,7 +177,7 @@ def test_classifier_reads_hindi_titles():
 
 # --- crawl -----------------------------------------------------------------------------------------------------------
 
-def test_crawl_cgpwd(engine, tmp_path):
+def test_crawl_cgpwd(engine, tmp_path, cg_day):
     seen: list[str] = []
     res = _crawl(engine, {CG: fx("site_cgpwd_nitroad.html")}, sites=["cgpwd"], seen=seen)
     assert res["sites"]["cgpwd"]["status"] == "works", res
@@ -195,7 +205,7 @@ def test_crawl_cgpwd(engine, tmp_path):
     assert len(raws) == 1 and b"GridView1" in gzip.decompress(raws[0].read_bytes())
 
 
-def test_crawl_again_detects_moves_and_delists(engine):
+def test_crawl_again_detects_moves_and_delists(engine, cg_day):
     html = fx("site_cgpwd_nitroad.html")
     _crawl(engine, {CG: html}, sites=["cgpwd"])
     # next day: Kondagaon's due date moved a week; Durg's row is gone
@@ -291,7 +301,7 @@ def test_disabled_sites_are_never_fetched(engine):
 
 # --- export ----------------------------------------------------------------------------------------------------------
 
-def test_export_lists_the_sites_tenders(engine):
+def test_export_lists_the_sites_tenders(engine, cg_day):
     from infra_tracker import costs, tender_export
     from infra_tracker.sources import sh_tenders
 

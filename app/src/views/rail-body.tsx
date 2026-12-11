@@ -18,6 +18,7 @@ import {FollowRow} from '@/components/follow/feed-link';
 import {TellUs} from '@/components/tellus/tell-us';
 import {WhereItStands} from '@/components/rail/where-it-stands';
 import {PageFrame, PageHead, KeyFacts, Section, More, Fold, Actions, FrameMap, About, NextSteps, type KeyFact} from '@/components/frame/frame';
+import {RoutePicture} from '@/components/project/route-picture';
 import {stepsWith, type StepData} from '@/lib/next-steps-data';
 import {History, type HistoryItem} from '@/components/frame/history';
 import type {T} from '@/i18n';
@@ -206,6 +207,8 @@ export default function RailBody({m, t}: {m: RailModel; t: T}) {
           about
         )}
       </div>
+      {/* the line drawn along the railway, with its stations (contract 2.44) */}
+      <RoutePicture pic={r.picture} name={t.named(r.name)} t={t} />
       {dated ? (
         <div className="f-split">
           <div className="f-stack">

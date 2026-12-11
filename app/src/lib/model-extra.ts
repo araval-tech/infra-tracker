@@ -1,7 +1,7 @@
 // View models for contract 2.6 (corridors, sourced story, evidence, tenders, metro, rail), written by
 // scripts/prepare-extra.mjs and scripts/prepare-views.mjs. Components only read these shapes.
 import type {StatusKey} from './status';
-import type {Geometry, TimelineItem} from './model';
+import type {Geometry, TimelineItem, RoutePic} from './model';
 import type {BeMsg} from '@/i18n';
 
 /** A sentence the backend wrote (contract 2.19): {key, params, args?, count?, text}. Pages print it with t.msg(msg) in
@@ -212,6 +212,8 @@ export type CorridorView = {
   off_map: {id: string; label: string | null; places: string | null; short: string; name: string; page: boolean; reason: 'no_km' | 'no_neighbours'}[];
   map: GeoJSON.FeatureCollection<Geometry, {id: string; s: number; a: number; l: string; k: string}>;
   bbox: [number, number, number, number] | null;
+  /** contract 2.44: the drawn picture of the corridor's packages, when there is one */
+  picture?: RoutePic | null;
   approx_label: string | null;
   timeline: (TimelineItem & {src?: Src | null})[];
   story: StorySection[];
@@ -477,6 +479,8 @@ export type RailView = {
   sources: {label: Msg; kind: string; url: string; title: string | null; date: string | null; facts: {field: string; quote: string | null; ok: boolean}[]}[];
   geometry_info: {approximate: boolean | null; method: string | null; text: Msg | null; note: Msg | null; stations: string[]; attribution: Msg | null} | null;
   geometry: Geometry | null;
+  /** contract 2.44: the drawn picture of the line (along the railway as OpenStreetMap maps it, or a straight line) */
+  picture?: RoutePic | null;
   bbox: [number, number, number, number] | null;
   events: {date: string; type: string; title: Msg; label: string; url: string | null; date_kind: string}[];
   tenders: TenderRow[];

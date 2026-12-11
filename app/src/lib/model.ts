@@ -63,6 +63,10 @@ export type Geometry =
   | {type: 'MultiLineString'; coordinates: number[][][]}
   | {type: 'Point'; coordinates: number[]};
 
+/** The drawn picture of a highway package, corridor or rail project (contract 2.44, backend route_pictures.py): the
+ *  data path of its PNG, its size, and what the line is drawn from (nhai | approximate | osm_rail | straight). */
+export type RoutePic = {src: string; w: number; h: number; basis: string};
+
 export type ProjectView = {
   id: string;
   name: string;
@@ -116,6 +120,8 @@ export type ProjectView = {
   geometry: Geometry | null;
   geometry_basis: 'route' | 'centroid' | 'constituency_centres' | 'endpoints' | 'none';
   bbox: [number, number, number, number] | null;
+  /** contract 2.44: the drawn picture of the route, when there is one */
+  picture?: RoutePic | null;
   rich: boolean;
   as_of: string;
   details: string | null; // public path of the lazy analyst view JSON

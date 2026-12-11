@@ -432,7 +432,7 @@ def _clip(coords: list, pkg: list) -> list:
 
 def _scale2(v: View, x: float, y: float) -> str:
     kmpp = v.km_per_px()
-    nice = next((c for c in (0.25, 0.5, 1, 2, 5, 10) if c / kmpp >= 70), 10)
+    nice = next((c for c in (0.25, 0.5, 1, 2, 5, 10, 20, 50, 100, 200) if c / kmpp >= 70), 200)
     px = nice / kmpp
     lab = f"{nice:g} km"
     return (f'<rect x="{x - 6}" y="{y - 14}" width="{px + 58:.1f}" height="22" rx="11" fill="#fff" opacity="0.85"/>'

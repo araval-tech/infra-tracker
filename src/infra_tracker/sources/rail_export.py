@@ -606,12 +606,14 @@ def check(out_dir) -> list[str]:
 
 
 def remove_stale(out_dir, files: dict) -> int:
-    """Delete rail cards that are no longer exported (citizen_export.write only prunes the NHAI cards)."""
+    """Delete rail cards (and their pictures) that are no longer exported (citizen_export.write only prunes the NHAI
+    cards)."""
     from pathlib import Path
     keep = {Path(rel).name for rel in files if rel.startswith(f"{DIR}/projects/")}
     n = 0
-    for p in (Path(out_dir) / DIR / "projects").glob("*.json"):
-        if p.name not in keep:
-            p.unlink()
-            n += 1
+    for pattern in ("*.json", "*.png"):   # 2.44: a card's picture (route_pictures.py) goes with it
+        for p in (Path(out_dir) / DIR / "projects").glob(pattern):
+            if p.name not in keep:
+                p.unlink()
+                n += pattern == "*.json"
     return n

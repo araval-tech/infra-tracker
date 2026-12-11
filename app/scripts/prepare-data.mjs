@@ -10,7 +10,7 @@ import {daysBetween, addDays} from '../src/lib/format.ts';
 import {STATUS_KEYS, CUES, statusFromNhai, modeKey} from '../src/lib/status.ts';
 import {companyName, nameWithheld, WITHHELD} from '../src/lib/names.ts';
 import {createExtra, bm} from './prepare-extra.mjs';
-import {buildCorridors, buildMetro, buildRail, corridorSlug, humanTitle, msView, rosterView} from './prepare-views.mjs';
+import {buildCorridors, buildMetro, buildRail, corridorSlug, humanTitle, msView, rosterView, pictureOf} from './prepare-views.mjs';
 import {officialOrCurated, pickCompletion, pickReportedStatus, reportTarget} from './lead-rules.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -689,6 +689,8 @@ function buildBackend() {
       rich: false,
       as_of: AS_OF,
       details: `data/projects/${c.id}.json`,
+      // contract 2.44: the drawn picture of the route (data/projects/<id>.png), when the export made one
+      picture: pictureOf(c),
       unit: bm(c.plain?.who?.unit),
       contractor: companyName(c.facts?.contractor),
     };

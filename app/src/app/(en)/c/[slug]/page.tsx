@@ -19,6 +19,7 @@ import {RosterSection} from '@/components/frame/roster';
 import {WhereItStands} from '@/components/rail/where-it-stands';
 import type {LegendItem, OverlayCard} from '@/components/project/overlay-map';
 import {LiveLayout} from '@/components/w2p/live-layout';
+import {RoutePicture} from '@/components/project/route-picture';
 import {CorridorLive, type TickerItem} from '@/components/w2p/corridor-live';
 import {RbRow} from '@/components/w2p/roadbook-row';
 import {corridorPath} from '@/lib/w2p-data';
@@ -408,6 +409,9 @@ export default async function CorridorPage({params}: {params: Promise<{slug: str
             {tallyMore}
           </Tally>
         )}
+
+        {/* the road drawn package by package, with the towns, roads and rivers around it (contract 2.44) */}
+        <RoutePicture pic={c.picture} name={c.name} t={t} />
 
         <Section id="s-packages" title={t('corridor.packages_title')} className="w2-rb">
           <p className="w2-lede">{t('w2p.rb.lede')}</p>

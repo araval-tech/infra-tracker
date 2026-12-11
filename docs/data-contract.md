@@ -1,4 +1,4 @@
-# Citizen data contract v2.43
+# Citizen data contract v2.44
 
 Written by the backend (`uv run tracker citizen-export`, daily via `scripts/daily.sh`) into `app/public/data/`.
 This document is kept in git as `docs/data-contract.md`; every export copies it to `app/public/data/DATA_CONTRACT.md`
@@ -189,6 +189,10 @@ last 90 days (`tender_status.py`). Every count of live tenders follows (index / 
 `tender_out`). Project tender history gains the outcome `bids_closed` (the closing date passed; an award, lowest bid
 or re-tender still comes first); `closed` now means the source delisted the tender before its closing date (or gave
 none). The site says "Bids closed <date>" and keeps the closing date.
+2.44 (2026-12-12), additive only: a drawn picture of every highway package, highway corridor and rail project the
+data allows (owner, 12 December 2026: "we need to draw up all railway or highways similar to metro"): PNG files
+`projects/<id>.png`, `projects/corridor-<slug>.png` and `rail/projects/<id>.png`, named on the card as `picture`
+(see "2.44: drawn pictures of highways and rail").
 2.43 (2026-12-10), additive only: a news article about a metro line drawn station by station leads with the line's
 style-v2 map (owner, 10 December 2026: "why is this old map"): picture kind `line_map`, a PNG
 (`news/img/<id>-line_map-<fingerprint>.png`), in place of the older `map` / `estimated_map`; the news files carry `note: "news 2.2"`.
@@ -2083,3 +2087,41 @@ words exactly as printed; the site links the first whole-word occurrence of each
 **Metro routes drawn from `data/corridors/`**: see `metro/lines.min.json` `route` "corridor" and the card's
 `metro.route.corridor` in "Metro and RRTS (2.4)".
 
+## 2.44: drawn pictures of highways and rail
+
+One picture per highway package card, corridor card and rail card that has a line to draw, in the metro pictures'
+style v2 (`route_pictures.py`): the work in its colour on a white casing (highways blue, rail purple), solid where the
+line is NHAI's published alignment or runs along OpenStreetMap's railway, dashed where it is approximate; towns and
+villages (the larger with their local-language names), national highways with their numbers where they cross or pass,
+rivers (named where they cross), lakes, forests, other railways and airports from OpenStreetMap (`picture_context.py`,
+the country extract; ODbL); a title chip, a scale bar and a credit line. Our own drawing; nothing is traced from
+anyone's map.
+
+```
+projects/<id>.png              a highway package: its route strong, the rest of its corridor paler; the chainage of its
+                               ends and km marks where the corridor's neighbouring packages say which end is which and
+                               the drawn length agrees with the chainage, else the places its name gives at its ends
+projects/corridor-<slug>.png   a corridor: its drawn packages in two shades, numbered (P1, P2 ...)
+rail/projects/<id>.png         a rail project: along the railway as OpenStreetMap maps it between the stations its name
+                               gives (rail_route.py), with the stations on the line; else the registry's straight line
+                               between its end stations, dashed
+
+card.picture   { path (the PNG, relative to data/), w, h (pixels), basis }
+  basis        nhai         NHAI's published alignment (the card's geometry)
+               approximate  the card's route_approx line (not the alignment)
+               osm_rail     along OpenStreetMap's railway between the end stations the project's name gives
+               straight     the rail registry's straight line between the end stations (not the alignment)
+```
+
+A rail line is drawn along the railway only when it is believable: both end stations found by name among
+OpenStreetMap's stations and within 600 m of a railway; the route at most 1.45 times the straight distance plus 10 km
+(1.8 times where the published length agrees within 0.75-1.3 times), and at most 1.5 times a published length; a new
+line or bypass mostly (60 %) on railway mapped as under construction or proposed unless its published length agrees and
+it runs fairly straight; a high-speed line or freight corridor always needs the 60 %. A name with several stretches
+("A – B & C – D") is drawn stretch by stretch, every stretch found. The card's `geometry` and `geometry_info` are not
+changed: the picture may follow the railway where the map still shows the straight line.
+
+Without the national context on the machine that exports (`tracker corridors national-context <extract>`, written to
+`data/osm/national/`, not in git), cards carry no `picture`. Pictures are cached by everything they are drawn from, so
+an unchanged card keeps byte-identical PNG bytes from day to day (`data/corridors/check/pictures-cache`). The pictures
+live with the per-project files (served from R2, "Served per-project files (2.22)").

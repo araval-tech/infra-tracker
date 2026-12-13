@@ -94,6 +94,32 @@ step() {
   fi
 }
 
+# The internet here drops for a few minutes at a time (names stop resolving: "Could not resolve host: github.com" on
+# 11, 12 and 13 Dec 2026, which cost two publishes and a day's news calls). Before a step that needs a host, wait until
+# its name resolves again, at most NET_WAIT_MIN minutes; the step then runs either way and fails as before.
+wait_for() {
+  local host="$1" deadline=$((SECONDS + ${NET_WAIT_MIN:-20} * 60)) waited=0
+  until getent hosts "$host" > /dev/null; do
+    if [ "$SECONDS" -ge "$deadline" ]; then echo "$(date -Is) net: $host still does not resolve after ${NET_WAIT_MIN:-20} min"; return 1; fi
+    [ "$waited" = 0 ] && echo "$(date -Is) net: $host does not resolve; waiting up to ${NET_WAIT_MIN:-20} min"
+    waited=1
+    sleep "${NET_POLL_S:-30}"
+  done
+  [ "$waited" = 0 ] || echo "$(date -Is) net: $host resolves again"
+  return 0
+}
+# a step that needs a host and is safe to run again (each publish uploads under a new name; a pull reads again): wait
+# for the host, run, and when it fails run it once more after NET_RETRY_S seconds and another wait
+net_retry() {
+  local host="$1"; shift
+  wait_for "$host"
+  "$@" && return 0
+  echo "$(date -Is) net: failed; once more in ${NET_RETRY_S:-300} s"
+  sleep "${NET_RETRY_S:-300}"
+  wait_for "$host"
+  "$@"
+}
+
 echo "$(date -Is) daily run start${DAILY_UPDATED:+ (updated code)}; log $LOG" | tee -a "$LOG"
 
 # 0. Merged pull requests reach this machine: fast-forward master to origin/master, then run the new copy of this script
@@ -112,6 +138,7 @@ update() {
   if [ "$before" = "$after" ]; then echo "already at origin/master ${after:0:7}"; else echo "updated ${before:0:7} -> ${after:0:7}"; fi
 }
 if [ -z "${DAILY_UPDATED:-}" ]; then
+  wait_for github.com | tee -a "$LOG"
   head_before="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null)"
   if why="$(update 2>&1)"; then
     echo "$(date -Is) code: $why" | tee -a "$LOG"
@@ -248,6 +275,7 @@ fi
 deploy_ci() {
   local since run="" status="" conclusion="" deadline out gate
   CI_RESULT=failed CI_WHY=""
+  wait_for api.github.com
   since="$(date -u -d '-2 min' +%Y-%m-%dT%H:%M:%SZ)"  # GitHub's clock, give or take
   if ! out="$(gh workflow run deploy.yml -R "$REPO" --ref master -f reason="daily data $(date +%F)" 2>&1)"; then
     CI_WHY="could not start the workflow ($(tail -1 <<< "$out"))"
@@ -306,7 +334,7 @@ live_sitemap() {
   done < <(grep -o '<loc>[^<]*</loc>' "$dir/sitemap.xml" | sed -e 's#<loc>https://[^/]*/##' -e 's#</loc>##')
 }
 
-step publish env PATH="$NODE_BIN:$PATH" scripts/publish-data.sh
+step publish net_retry api.github.com env PATH="$NODE_BIN:$PATH" scripts/publish-data.sh
 deployed=""
 if ! tail -3 "$LOG" | grep -q ' publish ok '; then
   echo "$(date -Is) publish failed, so GitHub has no new bundle; no deploy, the live site stays as it is" | tee -a "$LOG"
@@ -329,12 +357,13 @@ if [ -n "$deployed" ]; then
 else
   echo "$(date -Is) indexnow skipped (deploy did not succeed)" | tee -a "$LOG"
 fi
-step reports "$UV" run --frozen tracker reports pull
+step reports net_retry api.cloudflare.com "$UV" run --frozen tracker reports pull
 # 6. news drafts for the owner (after the deploy, so they never hold it up): detect today's stories from the export
 #    and the database (rules, no model), research, write and check the most important new ones with headless Claude
 #    Code (`claude -p` under the machine's Claude subscription, never a paid API; at most 2 calls at a time and
 #    config/news.toml [write] per_run stories a day), and render the review page under the reports folder. Drafts
 #    only: an article reaches the site after `tracker news approve <id>` and the next run's `news-export`. Exits 0.
+wait_for api.anthropic.com | tee -a "$LOG"  # a call that fails without the internet still counts against the day's news budget
 step news-drafts "$UV" run --frozen tracker news daily
 find "$LOG_DIR" \( -name 'daily-*.log' -o -name 'tenders-*.log' \) -mtime +60 -delete 2>/dev/null
 echo "$(date -Is) daily run done (failed=$failed)" | tee -a "$LOG"

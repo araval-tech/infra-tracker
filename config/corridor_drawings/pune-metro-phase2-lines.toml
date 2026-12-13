@@ -4,7 +4,8 @@
 #
 # Names and order: The Metro Rail Guy's Pune Metro Phase 2 page (his "Line-5" and its spur are Maha-Metro's Lines 4 and
 # 4A); the Union Cabinet's release names the interchanges Kharadi Bypass and Nal Stop (Line 2), Swargate (Line 1) and
-# Hadapsar Railway Station, and those official names are used for the stations there. Positions: OpenStreetMap's
+# Hadapsar Railway Station, and Maha-Metro's tender P2-C05/2026 names Rajaram Pul; those official names are used for the
+# stations there. Positions: OpenStreetMap's
 # proposed station nodes of both lines, matched by hand (several carry other spellings); east of Hadapsar, which
 # OpenStreetMap does not map, an estimate at the place a station is named after or between its neighbours.
 # Lines: OpenStreetMap's proposed ways (Khadakwasla – Hadapsar and Nal Stop – Manik Baug, one track each), then our
@@ -16,7 +17,7 @@ area = "pune"
 system = "pune-metro"
 agency = "The Metro Rail Guy"
 method = "stations"
-names_credit = "The Metro Rail Guy (his Pune Metro Phase 2 page), with the Union Cabinet's names of the interchanges"
+names_credit = "The Metro Rail Guy (his Pune Metro Phase 2 page), with official names from the Union Cabinet and Maha-Metro"
 out = "data/corridors/pune-metro-phase2-lines.geojson"
 png_dir = "data/corridors/check"
 
@@ -33,6 +34,13 @@ title = "PIB, 2 November 2026: PM to Inaugurate and Lay Foundation Stone of Pune
 date = "2026-11-02"
 url = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2331557"
 where = "\"Line 4, spanning around 25.52 kilometres, will connect Kharadi to Khadakwasla. Line 4A, spanning 6.12 kilometres, will connect Nal Stop to Manik Baug.\"; \"interchange facilities at Swargate, Nal Stop and Kharadi Bypass\""
+
+[[sources]]
+id = "mm-c05"
+title = "Maha-Metro, Pune Metro Rail Project: tender P2-C05/2026 (ICB), published 9 December 2026"
+date = "2026-12-09"
+url = "https://punemetrorail.org/tenders"
+where = "\"Design & Construction of a) Elevated Metro Viaduct of length 8.841 km (approx.) with structural work of Seven Elevated Stations from Rajaram Pul to Khadakwasla\""
 
 [[sources]]
 id = "tmrg-p2"
@@ -68,7 +76,7 @@ stations = [
   { name = "Swargate North", source = ["tmrg-p2", "pib4"], osm = "node/13654857952", interchange = ["Line 1"], note = "the interchange with Line 1 at Swargate (pib4)" },
   { name = "Dandekar Pul", source = "tmrg-p2", osm = "node/13654857891" },
   { name = "Deshpande Udyan", source = "tmrg-p2", osm = "node/13654857874" },
-  { name = "Rajaram Bridge", source = "tmrg-p2", osm = "node/13654857857", note = "\"Rajaram Pul\" on OpenStreetMap" },
+  { name = "Rajaram Pul", source = ["mm-c05", "tmrg-p2"], osm = "node/13654857857", note = "Maha-Metro's name in tender P2-C05/2026 (mm-c05) and OpenStreetMap's; The Metro Rail Guy calls it \"Rajaram Bridge\"" },
   { name = "Hingane Chowk", source = "tmrg-p2", osm = "node/13654857836" },
   { name = "Manik Baug", source = "tmrg-p2", osm = "node/13652090944", interchange = ["Line 4A"], note = "where Line 4A meets Line 4" },
   { name = "Dhayari Phata", source = "tmrg-p2", osm = "node/13654853683" },

@@ -3465,6 +3465,9 @@
     "trains_note": "Moving trains are illustrative, on the open stretches only: not live positions.",
     "trains_pause": "Pause the moving trains",
     "trains_play": "Play the moving trains",
+    "key": "Key",
+    "full_open": "Show the map full screen",
+    "full_close": "Close full screen",
     "along": {
       "title": "Along the line",
       "open_km": "{km} open",

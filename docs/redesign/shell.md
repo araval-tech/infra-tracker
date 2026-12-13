@@ -46,7 +46,14 @@ home layer chips and the legends (metro, rail, corridor, project) scroll sideway
 more (touch, or Tab to a chip; each chip stays 44 px tall; the fade follows the row's scroll position, CSS only); the
 corridor's summary is one row (the count over the cost, beside the flight's button); the time machine waits as one
 compact card (Play and "Today"), and its invitation shows only once it plays (it is still read out). The rules are in
-`app/shell.css` ("phones: the map's band stays a map").
+`app/shell.css` ("phones: the map's band stays a map"). The metro and rail maps (`transit/transit-map.tsx`) go
+further: their key folds into one Key button whose list opens under it (with the trains' note), the trains keep only
+their pause / play button, and the credits stay behind the (i) button.
+
+Those maps also have a full-screen button under the zoom (`transit/full-screen.ts`): the map's box fills the window,
+the sheet, the bars, the consent banner and any panel are hidden (`html[data-map-full]`, `transit/transit.css`), and
+Close, Esc or Back end it. It is in the URL as `?map=full` (a reload or a shared link opens the map full screen). CSS,
+not the Fullscreen API, which iOS Safari lacks for an element.
 
 Until a stage page's map arrives the stage shows the survey-grid backdrop (the highways hub makes its map only once
 the page runs, on wide screens: its map's box then fades in over the grid).

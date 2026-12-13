@@ -5,14 +5,52 @@
 
 /* ---------------------------------------------------------------- the shell's map inside a page's map frame */
 .f-map > .w2t-slot, .w2t-hubmap > .w2t-slot { position: absolute; inset: 0; }
-.w2t-slot .map-legend { max-width: calc(100% - 70px); }
-/* phones: a line page's key wraps onto short rows of small pills instead of running off under the map's controls */
+
+/* the bar at the map's top left: Close (full screen only), then the key. Wide screens: the key's pills as before.
+   Phones: one Key button; its list opens under it, with the trains' note (12-Dec-2026: five pills in three rows, the
+   trains' note and the credits covered nearly all of the band) */
+.w2t-mapbar {
+  position: absolute; z-index: 4; left: 10px; top: 10px; max-width: calc(100% - 70px);
+  display: flex; align-items: flex-start; gap: 6px; pointer-events: none;
+}
+.w2t-mapbar > * { pointer-events: auto; }
+.w2t-key { min-width: 0; }
+.map-slot.w2t-slot .w2t-mapbar .map-legend { position: static; max-width: none; }
+.w2t-keybtn, .w2t-fsclose {
+  position: relative; flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 15px 0 11px;
+  border-radius: 999px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); box-shadow: var(--shadow);
+  font: 600 14.5px/1.1 var(--font); white-space: nowrap; cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+}
+.w2t-keybtn::before, .w2t-fsclose::before { content: ''; position: absolute; inset: -3px -2px; } /* a 46 px target */
+.w2t-keybtn svg, .w2t-fsclose svg { width: 19px; height: 19px; flex: none; }
+.w2t-keybtn:active, .w2t-fsclose:active { transform: scale(0.96); }
+.w2t-keybtn:focus-visible, .w2t-fsclose:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.w2t-keybtn[aria-expanded='true'] { background: var(--surface-2); border-color: var(--ink); }
+/* full screen's way out: the strongest control on the map */
+.w2t-fsclose { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+.w2t-keybtn, .w2t-keynote { display: none; }
 @media (max-width: 720px) {
-  .map-slot.w2t-slot .map-legend {
-    flex-wrap: wrap; overflow: visible; gap: 4px; max-width: calc(100% - 76px); animation: none;
-    -webkit-mask-image: none; mask-image: none;
+  .w2t-keybtn { display: inline-flex; }
+  .map-slot.w2t-slot .w2t-mapbar .map-legend {
+    display: none; position: absolute; z-index: 1; left: 0; top: calc(100% + 6px);
+    flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 0;
+    width: max-content; max-width: min(340px, calc(100vw - 86px));
+    /* the band's height (frame.css) less the bar above the list and the trains' button under it; longer, it scrolls */
+    max-height: calc(var(--band) - var(--bar-h) - var(--lap) - var(--credit-h) - 104px); overflow: hidden auto; overscroll-behavior: contain;
+    padding: 6px 2px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; box-shadow: var(--shadow);
+    -webkit-mask-image: none; mask-image: none; animation: none;
   }
-  .map-slot.w2t-slot .map-legend .legend-pill { font-size: 12px; padding: 2px 8px 2px 6px; gap: 4px; }
+  .map-slot.w2t-slot .w2t-key[data-open] .map-legend { display: flex; }
+  .map-slot.w2t-slot .w2t-mapbar .legend-pill {
+    flex: none; gap: 10px; padding: 4px 12px 4px 10px; border: 0; border-radius: 0; background: none;
+    font-size: 14px; line-height: 1.35; white-space: normal;
+  }
+  .map-slot.w2t-slot .w2t-mapbar .legend-pill svg { flex: none; }
+  .w2t-keynote {
+    display: block; margin: 4px 0 0; padding: 7px 12px 3px; border-top: 1px solid var(--line);
+    font-size: 13px; line-height: 1.4; color: var(--ink-2);
+  }
 }
 
 /* the foot of the map: the illustrative trains' pause / play, and the rail fill's figure with its source */
@@ -44,6 +82,31 @@
   .w2t-mapfoot { left: 8px; bottom: 8px; max-width: calc(100% - 52px); }
   .w2t-trains { font-size: 12px; padding-right: 10px; }
   .w2t-caption { font-size: 12.5px; padding: 6px 10px; }
+}
+/* phones: the trains keep their pause / play button on the map; the note is in the key */
+@media (max-width: 720px) {
+  .w2t-trains { padding: 0; border: 0; background: none; box-shadow: none; }
+  .w2t-trains-btn { box-shadow: var(--shadow); }
+  .w2t-trains-note { display: none; }
+}
+
+/* ---------------------------------------------------------------- full screen (./full-screen.ts)
+   The map's box fills the window over everything; the sheet, the bars, the consent banner and any panel are hidden
+   (visibility: out of the tab order and of what a screen reader reads too), the window's scroll held where it was.
+   The page's overlays move in from the safe-area edges; the credits keep their strip at the foot. */
+html[data-map-full] { overflow: hidden; }
+html[data-map-full] :is(.site-head, .tab-bar, .consent, .lm-panel, .skip, .frame) { visibility: hidden; }
+html[data-map-full] .frame:has(.w2t-slot) .f-map.proj-map:has(> .map-slot.w2t-slot) {
+  visibility: visible; position: fixed; z-index: 65; inset: 0; width: auto; height: 100vh; height: 100dvh; min-height: 0; max-height: none;
+  margin: 0; border: 0; border-radius: 0; box-shadow: none;
+}
+html[data-map-full] .map-slot.w2t-slot .map-slot-host { inset: 0; }
+html[data-map-full] .map-slot.w2t-slot .map-tools { top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); }
+html[data-map-full] .map-slot.w2t-slot .maplibregl-ctrl-bottom-right { bottom: env(safe-area-inset-bottom, 0px); right: env(safe-area-inset-right, 0px); max-width: calc(100% - 20px); }
+html[data-map-full] .map-slot.w2t-slot .w2t-mapbar { top: calc(10px + env(safe-area-inset-top, 0px)); left: calc(10px + env(safe-area-inset-left, 0px)); }
+html[data-map-full] .map-slot.w2t-slot .w2t-mapfoot { left: calc(10px + env(safe-area-inset-left, 0px)); bottom: calc(var(--credit-h) + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 720px) {
+  html[data-map-full] .map-slot.w2t-slot .w2t-mapbar .map-legend { max-height: calc(100dvh - 66px - var(--credit-h) - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
 }
 
 /* ---------------------------------------------------------------- "Along the line" (metro line pages) */

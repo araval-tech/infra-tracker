@@ -129,7 +129,7 @@ export class LabelLayer {
   constructor(
     private host: HTMLElement,
     private map: ML.Map,
-    private reservedSelector = '.map-tools, .map-legend, .map-filters, .place-pill, .map-note, .maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left',
+    private reservedSelector = '.map-tools, .map-legend, .w2t-mapbar, .w2t-mapfoot, .map-filters, .place-pill, .map-note, .maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left',
   ) {
     this.resize();
     document.fonts?.addEventListener?.('loadingdone', this.onFonts);

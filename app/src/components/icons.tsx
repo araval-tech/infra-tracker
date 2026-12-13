@@ -29,7 +29,13 @@ export const Chat = (p: P) => svg(<><path d="M4.5 19.5 6 15.6A7.8 7.8 0 1 1 9 18
 export const Layers = (p: P) => svg(<><path d="m12 4 8.5 4.5L12 13 3.5 8.5 12 4Z" /><path d="m3.5 13 8.5 4.5 8.5-4.5" /></>, p);
 export const Plus = (p: P) => svg(<path d="M12 5v14M5 12h14" />, p);
 export const Minus = (p: P) => svg(<path d="M5 12h14" />, p);
-export const Fit = (p: P) => svg(<><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4" /><path d="m8.5 15.5 7-7" /></>, p);
+/** "Show the whole route": a route between its two ends (it once had the full-screen corners, and was taken for that) */
+export const Fit = (p: P) => svg(<><circle cx="5.5" cy="17.5" r="2" /><circle cx="18.5" cy="6.5" r="2" /><path d="M7.3 16.4c2.4-1 2.2-4.4 4.7-4.4s2.3-3.4 4.7-4.4" /></>, p);
+/** the map full screen, and back */
+export const FullScreen = (p: P) => svg(<path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4" />, p);
+export const FullScreenExit = (p: P) => svg(<path d="M9 4v4a1 1 0 0 1-1 1H4M15 4v4a1 1 0 0 0 1 1h4M20 15h-4a1 1 0 0 0-1 1v4M4 15h4a1 1 0 0 1 1 1v4" />, p);
+/** a map's key: rows of a mark and its words */
+export const KeyList = (p: P) => svg(<path d="M4 7h3M4 12h3M4 17h3M10.5 7H20M10.5 12H20M10.5 17H20" />, p);
 export const Pin = (p: P) => svg(<><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 1 1 13 0c0 5-6.5 11-6.5 11Z" /><circle cx="12" cy="10" r="2.3" /></>, p);
 
 /** Status glyphs: identity is never colour alone. */

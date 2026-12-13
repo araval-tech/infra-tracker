@@ -7,12 +7,16 @@
 // jump). Then the lines sweep in, stations pop, a rail project's open share fills, and on mid / high tiers small dots
 // run along the open stretches (illustrative, capped at 30 fps, paused when idle) while stretches being built pulse.
 // A fast-train page rides the line once. Hovering a list row lights its line; tapping a line opens its card.
-import {useEffect, useMemo, useRef, useState} from 'react';
+//
+// Phones: the key folds into one Key button (its list opens under it, with the trains' note), the trains keep only
+// their pause / play button on the map, and the credits stay behind the (i) button, so the band is all map. Any width:
+// a full-screen button beside the zoom (./full-screen.ts, ?map=full in the URL; Close, Esc or Back end it).
+import {useEffect, useId, useMemo, useRef, useState} from 'react';
 import {MapSlot, useMapIntent} from '../shell/map-shell';
 import {useT} from '../i18n-client';
 import {useMapPick, type LegendItem, type OverlayCard} from '../project/overlay-map';
 import type {MapApi, Overlay} from '../map/india-map';
-import {Fit, India} from '../icons';
+import {Close, Fit, FullScreen, FullScreenExit, India, KeyList} from '../icons';
 import {previousCamera} from '@/lib/camera';
 import {currentTier, type Tier} from '@/lib/tier';
 import {prefersReduced} from '@/lib/motion';
@@ -20,6 +24,7 @@ import type {TransitData} from '@/lib/transit';
 import type {MappedPackage} from '@/lib/model-extra';
 import {asset} from '@/lib/paths';
 import {TransitScene} from './fx';
+import {useMapFull} from './full-screen';
 import './transit.css';
 
 type BBox = [number, number, number, number];
@@ -261,6 +266,14 @@ export function TransitMap({data, bbox, name, legend, cards, stations, highways 
   }, []);
   const env = useRef<{tier: Tier; reduced: boolean; handOver: boolean}>({tier: 'mid', reduced: false, handOver: false});
   const pick = useMapPick(t, cards);
+  const {full, open: openFull, close: closeFull} = useMapFull();
+  // phones: the key's list, opened from its button
+  const [keyOpen, setKeyOpen] = useState(false);
+  const keyId = useId();
+  const keyRef = useRef<HTMLDivElement | null>(null);
+  const fsBtn = useRef<HTMLButtonElement | null>(null);
+  // the reader moved the camera since the lines were last framed: going full screen and back then keeps their view
+  const moved = useRef(false);
 
   // how the camera arrives: straight here after another page's map, a jump on the low tier or under reduced motion,
   // else India first and an ease into the lines once the map is up
@@ -283,8 +296,11 @@ export function TransitMap({data, bbox, name, legend, cards, stations, highways 
     const box = only?.bbox ?? bbox;
     if (!map || !box) return;
     const wide = map.getContainer().clientWidth >= 700;
-    // phones: room at the sides for the end stations' names (the map is in view from the start on the shell's band)
-    const pad = wide ? {top: 64, bottom: 64 + footRoom, left: 72, right: 84} : {top: 52, bottom: 56 + footRoom * 1.4, left: 64, right: 96};
+    moved.current = false;
+    // phones: room at the sides for the end stations' names (the map is in view from the start on the shell's band);
+    // full screen: room for the close and key buttons at the top and the credits at the foot
+    const extra = full ? 24 : 0;
+    const pad = wide ? {top: 64 + extra, bottom: 64 + footRoom + extra, left: 72, right: 84} : {top: 52 + extra, bottom: 56 + footRoom * 1.4 + extra, left: 64, right: 96};
     const cam = map.cameraForBounds(
       [
         [box[0], box[1]],
@@ -470,8 +486,88 @@ export function TransitMap({data, bbox, name, legend, cards, stations, highways 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api, focus, colour]);
 
+  // the reader's own moves: a drag, a pinch, the wheel, or the zoom buttons
+  useEffect(() => {
+    const map = api?.map?.();
+    if (!map) return;
+    const onStart = (e: {originalEvent?: unknown}) => {
+      if (e.originalEvent) moved.current = true;
+    };
+    const slot = map.getContainer().closest('.map-slot');
+    const onZoom = (e: Event) => {
+      if ((e.target as Element | null)?.closest?.('.map-zoom')) moved.current = true;
+    };
+    map.on('movestart', onStart);
+    slot?.addEventListener('click', onZoom);
+    return () => {
+      map.off('movestart', onStart);
+      slot?.removeEventListener('click', onZoom);
+    };
+  }, [api]);
+
+  // full screen on or off: the map takes its new size (MapLibre needs map.resize()), the lines are framed again unless
+  // the reader moved the map, the credits stay folded on phones; leaving it, the URL keeps the package chosen meanwhile
+  const wasFull = useRef(false);
+  useEffect(() => {
+    if (wasFull.current === full) return;
+    wasFull.current = full;
+    if (!full) {
+      const u = new URL(location.href);
+      const want = focus?.code.toLowerCase() ?? null;
+      if (u.searchParams.get('pkg') !== want) {
+        if (want) u.searchParams.set('pkg', want);
+        else u.searchParams.delete('pkg');
+        history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+      }
+    }
+    const map = api?.map?.();
+    if (!map) return;
+    let timer = 0;
+    const raf = requestAnimationFrame(() => {
+      map.resize();
+      // after the shell has measured the new box (its padding for the sheet and the bar)
+      timer = window.setTimeout(() => {
+        map.resize();
+        const el = map.getContainer();
+        if (el.clientWidth < 720) el.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
+        if (!moved.current && !riding) frameLines('ease');
+      }, 140);
+    });
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [full]);
+
+  // Esc closes the key's list first, then full screen; a tap outside the key closes its list
+  useEffect(() => {
+    if (!keyOpen && !full) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (keyOpen) setKeyOpen(false);
+      else {
+        const back = document.activeElement?.closest?.('.w2t-mapbar');
+        closeFull();
+        if (back) requestAnimationFrame(() => fsBtn.current?.focus({preventScroll: true}));
+      }
+    };
+    const onDown = (e: PointerEvent) => {
+      if (keyOpen && !keyRef.current?.contains(e.target as Node)) setKeyOpen(false);
+    };
+    addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onDown, true);
+    return () => {
+      removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onDown, true);
+    };
+  }, [keyOpen, full, closeFull]);
+
   const tools = (
     <>
+      <button ref={fsBtn} type="button" className="map-tool w2t-fsbtn" onClick={() => (full ? closeFull() : openFull())} aria-label={full ? t('w2t.full_close') : t('w2t.full_open')} title={full ? t('w2t.full_close') : t('w2t.full_open')}>
+        {full ? <FullScreenExit /> : <FullScreen />}
+      </button>
       <button type="button" className="map-tool" onClick={() => (bbox ? frameLines('ease') : api?.fit(null))} aria-label={bbox ? t('project.reset_view') : t('project.reset_india')} title={bbox ? t('project.reset_view') : t('project.reset_india')}>
         {bbox ? <Fit /> : <India />}
       </button>
@@ -520,9 +616,11 @@ export function TransitMap({data, bbox, name, legend, cards, stations, highways 
     },
   });
 
+  // phones: the trains' note is in the key (on the map they keep only their button)
+  const hasTrains = trains !== 'none';
   const legendEl = useMemo(
     () => (
-      <div className="map-legend">
+      <div className="map-legend" id={keyId}>
         {legend.map((l, i) => (
           <span key={i} className="legend-pill">
             <svg width="22" height={l.kind.startsWith('roundel') ? 14 : 8} viewBox={l.kind.startsWith('roundel') ? '0 -3 22 14' : '0 0 22 8'} aria-hidden="true">
@@ -551,14 +649,41 @@ export function TransitMap({data, bbox, name, legend, cards, stations, highways 
             {l.label}
           </span>
         ))}
+        {hasTrains ? <p className="w2t-keynote">{t('w2t.trains_note')}</p> : null}
       </div>
     ),
-    [legend],
+    [legend, keyId, hasTrains, t],
   );
 
   return (
     <MapSlot className="w2t-slot">
-      {legendEl}
+      {full || legend.length ? (
+        <div className="w2t-mapbar">
+          {full ? (
+            <button
+              type="button"
+              className="w2t-fsclose"
+              aria-label={t('w2t.full_close')}
+              onClick={() => {
+                closeFull();
+                requestAnimationFrame(() => fsBtn.current?.focus({preventScroll: true}));
+              }}
+            >
+              <Close />
+              <span>{t('panel.close')}</span>
+            </button>
+          ) : null}
+          {legend.length ? (
+            <div className="w2t-key" ref={keyRef} data-open={keyOpen || undefined}>
+              <button type="button" className="w2t-keybtn" aria-expanded={keyOpen} aria-controls={keyId} onClick={() => setKeyOpen((v) => !v)}>
+                <KeyList />
+                {t('w2t.key')}
+              </button>
+              {legendEl}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
       {!ready && !failed ? (
         <p className="map-loading" role="status">
           {t('home.map_loading')}
@@ -602,7 +727,7 @@ export function TransitMap({data, bbox, name, legend, cards, stations, highways 
               <button type="button" className="w2t-trains-btn" aria-pressed={trains === 'running'} onClick={() => scene.current?.setPaused(trains === 'running')} aria-label={trains === 'running' ? t('w2t.trains_pause') : t('w2t.trains_play')} title={trains === 'running' ? t('w2t.trains_pause') : t('w2t.trains_play')}>
                 {trains === 'running' ? <PauseIcon /> : <PlayIcon />}
               </button>
-              <span>{t('w2t.trains_note')}</span>
+              <span className="w2t-trains-note">{t('w2t.trains_note')}</span>
             </p>
           ) : null}
           {caption && !focus ? <div className="w2t-caption">{caption}</div> : null}

@@ -54,13 +54,15 @@ flowchart LR
   writes `site-manifest.json` (release, commit, time, file count, unpacked bytes, each part's name, size and sha256).
   `publish` puts the parts into the GitHub release `site-server` of this repository (a prerelease, never "latest"),
   then the manifest, then deletes the previous deploy's parts. `wait` polls `SERVER_CHECK_URL` until it names the new
-  release (at most 45 minutes).
+  release (at most 45 minutes). With the repository variable `SERVER_PICTURES_SPLIT=1` the drawn pictures travel in
+  parts of their own, uploaded and downloaded only when they change ([below](#the-pictures-in-their-own-parts-server_pictures_split)).
 - **The server's half** (`deploy/server/kch-pull` in the `puller` container), every 5 minutes (plus up to a minute at
   random): reads the release from GitHub's public API (no login), and when the manifest names a release that is
   neither live nor failed before: checks the free disk, downloads the parts, checks every sha256, unpacks them,
   copies the release into `site/releases/<name>/` with `rsync --link-dest` (a file the live release has the same
   becomes a hard link to it), checks it through nginx **before** switching, switches `site/current` (one rename),
-  checks it again as `kaamchaluhai.in`, switches back if that fails, and keeps the newest 2 releases.
+  checks it again as `kaamchaluhai.in`, switches back if that fails, and keeps the newest 2 releases. Pictures in
+  their own parts are kept in `site/pictures/<sha12>/` and linked into each release (hard links).
 - **Readers** reach `web` (nginx, read-only) through `tunnel` (cloudflared, our own Cloudflare Tunnel). The tunnel's
   public hostnames (`kaamchaluhai.in`, `www`, the test name `origin-test`) all go to `http://web:8080`.
 - **Tell us** (`deploy/worker/`): the same code as the Pages Function, as a Worker on the route
@@ -203,11 +205,50 @@ From a checkout of this repository (`gh` fills in `{owner}/{repo}` from it):
    (and `NEXT_PUBLIC_ADSENSE_CLIENT`, `NEXT_PUBLIC_SUPPORT_URL` the same way when they are set for `production`). No
    secrets: the job publishes with the workflow's own `GITHUB_TOKEN` (`contents: write`, this job only). Secrets
    `DEPLOY_*` from the earlier SSH design, if anyone created them, can go.
-2. **Repository variables**: `HOSTING` (unset, `both`, `server`: the cutover below) and `SERVER_CHECK_URL` (the
+2. **Repository variables**: `HOSTING` (unset, `both`, `server`: the cutover below), `SERVER_CHECK_URL` (the
    address the job waits on; default `https://kaamchaluhai.in/_release.txt`; during the test
-   `https://origin-test.kaamchaluhai.in/_release.txt`).
+   `https://origin-test.kaamchaluhai.in/_release.txt`) and `SERVER_PICTURES_SPLIT` (unset, or `1` once the server's
+   puller is updated: [below](#the-pictures-in-their-own-parts-server_pictures_split)).
 3. **The release `site-server`** is created by the first publish. Leave it a prerelease; do not attach anything to it
-   by hand (each publish deletes every asset the new manifest does not name).
+   by hand (each publish deletes every asset the new manifest does not name, apart from the pictures the manifest it
+   replaces names).
+
+## The pictures in their own parts (`SERVER_PICTURES_SPLIT`)
+
+**Why**: on 13-Dec-2026 a release was about 573 MB packed, about 323 MB of it the drawn pictures of the highway,
+corridor and rail cards (contract 2.44: `data/projects/*.webp`, `data/rail/projects/*.webp`; WebP does not
+compress), which almost never change. The server took about 35 minutes to download that release, and the GitHub job
+about 50 minutes. The data already keeps them apart (`site-pictures-<sha12>.tar` on `data-latest`, a new one only
+when they change; the workflow caches them under that bundle's sha256): the server release now can too.
+
+| With `SERVER_PICTURES_SPLIT=1` | |
+|---|---|
+| Pack | every picture in the export is checked against the bundle the build used (`app/.cache/site-pictures`: `pictures.json`, size and sha256 of each, none missing, none extra); the site parts leave them out, and they go into `site-pictures-<sha12>.tar.zst.part-NNN` (the `<sha12>` of that bundle's name on `data-latest`). `site-manifest.json` is format 2, with `pictures`: name, sha (the bundle manifest's sha256), files, bytes, the folders they go in (`paths`), each part's name, size and sha256; the same on its own as `site-pictures-<sha12>.json`. The manifest's `files` and `unpacked_bytes` are then the site parts' alone |
+| Publish | when the release already holds that set (`site-pictures-<sha12>.json` and every part it names), nothing is uploaded and the manifest takes that description; otherwise the picture parts, then the description. The previous deploy's parts are deleted as before, and so is any pictures set that neither the new manifest nor the one it replaces names (the replaced one stays: a server may be fetching it, and a rollback goes back to it) |
+| Server | downloads, checks and unpacks a set only when `site/pictures/<sha12>/` does not hold it (unpacked beside it, checked: as many files as the manifest says, each in one of its folders, no links; then renamed into place), and hard-links it into the new release after the rsync: no second copy on disk. The disk check counts the pictures only when they are downloaded. With the other checks, one picture through nginx: 200, `image/webp` (for any release that has pictures). After a deploy, a set no release on disk uses any more is deleted (the live and previous releases' sets stay). `kch-pull status` lists the sets (`pictures=`) |
+| Unset (the default) | format 1: every file in the site parts, as before. A publish then deletes any picture assets left on the release |
+
+**A puller older than this change refuses format 2**: every round it logs "site-manifest.json is not a site
+manifest" and deploys nothing (state `error`; the job's wait fails after 45 minutes), so it never serves a site
+without its pictures. The puller is baked into its image, so the server is updated first, by hand:
+
+1. **Update the server** (as the project's user; `~/kaamchaluhai-src` is the checkout of this repository there):
+   ```bash
+   cd ~/kaamchaluhai-src && git pull         # master with this change
+   deploy/server/install.sh                  # copies kch-pull, rebuilds the puller image, recreates the puller
+   cd ~/kaamchaluhai && docker compose exec puller kch-pull status | grep '^pictures='   # only the new puller prints it
+   docker compose logs --since 10m puller    # rounds as before: "no change on GitHub" or "up to date"
+   ```
+   The new puller deploys format-1 releases exactly as the old one did, so this can be done at any time. A round cut
+   short by the restart is harmless: the next one clears `staging/` and keeps the parts already downloaded.
+2. **Turn it on**, from a checkout with `gh` logged in: `gh variable set SERVER_PICTURES_SPLIT --body 1`. The next
+   deploy uploads the pictures once and the server downloads them once; after that a deploy carries only the site
+   parts (about 250 MB) until the pictures bundle changes.
+3. **Check**: after that first deploy the puller's log says `pictures site-pictures-<sha12>: ... to download` and
+   `kch-pull status` shows `pictures=<sha12>`; after the next one, `on disk already ..., not downloaded again`.
+
+**Turning it off**: `gh variable delete SERVER_PICTURES_SPLIT`; the next deploy is format 1 again. Before going back
+to an older puller (a revert of `kch-pull`), turn it off and let one deploy go live first.
 
 ## The Tell-us Worker (once, the maintainer)
 
@@ -310,7 +351,7 @@ In the project directory on the server (`~/kaamchaluhai`):
 |---|---|
 | Is everything up? | `docker compose ps`: three containers, each `healthy` (the puller's health: a round ran in the last 20 minutes, or one is running) |
 | What did the puller do? | `docker compose logs -f puller`: one line per step, with times (no change, published, downloaded, unpacked, each check `ok`/`FAIL`, switched, live, prune) |
-| The state | `docker compose exec puller kch-pull status`, or `site/status.json`: `state` (`ok`, `waiting`, `error`, `failed`), `message`, `live`, `previous`, `published` (what GitHub offers), `last_deploy` and its time, `last_error` and its time, `releases`, `failed`, `free_gb` |
+| The state | `docker compose exec puller kch-pull status`, or `site/status.json`: `state` (`ok`, `waiting`, `error`, `failed`), `message`, `live`, `previous`, `published` (what GitHub offers), `last_deploy` and its time, `last_error` and its time, `releases`, `failed`, `free_gb`; `kch-pull status` also prints the picture sets on disk (`pictures=`) |
 | What readers get | `curl -s -H 'Host: kaamchaluhai.in' http://127.0.0.1:8088/_release.txt` on the server; `https://kaamchaluhai.in/_release.txt` anywhere |
 | The tunnel | `docker compose logs tunnel`; Zero Trust -> Networks -> Tunnels shows the connector |
 | Readers | `docker compose logs web` (the access log above) |
@@ -336,6 +377,7 @@ In the project directory on the server (`~/kaamchaluhai`):
 | "Wait" timed out, the server never went live | on the server, `kch-pull status` and the puller's log say why: |
 | - state `waiting`, "not enough disk" | free disk in the site folder's file system, or lower `KEEP_RELEASES` (minimum 2); the next round tries again |
 | - state `error`, a download or unpack failed | tried again each round, up to 3 times for the same release, then `failed` |
+| - state `error`, "site-manifest.json is not a site manifest" | the puller is older than the release: `SERVER_PICTURES_SPLIT` was set before the server was updated. Update it ([above](#the-pictures-in-their-own-parts-server_pictures_split), step 1; the next round deploys), or delete the variable and deploy again |
 | - state `error`, "GitHub answered 403/429" | GitHub's limit for the server's address (60 requests an hour without a login, shared with anything else there; 304s count too): it recovers within the hour |
 | - state `failed`, checks failed | the log lists each check (`FAIL <status> <path>`); the live release was not touched (or was switched back). Fix and deploy again, or `kch-pull retry <release>` once the cause is gone |
 | - nothing in the log for a while | `docker compose ps`; `docker compose up -d` |
@@ -367,6 +409,16 @@ nginx row above, including http -> https from `X-Forwarded-Proto`, the reader's 
 `CF-Connecting-IP`, and 59 of 160 page requests at once from one reader answered 429 while another reader and 160
 data requests were not limited. Not run locally: the tunnel itself (it needs a real token), and a full server build
 (disk).
+
+Run again on 13-Dec-2026 with the synthetic export (now with three drawn pictures): **PASS**, 141 checks, all of
+the above (format 1, the picture check included) and the pictures in their own parts: the first format-2 release
+(no picture in the site parts, a project file beside them and a WebP elsewhere still there; the pictures downloaded,
+each a hard link to `pictures/<sha12>/`, checked as `image/webp` before and after the switch); the same pictures again
+(publish uploaded nothing; deployed from a local folder without the picture parts, the same files linked); new
+pictures (the new set uploaded and downloaded, the old set kept on GitHub and the server while the previous release
+used it); the next deploy (old set gone from both); the switch off again (format 1, picture assets deleted). Also
+checked by hand: the disk check counts the pictures only when they are downloaded, and the puller of before this
+change refuses a format-2 manifest (state `error`, nothing deployed).
 
 ## Files
 

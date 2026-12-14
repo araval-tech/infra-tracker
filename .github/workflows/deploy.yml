@@ -203,12 +203,16 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Download the data bundle (release data-latest; refuses one over MAX_DATA_AGE_DAYS)
         run: node scripts/fetch-data.mjs --max-age-days="$MAX_DATA_AGE_DAYS"
+      # its own cache (og-server-v1-): this build also makes the project cards in every language, which a Pages build
+      # does not (its saved cache would drop them); a first run starts from the Pages build's English cards
       - name: Restore the share-card cache
         uses: actions/cache/restore@v6
         with:
           path: app/.cache/og
-          key: og-v1-${{ github.run_id }}
-          restore-keys: og-v1-
+          key: og-server-v1-${{ github.run_id }}
+          restore-keys: |
+            og-server-v1-
+            og-v1-
       - name: Production build, every page in every language (SITE_HOSTING=server)
         id: build
         run: |
@@ -227,13 +231,12 @@ jobs:
           SITE_INDEXABLE: "1"
           NEXT_PUBLIC_LOCALES: en,hi,bn,mr,te,ta,gu
           OG_CACHE_PRUNE: "1"
-      # the Pages job saves the cache while it runs (HOSTING "both"); this one only once it is the only deploy
       - name: Save the share-card cache
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && vars.HOSTING == 'server' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         uses: actions/cache/save@v6
         with:
           path: app/.cache/og
-          key: og-v1-${{ hashFiles('app/.cache/og/*.png') }}
+          key: og-server-v1-${{ hashFiles('app/.cache/og/*.png') }}
       # checks (deploy-check.mjs) -> _release.txt -> tar + zstd in parts under 1.9 GB + site-manifest.json, in the
       # workspace (on the runner's second disk, as the build); the step's output `release` is the release name
       - name: Pack the release (scripts/deploy-server.sh pack)

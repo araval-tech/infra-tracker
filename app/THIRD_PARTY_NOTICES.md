@@ -19,7 +19,8 @@ so no Hisaab notice is needed. If code is ever copied from it, add its MIT notic
 
 | Component | Licence |
 |---|---|
-| satori 0.63.2 | MPL-2.0 |
+| satori 0.63.2 (run with one fix to how it places marks above and below a letter, applied at build time to a copy: `scripts/og-images.mjs`, `loadSatori`) | MPL-2.0 |
+| Noto Sans Devanagari, Bengali and Gujarati, static 400, 600 and 700 (© 2022 The Noto Project Authors, Bengali © 2025), each script's own subset via @fontsource 5.3.0: they draw the share cards in Hindi, Marathi, Bengali and Gujarati (Telugu and Tamil use the @fontsource files above) | SIL Open Font License 1.1 |
 | sharp 0.35.5 (libvips) | Apache-2.0 (libvips LGPL-3.0) |
 | TypeScript 5.9.3 | Apache-2.0 |
 

@@ -9,7 +9,7 @@ import {pageT as t} from '@/i18n/page';
 import {pageLocales, EVERY_PAGE, namesIn} from '@/i18n/server';
 import {LOCALE_INFO, LOCALES, OTHER_LOCALES, MULTI, localePath, type Locale, type DataNames} from '@/i18n';
 import {SITE_URL} from './paths';
-import {getSeo} from './data';
+import {getSeo, getOg} from './data';
 import {requestLocale, setRequestLocale} from './request-locale';
 
 const BRAND = t('site.name');
@@ -133,11 +133,23 @@ export function hreflang(path: string): Record<string, string> | null {
   return out;
 }
 
+const ogCards = new Map<Locale, Set<string>>();
+/** A share card in the page's language: og/<name>.<lang>.png where scripts/og-images.mjs made one (a page that language
+ *  has, whose name has its checked translation: .data/og.json), else the English card `image` names. */
+export function ogImage(image: string, locale: Locale = t.locale): string {
+  const m = /^og\/([^/]+)\.png$/.exec(image);
+  if (locale === 'en' || !m) return image;
+  let made = ogCards.get(locale);
+  if (!made) ogCards.set(locale, (made = new Set(getOg().langs[locale] ?? [])));
+  return made.has(m[1]) ? `og/${m[1]}.${locale}.png` : image;
+}
+
 /** Everything a page's <head> needs. `path` is the page's one English address, with its trailing slash; a page in
  *  another language is at /<lang>/ + path. */
 export function pageMeta({titles, description, path, image = 'og/home.png', type = 'website', noindex = false}: {titles: Maybe[]; description: string; path: string; image?: string; type?: 'website' | 'article'; /** a page too thin to be worth a search result: kept for readers, left out of search engines and the sitemap */ noindex?: boolean}): Metadata {
   const {title, text} = fitTitle(titles);
-  // share cards stay English on every language's page: the card renderer cannot shape Indic scripts (docs/i18n/site.md)
+  // the share card in the page's language where there is one (docs/i18n/site.md, "Share images")
+  image = ogImage(image);
   const images = [{url: image, width: 1200, height: 630, alt: text}];
   const here = localePath(t.locale, path);
   const languages = hreflang(path);

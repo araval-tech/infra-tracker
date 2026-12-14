@@ -2,7 +2,7 @@ import type {Metadata} from 'next';
 import {notFound} from 'next/navigation';
 import {date, num, money} from '@/i18n';
 import {getRailProject, getPages, getMeta} from '@/lib/data';
-import {pageMeta, pageLd, describe, sentence, facets, distinctName, inPageTitles, inPageNames} from '@/lib/seo';
+import {pageMeta, pageLd, describe, sentence, facets, distinctName, inPageTitles, inPageNames, ogImage} from '@/lib/seo';
 import {STATUS_KEYS} from '@/lib/status';
 import type {RailView} from '@/lib/model-extra';
 import {RailChip, railStatusKey} from '@/components/ui';
@@ -78,6 +78,7 @@ export default async function RailPage({params}: {params: Promise<{id: string; l
     ld: pageLd({path: railHref(id), name: r.name, description: seo(id).description, crumbs: [{name: t('nav.rail'), path: '/rail/'}], about: {name: r.name, description: r.what ? t.msg(r.what) : null, region: r.states.length === 1 ? r.states[0] : null}}),
     next: [[...stateStepData(r.states[0], ['highways', 'roads', 'tenders', 'map']), ...agencyStep(r.agency)], stateStepData(r.states[0], ['rail', 'roads', 'tenders', 'map'])],
     here: here(railHref(id)),
+    og: ogImage('og/rail.png'),
   };
   const body = <RailBody m={m} t={t} />;
   return MULTI ? (

@@ -1,7 +1,7 @@
 import type {Metadata} from 'next';
 import {notFound} from 'next/navigation';
 import {num, date, MULTI} from '@/i18n';
-import {pageMeta, pageLd, describe, sentence, facets, distinctName, inPageTitles, inPageNames} from '@/lib/seo';
+import {pageMeta, pageLd, describe, sentence, facets, distinctName, inPageTitles, inPageNames, ogImage} from '@/lib/seo';
 import {getPageIds, getProject, getMeta} from '@/lib/data';
 import {projectAnswer} from '@/components/project/frame-data';
 import {isThin} from '@/components/project/related';
@@ -97,6 +97,7 @@ function projectModel(id: string): ProjectModel {
     here: here(projectHref(id)),
     // the living map: each moved tender's bid-deadline changes (scripts/prepare-w2p.mjs)
     w2: {moves: movesFor((p.tenders ?? []).filter((x) => (x.ext ?? 0) > 0).map((x) => x.id))},
+    og: ogImage(p.older ? 'og/older.png' : `og/${pid}.png`),
   };
 }
 

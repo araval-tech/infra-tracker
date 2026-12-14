@@ -165,9 +165,8 @@ pages load them from `d/tsearch-hi.json`).
   one language (on both sides, with `x-default` = English), titles and descriptions from the language's strings
   (a title is never the bare English name), JSON-LD `inLanguage`, and one sitemap per language
   (`sitemaps/<lang>.xml`, `scripts/sitemap.mjs`).
-- **Share images stay English** on every language's pages: `scripts/og-images.mjs` renders with satori, which cannot
-  shape Indic scripts (conjuncts, vowel reordering). Localised cards would need a renderer with real shaping. Page
-  titles, descriptions and the sitemaps' pages use the names in the page's language (contract 2.36).
+- **Share images in the page's language** where there is one (below, "Share images"). Page titles, descriptions and
+  the sitemaps' pages use the names in the page's language (contract 2.36).
 
 ## Fonts
 
@@ -175,6 +174,34 @@ Self-hosted Noto Sans Devanagari (Hindi, Marathi), Bengali, Gujarati (one variab
 600, 700), OFL, from `@fontsource`; declared in `src/app/indic.css` with each script's `unicode-range`, loaded only
 where that script is on the page. `indic.css` also drops letter-spacing and capitals, raises line-height and small
 sizes, and lets long words wrap (Tamil) for those languages only.
+
+## Share images (06-Dec-2026)
+
+The card a link shows on WhatsApp and elsewhere (Open Graph, `scripts/og-images.mjs`, `og/<name>.png`) has a copy in
+each other language of the build, `og/<name>.<lang>.png`, for a page that language has whose name has its checked
+translation (contract 2.36): the project, corridor and metro-line cards, and the shared cards (home, older records,
+rail, state & city roads) where the language's own strings have their words. Any other page keeps the English card.
+`.data/og.json` lists the cards each language has; `pageMeta` (`src/lib/seo.ts`, `ogImage`) points `og:image` and
+`twitter:image` at the page's own, and the page's Share box previews it and shares the page's own address (`t.href`),
+so a link shared from a Hindi page opens the Hindi page with the Hindi card.
+
+- **Words**: what the page says: the translated name (a package as "<corridor> · पैकेज 2"), the status chip, the
+  late line, cost and progress, the states and the stretch (only when translated). The brand, NH numbers and source
+  names (NHAI Data Lake, PIB, Lok Sabha) stay in Latin letters, as on the pages; digits are Western with Indian
+  grouping, as on the pages. `scripts/og-lang.mjs` makes the words the way `src/i18n/index.ts` does (Node cannot load
+  that file): strings with English for a missing or `fallback.json` key, plurals, `t.named`, `t.place`, backend
+  sentences by key.
+- **Type**: the script's Noto Sans after Barlow, as in `indic.css`, in the static 400 / 600 / 700 of the same
+  fontsource subsets (satori draws a variable font at its default weight only); no negative letter-spacing or capitals,
+  taller lines. Each card's text column is measured (satori lays it out with no height) and set smaller in steps, down
+  to 72%, when a long translation would not fit; a card that still does not fit is not made and its pages keep the
+  English card.
+- **Shaping**: satori 0.63 shapes text with HarfBuzz, so conjuncts, reordered vowel signs and reph come out as in a
+  browser, but it puts a mark that HarfBuzz moves up or down on the wrong side (`cursorY + dy`; SVG's y runs down).
+  Bengali হৃ, স্ত্র and দিল্লি came out broken. `loadSatori` runs a copy with the sign fixed (`.cache/og-satori/`) and stops
+  the build when satori's code no longer has that line: after a satori upgrade, compare a Bengali card with the browser
+  before adjusting it. With the fix, words in all five scripts match Chrome glyph for glyph (06-Dec-2026).
+- **Cost**: see "Share cards" in `docs/deploy.md`.
 
 ## Search
 

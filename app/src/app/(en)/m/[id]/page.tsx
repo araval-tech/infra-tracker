@@ -4,7 +4,7 @@ import {notFound} from 'next/navigation';
 import {date, num, money, duration} from '@/i18n';
 import {addDays} from '@/lib/format';
 import {getMetroLine, getMetro, getPages, getMeta} from '@/lib/data';
-import {pageMeta, pageLd, describe, sentence, facets, shortName} from '@/lib/seo';
+import {pageMeta, pageLd, describe, sentence, facets, shortName, ogImage} from '@/lib/seo';
 import type {MetroLine} from '@/lib/model-extra';
 import {metroStatusKey} from '@/components/ui';
 import {SrcLinks, Quote, mSrc} from '@/components/evidence';
@@ -439,7 +439,7 @@ export default async function MetroPage({params}: {params: Promise<{id: string; 
       </More>
       <Actions t={t}>
         <FollowRow t={t} follow={{id, kind: 'metro', title: l.name, href: metroHref(id), asOf: l.as_of}} />
-        <Share text={shareLine(l)} path={`m/${id}/`} ogPath={`og/${id}.png`} />
+        <Share text={shareLine(l)} path={t.href(`/m/${id}/`)} ogPath={ogImage(`og/${id}.png`)} />
       </Actions>
       <NextSteps t={t} items={[l.city_slug && getPages().mc.includes(l.city_slug) ? {href: metroCityHref(l.city_slug), label: t('frame.next_metro_city', {city: l.city})} : null, {href: '/metro/', label: t('frame.next_metro')}, corpAgency(l.corp) ? {href: agencyHref(corpAgency(l.corp)!.slug), label: t('firms.next_agency', {agency: corpAgency(l.corp)!.label})} : {href: '/', label: t('roads.next_map')}]} />
     </PageFrame>

@@ -3,7 +3,7 @@ import Link from '@/components/link';
 import {notFound} from 'next/navigation';
 import {money, duration, num, date, dots} from '@/i18n';
 import {getCorridor, getPages, getMeta, getProject} from '@/lib/data';
-import {pageMeta, pageLd, describe, sentence, facets, shortName, DESC_MAX} from '@/lib/seo';
+import {pageMeta, pageLd, describe, sentence, facets, shortName, DESC_MAX, ogImage} from '@/lib/seo';
 import {STATUS_KEYS} from '@/lib/status';
 import {addDays} from '@/lib/format';
 import type {CorridorPackage, CorridorView, RollupPart, Src} from '@/lib/model-extra';
@@ -552,7 +552,7 @@ export default async function CorridorPage({params}: {params: Promise<{slug: str
         </More>
         <Actions t={t}>
           <FollowRow t={t} follow={{id: `corridor-${slug}`, kind: 'corridor', title: c.name, href: corridorHref(slug), asOf: c.as_of}} feed={feedPath('c', slug)} />
-          <Share text={shareLine(c)} path={`c/${slug}/`} ogPath={`og/c-${slug}.png`} />
+          <Share text={shareLine(c)} path={t.href(`/c/${slug}/`)} ogPath={ogImage(`og/c-${slug}.png`)} />
         </Actions>
         <NextSteps t={t} items={[{href: '/highways/#b-corridors', label: t('frame.next_corridors')}, ...stateSteps(t, c.states?.length === 1 ? c.states[0] : null, ['rail', 'roads', 'map']), {href: '/', label: t('roads.next_map')}]} />
       </LiveLayout>

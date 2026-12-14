@@ -26,7 +26,7 @@ import {BName} from '@/components/lang/official';
 // One state highway or city road record (contract 2.15): the shared page frame, "Where it stands", the dated facts,
 // costs as published (₹ and US$ never mixed), linked tenders and every source. Notes say plainly when the record is
 // known only from tender notices, when no route is mapped, and when the line drawn is approximate.
-export type RoadModel = {id: string; c: RoadCard; meta: {as_of: string; data_mode: string}; ld: unknown; stateRow: {name: string | null; slug: string} | null; /** the record ids that have a page (parent, packages) */ pages: string[]; tState: string | null; here: HereProps; /** the agency's page (contract 2.21) */ agency?: {href: string; label: string} | null};
+export type RoadModel = {id: string; c: RoadCard; meta: {as_of: string; data_mode: string}; ld: unknown; stateRow: {name: string | null; slug: string} | null; /** the record ids that have a page (parent, packages) */ pages: string[]; tState: string | null; here: HereProps; /** the agency's page (contract 2.21) */ agency?: {href: string; label: string} | null; /** the share card in the page's language (src/lib/seo.ts, ogImage) */ og?: string};
 
 export const crore = (t: T, cr: number) => money(t, cr * 1e7, true);
 export const srcOf = (c: RoadCard, t: T): Src[] => (c.sources ?? []).filter((s) => s.url).map((s) => ({label: s.label ?? t('project.source'), url: s.url!, title: s.title ?? null}));
@@ -297,7 +297,7 @@ export default function RoadBody({m, t}: {m: RoadModel; t: T}) {
           <TellUs pageId={id} name={name} dataDate={c.as_of} tucked />
         </More>
         <Actions t={t}>
-          <Share text={t('roads.share_text', {name, status: statusWord})} path={`s/${id}/`} ogPath="og/state-roads.png" />
+          <Share text={t('roads.share_text', {name, status: statusWord})} path={t.href(`/s/${id}/`)} ogPath={m.og ?? 'og/state-roads.png'} />
         </Actions>
         <NextSteps t={t} items={[stateRow ? {href: stateRoadsHref(stateRow.slug), label: t('roads.next_state', {state: stateRow.name ?? t('browse.rail_other')})} : null, {href: stateRoadsHref(), label: t('roads.next_all')}, tState ? {href: tendersHref(tState), label: t('roads.tenders_state', {state: r.st!})} : null, m.agency ? {href: m.agency.href, label: t('firms.next_agency', {agency: m.agency.label})} : null]} />
       </LiveLayout>

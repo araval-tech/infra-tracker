@@ -24,7 +24,7 @@ import type {T} from '@/i18n';
 import type {HereProps} from '@/components/chrome';
 
 
-export type RailModel = {id: string; r: RailView; meta: {as_of: string; data_mode: string}; ld: unknown; next: [StepData[], StepData[]]; here: HereProps};
+export type RailModel = {id: string; r: RailView; meta: {as_of: string; data_mode: string}; ld: unknown; next: [StepData[], StepData[]]; here: HereProps; /** the share card in the page's language (src/lib/seo.ts, ogImage) */ og?: string};
 
 export const crore = (t: T, cr: number) => money(t, cr * 1e7, true);
 // announced / DPR stage: not approved, so no target and nothing to be late against
@@ -315,7 +315,7 @@ export default function RailBody({m, t}: {m: RailModel; t: T}) {
       </More>
       <Actions t={t}>
         <FollowRow t={t} follow={{id, kind: 'rail', title: r.name, href: railHref(id), asOf: r.as_of}} />
-        <Share text={shareLine(r, t)} path={`r/${id}/`} ogPath="og/rail.png" />
+        <Share text={shareLine(r, t)} path={t.href(`/r/${id}/`)} ogPath={m.og ?? 'og/rail.png'} />
       </Actions>
       <NextSteps t={t} items={[...stepsWith(t, m.next[0]), {href: '/rail/', label: t('frame.next_rail')}]} />
     </PageFrame>

@@ -83,6 +83,8 @@ export type NhRow = {
 };
 export const getNhList = () => readOpt<{as_of: string; sources: Record<string, NhSource>; rule: string | null; rows: Record<string, NhRow>} | null>('nh.json', null);
 export const getSeo = () => readOpt<{as_of: string; lastmod: Record<string, string>; distinct: Record<string, string>}>('seo.json', {as_of: '', lastmod: {}, distinct: {}});
+/** The share cards made in each language besides English, by card name (a project or metro line id, "c-<slug>", "home", "rail"; scripts/og-images.mjs). */
+export const getOg = () => readOpt<{langs: Record<string, string[]>}>('og.json', {langs: {}});
 
 // ---- state highways and city roads (scripts/prepare-state-roads.mjs) ----
 import type {Roads, RoadCard} from './roads';

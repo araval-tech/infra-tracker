@@ -109,7 +109,10 @@ jobs:
         with:
           path: app/.cache/og
           key: og-v1-${{ github.sha }}
-          restore-keys: og-v1-
+          # the Pages deploy's cache, else the server deploy's (it holds every card a Pages build makes)
+          restore-keys: |
+            og-v1-
+            og-server-v1-
       - name: Production build (the live site's settings, without analytics)
         run: npm run build
         env:

@@ -59,6 +59,8 @@ export type ProjectModel = {
   builderHref?: string | null;
   /** the living map's extra data (scripts/prepare-w2p.mjs): each moved tender's bid-deadline changes */
   w2?: {moves: Record<string, W2Move[]>} | null;
+  /** the share card in the page's language (src/lib/seo.ts, ogImage); the English card when absent */
+  og?: string;
 };
 
 export function shareLine(p: ProjectView, t: T) {
@@ -270,7 +272,8 @@ export default function ProjectBody({m, t}: {m: ProjectModel; t: T}) {
         {/* 9. follow, share */}
         <Actions t={t}>
           <FollowRow t={t} follow={{id: pid, kind: 'project', title: name, href: projectHref(pid), asOf: p.as_of ?? meta.as_of}} feed={m.feed} />
-          <Share text={shareLine(p, t)} path={`p/${pid}/`} ogPath={p.older ? 'og/older.png' : `og/${pid}.png`} />
+          {/* the page's own address in its language, so a shared link opens in it and shows its card */}
+          <Share text={shareLine(p, t)} path={t.href(`/p/${pid}/`)} ogPath={m.og ?? (p.older ? 'og/older.png' : `og/${pid}.png`)} />
         </Actions>
         <NextSteps t={t} items={[...(p.crumbs?.length && p.crumbs[p.crumbs.length - 1].page !== false ? [{href: corridorHref(p.crumbs[p.crumbs.length - 1].slug), label: t('frame.next_corridor', {name: p.crumbs[p.crumbs.length - 1].name})}] : []), ...stepsWith(t, m.next).slice(0, 1)]} />
       </LiveLayout>

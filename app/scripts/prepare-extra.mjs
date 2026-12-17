@@ -485,6 +485,8 @@ export function createExtra({dir, AS_OF, simplify, bboxOf, statusIndex}) {
       project: linked(r.project),
       url: r.url ?? null,
       via: r.link?.via ?? null,
+      // contract 2.45: read from FreeTender's open data (who gave it, its licence, the portal it was read from)
+      ...(r.aggregator ? {agg: r.aggregator} : {}),
       // a project card's tender history (contract 2.12): tenders, NHAI MIS contracts and curated awards, oldest first
       h: r.entry
         ? {
@@ -493,7 +495,7 @@ export function createExtra({dir, AS_OF, simplify, bboxOf, statusIndex}) {
             since: r.listed_since ?? null,
             work: r.work ?? null,
             km: Array.isArray(r.km) && r.km.length === 2 ? r.km : null,
-            outcome: r.outcome ? {key: r.outcome.key, date: r.outcome.date ?? null, contractor: companyName(r.outcome.contractor), withheld: nameWithheld(r.outcome.contractor) || undefined, amount_cr: r.outcome.amount_cr ?? null} : null,
+            outcome: r.outcome ? {key: r.outcome.key, date: r.outcome.date ?? null, contractor: companyName(r.outcome.contractor), withheld: nameWithheld(r.outcome.contractor) || undefined, amount_cr: r.outcome.amount_cr ?? null, ...(r.outcome.read ? {read: r.outcome.read} : {})} : null,
             sources: (r.sources ?? []).filter((s) => s && s.url).map((s) => ({label: s.label ?? null, url: s.url})),
           }
         : undefined,
@@ -540,9 +542,11 @@ export function createExtra({dir, AS_OF, simplify, bboxOf, statusIndex}) {
       closed_days: tIndex.closed_days,
       // contract 2.35: extended_live (pushed back among the live ones, the count beside "N live"), own_portal_not_read
       // (the state's own tender portal is not read); every portal's last good read, not only a down one's
-      states: (tIndex.states ?? []).map((s) => ({name: s.name, slug: s.slug, split: !!s.split, tenders: s.tenders, live: s.live ?? 0, extended: s.extended, extended_live: s.extended_live ?? s.extended, est_cr: s.est_cost_cr_total, by_sector: s.by_sector, linked: s.linked, districts: (s.districts ?? []).map((d) => ({name: d.name, slug: d.slug, n: d.tenders, live: d.live ?? 0})), ...outageOf(s), ...(s.own_portal_not_read ? {own_portal_not_read: s.own_portal_not_read} : {})})),
+      states: (tIndex.states ?? []).map((s) => ({name: s.name, slug: s.slug, split: !!s.split, tenders: s.tenders, live: s.live ?? 0, extended: s.extended, extended_live: s.extended_live ?? s.extended, est_cr: s.est_cost_cr_total, by_sector: s.by_sector, linked: s.linked, ...(s.via_aggregator_live ? {via_agg_live: s.via_aggregator_live} : {}), districts: (s.districts ?? []).map((d) => ({name: d.name, slug: d.slug, n: d.tenders, live: d.live ?? 0})), ...outageOf(s), ...(s.own_portal_not_read ? {own_portal_not_read: s.own_portal_not_read} : {})})),
       portals: (tIndex.portals ?? []).map((p) => ({key: p.key, name: p.name, state: p.state, url: p.url, status: p.status, reason: p.reason, tenders: p.tenders, enabled: p.enabled, ...(p.last_read ? {last_read: p.last_read} : {}), ...(p.outage && p.last_read ? {outage: p.outage} : {})})),
-      most_extended: (tIndex.most_extended ?? []).map((r) => ({id: r.id, portal: r.portal, state: r.state, org: r.org, title: r.title, tp: r.title_plain ?? null, sector: r.sector, ext: r.extensions, slip: r.days_slipped, due0: r.closing_original, due: r.closing_current, project: linked(r.project)})),
+      // contract 2.45: the aggregators some rows came from (FreeTender), for the count lines' attribution
+      ...(tIndex.aggregators?.length ? {aggregators: tIndex.aggregators} : {}),
+      most_extended: (tIndex.most_extended ?? []).map((r) => ({id: r.id, portal: r.portal, state: r.state, org: r.org, title: r.title, tp: r.title_plain ?? null, sector: r.sector, ext: r.extensions, slip: r.days_slipped, due0: r.closing_original, due: r.closing_current, project: linked(r.project), ...(r.aggregator ? {agg: r.aggregator} : {})})),
       closing_soon: closingSoon(),
       biggest: biggestOpen(),
     };
@@ -591,7 +595,7 @@ export function createExtra({dir, AS_OF, simplify, bboxOf, statusIndex}) {
    */
   function tenderSearchIndex() {
     if (!tIndex) return null;
-    const dicts = {org: [], portal: [], url: [], sector: [], kind: [], state: [], district: [], basis: []};
+    const dicts = {org: [], portal: [], url: [], sector: [], kind: [], state: [], district: [], basis: [], agg: []};
     const maps = Object.fromEntries(Object.keys(dicts).map((k) => [k, new Map()]));
     const ix = (k, v) => {
       if (v === null || v === undefined || v === '') return -1;
@@ -612,6 +616,9 @@ export function createExtra({dir, AS_OF, simplify, bboxOf, statusIndex}) {
         r.extensions ?? null, ix('basis', r.extensions_basis), r.corrigenda_seen ?? null, r.days_slipped ?? null,
         costCr(r), r.est_cost_is_estimate ? 1 : 0, r.status === 'live' ? 1 : 0, linked(r.project) ?? 0,
         r.title_plain?.en ?? 0,
+        // contract 2.45: the aggregator a row was read from (FreeTender), its notice page, the portal it read it from
+        r.aggregator ? ix('agg', JSON.stringify({...r.aggregator, page: undefined})) : -1,
+        r.aggregator?.page ? r.aggregator.page : 0,
       ]);
       for (const l of OTHER_TITLE_LANGS) (local[l] ??= []).push(r.title_plain?.[l] ?? 0);
     }

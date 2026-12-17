@@ -1631,7 +1631,8 @@ class SiteCrawler:
         status = "open" if counts["pages"] == wanted and not counts["errors"] else (
             "partial" if counts["pages"] else "unreachable")
         reason = None if status == "open" else (f"{counts['errors']} page errors" if counts["errors"] else UNREACHABLE)
-        self._status(eng, status, reason, counts, t0, read=live_complete)
+        # a list read without error is a read, also one that shows only its newest part (`complete = false`)
+        self._status(eng, status, reason, counts, t0, read=live_read and not live_failed)
         old = counts["expired_on_page"]
         detail = (f"{s.key}: {counts['kept'] - old} live tenders kept of {counts['listed']} listed ({counts['new_tenders']} new, "
                   f"{counts['delisted']} delisted, {counts['not_transport_dropped']} not transport, "

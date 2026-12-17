@@ -20,6 +20,8 @@ import {DeadlineSlide} from '../hubs/deadline-slide';
 import {TenderDetailToggle} from './tender-detail';
 import {ListOutageNote} from './outage';
 import {PORTAL_LABEL, OWN_PAGE} from '@/lib/tender-portals';
+import {AggLine, AggCount, aggClosed, aggOf} from './aggregator';
+import type {Aggregator} from '@/lib/model-extra';
 
 /** c and d[][2] count LIVE tenders (the files also list those closed in the last 60 days) */
 type DirState = {n: string; s: string; sp: 0 | 1; c: number; x: number; d: [name: string, slug: string, live: number, x: number, file: 0 | 1][]};
@@ -69,6 +71,8 @@ const toRow = (r: Raw): TenderRow => ({
   project: (r.project as string) ?? null,
   url: (r.url as string) ?? null,
   via: null,
+  // contract 2.45: read from FreeTender's open data (who gave it, its licence, the portal it read it from)
+  agg: (r.aggregator as Aggregator) ?? null,
 });
 const fileCache = new Map<string, Promise<TenderRow[]>>();
 function loadFile(path: string) {
@@ -167,7 +171,7 @@ function TenderItemShort({r, t, asOf, names, timeline}: {r: TenderRow; t: Return
           the link's tooltip), and the project page when there is one */}
       <p className="tn-meta tn-src">
         {/* a closing date passed on the export's run date: bids closed, whatever the source last said (issue #65) */}
-        {due ? <span className="tn-due">{due < asOf ? t('tenders.history.bids_closed', {date: date(t, due)}) : t('tenders.due', {date: date(t, due)})}</span> : null}
+        {due ? <span className="tn-due">{due < asOf ? aggClosed(t, r.agg, due) ?? t('tenders.history.bids_closed', {date: date(t, due)}) : t('tenders.due', {date: date(t, due)})}</span> : null}
         {r.ext && r.ext > 0 ? (
           <>
             {due ? t('list.dot') : ''}
@@ -204,6 +208,8 @@ function TenderItemShort({r, t, asOf, names, timeline}: {r: TenderRow; t: Return
           </>
         ) : null}
       </p>
+      {/* contract 2.45: read via FreeTender's open data, not from the portal (which shows us a captcha) */}
+      {r.agg ? <AggLine a={r.agg} t={t} /> : null}
       {/* the tender hubs (wave 2): the deadline's slide from its first date to now, drawn */}
       {timeline && r.ext && r.ext > 0 && r.due0 && r.due && r.due0 !== r.due ? <DeadlineSlide t={t} published={r.published} due0={r.due0} due={r.due} ext={r.ext} slip={r.slip} asOf={asOf} /> : null}
       {/* the tender's details (contract 2.22), fetched when opened: every listed tender has a file */}
@@ -244,10 +250,11 @@ export function TenderItem({r, t, asOf, names, short, timeline}: {r: TenderRow; 
         {due0 && due0 !== due
           ? rich(t, 'list.paren', {text: <span className="tn-due">{due ? t('tenders.due', {date: date(t, due)}) : ''}</span>}, {note: t('tenders.due_first', {date: date(t, due0)})})
           : <span className="tn-due">{due ? t('tenders.due', {date: date(t, due)}) : ''}</span>}
-        {due && due < asOf ? t('list.dot') + t('tenders.bids_closed') : ''}
+        {due && due < asOf ? t('list.dot') + (aggClosed(t, r.agg, due) ?? t('tenders.bids_closed')) : ''}
         {t('list.dot')}
         <span className="tn-cost">{cost}</span>
       </p>
+      {r.agg ? <AggLine a={r.agg} t={t} /> : null}
       <p className="tn-meta">
         {r.url ? (
           <a className="src" href={r.url} target="_blank" rel="noopener noreferrer" title={idHint(t, r)}>
@@ -272,11 +279,15 @@ export function TenderItem({r, t, asOf, names, short, timeline}: {r: TenderRow; 
 
 /** The count line, with the outage note over it while some rows come from portals that are down. One slot in the
  *  list's tree, as the count line alone was: the rows' Details ids (useId) stay what they were. */
-function CountLine({note, rows, children}: {note: boolean; rows: TenderRow[]; children: React.ReactNode}) {
+function CountLine({note, rows, counted, children}: {note: boolean; rows: TenderRow[]; /** the rows the count line counts */ counted: TenderRow[]; children: React.ReactNode}) {
+  const t = useT();
+  const a = aggOf(counted);
   return (
     <>
       {note ? <ListOutageNote rows={rows} /> : null}
       {children}
+      {/* contract 2.45: how many of the rows counted came via FreeTender */}
+      {a ? <AggCount n={counted.filter((r) => r.agg).length} a={a} t={t} /> : null}
     </>
   );
 }
@@ -434,7 +445,7 @@ export function TenderList({
             ) : null}
             {list.length ? (
               <>
-                <CountLine note={outageNote} rows={all}>
+                <CountLine note={outageNote} rows={all} counted={list}>
                   <p className="tn-count" aria-live="polite" data-slot="tenders-count">
                     {openOnly
                       ? withClosed && list.length > nOpenShown

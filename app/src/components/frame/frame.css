@@ -358,7 +358,7 @@ li[data-k='late'] .f-hist-note { color: var(--late-text); font-weight: 600; }
 
 /* legacy blocks dropped into the frame: the frame's sizes and colours */
 .frame .sub, .frame .rep, .frame .gap, .frame .tn-count, .frame .ct-when, .frame .ct-basis, .frame .story-list time, .frame .story-list .rep,
-.frame .tn-meta, .frame .tn-src, .frame .th-title, .frame .th-year, .frame .state-chips .count { font-size: var(--f-small); color: var(--ink-2); }
+.frame .tn-meta, .frame .tn-src, .frame .tn-agg-count, .frame .th-title, .frame .th-year, .frame .state-chips .count { font-size: var(--f-small); color: var(--ink-2); }
 .frame .state-chips .count.is-late { color: var(--late-text); font-weight: 600; }
 .frame .story-list li { font-size: 17px; }
 .frame .src-list { font-size: 16.5px; gap: 12px; max-width: 880px; }

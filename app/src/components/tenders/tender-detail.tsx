@@ -18,6 +18,8 @@ import {Check, Chevron, External, Link as LinkIcon} from '../icons';
 import {readOn, useTenderOutage} from './outage';
 import {OutageLine} from './outage-note';
 import {PORTAL_LABEL} from '@/lib/tender-portals';
+import type {Aggregator} from '@/lib/model-extra';
+import {rich} from '../rich';
 
 type When = string; // "2026-12-30" or "2026-12-30T11:00" (IST, as the portal gives it)
 export type TenderDetail = {
@@ -28,7 +30,9 @@ export type TenderDetail = {
   portal: string | null;
   url: string | null;
   page: string | null;
-  source: 'gepnic' | 'cppp' | 'metro' | 'site';
+  source: 'gepnic' | 'cppp' | 'metro' | 'site' | 'aggregator';
+  /** contract 2.45: read from FreeTender's open data (source "aggregator"); absent otherwise */
+  aggregator?: Omit<Aggregator, 'read'>;
   title: string;
   /** contract 2.34: the readable title per language (tender_titles.py); absent when the official title is shown */
   title_plain?: TitlePlain | null;
@@ -221,8 +225,10 @@ export function TenderDetailView({d, t, estimate, share = true}: {d: TenderDetai
   const projHref = d.project && np && !np.has(d.project.id) ? projectLink(d.project.id) : null;
   // the publisher's own page (a metro corporation's, a state department's list): its reference, three steps
   const own = d.source === 'metro' || d.source === 'site';
-  const how = own ? d.source : 'portal';
-  const steps = own ? ['1', '2', '3'] : ['1', '2', '3', '4'];
+  // contract 2.45: read from FreeTender's open data: open it there; it links the portal's notice
+  const agg = d.source === 'aggregator' && d.aggregator ? d.aggregator : null;
+  const how = agg ? 'aggregator' : own ? d.source : 'portal';
+  const steps = own || agg ? ['1', '2', '3'] : ['1', '2', '3', '4'];
   const portal = portalName(t, d.portal);
   const shareHref = `/tenders/t/?id=${d.id}`;
   // its portal is down (contract 2.29): when we last read it
@@ -249,6 +255,30 @@ export function TenderDetailView({d, t, estimate, share = true}: {d: TenderDetai
         </p>
       ) : null}
       {d.work ? <p className="td-work">{showTitle(d.work, t('tenders.name_withheld'))}</p> : null}
+      {agg ? (
+        <section className="td-group td-agg" data-slot="tender-aggregator-detail">
+          <h4>{t('tenders.agg.title')}</h4>
+          <p>
+            {rich(
+              t,
+              'tenders.agg.detail',
+              {
+                name: (
+                  <a href={agg.page ?? agg.site} target="_blank" rel="noopener noreferrer">
+                    {agg.name}
+                  </a>
+                ),
+                licence: (
+                  <a href={agg.licence_url} target="_blank" rel="noopener noreferrer license">
+                    {agg.licence}
+                  </a>
+                ),
+              },
+              {host: agg.site.replace(/^https?:\/\//, '').replace(/\/$/, ''), portal: agg.origin ?? t('tenders.portal_word')},
+            )}
+          </p>
+        </section>
+      ) : null}
       <section className="td-group" data-slot="tender-dates">
         <h4>{t('tenders.detail.dates_title')}</h4>
         <Timeline d={d} t={t} />

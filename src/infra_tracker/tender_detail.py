@@ -182,7 +182,8 @@ def build_one(t, m, d: dict, row: dict, corrs: list) -> dict:
     exported list row (tender_export.build_rows), `corrs` its corrigenda rows."""
     raw = d.get("raw_fields") or {}
     site = d.get("source_kind") == "site" and not raw  # a state department's own list (sources/state_tender_pages.py)
-    metro = not site and "documents" in d and not raw  # a metro corporation's own tender page
+    agg = d.get("source_kind") == "aggregator"  # FreeTender's open data (sources/freetender.py, 2.45)
+    metro = not site and not agg and "documents" in d and not raw  # a metro corporation's own tender page
     dates = {k: _when(d.get(src)) for k, src in DATE_KEYS}
     if metro or site:
         dates.update(docs_from=_when(d.get("sale_from")), docs_to=_when(d.get("sale_to")))
@@ -240,7 +241,9 @@ def build_one(t, m, d: dict, row: dict, corrs: list) -> dict:
         tt = _text(c.get("title"), 120, pieces=True) if isinstance(c, dict) else None
         if tt or (isinstance(c, dict) and c.get("type")):
             corr_list.append({"no": c.get("sno"), "title": tt, "type": _text(c.get("type"), 30)})
-    if metro or site:  # the publisher's own links (2.45: an agency's list too, sources/state_tender_pages.py)
+    if agg:  # FreeTender's copy names no document: its notice page links the portal's
+        docs, public = [], False
+    elif metro or site:  # the publisher's own links (2.45: an agency's list too, sources/state_tender_pages.py)
         docs = _public_docs(d.get("documents"))
         public = bool(docs) or metro
     else:
@@ -253,8 +256,11 @@ def build_one(t, m, d: dict, row: dict, corrs: list) -> dict:
         "ref": _text(row.get("ref"), 160),
         "portal": row["portal"],
         "url": row.get("url"),
-        "page": d.get("source_page") if (metro or site) and isinstance(d.get("source_page"), str) and d["source_page"].startswith("https://") else None,
-        "source": "site" if site else "metro" if metro else ("cppp" if t.source == "cppp" else "gepnic"),
+        "page": d.get("source_page") if (metro or site or agg) and isinstance(d.get("source_page"), str) and d["source_page"].startswith("https://") else None,
+        "source": "aggregator" if agg else "site" if site else "metro" if metro else ("cppp" if t.source == "cppp" else "gepnic"),
+        # 2.45: read from FreeTender's open data: who gave it (licence, link), the portal it was read from, the day we
+        # last read it, and that it is not checked against the portal (absent on every other tender)
+        **({"aggregator": {k: v for k, v in (row.get("aggregator") or {}).items() if k != "read"}} if agg else {}),
         "title": title,
         "title_plain": row.get("title_plain"),  # contract 2.34: the readable title per language (tender_titles.py)
         "work": work,

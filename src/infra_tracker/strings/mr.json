@@ -944,6 +944,7 @@
   "tender.portal.other": "{portal} eProcurement पोर्टल",
   "tender.portal.site": "{name} ची वेबसाइट",
   "tender.portal.none": "टेंडर पोर्टल",
+  "tender.portal.aggregator": "{name} ({licence}) मार्फत, {origin} वरून घेतलेले; पोर्टलवर तपासलेले नाही",
   "tender.source.news": "बातमी",
   "tender.work.new_road": "नवा रस्ता",
   "tender.work.widening": "रुंदीकरण",

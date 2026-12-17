@@ -242,6 +242,7 @@ p { margin: 0; text-wrap: pretty; }
 .skip { position: absolute; left: 12px; top: -60px; z-index: 50; background: var(--cap); color: var(--cap-ink); padding: 10px 14px; border-radius: 6px; font-weight: 600; text-decoration: none; }
 .skip:focus { top: 12px; }
 .tnum { font-variant-numeric: tabular-nums; }
+.tbl td.tnum { white-space: nowrap; } /* a count never breaks at its comma ("8,202") */
 .nowrap { white-space: nowrap; }
 .about-short { display: none; }
 @media (max-width: 520px) {
@@ -941,6 +942,8 @@ a.pkg-in:hover { background: var(--surface); }
 .check { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; min-height: 40px; padding: 0 4px; cursor: pointer; }
 .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
 .tn-count { font-size: 14px; color: var(--muted); }
+/* contract 2.45: the attribution of rows read via an aggregator (FreeTender), under a count and on a row */
+.tn-agg-count { font-size: 14px; color: var(--ink-2); margin: 4px 0 8px; }
 .tn-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
 .tn { padding: 12px 2px 13px; border-bottom: 1px solid var(--line); display: grid; gap: 4px; }
 .tn-top { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }

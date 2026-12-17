@@ -762,7 +762,7 @@ def tender_index(conn, today: date) -> tuple[dict[str, list[dict]], dict[str, di
     by_tid = {}
     for r in rows:
         tid = r["id"]
-        by_tid[tid] = {k: r[k] for k in tender_export.ROW_KEYS}
+        by_tid[tid] = tender_export._public(r)  # ROW_KEYS, and `aggregator` on a row read from FreeTender (2.45)
     basic = {}
     if need:
         for t in conn.execute(select(db.tenders.c.tender_id, db.tenders.c.title, db.tenders.c.published_at,

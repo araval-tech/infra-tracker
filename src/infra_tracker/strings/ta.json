@@ -944,6 +944,7 @@
   "tender.portal.other": "{portal} eProcurement இணையதளம்",
   "tender.portal.site": "{name} இணையதளம்",
   "tender.portal.none": "டெண்டர் இணையதளம்",
+  "tender.portal.aggregator": "{name} ({licence}) வழியாக, {origin} இலிருந்து எடுக்கப்பட்டது; போர்ட்டலுடன் சரிபார்க்கப்படவில்லை",
   "tender.source.news": "ஊடகச் செய்தி",
   "tender.work.new_road": "புதிய சாலை",
   "tender.work.widening": "அகலப்படுத்துதல்",

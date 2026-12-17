@@ -12,6 +12,9 @@
 #       tracker metro tenders-crawl  metro corporations' own tender pages (config/metro_tender_pages.toml) -> tenders + award facts
 #       tracker tenders sites  agencies' own tender pages (config/state_tender_pages.toml: state departments', and the
 #                              central agencies' since 09-Dec-2026: NHAI, NHIDCL, NHSRCL, RVNL, K-RIDE) -> tenders + award_items
+#       tracker tenders freetender  FreeTender's open data (config/freetender.toml, CC BY 4.0; owner's decision of
+#                              17-Dec-2026): this month's and last month's files, India's transport works -> tenders
+#                              (shown "via FreeTender", not checked against the portals)
 #   2a'. tracker rail run      rail: PIB, Lok Sabha answers, NHSRCL / RVNL / IRCON / K-RIDE -> rail snapshot (+ history,
 #                              events, costs, approximate lines) -> "rail" tender links
 #   2a''. tracker sx run       state-built expressways (UPEIDA, HSIIDC, ...): agency pages + progress PDFs (re-read at
@@ -189,6 +192,12 @@ step metro-tenders "$UV" run --frozen tracker metro tenders-crawl
 #      each); >= 2.5 s between requests to one host, about 30 requests a day -> tenders (+ versions, events, published
 #      estimate, corrigenda by name) and award_items; before `tenders link`
 step tender-sites "$UV" run --frozen tracker tenders sites
+# 2a-ft. FreeTender's open data (freetender.net/open-data, CC BY 4.0): the list of files, then this month's and last
+#      month's CSV (31-61 MB gzipped; a file FreeTender's list shows unchanged is not fetched), >= 2.5 s apart; India's
+#      rows from the GePNIC portals (and PMGSY), kept by each portal's org rules and the title classifier, deduped
+#      against the tenders held (same Tender ID, else title and closing day) -> tenders (source freetender, + versions,
+#      events, the stated value); fails soft like the other tender steps; before `tenders link`
+step tender-freetender "$UV" run --frozen tracker tenders freetender
 step rail   "$UV" run --frozen tracker rail run
 step sx      "$UV" run --frozen tracker sx run
 # state & city roads (sources/sh_*.py): city roads first (RBDCK's crawl feeds both layers: flyovers -> city roads, ROBs /

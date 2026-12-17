@@ -437,6 +437,8 @@ def map_for(geoms: list[dict | None], *, kind: str, states: list[str], points: l
 
 # ------------------------------------------------------------------------------------------------ tenders
 def _tender_rows(ctx: Ctx) -> list[dict]:
+    """The tender rows stories may be built from. Rows read from FreeTender's open data (contract 2.45, `aggregator`)
+    are not among them: a copy we could not check against its portal makes no story."""
     rows = []
     for rel in ctx.files.names("tenders/"):
         if rel.startswith("tenders/d/") or rel.endswith("index.json"):
@@ -445,6 +447,9 @@ def _tender_rows(ctx: Ctx) -> list[dict]:
         rows.extend(d.get("rows") or [])
     seen, out = set(), []
     for r in rows:
+        if r.get("aggregator"):
+            ctx.skip("tenders: read via an aggregator (FreeTender), not checked against the portal")
+            continue
         if r.get("id") and r["id"] not in seen:
             seen.add(r["id"])
             out.append(r)

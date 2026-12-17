@@ -944,6 +944,7 @@
   "tender.portal.other": "{portal} eProcurement పోర్టల్",
   "tender.portal.site": "{name} వెబ్‌సైట్",
   "tender.portal.none": "టెండర్ పోర్టల్",
+  "tender.portal.aggregator": "{name} ({licence}) ద్వారా, {origin} నుండి తీసుకున్నది; పోర్టల్‌తో సరిచూడలేదు",
   "tender.source.news": "వార్తా కథనం",
   "tender.work.new_road": "కొత్త రోడ్డు",
   "tender.work.widening": "విస్తరణ",

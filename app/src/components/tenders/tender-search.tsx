@@ -4,7 +4,7 @@
 // file built by scripts/prepare-extra.mjs) loads on the first focus of the bar or the first filter used; until then
 // the list shows the biggest open tenders, rendered with the page. The controls are the shared ListBar.
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import type {TenderRow} from '@/lib/model-extra';
+import type {Aggregator, TenderRow} from '@/lib/model-extra';
 import {useT} from '../i18n-client';
 import {num} from '@/i18n';
 import {asset} from '@/lib/paths';
@@ -12,7 +12,7 @@ import {TenderItem} from './tender-list';
 import {haystack, matches, tokens} from './search-text';
 import {ListBar, latinless} from '../frame/list-bar';
 
-type Index = {as_of: string; org: string[]; portal: string[]; url: (string | null)[]; sector: string[]; kind: string[]; state: string[]; district: string[]; basis: string[]; rows: unknown[][]};
+type Index = {as_of: string; org: string[]; portal: string[]; url: (string | null)[]; sector: string[]; kind: string[]; state: string[]; district: string[]; basis: string[]; /** contract 2.45: the aggregators rows were read from (JSON) */ agg?: string[]; rows: unknown[][]};
 /** d/tsearch-<lang>.json: the readable titles of one language in the index's row order (contract 2.34: hi, 2.36: bn mr
  *  te ta gu): `hi` in the Hindi file (as in 2.34), `titles` in the others */
 type LocalTitles = {as_of: string; n: number; titles?: (string | 0)[]; hi?: (string | 0)[]};
@@ -43,8 +43,12 @@ export function loadTenderIndex(locale = 'en'): Promise<Row[]> {
       .then(async (ix) => [ix, await loadLocal(locale, () => ix.rows.length)] as const)
       .then(([ix, localTitles]) => {
         const at = <X,>(a: X[], i: unknown) => (typeof i === 'number' && i >= 0 ? a[i] ?? null : null);
+        const aggs = (ix.agg ?? []).map((j) => JSON.parse(j) as Aggregator);
         return ix.rows.map((x, i) => {
-          const [id, tid, ref, title, org, portal, sector, kind, state, district, published, due0, due, ext, basis, corr, slip, cost, est, live, project, en] = x as [string, string | 0, string | 0, string, number, number, number, number, number, number, string | 0, string | 0, string | 0, number | null, number, number | null, number | null, number | null, 0 | 1, 0 | 1, string | 0, string | 0 | undefined];
+          const [id, tid, ref, title, org, portal, sector, kind, state, district, published, due0, due, ext, basis, corr, slip, cost, est, live, project, en, aggI, aggPage] = x as [string, string | 0, string | 0, string, number, number, number, number, number, number, string | 0, string | 0, string | 0, number | null, number, number | null, number | null, number | null, 0 | 1, 0 | 1, string | 0, string | 0 | undefined, number | undefined, string | 0 | undefined];
+          // contract 2.45: a row read from FreeTender's open data, with its notice page there
+          const aggBase = at(aggs, aggI);
+          const agg: Aggregator | null = aggBase ? {...aggBase, page: aggPage || null} : null;
           const loc = localTitles?.[i];
           const row: TenderRow = {
             id,
@@ -70,8 +74,9 @@ export function loadTenderIndex(locale = 'en'): Promise<Row[]> {
             est: !!est,
             status: live ? 'live' : 'closed',
             project: project || null,
-            url: at(ix.url, portal),
+            url: agg?.page ?? at(ix.url, portal),
             via: null,
+            agg,
           };
           return {...row, hay: haystack(row), stateSlug: slugOf(row.state ?? '')};
         });

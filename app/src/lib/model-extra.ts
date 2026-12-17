@@ -89,8 +89,30 @@ export type TenderRow = {
   project: string | null;
   url: string | null;
   via: string | null;
+  /** contract 2.45: read from an aggregator's open data (FreeTender), not from the portal itself; absent otherwise */
+  agg?: Aggregator | null;
   /** a project's tender history entry (contract 2.12); absent on the state / district tender lists */
   h?: TenderHist;
+};
+
+/** Contract 2.45: who gave a tender we could not read on its portal (FreeTender's open data, CC BY 4.0). */
+export type Aggregator = {
+  name: string;
+  /** the aggregator's site (https://freetender.net) */
+  site: string;
+  licence: string;
+  licence_url: string;
+  credit?: string;
+  /** the tender's notice page there (it links the portal's notice) */
+  page: string | null;
+  /** the portal the aggregator read it from */
+  origin: string | null;
+  /** the day we last read the aggregator's file that holds it (absent in the stable detail files) */
+  read?: string | null;
+  /** always false: we could not check it against the portal (the portal shows us a captcha) */
+  checked: boolean;
+  /** the aggregator's closing dates follow the portals' corrigenda (false: "closing date passed, per … as last read") */
+  corrigenda: boolean;
 };
 
 /** One row of a project's tender history: a tender, a contract from NHAI's award lists, or a curated award. */
@@ -101,7 +123,7 @@ export type TenderHist = {
   since: string | null;
   work: string | null;
   km: [number, number] | null;
-  outcome: {key: string; date: string | null; contractor: string | null; /** a builder is named in the list but not shown: it may be an individual's own name */ withheld?: boolean; amount_cr: number | null} | null;
+  outcome: {key: string; date: string | null; contractor: string | null; /** a builder is named in the list but not shown: it may be an individual's own name */ withheld?: boolean; amount_cr: number | null; /** closing_passed (contract 2.45): the day the aggregator's copy was last read */ read?: string | null} | null;
   sources: {label: string | null; url: string}[];
 };
 
@@ -510,19 +532,21 @@ export type RailSummary = {
  *  exports. read: the day most of those tenders were last read; others: the other tenders in the list (metro
  *  corporations' own sites, portals that are up), read on others_read or later. */
 export type TenderOutageInfo = {reason: 'maintenance' | 'unread'; read: string; tenders: number; others: number; others_read: string | null};
-export type TenderState = {name: string; slug: string; split: boolean; tenders: number; live: number; extended: number; /** pushed back, live ones only (contract 2.35) */ extended_live?: number; /** the state's own tender portal, not read (contract 2.35) */ own_portal_not_read?: {portal: string; url: string | null; why: string} | null; est_cr: number; by_sector: Record<string, number>; linked: number; districts: {name: string | null; slug: string; n: number; live: number}[]; outage?: TenderOutageInfo | null};
+export type TenderState = {name: string; slug: string; split: boolean; tenders: number; live: number; extended: number; /** pushed back, live ones only (contract 2.35) */ extended_live?: number; /** the state's own tender portal, not read (contract 2.35) */ own_portal_not_read?: {portal: string; url: string | null; why: string} | null; est_cr: number; by_sector: Record<string, number>; linked: number; districts: {name: string | null; slug: string; n: number; live: number}[]; outage?: TenderOutageInfo | null; /** contract 2.45: of the live ones, read via FreeTender's open data */ via_agg_live?: number};
 export type TenderSummary = {
   as_of: string;
   /** contract 2.29: whether the portals are down for most of the open tenders (absent on older exports) */
   outage?: TenderOutageInfo | null;
-  totals: {tenders: number; live: number; non_transport: number; by_sector: Record<string, number>; by_kind: Record<string, number>; extended: number; extended_live?: number; extensions_verified: number; days_slipped_median: number; with_est_cost: number; est_cost_estimated: number; est_cost_cr_total: number; linked: number};
+  totals: {tenders: number; live: number; non_transport: number; by_sector: Record<string, number>; by_kind: Record<string, number>; extended: number; extended_live?: number; extensions_verified: number; days_slipped_median: number; with_est_cost: number; est_cost_estimated: number; est_cost_cr_total: number; linked: number; /** contract 2.45: of these, read via FreeTender's open data */ via_aggregator?: number; via_aggregator_live?: number};
   sectors: {key: string; label: string}[];
   kinds: {key: string; label: string}[];
   closed_days: number;
   states: TenderState[];
   /** last_read, outage: contract 2.29 (absent on older exports); outage set while the portal is down */
   portals: {key: string; name: string; state: string | null; url: string; status: string; reason: string | null; tenders: number; enabled: boolean; last_read?: string | null; outage?: 'maintenance' | 'unread' | null}[];
-  most_extended: {id: string; portal: string; state: string | null; org: string; title: string; tp?: Partial<Record<'en' | 'hi' | 'bn' | 'mr' | 'te' | 'ta' | 'gu', string>> | null; sector: string; ext: number; slip: number; due0: string; due: string; project: string | null}[];
+  most_extended: {id: string; portal: string; state: string | null; org: string; title: string; tp?: Partial<Record<'en' | 'hi' | 'bn' | 'mr' | 'te' | 'ta' | 'gu', string>> | null; sector: string; ext: number; slip: number; due0: string; due: string; project: string | null; /** contract 2.45 */ agg?: Aggregator | null}[];
+  /** contract 2.45: the aggregators some rows were read from (FreeTender), for the count lines' attribution */
+  aggregators?: (Omit<Aggregator, 'page' | 'origin' | 'read' | 'checked'> & {key: string; last_read?: string | null})[];
   /** the 20 open tenders closing soonest (the /tenders/ list before its search index loads) */
   closing_soon?: TenderRow[];
   /** the 20 biggest open tenders: the /tenders/ list before its search index loads */

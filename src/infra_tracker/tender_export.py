@@ -67,12 +67,13 @@ KIND_LABELS = {k: plain.t(f"tender.kind.{k}") for k in SIMPLE_KINDS}
 
 
 def _portals():
-    """config/portals.toml plus the metro corporations' own tender pages (config/metro_tender_pages.toml) and the
-    state departments' (config/state_tender_pages.toml)."""
+    """config/portals.toml plus the metro corporations' own tender pages (config/metro_tender_pages.toml), the
+    agencies' own lists (config/state_tender_pages.toml) and FreeTender's open data (config/freetender.toml, 2.45)."""
+    from .sources.freetender import with_freetender
     from .sources.gepnic import load_portals
     from .sources.metro_corp_tenders import with_corp_pages
     from .sources.state_tender_pages import with_site_pages
-    return with_site_pages(with_corp_pages(load_portals()))
+    return with_freetender(with_site_pages(with_corp_pages(load_portals())))
 
 
 def state_coverage(cfg, path: Path | None = None) -> dict[str, dict]:
@@ -146,28 +147,65 @@ def site_closed(p, closing: str | None, last_seen: str | None) -> bool:
 
 
 def _twins_not_listed(conn, cfg) -> set[str]:
-    """A tender an agency's own website lists (config/state_tender_pages.toml) that a GePNIC portal also gave us
-    (`same_as`) is listed once: the website's copy, unless the portal's last read gave a later closing date (NHAI's
-    website keeps a tender's first closing date: Kharar-Ludhiana NH-95 reads 29-Jun-2026 there, 29-Dec-2026 on CPPP).
-    The portals are behind a captcha since 24-Nov-2026, their copies frozen at the last read. Returns the tender ids
-    not to list."""
+    """Copies of one tender are listed once (`same_as`): an agency's own website (config/state_tender_pages.toml) and
+    a GePNIC portal's copy, and since 2.45 FreeTender's (sources/freetender.py) and either of them. Of a group, the
+    copy with the latest closing day is listed; on a tie the agency's own list first, then the portal's copy, then
+    FreeTender's. NHAI's website keeps a tender's first closing date (Kharar-Ludhiana NH-95 reads 29-Jun-2026 there,
+    29-Dec-2026 on CPPP); the portals are behind a captcha since 24-Nov-2026, their copies frozen at the last read,
+    while FreeTender's open data carries most later dates. Returns the tender ids not to list."""
+    from .sources.freetender import SOURCE as FT
     from .sources.state_tender_pages import SitePortal
-    site_sources = [p.source for p in cfg.portals.values() if isinstance(p, SitePortal)]
-    pairs = []
-    for t in conn.execute(select(db.tenders.c.tender_id, db.tenders.c.closing_at, db.tenders.c.detail).where(
-            db.tenders.c.source.in_(site_sources), db.tenders.c.detail.like('%"same_as"%'))):
+    site_sources = {p.source for p in cfg.portals.values() if isinstance(p, SitePortal)}
+    edges = []
+    for t in conn.execute(select(db.tenders.c.tender_id, db.tenders.c.detail).where(
+            db.tenders.c.source.in_(site_sources | {FT}), db.tenders.c.detail.like('%"same_as"%'))):
         twin = (db.loads(t.detail, {}) or {}).get("same_as")
         if twin:
-            pairs.append((t.tender_id, t.closing_at, twin))
-    held = {r.tender_id: r.closing_at for r in conn.execute(select(db.tenders.c.tender_id, db.tenders.c.closing_at)
-                                                            .where(db.tenders.c.tender_id.in_([p[2] for p in pairs])))}
+            edges.append((t.tender_id, twin))
+    if not edges:
+        return set()
+    parent: dict[str, str] = {}
+
+    def find(x):
+        while parent.get(x, x) != x:
+            parent[x] = parent.get(parent[x], parent[x])
+            x = parent[x]
+        return x
+    for a, b in edges:
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[ra] = rb
+    members = {x for e in edges for x in e}
+    info = {r.tender_id: (r.closing_at, r.source) for r in conn.execute(
+        select(db.tenders.c.tender_id, db.tenders.c.closing_at, db.tenders.c.source)
+        .where(db.tenders.c.tender_id.in_(list(members))))}
+    groups: dict[str, list[str]] = defaultdict(list)
+    for x in members:
+        if x in info:
+            groups[find(x)].append(x)
+    rank = lambda src: 0 if src in site_sources else (2 if src == FT else 1)  # noqa: E731
     out = set()
-    for tid, closing, twin in pairs:
-        if twin not in held:
+    for ids in groups.values():
+        if len(ids) < 2:
             continue
-        later = held[twin] and (not closing or held[twin][:10] > closing[:10])
-        out.add(tid if later else twin)
+        best = max(ids, key=lambda x: ((info[x][0] or "")[:10], -rank(info[x][1]), x))
+        out |= set(ids) - {best}
     return out
+
+
+def aggregator_of(p, d: dict, last_seen: str | None) -> dict | None:
+    """A row read from FreeTender's open data (2.45): who gave it, under which licence, its notice page there, the
+    portal it was read from, the day we last read it, and that it is not checked against that portal (the portal shows
+    us a captcha); None for every other row."""
+    from .sources.freetender import AggregatorPortal
+    if not isinstance(p, AggregatorPortal):
+        return None
+    ft = d.get("freetender") or {}
+    page = d.get("source_page")
+    return {"name": p.short or p.name, "site": p.app, "licence": p.licence, "licence_url": p.licence_url,
+            "credit": p.credit, "page": page if isinstance(page, str) and page.startswith("https://") else None,
+            "origin": d.get("origin_name") or d.get("origin"), "read": ft.get("last_seen") or _ist_day(last_seen),
+            "checked": False, "corrigenda": bool(p.carries_corrigenda)}
 
 
 def build_rows(conn, today: date, keep: set[str] | None = None) -> tuple[list[dict], dict]:
@@ -210,6 +248,7 @@ def build_rows(conn, today: date, keep: set[str] | None = None) -> tuple[list[di
             continue
         cost = export.est_cost(d, costs.get(t.tender_id, []), cal, calibration_org(t.source, t.org), t.title)
         lk = links.get(t.tender_id) or []
+        agg = aggregator_of(p, d, t.last_seen_at)
         rows.append({
             "id": tender_slug(t.tender_id),
             "tender_id": m.native_id,
@@ -236,7 +275,9 @@ def build_rows(conn, today: date, keep: set[str] | None = None) -> tuple[list[di
             "est_cost_basis": cost["basis"],
             "status": status,
             "project": lk[0]["project_id"] if lk else None,
-            "url": p.org_page,
+            # FreeTender's notice page (it links the portal's notice); a portal's public organisation page otherwise
+            "url": agg["page"] if agg and agg.get("page") else p.org_page,
+            "aggregator": agg,
             "_steps": ext["steps"],
             "_tid": t.tender_id,
             "_nhai": t.source == "cppp" and t.org == NHAI,
@@ -354,7 +395,10 @@ ROW_KEYS = ("id", "tender_id", "ref", "portal", "org", "title", "title_plain", "
 
 
 def _public(r: dict) -> dict:
-    return {k: r[k] for k in ROW_KEYS}
+    out = {k: r[k] for k in ROW_KEYS}
+    if r.get("aggregator"):  # 2.45: only on the rows read from FreeTender's open data
+        out["aggregator"] = r["aggregator"]
+    return out
 
 
 def _agg(rows: list[dict]) -> dict:
@@ -374,6 +418,9 @@ def _agg(rows: list[dict]) -> dict:
         "extensions_verified": sum(1 for r in transport if r["extensions_basis"] in ("history", "diff", "none_listed")),
         "days_slipped_median": statistics.median(slips) if slips else None,
         "with_est_cost": sum(1 for r in transport if r["est_cost_inr"]),
+        # 2.45: of these, read from FreeTender's open data (shown "via FreeTender", not checked against the portals)
+        "via_aggregator": sum(1 for r in transport if r.get("aggregator")),
+        "via_aggregator_live": sum(1 for r in transport if r.get("aggregator") and r["status"] == "live"),
         "est_cost_estimated": sum(1 for r in transport if r["est_cost_is_estimate"]),
         "est_cost_cr_total": round(sum(r["est_cost_inr"] or 0 for r in transport) / 1e7, 2),
         "linked": sum(1 for r in transport if r["project"]),
@@ -384,14 +431,16 @@ def most_extended(rows: list[dict], limit: int = 20, exclude_nhai: bool = False)
     c = [r for r in rows if r["sector"] != "non_transport" and r["extensions_basis"] in ("history", "diff")
          and (r["extensions"] or 0) > 0 and (not exclude_nhai or not r["_nhai"])]
     c.sort(key=lambda r: (-(r["extensions"] or 0), -(r["days_slipped"] or 0), r["id"]))
-    return [{k: r[k] for k in ("id", "portal", "state", "org", "title", "title_plain", "sector", "extensions", "days_slipped",
-                               "closing_original", "closing_current", "project")} for r in c[:limit]]
+    return [{**{k: r[k] for k in ("id", "portal", "state", "org", "title", "title_plain", "sector", "extensions",
+                                  "days_slipped", "closing_original", "closing_current", "project")},
+             **({"aggregator": r["aggregator"]} if r.get("aggregator") else {})} for r in c[:limit]]
 
 
 def build(engine, today: date | None = None) -> dict:
     """{relative path: obj} for the tenders/ directory (index last when written)."""
     today = today or datetime.now(IST).date()
     from . import tender_detail
+    from .sources.freetender import AggregatorPortal
     with engine.connect() as conn:
         rows, ctx = build_rows(conn, today)
         details = tender_detail.build_files(conn, rows)  # tenders/d/<id>.json (contract 2.22), stable day to day
@@ -471,6 +520,12 @@ def build(engine, today: date | None = None) -> dict:
         "states": states,
         "portals": portals,
         "most_extended": most_extended(rows),
+        # 2.45: the aggregators some rows were read from (FreeTender): name, site, licence, and whether its closing
+        # dates follow the portals' corrigenda
+        "aggregators": [{"key": k, "name": p.short or p.name, "site": p.app, "licence": p.licence,
+                         "licence_url": p.licence_url, "credit": p.credit, "corrigenda": bool(p.carries_corrigenda),
+                         "last_read": read_on.get(k)}
+                        for k, p in cfg.portals.items() if isinstance(p, AggregatorPortal)],
         "files": {"state": f"{DIR}/{{slug}}.json", "detail": f"{tender_detail.DIR}/{{id}}.json"},
         "details": len(details),
         "closed_days": CLOSED_DAYS,

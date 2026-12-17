@@ -22,6 +22,8 @@ export const PORTAL_LABEL: Record<string, string> = {
   cmrl_web: 'chennaimetrorail.org',
   hridc_web: 'hridc.co.in',
   brpnnl_web: 'brpnnl.bihar.gov.in',
+  // contract 2.45: an aggregator's open data (each row names the portal it was read from)
+  freetender: 'FreeTender (freetender.net)',
 };
 /** The publishers' own pages and portals: a row there is found by its reference, not by a GePNIC Tender ID. */
-export const OWN_PAGE = new Set(['gmrc', 'punemetro', 'cmrl', 'ncrtc', 'cgpwd', 'apcrda', 'nhai_web', 'nhidcl_web', 'nhsrcl_web', 'rvnl_web', 'kride_web', 'rites_web', 'kppp', 'cmrl_web', 'hridc_web', 'brpnnl_web']);
+export const OWN_PAGE = new Set(['gmrc', 'punemetro', 'cmrl', 'ncrtc', 'cgpwd', 'apcrda', 'nhai_web', 'nhidcl_web', 'nhsrcl_web', 'rvnl_web', 'kride_web', 'rites_web', 'kppp', 'cmrl_web', 'hridc_web', 'brpnnl_web', 'freetender']);

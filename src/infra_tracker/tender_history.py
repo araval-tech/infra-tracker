@@ -237,14 +237,19 @@ def _tender_entry(row: dict, today: date, road: set[str] | None = None) -> dict:
     (project_history) replaces the outcome: those come before "bids closed"."""
     title = row.get("title")
     due = (row.get("closing_current") or "")[:10] or None
+    agg = row.get("aggregator")
     if row.get("status") == "live" and not bids_closed(due, today):
         outcome = {"key": "open", "date": due}
+    elif bids_closed(due, today) and agg and not agg.get("corrigenda"):
+        # read from FreeTender's open data (2.45): its date as last read, never "bids closed"
+        outcome = {"key": "closing_passed", "date": due, "read": agg.get("read")}
     elif bids_closed(due, today):
         outcome = {"key": "bids_closed", "date": due}
     else:
         outcome = {"key": "closed", "date": due}
     portal = row.get("portal") or ""
-    label = _portal_label(portal)
+    label = (plain.t("tender.portal.aggregator", name=agg.get("name") or "FreeTender", licence=agg.get("licence") or "",
+                     origin=agg.get("origin") or "") if agg else _portal_label(portal))
     srcs = [{"label": label, "url": row.get("url")}] if row.get("url") else []
     return {**row, "entry": "tender", "date": row.get("published"), "work": work_type(title),
             "work_label": WORK_LABEL[work_type(title)], "km": _km(title, road), "award": None, "outcome": outcome,

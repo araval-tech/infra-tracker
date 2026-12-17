@@ -71,6 +71,22 @@ def sites(
 
 
 @app.command()
+def freetender(
+    month: list[str] = typer.Option(None, "--month", "-m", help="YYYY-MM file(s) to read (default: this month's and "
+                                    "the one before, as config/freetender.toml says)."),
+    force: bool = typer.Option(False, "--force", help="Read a file even when FreeTender's list says it is unchanged."),
+):
+    """FreeTender's open data (freetender.net, CC BY 4.0): India's transport works tenders it read from the GePNIC
+    portals (behind a captcha for us since 24-Nov-2026), once a day, the files only (config/freetender.toml)."""
+    from .sources import freetender as ft
+
+    res = ft.crawl(db.get_engine(), {"months": month or None, "force": force}, log=_log)
+    console.print(f"tenders freetender {res['status']}: {res.get('new_events', 0)} new events")
+    if res["status"] not in ("works", "partial"):
+        raise typer.Exit(1)
+
+
+@app.command()
 def portals():
     """Each portal: last status, orgs (total / selected), tenders kept, corrigendum histories held."""
     from .sources.gepnic import load_portals

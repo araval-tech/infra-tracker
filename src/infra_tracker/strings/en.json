@@ -942,6 +942,7 @@
   "tender.portal.other": "{portal} eProcurement portal",
   "tender.portal.site": "{name} website",
   "tender.portal.none": "Tender portal",
+  "tender.portal.aggregator": "Via {name} ({licence}), read from {origin}; not checked against the portal",
   "tender.source.news": "News report",
   "tender.work.new_road": "New road",
   "tender.work.widening": "Widening",

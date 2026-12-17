@@ -194,7 +194,12 @@ from three more publishers' own lists (`portal` cmrl_web, hridc_web, brpnnl_web)
 own list (`source` "site") lists its documents as links on the publisher's website (`docs` [{name, url, kb}],
 `docs_public` true), and its `money.value` (`value_basis` "approx_cost"), `money.emd` and `terms.period_days` may come
 from the notice inviting tenders (NIT) the list links, read once per document. Rows may show extensions found by
-comparing the agency's page with the portal's frozen copy (`extensions_basis` "diff").
+comparing the agency's page with the portal's frozen copy (`extensions_basis` "diff"). Tender rows read from
+FreeTender's open data (CC BY 4.0; the owner's decision of 17-Dec-2026): `portal` "freetender", a row `aggregator`
+object (who gave it, its licence, its notice page, the portal it was read from, the day we last read it, not checked
+against the portal), the detail file's `source` "aggregator" and `aggregator`, project tender history outcome
+`closing_passed`, totals `via_aggregator` / `via_aggregator_live`, `tenders/index.json` `aggregators`, and the portals
+list's status "aggregator".
 2.44 (2026-12-12), additive only: a drawn picture of every highway package, highway corridor and rail project the
 data allows (owner, 12 December 2026: "we need to draw up all railway or highways similar to metro"): WebP files
 `projects/<id>.webp`, `projects/corridor-<slug>.webp` and `rail/projects/<id>.webp`, named on the card as `picture`
@@ -543,7 +548,7 @@ row = {
                      (config/state_tender_pages.toml): cgpwd, apcrda, nhai_web, nhidcl_web, nhsrcl_web, rvnl_web,
                      kride_web, rites_web, kppp, and since 2.45 cmrl_web (CMRL's notices inviting tenders), hridc_web
                      (HRIDC, Haryana Orbital Rail Corridor), brpnnl_web (Bihar's bridge corporation, its list's first
-                     page)
+                     page); and (2.45) freetender: rows read from FreeTender's open data, each with `aggregator`
   org                the organisation (for an umbrella org such as "Haryana Government", the department)
   title
   sector             road | bridge | metro | rail | other_transport
@@ -569,7 +574,16 @@ row = {
                      closing date passed, whatever the source last said: the site says "Bids closed <date>"), or it
                      left the live list (closed, cancelled or under evaluation; results are not public) (2.38)
   project            the citizen project id (projects/<id>.json) the tender is linked to, or null
-  url                the portal's public "Tenders by Organisation" page (GePNIC links only work inside one session)
+  url                the portal's public "Tenders by Organisation" page (GePNIC links only work inside one session); a
+                     FreeTender row's: its notice page on freetender.net (it links the portal's notice)
+  aggregator         (2.45, only on rows read from FreeTender's open data) { name ("FreeTender"), site
+                     ("https://freetender.net"), licence ("CC BY 4.0"), licence_url, credit, page (the notice page there),
+                     origin (the portal it read the notice from, as we name it), read (the day we last read the file that
+                     holds it), checked (false: we could not check it against the portal, which shows us a captcha),
+                     corrigenda (whether its closing dates follow the portals' corrigenda: false) }. Show it on the row:
+                     "Via FreeTender (freetender.net, CC BY 4.0), read from <origin>; not checked against the portal",
+                     linked; past its closing date say "closing date passed, per FreeTender as last read on <read>",
+                     never "bids closed", while `corrigenda` is false
 }
 ```
 
@@ -593,7 +607,9 @@ a tender row's Details toggle and by `/tenders/t/?id=<id>`. `tenders/index.json`
 v            shape version (1): changes only with the shape, never with the day
 id, tender_id, ref, portal, url (the portal's organisation page), page (a metro corporation's tender page, or the
              agency's own list or tender page, https)
-source       "gepnic" | "cppp" | "metro" | "site" (an agency's own list or portal: config/state_tender_pages.toml)
+source       "gepnic" | "cppp" | "metro" | "site" (an agency's own list or portal: config/state_tender_pages.toml) |
+             "aggregator" (2.45: FreeTender's open data; `page` is its notice page; no documents)
+aggregator   (2.45, source "aggregator" only) the row's `aggregator` without `read` (the file stays stable day to day)
 title        as in the row (private names withheld); work: the published work description when it differs
 org, org_chain [the organisation's units, top first], sector, kind
 dates        {published, docs_from, docs_to, prebid, clar_from, clar_to, bids_from, bids_to, open}: ISO dates or
@@ -2131,6 +2147,28 @@ Row fields, no new key: `est_cost_*` follows the NIT's value (basis `tender_valu
 tender (same reference or e-tender id; the portal's copy is frozen at its last read of 28-Nov-2026), and a revised
 bid due date the agency's own page prints (NHIDCL). Only one copy of such a pair is listed (unchanged since 2.35: the
 agency's, unless the portal's copy closes later).
+
+### FreeTender's open data (2.45)
+
+The owner decided on 17-Dec-2026 to use FreeTender's open data (freetender.net/open-data, monthly CSV files, CC BY
+4.0): FreeTender read these notices from the GePNIC portals (and PMGSY's), which show us a captcha. `sources/freetender.py`
+keeps India's transport works by the original portal's org rules and the title classifier (`config/freetender.toml`).
+
+```
+row.portal          "freetender"; row.tender_id the portal's Tender ID ("2026_MPRDC_552830_1"); row.ref null
+row.aggregator      see the row above; also on most_extended entries and on project tender history entries
+row.closing_*       a day ("2027-01-11"): FreeTender's times mix India's time and UTC under one label, so no time
+row.extensions      a later closing date in a later file, or later than the portal's frozen copy (basis "diff")
+detail.source       "aggregator"; detail.page FreeTender's notice page; detail.aggregator (no `read`)
+history outcome     closing_passed {date, read}: past its closing date, per FreeTender as last read (never
+                    bids_closed while FreeTender's dates do not follow every corrigendum)
+index.totals        via_aggregator, via_aggregator_live (of the transport rows / the live ones); also on states[]
+index.aggregators   [{key, name, site, licence, licence_url, credit, corrigenda, last_read}]
+index.portals[]     key "freetender", status "aggregator", last_read: the day its files were last read
+```
+
+Copies of one tender (the portal's frozen copy, an agency's own list, FreeTender's) are listed once: the latest closing
+day; on a tie the agency's own list, then the portal's copy, then FreeTender's. FreeTender's rows make no news story.
 
 ## 2.44: drawn pictures of highways and rail
 

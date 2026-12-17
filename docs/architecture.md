@@ -549,6 +549,34 @@ Details, for every own-website site:
 - **Awards on tenders**: an award row whose reference names a held tender of the publisher (its own list's or the
   portal's copy) becomes a `contract_awarded` event on it, with an `awarded_bid` cost when the amount is printed.
 
+### FreeTender's open data (since 17-Dec-2026, contract 2.45)
+
+The owner's decision of 17-Dec-2026 ("use its data"). `sources/freetender.py`, `config/freetender.toml`,
+`tracker tenders freetender` (daily after `tracker tenders sites`, before `tracker tenders link`; fails soft). FreeTender
+(freetender.net) publishes the notices it collects as one gzipped CSV per month under CC BY 4.0 and asks for the files,
+not its search pages. A run reads its list of files (`/svc/open-data/`), then this month's and last month's file (it
+rewrites past months too), each only when the list shows a new size or row count; robots.txt first, the shared
+client, `Accept-Encoding: identity` (the file as stored), ≥ 2.5 s apart; the CSV is read as a stream.
+
+A row is kept when it is India's, comes from one of 21 mapped sources (20 GePNIC portals and PMGSY; not GeM, Defence,
+PSUs, banks, the World Bank), invites bids (not an award, grant or auction) and passes the original portal's org rules
+(config/portals.toml, its overrides first) and the title classifier as a tender read from that portal would; PMGSY rows
+take their state from the buyer agency (`states`). Title and buyer (FreeTender's " · "-joined org chain) are cleaned
+(`gepnic.scrub`) before anything is stored; the raw store keeps the kept rows that are new or changed, cleaned.
+Duplicates: the Tender ID at the end of FreeTender's notice address against the GePNIC copies and the agencies' printed
+CPPP ids, else title and closing day: stored with `same_as` (the export lists one copy of a group: the latest closing
+day; on a tie the agency's list, then the portal's copy, then FreeTender's). Only the closing **day** is kept
+(FreeTender's times mix India's time and UTC under one "+00:00"). Rows -> `tenders` (source `freetender`, id
+`freetender:<its id>`), versions (a later closing date in a later file is a `bid_due_extended` diff event), a
+`bid_due_extended` "twin" event when it closes later than the portal's frozen copy, `tender_meta` (portal `freetender`,
+native id the portal's Tender ID), the stated value as a `tender_estimate` cost; `detail.freetender` keeps its id,
+file, first / last seen day and every closing date seen. No award is read from it (its Indian rows have none).
+
+Export (contract 2.45): `row.aggregator` (licence, link, the portal it was read from, the day last read, not checked);
+the site says so on every row, detail panel, history entry and count, and, since its dates do not follow every
+corrigendum (`carries_corrigenda = false`, measured 17-Dec-2026), "closing date passed, per FreeTender as last read
+on <day>", never "bids closed"; no news story is built from its rows (`news_detect._tender_rows`).
+
 ### Readable tender titles (contract 2.34)
 
 `tender_titles.py`, word lists in `tender_title_words.py`, `tender_words.txt` (English) and `tender_words_hi.txt`

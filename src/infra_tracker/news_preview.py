@@ -224,7 +224,13 @@ def pictures(ctx: Ctx, engine, story: dict, article: dict, *, log=print) -> dict
             stations = [p for p in pts if x0 - 0.02 <= p[0] <= x1 + 0.02 and y0 - 0.02 <= p[1] <= y1 + 0.02]
         else:
             area = (6.5, 68.0, 37.2, 97.5)
-        found = news_geocode.resolve(engine, names, area, export_dir=ctx.root, cfg=ctx.cfg, log=log)
+        # an end that already carries its point (pa / pb, [lon, lat]: a story stored by hand, e.g. a port that the
+        # geocoder's places do not hold) is used as it is; the others are looked up
+        given = {s[k]: {"lon": s[p][0], "lat": s[p][1], "how": "given", "matched": s[k]}
+                 for s in segs for k, p in (("a", "pa"), ("b", "pb")) if s.get(p)}
+        found = news_geocode.resolve(engine, [n for n in names if n not in given], area, export_dir=ctx.root,
+                                     cfg=ctx.cfg, log=log) if len(given) < len(names) else {}
+        found = {**found, **given}
         segments = [{**s, "pa": [found[s["a"]]["lon"], found[s["a"]]["lat"]] if found.get(s["a"]) else None,
                      "pb": [found[s["b"]]["lon"], found[s["b"]]["lat"]] if found.get(s["b"]) else None} for s in segs]
         missing = [n for n in names if not found.get(n)]
@@ -233,9 +239,10 @@ def pictures(ctx: Ctx, engine, story: dict, article: dict, *, log=print) -> dict
             log(f"preview: no estimated map for {story['id']} (no stretch with both ends found: {', '.join(missing)})")
         else:
             svg = P.estimated_map(export_dir=ex, segments=segments, tag=tag, facts=facts, title=title,
-                                  context_lines=city_lines, stations=stations)
-            cap = (f"Approximate route from the tenders' stretch names, not the official alignment"
-                   + (f" ({len(drawn)} of {len(segs)} packages)." if len(drawn) < len(segs) else "."))
+                                  context_lines=city_lines, stations=stations, legend=m.get("legend"))
+            # a story whose ends do not come from tenders (an announced route, say) says where they come from itself
+            cap = m.get("caption") or (f"Approximate route from the tenders' stretch names, not the official alignment"
+                                       + (f" ({len(drawn)} of {len(segs)} packages)." if len(drawn) < len(segs) else "."))
             out["estimated_map"] = {"svg": svg, "caption": cap, "found": found}
     ch = (story["facts"].get("chart") or {})
     if ch.get("bars"):

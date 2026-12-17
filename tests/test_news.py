@@ -543,6 +543,28 @@ def test_metro_story_leads_with_the_style2_line_map(tmp_path, monkeypatch):
     assert html.startswith("<figure><img") and "data:image/png;base64," in html
 
 
+def test_estimated_map_from_ends_given_with_the_story(tmp_path, monkeypatch):
+    """Owner, 17-Dec-2026 ("we would need the maps atleast"): a story stored by hand for a road we do not hold (the
+    Namo Shakti Expressway) gives its two ends' points and its own caption; nothing is looked up for them."""
+    from infra_tracker import news_geocode, news_preview
+
+    def no_lookup(*a, **k):
+        raise AssertionError("both ends were given; nothing to look up")
+    monkeypatch.setattr(news_geocode, "resolve", no_lookup)
+    cap = "Straight dashed line between the two ends the release names, not the official alignment."
+    legend = "Straight line between the two ends named, not the official route"
+    story = {"id": "s2", "sector": "highway", "type": "press_release", "states": ["gujarat"], "projects": [],
+             "facts": {"lines": []},
+             "map": {"estimated": True, "caption": cap, "legend": legend, "segments": [
+                 {"label": "", "a": "Deesa", "b": "Pipavav Port", "pa": [72.1793, 24.2561], "pb": [71.4979, 20.9253]}]}}
+    ctx = N.Ctx(tmp_path, None, date(2026, 12, 17), cfg={"detect": dict(N.DEFAULTS), "official_hosts": []})
+    pics = news_preview.pictures(ctx, None, story, {"headline": "h", "timeline": []}, log=lambda *_: None)
+    assert pics["estimated_map"]["caption"] == cap
+    svg = pics["estimated_map"]["svg"]
+    assert svg.startswith("<svg") and "Pipavav Port" in svg and "Straight line between the two ends" in svg
+    assert "stretch names" not in svg and "Metro lines" not in svg  # no tenders, no metro lines here
+
+
 def test_bids_closed_only_from_a_portal_read_after_the_deadline(tmp_path):
     d = tmp_path / "data"
     (d / "tenders").mkdir(parents=True)

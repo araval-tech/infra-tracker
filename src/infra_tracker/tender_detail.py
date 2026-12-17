@@ -5,9 +5,10 @@
                           period of work, bid validity, covers, category, tenderer class), where (location, district,
                           the inviting office's address and pincode), the corrigenda by title, the documents by name and
                           size (direct links only where the publisher's own page has public URLs: the metro
-                          corporations), and the linked project. `source`: gepnic | cppp | metro (a metro
-                          corporation's own page) | site (a state department's own list, sources/state_tender_pages.py:
-                          no documents; its division / department in `org_chain`)
+                          corporations, and since 2.45 the agencies' own lists), and the linked project. `source`:
+                          gepnic | cppp | metro (a metro corporation's own page) | site (an agency's own list or page,
+                          sources/state_tender_pages.py: its documents as linked there, its division / department in
+                          `org_chain`; the value, EMD and period of its NIT when the list prints none, 2.45)
 
 Read lazily by the Details toggle of a tender row and by the share page /tenders/t/?id=<id>; served from R2 like the
 per-project files (docs/r2.md). Every listed tender gets one: the live ones and those closed in the last CLOSED_DAYS
@@ -191,9 +192,11 @@ def build_one(t, m, d: dict, row: dict, corrs: list) -> dict:
     pct = d.get("emd_percentage")
     pct = pct if isinstance(pct, str) and re.fullmatch(r"\d+(?:\.\d+)?%", pct) else None
     value = _num(d.get("tender_value")) or _num(d.get("approx_cost_inr"))
+    from_nit = site and d.get("tender_value_from") == "NIT"  # a site list without an estimate: its NIT's (2.45)
     money = {
         "value": value,
-        "value_basis": ("tender_value" if _num(d.get("tender_value")) else "approx_cost" if value else None),
+        "value_basis": ("approx_cost" if from_nit and value else "tender_value" if _num(d.get("tender_value"))
+                        else "approx_cost" if value else None),
         "emd": _num(d.get("emd")),
         "emd_pct": pct,
         "emd_exempt": _yes(raw.get("EMD Exemption Allowed")),
@@ -237,8 +240,9 @@ def build_one(t, m, d: dict, row: dict, corrs: list) -> dict:
         tt = _text(c.get("title"), 120, pieces=True) if isinstance(c, dict) else None
         if tt or (isinstance(c, dict) and c.get("type")):
             corr_list.append({"no": c.get("sno"), "title": tt, "type": _text(c.get("type"), 30)})
-    if metro:
-        docs, public = _public_docs(d.get("documents")), True
+    if metro or site:  # the publisher's own links (2.45: an agency's list too, sources/state_tender_pages.py)
+        docs = _public_docs(d.get("documents"))
+        public = bool(docs) or metro
     else:
         docs = parse_docs(raw.get("NIT Document")) + parse_docs(raw.get("Work Item Documents"), typed=True)
         public = False

@@ -504,6 +504,51 @@ departments 58); no CPPP twin. KRDCL, KSHIP, K-RIDE and "National Highways" had 
 page counted 5,902 live tenders (goods included) a minute later, when the searches listed 3,703 works, 1,535
 services and 868 goods.
 
+### More own lists and the tender details they publish (since 17-Dec-2026, contract 2.45)
+
+Survey of 17-Dec-2026 (`docs/research/tender-sources-2026-12-17.md`; every verdict is a `[[site]]` note in
+`config/state_tender_pages.toml`, the metro corporations' in `config/metro_tender_pages.toml`). Same module, config
+and step. Three more sites:
+
+- **CMRL** (`cmrl_web`, reader `cmrl_nit`): CMRL's e-tenders run on CPPP (behind the captcha), but its own
+  "Notice Inviting Tenders (NIT)" pages list them too. Two index pages (Project, O & M) link one WordPress page per
+  category (31 in all); the first page of each (newest first) is read: cards with the heading (reference and work),
+  "Published Date" and "Last Submission Date & Time" (month first: `metro_corp_tenders.parse_dates` reads
+  "December 29, 2026 3:00 pm"), and the documents named by the heading they sit under ("NIT Tender", "Corrigendum 1",
+  "Pre Bid"). Identity: the WordPress post id (a quotation has no number). `complete = false`: older pages are never
+  read, so nothing is delisted (the closing date decides). The awards stay with the metro step (site `cmrl` there).
+- **HRIDC** (`hridc_web`, a table): the Haryana Orbital Rail Corridor's packages and other works; the reference cell
+  also prints the Haryana e-tender id (`split_ref`: "Tender No. HORC/C-7/Tender/2026/01 Tender ID: 2026_HBC_563454_1").
+  Haryana's portal files HRIDC under the umbrella "Haryana Board Corporation", so `org_match` is also tried on a held
+  tender's org chain.
+- **BRPNNL** (`brpnnl_web`, a table): the first page of Bihar's bridge corporation's grid (its page 2 and its
+  "[See Corrigendum!]" links are form post-backs, never sent: the marker becomes a corrigendum by name);
+  `complete = false`; an `include` override as a bridge corporation.
+
+Details, for every own-website site:
+
+- **Documents** (`detail.documents`, `site_documents`): the links a row (or its own page) gives, kept when they are on
+  the publisher's own website (https, its host), a document file or an upload folder; a portal's session link is not
+  a document; a land, plot or khasra document is never linked or requested (`LAND`, by name and address). The detail
+  file lists them with their links (`docs_public`).
+- **NIT** (`nit_pdf = true`, `_nits`): for each open row, its notice (a revised NIT first, then a link named or filed
+  as NIT / SPN / notice, then the link on the reference number) is read once per document: the first `pdf_pages`
+  pages, at most `max_pdfs` a site a run, at most `pdf_max_bytes`; `metro_corp_tenders.parse_nit` gives the
+  approximate cost (with its GST basis), the EMD and the period ("Duration of Contract 456 days"; an amount split
+  as "INR 1, 50,00,000/-" is one amount). They fill what the list does not print (`tender_value_from` "NIT", a
+  `tender_estimate` cost citing the NIT). Only the text, phones and e-mail addresses cut, is stored; a scanned NIT is
+  remembered and not fetched again.
+- **RVNL**: the notice summary's bid security, period of completion and bid opening date-time. **NHAI**: the detail
+  call's documents (file links and sizes) and "EMD Value" when filled. **RITES**: the "View" links of its documents.
+  **NHSRCL**: the addenda's links, and its "Awarded Tenders" tab (same GET, reader `nhsrcl_awards`, the five newest:
+  firm and awarded amount) into `award_items` with `value_cr`. **NHIDCL**: the tender page's document links, and a
+  bid due date printed with a later revised date is a `bid_due_extended` event (extractor `page`).
+- **Extensions across copies** (`_move_events`): a row with `same_as` whose closing date is later than the portal's
+  frozen copy gets a `bid_due_extended` event (extractor `twin`, the copy and both dates in its data), so the row's
+  extensions count it (`extensions_basis` "diff").
+- **Awards on tenders**: an award row whose reference names a held tender of the publisher (its own list's or the
+  portal's copy) becomes a `contract_awarded` event on it, with an `awarded_bid` cost when the amount is printed.
+
 ### Readable tender titles (contract 2.34)
 
 `tender_titles.py`, word lists in `tender_title_words.py`, `tender_words.txt` (English) and `tender_words_hi.txt`

@@ -1,4 +1,4 @@
-# Citizen data contract v2.44
+# Citizen data contract v2.45
 
 Written by the backend (`uv run tracker citizen-export`, daily via `scripts/daily.sh`) into `app/public/data/`.
 This document is kept in git as `docs/data-contract.md`; every export copies it to `app/public/data/DATA_CONTRACT.md`
@@ -189,6 +189,12 @@ last 90 days (`tender_status.py`). Every count of live tenders follows (index / 
 `tender_out`). Project tender history gains the outcome `bids_closed` (the closing date passed; an award, lowest bid
 or re-tender still comes first); `closed` now means the source delisted the tender before its closing date (or gave
 none). The site says "Bids closed <date>" and keeps the closing date.
+2.45 (2026-12-17), additive only (see "2.45: the agencies' own lists: documents and NIT details"): tender rows
+from three more publishers' own lists (`portal` cmrl_web, hridc_web, brpnnl_web); a tender detail file of an agency's
+own list (`source` "site") lists its documents as links on the publisher's website (`docs` [{name, url, kb}],
+`docs_public` true), and its `money.value` (`value_basis` "approx_cost"), `money.emd` and `terms.period_days` may come
+from the notice inviting tenders (NIT) the list links, read once per document. Rows may show extensions found by
+comparing the agency's page with the portal's frozen copy (`extensions_basis` "diff").
 2.44 (2026-12-12), additive only: a drawn picture of every highway package, highway corridor and rail project the
 data allows (owner, 12 December 2026: "we need to draw up all railway or highways similar to metro"): WebP files
 `projects/<id>.webp`, `projects/corridor-<slug>.webp` and `rail/projects/<id>.webp`, named on the card as `picture`
@@ -533,7 +539,11 @@ row = {
   tender_id, ref     the portal's Tender ID and the tender reference number, as published
   portal             index.portals[].key; besides CPPP / GePNIC portal keys, a metro corporation's own tender page
                      (2.9): gmrc (GMRC, Ahmedabad / Gandhinagar / Surat), punemetro (Maha-Metro, Pune); their `url`
-                     is the corporation's live tenders page
+                     is the corporation's live tenders page; and an agency's own list or portal
+                     (config/state_tender_pages.toml): cgpwd, apcrda, nhai_web, nhidcl_web, nhsrcl_web, rvnl_web,
+                     kride_web, rites_web, kppp, and since 2.45 cmrl_web (CMRL's notices inviting tenders), hridc_web
+                     (HRIDC, Haryana Orbital Rail Corridor), brpnnl_web (Bihar's bridge corporation, its list's first
+                     page)
   org                the organisation (for an umbrella org such as "Haryana Government", the department)
   title
   sector             road | bridge | metro | rail | other_transport
@@ -581,8 +591,9 @@ a tender row's Details toggle and by `/tenders/t/?id=<id>`. `tenders/index.json`
 
 ```
 v            shape version (1): changes only with the shape, never with the day
-id, tender_id, ref, portal, url (the portal's organisation page), page (a metro corporation's tender page, https)
-source       "gepnic" | "cppp" | "metro"
+id, tender_id, ref, portal, url (the portal's organisation page), page (a metro corporation's tender page, or the
+             agency's own list or tender page, https)
+source       "gepnic" | "cppp" | "metro" | "site" (an agency's own list or portal: config/state_tender_pages.toml)
 title        as in the row (private names withheld); work: the published work description when it differs
 org, org_chain [the organisation's units, top first], sector, kind
 dates        {published, docs_from, docs_to, prebid, clar_from, clar_to, bids_from, bids_to, open}: ISO dates or
@@ -592,15 +603,18 @@ closing_original   the first bid deadline when it moved
 moves        [{no (corrigendum), on (its publication), <date key>: [from, to], ...}]: the dates each Date
              corrigendum moved, the last 30
 corrigenda   [{no, title, type}] as the detail page lists them
-money        {value (published: CPPP "Tender Value" or a metro NIT's approximate cost; never the EMD-derived estimate,
-             which moves with every crawl: the row has it), value_basis, emd, emd_pct, emd_exempt, fee, fee_exempt,
-             processing_fee}: rupees; absent when not given
+money        {value (published: CPPP "Tender Value", an agency list's estimate, or a metro / agency NIT's approximate
+             cost; never the EMD-derived estimate, which moves with every crawl: the row has it), value_basis
+             (tender_value | approx_cost: the NIT's approximate cost of work), emd (the portal's, the agency list's or
+             its NIT's bid security), emd_pct, emd_exempt, fee, fee_exempt, processing_fee}: rupees; absent when not
+             given
 terms        {tender_type, contract, form, category, product, sub_category, period_days, validity_days, covers,
              tenderer_class}
 where        {location, district, state, office (the inviting office's address), office_pin}
 docs         [{name, desc, kb}] from "NIT Document" / "Work Item Documents" (names and sizes only: they download on
-             the portal behind a captcha), or, for a metro corporation, [{name, url (https, on its own website), kb}];
-             docs_more: how many past the first 40; docs_public: true when the urls are direct links
+             the portal behind a captcha), or, for a metro corporation and (2.45) an agency's own list, [{name, url
+             (https, on its own website), kb}]; docs_more: how many past the first 40; docs_public: true when the urls
+             are direct links
 project      null | {id, name}: the linked project (the row's `project`)
 ```
 
@@ -2086,6 +2100,37 @@ words exactly as printed; the site links the first whole-word occurrence of each
 
 **Metro routes drawn from `data/corridors/`**: see `metro/lines.min.json` `route` "corridor" and the card's
 `metro.route.corridor` in "Metro and RRTS (2.4)".
+
+## 2.45: the agencies' own lists: documents and NIT details
+
+Survey of 17-Dec-2026: `docs/research/tender-sources-2026-12-17.md`. Since the GePNIC portals put a captcha in front of
+every tender list (24-Nov-2026), the agencies' own lists are the only live tender sources; three more are read:
+
+```
+portal       state          what the list gives
+cmrl_web     Tamil Nadu     CMRL's notices inviting tenders (Project and O & M, the first page of each category):
+                            reference, work, published and last-submission dates, NIT / corrigendum / pre-bid links
+hridc_web    Haryana        HRIDC's active tenders (Haryana Orbital Rail Corridor): reference with its Haryana e-tender
+                            id, work, start and end date, corrigenda and documents
+brpnnl_web   Bihar          the first page of BRPNNL's tender grid (bridges): reference, work, expiry date, notice PDF
+```
+
+What the detail file (`tenders/d/<id>.json`, `source` "site") gains, from the publisher's own pages only:
+
+- `docs`: the documents the list or the tender's own page links (NIT, corrigenda, addenda, BOQ, drawings) as
+  [{name, url, kb}] on the publisher's website (https, its own host); `docs_public` true. A portal's session link is
+  never a document; a land-acquisition, plot or khasra document is never linked (nor requested).
+- `money.value` with `value_basis` "approx_cost", `money.emd` and `terms.period_days` from the NIT when the list prints
+  none: the first pages of each open tender's NIT (a PDF on the publisher's site) are read once per document for
+  the approximate cost of work, the bid security / EMD and the period of completion. RVNL's list states the bid
+  security and the period in its notice summary, NHAI's tender detail sometimes the EMD; they are taken from there.
+- the bid opening date where the list gives one (RVNL's notice).
+
+Row fields, no new key: `est_cost_*` follows the NIT's value (basis `tender_value`, not an estimate); `extensions`
+(`extensions_basis` "diff") also counts a bid due date the agency's page moved past the portal's copy of the same
+tender (same reference or e-tender id; the portal's copy is frozen at its last read of 28-Nov-2026), and a revised
+bid due date the agency's own page prints (NHIDCL). Only one copy of such a pair is listed (unchanged since 2.35: the
+agency's, unless the portal's copy closes later).
 
 ## 2.44: drawn pictures of highways and rail
 

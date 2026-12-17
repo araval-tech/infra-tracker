@@ -2,7 +2,8 @@
 # before `tracker tenders link`): state departments' and authorities', and since 09-Dec-2026 the central highway and
 # rail agencies' (the GePNIC portals, CPPP included, put a captcha in front of every tender list on ~24-Nov-2026). Only
 # what robots.txt allows, with no login and no captcha: plain HTML tables (one GET per page, no form post-back) or the
-# public JSON the agency's own page loads; no document download.
+# public JSON the agency's own page loads; no document download but each open tender's NIT on pages with nit_pdf
+# (its first pages, once per document).
 #
 # The state pages were found in the state-development source registry of Hisaab (https://github.com/theadiram/Hisaab,
 # MIT licence, (c) 2026 theadiram and Hisaab contributors; data/state-development-sources.json), checked 2026-12-04.
@@ -25,14 +26,20 @@
 #                second level), title, cost, period, tenderer_class, published, sale_to (last day to buy / apply for
 #                the form), closing, opening, contractor (awarded pages), state (central agencies), category.
 #                Only these fields are read from a row: nothing else is stored.
-#              reader        table (default) | nhai_api | rvnl_api | nhsrcl_list | rites_api | kppp_api (the module
-#                            docstring says what each reads); a non-table reader needs no columns; node = the
-#                            publisher's own record id; kppp_api rows also carry their own org (the department)
+#              reader        table (default) | nhai_api | rvnl_api | nhsrcl_list | rites_api | kppp_api | cmrl_nit, and
+#                            for an awarded page nhsrcl_awards (the module docstring says what each reads); a
+#                            non-table reader needs no columns; node = the publisher's own record id; kppp_api rows
+#                            also carry their own org (the department)
 #              link_text     regex of the link text that opens a row's own page ("View Details"); the corrigenda /
 #                            addenda are read from a row's link texts (and its continuation rows')
 #              detail        nhai_api | nhidcl_page: read an open row's own page too (at most `max_details` a run)
 #              per_page, max_pages   paged readers: rows per request (the page's own choices; KPPP's API takes any
 #                            size, its page asks 20), pages at most
+#              nit_pdf       true: read the first pages of each open row's NIT (a PDF the row links on the publisher's
+#                            own site; once per document, at most `max_pdfs` a site a run) for the approximate cost,
+#                            the bid security / EMD and the period of completion, where the list prints none
+#              complete      false: the page shows only the newest part of a longer list (BRPNNL's first page, CMRL's
+#                            category first pages): a row that leaves it is not delisted (its closing date decides)
 #              ref / ident   templates of the reference shown and of the row's identity (the id), from the fields
 #              cost_unit     "lakh" | "crore" for a bare number in the cost column; a description that prints its
 #                            estimate ("Estimate Cost Rs.4,77,00,000/-") gives the cost when there is no cost column
@@ -45,6 +52,9 @@
 
 [defaults]
 min_interval = 2.5      # seconds between requests to one host (never below 2)
+max_pdfs = 20           # NITs read per site per run (pages with nit_pdf; a document is read once)
+pdf_max_bytes = 8000000 # larger documents are not read
+pdf_pages = 3           # pages of a NIT read (its summary table is on page 1 or 2)
 
 [[site]]
 key = "cgpwd"
@@ -139,6 +149,7 @@ ref = "{ref}"
 ident = "{node}"        # NHAI's own record id (two rows may share a reference number)
 detail = "nhai_api"
 max_details = 40
+nit_pdf = true          # the NIT among the tender's documents (detail call): its estimate, EMD and period
 
 [[site]]
 key = "nhidcl_web"
@@ -162,6 +173,7 @@ ref = "{tender_no}"
 ident = "{title}"
 detail = "nhidcl_page"
 max_details = 40
+nit_pdf = true
 [site.pages.columns]
 title = '(?i)^descriptions?$'
 state = '(?i)^state$'
@@ -178,7 +190,7 @@ org_match = '(?i)^national high speed rail corporation'
 site = "https://www.nhsrcl.in"
 via = "survey 2026-12-09: www.nhsrcl.in/active-tender (Active Tenders tab)"
 status = "usable"
-note = "No robots.txt rules. 2 active tenders on 2026-12-09 (tender number, work, date of NIT, last date of submission, the NIT and addenda by name); NHSRCL tenders on CPPP since July 2020 and lists them here too. The page's other tabs (awarded with firm and amount, archived) are not read"
+note = "No robots.txt rules. 2 active tenders on 2026-12-09 (tender number, work, date of NIT, last date of submission, the NIT and addenda by name); NHSRCL tenders on CPPP since July 2020 and lists them here too. Since 17-Dec-2026 the NIT and addenda are kept as links, each open tender's NIT is read for its estimate / EMD / period, and the 'Awarded Tenders' tab of the same page (the five newest awards it shows without a post-back: firm and awarded amount) is read as award evidence. The archived tab is not read"
 
 [[site.pages]]
 kind = "live"
@@ -186,6 +198,13 @@ url = "https://www.nhsrcl.in/active-tender"
 reader = "nhsrcl_list"
 ref = "{ref}"
 ident = "{ref}"
+nit_pdf = true
+
+[[site.pages]]
+kind = "awarded"        # the "Awarded Tenders" tab of the same page (one GET for both): the five newest awards
+url = "https://www.nhsrcl.in/active-tender"
+reader = "nhsrcl_awards"
+unlinked = "an NHSRCL contract (high-speed rail consultancy, studies and works); the bullet-train corridor's own packages are not records of ours"
 
 [[site]]
 key = "rvnl_web"
@@ -222,6 +241,7 @@ note = "robots.txt allows all. 43 tenders on 2026-12-09 (number, work, publish d
 kind = "live"
 url = "https://kride.in/tender/"
 table = "#wpdtSimpleTable-2"
+nit_pdf = true
 ref = "{ref}"
 ident = "{ref}"
 [site.pages.columns]
@@ -249,8 +269,97 @@ url = "https://www.rites.com/Home/GetTenderForPublic"
 reader = "rites_api"
 per_page = 100          # the page's own choices: 10, 20, 50, 100
 max_pages = 10
+nit_pdf = true
 ref = "{ref}"
 ident = "{node}"
+
+# --- survey 2026-12-17 (docs/research/tender-sources-2026-12-17.md): the publishers' own lists built that day -----------
+
+[[site]]
+key = "cmrl_web"
+name = "Chennai Metro Rail Limited (CMRL): notices inviting tenders on its website"
+short = "CMRL website"
+org = "Chennai Metro Rail Limited"
+state = "Tamil Nadu"
+location = "Chennai"
+org_match = '(?i)chennai metro rail|\bcmrl\b'
+site = "https://chennaimetrorail.org"
+via = "survey 2026-12-17: chennaimetrorail.org -> Tender -> Notice Inviting Tenders (NIT) Project / O & M"
+status = "usable"
+note = "robots.txt allows all. Two index pages (Project: 17 categories, O & M: 14) link one WordPress page per category whose first page lists its newest notices as cards: the heading (tender number and work), the published and last-submission dates, and the NIT, corrigenda, pre-bid and EOI documents on chennaimetrorail.org. CMRL's e-tenders run on CPPP eprocure (captcha since 24-Nov-2026): on 17-Dec-2026 its own page gave TDR-78 and TDR-79 as closing 17 and 16 Dec where the portal's last read (28-Nov) said 4 and 1 Dec. NITs state the approximate value of work, the EMD and the duration. Its WordPress REST list (/wp-json/wp/v2/nit) carries no dates: not used. The pages' contact form has a captcha, never used"
+
+[[site.pages]]
+kind = "live"
+url = "https://chennaimetrorail.org/nit-project/"
+reader = "cmrl_nit"
+ref = "{ref}"
+ident = "{node}"        # the WordPress post id (a quotation has no number)
+max_pages = 30          # categories read per index page (17 on 2026-12-17)
+nit_pdf = true
+complete = false        # only each category's first page is read
+
+[[site.pages]]
+kind = "live"
+url = "https://chennaimetrorail.org/nit-o-and-m/"
+reader = "cmrl_nit"
+ref = "{ref}"
+ident = "{node}"
+max_pages = 30          # 14 on 2026-12-17
+nit_pdf = true
+complete = false
+
+[[site]]
+key = "hridc_web"
+name = "Haryana Rail Infrastructure Development Corporation (HRIDC): active tenders on its website"
+short = "HRIDC website"
+org = "Haryana Rail Infrastructure Development Corporation Limited"
+state = "Haryana"
+org_match = '(?i)hary?a?na rail infrastructure|\bhridc\b'
+site = "https://hridc.co.in"
+via = "survey 2026-12-17: hridc.co.in -> Tenders -> Active Tender"
+status = "usable"
+note = "robots.txt allows all. One table: tender number (with the Haryana e-tender id when e-tendered), name of work, start and end date, corrigenda, documents (NIT, revised NIT, tender document, BOQ, drawings on hridc.co.in) and status: 3 open on 2026-12-17, two Haryana Orbital Rail Corridor packages (C-7 new BG line Dhulawat - New Taoru, C-6B civil works) and one utility-shifting work. Its e-tenders run on Haryana's GePNIC portal (captcha since 24-Nov-2026; the portal files HRIDC under 'Haryana Board Corporation'). 'Archived Tenders' is not read"
+
+[[site.pages]]
+kind = "live"
+url = "https://hridc.co.in/active-tender.php"
+ref = "{ref}"
+ident = "{ref}"
+nit_pdf = true
+[site.pages.columns]
+ref = '(?i)tender\s*number'
+title = '(?i)name\s+of\s+work'
+published = '(?i)start\s*date'
+closing = '(?i)end\s*date'
+
+[[site]]
+key = "brpnnl_web"
+name = "Bihar Rajya Pul Nirman Nigam (BRPNNL): tenders on its website"
+short = "BRPNNL website"
+org = "Bihar Rajya Pul Nirman Nigam Limited"
+state = "Bihar"
+org_match = '(?i)pul nirman nigam|\bbrpnnl\b'
+site = "https://brpnnl.bihar.gov.in"
+via = "survey 2026-12-17: brpnnl.bihar.gov.in -> Tenders"
+status = "usable (first page)"
+note = "robots.txt allows all. An ASP.NET grid: tender number, description (English or Hindi), expiry date and the notice PDF; 10 rows on its first page on 2026-12-17 (user-fee collection at bridges, a bridge in East Champaran); its page 2 and each '[See Corrigendum!]' are form post-backs, never sent: only the first page is read and nothing is delisted. Bihar's own portal (eproc2, token + captcha) is not read, so these are the only Bihar state tenders held besides CPPP's"
+include = [
+  { pattern = '(?i)pul nirman nigam', sector = "bridge", reason = "bridge corporation (BRPNNL)" },
+]
+
+[[site.pages]]
+kind = "live"
+url = "https://brpnnl.bihar.gov.in/Tenders.aspx"
+table = "#ContentPlaceHolder1_gvDetails"
+ref = "{ref}"
+ident = "{ref}"
+nit_pdf = true
+complete = false        # page 2 is a post-back
+list_marker = 'id="ContentPlaceHolder1_gvDetails"'
+[site.pages.columns]
+ref = '(?i)tender\s*number'
+title = '(?i)descriptions?'
+closing = '(?i)expiry'
 
 # --- Karnataka's own e-procurement portal (survey 2026-12-10) -------------------------------------------------------
 # KRDCL and KSHIP publish no current list of their own (entries below); Karnataka's departments tender on KPPP. Each
@@ -336,7 +445,7 @@ site = "https://www.ircon.org/tender/tender-notice"
 via = "survey 2026-12-09"
 enabled = false
 status = "links_out"
-note = "E-Tenders link to CPPP; the website's own notice list has one general notice (working-capital quotations), no works"
+note = "E-Tenders link to CPPP and GeM; the website's own notice list has one general notice (working-capital quotations), no works (re-checked 17-Dec-2026: unchanged)"
 
 [[site]]
 key = "ncrtc_tenders"
@@ -354,7 +463,7 @@ site = "https://upeida.up.gov.in/en/page/e-tenders"
 via = "survey 2026-12-09"
 enabled = false
 status = "links_out"
-note = "a notice board (subject, uploaded date) pointing to UP eTender (GePNIC, behind the captcha): no closing date, newest notice 20-Jul-2026"
+note = "a notice board (subject, uploaded date) pointing to UP eTender (GePNIC, behind the captcha): no closing date, newest notice 20-Jul-2026 (re-checked 17-Dec-2026: unchanged)"
 
 [[site]]
 key = "dfccil"
@@ -363,7 +472,7 @@ site = "https://dfccil.com"
 via = "survey 2026-12-09"
 enabled = false
 status = "robots"
-note = "robots.txt: User-agent: * / Disallow: /"
+note = "robots.txt: User-agent: * / Disallow: / (re-checked 17-Dec-2026: unchanged)"
 
 [[site]]
 key = "krcl"
@@ -372,7 +481,7 @@ site = "https://konkanrailway.com"
 via = "survey 2026-12-09"
 enabled = false
 status = "unreachable"
-note = "TLS handshake refused (server needs unsafe legacy renegotiation); www.konkanrailway.com does not resolve"
+note = "TLS handshake refused (server needs unsafe legacy renegotiation, which the client never enables); www.konkanrailway.com does not resolve (re-checked 17-Dec-2026: unchanged)"
 
 [[site]]
 key = "mrvc"
@@ -381,7 +490,7 @@ site = "https://mrvc.indianrailways.gov.in"
 via = "survey 2026-12-09"
 enabled = false
 status = "unreachable"
-note = "TLS handshake failure"
+note = "TLS handshake failure on 09-Dec-2026; timed out on 17-Dec-2026"
 
 [[site]]
 key = "msrdc"
@@ -390,7 +499,7 @@ site = "https://msrdc.in"
 via = "survey 2026-12-09"
 enabled = false
 status = "tls"
-note = "the certificate is for another host name (as on 2026-11 surveys; timed out on 09-Dec-2026 re-check); not fetched with verification turned off. msrdc.org is an unrelated real-estate blog"
+note = "the certificate is for another host name (msrdc.in and www.msrdc.in, again on 17-Dec-2026); not fetched with verification turned off. msrdc.org is an unrelated real-estate blog. MSRDC tenders are on Mahatenders (robots.txt: Disallow: /)"
 
 [[site]]
 key = "gsrdc"
@@ -399,7 +508,7 @@ site = "https://www.gsrdc.gujarat.gov.in"
 via = "survey 2026-12-09"
 enabled = false
 status = "unreachable"
-note = "DNS does not resolve"
+note = "DNS does not resolve (gsrdc.gujarat.gov.in, again on 17-Dec-2026); nProcure lists GSRDC with 0 tenders in progress (entry nprocure)"
 
 [[site]]
 key = "tnrdc"
@@ -408,7 +517,7 @@ site = "https://tnrdc.com/online-tenders/"
 via = "survey 2026-12-09"
 enabled = false
 status = "empty"
-note = "robots.txt now allows the site (was Disallow: / in Nov-2026), but the TablePress shortcodes on /online-tenders/ are commented out in HTML (<!--[table id=112 /] ... [table id=130 /]-->); /tenders-archive/ holds 2015 tables only"
+note = "robots.txt now allows the site (was Disallow: / in Nov-2026), but the TablePress shortcodes on /online-tenders/ are commented out in HTML (<!--[table id=112 /] ... [table id=130 /]-->); /tenders-archive/ holds 2015 tables only (re-checked 17-Dec-2026: still no table)"
 
 [[site]]
 key = "krdcl"
@@ -426,7 +535,7 @@ site = "https://aprdc.ap.gov.in"
 via = "survey 2026-12-09"
 enabled = false
 status = "tls"
-note = "certificate expired"
+note = "certificate expired (again on 17-Dec-2026)"
 
 [[site]]
 key = "mprdc"
@@ -435,7 +544,7 @@ site = "https://mprdc.gov.in"
 via = "survey 2026-12-09"
 enabled = false
 status = "unreachable"
-note = "TLS handshake refused (server needs unsafe legacy renegotiation)"
+note = "TLS handshake refused (server needs unsafe legacy renegotiation, never enabled; again on 17-Dec-2026)"
 
 [[site]]
 key = "hsrdc"
@@ -453,7 +562,7 @@ site = "https://rsrdc.rajasthan.gov.in"
 via = "survey 2026-12-09"
 enabled = false
 status = "unreachable"
-note = "DNS does not resolve"
+note = "DNS does not resolve (gsrdc.gujarat.gov.in, again on 17-Dec-2026); nProcure lists GSRDC with 0 tenders in progress (entry nprocure)"
 
 [[site]]
 key = "rbdck"
@@ -472,3 +581,231 @@ via = "survey 2026-12-09"
 enabled = false
 status = "links_out"
 note = "no tender list on the site; links only to Karnataka eProcurement (//eproc.karnataka.gov.in/eportal/index.seam, superseded by KPPP, read since 10-Dec-2026: site kppp; no KSHIP works live there on that day)"
+
+
+# --- read, not built (survey 2026-12-17, docs/research/tender-sources-2026-12-17.md) -----------------------------------
+
+[[site]]
+key = "ireps"
+name = "Indian Railways E-Procurement System (IREPS)"
+site = "https://www.ireps.gov.in"
+via = "survey 2026-12-17"
+enabled = false
+status = "robots"
+note = "robots.txt disallows our agent (www.ireps.gov.in, 17-Dec-2026). IREPS carries the zonal railways' and RVNL's works tenders (RVNL's own page is read: rvnl_web)"
+
+[[site]]
+key = "nprocure"
+name = "(n)Procure, Gujarat's e-procurement portal"
+site = "https://tender.nprocure.com"
+via = "survey 2026-12-17 (was 'no route to host' on 03-Dec-2026)"
+enabled = false
+status = "blocked"
+note = "www.nprocure.com: no route to host again. tender.nprocure.com answers when the Sectigo OV R36 intermediate its certificate names is added (AIA; not pinned, nothing is built): the public home page counts tenders in progress per client (Roads and Buildings 538, GMRC 9, GSRDC 0, G-RIDE 0, Gujarat Road and Infrastructure Company 0), but the tender list is an Angular view whose calls carry a Spring CSRF token tied to the session cookie, and its search form has a captcha. Not used (token-bearing post-backs): Gujarat R&B's tenders stay out of reach. GMRC's are read from its own site (config/metro_tender_pages.toml)"
+
+[[site]]
+key = "sppp_rajasthan"
+name = "Rajasthan State Public Procurement Portal (SPPP)"
+site = "https://sppp.rajasthan.gov.in"
+via = "survey 2026-12-17"
+enabled = false
+status = "robots"
+note = "robots.txt disallows our agent (17-Dec-2026). Rajasthan eProc (GePNIC) is behind the captcha"
+
+[[site]]
+key = "cg_eproc"
+name = "Chhattisgarh e-Procurement (CHIPS e-Tendering)"
+site = "https://eproc.cgstate.gov.in"
+via = "survey 2026-12-17"
+enabled = false
+status = "login"
+note = "the home page redirects to the sign-in action (/CHEPS/security/getSignInAction.do); no open list. CG PWD's road works up to Rs 10 lakh are read from its own page (cgpwd)"
+
+[[site]]
+key = "bro"
+name = "Border Roads Organisation (BRO): tenders by project"
+site = "https://bro.gov.in"
+via = "survey 2026-12-17 (was 'certificate expired' on 03-Dec-2026)"
+enabled = false
+status = "not_built"
+note = "reachable again (certificate valid on 17-Dec-2026; robots.txt answers 403, read as no robots.txt). /tenders/18 ... /tenders/40: one page per project (Dantak, Himank, Vartak ...), paginated, in Hindi; each entry is a NIT or enquiry number with a 'View PDF' link (e.g. 'NIT No CE(P) Dantak-EPC-03 for 2026-27', 'ENQ-37 dated 22 October 2026'): no work, no closing date on the page. Usable later only by reading every PDF; not built"
+
+[[site]]
+key = "railtel"
+name = "RailTel Corporation of India: active tenders"
+site = "https://www.railtel.in/tenders/active-tenders.html"
+via = "survey 2026-12-17"
+enabled = false
+status = "not_transport"
+note = "one table (region, category, tender number, due date, nature of work): 5 active on 17-Dec-2026, all GeM bids for telecom services, IT supply and maintenance teams; no rail works"
+
+[[site]]
+key = "krail"
+name = "Kerala Rail Development Corporation (K-Rail): active tenders"
+site = "https://keralarail.com/active-tenders/"
+via = "survey 2026-12-17"
+enabled = false
+status = "usable (not built)"
+note = "reachable with the pinned intermediates (config/tls); one table of 100 notices (number, description, closing date, corrigenda, notification PDF, e-tender link): the newest closing date is 29-Sep-2026, so none was open on 17-Dec-2026 (ROBs and RUBs in lieu of level crossings, Thiruvananthapuram station redevelopment, KSRTC depots). Build when it lists an open tender"
+
+[[site]]
+key = "rlda"
+name = "Rail Land Development Authority"
+site = "https://rlda.indianrailways.gov.in"
+via = "survey 2026-12-17"
+enabled = false
+status = "unreachable"
+note = "/tenders answers an error page ('Something went wrong!', 274 bytes); its station redevelopment tenders are on CPPP / IREPS"
+
+[[site]]
+key = "maharail"
+name = "Maharashtra Rail Infrastructure Development Corporation (MahaRail)"
+site = "https://www.maharail.in"
+via = "survey 2026-12-17"
+enabled = false
+status = "unreachable"
+note = "DNS does not resolve; its ROB tenders are on Mahatenders (robots.txt: Disallow: /)"
+
+[[site]]
+key = "msidc"
+name = "Maharashtra State Infrastructure Development Corporation"
+site = "https://msidc.in"
+via = "survey 2026-12-17"
+enabled = false
+status = "unreachable"
+note = "timed out (17-Dec-2026)"
+
+[[site]]
+key = "hsiidc"
+name = "Haryana State Industrial and Infrastructure Development Corporation (HSIIDC)"
+site = "https://hsiidc.org.in/tenders-and-advertisements/tenders"
+via = "survey 2026-12-17"
+enabled = false
+status = "empty"
+note = "the Tenders & e-Auctions page renders no list in its HTML (a chat widget and menus only); e-auctions are behind a login (hsiidc.bidx.in). HSIIDC's works were on Haryana's GePNIC portal (behind the captcha)"
+
+[[site]]
+key = "haryana_pwd"
+name = "Haryana PWD (B&R): tenders"
+site = "https://haryanapwd.gov.in/home/tenders.html"
+via = "survey 2026-12-17"
+enabled = false
+status = "empty"
+note = "the Tenders page holds no list (menus and contacts only); the home page links one internal-auditor notice. Works are on Haryana's GePNIC portal (behind the captcha)"
+
+[[site]]
+key = "delhi_pwd"
+name = "Delhi PWD: tenders / quotations"
+site = "https://pwd.delhi.gov.in/tenders"
+via = "survey 2026-12-17"
+enabled = false
+status = "empty"
+note = "'No content available.' (17-Dec-2026); works are on Delhi's GePNIC portal (behind the captcha)"
+
+[[site]]
+key = "hp_pwd"
+name = "Himachal Pradesh PWD: notices inviting tenders"
+site = "https://hppwd.hp.gov.in/tenders"
+via = "survey 2026-12-17"
+enabled = false
+status = "not_built"
+note = "a paginated table of one NIT PDF per division and date (zone, 'Sarkaghat Division', last date of submission 24-12-26): the works are only inside the PDFs, several per notice. Usable later by reading the PDFs; HP's GePNIC portal is behind the captcha"
+
+[[site]]
+key = "uk_pwd"
+name = "Uttarakhand PWD"
+site = "https://pwd.uk.gov.in"
+via = "survey 2026-12-17"
+enabled = false
+status = "links_out"
+note = "the Tenders tab links to uktenders.gov.in (GePNIC, behind the captcha) and to circulars; no list of its own"
+
+[[site]]
+key = "meghalaya_pwd"
+name = "Meghalaya PWD: tenders (roads and bridges)"
+site = "https://megpwd.gov.in"
+via = "survey 2026-12-17"
+enabled = false
+status = "not_built"
+note = "the home page's 'Tenders (Roads & Bridges)' tab lists about 20 road NITs by work (approach roads to EMRS schools, CRIF roads) with their PDFs, but no date of any kind on the page (several PDFs are scans): a notice that cannot be dated is not an open tender. Usable later by reading the PDFs"
+
+[[site]]
+key = "assam_pwd_roads"
+name = "Assam Public Works (Roads): tenders list"
+site = "https://pwdroads.assam.gov.in/tenders-list-page"
+via = "survey 2026-12-17"
+enabled = false
+status = "empty"
+note = "a search over Assam Tenders (GePNIC) that answered 'Records not found' (17-Dec-2026): it is fed by the portal behind the captcha"
+
+[[site]]
+key = "odisha_works"
+name = "Odisha Works Department: tenders"
+site = "https://works.odisha.gov.in/en/tenders-advertisement"
+via = "survey 2026-12-17"
+enabled = false
+status = "empty"
+note = "'Content Not Available' under Tender (17-Dec-2026)"
+
+[[site]]
+key = "kerala_pwd"
+name = "Kerala PWD: tender notices"
+site = "https://www.pwd.kerala.gov.in/IMF_website/index/"
+via = "survey 2026-12-17"
+enabled = false
+status = "not_transport"
+note = "the home page shows a few notices (supply of chemicals, removal of solar street lights); works are on Kerala eTenders (GePNIC, behind the captcha). /tenders is 404"
+
+[[site]]
+key = "tn_highways"
+name = "Tamil Nadu Highways Department"
+site = "https://www.tnhighways.tn.gov.in"
+via = "survey 2026-12-17"
+enabled = false
+status = "js-only"
+note = "the home page's only table holds script links (javascript:void(0)); content loads by script. TN Tenders (GePNIC) is behind the captcha"
+
+[[site]]
+key = "maha_pwd"
+name = "Maharashtra PWD"
+site = "https://pwd.maharashtra.gov.in"
+via = "survey 2026-12-17 (DNS failed in Nov-2026)"
+enabled = false
+status = "links_out"
+note = "reachable again; its tenders link to Mahatenders (robots.txt: Disallow: /)"
+
+[[site]]
+key = "nhlml"
+name = "National Highways Logistics Management Limited"
+site = "https://nhlml.org"
+via = "survey 2026-12-17"
+enabled = false
+status = "robots"
+note = "robots.txt disallows our agent"
+
+[[site]]
+key = "uppwd"
+name = "Uttar Pradesh PWD"
+site = "https://uppwd.gov.in"
+via = "survey 2026-12-17"
+enabled = false
+status = "unreachable"
+note = "the server sends a malformed HTTP header ('X-Frame-Options Custom Header: DENY'), which the client refuses (certificate verification failed in Nov-2026)"
+
+[[site]]
+key = "wbpwd"
+name = "West Bengal PWD"
+site = "https://wbpwd.gov.in"
+via = "survey 2026-12-17"
+enabled = false
+status = "robots"
+note = "robots.txt disallows our agent"
+
+[[site]]
+key = "state_dns"
+name = "State road departments whose sites do not resolve"
+site = "https://roadsandbuildings.telangana.gov.in"
+via = "survey 2026-12-17"
+enabled = false
+status = "unreachable"
+note = "DNS does not resolve on 17-Dec-2026: roadsandbuildings.telangana.gov.in, aprnb.ap.gov.in, rcd.bihar.gov.in, jharkhandrcd.gov.in, pwdpunjab.gov.in, jkpwd.gov.in, upsbc.up.gov.in (UP Bridge Corporation), krfb.kerala.gov.in (Kerala Road Fund Board)"

@@ -71,7 +71,7 @@ site = "https://chennaimetrorail.org"
 state = "Tamil Nadu"
 system = "chennai-metro"
 status = "usable (awards only)"
-note = "live tenders are on CPPP eprocure.gov.in (crawled); the awarded-tenders page (101 awards with contractor, value incl. GST and award date) and its archive (78 Phase II awards) are read for award facts"
+note = "the awarded-tenders page (101 awards with contractor, value incl. GST and award date) and its archive (78 Phase II awards) are read here for award facts. Its live notices (NIT Project / O & M category pages) are read since 17-Dec-2026 as site cmrl_web (config/state_tender_pages.toml): CMRL's e-tenders run on CPPP eprocure, behind a captcha since 24-Nov-2026, and its own page carries the later closing dates"
 pages = [
   { kind = "awarded", url = "https://chennaimetrorail.org/awarded-tenders/" },
   { kind = "awarded", url = "https://chennaimetrorail.org/archive-awarded-tenders/", columns = { contractor = '(?i)name of the firm', value = '(?i)^details$' } },
@@ -86,7 +86,7 @@ site = "https://www.delhimetrorail.com/tenders"
 system = "delhi-metro"
 enabled = false
 status = "covered"
-note = "JavaScript-only page (5.7 KB shell, no table in the HTML); DMRC tenders are held from CPPP etenders + eprocure (64). 2 December 2026: the page's tender API refused the request (403); stopped"
+note = "JavaScript-only page (5.7 KB shell, no table in the HTML); DMRC tenders are held from CPPP etenders + eprocure (64; frozen since the captcha of 24-Nov-2026). 2 December 2026: the page's tender API refused the request (403); stopped, and not asked again on 17-Dec-2026 (a refusal is not retried)"
 
 [[corp_tender_page]]
 key = "mmrcl"
@@ -94,8 +94,8 @@ name = "Mumbai Metro Rail Corporation Limited"
 site = "https://mmrcl.com/tenders"
 system = "mumbai-metro"
 enabled = false
-status = "js-only"
-note = "JavaScript-only page (4.4 KB shell); Mahatenders is robots-blocked, so MMRCL tenders are not held. 2 December 2026: the page's API answers without credentials (60 of 883 rows sampled) but its terms page needs JavaScript and was not read; not built, a decision"
+status = "decision"
+note = "JavaScript-only page (4.4 KB shell); Mahatenders is robots-blocked, so MMRCL tenders are not held. 2 December 2026: the page's API answers without credentials (60 of 883 rows sampled) but its terms page needs JavaScript and was not read; not built, a decision. 17 December 2026: portal.mmrcl.com/robots.txt is the Cloudflare content-signals preamble with no rule and no signal set (neither grants nor restricts); /en/api/v2/search-tenders-list/ answers 1,014 rows, 10 a page (title = tender number, content = work, type NIT / addendum / GeM, category, posted date; the last-submission, sale and opening dates are mostly empty, so most rows could not be dated as open), documents on an S3 bucket named mmrcl-development. Still the owner's decision (terms unread); not built"
 
 [[corp_tender_page]]
 key = "mmrda"
@@ -103,8 +103,8 @@ name = "Mumbai Metropolitan Region Development Authority"
 site = "https://mmrda.maharashtra.gov.in/tenders"
 system = "mumbai-metro"
 enabled = false
-status = "unreachable"
-note = "TLS certificate does not verify (incomplete chain); not fetched with verification turned off"
+status = "not_transport"
+note = "TLS certificate does not verify (incomplete chain); not fetched with verification turned off. 17 December 2026: answers with the eMudhra intermediates pinned in config/tls; /en/tenders/tender-notices is a Drupal view of notices still valid: one row (a corrigendum to a lease of commercial plots, never requested); MMRDA's works are tendered on Mahatenders (robots.txt: Disallow: /). Not built"
 
 [[corp_tender_page]]
 key = "nagpurmetro"
@@ -122,7 +122,7 @@ site = "https://english.bmrc.co.in/"
 system = "namma-metro"
 enabled = false
 status = "covered"
-note = "no tender page on the English site (/tenders and /tender are 404); BMRCL tenders are on CPPP (held) and Karnataka KPPP (read since 10-Dec-2026: config/state_tender_pages.toml, site kppp)"
+note = "no tender page on the English site (/tenders and /tender are 404, again on 17-Dec-2026; bmrc.co.in answers 404); BMRCL tenders are on CPPP (held, frozen since 24-Nov-2026) and Karnataka KPPP (read since 10-Dec-2026: config/state_tender_pages.toml, site kppp)"
 
 [[corp_tender_page]]
 key = "hmrl"
@@ -131,7 +131,7 @@ site = "https://hmrl.co.in/tenders/"
 system = "hyderabad-metro"
 enabled = false
 status = "usable (not built)"
-note = "WordPress / Elementor list (tender name, start / close date, PDF), ~6 per page over 2 pages, no <table>; awards page has no list; left for a later pass (low volume). 9 December 2026: 4 listed on page 1, 1 open (the O&M independent engineer RFP, closing 31-Dec-2026), no reference numbers"
+note = "WordPress / Elementor list (tender name, start / close date, PDF), ~6 per page over 2 pages, no <table>; awards page has no list; left for a later pass (low volume). 9 December 2026: 4 listed on page 1, 1 open (the O&M independent engineer RFP, closing 31-Dec-2026), no reference numbers. 17 December 2026: 3 pages; still one open (the same RFP, now closing 7-Jan-2027); the rest are tree felling and firewood auctions. Not built"
 
 [[corp_tender_page]]
 key = "ltmrhl"
@@ -149,7 +149,7 @@ site = "https://kmrc.in/kmrc_tenders.php?content_type=active"
 system = "kolkata-metro"
 enabled = false
 status = "stale"
-note = "plain HTML, but the 'active' list (239 rows) is stale: newest entry 2020, half are discharge notices, no dates; awarded / evaluation lists are empty; KMRC now tenders on kmrcl.ewizard.in"
+note = "plain HTML, but the 'active' list (239 rows) is stale: newest entry 2020, half are discharge notices, no dates; awarded / evaluation lists are empty; KMRC now tenders on kmrcl.ewizard.in, whose robots.txt disallows our agent (17-Dec-2026)"
 
 [[corp_tender_page]]
 key = "upmrc"
@@ -158,7 +158,7 @@ site = "https://www.upmetrorail.com/en/tenders"
 system = "lucknow-metro"
 enabled = false
 status = "covered"
-note = "JavaScript-only page (3.2 KB shell); UPMRC tenders are held from CPPP (13). 2 December 2026: the API paths return the page shell or 404"
+note = "JavaScript-only page (3.2 KB shell); UPMRC tenders are held from CPPP (13, frozen since the captcha of 24-Nov-2026). 2 December 2026: the API paths return the page shell or 404. 17 December 2026: the same 3.2 KB shell"
 
 [[corp_tender_page]]
 key = "kmrl"
@@ -167,7 +167,7 @@ site = "https://kochimetro.org/tenders/"
 system = "kochi-metro"
 enabled = false
 status = "usable (not built)"
-note = "timed out twice in Nov-2026 (robots.txt and page); KMRL tenders were held from Kerala eTenders (12, last read 28-Nov-2026; the portal is behind a captcha since 24-Nov-2026). 9 December 2026: answers; robots.txt allows /tenders/; its tabs load tender_data.php?action=view_tenders&tender_status=New|Evaluation|Archive (5 a page, a table with a nested document table per row): 12 live, the first five store purchases (batteries, cables, displays; GeM bid numbers). Not built in this pass: no line works among them"
+note = "timed out twice in Nov-2026 (robots.txt and page); KMRL tenders were held from Kerala eTenders (12, last read 28-Nov-2026; the portal is behind a captcha since 24-Nov-2026). 9 December 2026: answers; robots.txt allows /tenders/; its tabs load tenders/tender_data.php?action=view_tenders&tender_status=New|Evaluation|Archive (5 a page, a table with a nested document table per row): 12 live, the first five store purchases (batteries, cables, displays; GeM bid numbers). 17 December 2026: the same; each row also prints its EMD, tender fee, submission deadline, opening date and documents. Not built: store purchases and an EOI of 2017, no line works among the live rows"
 
 [[corp_tender_page]]
 key = "mpmrcl"
@@ -176,7 +176,7 @@ site = "https://mpmetrorail.com/tenders"
 system = "bhopal-metro"
 enabled = false
 status = "unreachable"
-note = "TLS handshake fails (server needs unsafe legacy renegotiation); MPMRCL tenders are held from CPPP / MP Tenders"
+note = "TLS handshake fails (server needs unsafe legacy renegotiation, which the client never enables; again on 17-Dec-2026); MPMRCL tenders are held from CPPP / MP Tenders (frozen since 24-Nov-2026)"
 
 [[corp_tender_page]]
 key = "pmrcl"
@@ -185,7 +185,7 @@ site = "https://patnametro.in/"
 system = "patna-metro"
 enabled = false
 status = "robots"
-note = "robots.txt disallows the site for our user agent (parked-domain rules); Patna Metro tenders are on Bihar eProc"
+note = "robots.txt disallows the site for our user agent (parked-domain rules; pmrcl.in again on 17-Dec-2026); Patna Metro tenders are on Bihar eProc (token + captcha)"
 
 [[corp_tender_page]]
 key = "ncrtc"
@@ -218,7 +218,7 @@ site = "https://www.nmrcnoida.com/Tenders"
 system = "noida-metro"
 enabled = false
 status = "unreachable"
-note = "the server sends a malformed HTTP header (space before the colon); NMRC tenders are held from UP eTenders (6)"
+note = "the server sends a malformed HTTP header (space before the colon; again on 17-Dec-2026); NMRC tenders are held from UP eTenders (6, frozen since 24-Nov-2026)"
 
 [[corp_tender_page]]
 key = "bmrc_odisha"

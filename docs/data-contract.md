@@ -190,7 +190,7 @@ last 90 days (`tender_status.py`). Every count of live tenders follows (index / 
 or re-tender still comes first); `closed` now means the source delisted the tender before its closing date (or gave
 none). The site says "Bids closed <date>" and keeps the closing date.
 2.45 (2026-12-17), additive only (see "2.45: the agencies' own lists: documents and NIT details"): tender rows
-from three more publishers' own lists (`portal` cmrl_web, hridc_web, brpnnl_web); a tender detail file of an agency's
+from four more publishers' own lists (`portal` cmrl_web, hridc_web, brpnnl_web, msrdc_web); a tender detail file of an agency's
 own list (`source` "site") lists its documents as links on the publisher's website (`docs` [{name, url, kb}],
 `docs_public` true), and its `money.value` (`value_basis` "approx_cost"), `money.emd` and `terms.period_days` may come
 from the notice inviting tenders (NIT) the list links, read once per document. Rows may show extensions found by
@@ -548,7 +548,7 @@ row = {
                      (config/state_tender_pages.toml): cgpwd, apcrda, nhai_web, nhidcl_web, nhsrcl_web, rvnl_web,
                      kride_web, rites_web, kppp, and since 2.45 cmrl_web (CMRL's notices inviting tenders), hridc_web
                      (HRIDC, Haryana Orbital Rail Corridor), brpnnl_web (Bihar's bridge corporation, its list's first
-                     page); and (2.45) freetender: rows read from FreeTender's open data, each with `aggregator`
+                     page), msrdc_web (MSRDC, Maharashtra, its list's first page); and (2.45) freetender: rows read from FreeTender's open data, each with `aggregator`
   org                the organisation (for an umbrella org such as "Haryana Government", the department)
   title
   sector             road | bridge | metro | rail | other_transport
@@ -2129,7 +2129,13 @@ cmrl_web     Tamil Nadu     CMRL's notices inviting tenders (Project and O & M, 
 hridc_web    Haryana        HRIDC's active tenders (Haryana Orbital Rail Corridor): reference with its Haryana e-tender
                             id, work, start and end date, corrigenda and documents
 brpnnl_web   Bihar          the first page of BRPNNL's tender grid (bridges): reference, work, expiry date, notice PDF
+msrdc_web    Maharashtra    the first page of MSRDC's tender grid: number, work, publication and last-submission
+                            dates, notice PDF (EMD and period from the notice; no single value for a notice that prints
+                            the cost of several works)
 ```
+
+MP Metro's awarded-tenders table (Bhopal, Indore: date of the letter of award, contractor, no amount) is read by the
+metro step (corporation `mpmrcl`) as award facts on the metro pages, like CMRL's; it adds no tender row.
 
 What the detail file (`tenders/d/<id>.json`, `source` "site") gains, from the publisher's own pages only:
 

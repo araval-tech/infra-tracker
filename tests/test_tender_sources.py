@@ -37,6 +37,7 @@ HRIDC = "https://hridc.co.in/active-tender.php"
 BRPNNL = "https://brpnnl.bihar.gov.in/Tenders.aspx"
 NHSRCL = "https://www.nhsrcl.in/active-tender"
 RVNL = "https://rvnl.org/RVNL_cms/frontend/getActiveTenders/en"
+MSRDC = "https://msrdc.in/site/common/TenderView.aspx"
 PERSONAL = re.compile(r"9876543210|example\.com")
 
 
@@ -78,6 +79,8 @@ TDR80_NIT = make_pdf([
 HRIDC_NIT = make_pdf(["HARYANA RAIL INFRASTRUCTURE DEVELOPMENT CORPORATION LIMITED",
                       "Notice Inviting Tender", "Estimated cost of the work: Rs. 1,234.56 Crore",
                       "Earnest Money Deposit: Rs. 5,00,00,000/-", "Completion period: 36 months"])
+MSRDC_NIT = make_pdf(["MAHARASHTRA STATE ROAD DEVELOPMENT CORPORATION LIMITED", "Notice Inviting Tender",
+                      "Estimated cost of the work: Rs. 456.78 Crore", "Completion period: 24 months"])
 EMPTY_CATEGORY = '<html><body><h1 class="h1">AFC</h1><p>No tenders</p></body></html>'
 
 
@@ -152,13 +155,16 @@ def _hold(engine, tid: str, source: str, org: str, ref: str, closing: str, org_c
 # --- configuration ---------------------------------------------------------------------------------------------------
 
 def test_config_new_sites_and_options(cfg):
-    for k in ("cmrl_web", "hridc_web", "brpnnl_web"):
+    for k in ("cmrl_web", "hridc_web", "brpnnl_web", "msrdc_web"):
         s = cfg.sites[k]
         assert s.enabled and s.via.startswith("survey 2026-12-17") and s.org_match
         assert all(p.nit_pdf for p in s.pages)
     assert [p.reader for p in cfg.sites["cmrl_web"].pages] == ["cmrl_nit", "cmrl_nit"]
     assert not any(p.complete for p in cfg.sites["cmrl_web"].pages) and not cfg.sites["brpnnl_web"].pages[0].complete
-    assert cfg.sites["hridc_web"].pages[0].complete
+    assert cfg.sites["hridc_web"].pages[0].complete and not cfg.sites["msrdc_web"].pages[0].complete
+    for k, status in (("krcl", "no_list"), ("mprdc", "token_post")):  # readable since legacy renegotiation (17-Dec)
+        assert not cfg.sites[k].enabled and cfg.sites[k].status == status and "OP_LEGACY_SERVER_CONNECT" in cfg.sites[k].note
+    assert "msrdc" not in cfg.sites
     assert [(p.kind, p.reader) for p in cfg.sites["nhsrcl_web"].pages] == [("live", "nhsrcl_list"),
                                                                             ("awarded", "nhsrcl_awards")]
     for k in ("nhai_web", "nhidcl_web", "nhsrcl_web", "kride_web", "rites_web"):
@@ -170,7 +176,9 @@ def test_config_new_sites_and_options(cfg):
         assert not cfg.sites[k].enabled and cfg.sites[k].status == status, k
     from infra_tracker.sources import metro_corp_tenders as mc
     corps = mc.load_config().corps
-    assert corps["mmrcl"].status == "decision" and corps["kmrl"].status == "usable (not built)"
+    assert corps["mmrcl"].status == "blocked" and corps["kmrl"].status == "usable (not built)"
+    assert "reproduce or transmit or store" in corps["mmrcl"].note
+    assert corps["mpmrcl"].enabled and [p.kind for p in corps["mpmrcl"].pages] == ["awarded"]
     assert "17 December 2026" in corps["mmrda"].note and not corps["mmrda"].enabled
 
 
@@ -390,6 +398,38 @@ def test_brpnnl_first_page_never_delists(engine):
     assert all(t.status == "live" for t in _tenders(engine, "brpnnl_web").values())
 
 
+def test_msrdc_first_page_nit_files_and_no_postback(engine):
+    site = Site({MSRDC: fx("site_msrdc_tenders.html"),
+                 "https://msrdc.in/Site/Upload/NITEasternExpressway.pdf": MSRDC_NIT})
+    res = _crawl(engine, site, ["msrdc_web"])
+    assert res["sites"]["msrdc_web"]["status"] == "works", res
+    held = _tenders(engine, "msrdc_web")
+    assert len(held) == 10 and not any("__doPostBack" in u or "Page$2" in u or "msrdc.org" in u for u in site.calls)
+    ee = held["msrdc_web:t-2950-to-t-2966"]
+    d = json.loads(ee.detail)
+    assert (ee.published_at[:10], ee.closing_at[:10], ee.status) == ("2026-10-30", "2026-12-23", "live")
+    assert d["tender_value"] == 4567800000 and d["period_days"] == 720
+    assert [x["url"] for x in d["documents"]] == ["https://msrdc.in/Site/Upload/NITEasternExpressway.pdf"]
+    # every row's notice is found by its file name ('T2973NIT.pdf'); only rows still open are asked for
+    assert "https://msrdc.in/Site/Upload/T2973NIT.pdf" in site.calls
+    # the next day the grid shows another first page: nothing is delisted
+    one_less = re.sub(r"(?s)<tr>(?:(?!</tr>).)*?T 2974.*?</tr>", "", fx("site_msrdc_tenders.html"), count=1)
+    _crawl(engine, Site({MSRDC: one_less}), ["msrdc_web"])
+    assert all(t.status == "live" for t in _tenders(engine, "msrdc_web").values())
+
+
+def test_document_links_disallowed_by_robots_are_dropped():
+    class Client:
+        def robots_allows(self, url):
+            return "/uploads/" not in url
+    rows = [{"documents": [{"name": "NIT", "url": "https://x.in/uploads/a.pdf"},
+                           {"name": "NIT", "url": "https://x.in/files/b.pdf"}]}, {"documents": []}]
+    counts: dict = {}
+    m.SiteCrawler._robots_docs(None, Client(), rows, counts)
+    assert rows[0]["documents"] == [{"name": "NIT", "url": "https://x.in/files/b.pdf"}]
+    assert counts["robots_docs_dropped"] == 1
+
+
 def test_nhsrcl_awards_and_award_event(engine):
     _hold(engine, "eprocure:2025_NHSRC_900001_1", "gepnic_eprocure", "National High Speed Rail Corporation Limited",
           "NHSRCL/CO/ST/PMC-ST/2025/14", "2025-08-01T15:00")
@@ -454,3 +494,29 @@ def test_land_documents_are_never_requested(engine, monkeypatch):
     site = Site(pages)
     _crawl(engine, site, ["cmrl_web"])
     assert not any(re.search(r"(?i)land|khasra|plot", u) for u in site.calls)
+
+
+def test_nit_unit_header_several_works_and_fees():
+    # one work under a column header that names the unit (MSRDC: "Cost of Work (in Rs. Millions)")
+    one = parse_nit("Cost of Work (in Rs. Millions) ₹ 1,204.50 Completion period 24 months")
+    assert one["approx_cost_inr"] == 1204500000 and "(in Rs. Millions)" in one["approx_cost_text"]
+    # one notice for several works: no single value
+    several = parse_nit("CP No. Package Length in km Cost of Work (in Rs. Millions) From To\n"
+                        "1 NG-01 0+000 29+400 29.4 ₹ 12,004.71\n2 NG-02 29+400 58+850 29.45 ₹ 15,271.45\n"
+                        "3 NG-03 58+850 94+100 35.25 ₹ 16,188.76\n Total 94.1 ₹ 43,464.92")
+    assert "approx_cost_inr" not in several and several["several_works"] >= 3
+    # a fee printed after "Bid Security" is not the security
+    fee = parse_nit("Original Bank Guarantee against Bid Security, receipt of online payment of RFP Fee Rs. 10,00,000/-")
+    assert "emd" not in fee
+    assert parse_nit("5. Bid Security (EMD) Rs. 86,000/- Through Payment Gateway")["emd"] == 86000
+
+
+def test_redaction_catches_split_and_listed_numbers():
+    from infra_tracker.sources.state_expressway_common import redact
+    for text in ("Mob. No.+91 75888 70099, Email:", "Telephone no. 1800 3070 2232", "Tel. No.: - /26400190",
+                 "Tel.: (022) 26433826, 26517956/957, Email", "Fax: 022- 26417893.", "contact Tel 022 -\n26517900"):
+        clean, n = redact(text)
+        assert n and not re.search(r"\d{5}", clean), (text, clean)
+    for keep in ("Mumbai - 400 028.", "NG-01 0+000 29+400 29.4 ₹ 12,004.71", "Tender ID 2026_MSRDC_123456_1",
+                 "period 2026-2027", "chainage 72335 86300"):
+        assert redact(keep) == (keep, 0)

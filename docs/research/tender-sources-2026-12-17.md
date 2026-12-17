@@ -35,7 +35,9 @@ database (below).
 | 3 | **HRIDC** active tenders (Haryana Orbital Rail Corridor) | `hridc.co.in/active-tender.php` | works; robots allows | one table: tender no. + Haryana e-tender id, work, start / end date, corrigenda, documents; the press notice gives total cost, EMD, period | 2 (₹151 cr + C-6B) | M | H | S | **built** (`hridc_web`) |
 | 4 | **BRPNNL** tenders (Bihar's bridge corporation) | `brpnnl.bihar.gov.in/Tenders.aspx` | works (first page); page 2 and "[See Corrigendum!]" are post-backs, never sent | grid: tender no., description (English or Hindi), expiry date, notice PDF | 10 | L–M | M | S | **built** (`brpnnl_web`, first page, never delisted) |
 | 5 | NHSRCL "Awarded Tenders" tab | `www.nhsrcl.in/active-tender` (same GET as the active list) | works | firm name, awarded amount (five newest without a post-back) | 5 awards (3 with an amount) | L | H | S | **built** (award evidence) |
-| 6 | MMRCL tender API | `portal.mmrcl.com/en/api/v2/search-tenders-list/` | answers without credentials; robots.txt is Cloudflare's content-signals preamble with no rule and no signal; terms page needs JavaScript (unread) | 1,014 rows, 10 a page; closing / sale / opening dates mostly empty; documents on an S3 bucket "mmrcl-development" | ? | M–H | L–M | M | **owner's decision** (not built) |
+| 6 | MMRCL tender API | `portal.mmrcl.com/en/api/v2/search-tenders-list/` | answers without credentials; robots.txt is Cloudflare's content-signals preamble with no rule and no signal; the website's disclaimer forbids storing and disseminating its contents (below) | 1,014 rows, 10 a page; closing / sale / opening dates mostly empty; documents on an S3 bucket "mmrcl-development" | – | M–H | L–M | M | **blocked** (terms) |
+| 6a | **MSRDC** tenders (Maharashtra; Samruddhi, Eastern expressways, Pune Ring Road) | `msrdc.in/site/common/TenderView.aspx` | works with its hosting platform's certificate name pinned (below); robots.txt (UTF-16) has no rule; page 2 is a post-back, never sent | ASP.NET grid: tender no., department, name, publication and last-submission dates, notice PDF; NITs give EMD and period (cost when one work) | 8 (10 listed) | M–H | M | S | **built** (`msrdc_web`, first page, never delisted) |
+| 6b | **MP Metro** awarded tenders (Bhopal, Indore) | `mpmetrorail.com/awarded-tenders` | works with legacy renegotiation (below); robots.txt disallows `/uploads/`, `/api/`, `/manage/` | plain table: tender no., work, mode, NIT date, bid system, date of the letter of award, contractor (no amount); the letters are PDFs under `/uploads/`: never fetched or linked | 51 awards (49 dated) | L–M | H | S | **built** (award facts, `mpmrcl`) |
 | 7 | KMRL live tenders | `kochimetro.org/tenders/tender_data.php?action=view_tenders&tender_status=New` | works; robots allows `/tenders/` | table per row with EMD, fees, deadline, opening, documents | 12 (store purchases, an EOI of 2017) | L | H | M | usable, not built |
 | 8 | K-Rail (KRDCL) active tenders | `keralarail.com/active-tenders/` | works with the pinned intermediates | 100 notices, newest closing 29-Sep-2026 | 0 | L | M | S | usable later |
 | 9 | BRO tenders by project | `bro.gov.in/tenders/18..40` | reachable again (certificate valid; robots.txt answers 403 = none) | NIT / enquiry numbers with PDFs, in Hindi; no work, no date on the page | ? | M | L | L | not built (PDFs only) |
@@ -51,9 +53,11 @@ database (below).
 | IREPS (zonal railways, RVNL) | **robots** | `www.ireps.gov.in/robots.txt` disallows our agent |
 | Rajasthan SPPP | **robots** | disallows our agent |
 | DFCCIL, NHLML, WB PWD, Patna Metro (pmrcl.in), KMRC's e-tender site (kmrcl.ewizard.in) | **robots** | disallow our agent |
-| KRCL, MPMRCL, MPRDC | **TLS** | the servers need unsafe legacy renegotiation (never enabled) |
-| APRDC | **TLS** | certificate expired |
-| MSRDC | **TLS** | the certificate is for another host name (msrdc.in, www.msrdc.in) |
+| KRCL | readable (TLS fixed), **no list** | with legacy renegotiation (below): "Tenders and bills" points to IREPS (robots); its monthly "contracts awarded" PDFs per department hold small non-transport works (AMC, petty works, a club renovation) and name every bidder in jumbled columns: not built |
+| MPRDC | readable (TLS fixed), **token POST** | with legacy renegotiation: `/tender` is an empty table filled by a POST carrying a CSRF token (not sent); its tenders are on MP Tenders, held from there (GePNIC copy and FreeTender) |
+| MP Metro live list | readable (TLS fixed), **token POST** | `/tender` is filled the same way (not sent); its live tenders are on CPPP, held from there. Its awards are built (row 6b) |
+| MMRCL | **blocked (terms)** | the disclaimer (`mmrcl.com/en/passenger/pages/disclaimer`): "The access to this website does not license the user to reproduce or transmit or store anywhere or disseminate the contents" |
+| APRDC | **TLS** | certificate expired (15-Nov-2026): stays blocked |
 | NMRC (Noida), UP PWD | **unreachable** | malformed HTTP header (refused by the client) |
 | UPMRC, TN Highways | JavaScript-only | 3.2 KB shell; content by script |
 | DMRC | not asked again | its tender API refused us (403) on 2-Dec-2026: a refusal is not retried |
@@ -70,6 +74,27 @@ database (below).
 
 Every verdict is also a `[[site]]` / `[[corp_tender_page]]` note (`enabled = false`, `status`, `note`) in the two
 config files.
+
+## TLS exceptions per host (follow-up, 17-Dec-2026)
+
+Three servers that this survey first marked "TLS" had valid certificates: they only lack RFC 5746 secure
+renegotiation, which OpenSSL 3 refuses by default. MSRDC's site serves the certificate of the platform that hosts it.
+`config/tls/hosts.toml` now lists each such host with its reason and the day it was checked by hand
+(`openssl s_client`), and `http.PoliteClient` mounts a transport for those hosts alone:
+
+- **legacy_renegotiation** (konkanrailway.com, mpmetrorail.com and www., mprdc.gov.in and www.): `OP_LEGACY_SERVER_CONNECT`
+  is set, nothing else: `CERT_REQUIRED`, `check_hostname`, certifi's roots plus the pinned intermediates, partial chains
+  refused.
+- **cert_name** (msrdc.in → `mahaonline.gov.in`): msrdc.in is hosted on Maharashtra's MahaOnline platform and serves
+  its GlobalSign certificate (GlobalSign GCC R46 DV TLS CA 2025, valid 19-Sep-2026 to 06-Apr-2027, names
+  `*.mahaonline.gov.in` and `mahaonline.gov.in`). The chain is verified as always; OpenSSL's host check is replaced by
+  an exact subjectAltName check, run right after each handshake, that requires `mahaonline.gov.in`. Any other
+  certificate fails; SNI and Host stay `msrdc.in`. www.msrdc.in answers 404; msrdc.org (in its robots.txt's Sitemap
+  line) is not MSRDC and is ignored.
+- Every other host keeps httpx's defaults, and APRDC (expired) stays blocked. Tests (`tests/test_http_tls.py`) run a
+  real handshake against a local server: the configured name passes, a wrong name fails, the right name under an
+  untrusted root fails, and a non-listed host gets no special context.
+- robots.txt is now decoded by its byte-order mark (msrdc.in's is UTF-16; read as UTF-8 it would have meant "no rule").
 
 ## What was built
 
@@ -103,13 +128,19 @@ run applied the final NIT rules to the stored texts), `tracker tenders freetende
 citizen export's rows on run date 17-Dec-2026. The existing own-website sources were last read on 14-Dec in the copy,
 so their changes include three days of new and closed notices (KPPP 92 → 197 live is that, not this change).
 
-| Live transport tenders | 14-Dec copy | after the own lists | after FreeTender |
-|---|---:|---:|---:|
-| in all | 843 | 971 | **6,487** |
-| listed (live + closed in the last 60 days) | 21,994 | 22,129 | 28,466 |
-| from the agencies' own lists | 136 | 267 | 267 |
-| new lists: CMRL / HRIDC / BRPNNL | 0 / 0 / 0 | 4 / 2 / 10 | 4 / 2 / 10 |
-| via FreeTender | – | – | 5,526 |
+| Live transport tenders | 14-Dec copy | after the own lists | after FreeTender | after the TLS fixes |
+|---|---:|---:|---:|---:|
+| in all | 843 | 971 | 6,487 | **6,495** |
+| listed (live + closed in the last 60 days) | 21,994 | 22,129 | 28,466 | 28,474 |
+| from the agencies' own lists | 136 | 267 | 267 | 275 |
+| new lists: CMRL / HRIDC / BRPNNL / MSRDC | 0 / 0 / 0 / 0 | 4 / 2 / 10 / 0 | 4 / 2 / 10 / 0 | 4 / 2 / 10 / 8 |
+| via FreeTender | – | – | 5,526 | 5,526 |
+
+After the TLS fixes (`tracker tenders sites -s msrdc_web`, `tracker metro tenders-crawl -c mpmrcl` on the same copy):
+MSRDC lists 10, of which 8 count as transport (road 6, bridge 2; computer accessories and an office renovation are not
+transport); Maharashtra 85 → 93 live. On MSRDC's 8: EMD 2, period 1, notice links 8, no single value (the expressways RFP
+covers 17 packages; the others print none). MP Metro: 51 award facts (49 with the date of the letter of award, none with
+an amount), none matched to a tender we hold (CPPP's copies use other numbers); they are metro facts, not live tenders.
 
 By sector: road 637 → 744 → 5,714; bridge 122 → 138 → 551; metro 53 → 56 → 84; rail 24 → 26 → 80; other transport
 7 → 7 → 58. By state (14-Dec copy / own lists / FreeTender): Uttar Pradesh 39 / 39 / 2,066; Madhya Pradesh 341 / 340 /
@@ -123,10 +154,10 @@ Details on the live transport rows (all sources / the agencies' own lists):
 | | 14-Dec copy | after the own lists | after FreeTender |
 |---|---:|---:|---:|
 | a published value (not EMD-derived) | 682 / 85 | 787 / 192 | 5,874 / 192 |
-| EMD | 682 / 4 | 689 / 14 | 679 / 14 |
+| EMD | 682 / 4 | 689 / 14 | 679 / 14 (681 / 16 after MSRDC) |
 | bid opening date | 736 / 29 | 737 / 33 | 727 / 33 |
 | corrigenda listed | 141 / 12 | 151 / 23 | 151 / 23 |
-| documents with a public link | 17 / 17 | 57 / 57 | 57 / 57 |
+| documents with a public link | 17 / 17 | 57 / 57 | 57 / 57 (65 / 65 after MSRDC) |
 | period of work | 659 / 8 | 664 / 16 | 654 / 16 |
 
 (The own-list value count rises mostly with KPPP's refreshed ECVs; from NITs: CMRL 2, HRIDC 1, NHIDCL 3, BRPNNL 1 open
@@ -214,6 +245,9 @@ from the measured copy's export on the local dev server, desktop 1440×900 and p
 
 | Tender | The publisher's own page | Stored / exported |
 |---|---|---|
+| MSRDC T 2971 (JJ flyover expansion joints) | list: published 10/12/2026, last submission 05/01/2027; NIT: "Period of Contract 3 months", "Bid Security (EMD) Rs. 86,000/-", online submission to 05.01.2027 | published 2026-12-10; closing 2027-01-05; EMD ₹86,000; 90 days |
+| MSRDC T 2950 to T 2966 (Eastern expressways, Pune Ring Road East) | NIT: one RFP for 17 EPC packages, "Cost of Work (in Rs. Millions)" per package (NG-01 ₹12,004.71 million ... PRR E6 26,246.20); bids due 23-Dec-2026 15:00 | closing 2026-12-23; no single value (a notice for several works); the "RFP Fee Rs. 10,00,000" is not taken for an EMD |
+| MP Metro IN-05R (Indore underground, twin tunnels) | awarded table: NIT 11-03-2024, letter of award 13-03-2025, M/s HCC- TPL Indore Metro Joint Venture | award fact: date 2025-03-13, NIT date 2024-03-11, contractor as printed, no amount |
 | CMRL TDR-80 (Kattupakkam grade separator) | card: last submission December 29, 2026 3:00 pm; NIT: "Duration of Contract 456 days", "Approximate Value of Work (including GST) INR 152.03 Crores", "EMD amount ... INR 1, 50,00,000/-" | closing 2026-12-29T15:00; value ₹1,520,300,000 (incl. GST, from the NIT); EMD ₹15,000,000; 456 days |
 | HRIDC C-7 (Dhulawat – New Taoru BG line) | table: end date 12.01.2027; revised NIT: "INR 151.02 Cr.", "INR 3,02,04,600/-", "18 (Eighteen) Months" | closing 2027-01-12; value ₹1,510,200,000; EMD ₹30,204,600; 540 days |
 | FreeTender 1464731 (MPRDC SH-72 Seoni – Balaghat) | FreeTender's notice page: Value INR 15,630,200,000; Closes 11 Jan 2027; Tender ID 2026_MPRDC_552830_1 | value ₹15,630,200,000; closing 2027-01-11; Tender ID 2026_MPRDC_552830_1; state Madhya Pradesh |
@@ -222,8 +256,14 @@ from the measured copy's export on the local dev server, desktop 1440×900 and p
 
 ## Not done / decisions
 
-- **MMRCL's API** (row 6): answers openly, but its terms are unread (JavaScript page) and most rows carry no dates:
-  the owner's decision, as on 2-Dec-2026.
+- **MMRCL** (row 6): one request for the disclaimer, `mmrcl.com/en/passenger/pages/disclaimer`, returned the same
+  4.4 KB JavaScript shell as every page of that site, with no text. The disclaimer's text, as a web search indexes that
+  page, says: "The access to this website does not license the user to reproduce or transmit or store anywhere or
+  disseminate the contents". Storing and republishing the list is exactly that: **blocked**, not built. (Read through a
+  search engine's copy, because the page itself needs JavaScript. A written permission from MMRCL would reopen it.)
+- MSRDC's rows follow the existing road-agency rule (`road_agency` in config/portals.toml: every tender of a road
+  agency is kept, as on Mahatenders): its social-media and HR-agency notices count as road works there, as they would
+  from any portal. Its project pages (Samruddhi and the others) are not read for expressway facts yet.
 - **nProcure** (Gujarat R&B's 538 tenders in progress): only through a session-bound CSRF token and a captcha: not
   used. A decision only if Gujarat publishes another list.
 - KMRL, K-Rail, HMRL: usable, low value today (store purchases, nothing open, one RFP).

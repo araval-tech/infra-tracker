@@ -213,16 +213,33 @@ _LABEL = r"(?:mob(?:ile)?|ph(?:one)?|tel(?:ephone)?|contact(?:\s+no)?|cell|cug(?
 _PHONE = re.compile(
     rf"(?:{_LABEL}\s*[:.\-]?\s*)?(?:"
     r"(?<!\d)(?:\+?91[\s-]?|0)?[6-9]\d{9}(?!\d)|"  # mobile
-    r"(?<!\d)\+?(?:91[\s-]?)?0?\d{2,4}[\s-]\d{6,8}(?!\d)|"  # landline 0522-4004523 / +91-522-4004523
-    r"(?<!\d)1800[\s-]?\d{3}[\s-]?\d{4}(?!\d)"  # toll-free
-    r")", re.I)
+    r"(?<!\d)\+91[\s-]?[6-9]\d{4}[\s-]\d{5}(?!\d)|"  # mobile printed in two groups: +91 75888 70099
+    r"(?:(?<!\d)\+?(?:91[\s-]?)?0?\d{2,4}[\s-]\d{6,8}|"  # landline 0522-4004523 / +91-522-4004523
+    r"\(\s*0?\d{2,4}\s*\)\s*[-–]?\s*\d{6,8}|"  # (022) 26433826
+    r"(?<!\d)(?:\+?91[\s-]?)?0\d{2,4}\s*[-–]\s*\d{6,8})"  # 022- 26417893, '022 -\n26517900'
+    r"(?:\s*[,/]\s*\d{3,8}(?!\d))*(?!\d)|"  # and the numbers listed after it: ', 26517956/957'
+    r"(?<!\d)1800[\s-]?\d{3,4}[\s-]?\d{4}(?!\d)"  # toll-free: 1800-180-1234, 1800 3070 2232
+    r")"
+    rf"|{_LABEL}(?:[\s.]*no\.?)?[\s:.\-/]*(?:[6-9]\d{{4}}[\s-]\d{{5}}|\d{{8}})(?!\d)",  # labelled: 'Mob. 75888 70099', 'Tel. No.: - /26400190'
+    re.I)
 _HONORIFIC_NAME = re.compile(r"\b(?:Shri|Smt|Sri|Kum|Mr|Mrs|Ms|Dr|Er)\.?\s+(?:[A-Z][a-z]+\.?\s*){1,4}")
 
 
 def redact(text: str) -> tuple[str, int]:
     """Remove phone numbers and e-mail addresses (incl. 'name[at]host[dot]in'), and a personal name (honorific +
     capitalised words) within 120 characters before one of them, e.g. a web manager's name in a page footer.
-    Returns (clean text, number of values removed)."""
+    Repeated until nothing more is removed: a number that followed another ('Tel. No.: 022-2640xxxx /2640xxxx') sits
+    next to its label once the first is gone. Returns (clean text, number of values removed)."""
+    total = 0
+    for _ in range(4):
+        text, n = _redact_once(text)
+        total += n
+        if not n:
+            break
+    return text, total
+
+
+def _redact_once(text: str) -> tuple[str, int]:
     if not text:
         return text, 0
     n = 0

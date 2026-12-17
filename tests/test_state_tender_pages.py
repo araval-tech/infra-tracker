@@ -78,7 +78,7 @@ def _tenders(engine, source):
 def test_config_sites_and_verdicts(cfg):
     assert {k for k, s in cfg.sites.items() if s.enabled} == {"cgpwd", "apcrda", "nhai_web", "nhidcl_web", "nhsrcl_web",
                                                               "rvnl_web", "kride_web", "rites_web", "kppp", "cmrl_web",
-                                                              "hridc_web", "brpnnl_web"}
+                                                              "hridc_web", "brpnnl_web", "msrdc_web"}
     assert cfg.sites["bsrdcl"].status == "empty" and cfg.sites["arunachalipr"].enabled is False
     # the registry that pointed us to each state page; the central agencies' pages from the survey of 09-Dec-2026,
     # Karnataka's KPPP from that of 10-Dec-2026

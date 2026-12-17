@@ -471,6 +471,18 @@ def _qualifies(fields: set[str]) -> str | None:
     return None
 
 
+def undouble(text: str) -> str:
+    """A cell whose whole text is printed twice in a row (MP Metro: '... Metro Rail projectAppointment of ...
+    Metro Rail project'), once."""
+    t = (text or "").strip()
+    n = len(t)
+    if n >= 40 and n % 2 == 0 and t[: n // 2] == t[n // 2:]:
+        return t[: n // 2].strip()
+    if n >= 41 and n % 2 == 1 and t[: n // 2] == t[n // 2 + 1:] and t[n // 2].isspace():
+        return t[: n // 2].strip()
+    return text
+
+
 def parse_tables(html: str, base_url: str, overrides: dict[str, str] | None = None) -> dict:
     """{"live": [row], "awarded": [row], "tables": [html of each table read]} from one page."""
     tree = LexborHTMLParser(html)
@@ -502,7 +514,7 @@ def parse_tables(html: str, base_url: str, overrides: dict[str, str] | None = No
                 if f in (None, "docs", "serial"):
                     continue
                 if f == "title":
-                    vals[f] = cell_text(c, drop="ul, ol, table, a, img")
+                    vals[f] = undouble(cell_text(c, drop="ul, ol, table, a, img"))
                 elif f == "contractor":  # links in the cell are letters / "See more", not the contractor
                     vals[f] = re.sub(r"(?i)\s*see\s*more\b.*$", "", cell_text(c, drop="a, ul, ol, table, img")
                                      or cell_text(c))
@@ -643,6 +655,12 @@ _COST_ROW = re.compile(r"(?<![\d.,/+-])(\d{1,6}\.\d{1,3})\s+(?:(\d{1,3}(?:,\d{2,
                        r"(\d{1,3})\s*(months?|days?|years?)\b", re.I)
 
 
+# a cost column's unit in its header: "Cost of Work (in Rs. Millions)" (MSRDC), "(Rs. in Crore)"
+_HEAD_UNIT = re.compile(r"\(\s*(?:in\s+)?(?:rs\.?|inr|₹)?\s*(?:in\s+)?(millions?|crores?|lakhs?)\s*\)", re.I)
+_UNIT_MULT = {"million": 1e6, "crore": 1e7, "lakh": 1e5}
+_FEE = re.compile(r"(?i)\bfees?\b|cost\s+of\s+(?:the\s+)?(?:tender|bid|rfp)\s+document")
+
+
 def parse_nit(text: str) -> dict:
     """{approx_cost_inr, approx_cost_text, incl_gst, emd, period_days, period_text} from a NIT's text (first
     pages). Pune's NITs state the EMD but no cost; GMRC's state the approximate cost of work."""
@@ -652,12 +670,21 @@ def parse_nit(text: str) -> dict:
     out: dict = {}
     for m in _COST_LABEL.finditer(t):
         window = t[m.end(): m.end() + 160]
-        found = parse_amounts(window, min_rupees=1e4)
+        unit = _HEAD_UNIT.match(window.lstrip(" :-"))  # "Cost of Work (in Rs. Millions)": a column header
+        found = parse_amounts(window, min_rupees=1 if unit else 1e4)
         if not found:
             continue
         a = found[0]
         after = window[a["end"]: a["end"] + 60]
         before = window[: a["start"]]  # "Approximate Value of Work (including GST) INR 152.03 Crores"
+        if unit:  # its unit applies to the bare amounts below it
+            several = parse_amounts(t[m.end(): m.end() + 1500], min_rupees=1)
+            if len(several) >= 3:  # one notice for several works (MSRDC's 17 EPC packages): no single cost
+                out["several_works"] = len(several)
+                break
+            if not re.search(r"(?i)crore|lakh|million|\bcr\b", a["raw"]):
+                a = {**a, "raw": f"{_norm(unit.group(0))} {a['raw']}", "amount_inr": float(
+                    re.sub(r"[^\d.]", "", a["raw"]) or 0) * _UNIT_MULT[unit.group(1).lower().rstrip("s")]}
         gst = None
         if re.search(r"(?i)excl\w*\.?\s*(?:of\s+)?gst|without\s+gst", after) or \
                 re.search(r"(?i)\(\s*excl\w*\.?\s*(?:of\s+)?gst\s*\)", before):
@@ -704,6 +731,9 @@ def parse_nit(text: str) -> dict:
         if "emd" in out:
             break
         found = parse_amounts(t[m.end(): m.end() + 120], min_rupees=1e3)
+        # "Bid Security, receipt of online payment of RFP Fee Rs. 10,00,000/-": a fee, not the security
+        if found and _FEE.search(t[m.end(): m.end() + found[0]["start"]]):
+            continue
         if found:
             out["emd"] = int(round(found[0]["amount_inr"]))
             break

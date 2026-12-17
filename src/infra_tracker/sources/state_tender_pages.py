@@ -142,7 +142,7 @@ READERS = ("table", *READER_FIELDS, *AWARD_READERS)
 DETAILS = ("nhai_api", "nhidcl_page")
 MIN_INTERVAL = 2.0
 MAX_DOCS = 30  # document links kept per tender
-NIT_RULES = "2026-12-17.2"  # metro_corp_tenders.parse_nit's rules: a stored NIT text is read again when they change
+NIT_RULES = "2026-12-17.3"  # metro_corp_tenders.parse_nit's rules: a stored NIT text is read again when they change
 
 # ---------------------------------------------------------------------------
 # configuration
@@ -559,7 +559,9 @@ def nit_document(docs: list[dict], ref: str | None = None) -> dict | None:
     if named:
         return named[0]
     filed = [d for d in pdfs if re.search(r"(?i)(?:^|[\W_])(?:NIT|SPN|notice|tender[\W_]*notice)(?:[\W_]|$)",
-                                          unquote(urlsplit(d["url"]).path.rsplit("/", 1)[-1]))]
+                                          unquote(urlsplit(d["url"]).path.rsplit("/", 1)[-1]))
+             # MSRDC: 'T2973NIT.pdf', 'NITEasternExpressway.pdf' (capitals: never 'unit' or 'Nitin')
+             or re.search(r"(?:^|[\W_\d])NIT(?=[\W_A-Z]|$)", unquote(urlsplit(d["url"]).path.rsplit("/", 1)[-1]))]
     if filed:
         return filed[0]
     if ref:
@@ -1618,6 +1620,7 @@ class SiteCrawler:
             live_complete = live_read and not live_failed and not partial
             if any(p.detail for p in s.pages):
                 self._details(eng, ctx, client, live_rows, counts)
+            self._robots_docs(client, live_rows, counts)
             if any(p.nit_pdf for p in s.pages):
                 self._nits(eng, client, live_rows, counts, opts or {})
             if s.live_url:
@@ -1858,6 +1861,16 @@ class SiteCrawler:
                            source=s.key, source_url=s.live_url, evidence="status live -> not_listed",
                            confidence=0.7, extractor="diff", data={"old": "live", "new": "not_listed"})
             counts["delisted"] += 1
+
+    def _robots_docs(self, client, rows: list[dict], counts: dict) -> None:
+        """Drop each document whose URL the site's robots.txt disallows: never fetched, stored or linked. robots.txt is
+        read once per origin (cached by the client)."""
+        for r in rows:
+            docs = r.get("documents") or []
+            kept = [d for d in docs if client.robots_allows(d["url"])]
+            if len(kept) != len(docs):
+                counts["robots_docs_dropped"] = counts.get("robots_docs_dropped", 0) + len(docs) - len(kept)
+                r["documents"] = kept
 
     # -- awards ------------------------------------------------------------------
     def _held_by_ref(self, eng) -> dict[str, list[str]]:

@@ -465,8 +465,8 @@ date). ≥ 2.5 s between requests to one host; about 30 requests a day.
   09-Dec-2026 (14 non-transport dropped under `mixed_mandate`; 4 of the 12 transport titles are its own overseas
   partner EOIs (Europe, the Americas, the SADC region, Central & West Africa), dropped too: 8 works kept).
 - Not built (links to CPPP / GePNIC only, robots, TLS, stale, no list): MoRTH, IRCON, NCRTC (live tenders), UPEIDA,
-  DFCCIL (robots), KRCL, MRVC, MSRDC, GSRDC, TNRDC, KRDCL (moved to `krdcl.in`, stale 2021; its tenders are on KPPP,
-  below), APRDC, MPRDC, HSRDC, RSRDC, RBDCK, KSHIP (links out; KPPP); metro corporations
+  DFCCIL (robots), KRCL (no list of its own: IREPS), MRVC, GSRDC, TNRDC, KRDCL (moved to `krdcl.in`, stale 2021; its tenders are on KPPP,
+  below), APRDC (certificate expired), MPRDC (its list needs a CSRF-token POST; held from MP Tenders), HSRDC, RSRDC, RBDCK, KSHIP (links out; KPPP); metro corporations
   in `config/metro_tender_pages.toml` (KMRL usable, not built; Bhubaneswar's API needs a key).
 
 ### Karnataka's KPPP (since 10-Dec-2026)
@@ -524,6 +524,14 @@ and step. Three more sites:
 - **BRPNNL** (`brpnnl_web`, a table): the first page of Bihar's bridge corporation's grid (its page 2 and its
   "[See Corrigendum!]" links are form post-backs, never sent: the marker becomes a corrigendum by name);
   `complete = false`; an `include` override as a bridge corporation.
+- **MSRDC** (`msrdc_web`, a table, since the TLS follow-up of 17-Dec-2026): the first page of MSRDC's ASP.NET grid
+  (number, name, publication and last-submission dates, notice PDF; page 2 is a post-back, never sent),
+  `complete = false`. msrdc.in serves its hosting platform's certificate (`*.mahaonline.gov.in`): read under
+  `config/tls/hosts.toml`'s `cert_name` (below). The notices are found by file name ("T2973NIT.pdf"); a notice that
+  prints the cost of several works in one table ("Cost of Work (in Rs. Millions)", 17 packages) gives no single value,
+  and a fee printed after "Bid Security" is not taken for the EMD.
+- A document link that the site's robots.txt disallows is dropped before it is stored, linked or fetched
+  (`SiteCrawler._robots_docs`).
 
 Details, for every own-website site:
 
@@ -850,7 +858,8 @@ sentence, so 694 projects use `ir`.
 `config/state_expressways.toml` (agencies, the expressways each builds, the pages to read, title aliases, OSM name
 patterns), `sources/state_expressway_*.py`, `tracker sx run | crawl | snapshot | show | status`; source survey in
 `docs/research/state-expressways.md` (usable: UPEIDA, HSIIDC, PIB; event log only: Mahasamvad, news; blocked by TLS:
-MSRDC, MMRDA, MPRDC; blocked by robots.txt: TNRDC, Mahatenders; most other states publish nothing usable).
+MMRDA, MPRDC (both readable since 17-Dec-2026, not built for expressway facts); MSRDC's site is readable since
+17-Dec-2026 under `config/tls/hosts.toml` (its tender list is read; its project pages are not); blocked by robots.txt: TNRDC, Mahatenders; most other states publish nothing usable).
 
 ```
 state_expressway_agency       agency pages (fetched unstored, cleaned of navigation / footer / contact data, then
@@ -1291,6 +1300,12 @@ relink | status [--unmatched]`, daily step `nhidcl` (before `enrich`). Survey an
 * **Access.** robots.txt allows it; NHIDCL's copyright policy allows reproduction with prominent acknowledgement. The
   server sends the wrong intermediate certificates; the Sectigo DV R36 intermediate its leaf names (AIA) is pinned in
   `config/tls/` and the chain must still reach a certifi root (partial chains refused; verification never disabled).
+  The same folder's `hosts.toml` lists per-host exceptions read by every `PoliteClient` (`http.tls_hosts`), each
+  with its reason and the day it was checked: `legacy_renegotiation` (a server without RFC 5746 secure
+  renegotiation: KRCL, MP Metro, MPRDC) sets `OP_LEGACY_SERVER_CONNECT` and nothing else; `cert_name` (msrdc.in →
+  `mahaonline.gov.in`, the hosting platform's certificate) verifies the chain as always and then requires exactly that
+  name in the certificate's subjectAltName instead of the URL's host. Both are mounted for the listed hosts only; a
+  caller's own transport (tests, the pinned-intermediate sources) serves every host itself.
 * **Privacy.** The e-mail column is dropped while the table is read, every cell is cleaned of phone numbers / e-mails,
   and the PDF is never written to disk: the raw store keeps the cleaned table (JSON). A contractor cell without a
   company word may be a proprietor's own name and is withheld (22 rows on 30-09-2026).

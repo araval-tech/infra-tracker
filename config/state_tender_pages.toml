@@ -361,6 +361,33 @@ ref = '(?i)tender\s*number'
 title = '(?i)descriptions?'
 closing = '(?i)expiry'
 
+[[site]]
+key = "msrdc_web"
+name = "Maharashtra State Road Development Corporation (MSRDC): tenders on its website"
+short = "MSRDC website"
+org = "Maharashtra State Road Development Corporation Limited"
+state = "Maharashtra"
+org_match = '(?i)maharashtra state road development|\bmsrdc\b'
+site = "https://msrdc.in"
+via = "survey 2026-12-17: msrdc.in -> Tenders (certificate name per config/tls/hosts.toml)"
+status = "usable (first page)"
+note = "msrdc.in is hosted on Maharashtra's MahaOnline platform and serves its GlobalSign certificate (*.mahaonline.gov.in): read with the chain verified and the certificate required to carry mahaonline.gov.in (config/tls/hosts.toml), never with checks off. robots.txt (UTF-16) is 'User-agent: *' with no rule (its Sitemap line points to msrdc.org, NOT MSRDC: ignored). An ASP.NET grid: tender number, department, name, publication and last submission dates and the notice PDF; 10 rows on its first page on 2026-12-17 (Eastern Expressway access-control RFP T 2950-T 2966, JJ flyover expansion joints, truck termini along Samruddhi, plus office services); page 2 is a form post-back, never sent: only the first page is read and nothing is delisted. MSRDC's e-tenders are on Mahatenders (robots.txt: Disallow: /), so these are the only MSRDC tenders held"
+
+[[site.pages]]
+kind = "live"
+url = "https://msrdc.in/site/common/TenderView.aspx"
+table = "#SitePH_grdTendersList"
+ref = "{ref}"
+ident = "{ref}"
+nit_pdf = true
+complete = false        # page 2 is a post-back
+list_marker = 'id="SitePH_grdTendersList"'
+[site.pages.columns]
+ref = '(?i)tender\s*no'
+title = '(?i)tender\s*name'
+published = '(?i)publication\s*date'
+closing = '(?i)last\s*submission'
+
 # --- Karnataka's own e-procurement portal (survey 2026-12-10) -------------------------------------------------------
 # KRDCL and KSHIP publish no current list of their own (entries below); Karnataka's departments tender on KPPP. Each
 # row's org is its department as KPPP names it, decided by config/portals.toml's org rules after the overrides here.
@@ -478,10 +505,10 @@ note = "robots.txt: User-agent: * / Disallow: / (re-checked 17-Dec-2026: unchang
 key = "krcl"
 name = "Konkan Railway Corporation"
 site = "https://konkanrailway.com"
-via = "survey 2026-12-09"
+via = "survey 2026-12-09; 2026-12-17 with legacy renegotiation (config/tls/hosts.toml)"
 enabled = false
-status = "unreachable"
-note = "TLS handshake refused (server needs unsafe legacy renegotiation, which the client never enables); www.konkanrailway.com does not resolve (re-checked 17-Dec-2026: unchanged)"
+status = "no_list"
+note = "17-Dec-2026: read with OP_LEGACY_SERVER_CONNECT (certificate and host name verified; the server lacks RFC 5746 secure renegotiation); robots.txt is Drupal's default (core, profiles, admin, search, user pages disallowed). 'Tenders and bills' points to IREPS (robots-blocked): KRCL publishes no tender list of its own, and none of its tenders is held. 'Contracts' has a monthly 'Details of contracts awarded' PDF per department and region (corporate Engineering 2026: AMC, petty works and a club renovation, ₹61 lakh to ₹1.3 crore; the table also names every bidder, small firms, in jumbled PDF columns): not built, not transport works"
 
 [[site]]
 key = "mrvc"
@@ -491,15 +518,6 @@ via = "survey 2026-12-09"
 enabled = false
 status = "unreachable"
 note = "TLS handshake failure on 09-Dec-2026; timed out on 17-Dec-2026"
-
-[[site]]
-key = "msrdc"
-name = "Maharashtra State Road Development Corporation"
-site = "https://msrdc.in"
-via = "survey 2026-12-09"
-enabled = false
-status = "tls"
-note = "the certificate is for another host name (msrdc.in and www.msrdc.in, again on 17-Dec-2026); not fetched with verification turned off. msrdc.org is an unrelated real-estate blog. MSRDC tenders are on Mahatenders (robots.txt: Disallow: /)"
 
 [[site]]
 key = "gsrdc"
@@ -541,10 +559,10 @@ note = "certificate expired (again on 17-Dec-2026)"
 key = "mprdc"
 name = "Madhya Pradesh Road Development Corporation"
 site = "https://mprdc.gov.in"
-via = "survey 2026-12-09"
+via = "survey 2026-12-09; 2026-12-17 with legacy renegotiation (config/tls/hosts.toml)"
 enabled = false
-status = "unreachable"
-note = "TLS handshake refused (server needs unsafe legacy renegotiation, never enabled; again on 17-Dec-2026)"
+status = "token_post"
+note = "17-Dec-2026: read with OP_LEGACY_SERVER_CONNECT (certificate and host name verified; no RFC 5746 secure renegotiation); robots.txt allows all. /tender is an empty table filled by a POST to /Tender/ajaxPaginationData carrying a CSRF token from the page (categories: black listed, debarred, tender, EOI; no awards): not sent. MPRDC tenders are published on MP Tenders (mptenders.gov.in) and held from there (GePNIC and FreeTender's copy), so nothing is missed"
 
 [[site]]
 key = "hsrdc"

@@ -77,6 +77,21 @@ pages = [
   { kind = "awarded", url = "https://chennaimetrorail.org/archive-awarded-tenders/", columns = { contractor = '(?i)name of the firm', value = '(?i)^details$' } },
 ]
 
+[[corp_tender_page]]
+key = "mpmrcl"
+name = "Madhya Pradesh Metro Rail Corporation Limited"
+short = "MP Metro website"
+org = "Madhya Pradesh Metro Rail Corporation Limited"
+org_match = '(?i)madhya pradesh metro rail|\bmpmrcl\b'
+site = "https://mpmetrorail.com"
+state = "Madhya Pradesh"
+system = "bhopal-metro"
+status = "usable (awards only)"
+note = "17-Dec-2026: read with OP_LEGACY_SERVER_CONNECT (config/tls/hosts.toml; certificate and host name verified, the server lacks RFC 5746 secure renegotiation). robots.txt disallows /uploads/, /api/ and /manage/. 'Awarded Tenders' (/awarded-tenders) is a plain table of 51 awards on 2026-12-17 (tender number, work, mode, NIT date, bid system, date of the letter of award, contractor; no amount), read here for award facts; the letters of award are PDFs under /uploads/, never fetched or linked. 'Active Tenders/NIT' (/tender) is an empty table filled by a CSRF-token POST, never sent: MPMRCL's live tenders are on CPPP (MPMRCL and MPMRCL-ADB) and held from there"
+pages = [
+  { kind = "awarded", url = "https://mpmetrorail.com/awarded-tenders", columns = { award_date = '(?i)letter\s+of\s+award', contractor = '(?i)work\s+awarded\s+to', published = '(?i)publication\s+of\s+nit' } },
+]
+
 # --- surveyed, not crawled (2026-11-25) ---------------------------------------------------------------------------
 
 [[corp_tender_page]]
@@ -94,8 +109,8 @@ name = "Mumbai Metro Rail Corporation Limited"
 site = "https://mmrcl.com/tenders"
 system = "mumbai-metro"
 enabled = false
-status = "decision"
-note = "JavaScript-only page (4.4 KB shell); Mahatenders is robots-blocked, so MMRCL tenders are not held. 2 December 2026: the page's API answers without credentials (60 of 883 rows sampled) but its terms page needs JavaScript and was not read; not built, a decision. 17 December 2026: portal.mmrcl.com/robots.txt is the Cloudflare content-signals preamble with no rule and no signal set (neither grants nor restricts); /en/api/v2/search-tenders-list/ answers 1,014 rows, 10 a page (title = tender number, content = work, type NIT / addendum / GeM, category, posted date; the last-submission, sale and opening dates are mostly empty, so most rows could not be dated as open), documents on an S3 bucket named mmrcl-development. Still the owner's decision (terms unread); not built"
+status = "blocked"
+note = "JavaScript-only page (4.4 KB shell); Mahatenders is robots-blocked, so MMRCL tenders are not held. 2 December 2026: the page's API answers without credentials (60 of 883 rows sampled) but its terms page needs JavaScript and was not read; not built, a decision. 17 December 2026: portal.mmrcl.com/robots.txt is the Cloudflare content-signals preamble with no rule and no signal set (neither grants nor restricts); /en/api/v2/search-tenders-list/ answers 1,014 rows, 10 a page (title = tender number, content = work, type NIT / addendum / GeM, category, posted date; the last-submission, sale and opening dates are mostly empty, so most rows could not be dated as open), documents on an S3 bucket named mmrcl-development. Still the owner's decision (terms unread); not built. 17 December 2026 (terms): the website's disclaimer (mmrcl.com/en/passenger/pages/disclaimer; one request: a 4.4 KB JavaScript shell, its text as indexed by a web search) says: 'The access to this website does not license the user to reproduce or transmit or store anywhere or disseminate the contents'. That forbids storing and republishing the list: blocked, not built (the API rows are not read)"
 
 [[corp_tender_page]]
 key = "mmrda"
@@ -168,15 +183,6 @@ system = "kochi-metro"
 enabled = false
 status = "usable (not built)"
 note = "timed out twice in Nov-2026 (robots.txt and page); KMRL tenders were held from Kerala eTenders (12, last read 28-Nov-2026; the portal is behind a captcha since 24-Nov-2026). 9 December 2026: answers; robots.txt allows /tenders/; its tabs load tenders/tender_data.php?action=view_tenders&tender_status=New|Evaluation|Archive (5 a page, a table with a nested document table per row): 12 live, the first five store purchases (batteries, cables, displays; GeM bid numbers). 17 December 2026: the same; each row also prints its EMD, tender fee, submission deadline, opening date and documents. Not built: store purchases and an EOI of 2017, no line works among the live rows"
-
-[[corp_tender_page]]
-key = "mpmrcl"
-name = "Madhya Pradesh Metro Rail Corporation Limited"
-site = "https://mpmetrorail.com/tenders"
-system = "bhopal-metro"
-enabled = false
-status = "unreachable"
-note = "TLS handshake fails (server needs unsafe legacy renegotiation, which the client never enables; again on 17-Dec-2026); MPMRCL tenders are held from CPPP / MP Tenders (frozen since 24-Nov-2026)"
 
 [[corp_tender_page]]
 key = "pmrcl"

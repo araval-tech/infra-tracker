@@ -114,6 +114,8 @@ def test_check_numbers_and_dates():
         assert any(p["where"] == "sources" for p in news_check.check_article({**good, "sources": srcs}, facts))
     hridc = [{"name": "HRIDC tender notice", "url": "https://hridc.co.in/active-tender.php", "tier": "official"}]
     assert news_check.check_article({**good, "sources": hridc}, facts) == []
+    aiib = [{"name": "AIIB project document", "url": "https://www.aiib.org/en/projects/x.pdf", "tier": "official"}]
+    assert news_check.check_article({**good, "sources": aiib}, facts) == []
     rounded = dict(good, lede="About 4.9% done; ₹1,465 crore; 14.8 bn")
     assert news_check.check_article(rounded, facts) == []
     bad = dict(good, lede="In 2027 about 99 km and on 21 November 2026", sections=[{"subhead": "x", "paragraphs": []}])

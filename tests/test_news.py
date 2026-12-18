@@ -106,8 +106,14 @@ def test_check_numbers_and_dates():
                                "Rs.1,465.00 Crore", "4.85%", "December 23, 2025", "Package 8"])
     good = {"headline": "Ashoka Buildcon gets ₹1,465 crore Package 8 contract", "dek": "The estimate was ₹1,476 crore",
             "lede": "On 20 November 2026 NHAI issued the letter; the notice of 23 December 2025; 4.85% done; "
-                    "bids closed on 3 December.", "sections": [], "key_facts": [], "timeline": []}
+                    "bids closed on 3 December.", "sections": [], "key_facts": [], "timeline": [],
+            "sources": [{"name": "NHAI", "url": "https://nhai.gov.in/x.pdf", "tier": "official"}]}
     assert news_check.check_article(good, facts) == []
+    # 18-Dec-2026: a draft with no source the site can show is rejected (its writer had dropped an agency page)
+    for srcs in ([], [{"name": "An aggregator", "url": "https://freetender.net/t/1", "tier": "official"}]):
+        assert any(p["where"] == "sources" for p in news_check.check_article({**good, "sources": srcs}, facts))
+    hridc = [{"name": "HRIDC tender notice", "url": "https://hridc.co.in/active-tender.php", "tier": "official"}]
+    assert news_check.check_article({**good, "sources": hridc}, facts) == []
     rounded = dict(good, lede="About 4.9% done; ₹1,465 crore; 14.8 bn")
     assert news_check.check_article(rounded, facts) == []
     bad = dict(good, lede="In 2027 about 99 km and on 21 November 2026", sections=[{"subhead": "x", "paragraphs": []}])

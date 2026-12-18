@@ -238,6 +238,14 @@ def check_article(article: dict, facts: Corpus, outlets: Iterable[str] = ()) -> 
         if u.startswith("http") and not official_source(u, "award") and "kaamchaluhai.in" not in u \
                 and s.get("tier") not in ("court", "filing", "tracker"):
             bad("source", u, "a source that is not a primary or official document")
+    # the article must keep at least one source the site shows (news_export._sources): 18-Dec-2026 a draft passed with
+    # none, its writer having dropped an agency page our host list did not yet know
+    shown = [s for s in article.get("sources") or [] if s.get("tier") in ("official", "court", "filing", "tracker")
+             and (official_source(s.get("url"), "award") or "kaamchaluhai.in" in (s.get("url") or "")
+                  or s.get("tier") in ("court", "filing"))]
+    if not shown:
+        bad("sources", "", "no source the site can show (an official page, a court record, a company filing or our "
+                           "own page)")
 
     for where, text in article_texts(article):
         if names.MARKER in text or "name withheld" in text.lower():

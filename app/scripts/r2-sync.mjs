@@ -8,7 +8,7 @@
 //   node scripts/r2-sync.mjs lock | renew | unlock the deploy lease (below; scripts/deploy-site.sh holds it per deploy)
 // What is in the bucket is remembered as key -> md5 (the manifest), so a run uploads only what changed. Pushing never
 // deletes: old pages that are still cached keep working until prune runs after the new deploy is live. Prune refuses to
-// delete more than PRUNE_MAX objects at once (a broken build must not empty the bucket) and deletes PRUNE_PARALLEL at a
+// delete more than PRUNE_MAX objects (or PRUNE_SHARE of the build, if more) at once (a broken build must not empty the bucket) and deletes PRUNE_PARALLEL at a
 // time.
 //
 // The manifest. Its shared copy is the object _deploy/r2-manifest.json in the bucket itself (R2_MANIFEST_KEY), so every
@@ -48,6 +48,10 @@ const DELETING = 'deleting'; // manifest value of a key whose object is being de
 // details that left the 60-day window (tender_export.CLOSED_DAYS: as many as close in a day, 600 to 1,200 on a
 // working day in Nov-2026) plus a few project files and share images; a broken build would remove 20,000 or more.
 const PRUNE_MAX = Number(process.env.PRUNE_MAX ?? 3000);
+// ... or this share of the offloaded files built, whichever is more: FreeTender's tenders (Dec-2026) turn over a few
+// thousand detail pages a day, and a prune skipped after a failed deploy doubles the next one; a broken build that
+// drops the tender details (28,000 or more) is still refused
+const PRUNE_SHARE = Number(process.env.PRUNE_SHARE ?? 0.15);
 const PRUNE_PARALLEL = Number(process.env.PRUNE_PARALLEL ?? 6); // deletions in flight (one wrangler call each)
 const PACE_S = Number(process.env.PACE_S ?? 60); // seconds per batch of 200 uploads
 const VERIFY_SAMPLE = Number(process.env.VERIFY_SAMPLE ?? 40); // manifest entries checked against the live ETags per push
@@ -419,8 +423,10 @@ async function prune(out) {
   const manifest = getRemote() ?? readManifest(); // read inside the lease: nobody else changes it now
   const gone = Object.keys(manifest).filter((k) => !files.has(k));
   if (!gone.length) return console.log('r2-sync: nothing to prune');
-  if (gone.length > PRUNE_MAX) die(`${gone.length} objects would be deleted (over PRUNE_MAX=${PRUNE_MAX}); run with a higher PRUNE_MAX if that is right`);
-  if (DRY) return console.log(`r2-sync: dry run, would delete ${gone.length} objects no longer in the export (PRUNE_MAX ${PRUNE_MAX})`);
+  const limit = Math.max(PRUNE_MAX, Math.round(files.size * PRUNE_SHARE));
+  if (gone.length > limit)
+    die(`${gone.length} objects would be deleted (over ${limit}: PRUNE_MAX=${PRUNE_MAX}, PRUNE_SHARE=${PRUNE_SHARE} of ${files.size}); run with a higher PRUNE_MAX if that is right`);
+  if (DRY) return console.log(`r2-sync: dry run, would delete ${gone.length} objects no longer in the export (limit ${limit})`);
   // first mark them, so the manifest in R2 never names an object that may already be gone
   for (const key of gone) manifest[key] = DELETING;
   saveManifest(manifest);

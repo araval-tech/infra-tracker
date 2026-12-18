@@ -28,6 +28,10 @@ DIR="$(realpath "${1:-$APP/out}")"
 ACCOUNT_ID=f9fcd80ec9fe59254877a684452eb5ee
 WRANGLER="wrangler@4.168.0"
 SITE="https://kaamchaluhai.in"
+# the R2 checks go to the Pages copy, whose functions answer the offloaded folders from R2: kaamchaluhai.in itself may
+# be our own server (HOSTING "both", docs/deploy-server.md), which holds its own copies of those files and none that
+# R2 still keeps from earlier builds (18-Dec-2026: a tender page R2 kept from an older build answered 404 there)
+R2_SITE="${R2_SITE:-https://kaam-chalu-hai.pages.dev}"
 DRY="${DRY_RUN:-}"
 if [ -z "${CF_AUTH:-}" ]; then
   if [ "${GITHUB_ACTIONS:-}" = "true" ]; then CF_AUTH=token; else CF_AUTH=login; fi
@@ -51,7 +55,7 @@ trap 'node "$APP/scripts/r2-sync.mjs" unlock || true' EXIT
 trap 'exit 143' TERM INT  # a cancelled run still releases the lease
 if [ -z "${SKIP_R2:-}" ]; then
   DIR="$APP/out-deploy"
-  SITE_URL="$SITE" node "$APP/scripts/r2-sync.mjs" push "$SRC" "$DIR"
+  SITE_URL="$R2_SITE" node "$APP/scripts/r2-sync.mjs" push "$SRC" "$DIR"
 fi
 files=$(find "$DIR" -type f | wc -l)
 big=$(find "$DIR" -type f -size +25M | head -5)
@@ -80,6 +84,6 @@ else
 fi
 
 if [ -z "${SKIP_R2:-}" ]; then
-  node "$APP/scripts/r2-sync.mjs" check "$SITE"
+  node "$APP/scripts/r2-sync.mjs" check "$R2_SITE"
   node "$APP/scripts/r2-sync.mjs" prune "$SRC"
 fi

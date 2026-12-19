@@ -796,3 +796,34 @@ def test_pictures_look_up_a_rail_or_road_story_s_ends_in_its_states(tmp_path, mo
     ctx = N.Ctx(tmp_path, None, date(2026, 12, 19), cfg={"detect": dict(N.DEFAULTS), "official_hosts": []})
     news_preview.pictures(ctx, None, _hridc_story(), {"headline": "h", "timeline": []}, log=lambda *_: None)
     assert seen == [(["Dhulawat (HORC)", "New Tauru (DFC)"], ["haryana"])]
+
+
+def test_geocoder_keeps_our_geonames_places_inside_the_story_s_states(tmp_path):
+    """Our own points are looked up first, so a GeoNames place in the next state would win: for a story given its
+    states it must lie inside one of them; a metro station keeps the area's box (a metro line may cross a border)."""
+    from infra_tracker import db as _db, picture_context as PC
+    geo = tmp_path / "geo"
+    geo.mkdir()
+    square = lambda x0, x1: [[[x0, 28.0], [x1, 28.0], [x1, 29.0], [x0, 29.0], [x0, 28.0]]]  # noqa: E731
+    pt = lambda name, lon, lat: {"type": "Feature", "properties": {"name": name},  # noqa: E731
+                                 "geometry": {"type": "Point", "coordinates": [lon, lat]}}
+    geo.joinpath("states.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": [
+        {"type": "Feature", "properties": {"slug": "haryana"}, "geometry": {"type": "Polygon", "coordinates": square(76.0, 77.2)}},
+        {"type": "Feature", "properties": {"slug": "uttar-pradesh"}, "geometry": {"type": "Polygon", "coordinates": square(77.2, 78.5)}}]}))
+    # the Uttar Pradesh one first in the file: before the filter it would have been taken
+    geo.joinpath("places.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": [
+        pt("Farukh Nagar", 77.37, 28.73), pt("Farukh Nagar", 76.82, 28.45), pt("Loni", 77.29, 28.75)]}))
+    geo.joinpath("metro-stations.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": [
+        pt("Shiv Vihar", 77.29, 28.71)]}))
+    eng = _db.get_engine(f"sqlite:///{tmp_path / 't.db'}")
+    area = (27.7, 75.7, 29.3, 78.0)
+    pc = PC.Context({})
+    got = G.resolve(eng, ["Farukh Nagar", "Loni", "Shiv Vihar"], area, export_dir=tmp_path, online=False, context=pc,
+                    states=["haryana"])
+    assert got["Farukh Nagar"] == {"lon": 76.82, "lat": 28.45, "how": "GeoNames", "matched": "Farukh Nagar"}
+    assert got["Loni"] is None                                              # in Uttar Pradesh only
+    assert got["Shiv Vihar"]["how"] == "metro stations (OpenStreetMap)"     # a metro station: the box decides
+    # no states (a metro story): the box, as before; the first in the file
+    got = G.resolve(eng, ["Farukh Nagar", "Loni"], area, export_dir=tmp_path, online=False, context=pc)
+    assert got["Farukh Nagar"]["lon"] == 77.37 and got["Loni"]["matched"] == "Loni"
+

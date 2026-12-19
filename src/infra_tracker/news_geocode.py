@@ -14,10 +14,11 @@ looked up, in this order, and the first good answer is used:
             first; the last step (on 19-Dec-2026 both instances answered an error page: their database was down)
 A name variant drops the words a tender adds to a place ("Dead End", "North", "West", "Circle", "Sports Complex"),
 and a spelling variant is tried (Sawarkar / Savarkar, Tauru / Taoru). An answer is used only when its own name is
-the place's name (not a shop or a building that contains it) and it lies in the area searched; an answer of the
-national extract or of Overpass for a story given its states only inside one of those states' outlines
-(geo/states.geojson): a wrong state's end is worse than no map (owner, 19-Dec-2026). A name not found is
-reported, and the map leaves that end off and says so (news_pictures.py).
+the place's name (not a shop or a building that contains it) and it lies in the area searched; for a story given
+its states (a rail or road story; a metro story keeps its city's box), a GeoNames place, an answer of the national
+extract or of Overpass only inside one of those states' outlines (geo/states.geojson): a wrong state's end is
+worse than no map (owner, 19-Dec-2026). A name not found is reported, and the map leaves that end off and says so
+(news_pictures.py).
 Data from OpenStreetMap © OpenStreetMap contributors (ODbL); GeoNames (CC BY 4.0).
 """
 from __future__ import annotations
@@ -285,12 +286,13 @@ def resolve(engine, names: list[str], area: tuple, *, export_dir: Path, cfg: dic
             online: bool = True, context=None, states: list[str] | None = None,
             log=print) -> dict[str, dict | None]:
     """{name: {lon, lat, how, matched} or None}. `context`: the national extract (picture_context.Context; default
-    the one on this machine, none when it has not been made). `states`: the story's states (slugs); an answer of
-    the national extract or of Overpass must lie inside one of them (without their outlines in the export, the
-    area's box alone decides)."""
+    the one on this machine, none when it has not been made). `states`: the story's states (slugs); a GeoNames
+    place and an answer of the national extract or of Overpass must lie inside one of them (metro stations keep the
+    area's box; without the states' outlines in the export, the box alone decides)."""
     cfg = cfg or {}
     shapes = state_shapes(export_dir, states)
-    pts = [p for p in own_points(export_dir) if _in(area, p["lat"], p["lon"])]
+    pts = [p for p in own_points(export_dir) if _in(area, p["lat"], p["lon"])
+           and (p["kind"] != "place" or in_states(shapes, p["lat"], p["lon"]))]
     by_name: dict[str, list[dict]] = {}
     for p in pts:
         by_name.setdefault(norm(p["name"]), []).append(p)

@@ -645,7 +645,10 @@ def picture(spec: dict, ctx) -> tuple[str, int, int]:
         for i, it in enumerate(legend):
             yy = ly + 20 + 24 * i
             dash = ' stroke-dasharray="9 6"' if it.get("dash") else ""
-            if it.get("colours"):    # two tones, half each
+            if it.get("dot"):        # places with no line between them (a rail project's end stations)
+                leg += (f'<circle cx="38" cy="{yy}" r="6" fill="#fff" stroke="{it["colour"]}" stroke-width="3"/>'
+                        f'<circle cx="54" cy="{yy}" r="6" fill="#fff" stroke="{it["colour"]}" stroke-width="3"/>')
+            elif it.get("colours"):    # two tones, half each
                 leg += "".join(f'<path d="M{28 + 17 * k},{yy}h17" stroke="{c}" stroke-width="7"/>'
                                for k, c in enumerate(it["colours"]))
             else:
@@ -993,10 +996,12 @@ def highway_spec(card: dict, corridor: dict | None, cards: dict[str, dict]) -> d
     """A highway package's picture: its route (or approximate line) strong, its corridor's other packages paler,
     its chainage ends and km marks when they can be placed truthfully."""
     geom = card.get("geometry")
-    approx = False
+    approx = traced = False
     if not parts_of(geom):
-        geom = (card.get("route_approx") or {}).get("geometry")
-        approx = True
+        ra = card.get("route_approx") or {}
+        geom = ra.get("geometry")
+        traced = bool(ra.get("traced"))      # traced where the road runs (route_traces.py): drawn solid
+        approx = not traced
     parts = _round(parts_of(geom))
     if not parts:
         return None
@@ -1085,10 +1090,18 @@ def highway_spec(card: dict, corridor: dict | None, cards: dict[str, dict]) -> d
                   {"colour": HW, "opacity": 0.45, "width": 5, "text": "Other packages of the road"}]
     if approx:
         legend = [{"colour": HW, "dash": True, "text": "Approximate line, not the alignment"}]
+    if traced:
+        legend = [{"colour": HW, "text": "Traced along the road between the places its record names"}]
     states = (card.get("plain") or {}).get("where", {}).get("states") or card.get("states") or []
     src = "route: NHAI Data Lake" if not approx else "approximate line: ours"
+    if traced:
+        src = ("line: traced by us along NHAI's NH network map" if (card.get("route_approx") or {}).get("method")
+               == "nh_network" else "line: traced by us along OpenStreetMap's road")
     if (card.get("source") or {}).get("key") == "state_expressways":
-        src = "approximate line: ours"
+        sgi = (card.get("sx") or {}).get("geometry_info") or {}
+        src = ("line: the expressway as OpenStreetMap maps it, cut at the package's published chainage"
+               if sgi.get("method") == "parent_cut" else "route: OpenStreetMap" if not approx
+               else "approximate line: ours")
     places = [x for x in re.split(r"\s+[–-]\s+|(?<=[a-z])-(?=[A-Z])", short_name(card.get("name") or "")) if x]
     return {"kind": "road", "id": card["id"], "title": title, "sub": " · ".join(sub_bits) or None, "colour": HW,
             "own": [{"c": p, "dash": approx} for p in parts], "others": others, "ends": ends, "ticks": ticks,
@@ -1131,12 +1144,40 @@ def corridor_spec(card: dict, cards: dict[str, dict]) -> dict | None:
             "chip_w": max(_tw(title, 16, True), _tw(sub, 13)) + 44}
 
 
+def card_route(card: dict):
+    """The line the export traced for a rail card (route_traces.py; geometry_info method "osm_route") as a
+    rail_route.Route, so its picture draws the same line as its map; None for any other card."""
+    gi = card.get("geometry_info") or {}
+    if gi.get("method") != "osm_route" or not parts_of(card.get("geometry")):
+        return None
+    from .rail_route import Route
+    parts = parts_of(card.get("geometry"))
+    along = [s for s in gi.get("along") or [] if s.get("lon") is not None]
+    ends = tuple(s["name"] for s in along if s.get("end"))
+    return Route(coords=parts[0] if len(parts) == 1 else parts, km=round(gi.get("km") or length_km(parts), 1),
+                 stations=along, ends=ends, share_new=0.0)
+
+
 def rail_spec(card: dict, route) -> dict | None:
-    """A rail project's picture: along the railway (rail_route.Route) with its stations, or the registry's straight
-    line, dashed."""
+    """A rail project's picture: along the railway (rail_route.Route) with its stations; with no line traced, its
+    end stations alone (never a straight line between them: owner, 20-Dec-2026)."""
     facts = card.get("facts") or {}
     title = _clip_title(card.get("name") or "")
     sub_bits = [((facts.get("kind_label") or "").strip() or None)]
+    gi = card.get("geometry_info") or {}
+    if not route and gi.get("method") == "ends":
+        ends = [e for e in gi.get("ends") or [] if e.get("lon") is not None and e.get("name")]
+        if len(ends) < 2:
+            return None
+        stations = [{"name": e["name"], "lon": e["lon"], "lat": e["lat"], "end": True} for e in ends]
+        if facts.get("length_km"):
+            sub_bits.append(f'{facts["length_km"]:g} km published')
+        sub = " · ".join(x for x in sub_bits if x)
+        return {"kind": "rail", "id": card["id"], "title": title, "sub": sub or None, "colour": RAIL, "own": [],
+                "focus": [[e["lon"], e["lat"]] for e in ends], "others": [], "stations": stations, "own_nh": [],
+                "lang": lang_for(card.get("states") or []), "credit": "end stations: OpenStreetMap / GeoNames",
+                "legend": [{"colour": RAIL, "dot": True, "text": "End stations only: the line is not traced"}],
+                "chip_w": max(_tw(title, 16, True), _tw(sub, 13)) + 44}
     if route:
         lines = route.coords if route.coords and isinstance(route.coords[0][0], (list, tuple)) else [route.coords]
         own = [{"c": c} for c in lines]
@@ -1287,7 +1328,9 @@ def attach(files: dict, *, context_path: Path | None = None, workers: int = 12, 
                 continue
             inputs = {k: card.get(k) for k in ("name", "geometry", "states")}
             inputs["facts"] = {k: (card.get("facts") or {}).get(k) for k in ("kind", "kind_label", "length_km")}
-            inputs["stations"] = [s.get("name") for s in (card.get("geometry_info") or {}).get("stations") or []]
+            gi = card.get("geometry_info") or {}
+            inputs["stations"] = [s.get("name") for s in gi.get("stations") or []]
+            inputs["traced"] = [gi.get("method"), gi.get("along"), gi.get("ends")]
             jobs.append((card, f"rail/projects/{pid}{EXT}", None, _key(inputs, ctx_key), None))
     todo = []
     for card, pic_rel, basis, key, spec in jobs:
@@ -1308,7 +1351,8 @@ def attach(files: dict, *, context_path: Path | None = None, workers: int = 12, 
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         global _CTX, _NET
         _CTX = context()
-        if any(spec is None for *_x, spec in todo):
+        if any(spec is None and not card_route(card) and (card.get("geometry_info") or {}).get("method") != "ends"
+               for card, *_x, spec in todo):
             from . import rail_route as RR
             _NET = RR.Network(_CTX)
         # 1. draw: SVGs to disk, in forked processes that share the context loaded above (a few minutes for every
@@ -1385,14 +1429,17 @@ def _draw_job(job) -> tuple:
     try:
         if spec is None:
             from . import rail_route as RR
-            try:
-                route = RR.route_card(_NET, card)
-            except Exception:   # noqa: BLE001 (one odd project must not stop the export: its straight line)
-                route = None
+            route = card_route(card)
+            gi = card.get("geometry_info") or {}
+            if route is None and gi.get("method") not in ("ends",) and _NET is not None:
+                try:
+                    route = RR.route_card(_NET, card)
+                except Exception:   # noqa: BLE001 (one odd project must not stop the export)
+                    route = None
             spec = rail_spec(card, route)
             if not spec:
                 return key, None, "none", None
-            basis = "osm_rail" if route else "straight"
+            basis = "osm_rail" if route else "ends" if not spec["own"] else "straight"
         svg, _w, _h = picture(spec, _CTX)
         (CACHE_DIR / f"{key}.svg").write_text(svg, encoding="utf-8")
         return key, basis, "ok", None

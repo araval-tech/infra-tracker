@@ -211,7 +211,8 @@ def test_export_cards_and_contract_check(rail_engine, tmp_path):
                                             "points": 2, "centroid": [86.15, 26.2], "bbox": [86.0, 26.0, 86.3, 26.4]}})
     files = rail_export.build_files(rail_engine, date(2029, 1, 1), "2.3")
     entry = files.pop("_index_entry")
-    assert entry["geo"]["approximate"] == 1 and entry["geo"]["exact"] == 0
+    # 2.46: a straight station-to-station line is never exported (route_traces.overlay_rail): its end stations only
+    assert entry["geo"]["approximate"] == 0 and entry["geo"]["exact"] == 0
     for rel, obj in files.items():
         p = tmp_path / rel
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -228,13 +229,14 @@ def test_export_cards_and_contract_check(rail_engine, tmp_path):
     assert any(f["source"] == "rail_pib" for f in card["sources"])
     assert all(f["quote_verified"] for s in card["sources"] for f in s["facts"] if s["source"] != "config")
     fc = json.loads((tmp_path / "geo/rail.geojson").read_text())
-    assert fc["features"][0]["properties"]["approximate"] is True
-    assert fc["features"][0]["properties"]["cat"] == "rail"  # 2.7 map filter
+    assert fc["features"] == []
+    sakri = json.loads((tmp_path / "rail/projects/rail-ir-sakri-hasanpur-new-line.json").read_text())
+    assert sakri["geometry"] is None and sakri["geometry_info"]["method"] == "ends"
     mn = json.loads((tmp_path / "rail/projects.min.json").read_text())
-    assert {r["route"] for r in mn["rows"]} == {"approximate", None}
-    assert {r["cat"] for r in mn["rows"]} == {"rail"}
+    assert {r["route"] for r in mn["rows"]} == {None}
+    assert {r["cat"] for r in mn["rows"]} == {"rail"}  # 2.7 map filter
     idx = json.loads((tmp_path / "rail/index.json").read_text())
-    assert idx["totals"]["by_cat"] == {"rail": 2} and idx["totals"]["by_cat_drawn"] == {"rail": 1}
+    assert idx["totals"]["by_cat"] == {"rail": 2} and not idx["totals"]["by_cat_drawn"].get("rail")
     # a stale card is removed
     (tmp_path / "rail/projects/rail-ir-gone.json").write_text("{}")
     assert rail_export.remove_stale(tmp_path, files) == 1

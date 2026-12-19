@@ -81,7 +81,8 @@ export default function ProjectBody({m, t}: {m: ProjectModel; t: T}) {
   const {p, meta, id} = m;
   const pid = p.canonical ?? id;
   const name = titleOf(t, p.title ?? p.name, p.title_k);
-  const approximate = p.geometry_basis !== 'route';
+  // a line traced where the road runs (2.46) is drawn solid like a published route; any other is approximate
+  const approximate = p.geometry_basis !== 'route' && !p.approx?.traced;
   const mapGeom = p.geometry_basis === 'route' ? p.geometry : p.approx?.geometry ?? p.geometry;
   const mapBox = p.geometry_basis === 'route' ? p.bbox : p.approx?.bbox ?? p.bbox;
   const linked = p.tenders ?? [];

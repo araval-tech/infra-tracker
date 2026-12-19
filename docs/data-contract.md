@@ -1,4 +1,4 @@
-# Citizen data contract v2.45
+# Citizen data contract v2.46
 
 Written by the backend (`uv run tracker citizen-export`, daily via `scripts/daily.sh`) into `app/public/data/`.
 This document is kept in git as `docs/data-contract.md`; every export copies it to `app/public/data/DATA_CONTRACT.md`
@@ -209,6 +209,19 @@ metro guy"): picture kind `route_map`, a PNG (`news/img/<id>-route_map-<fingerpr
 phone, in place of the older `map` / `estimated_map`; the article gains `share` {src, w, h}, the link preview's card
 (1200 x 630: the same traced map beside the story's facts), which is never among its `pictures`. The news files carry
 `note: "news 2.3"`. A reader of 2.2 shows the pictures as before and ignores `share` (see "News" in 2.39).
+2.46 (2026-12-20), additive only: traced lines (owner, 20 December 2026: "Yes trace all the lines"; route_traces.py,
+`tracker traces run`). A highway card's `route_approx` may carry `traced: true` and `ends` [{name, lon, lat}]: the
+line runs along the road with the record's NH number between the two places its name gives (OpenStreetMap's road,
+`method` "osm_road", or NHAI's NH network map, "nh_network"), checked against the official length (20 %), its named
+ends, jumps and zigzags; draw it solid like a route, with its `note`, never as NHAI's alignment (`label` says
+"Traced route"). `geo/approx.geojson` features of such lines have `approx: false` and `traced: true`. A rail card's
+`geometry_info.method` may be "osm_route" (`approximate: false`: the line along OpenStreetMap's railway between the
+stations its name gives, with `km` and `along` [{name, lon, lat, km, end}], the stations on it) or "ends"
+(`geometry` null: no line could be traced; `ends` [{name, lon, lat}] are its end stations, drawn as points only). A
+state expressway package's `geometry_info.method` may be "parent_cut" (its piece of the expressway's own mapped line,
+cut at its published chainage). A straight line between two ends is no longer exported anywhere: `route_approx`
+methods corridor_chainage, corridor_sequence and endpoints_geonames, rail station lines and state expressway
+place-to-place lines are dropped (the card then has no line); rail pictures' `basis` may be "ends".
 2.45 (2026-12-17), additive only (see "2.45: the agencies' own lists: documents and NIT details"): tender rows
 from four more publishers' own lists (`portal` cmrl_web, hridc_web, brpnnl_web, msrdc_web); a tender detail file of an agency's
 own list (`source` "site") lists its documents as links on the publisher's website (`docs` [{name, url, kb}],
@@ -758,8 +771,8 @@ sources        [{source, label, kind (official | news | config | community), url
                  facts [{field, value, quote, quote_verified, scope ("project" | "combined" | "release"), unverified}]}]
 cost_lineage   [{kind, cost_cr, amount_inr, basis, as_of, source, source_label, source_url, evidence, scope_note,
                  combined, header, list, quote_verified}]        every cost figure, oldest first
-geometry_info  { approximate (bool | null), method ("osm_ways" | "station_line"), source, licence, stations [...],
-                 text, attribution }
+geometry_info  { approximate (bool | null), method ("osm_ways" | "station_line" | "osm_route" (2.46) | "ends" (2.46)),
+                 source, licence, stations [...], text, attribution, km? along? (osm_route), ends? reason? (ends) }
 ```
 
 Costs: `sanctioned_cr` is the Cabinet / CCEA figure for that project alone. When PIB gave only one total for several
@@ -1234,9 +1247,10 @@ story[]       exactly 8 sections in this order, each {key, label, lines [{key, p
               sourced; otherwise the registry's late text, "not applicable yet", or "complete in NHAI's data; no
               sourced opening date".
 sources       { <story key>: [{source, label, url}] }   the sources behind each story section
-route_approx  null | { geometry (LineString, straight), method (corridor_chainage | corridor_sequence |
-                endpoints_geonames), note (says how it was placed), confidence, label, attribution }
-              only for cards without an NHAI route; never draw it like a real route
+route_approx  null | { geometry (LineString), method (nh_network | osm_road (2.46); corridor_chainage |
+                corridor_sequence | endpoints_geonames: straight, no longer exported since 2.46), note (says how it
+                was placed), confidence, label, attribution, traced? (2.46: true), ends? (2.46) }
+              only for cards without an NHAI route; never draw it as NHAI's alignment; a traced one solid
 ```
 
 `projects.min.json` rows also carry `corridor` (most specific corridor id | null), `corridor_name`, `route_approx`

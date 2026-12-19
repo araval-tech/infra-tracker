@@ -637,7 +637,8 @@
       "other": "Tender deadlines pushed back {n} times, by up to {span}."
     },
     "awards_hidden": "The tender portal hides award results behind a captcha, so awards may show up late.",
-    "location_approx": "{agency} hasn't published the route. The map shows an approximate line placed from the corridor, not the real alignment."
+    "location_approx": "{agency} hasn't published the route. The map shows an approximate line placed from the corridor, not the real alignment.",
+    "location_traced": "{agency} hasn't published the route. The map shows the road it is on, traced between the places its record names."
   },
   "glossary": {
     "title": "Words used here",

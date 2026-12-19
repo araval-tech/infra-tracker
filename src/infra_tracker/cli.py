@@ -80,6 +80,10 @@ from .corridor_cli import app as _corridors_app  # noqa: E402
 
 app.add_typer(_corridors_app, name="corridors")  # tracker corridors osm-extract | draw (estimated alignments, local OSM)
 
+from .traces_cli import app as _traces_app  # noqa: E402
+
+app.add_typer(_traces_app, name="traces")  # tracker traces run | status | rejects | show (traced lines, route_traces.py)
+
 from .audit import app as _audit_app  # noqa: E402
 
 app.add_typer(_audit_app, name="audit")  # tracker audit run: read-only data-gap audit -> data/audit/<date>.json + .md

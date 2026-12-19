@@ -289,7 +289,10 @@ def card(r: dict, c: dict, facts: list[dict], hist: list[dict], events: list[dic
         "geometry_info": ({**gi, "text": plain.t("rail.geometry.approximate" if gi.get("approximate") else "rail.geometry.exact"),
                            "attribution": _credit(gi.get("source"))}
                           if gi and r.get("geometry")
-                          else {"approximate": None, "text": plain.t("rail.geometry.none")}),
+                          # 2.46: no line traced: its end stations alone, where known (route_traces.overlay_rail)
+                          else {"approximate": None, "text": plain.t("rail.geometry.none"),
+                                **({k: gi[k] for k in ("method", "ends", "note") if k in gi}
+                                   if gi and gi.get("method") == "ends" else {})}),
         "linked_project": None,
         "milestones": ms,
     }
@@ -376,6 +379,9 @@ def build_files(eng, today: date, contract_version: str) -> dict:
             return {}
         if not rows:
             return {}
+        # the line along OpenStreetMap's railway where one was traced; never a straight line (route_traces.py)
+        from ..route_traces import overlay_rail
+        overlay_rail(conn, rows)
         fill_states_from_map(conn, rows)
         facts = _facts_by_project(conn)
         ev = defaultdict(list)

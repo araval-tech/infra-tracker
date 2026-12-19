@@ -330,12 +330,13 @@ def test_export_rows_cards_and_check(sx_engine, tmp_path):
     assert len(rows) == 1
     r = rows[0]
     assert r["expressway"] is True and r["expressway_via"] == "state_agency" and r["expressway_unit"] == r["id"]
-    assert r["agency"] == "UPEIDA" and r["agency_label"] == "UPEIDA" and r["route"] == "approximate"
+    # 2.46: a straight line through the agency's places is never exported (route_traces.overlay_sx): no route
+    assert r["agency"] == "UPEIDA" and r["agency_label"] == "UPEIDA" and r["route"] is None
     card = files[f"projects/{r['id']}.json"]
-    assert card["agency_long"].startswith("Uttar Pradesh Expressways")
+    assert card["agency_long"].startswith("Uttar Pradesh Expressways") and card["geometry"] is None
     lines = [ln for s in card["sx"]["story"] for ln in s["lines"] if not ln.get("gap")]
     assert lines and all(ln["sources"] for ln in lines if not ln.get("held_back"))
-    assert files["_features"][0]["properties"]["x"] == 1 and files["_features"][0]["properties"]["approximate"] is True
+    assert files["_features"] == []
     out = tmp_path / "out"
     for rel, obj in files.items():
         if rel.startswith("_"):
@@ -377,9 +378,10 @@ def test_augment_merges_into_the_highway_files(sx_engine):
     assert mn["count"] == 2 and mn["rows"][0] is nhai_row
     row = mn["rows"][1]
     assert row["id"] == "upeida-test-expressway" and row["expressway_via"] == "state_agency"
-    assert row["route"] is False and row["route_approx"] is True  # an approximate line is never a published route
+    # 2.46: its straight place-to-place line is dropped (never a straight line between two ends): no line at all
+    assert row["route"] is False and row["route_approx"] is False
     card = files["projects/upeida-test-expressway.json"]
-    assert card["geometry"] is None and card["route_approx"]["geometry"]["type"] == "LineString"
+    assert card["geometry"] is None and card["route_approx"] is None
     assert card["expressway"] is True and card["story"] and card["costs"] and card["costs"][0]["basis"] == "total_project_cost"
     sourced = [e for e in card["events"] if e["event_type"].startswith("enrich_")]
     assert sourced and all(e["sources"] and e["confidence"] >= 0.8 for e in sourced if not e["possible_match"])

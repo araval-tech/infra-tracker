@@ -812,7 +812,9 @@ def augment(result: dict, db_path, today: date, contract_version: str) -> dict:
     with eng.connect() as conn:
         rows = [r for r in registry.load_rows(conn, present_only=True) if r["agency"] in ("NHAI", "MoRTH", "NHIDCL")]
         cors = C.load(conn)
-        routes = {r.registry_id: dict(r._mapping) for r in conn.execute(select(es.corridor_routes))}
+        # the lines drawn for records without NHAI's alignment: traced lines (route_traces.py), never a straight one
+        from .route_traces import highway_routes
+        routes = highway_routes(conn)
         ev_by = defaultdict(list)
         for e in conn.execute(select(es.enrich_events)).mappings():
             ev_by[e["entity_id"]].append(dict(e))
@@ -947,9 +949,13 @@ def augment(result: dict, db_path, today: date, contract_version: str) -> dict:
             "story": story,
             "sources": sources,
             "route_approx": {"geometry": json.loads(rt["geometry"]), "method": rt["method"], "note": rt["note"],
-                             "confidence": rt["confidence"], "label": plain.t("route.approx.label"),
-                             "attribution": plain.t("source.geonames")
-                             if rt["method"] in ("endpoints_geonames", "nh_network") else None}
+                             "confidence": rt["confidence"],
+                             "label": plain.t("route.traced.label" if rt.get("traced") else "route.approx.label"),
+                             "attribution": rt.get("attribution") or (plain.t("source.geonames")
+                                                                      if rt["method"] in ("endpoints_geonames", "nh_network")
+                                                                      else None),
+                             # 2.46: a line traced where the road runs (route_traces.py), drawn solid, not dashed
+                             **({"traced": True, "ends": rt.get("ends") or []} if rt.get("traced") else {})}
             if rt and not r.get("geometry") else None,
         })
         stats["cards"] += 1
@@ -1082,7 +1088,8 @@ def augment(result: dict, db_path, today: date, contract_version: str) -> dict:
         st = cards_reg[rid]["status"]
         feats.append({"type": "Feature", "properties": {"id": r["public_id"], "name": r.get("name"), "status": st["key"],
                                                         "late": 1 if st["late"] else 0 if st["late"] is False else None,
-                                                        "agency": r["agency"], "approx": True, "method": rt["method"],
+                                                        "agency": r["agency"], "approx": not rt.get("traced"),
+                                                        "method": rt["method"], **({"traced": True} if rt.get("traced") else {}),
                                                         "corridor": direct.get(rid, (None, None))[0],
                                                         **({"x": 1} if r["public_id"] in xw_pids else {})},
                       "geometry": json.loads(rt["geometry"])})

@@ -827,9 +827,10 @@ function enrichView(view, c) {
   view.title_k = th.title_k;
   view.subtitle = th.subtitle;
   view.official = th.official;
+  // 2.46: `traced` is a line traced where the road runs (backend route_traces.py), drawn solid; else approximate
   if (c.route_approx?.geometry && view.geometry_basis !== 'route')
-    view.approx = {geometry: c.route_approx.geometry, note: bm(c.route_approx.note, c.route_approx.note_i18n), method: c.route_approx.method ?? null, bbox: bboxOf(c.route_approx.geometry)};
-  if (view.approx) for (const f of view.flags) if (f.key === 'location_none') f.key = 'location_approx';
+    view.approx = {geometry: c.route_approx.geometry, note: bm(c.route_approx.note, c.route_approx.note_i18n), method: c.route_approx.method ?? null, bbox: bboxOf(c.route_approx.geometry), ...(c.route_approx.traced ? {traced: true} : {})};
+  if (view.approx) for (const f of view.flags) if (f.key === 'location_none') f.key = view.approx.traced ? 'location_traced' : 'location_approx';
   view.area = {state: view.states[0] ?? null, district: view.districts.length === 1 ? view.districts[0] : null, districts: view.districts};
 }
 
@@ -1254,7 +1255,7 @@ for (const p of projects) {
   }
   lineFeatures.ids.push(p.id);
   lineFeatures.s.push(sIdx[p.status]);
-  lineFeatures.a.push(p.geometry && p.geometry_basis === 'route' ? 0 : 1);
+  lineFeatures.a.push((p.geometry && p.geometry_basis === 'route') || p.approx?.traced ? 0 : 1);
   lineFeatures.x.push(p.expressway ? 1 : 0);
   // a maintenance, safety or other contract that leads its stretch (no construction record covers it): off the
   // default Highways view, behind the "Maintenance" chip

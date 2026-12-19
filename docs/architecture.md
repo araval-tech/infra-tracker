@@ -29,6 +29,7 @@ SEO, R2, languages, the redesign and its performance budgets).
 - [NHIDCL monthly status register](#nhidcl-monthly-status-register)
 - [MoSPI monthly Flash Report (road works of Rs 150 crore and above)](#mospi-monthly-flash-report-road-works-of-rs-150-crore-and-above)
 - [NH network map (approximate routes along the NH)](#nh-network-map-approximate-routes-along-the-nh)
+- [Traced lines for every project](#traced-lines-for-every-project)
 - [NHAI "Completed & PCC/PCOD Issue" list (opening evidence)](#nhai-completed--pccpcod-issue-list-opening-evidence)
 - [The Metro Rail Guy (specialist tier)](#the-metro-rail-guy-specialist-tier)
 - [Daily schedule (the maintainer's machine)](#daily-schedule-the-maintainers-machine)
@@ -221,6 +222,8 @@ uv run tracker datagov status            # datasets catalogued / kept / skipped,
 uv run tracker mospi run                 # MoSPI Flash Report: publications list (weekly), the newest PDF when new -> link -> MoRTH records -> publish
 uv run tracker mospi status --held       # road, railway and metro rows of the newest edition without a 1:1 record (and why); relink: offline
 uv run tracker mospi nh-network          # NHAI Data Lake NH network map (monthly) -> nh_network (approximate routes along the NH)
+uv run tracker traces run                # a traced line for every project without one (route_traces.py; ~2 min, no network)
+uv run tracker traces status             # per group: traced, rejected by the checks, not traced and why (also: rejects, show <id>)
 uv run tracker metro daily               # metro / RRTS: crawl (rules only) -> facts -> registry snapshot (daily)
 uv run tracker metro crawl -s pib -s sansad   # some metro sources (pib sansad corp news osm wiki); --offline re-parses OSM
 uv run tracker metro extract --force     # re-run the deterministic extractors over every stored metro document
@@ -1166,7 +1169,9 @@ two ends are the closest end points of the neighbours; rejected when the straigh
 else by package order and length, else along the work's own NH on the Data Lake's NH network map between two places
 of its name (see "NH network map" below), else a straight line between the two end places in the name found in
 GeoNames (same state, distance 0.35–1.1 × the length). Not done: OpenStreetMap linear referencing (needed for spurs whose
-villages GeoNames does not have, e.g. the VME spur Pkg XIV–XVII).
+villages GeoNames does not have, e.g. the VME spur Pkg XIV–XVII). Since 20 December 2026 the export draws none of the
+straight ones (chainage, sequence, end places): a traced line instead where one passes its checks (see "Traced lines
+for every project"), else no line.
 
 **Sources** (documents shared with the seed crawlers: same `documents` rows, source names and keys). PIB: the JSON
 search behind Advanced Search, one year window at a time, every release of MoRTH (69), PMO (3), Cabinet / CCD / CCEA /
@@ -1440,6 +1445,69 @@ name had several candidates), note "Approximate line along NH-x on NHAI's map of
 labelled approximate like every other approximate route; the network itself is not drawn. First run: 28 routes (of
 463 route-less NH works; most work names give no two places).
 
+## Traced lines for every project
+
+Owner, 20 December 2026: "Yes trace all the lines". Every project should show its real route the way the metro lines
+are traced station by station, and never a straight line between two ends. `route_traces.py`, `tracker traces run |
+status | rejects | show`, daily step `traces` (after `enrich`, before the exports; ~2 minutes, ~1.3 GB, no network).
+It reads the DB and the national OpenStreetMap context (`data/osm/national/context.json.gz`, picture_context.py;
+made by hand from an India extract) and writes only the table `route_traces`: one row per project tried, the line
+kept or the reason there is none. Without the context it changes nothing.
+
+The owner's rules, in order:
+
+1. **Project geometry we hold.** NHAI's alignment (Data Lake) stays as it is. A state expressway's packages
+   (`Expressways`) are cut from the expressway's own mapped line (OpenStreetMap ways by its name,
+   state_expressway_geo.py; one carriageway, the shortest way over its pieces between its farthest ends, loose ends
+   within 1.5 km joined) at each package's chainage as the agency or its builder publishes it (`sx_facts`; never a
+   figure from The Metro Rail Guy), gaps filled from the neighbours and the package's length, scaled to the drawn
+   length; chainage 0 at the end nearest the expressway's published start place.
+2. **The OpenStreetMap road with the NH / SH number** between the two places the record's name gives
+   (`Highways`; `end_pairs`: "from km 0+800 (Kandulijan Gaon) to km 27+701 (Simen Chapori)", "A to B section",
+   corridors.place_pairs, news_maps.stretch_sections; states, road words and OCR's "lmphal" mended). The places are
+   looked up only along that road (cells of ~5 km around it): OpenStreetMap's towns, villages and stations by every
+   name, then GeoNames' populated places with their alternate spellings, then a spelling of the name (`similar`:
+   same first letter, 0.8 alike, a short name's last letter the same), inside the record's states (the Data Lake's
+   state outlines). The way is news_trace.RoadNet's: a metre on the record's highway costs 1, off it more, and at
+   least 60 % of it must run on the highway. Where OpenStreetMap does not tag the road with its number, NHAI's own NH
+   network map (nh_network.py) gives the corridor and the line (basis `nh_network`).
+3. **OpenStreetMap's railway** between the stations a rail project's name gives (`Rail`; rail_route.route_card: a
+   new line only on railway OpenStreetMap maps as being built or planned, unless the record says it is
+   commissioned). A name the stations' own spellings do not give is looked for as a spelling of a station's name in
+   the project's states ("Godhara" is Godhra, "Kayankulam" Kayamkulam), then as a town or village with a station
+   within 4 km.
+4. **Waypoints from official documents** (a DPR, an ESIA, a gazette's villages, a press release), marked
+   approximate: not automated; the metro lines mapped station by station (corridor_mapped.py) are this rule.
+5. Else **no line**: a rail card keeps its end stations (`geometry_info.method` "ends") and its picture draws them
+   alone; a highway card says the route is not published.
+
+**Checks** (`check`), every new line, a failure stored with its reason (`tracker traces rejects`): its length within
+20 % of the official length where one is held (without one, at most 1.8 x the straight distance between its ends);
+each end within 6 km of the place named for it (a station: 3 km); no gap over 1 km between its pieces (stretches a
+name gives apart excepted) and no step over 25 km; no part running back over itself (an out-and-back spike at an end
+is cut away first, `despike`), and at most 3.2 x the straight distance even where the length agrees. A highway whose
+named places lie farther apart than its length allows names a longer stretch than the work (a package of a section):
+rejected by the length check, not traced.
+
+**The exports.** Highway cards: `route_approx` with `traced: true`, its `note` saying what it follows and between
+which places, drawn solid (app: `approx.traced`; national map `a: 0`) and credited to OpenStreetMap (and GeoNames
+where a place came from it); a record traced without a kept line has no line, and a record never traced keeps an
+NH-network line. Rail cards: `geometry` the traced line (`geometry_info.method` "osm_route", the stations along it),
+used by the picture too (route_pictures.card_route). State expressway packages: `geometry` (`parent_cut`). A
+straight line between two ends is no longer exported anywhere (corridor_routes' corridor_chainage, corridor_sequence
+and endpoints_geonames, rail station lines, state expressways' place-to-place lines).
+
+**What stays without a line, and why** (first run, see `tracker traces status`): highway records that name only a km
+range (no place), or a stretch longer than the work (a package of a section), or places OpenStreetMap and GeoNames do
+not have, or roads OpenStreetMap does not tag with the NH number on the stretch; structures (bridges, tunnels, spots
+under 1.5 km) are places, not lines; rail projects whose new line OpenStreetMap does not map yet (it would follow
+another railway), whose name gives one place (a bypass, a yard, a bridge), or whose published length counts something
+else (track-km of a 3rd and 4th line); expressway packages with no published chainage or length (Ganga Expressway's
+groups, Gorakhpur Link's packages); metro lines with no official station positions (Hyderabad Phase II, Jaipur
+Phase 2, Nagpur Phase 2, Bhubaneswar, the Golden Line's Kalindi Kunj extension). Kanpur Metro Line 2, drawn station
+by station from UPMRC's documents and held since 9 December under the drawings' 15 % check, is shown since
+20 December under the owner's 20 % (-17.7 %).
+
 ## NHAI "Completed & PCC/PCOD Issue" list (opening evidence)
 
 The MIS page (shared with `tracker awards`) links one completed-projects PDF a month (~1,740 rows, no completion
@@ -1474,6 +1542,7 @@ sources), `tracker link` (rule-based; the LLM step is never run by the job: `LLM
 new contractor filings; before `tracker enrich daily`), `tracker mospi run` (MoSPI's Flash Report, list weekly; right
 after `tracker link`, before the metro and rail snapshots that read its railway and metro rows, so a new edition reaches
 those pages the same day) and `tracker mospi nh-network` (the NH network map, monthly; before `tracker enrich daily`),
+`tracker traces run` (traced lines, after `tracker enrich daily` and the rail and sx snapshots, before the exports),
 `tracker export` and
 `tracker citizen-export`, under a lock (`data/daily.lock`), logging to
 `data/logs/daily-YYYY-MM-DD.log` (kept 60 days). A failed step does not stop the later ones. Installed as a systemd
@@ -1515,6 +1584,9 @@ loginctl show-user "$USER" -p Linger                        # Linger=yes: runs e
   `portal_orgs` (every org seen per portal, with its tender count, decision, rule, reason, rows listed / kept),
   `tender_meta` (per tender: portal, sector, kind, mode, state + basis, district + basis, rules version),
   `tender_project_links` (tender -> citizen project id, per linker, score, reasons, accepted | review).
+- `route_traces` — one row per project tried by `tracker traces run`: kept or not, basis (osm_road | nh_network |
+  osm_rail | project), what it follows, the line (GeoJSON), km against the official km, the named ends found, the
+  stage and reason when there is no line, the checks' measures, the context it was traced on.
 - `corridor_corridors`, `corridor_members`, `corridor_routes` (corridors, their packages, approximate routes) and
   `enrich_doc_links`, `enrich_events`, `enrich_costs` (the `events` / `costs` model per project or corridor, many to
   many: the link step re-assigns the shared `events` / `costs` to one tracker project per item), `enrich_news_plan`,
@@ -1660,6 +1732,7 @@ src/infra_tracker/
   geo.py                      pure-Python simplification, midpoint, bbox, point-in-polygon
   citizen_export.py           DB -> app/public/data (contract v2) + PMTiles
   corridors.py enrich_*.py    corridors, approximate routes, enrichment crawls / matching / extraction / export (2.6)
+  route_traces.py traces_cli.py  traced lines for every project (NH road, railway, expressway package; checks; 2.46)
   places.py                   GeoNames originals (fetched once) -> geo/places.geojson for map labels
   export.py                   DB -> JSON for the analyst web UI (web/)
 scripts/daily.sh, scripts/systemd/   daily job + its systemd user units

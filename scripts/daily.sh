@@ -40,6 +40,10 @@
 #                              -> enrich_events / enrich_costs (extractor datagov), unmatched rows held
 #   2c. tracker enrich daily   corridors, sourced events / costs for every project, reconciliation inputs (the model
 #                              <= 100 `claude -p` runs)
+#   2c'. tracker traces run    a traced line for every project without one of its own (route_traces.py: the road with
+#                              its NH number, the railway between its stations, an expressway package's piece of its
+#                              expressway; each checked against its official length and named ends; never a
+#                              straight line), from the national OpenStreetMap context on this machine; ~2 minutes
 #   The model steps (2b-t, 2b', 2c) run headless Claude Code (`claude -p`, the machine's Claude subscription login, no
 #   tools, JSON out; claude_cli.py), never a paid API: at most 3 runs at a time and none started after 20 minutes in
 #   each step; a usage limit, a missing login or the time limit leaves the rest for the next day and never fails the
@@ -242,6 +246,13 @@ step nh-network "$UV" run --frozen tracker mospi nh-network
 #     (~83 Bing + ~45 GDELT queries), tender -> package links, corrections, rule extraction; the enrichment model step
 #     runs headless Claude Code (<= 100 runs a day, 3 at a time, <= 20 min) and stops at the first usage-limit error
 step enrich  "$UV" run --frozen tracker enrich daily --llm-calls 100 --llm-budget 1
+# 2c'. traced lines (route_traces.py; owner, 20-Dec-2026: "trace all the lines"): every NHAI / MoRTH / NHIDCL record
+#     without NHAI's alignment, every rail project and every state expressway package, traced on the national
+#     OpenStreetMap context (data/osm/national, made by hand) and kept only when its length, ends and shape pass the
+#     checks; the rest keep no line and the reason is stored (`tracker traces status`). Reads the DB and the context,
+#     writes only the route_traces table; no network. After `enrich` (corridors) and the rail / sx snapshots, before
+#     the exports, which draw the kept lines. No context on the machine: a note, exit 0, the stored traces stay
+step traces  "$UV" run --frozen tracker traces run
 # 2d. no names of individuals in the store: a contractor value that may be a person's own name (a proprietor) becomes
 #     a constant marker, in the columns, the rows' quotes and the lists' texts (names.py; safe to run again); tender
 #     titles get today's rules and the stored model reviews (title_review.py), in the tender's every stored copy

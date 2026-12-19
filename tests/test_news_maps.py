@@ -310,3 +310,23 @@ def test_the_share_card_nests_the_map_beside_the_facts():
     assert svg.startswith('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630"')
     assert '<svg x="0" y="0" width="780" height="630" viewBox="0 0 520 420"' in svg
     assert ">HIGHWAYS · WORK STARTED<" in svg and ">Being built<" in svg
+
+
+def test_the_roads_of_today_are_drawn_beside_the_planned_line(tmp_path):
+    """Owner, 19 Dec 2026: the planned road and the old routes on one map. A stored map's `today` roads are drawn
+    thinner in their own colour, each with a legend line, inside the frame and clear of its boxes."""
+    ctx = _ctx(tmp_path)
+    old = [[80.0, 26.004], [80.1, 26.08], [80.2, 25.996]]
+    story = _road_story(route={"kind": "road", "ref": "NH 27", "km": 25,
+                               "ends": [{"name": "Alpha", "lon": 80.0, "lat": 26.004},
+                                        {"name": "Bravo", "lon": 80.2, "lat": 25.996}]},
+                        today=[{"label": "Today: the old road (about 30 km)", "colour": "#7b4f9d", "lines": [old]},
+                               {"label": "no line", "lines": []}])
+    pc = _country()
+    p = M.plan(ctx, story, pc, log=lambda *_: None)
+    spec = M.spec_for(ctx, story, {"headline": "h"}, p, size=M._size_for(p))
+    assert [c["colour"] for c in spec["context"]] == ["#7b4f9d"]
+    assert [it["text"] for it in spec["legend"]][-1] == "Today: the old road (about 30 km)"
+    assert (80.1, 26.08) in spec["keep_points"] and (80.0, 26.004) in spec["keep_points"]
+    svg, *_ = R.picture(spec, pc)
+    assert 'stroke="#7b4f9d" stroke-width="5"' in svg and "Today: the old road (about 30 km)" in svg

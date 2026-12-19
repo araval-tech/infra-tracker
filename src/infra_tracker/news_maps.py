@@ -15,6 +15,8 @@ map (news_stories.map) may carry, besides the older keys (contract "news 2.3", d
   trace   {points [[lon, lat] ...], source, basis, url?, km?, kind "document" | "osm_road" | "osm_rail"}
   route   {kind road | rail, ref "NH 227A", ends [{name, lon?, lat?}], km, centre {name, lon, lat}?}
   places  [{name, lon, lat, kind town | station | point, sub?}]   places to name (their points given)
+  today   [{label, colour, lines [[[lon, lat] ...] ...]}]   roads people use today between the places (traced
+          from OpenStreetMap or our project lines), drawn thinner in their own colour with a legend line each
   title, sub, caption, legend, credit
 Map data © OpenStreetMap contributors (ODbL); GeoNames (CC BY 4.0).
 """
@@ -29,6 +31,7 @@ from . import news_geocode as G
 from . import news_trace as T
 
 STORY = "#c2410c"        # the stories' own orange (corridor_style2.STORY)
+TODAY = "#2f5d9e"         # roads people use today, for comparison (blue)
 OTHERS = "#7f8a86"       # the road's other packages: grey, as the metro maps' running lines
 DRAW = {"portrait": (600, 750), "square": (640, 600)}
 SHOW = 1.5               # drawn at 600 px, shown at 900: type a phone can read
@@ -459,7 +462,24 @@ def legend_of(plan_: dict, story: dict) -> list[dict]:
         out.append({"colour": OTHERS, "opacity": 0.6, "width": 5, "text": "Other packages of the road"})
     if plan_.get("rail_building"):
         out.append({"colour": "#7d776b", "dash": True, "width": 2.6, "text": "Railway being built"})
+    for t in _today(m):
+        out.append({"colour": t.get("colour") or TODAY, "width": 5, "text": t["label"]})
     return out
+
+
+def _far_points(lines: list[list]) -> list[tuple[float, float]]:
+    """The ends of these lines and their farthest points each way (kept clear of the frame's boxes)."""
+    pts = [tuple(p[:2]) for ln in lines for p in ln]
+    if not pts:
+        return []
+    out = {tuple(ln[0][:2]) for ln in lines} | {tuple(ln[-1][:2]) for ln in lines}
+    out |= {min(pts), max(pts), min(pts, key=lambda p: p[1]), max(pts, key=lambda p: p[1])}
+    return sorted(out)
+
+
+def _today(m: dict) -> list[dict]:
+    """The stored map's roads of today ({label, colour?, lines}) that have a label and a line."""
+    return [t for t in m.get("today") or [] if t.get("label") and any(len(ln) >= 2 for ln in t.get("lines") or [])]
 
 
 def _new_style(m: dict) -> bool:
@@ -549,6 +569,9 @@ def spec_for(ctx, story: dict, article: dict, plan_: dict, *, size: tuple, scale
                 LABEL.get(story.get("type"), story.get("type"))]
     sub = (m.get("sub") if _new_style(m) else None) or " · ".join(x for x in sub_bits if x)
     pts = [p for o in own for p in o["c"]] + focus
+    # today's roads are in the frame too (their ends and every ~20th point)
+    focus = focus + [p for t in _today(m) for ln in t["lines"] for p in ln[::20] + ln[-1:]]
+    pts = pts + [p for t in _today(m) for ln in t["lines"] for p in ln]
     xs, ys = [p[0] for p in pts], [p[1] for p in pts]
     box = (min(xs) - 0.3, min(ys) - 0.3, max(xs) + 0.3, max(ys) + 0.3)
     states, loc = _states_layers(ctx, story, box)
@@ -556,6 +579,8 @@ def spec_for(ctx, story: dict, article: dict, plan_: dict, *, size: tuple, scale
     plan_["rail_building"] = rail_building
     spec = {"kind": plan_["kind"], "id": f"news-{story.get('id')}", "title": title, "sub": sub, "colour": STORY,
             "own": own, "others": plan_["others"], "others_colour": OTHERS, "stations": [], "ticks": [],
+            "context": [{"c": ln, "colour": t.get("colour") or TODAY} for t in _today(m) for ln in t["lines"]],
+            "keep_points": _far_points([ln for t in _today(m) for ln in t["lines"]]),
             # the road's own number is the story's shield on its line; with no line drawn, the map's own shields
             # show where the road runs
             "ends": plan_["ends"], "own_nh": plan_["ref"].split(" / ") if plan_.get("ref") and own else [],

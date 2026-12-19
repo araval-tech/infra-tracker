@@ -224,6 +224,7 @@ def picture(spec: dict, ctx) -> tuple[str, int, int]:
       shield "NH 31D"          the road's own number, beside it
       states [{name, rings}]   state boundaries in view, dashed, and the states' names when two meet in view
       locator {rings, hl, name} a small map of India (hl: the story's states) with the picture's box, in a corner
+      context [{c, colour}]    other roads to compare (a news map's roads of today): thinner, under the work
       rail_kinds (0, 1)        railways being built too (dashed); others_colour; places_shown
       keep_clear True          the view moved and widened until the line's ends, its end marks and the story's
                                places are clear of the title chip, legend, scale, credit and locator"""
@@ -324,6 +325,12 @@ def picture(spec: dict, ctx) -> tuple[str, int, int]:
             for a, b in zip(pts, pts[1:]):
                 n = max(1, int(math.dist(a, b) / 10))
                 others_px.extend((a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(n + 1))
+    for o in spec.get("context") or []:
+        if _meets(v, o["c"]):
+            d = _vpath(v, o["c"])
+            body.append(f'<path d="{d}" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" '
+                        f'stroke-linejoin="round" opacity="0.85"/><path d="{d}" fill="none" stroke="{o["colour"]}" '
+                        f'stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>')
     # one path per look (a route digitised in thousands of pieces stays one element)
     if own:
         body.append(f'<path d="{"".join(_vpath(v, o["c"], 0.8) for o in own)}" fill="none" stroke="#fff" '
@@ -814,6 +821,7 @@ def _must_show(spec: dict) -> list[tuple[float, float, float]]:
     out = [(lon, lat, 12.0) for lon, lat in _line_ends(spec)]
     out += [(pl["lon"], pl["lat"], {"station": 10.5, "town": 7.0, "point": 6.0}.get(pl.get("kind") or "town", 8.0))
             for pl in spec.get("labels") or []]
+    out += [(lon, lat, 10.0) for lon, lat in spec.get("keep_points") or []]    # e.g. the far points of today's roads
     return out
 
 

@@ -1,0 +1,73 @@
+/* The Pink Book page (/tenders/pink-book/) and its list (components/tenders/pinkbook.tsx). Site tokens only (globals.css),
+   so both themes come with them; phones first (one column of tiles at 360 px, two from 400 px). */
+
+/* tiles: every one is a link into the list below */
+.pb-tiles { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border-block: 1px solid var(--line-strong); }
+.pb-tile { background: var(--ground); min-width: 0; }
+.pb-tile-link { display: grid; gap: 4px; padding: 12px 16px 14px; min-height: 100%; color: var(--ink); text-decoration: none; }
+.pb-tile-link:hover { background: var(--surface); }
+.pb-tile-link:hover .pb-tile-val { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.12em; }
+.pb-tile-link:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.pb-tile-label { font-size: var(--f-small); font-weight: 600; color: var(--ink-2); }
+.pb-tile-val { font: 700 30px/1.08 var(--font-cond); letter-spacing: 0.005em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.pb-tile-note { font-size: var(--f-small); color: var(--ink-2); line-height: 1.35; }
+.pb-tile[data-tone='late'] .pb-tile-val { color: var(--late-text); }
+.pb-tile[data-tone='late'] .pb-tile-link { box-shadow: inset 4px 0 0 var(--late); }
+.pb-tile[data-tone='warn'] .pb-tile-link { box-shadow: inset 4px 0 0 var(--cap); }
+@media (max-width: 719px) {
+  .pb-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pb-tile-val { font-size: 25px; }
+  .pb-tile-link { padding: 10px 12px 12px; }
+  .pb-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (max-width: 359px) { .pb-tiles { grid-template-columns: minmax(0, 1fr); } }
+
+/* the zone and kind-of-work tables: every number is a link */
+.pb-table-note { margin: 0 0 10px; font-size: var(--f-small); color: var(--ink-2); max-width: 72ch; }
+.pb-table .fv-table td a, .pb-table .fv-table th a { font-weight: 600; color: var(--ink); text-underline-offset: 0.2em; }
+.pb-table .fv-table td.is-late a { color: var(--late-text); }
+.pb-table .fv-table th[scope='row'] a { font-weight: 600; }
+@media (max-width: 719px) { .pb-table .fv-table td a, .pb-table .fv-table th a { display: inline-block; min-height: 32px; padding-block: 6px; } }
+.pb-subhead { font-size: 17px; font-weight: 600; margin: 22px 0 10px; }
+
+/* the list */
+.pb-list-sec { scroll-margin-top: 12px; }
+.pb-chips { list-style: none; padding: 0; margin: 10px 0 0; }
+.pb-chip svg { width: 16px; height: 16px; flex: none; }
+.pb-rows { list-style: none; margin: 0; padding: 0; }
+.pb-row { padding: 14px 0 16px; border-bottom: 1px solid var(--line); display: grid; gap: 4px; }
+.pb-row[data-over] { box-shadow: inset 3px 0 0 var(--late); padding-left: 12px; }
+.pb-ref { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+.pb-title { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.pb-title a { color: var(--ink); text-underline-offset: 0.18em; }
+.pb-tags { margin: 2px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.pb-tags:empty { display: none; }
+.pb-tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--line-strong); font-size: 13px; font-weight: 600; color: var(--ink-2); background: var(--ground); }
+.pb-tag.is-late { color: var(--late-text); background: var(--late-wash); border-color: color-mix(in srgb, var(--late) 55%, transparent); }
+.pb-tag.is-warn { border-color: var(--cap); color: var(--ink); background: color-mix(in srgb, var(--cap) 16%, var(--ground)); }
+.pb-money { margin: 2px 0 0; font-size: 15px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.pb-money b { color: var(--ink); }
+.pb-money .is-late { color: var(--late-text); font-weight: 600; }
+.pb-open { margin: 2px 0 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; }
+.pb-open a { min-height: 32px; display: inline-flex; align-items: center; }
+.pb-book { color: var(--ink-2); }
+.pb-pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 0 4px; font-size: 15px; color: var(--ink-2); }
+.pb-pager .chip-btn[disabled] { opacity: 0.45; cursor: default; }
+.pb-empty { display: grid; gap: 10px; justify-items: start; }
+.pb-empty p { margin: 0; }
+
+/* the credit at the foot of the page */
+.pb-credit { margin: 18px 0 0; font-size: var(--f-small); color: var(--ink-2); max-width: 72ch; }
+
+/* the Pink Book block on a rail project page (components/rail/pink-book.tsx) */
+.pbr { margin-top: 8px; }
+.pbr-work { margin: 0 0 10px; font-size: 15px; color: var(--ink-2); }
+.pbr-work b { color: var(--ink); font-weight: 600; }
+.pbr .pb-tiles { margin-top: 0; }
+.pbr dd { margin: 0; }
+.pbr-src.is-late { color: var(--late-text); font-weight: 600; }
+.pbr .pb-tile { padding: 12px 16px 14px; display: grid; gap: 4px; align-content: start; }
+@media (max-width: 719px) { .pbr .pb-tile { padding: 10px 12px 12px; } }
+.pbr-src { margin: 10px 0 0; font-size: var(--f-small); color: var(--ink-2); max-width: 72ch; }
+.pbr-fund { margin-top: 12px; }
+.pbr-fund table { font-size: 14.5px; }

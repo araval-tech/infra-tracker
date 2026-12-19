@@ -1198,6 +1198,15 @@ if (BACKEND) {
   const fastLines = [...(rail?.fast.lines ?? []), ...(metro?.fast.lines ?? [])];
   if (fastLines.length) writeFileSync(join(PUB_OUT, 'fast.json'), JSON.stringify({attribution: metro?.summary.attribution ?? '© OpenStreetMap contributors', lines: fastLines, stations: metro?.fast.stations ?? []}));
   if (tenderDir) writeFileSync(join(PUB_OUT, 'tenders.json'), JSON.stringify(tenderDir));
+  // contract 2.46: the Railway Board's Pink Book 2024-25 (pinkbook/index.json + works.json): the page's numbers and its
+  // biggest works (.data/pinkbook.json, /tenders/pink-book/) and every work for its list (d/pinkbook.json); a work
+  // links its rail page only when this build has that page
+  const pb = preparePinkBook(src.dir, new Set(pages.r));
+  if (pb) {
+    writeFileSync(join(DATA_OUT, 'pinkbook.json'), JSON.stringify(pb.summary));
+    writeFileSync(join(PUB_OUT, 'pinkbook.json'), JSON.stringify(pb.list));
+    console.log(`prepare-data: d/pinkbook.json ${pb.list.rows.length} works, ${pb.summary.totals.linked} on a rail page`);
+  }
   // /tenders/ search: every tender in one lazily loaded file (kept under ~9 MB raw, ~1.5 MB gzipped, since the readable
   // English titles of contract 2.34 joined it; one file for the 20k-file limit)
   if (tenderSearch) {
@@ -1588,3 +1597,44 @@ if (BACKEND)
       `(${JSON.stringify(X.stats.why)}), ${X.stats.held} of ${X.stats.lines} story lines held back, ${X.stats.unmatched} event lines unmatched; reconciliation notes up top: ${X.stats.recon_shown} of ${X.stats.recon}`,
   );
 void addDays;
+
+/** The Pink Book (contract 2.46) for the site: null without pinkbook/ in the export. Rows as arrays in WORK_COLS' order
+ *  minus the id: [zone, item, head, stage, pending, title, km, cost, spent, prev, outlay, page, project]. */
+function preparePinkBook(dir, railPages) {
+  const ixPath = join(dir, 'pinkbook', 'index.json');
+  if (!existsSync(ixPath)) return null;
+  const ix = readJson(ixPath);
+  const wk = readJson(join(dir, ix.files?.works ?? 'pinkbook/works.json'));
+  const c = Object.fromEntries((wk.cols ?? []).map((k, i) => [k, i]));
+  const rows = (wk.rows ?? []).map((r) => {
+    const project = r[c.project] && railPages.has(r[c.project]) ? r[c.project] : null;
+    return [r[c.zone], r[c.item], r[c.head] ?? null, r[c.stage] ?? null, r[c.pending] ? 1 : 0, r[c.title] ?? null, r[c.km] ?? null, r[c.cost_cr] ?? null, r[c.spent_cr] ?? null, r[c.outlay_prev_cr] ?? null, r[c.outlay_cr] ?? null, r[c.page] ?? null, project];
+  });
+  const obj = (r) => ({zone: r[0], item: r[1], head: r[2], stage: r[3], pending: !!r[4], title: r[5], km: r[6], cost: r[7], spent: r[8], prev: r[9], outlay: r[10], page: r[11], project: r[12]});
+  const over = (r) => r[7] > 0 && r[8] > r[7] && !['22', '62'].includes(r[2]);
+  const linked = new Map();
+  for (const r of rows) if (r[12]) linked.set(r[0], (linked.get(r[0]) ?? 0) + 1);
+  const linkedHead = new Map();
+  for (const r of rows) if (r[12]) linkedHead.set(r[2], (linkedHead.get(r[2]) ?? 0) + 1);
+  const sum = (f) => rows.reduce((a, r) => a + (f(r) ?? 0), 0);
+  const money = (x) => ({works: x.works, sanctioned_cr: x.sanctioned_cr ?? 0, spent_cr: x.spent_cr ?? 0, outlay_cr: x.outlay_cr ?? 0, linked: x.linked ?? 0, over: x.over ?? 0, pending: x.pending ?? 0, new: x.new ?? 0});
+  const summary = {
+    as_of: ix.today,
+    year: ix.year,
+    edition: ix.edition,
+    outlay_year: ix.outlay_year,
+    outlay_prev_year: ix.outlay_prev_year,
+    spent_upto: ix.spent_upto,
+    published: ix.published ?? null,
+    credit: ix.credit,
+    title: ix.title,
+    publisher: ix.publisher,
+    source_page: ix.source_page ?? null,
+    totals: {...money(ix.totals), linked: rows.filter((r) => r[12]).length, outlay_prev_cr: ix.totals.outlay_prev_cr ?? 0, line_works: ix.totals.line_works ?? 0, unspent: ix.totals.unspent ?? 0, over_cr: sum((r) => (over(r) ? r[8] - r[7] : 0)), pending_cr: sum((r) => (r[4] ? r[7] : 0))},
+    zones: (ix.zones ?? []).map((z) => ({...money(z), linked: linked.get(z.code) ?? 0, code: z.code, name: z.name, kind: z.kind, url: z.url})),
+    heads: (ix.heads ?? []).filter((h) => h.no).map((h) => ({...money(h), linked: linkedHead.get(h.no) ?? 0, no: h.no, label: h.label})),
+    checks: ix.checks ?? {heads_checked: 0, heads_matching: 0},
+    top: [...rows].sort((a, b) => (b[7] ?? -1) - (a[7] ?? -1)).slice(0, 10).map(obj),
+  };
+  return {summary, list: {as_of: ix.today, n: rows.length, rows}};
+}

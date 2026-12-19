@@ -25,6 +25,7 @@ import type {T} from '@/i18n';
 import type {HereProps} from '@/components/chrome';
 import type {NewsRow} from '@/lib/news-types';
 import {InTheNews} from '@/components/news/in-the-news';
+import {PinkBookBlock} from '@/components/rail/pink-book';
 
 
 export type RailModel = {id: string; r: RailView; meta: {as_of: string; data_mode: string}; ld: unknown; next: [StepData[], StepData[]]; here: HereProps; /** approved news articles about this project (English only for now) */ news?: NewsRow[] | null};
@@ -74,6 +75,7 @@ export default function RailBody({m, t}: {m: RailModel; t: T}) {
 
   // 2. key facts
   const km = r.facts.length_km;
+  const pb = r.pink_book ?? null;
   // the date tile, by rule: the official target when one is published; else the date an official source expects the
   // first trains (so the tile never says "Not known" beside a step that gives a date); a line that is already open
   // has no finish date to wait for, so it gets no "Finish date: Not known" tile; else "Not known".
@@ -88,7 +90,10 @@ export default function RailBody({m, t}: {m: RailModel; t: T}) {
   const facts: KeyFact[] = [
     {key: 'status', label: t('frame.fact.status'), value: statusWord, note: r.status.as_of ? t('frame.note.as_of', {date: date(t, r.status.as_of)}) : null, sources: statusSrc},
     ...(dateFact ? [dateFact] : []),
-    {key: 'cost', label: t('frame.fact.cost'), value: r.cost.cost_cr ? crore(t, r.cost.cost_cr) : null, note: rev?.comparable && rev.pct > 0 ? t('rail.since_sanction', {pct: rev.pct.toFixed(1)}) : !r.cost.cost_cr && r.cost.combined ? t('rail.combined_short') : null},
+    // no cost of its own from PIB or Parliament: the Pink Book's sanctioned cost, said so (contract 2.46)
+    !r.cost.cost_cr && !r.cost.combined && pb?.sanctioned_cr
+      ? {key: 'cost', label: t('frame.fact.cost'), value: crore(t, pb.sanctioned_cr), note: t('pinkbook.rail.tile_note', {year: pb.year}), sources: [{label: t('pinkbook.rail.tile_note', {year: pb.year}), url: pb.url + (pb.page ? '#page=' + pb.page : ''), date: pb.published ?? undefined}]}
+      : {key: 'cost', label: t('frame.fact.cost'), value: r.cost.cost_cr ? crore(t, r.cost.cost_cr) : null, note: rev?.comparable && rev.pct > 0 ? t('rail.since_sanction', {pct: rev.pct.toFixed(1)}) : !r.cost.cost_cr && r.cost.combined ? t('rail.combined_short') : null},
     // the kind of line is under the title already
     {key: 'length', label: t('frame.list.col.length'), value: km ? t('frame.list.km', {km: num(km, km % 1 ? 1 : 0)}) : null},
   ];
@@ -234,6 +239,8 @@ export default function RailBody({m, t}: {m: RailModel; t: T}) {
       ) : hasSteps ? (
         <div className="f-split">{about}</div>
       ) : null}
+      {/* the Railway Board's Pink Book 2024-25: sanctioned cost, spent, the year's money, with the book's page (2.46) */}
+      {pb ? <PinkBookBlock pb={pb} t={t} /> : null}
       <More t={t}>
         <Fold id="s-cost" title={t('rail.s.cost')}>
           {r.cost.lines.length ? r.cost.lines.map((l, i) => <p key={i} className={i ? 'sub' : 'f-lead'}>{t.msg(l.msg)}</p>) : null}

@@ -9,9 +9,11 @@ Every response body is written to data/raw/<source>/<yyyy-mm-dd>/<sha256>.<ext>
 
 TLS is always verified (certificate chain to a certifi root, host name). The hosts in config/tls/hosts.toml, each with
 its reason and the day it was checked, are read through a transport mounted for that host alone (`ssl_context_for`):
-a server without RFC 5746 secure renegotiation gets OP_LEGACY_SERVER_CONNECT, and a site served under its hosting
-platform's certificate must present exactly the configured name instead of its own (the chain verified as always). A
-caller's own transport (tests, the sources that pin intermediates) handles every host itself.
+a server without RFC 5746 secure renegotiation gets OP_LEGACY_SERVER_CONNECT, a site served under its hosting
+platform's certificate must present exactly the configured name instead of its own (the chain verified as always), and
+a server that offers only RSA key-exchange suites gets OpenSSL's DEFAULT cipher list in place of Python's narrower one
+(TLS 1.2 or newer, chain and host name verified as always). A caller's own transport (tests, the sources that pin
+intermediates) handles every host itself.
 """
 
 from __future__ import annotations
@@ -92,13 +94,20 @@ def _named(base: type, name: str) -> type:
     return type(f"Named{base.__name__}", (base,), {"do_handshake": do_handshake, "expected_cert_name": name})
 
 
+# the only cipher lists a host entry may name: OpenSSL's own default (adds the RSA key-exchange AES-GCM suites some
+# government servers still offer alone; nothing anonymous, null or export-grade, and certificates verified as always)
+CIPHER_LISTS = ("DEFAULT",)
+
+
 def tls_context(*, legacy: bool = False, cert_name: str | None = None, tls_dir: Path | None = None,
-                cafile: str | None = None) -> ssl.SSLContext:
+                cafile: str | None = None, ciphers: str | None = None) -> ssl.SSLContext:
     """certifi's roots (or `cafile`) plus the CA-published intermediates pinned in config/tls; an intermediate is never
     a trust anchor (partial chains refused). The chain is always verified (CERT_REQUIRED).
       legacy: also OP_LEGACY_SERVER_CONNECT (a server without RFC 5746 secure renegotiation is accepted).
       cert_name: the certificate must carry this name instead of the URL's host: OpenSSL's host check is replaced by
         an exact subjectAltName check run right after every handshake (_named); nothing else changes.
+      ciphers: one of CIPHER_LISTS in place of Python's default list (ir.indianrailways.gov.in offers only
+        AES128-GCM-SHA256 / RSA key exchange); TLS 1.2 stays the minimum.
     Without cert_name the host name is checked as always (check_hostname)."""
     import certifi
 
@@ -106,6 +115,11 @@ def tls_context(*, legacy: bool = False, cert_name: str | None = None, tls_dir: 
     for pem in sorted(Path(tls_dir or TLS_DIR).glob("*.pem")):
         ctx.load_verify_locations(cafile=str(pem))
     ctx.verify_flags &= ~ssl.VERIFY_X509_PARTIAL_CHAIN
+    if ciphers:
+        if ciphers not in CIPHER_LISTS:
+            raise ValueError(f"cipher list {ciphers!r} is not one of {CIPHER_LISTS}")
+        ctx.set_ciphers(ciphers)
+        ctx.minimum_version = max(ctx.minimum_version, ssl.TLSVersion.TLSv1_2)
     if legacy:
         ctx.options |= ssl.OP_LEGACY_SERVER_CONNECT
     if cert_name:
@@ -119,8 +133,8 @@ def tls_context(*, legacy: bool = False, cert_name: str | None = None, tls_dir: 
 
 
 def tls_hosts(path: Path | None = None) -> dict[str, dict]:
-    """{host: {legacy_renegotiation, cert_name, reason, checked}} of config/tls/hosts.toml (lower case, no port); {}
-    without the file. An entry needs a host, at least one exception, its reason and the day it was checked."""
+    """{host: {legacy_renegotiation, cert_name, ciphers, reason, checked}} of config/tls/hosts.toml (lower case, no
+    port); {} without the file. An entry needs a host, at least one exception, its reason and the day it was checked."""
     try:
         with open(path or TLS_HOSTS_FILE, "rb") as fh:
             raw = tomllib.load(fh)
@@ -130,11 +144,13 @@ def tls_hosts(path: Path | None = None) -> dict[str, dict]:
     for h in raw.get("host", []):
         host = str(h.get("host") or "").strip().lower()
         legacy, name = bool(h.get("legacy_renegotiation")), (str(h.get("cert_name") or "").strip().lower() or None)
-        if (not host or "/" in host or ":" in host or not (legacy or name) or not h.get("reason")
-                or not h.get("checked") or (name and ("*" in name or "/" in name))):
-            raise ValueError(f"config/tls/hosts.toml: an entry needs host, legacy_renegotiation and/or cert_name, "
-                             f"reason and checked: {h!r}")
-        out[host] = {"legacy_renegotiation": legacy, "cert_name": name, "reason": h["reason"],
+        ciphers = str(h.get("ciphers") or "").strip() or None
+        if (not host or "/" in host or ":" in host or not (legacy or name or ciphers) or not h.get("reason")
+                or not h.get("checked") or (name and ("*" in name or "/" in name))
+                or (ciphers and ciphers not in CIPHER_LISTS)):
+            raise ValueError(f"config/tls/hosts.toml: an entry needs host, legacy_renegotiation, cert_name and / or "
+                             f"ciphers (one of {CIPHER_LISTS}), reason and checked: {h!r}")
+        out[host] = {"legacy_renegotiation": legacy, "cert_name": name, "ciphers": ciphers, "reason": h["reason"],
                      "checked": str(h["checked"])}
     return out
 
@@ -143,7 +159,7 @@ def ssl_context_for(host: str, path: Path | None = None) -> ssl.SSLContext | Non
     """The TLS context of one host listed in config/tls/hosts.toml; None (httpx's default: certifi's roots, host name
     checked) for every other host."""
     h = tls_hosts(path).get(host.lower().split(":")[0])
-    return tls_context(legacy=h["legacy_renegotiation"], cert_name=h["cert_name"]) if h else None
+    return tls_context(legacy=h["legacy_renegotiation"], cert_name=h["cert_name"], ciphers=h.get("ciphers")) if h else None
 
 
 @dataclass

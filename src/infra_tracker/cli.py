@@ -67,6 +67,10 @@ from .sources.mospi_cli import app as _mospi_app  # noqa: E402
 
 app.add_typer(_mospi_app, name="mospi")  # tracker mospi run | relink | status | nh-network (MoSPI Flash Report; NH map)
 
+from .sources.pinkbook_cli import app as _pinkbook_app  # noqa: E402
+
+app.add_typer(_pinkbook_app, name="pinkbook")  # tracker pinkbook fetch | parse | link | status (Railway Board Pink Book)
+
 from .i18n_cli import app as _i18n_app  # noqa: E402
 
 app.add_typer(_i18n_app, name="i18n")  # tracker i18n lgd | translate | collect | status | dump | import (names in hi bn mr te ta gu)

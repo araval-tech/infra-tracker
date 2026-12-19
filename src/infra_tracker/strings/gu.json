@@ -983,6 +983,7 @@
   "rail.source.rail_tenders": "ટેન્ડર પોર્ટલ",
   "rail.source.datagov": "data.gov.in (સરકારનો ખુલ્લો ડેટા)",
   "rail.source.mospi_flash": "MoSPI ફ્લેશ રિપોર્ટ",
+  "rail.source.rail_pinkbook": "રેલવે બોર્ડ, પિંક બુક 2024-25",
   "ms.step.announced": "જાહેરાત",
   "ms.join": "{a}, {b}",
   "ms.join_semi": "{a}; {b}",

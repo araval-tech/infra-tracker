@@ -1,8 +1,9 @@
 import type {Metadata} from 'next';
 import {pageMeta, pageLd, describe, sentence} from '@/lib/seo';
 import Link from '@/components/link';
-import {num, date} from '@/i18n';
-import {getTenders, getMeta, hasPage} from '@/lib/data';
+import {num, date, money} from '@/i18n';
+import {getTenders, getMeta, hasPage, getPinkBook} from '@/lib/data';
+import {ArrowRight} from '@/components/icons';
 import {PageFrame, PageHead, AsOf, Section, More, Fold} from '@/components/frame/frame';
 import {TenderSearch} from '@/components/tenders/tender-search';
 import {tendersHref} from '@/lib/paths';
@@ -34,6 +35,7 @@ export default async function TendersIndex({params}: {params: Promise<{lang?: st
   pageLocale((await params).lang);
   const s = getTenders();
   const meta = getMeta();
+  const pb = getPinkBook();
   if (!s) return null;
   const named = s.states.filter((x) => x.name);
   const withLive = named.filter((x) => (x.live ?? 0) > 0).sort((a, b) => b.live - a.live);
@@ -97,6 +99,18 @@ export default async function TendersIndex({params}: {params: Promise<{lang?: st
           </ul>
         ) : null}
       </Section>
+      {/* contract 2.46: the works the Railway Board sanctioned in its Pink Book, a page of their own */}
+      {pb ? (
+        <Section id="t-pinkbook" title={t('pinkbook.title')}>
+          <p className="tn-pb">{t('pinkbook.teaser', {n: num(pb.totals.works), amount: money(t, pb.totals.sanctioned_cr * 1e7, true), year: pb.year})}</p>
+          <p>
+            <Link className="go-link" href="/tenders/pink-book/">
+              {t('pinkbook.teaser_link')}
+              <ArrowRight />
+            </Link>
+          </p>
+        </Section>
+      ) : null}
       <More t={t}>
         <Fold id="t-portals" title={t('tenders.portals_title')} meta={num(s.portals.length)}>
           <div className="tbl-wrap">

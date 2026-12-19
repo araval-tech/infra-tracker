@@ -981,6 +981,7 @@
   "rail.source.rail_tenders": "tender portal",
   "rail.source.datagov": "data.gov.in (Open Government Data)",
   "rail.source.mospi_flash": "MoSPI Flash Report",
+  "rail.source.rail_pinkbook": "Railway Board, Pink Book 2024-25",
   "ms.step.announced": "Announced",
   "ms.join": "{a}, {b}",
   "ms.join_semi": "{a}; {b}",

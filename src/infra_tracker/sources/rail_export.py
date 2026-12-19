@@ -531,8 +531,10 @@ COVERAGE = [  # (key, label, status, note) - the static part; counts come from t
      "stations and corridor ways only (ODbL); overpass-api.de disallows /api/ in robots.txt"),
     ("dfccil", "DFCCIL website", "blocked", "robots.txt: Disallow / ; DFC facts come from PIB and Parliament"),
     ("ireps", "IREPS e-tenders", "gated", "robots.txt: Disallow / ; tender search needs login / captcha; not crawled"),
-    ("railway_board_budget", "Railway Board budget documents (Pink Book, Demands for Grants)", "not_built",
-     "rb.indianrailways.gov.in moved to a new CMS; works-programme PDFs not located from the site's links"),
+    ("rail_pinkbook", "Railway Board Pink Book 2024-25 (Works, Machinery & Rolling Stock Programme)", "works",
+     "one PDF per zone on ir.indianrailways.gov.in (TLS 1.2, RSA key exchange; verified); sanctioned cost, spent to "
+     "31-Mar-2023 and the year's outlay of every work of Rs 50 crore or more; linked 1:1 to rail projects "
+     "(sources/pinkbook.py). Demands for Grants: not built"),
     ("rail_news", "News (commissioning dates)", "not_built", "not wired for rail yet"),
     ("wikipedia", "Wikipedia (discovery only)", "not_used", "no facts taken"),
 ]

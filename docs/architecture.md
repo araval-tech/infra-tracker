@@ -802,7 +802,7 @@ Looked at and not used: Rajya Sabha answers (11 of 2016-2025 sampled: 7 are scan
 table), RVNL's and IRCON's project pages (one scheduled completion, no percentages), IRCON's annual report 2025-26 (no
 progress percentage per project found), DFCCIL (robots.txt `Disallow: /`), NHSRCL (progress pages not found), BSE / NSE
 (docs/research/award-sources.md), zonal railway sites (documents' reuse terms not stated on the page read: a decision
-for the owner, like the Pink Book).
+for the owner, as the Pink Book was).
 
 **Reality check of 05-Dec-2026 (rail).** Duplicates: `rail_registry.merge_duplicates` merges projects that are one
 work under two ids (the same places by `rail_common.canon_places`: one spelling per place, fused words split, order
@@ -846,8 +846,44 @@ sends them through `llm.LLM.call` (cached; total cap 200 calls; quotes checked, 
 at the first credit / key error; then `tracker rail snapshot --offline-geo`. On 2026-11-09 the key had no credit: one
 call, HTTP 400 "credit balance is too low" (not billed), pass stopped; all 193 remain pending. No other key is used.
 
-**Gaps.** Railway Board budget documents (Pink Book / Demands for Grants): rb.indianrailways.gov.in moved to a new
-CMS and links no works-programme PDFs; not built. DFCCIL (robots `Disallow: /`) and IREPS (robots `Disallow: /`,
+**The Railway Board's Pink Book (2026-12-19).** `sources/pinkbook.py`, `tracker pinkbook fetch | parse | link |
+status`: the *Works, Machinery & Rolling Stock Programme of Railways 2024-25*, one PDF per zonal railway and production
+unit (29 files, 117.9 MB, on the old site ir.indianrailways.gov.in: robots.txt 404; TLS 1.2 with RSA key exchange only,
+so the host is in `config/tls/hosts.toml` with OpenSSL's DEFAULT cipher list, chain and host name verified). 2024-25 is
+the last edition with one line per work (from 2025-26 only umbrella works); older editions are not read (the download
+would pass the 200 MB cap of the first run). The owner decided on 19-Dec-2026 to use it without the Railway Board's
+reply to the permission request (26-Nov-2026, reminder 04-Dec-2026); every page that shows it credits "Ministry of
+Railways (Railway Board), Works, Machinery & Rolling Stock Programme 2024-25 (Pink Book)" and links the zone's PDF.
+
+```
+fetch    the edition's index page -> the PDFs' links; HEAD each (sizes, Last-Modified) and stop before downloading when
+         the edition is over 200 MB; a PDF only when it is new or changed -> raw store (data/raw/rail_pinkbook/),
+         pinkbook_books (URL, sha256, raw path, Last-Modified)
+parse    pdfplumber words (split at gaps over 1 pt: the English titles are set with narrow word gaps; letter-spaced runs
+         joined again), columns from each page's own header, rows by position: item number, the English title (Hindi
+         lines told apart by script and font), the funding lines (Cap., DRF, DF, S.Fund, RRSK, EBR(IF), deposits ...)
+         with cost / spent to 31-Mar-2023 / outlay 2023-24 (RE) / outlay 2024-25 (BE) in Rs thousand; plan heads from
+         the capitalised headings, works / machinery / rolling stock from the page title, stages (A works in progress,
+         B new works), "#" (money only after approvals). "Works costing below Rs.50 crore each" and lump provisions are
+         not works. Check: each plan head's outlay, added up from its items, against the book's own summary page
+link     a zonal railway's new line / gauge conversion / doubling / traffic facility / MTP work -> one rail project
+         (mospi_transit.match_rail: all the project's places in the title, kind of work (the plan head names it when
+         the title does not), length, zone, cost within 25 %); two works on one project are both held
+export   pinkbook/index.json + works.json, and `pink_book` + a cost-lineage row + a sources entry on linked rail cards
+         (contract 2.46); the site's page is /tenders/pink-book/
+```
+
+First run (19-Dec-2026, local copy of the DB): 29 books, 730 pages, 4,021 works; 352 of 354 plan-head outlays agree with
+the summary pages (the two that do not: Kolkata Metro bridges, ₹0.75 crore, and a BLW machinery line, ₹0.01 crore).
+Rs 34,96,908 crore sanctioned (umbrella works and their parts and the rolling-stock programme counted as printed: not a
+year's spending), Rs 6,68,499 crore spent to 31-Mar-2023, Rs 2,44,069 crore for 2024-25 (with the works under Rs 50
+crore, Rs 2,72,239 crore: the Budget's railway capex for 2024-25 is Rs 2,65,200 crore, Notes on Demands for Grants;
+the book also lists deposits and partnership money). 836 works of the zonal railways' line heads were matched: 267
+linked to a rail project (each to a different one; 267 of our 973 rail projects), 569 held (336 with places no project
+of ours has; the others fit a project only in part, or not in kind, length, zone or cost). `tracker pinkbook link` runs
+daily (no network, about a minute); fetch / parse only by hand.
+
+**Gaps.** Demands for Grants: not built. DFCCIL (robots `Disallow: /`) and IREPS (robots `Disallow: /`,
 login / captcha) are not crawled; zonal works tenders on IREPS are therefore not linkable. NHSRCL media briefs are
 postback-only. News for commissioning dates is not wired for rail. Lok Sabha answers before Aug 2023 (most of LS 17)
 were not read in the first backfill (cap 450; `tracker rail crawl -s sansad --max-answers N` continues it). Zone codes: a table takes a zone only from its own heading

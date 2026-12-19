@@ -154,6 +154,8 @@ export function plan(locales) {
       if (!order.includes(p)) order.push(p);
     };
     HUBS.forEach(add);
+    // the Railway Board's Pink Book (contract 2.46): a national page beside /tenders/, when the export has the book
+    if (existsSync(join(DATA, 'pinkbook.json'))) add('/tenders/pink-book/');
     if (roadStates.size) add('/highways/state-roads/');
     const lists = (s) => [hubs.some((h) => h.slug === s) ? `/state/${s}/` : null, hwStates.has(s) ? `/highways/${s}/` : null, roadStates.has(s) ? `/highways/state-roads/${s}/` : null, railStates.has(s) ? `/rail/${s}/` : null, tPages.has(s) ? `/tenders/${s}/` : null].filter(Boolean);
     for (const s of home) lists(s).forEach(add);

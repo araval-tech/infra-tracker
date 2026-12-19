@@ -305,7 +305,7 @@ _OFFICIAL_HOST = re.compile(r"(?:^|\.)(?:gov\.in|nic\.in|sansad\.in|nhidcl\.com|
                             r"mahasamvad\.in|"
                             # the lenders' own project and procurement documents (AIIB for the Haryana Orbital Rail, ...)
                             r"aiib\.org|adb\.org|worldbank\.org|jica\.go\.jp|eib\.org|ndb\.int)$", re.I)
-RAIL_OFFICIAL = ("rail_sansad", "rail_pib", "rail_official", "rail_budget")
+RAIL_OFFICIAL = ("rail_sansad", "rail_pib", "rail_official", "rail_budget", "rail_pinkbook")
 TIER_RANK = {"official": 0, "reported": 1}
 HEADLINE_TIERS = ("official",)
 COMPANY_FILING_EVENTS = ("award",)  # what a company's own filing is official for

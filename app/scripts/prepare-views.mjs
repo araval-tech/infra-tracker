@@ -618,6 +618,8 @@ export function buildMetro(X, {dir, tendersFor}) {
       awards_wider: wider,
       packages,
       milestones: msView(c.milestones),
+      // contract 2.46: the linked work of the Railway Board's Pink Book (figures, its zone's PDF and page, the credit)
+      pink_book: c.pink_book ? {year: c.pink_book.year, zone: c.pink_book.zone, zone_name: c.pink_book.zone_name ?? null, item: c.pink_book.item, title: c.pink_book.title ?? null, plan_head: c.pink_book.plan_head ?? null, plan_head_no: c.pink_book.plan_head_no ?? null, stage: c.pink_book.stage ?? null, pending: !!c.pink_book.pending_approval, sanctioned_cr: c.pink_book.sanctioned_cr ?? null, spent_cr: c.pink_book.spent_cr ?? null, spent_upto: c.pink_book.spent_upto, outlay_prev_cr: c.pink_book.outlay_prev_cr ?? null, outlay_prev_year: c.pink_book.outlay_prev_year, outlay_cr: c.pink_book.outlay_cr ?? null, outlay_year: c.pink_book.outlay_year, lines: (c.pink_book.lines ?? []).map((l) => ({alloc: l.alloc ?? null, sanctioned_cr: l.sanctioned_cr ?? null, spent_cr: l.spent_cr ?? null, outlay_cr: l.outlay_cr ?? null})), url: c.pink_book.url, page: c.pink_book.page ?? null, published: c.pink_book.published ?? null, credit: c.pink_book.credit, source_page: c.pink_book.source_page ?? null} : null,
       as_of: ix.today,
       row: r,
     });
@@ -776,6 +778,8 @@ export function buildRail(X, {dir, tendersFor}) {
       events: (c.events ?? []).map((e) => ({date: e.date, type: e.event_type, title: bm(plainTitle(e.title), e.title_i18n) ?? {text: ''}, label: e.source_label ?? e.source, url: e.source_url ?? null, date_kind: e.date_kind})).sort((a, b) => String(a.date).localeCompare(String(b.date))),
       tenders: tendersFor.get(c.id) ?? [],
       milestones: msView(c.milestones),
+      // contract 2.46: the linked work of the Railway Board's Pink Book (figures, its zone's PDF and page, the credit)
+      pink_book: c.pink_book ? {year: c.pink_book.year, zone: c.pink_book.zone, zone_name: c.pink_book.zone_name ?? null, item: c.pink_book.item, title: c.pink_book.title ?? null, plan_head: c.pink_book.plan_head ?? null, plan_head_no: c.pink_book.plan_head_no ?? null, stage: c.pink_book.stage ?? null, pending: !!c.pink_book.pending_approval, sanctioned_cr: c.pink_book.sanctioned_cr ?? null, spent_cr: c.pink_book.spent_cr ?? null, spent_upto: c.pink_book.spent_upto, outlay_prev_cr: c.pink_book.outlay_prev_cr ?? null, outlay_prev_year: c.pink_book.outlay_prev_year, outlay_cr: c.pink_book.outlay_cr ?? null, outlay_year: c.pink_book.outlay_year, lines: (c.pink_book.lines ?? []).map((l) => ({alloc: l.alloc ?? null, sanctioned_cr: l.sanctioned_cr ?? null, spent_cr: l.spent_cr ?? null, outlay_cr: l.outlay_cr ?? null})), url: c.pink_book.url, page: c.pink_book.page ?? null, published: c.pink_book.published ?? null, credit: c.pink_book.credit, source_page: c.pink_book.source_page ?? null} : null,
       as_of: ix.today,
       row: r,
     });

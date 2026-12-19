@@ -508,8 +508,58 @@ export type RailView = {
   tenders: TenderRow[];
   /** "Where it stands" (milestones.py); null on exports without it */
   milestones: Milestones | null;
+  /** contract 2.46: the linked work of the Railway Board's Pink Book 2024-25 (sources/pinkbook.py); null without one */
+  pink_book?: PinkBookCard | null;
   as_of: string;
 };
+/** One work of the Pink Book on a rail page (contract 2.46): ₹ crore exact to the book's thousand. */
+export type PinkBookCard = {
+  year: string;
+  zone: string;
+  zone_name: string | null;
+  item: string;
+  title: string | null;
+  plan_head: string | null;
+  plan_head_no: string | null;
+  stage: string | null;
+  pending: boolean;
+  sanctioned_cr: number | null;
+  spent_cr: number | null;
+  spent_upto: string;
+  outlay_prev_cr: number | null;
+  outlay_prev_year: string;
+  outlay_cr: number | null;
+  outlay_year: string;
+  lines: {alloc: string | null; sanctioned_cr: number | null; spent_cr: number | null; outlay_cr: number | null}[];
+  url: string;
+  page: number | null;
+  published: string | null;
+  credit: string;
+  source_page: string | null;
+};
+/** The Pink Book page's numbers (.data/pinkbook.json, from pinkbook/index.json, contract 2.46). */
+export type PinkBookMoney = {works: number; sanctioned_cr: number; spent_cr: number; outlay_cr: number; linked: number; over: number; pending: number; new: number};
+export type PinkBookSummary = {
+  as_of: string;
+  year: string;
+  edition: string;
+  outlay_year: string;
+  outlay_prev_year: string;
+  spent_upto: string;
+  published: string | null;
+  credit: string;
+  title: string;
+  publisher: string;
+  source_page: string | null;
+  totals: PinkBookMoney & {outlay_prev_cr: number; line_works: number; unspent: number; over_cr: number; pending_cr: number};
+  zones: (PinkBookMoney & {code: string; name: string; kind: string; url: string})[];
+  heads: (PinkBookMoney & {no: string; label: string})[];
+  checks: {heads_checked: number; heads_matching: number};
+  /** the biggest works, rendered with the page (the list's default view before its file loads) */
+  top: PinkBookRow[];
+};
+/** One row of d/pinkbook.json (and of `top`). */
+export type PinkBookRow = {zone: string; item: string; head: string | null; stage: string | null; pending: boolean; title: string | null; km: number | null; cost: number | null; spent: number | null; prev: number | null; outlay: number | null; page: number | null; project: string | null};
 export type RailRow = {id: string; name: string; kind: string; kind_label: Msg | null; status: string; states: string[]; late_days: number | null; length_km: number | null; cost_cr: number | null; combined: boolean; revision: number | null; route: 'exact' | 'approx' | 'none'; target: string | null};
 export type RailSummary = {
   as_of: string;

@@ -13,6 +13,11 @@
 #     always (CERT_REQUIRED, certifi, partial chains refused) and the certificate must then carry exactly this name in
 #     its subjectAltName; any other certificate fails. The request itself is unchanged (SNI and Host are the URL host).
 #
+#   ciphers = "DEFAULT"
+#     The server offers only suites with RSA key exchange (e.g. AES128-GCM-SHA256), which Python's default cipher list
+#     leaves out. OpenSSL's DEFAULT list is used instead (the only value allowed, http.CIPHER_LISTS), TLS 1.2 or newer;
+#     the chain and host name are verified as always.
+#
 # A certificate that is expired, self-signed or chains to no trusted root never goes here (APRDC's expired on
 # 15-Nov-2026 and stays blocked).
 
@@ -51,3 +56,9 @@ host = "msrdc.in"
 cert_name = "mahaonline.gov.in"
 reason = "Maharashtra State Road Development Corporation, hosted on the state's MahaOnline platform: it serves MahaOnline's GlobalSign certificate (GlobalSign GCC R46 DV TLS CA 2025, valid 19-Sep-2026 to 06-Apr-2027, names *.mahaonline.gov.in and mahaonline.gov.in), whose chain verifies; www.msrdc.in answers 404"
 checked = "2026-12-17"
+
+[[host]]
+host = "ir.indianrailways.gov.in"
+ciphers = "DEFAULT"
+reason = "Railway Board's site (budget documents: the Pink Book): Let's Encrypt certificate for *.indianrailways.gov.in, chain verifies (YR2 -> Root YR -> ISRG Root X1); TLS 1.2 with AES128-GCM-SHA256 (RSA key exchange) only, no ECDHE suite"
+checked = "2026-12-19"

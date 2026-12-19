@@ -4,7 +4,7 @@ import {join} from 'node:path';
 import {existsSync} from 'node:fs';
 import type {ProjectView, Summary} from './model';
 import type {TitleParts} from './titles';
-import type {CorridorView, MetroLine, MetroRow, MetroCity, MetroSummary, RailView, RailRow, RailSummary, TenderSummary, TenderRow, CorridorRow, Pages, Msg} from './model-extra';
+import type {CorridorView, MetroLine, MetroRow, MetroCity, MetroSummary, RailView, RailRow, RailSummary, TenderSummary, TenderRow, CorridorRow, Pages, Msg, PinkBookSummary} from './model-extra';
 
 const DIR = join(process.cwd(), '.data');
 const cache = new Map<string, unknown>();
@@ -41,6 +41,8 @@ export type ChangeRow = {key: string; date: string; type: 'status' | 'schedule' 
 /** "What changed recently": the change feed's headline entries, newest first (scripts/prepare-data.mjs) */
 export const getChanges = () => readOpt<{as_of: string; since: string | null; window_days: number | null; total: number; home: string[]; rows: ChangeRow[]; /** contract 2.18: reported by a news outlet, not yet confirmed officially; shown only in their own list on /changes/ */ reported?: ChangeRow[]}>('changes.json', {as_of: '', since: null, window_days: null, total: 0, home: [], rows: [], reported: []});
 export const getTenders = () => readOpt<TenderSummary | null>('tenders.json', null);
+/** contract 2.46: the Railway Board's Pink Book (scripts/prepare-data.mjs, preparePinkBook); null without it */
+export const getPinkBook = () => readOpt<PinkBookSummary | null>('pinkbook.json', null);
 /** Parliament's count of national highway works under construction, all agencies (contract 2.35, index.official) */
 export type OfficialUc = {total: {n: number; km: number}; by_state: Record<string, {n: number; km: number}>; source: {title: string; url: string; date: string; label: string}};
 export const getOfficialUc = () => readOpt<OfficialUc | null>('official.json', null);

@@ -20,7 +20,7 @@ def test_hosts_file_lists_each_exception_with_reason_and_date():
     hosts = http.tls_hosts()
     assert {"konkanrailway.com", "mpmetrorail.com", "mprdc.gov.in", "msrdc.in"} <= set(hosts)
     for h, e in hosts.items():
-        assert e["reason"] and len(e["checked"]) == 10 and (e["legacy_renegotiation"] or e["cert_name"]), h
+        assert e["reason"] and len(e["checked"]) == 10 and (e["legacy_renegotiation"] or e["cert_name"] or e["ciphers"]), h
     assert hosts["msrdc.in"] == {**hosts["msrdc.in"], "cert_name": "mahaonline.gov.in", "legacy_renegotiation": False}
     assert "aprdc.ap.gov.in" not in hosts  # an expired certificate never goes on the list
 
@@ -28,7 +28,9 @@ def test_hosts_file_lists_each_exception_with_reason_and_date():
 def test_bad_entries_are_refused(tmp_path):
     for body in ('[[host]]\nhost = "a.in"\nreason = "x"\nchecked = "2026-12-17"\n',  # no exception named
                  '[[host]]\nhost = "a.in"\nlegacy_renegotiation = true\nchecked = "2026-12-17"\n',  # no reason
-                 '[[host]]\nhost = "a.in"\ncert_name = "*.b.in"\nreason = "x"\nchecked = "2026-12-17"\n'):  # wildcard
+                 '[[host]]\nhost = "a.in"\ncert_name = "*.b.in"\nreason = "x"\nchecked = "2026-12-17"\n',  # wildcard
+                 '[[host]]\nhost = "a.in"\nciphers = "ALL:eNULL"\nreason = "x"\nchecked = "2026-12-17"\n'):  # any list
+
         p = tmp_path / "hosts.toml"
         p.write_text(body)
         with pytest.raises(ValueError):
@@ -45,6 +47,23 @@ def test_legacy_host_keeps_full_verification():
     assert http.ssl_context_for("example.org") is None
     assert not http.tls_context().options & ssl.OP_LEGACY_SERVER_CONNECT
     assert http.tls_context().check_hostname
+
+
+def test_cipher_host_keeps_full_verification_and_tls12():
+    """ir.indianrailways.gov.in offers only RSA key-exchange suites: OpenSSL's DEFAULT list, nothing else changes."""
+    hosts = http.tls_hosts()
+    assert hosts["ir.indianrailways.gov.in"]["ciphers"] == "DEFAULT"
+    ctx = http.ssl_context_for("ir.indianrailways.gov.in")
+    assert ctx.verify_mode == ssl.CERT_REQUIRED and ctx.check_hostname
+    assert not ctx.verify_flags & ssl.VERIFY_X509_PARTIAL_CHAIN
+    assert ctx.minimum_version >= ssl.TLSVersion.TLSv1_2
+    assert not ctx.options & ssl.OP_LEGACY_SERVER_CONNECT
+    names = {c["name"] for c in ctx.get_ciphers()}
+    assert "AES128-GCM-SHA256" in names  # the suite the server offers
+    assert not any("NULL" in n or "EXP" in n or n.startswith("ADH") for n in names)
+    assert "AES128-GCM-SHA256" not in {c["name"] for c in http.tls_context().get_ciphers()}  # others keep Python's list
+    with pytest.raises(ValueError):
+        http.tls_context(ciphers="ALL:eNULL")
 
 
 def test_cert_name_host_verifies_chain_and_the_configured_name():

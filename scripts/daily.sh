@@ -17,6 +17,8 @@
 #                              (shown "via FreeTender", not checked against the portals)
 #   2a'. tracker rail run      rail: PIB, Lok Sabha answers, NHSRCL / RVNL / IRCON / K-RIDE -> rail snapshot (+ history,
 #                              events, costs, approximate lines) -> "rail" tender links
+#   2a'-pb. tracker pinkbook link  the Railway Board's Pink Book 2024-25 (read once by hand): works linked again to
+#                              today's rail projects (no network)
 #   2a''. tracker sx run       state-built expressways (UPEIDA, HSIIDC, ...): agency pages + progress PDFs (re-read at
 #                              most weekly), PIB title searches, Mahasamvad, a rotating share of news -> registry snapshot
 #                              (+ history, events, costs, OSM / approximate routes; Overpass responses cached 30 days)
@@ -199,6 +201,10 @@ step tender-sites "$UV" run --frozen tracker tenders sites
 #      events, the stated value); fails soft like the other tender steps; before `tenders link`
 step tender-freetender "$UV" run --frozen tracker tenders freetender
 step rail   "$UV" run --frozen tracker rail run
+# 2a'-pinkbook. the Railway Board's Pink Book 2024-25 (sources/pinkbook.py; fetched and parsed once by hand, `tracker
+#      pinkbook fetch` + `parse`): no network here, only the works linked again to today's rail projects (ids merge,
+#      projects are added); about a minute. Without the book (never fetched) it links nothing and exits 0
+step pinkbook "$UV" run --frozen tracker pinkbook link
 step sx      "$UV" run --frozen tracker sx run
 # state & city roads (sources/sh_*.py): city roads first (RBDCK's crawl feeds both layers: flyovers -> city roads, ROBs /
 # bridges / roads -> state highways; HMDA, Surat Bridge Cell, PMRDA), then state highways (World Bank / ADB records,

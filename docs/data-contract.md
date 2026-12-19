@@ -1,4 +1,4 @@
-# Citizen data contract v2.45
+# Citizen data contract v2.46
 
 Written by the backend (`uv run tracker citizen-export`, daily via `scripts/daily.sh`) into `app/public/data/`.
 This document is kept in git as `docs/data-contract.md`; every export copies it to `app/public/data/DATA_CONTRACT.md`
@@ -195,6 +195,10 @@ metro guy"): picture kind `route_map`, a PNG (`news/img/<id>-route_map-<fingerpr
 phone, in place of the older `map` / `estimated_map`; the article gains `share` {src, w, h}, the link preview's card
 (1200 x 630: the same traced map beside the story's facts), which is never among its `pictures`. The news files carry
 `note: "news 2.3"`. A reader of 2.2 shows the pictures as before and ignores `share` (see "News" in 2.39).
+2.46 (2026-12-19), additive only (see "2.46: the Railway Board's Pink Book"): `pinkbook/index.json` and
+`pinkbook/works.json` (every itemised work of the Works, Machinery & Rolling Stock Programme 2024-25, the owner's decision
+of 19-Dec-2026 to use it, credited on every page that shows it), `index.files.pinkbook`; rail cards gain `pink_book`
+(the linked work's figures) and, from it, a `cost_lineage` row and a `sources` entry with source `rail_pinkbook`.
 2.45 (2026-12-17), additive only (see "2.45: the agencies' own lists: documents and NIT details"): tender rows
 from four more publishers' own lists (`portal` cmrl_web, hridc_web, brpnnl_web, msrdc_web); a tender detail file of an agency's
 own list (`source` "site") lists its documents as links on the publisher's website (`docs` [{name, url, kb}],
@@ -2131,6 +2135,79 @@ words exactly as printed; the site links the first whole-word occurrence of each
 
 **Metro routes drawn from `data/corridors/`**: see `metro/lines.min.json` `route` "corridor" and the card's
 `metro.route.corridor` in "Metro and RRTS (2.4)".
+
+## 2.46: the Railway Board's Pink Book
+
+The Railway Board's "Pink Book", *Works, Machinery & Rolling Stock Programme of Railways 2024-25* (Ministry of
+Railways), one PDF per zonal railway and production unit, read by `sources/pinkbook.py` (`tracker pinkbook fetch | parse
+| link | status`; docs/architecture.md). 2024-25 is the last edition with one line per work; from 2025-26 the book lists
+only umbrella works. The owner decided on 19-Dec-2026 to use it while the Railway Board had not answered the request for
+permission (mailed 26-Nov-2026, reminder 04-Dec-2026): every page that shows its figures credits "Ministry of Railways
+(Railway Board), Works, Machinery & Rolling Stock Programme 2024-25 (Pink Book)" (`credit`) and links the zone's PDF.
+
+Amounts: the book prints ₹ thousand (Indian grouping, "1751,77,54"); every `*_cr` here is that figure / 10,000, exact to
+the thousand (at most 4 decimals), nothing else rounded. A work's figure is the sum of its funding lines (capital, the
+railway funds, extra-budgetary resources, deposits), as printed. Works of less than ₹50 crore each are printed only as
+lump totals and are not listed; lump sums and the plan heads' totals are not works.
+
+```
+pinkbook/index.json
+  contract_version, generated_at, today
+  edition            "2024-25R" (the book of the July 2024 Budget)
+  year               "2024-25"; outlay_year "2024-25"; outlay_prev_year "2023-24"
+  spent_upto         "2023-03-31": the expenditure is to the end of March of the year before last
+  published          the day the zones' PDFs were last changed on the Railway Board's site ("2024-08-14")
+  publisher, title, credit, source_page (the book's index page on the Railway Board's site)
+  totals             {works, sanctioned_cr, spent_cr, outlay_cr, outlay_prev_cr, linked (works with a rail page),
+                      line_works (new line, gauge conversion, doubling, traffic-facility and metropolitan transport
+                      works of the zonal railways: the ones that can be a rail project), over (spent to `spent_upto`
+                      more than the sanctioned cost; never for lease payments or investments, plan heads 22 / 62),
+                      pending (marked "#": money only after due processes / mandatory approvals), new (a new work or
+                      new purchase of the year), unspent (nothing spent by `spent_upto`)}
+  zones[]            {code (the book's file code: CR, SER, METRO, ICF, RB ...), name, kind (zone | metro | unit), url
+                      (the PDF), file_no, works, sanctioned_cr, spent_cr, outlay_cr, linked, over, pending, new}
+  heads[]            {no (plan head number, "15"), label ("Doubling"), works, sanctioned_cr, spent_cr, outlay_cr,
+                      linked, over, pending, new}, in the book's order
+  checks             {heads_checked, heads_matching}: plan heads whose year's outlay, added up from the items, equals
+                      the book's own summary page (budget sources only: no extra-budgetary money, no deposits)
+  files              {works: "pinkbook/works.json"}
+pinkbook/works.json
+  contract_version, edition, count, cols, rows (arrays in the order of cols):
+  id                 stable id of the work (sha of the book and its item number)
+  zone               the book's code (zones[].code); item the item number as printed ("30")
+  head               plan head number; stage in_progress | new (works), programmed | new_acquisition (machinery,
+                     rolling stock), or null
+  pending            1 when the book marks the item "#"
+  title              the work's English name as printed, lines joined (null: printed in Hindi only)
+  km                 the length when the name states exactly one
+  cost_cr            sanctioned cost; spent_cr expenditure to spent_upto; outlay_prev_cr the year before (revised);
+                     outlay_cr the year's outlay (budget); null where the book prints ".."
+  page               the PDF page the item starts on (link: zones[].url + "#page=" + page)
+  project            the rail project's public id when the work is linked to one (and the export has its card)
+  ref                the umbrella / earlier Pink Book item it is sanctioned under ("57/2019-20/NR"), as printed
+```
+
+Rail cards (`rail/projects/<id>.json`) gain `pink_book` (null when no work is linked):
+
+```
+pink_book  {edition, year, zone, zone_name, item, title, plan_head, plan_head_no, stage, pending_approval, km,
+            sanctioned_cr, spent_cr, spent_upto, outlay_prev_cr, outlay_prev_year, outlay_cr, outlay_year,
+            lines [{alloc (as printed: "Cap.", "EBR(IF)" ...), sanctioned_cr, spent_cr, outlay_prev_cr, outlay_cr}],
+            url (the zone's PDF), page, published, credit, source_page, quote (the printed money lines)}
+```
+
+and, from it, a `cost_lineage` row {kind "sanctioned", basis "total_project_cost", as_of the book's `published` day,
+source "rail_pinkbook", source_label "Railway Board, Pink Book 2024-25", source_url the PDF, evidence the printed lines}
+and a first `sources` entry (kind "official", the PDF, the item and page in `title`). Nothing else on the card changes:
+status, the cost the card leads with (`plain.cost`), revisions and the late rules do not read the Pink Book. A site may
+show the book's sanctioned cost where the card has no cost of its own, saying where it comes from.
+
+Linking (`tracker pinkbook link`, daily, no network): a work of a zonal railway's new line, gauge conversion, doubling,
+traffic facility or metropolitan transport heads is linked to one rail project only when exactly one fits (the MoSPI
+report's rules, sources/mospi_transit.match_rail: every place of the project's name in the work's name and half the
+work's places in the project's, the kind of work (a plan head names it when the title does not: a bare "Katni-Singrauli"
+under Doubling is never the 3rd and 4th line), the length, the zone when the project names one, the cost within 25 %
+when both have one); two works on one project are both held. Works without a page stay in `works.json`.
 
 ## 2.45: the agencies' own lists: documents and NIT details
 

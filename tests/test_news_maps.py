@@ -5,6 +5,7 @@ stretch; what a story's map draws (news_maps.plan) and the picture's phone-sized
 from __future__ import annotations
 
 import json
+import math
 import re
 from datetime import date
 from pathlib import Path
@@ -225,6 +226,73 @@ def test_the_news_map_is_drawn_for_a_phone(tmp_path):
     # every text starts inside the frame
     for x, y in re.findall(r'<text x="([\d.-]+)" y="([\d.-]+)"', svg):
         assert 0 <= float(x) <= 640 and 0 <= float(y) <= 600
+
+
+def _furniture_hits(svg: str, pts: list[tuple[float, float]]) -> list[tuple]:
+    """the points that sit under the title chip, the legend or the scale drawn in the SVG"""
+    boxes = []
+    for x, y, bw, bh in re.findall(r'<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" '
+                                   r'rx="(?:8|12|17|11)"', svg):
+        boxes.append((float(x), float(y), float(x) + float(bw), float(y) + float(bh)))
+    return [(p, b) for p in pts for b in boxes if b[0] - 8 < p[0] < b[2] + 8 and b[1] - 8 < p[1] < b[3] + 8]
+
+
+def test_the_line_s_ends_and_places_stay_clear_of_the_legend_and_chips(tmp_path):
+    """19-Dec-2026, the Namo Shakti map: a line that runs to the bottom of the frame ended under the legend, its end
+    mark hidden there and 'Pipavav Port' named with no mark beside it. The view now moves and widens until every
+    end, end mark and place of the story is clear of the title chip, the legend, the scale and the locator; the
+    labels stay with their marks."""
+    ctx = _ctx(tmp_path)
+    line = [[80.0 + 0.03 * i, 25.6 + 0.1 * i] for i in range(11)]          # Pipavav Port (SW) - Deesa (NE)
+    story = _road_story(
+        trace={"kind": "document", "points": line, "source": "the approved route"},
+        places=[{"name": "Deesa", "lon": 80.3, "lat": 26.6, "sub": "Banaskantha district"},
+                {"name": "Pipavav Port", "lon": 80.0, "lat": 25.6, "sub": "Amreli district"}],
+        title="Namo Shakti Expressway", sub="410 km · approximate: official map not published",
+        credit="line: Kaam Chalu Hai, through the towns reported on the approved route", approx=True)
+    pc = _country()
+    p = M.plan(ctx, story, pc, log=lambda *_: None)
+    spec = M.spec_for(ctx, story, {"headline": "h"}, p, size=M._size_for(p))
+    assert spec["keep_clear"] and spec["size"] == (600, 750) and spec["legend"]
+
+    def drawn(svg):
+        ends = [((float(a) + float(c)) / 2, (float(b) + float(d)) / 2) for a, b, c, d in re.findall(
+            r'<path d="M([\d.-]+),([\d.-]+)L([\d.-]+),([\d.-]+)" stroke="#fff" stroke-width="7"', svg)]
+        towns = [(float(x), float(y)) for x, y in re.findall(r'<circle cx="([\d.]+)" cy="([\d.]+)" r="6.0"', svg)]
+        return ends, towns
+    # as drawn before: the south end and its town under the legend
+    old, *_ = R.picture({**spec, "keep_clear": False}, pc)
+    ends, towns = drawn(old)
+    assert len(ends) == 2 and len(towns) == 2 and _furniture_hits(old, ends + towns)
+    # now: both ends, both marks and both towns in the clear, each name beside its mark
+    svg, w, h = R.picture(spec, pc)
+    ends, towns = drawn(svg)
+    assert len(ends) == 2 and len(towns) == 2 and _furniture_hits(svg, ends + towns) == []
+    assert all(0 < x < 600 and 0 < y < 750 for x, y in ends + towns)
+    for name in ("Deesa", "Pipavav Port"):
+        tx, ty = (float(v) for v in re.search(r'<text x="([\d.]+)" y="([\d.]+)"[^>]*>' + name + "<", svg).groups())
+        assert min(math.dist((tx, ty), t) for t in towns) < 120, name
+    # the share card's map (no legend, no locator): clear of the chip and the scale too
+    share, *_ = R.picture(M.spec_for(ctx, story, {"headline": "h"}, p, size=M.SHARE_MAP, legend=False, locator=False),
+                          pc)
+    ends, towns = drawn(share)
+    assert len(ends) == 2 and _furniture_hits(share, ends + towns) == []
+
+
+def test_the_view_is_moved_only_as_far_as_the_furniture_needs():
+    """A view with nothing under the chips is left as it is; one with a point under the legend is moved off it."""
+    spec = {"own": [{"c": [[80.0, 26.0], [80.2, 26.4]]}], "ends": [], "labels": [], "chip_w": 200, "sub": None,
+            "legend": [{"text": "This story", "colour": "#c2410c"}], "credit": "x", "size": (600, 750)}
+    box = (79.9, 25.9, 80.3, 26.5)
+    v = R.View(box, 600, 750, pad=0.04)
+    assert not any(R._under(spec, v, 600, 750, 24).values())
+    assert R._clear_view(spec, box, v, 600, 750, 24) is v
+    low = R.View((79.95, 25.98, 80.35, 26.5), 600, 750, pad=0.04)            # the south end at the legend
+    need = R._under(spec, low, 600, 750, 24)
+    assert need["bottom"] > 0 and need["top"] == need["left"] == need["right"] == 0
+    moved = R._clear_view(spec, (79.95, 25.98, 80.35, 26.5), low, 600, 750, 24)
+    assert not any(R._under(spec, moved, 600, 750, 24).values())
+    assert moved.s > low.s * 0.8                                                # moved, not shrunk to nothing
 
 
 def test_a_story_label_stays_in_the_frame():

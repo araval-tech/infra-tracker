@@ -224,7 +224,9 @@ def picture(spec: dict, ctx) -> tuple[str, int, int]:
       shield "NH 31D"          the road's own number, beside it
       states [{name, rings}]   state boundaries in view, dashed, and the states' names when two meet in view
       locator {rings, hl, name} a small map of India (hl: the story's states) with the picture's box, in a corner
-      rail_kinds (0, 1)        railways being built too (dashed); others_colour; places_shown"""
+      rail_kinds (0, 1)        railways being built too (dashed); others_colour; places_shown
+      keep_clear True          the view moved and widened until the line's ends, its end marks and the story's
+                               places are clear of the title chip, legend, scale, credit and locator"""
     own = spec["own"]
     focus = [c for o in own for c in o["c"]] + [list(p) for p in spec.get("focus") or []]
     xs, ys = [p[0] for p in focus], [p[1] for p in focus]
@@ -238,6 +240,9 @@ def picture(spec: dict, ctx) -> tuple[str, int, int]:
     else:
         w, h = (900, 1120) if tall > 1.25 else (1000, 940) if tall > 0.8 else (1200, 760)
     v = View(box, w, h, pad=spec.get("pad", 0.04))
+    if spec.get("keep_clear"):
+        v = _clear_view(spec, box, v, w, h,
+                        24 + 15 * (len(_credit_lines(spec["credit"], w, wrap=bool(spec.get("size")))) - 1))
     kmpp = v.km_per_px()
     road_classes = (0, 1, 2) if kmpp < 0.08 else (0, 1) if kmpp < 0.45 else (0,)
     # villages at a district's scale, suburbs only at a city's, towns at a state's, else cities alone
@@ -374,6 +379,10 @@ def picture(spec: dict, ctx) -> tuple[str, int, int]:
     seen_names: set[str] = set()
     # 0. a news story's map: the locator's corner kept free, then the story's own places, named first and largest
     loc_box = _locator_box(spec, v, w, h, strip, line_px) if spec.get("locator") else None
+    if loc_box and spec.get("keep_clear") and any(
+            loc_box[0] - r < x < loc_box[2] + r and loc_box[1] - r < y < loc_box[3] + r
+            for x, y, r in ((*v.P((lon, lat)), r) for lon, lat, r in _must_show(spec))):
+        loc_box = None      # no room left for the inset off the story: none
     if loc_box:
         lab.boxes.append((loc_box[0] - 4, loc_box[1] - 4, loc_box[2] + 4, loc_box[3] + 4))
     for pl in spec.get("labels") or []:
@@ -397,7 +406,10 @@ def picture(spec: dict, ctx) -> tuple[str, int, int]:
         for part in re.split(r"[\s(),]+", pl["name"].lower()):
             if len(part) >= 4:
                 seen_names.add(part)
-    # the road's own number, beside it (a news story's map)
+    # the road's own number, beside it (a news story's map), and never over the line's ends
+    if spec.get("keep_clear"):
+        for lon, lat in _line_ends(spec):
+            lab.block(*v.P((lon, lat)), 12)
     if spec.get("shield"):
         marks.extend(_own_shields(lab, spec["shield"], line_px, w, h, col))
     # 1. the ends and the km marks; an end with no chainage is named by the place the name gives there
@@ -771,6 +783,97 @@ def _locator_box(spec: dict, v: View, w: int, h: int, strip: int, line_px: list)
     if best[1] < 0 or inside(best) > len(pts) * 0.15 + 2:
         return None
     return best[0], best[1], best[0] + lw, best[1] + lh
+
+
+def _line_px(own: list, v: View, w: int, h: int) -> list:
+    """the story's line every ~10 px, in the frame (as picture() samples it)"""
+    out = []
+    for o in own:
+        pts = [v.P(c) for c in o["c"]]
+        for a, b in zip(pts, pts[1:]):
+            n = max(1, int(math.dist(a, b) / 10))
+            for i in range(n + 1):
+                x, y = a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n
+                if -10 <= x <= w + 10 and -10 <= y <= h + 10:
+                    out.append((x, y))
+    return out
+
+
+CLEAR_PX = 6     # room kept between the story's ends and places and the frame's chips and boxes
+
+
+def _line_ends(spec: dict) -> list[tuple[float, float]]:
+    """the story's line's two far ends, and its end marks"""
+    return ([tuple(e[:2]) for e in extreme_ends([o["c"] for o in spec["own"]]) or ()]
+            + [(e["lon"], e["lat"]) for e in spec.get("ends") or []])
+
+
+def _must_show(spec: dict) -> list[tuple[float, float, float]]:
+    """(lon, lat, radius px) of what a news map must not hide: the line's ends and end marks, and the story's own
+    places."""
+    out = [(lon, lat, 12.0) for lon, lat in _line_ends(spec)]
+    out += [(pl["lon"], pl["lat"], {"station": 10.5, "town": 7.0, "point": 6.0}.get(pl.get("kind") or "town", 8.0))
+            for pl in spec.get("labels") or []]
+    return out
+
+
+def _furniture(spec: dict, v: View, w: int, h: int, strip: int) -> list[tuple[tuple, str, str]]:
+    """The frame's boxes in drawing px, each with the ways a point under it gets out (the frame's inside): the title
+    chip, the legend, the scale, the credit strip and the locator inset where it would go in this view."""
+    out = [((0, 0, spec.get("chip_w", 0) + 30, 74 if spec.get("sub") else 58), "down", "right"),
+           ((0, h - strip - 6, w, h), "up", ""),
+           ((0, h - strip - 34, 190, h), "up", "right")]
+    legend = spec.get("legend") or []
+    if legend:
+        lw0 = max(_tw(x["text"], 13.5) for x in legend) + 86
+        out.append(((0, h - strip - 50 - 24 * len(legend), lw0 + 20, h - strip - 26), "up", "right"))
+    if spec.get("locator"):
+        lb = _locator_box(spec, v, w, h, strip, _line_px(spec["own"], v, w, h))
+        if lb:
+            out.append(((lb[0] - 4, lb[1] - 4, lb[2] + 4, lb[3] + 4), "down" if lb[1] < h / 2 else "up",
+                        "right" if lb[0] < w / 2 else "left"))
+    return out
+
+
+def _under(spec: dict, v: View, w: int, h: int, strip: int) -> dict[str, float]:
+    """How many px each side of the view must give (a side: the room to add there) for nothing the map must show to
+    sit under the frame's boxes: per point, the shortest way out of the box it is under."""
+    need = {"top": 0.0, "bottom": 0.0, "left": 0.0, "right": 0.0}
+    side_of = {"up": "bottom", "down": "top", "right": "left", "left": "right"}
+    boxes = _furniture(spec, v, w, h, strip)
+    for lon, lat, r in _must_show(spec):
+        x, y = v.P((lon, lat))
+        for (x0, y0, x1, y1), *ways in boxes:
+            m = r + CLEAR_PX
+            if not (x0 - m < x < x1 + m and y0 - m < y < y1 + m):
+                continue
+            px = {"up": y - (y0 - m), "down": y1 + m - y, "right": x1 + m - x, "left": x - (x0 - m)}
+            way = min((wy for wy in ways if wy), key=lambda wy: px[wy])
+            need[side_of[way]] = max(need[side_of[way]], px[way])
+    return need
+
+
+def _clear_view(spec: dict, box: tuple, v: View, w: int, h: int, strip: int) -> View:
+    """A news map's view moved and widened, a few steps at most, until the line's ends, its end marks and the story's
+    places stay clear of the title chip, the legend, the scale, the credit and the locator (19-Dec-2026: the Namo
+    Shakti line ended under the legend, its end label floating with no mark)."""
+    pad = spec.get("pad", 0.04)
+    for _step in range(12):
+        need = _under(spec, v, w, h, strip)
+        if not any(need.values()):
+            break
+        x0, y0, x1, y1 = box
+        k = math.cos(math.radians((y0 + y1) / 2))
+        by_height = h / max(1e-9, (y1 - y0) * (1 + 2 * pad)) <= w / max(1e-9, (x1 - x0) * k * (1 + 2 * pad))
+        # px to degrees at this scale; the view is centred on the box, so the side that does not set the scale
+        # moves by half of what it is given
+        dy = (2 + need["top"] + need["bottom"]) / v.s * (1 if by_height else 2)
+        dx = (2 + need["left"] + need["right"]) / v.s / k * (2 if by_height else 1)
+        tot_y, tot_x = max(1e-9, need["top"] + need["bottom"]), max(1e-9, need["left"] + need["right"])
+        box = (x0 - dx * need["left"] / tot_x, y0 - dy * need["bottom"] / tot_y,
+               x1 + dx * need["right"] / tot_x, y1 + dy * need["top"] / tot_y)
+        v = View(box, w, h, pad=pad)
+    return v
 
 
 def _locator(loc: dict, v: View, box: tuple) -> str:

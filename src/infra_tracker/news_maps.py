@@ -566,7 +566,7 @@ def spec_for(ctx, story: dict, article: dict, plan_: dict, *, size: tuple, scale
             "credit": (m.get("credit") if _new_style(m) else None) or _what(plan_, story),
             "legend": legend_of(plan_, story) if legend else [],
             "rail_kinds": (0, 1) if rail_building or plan_["kind"] == "rail" else (0,),
-            "places_shown": 9, "villages_shown": 4,
+            "places_shown": 9, "villages_shown": 4, "keep_clear": True,
             "min_grow_km": (1.2 if (plan_.get("km") or 99) < 8 else 2.5) if own or len(focus) > 1 else
             max(12.0, (plan_.get("stated_km") or 0) / 2),
             "chip_w": max(R._tw(title, 16, True), R._tw(sub, 13)) + 44}

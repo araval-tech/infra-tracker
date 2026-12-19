@@ -31,6 +31,11 @@ cad = [
 dev = [
     "pytest>=9.2.0",
 ]
+# tracker basemap build (basemap.py): clipping to the Survey of India land, reading the basemap's tiles
+geo = [
+    "pmtiles==3.8.1",
+    "shapely==2.2.0",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

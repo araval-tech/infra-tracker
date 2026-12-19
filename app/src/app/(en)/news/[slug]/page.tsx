@@ -12,6 +12,7 @@ import {PageFrame, PageHead, NextSteps} from '@/components/frame/frame';
 import {asset, SITE_URL} from '@/lib/paths';
 import {pageT, pageLocale} from '@/i18n/page';
 import {here} from '@/lib/lang-links';
+import {NewsMapFigure} from '@/components/news/live-map';
 import '@/components/news/news.css';
 
 const t = pageT;
@@ -64,7 +65,11 @@ export default async function Article({params}: {params: Promise<{slug: string; 
   const s = getSummary();
   const meta = getMeta();
   const [hero, ...more] = a.pictures;
-  const fig = (p: NewsArticle['pictures'][number]) => (
+  const fig = (p: NewsArticle['pictures'][number]) =>
+    // a traced map with a live map (news 2.4): the same picture first, the living map in its place once it can load
+    p.live ? (
+      <NewsMapFigure key={p.src} src={p.src} caption={p.caption} w={p.w} h={p.h} live={p.live} eager={p === hero} />
+    ) : (
     <figure className="nw-fig" key={p.src}>
       {/* tap to open the picture full size (station names on a map are small at phone width) */}
       <a href={asset(p.src)} target="_blank" rel="noopener">
@@ -72,7 +77,7 @@ export default async function Article({params}: {params: Promise<{slug: string; 
       </a>
       <figcaption>{p.caption}</figcaption>
     </figure>
-  );
+    );
   const pages = a.projects.filter((p) => p.href);
   // the builders, packages, lines and corridors the text names that have a page of ours: the first mention links to it
   // (called in reading order below: lede, key facts, then each section's paragraphs, bullets and table cells)

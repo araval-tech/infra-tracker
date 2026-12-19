@@ -90,6 +90,10 @@ The full list of sources, how each is read and which ones are blocked or skipped
 - **The basemap** (`app/public/geo/basemap.pmtiles`, `india-lo.geojson`) is built by `app/scripts/geo/build_basemap.py`
   from that Survey of India outline and the internal state edges of the NHAI Data Lake's state layer, clipped 2 km
   inside the outline. It contains no OpenStreetMap data. Provenance and hashes: `app/public/geo/geo-manifest.json`.
+- **The detail basemap** (`app/public/data/geo/detail.pmtiles`, 19-Dec-2026): OpenStreetMap's roads, railways,
+  rivers, lakes and towns under the map, built by `tracker basemap build` (`src/infra_tracker/basemap.py`) from the
+  national OpenStreetMap context and clipped to the Survey of India land of the basemap above (widened by 1 km). It
+  draws no boundary. Credit: © OpenStreetMap contributors (ODbL). See `app/MAP_NOTES.md`.
 - **Routes**: NHAI, MoRTH and NHIDCL highway routes come from the NHAI Data Lake. Approximate lines are drawn dashed
   and labelled as approximate; a project with no published route is not drawn. Some approximate lines follow the NH on
   the Data Lake's own NH network map (`nh_network_of_india_new`) between two places named in the work's title (places:
@@ -918,6 +922,11 @@ with name:* tags, into `data/osm/metro-<extract>.json.gz`, git-ignored) and the 
 --source osm`). The step reads the newest scan; with none on disk it keeps the last recorded copy. The corridor
 drawings (`config/corridor_drawings/`) read the same scan and the street maps read the extract itself
 (`tracker corridors basemap`).
+The same extract feeds the national context (`uv run --frozen tracker corridors national-context
+~/Downloads/india-<yymmdd>.osm.pbf`, about 15 minutes, `data/osm/national/context.json.gz`) that the route pictures,
+the news maps and the site's **detail basemap** read: the next daily run sees the new context and builds
+`app/public/data/geo/detail.pmtiles` again (`tracker basemap build --if-changed`, about a minute with tippecanoe;
+`--force` by hand), and the data bundle carries it to both hosts.
 
 **Facts** (`metro_facts`): subject (`line:` / `project:` / `system:`), field, value, the exact quote, `verified` (the
 quote occurs in the stored source, whitespace-insensitive, and the figure / date occurs in the quote), tier (official

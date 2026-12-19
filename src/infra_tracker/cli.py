@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+from pathlib import Path
 from typing import Optional
 
 import typer
@@ -94,6 +95,30 @@ reports_app.command("pull")(_reports_pull)  # Cloudflare D1 -> data/reports/<dat
 from .reports_cli import import_cmd as _reports_import  # noqa: E402
 
 reports_app.command("import")(_reports_import)  # data/reports/*.json | .eml | dir -> drafts in config/reports_inbox.toml
+
+# tracker basemap build: the detail basemap (OpenStreetMap roads, railways, rivers, places) under the site's map
+basemap_app = typer.Typer(add_completion=False, help="The detail basemap under the site's map (basemap.py).")
+app.add_typer(basemap_app, name="basemap")
+
+
+@basemap_app.command("build")
+def basemap_build_cmd(out: str = typer.Option(None, "--out", help="The citizen export (default app/public/data)."),
+                      force: bool = typer.Option(False, "--force", help="Build even when nothing changed."),
+                      if_changed: bool = typer.Option(False, "--if-changed",
+                                                      help="The daily run's way: build only when the context, the "
+                                                           "land or the rules changed; a missing context or "
+                                                           "tippecanoe is a note, not a failure.")):
+    """geo/detail.pmtiles + geo/detail.json from the national OpenStreetMap context, clipped to the Survey of India
+    land (needs the `geo` dependency group: uv run --frozen --group geo tracker basemap build)."""
+    try:
+        from . import basemap
+        res = basemap.build(Path(out) if out else None, force=force, if_changed=if_changed, log=_log)
+    except ImportError as exc:
+        _log(f"basemap: {exc}: run it with the geo group (uv run --frozen --group geo tracker basemap build)")
+        raise typer.Exit(0 if if_changed else 1)
+    if res["state"] == "built":
+        for z, v in res["per_zoom"].items():
+            _log(f"  zoom {z}: {v['tiles']} tiles, {v['bytes'] / 1048576:.2f} MiB (largest {v['largest'] / 1024:.0f} KB)")
 
 
 def _log(msg: str) -> None:

@@ -21,6 +21,16 @@ const multi = locales.split(',').some((l) => l.trim() && l.trim() !== 'en');
 const newsFile = join(process.cwd(), '.data', 'news.json');
 const newsCount = existsSync(newsFile) ? Number(JSON.parse(readFileSync(newsFile, 'utf8')).count ?? 0) : 0;
 
+// The detail basemap (OpenStreetMap roads, railways, water and towns: `tracker basemap build`, in the data bundle as
+// data/geo/detail.pmtiles): its sha256 (first 12) when the data has it, so the map asks for it only then, and a new
+// file is a new address for the caches; '' without it (the map is drawn as before)
+const detailInfo = join(process.cwd(), 'public', 'data', 'geo', 'detail.json');
+const detailFile = join(process.cwd(), 'public', 'data', 'geo', 'detail.pmtiles');
+let detailVersion = '';
+try {
+  if (existsSync(detailInfo) && existsSync(detailFile)) detailVersion = String(JSON.parse(readFileSync(detailInfo, 'utf8')).sha256 ?? '').slice(0, 12);
+} catch {}
+
 const config: NextConfig = {
   output: 'export',
   ...(exportDir ? {distDir: exportDir} : {}),
@@ -37,6 +47,7 @@ const config: NextConfig = {
     NEXT_PUBLIC_SITE_URL: process.env.SITE_URL ?? 'http://localhost:4173',
     NEXT_PUBLIC_LOCALES: locales,
     NEXT_PUBLIC_NEWS_ON: newsCount > 0 ? '1' : '',
+    NEXT_PUBLIC_DETAIL_MAP: /^[0-9a-f]{12}$/.test(detailVersion) ? detailVersion : '',
   },
 };
 

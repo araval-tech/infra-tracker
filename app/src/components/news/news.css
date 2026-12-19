@@ -26,6 +26,22 @@
 .nw-fig { margin: 22px 0; }
 .nw-fig img { width: 100%; height: auto; display: block; border-radius: var(--radius, 8px); border: 1px solid var(--line); background: var(--surface-2); }
 .nw-fig figcaption { font-size: 14px; color: var(--muted); margin-top: 6px; }
+/* a traced map with a live map (live-map.tsx): the picture holds the box; the map fills it once drawn, then the
+   picture steps back (it stays for the box's size, share cards, the low tier and pages without script) */
+.nw-live-box { position: relative; }
+.nw-live-pic { display: block; }
+.nw-live-map { position: absolute; inset: 0; overflow: hidden; border-radius: var(--radius, 8px); border: 1px solid var(--line); background: var(--map-sea); opacity: 0; transition: opacity var(--dur-3) var(--ease-out); }
+.nw-live-map[data-on] { opacity: 1; }
+.nw-live[data-live] .nw-live-pic { visibility: hidden; }
+.nw-live-legend { position: absolute; left: 10px; top: 10px; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; max-width: calc(100% - 72px); pointer-events: none; }
+.nw-live-legend .legend-pill { font-size: 12.5px; line-height: 1.25; box-shadow: var(--shadow); }
+.nw-live-row { display: flex; align-items: center; min-height: 48px; margin-top: 4px; font-size: 14px; color: var(--muted); }
+.nw-live-open { display: inline-flex; align-items: center; min-height: 40px; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+.nw-live-open:hover { border-color: var(--ink); }
+.nw-live-open:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.nw-live-failed { color: var(--late-text); }
+@media (max-width: 520px) { .nw-live-legend .legend-pill { font-size: 12px; } }
+@media print { .nw-live-map, .nw-live-row { display: none; } .nw-live[data-live] .nw-live-pic { visibility: visible; } }
 .nw-lede { font-size: 19px; line-height: 1.55; color: var(--ink); }
 .nw-body h2 { font-family: var(--font-head); font-size: 22px; margin: 30px 0 8px; }
 .nw-body p { font-size: 17px; line-height: 1.65; margin: 0 0 14px; }

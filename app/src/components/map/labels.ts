@@ -41,6 +41,8 @@ export type LabelItem = {
 export type MarkerLabel = {id: string; text: string; lon: number; lat: number; r: number};
 
 type Live = LabelItem & {
+  /** the group setItems placed it in (its kind, or 'town': the detail basemap's towns and villages, kind 'place') */
+  grp: string;
   /** a marker's name: the marker's radius (its circle stands in for the dot) */
   mr?: number;
   el: HTMLSpanElement | null;
@@ -141,16 +143,30 @@ export class LabelLayer {
     this.live.clear();
   }
 
-  setItems(group: 'state' | 'place' | 'station', items: LabelItem[]) {
-    for (const it of this.items) if (it.kind === group && it.el) (it.el.remove(), this.live.delete(it));
-    this.items = this.items.filter((it) => it.kind !== group);
-    for (const it of items) this.items.push({...it, el: null, tx: null, w: 0, h: 0, textNow: '', mFor: '', shown: false, flags: '', dx: NaN, dy: NaN, noDot: false});
+  /** replace one group's labels: 'state', 'place' (GeoNames), 'station', or 'town' (the detail basemap's towns and
+   *  villages from its tiles, placed after the GeoNames places; a label already on screen keeps its node) */
+  setItems(group: 'state' | 'place' | 'station' | 'town', items: LabelItem[]) {
+    const keep = new Map<string, Live>();
+    for (const it of this.items) {
+      if (it.grp !== group) continue;
+      if (group === 'town' && it.el) keep.set(it.id, it);
+      else if (it.el) (it.el.remove(), this.live.delete(it));
+    }
+    this.items = this.items.filter((it) => it.grp !== group);
+    for (const it of items) {
+      const old = keep.get(it.id);
+      if (old) {
+        keep.delete(it.id);
+        this.items.push(old);
+      } else this.items.push({...it, grp: group, el: null, tx: null, w: 0, h: 0, textNow: '', mFor: '', shown: false, flags: '', dx: NaN, dy: NaN, noDot: false});
+    }
+    for (const it of keep.values()) (it.el?.remove(), this.live.delete(it));
     this.sortedFor = '';
   }
   /** markers over the map (empty: none) */
   setMarkers(list: MarkerLabel[]) {
     for (const it of this.markerItems) if (it.el) (it.el.remove(), this.live.delete(it));
-    this.markerItems = list.map((m) => ({id: 'mk:' + m.id, kind: 'place', text: m.text, lon: m.lon, lat: m.lat, minZoom: 0, cls: 1, order: 0, mr: m.r, el: null, tx: null, w: 0, h: 0, textNow: '', mFor: '', shown: false, flags: '', dx: NaN, dy: NaN, noDot: true}));
+    this.markerItems = list.map((m) => ({id: 'mk:' + m.id, kind: 'place', grp: 'marker', text: m.text, lon: m.lon, lat: m.lat, minZoom: 0, cls: 1, order: 0, mr: m.r, el: null, tx: null, w: 0, h: 0, textNow: '', mFor: '', shown: false, flags: '', dx: NaN, dy: NaN, noDot: true}));
   }
   /** 0 nothing, 1 state names and capitals, 2 everything (the intro reveals in steps) */
   setReveal(level: 0 | 1 | 2) {
@@ -189,7 +205,7 @@ export class LabelLayer {
   }
 
   private measureReserved() {
-    const scope = this.host.closest('.stage-inner, .proj-map') ?? this.host.parentElement;
+    const scope = this.host.closest('.stage-inner, .proj-map, .nw-live-map') ?? this.host.parentElement;
     const r0 = this.host.getBoundingClientRect();
     this.reserved = [];
     scope?.querySelectorAll<HTMLElement>(this.reservedSelector).forEach((el) => {

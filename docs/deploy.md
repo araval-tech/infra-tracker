@@ -85,6 +85,17 @@ sha256 and size, then every file against the manifest), then linked into `app/pu
 workflows keep `app/.cache/site-pictures` in the Actions cache under the bundle's sha256 (`fetch-data.mjs
 --pictures-sha`), so a runner downloads the pictures only on the day they changed.
 
+**The detail basemap** (`data/geo/detail.pmtiles`, about 17 MiB, and `detail.json`; `tracker basemap build`,
+19-Dec-2026) travels in the daily bundle like any other export file. Its tiles are gzip-compressed already, so the
+bundle grows by about its size (13-30 MB a day -> about 17 MB more). It changes only when the national OpenStreetMap
+context is refreshed by hand (about monthly), so a bundle of its own was not worth the extra moving parts; split it out
+like the pictures if the daily upload ever matters. Both hosts get it the same way: the build copies it to
+`out/data/geo/detail.pmtiles`; Cloudflare Pages (the failover) serves it with HTTP Range through the Function
+(`_routes.json`; a file there may be 25 MiB at most, and `basemap.py` refuses to write one over 24 MiB, as
+`deploy-check.mjs` refuses any over 25 MiB), the own server's nginx serves ranges itself, and the server's puller
+receives it inside the release. The site asks for it only when the build saw it (`NEXT_PUBLIC_DETAIL_MAP`), so a
+bundle without it gives the map as before, with no failed request.
+
 `app/scripts/fetch-data.mjs` (`npm run data:fetch` in `app/`) downloads the pointer's bundle, checks its sha256 and
 file count, and swaps it into `app/public/data` (it refuses to replace a folder it did not write, such as a real local
 export, without `--force`). The deploy runs it with `--max-age-days=3`. Contributors use it to build with real data
@@ -213,7 +224,7 @@ lists the only paths that run Functions:
 | paths | why they need the Function |
 |---|---|
 | `/data/projects/*`, `/data/rail/projects/*`, `/data/tenders/d/*`, `/og/*` | served from the R2 bucket (docs/r2.md) |
-| `/geo/basemap.pmtiles`, `/data/geo/routes.pmtiles` | HTTP Range for the map tiles |
+| `/geo/basemap.pmtiles`, `/data/geo/routes.pmtiles`, `/data/geo/detail.pmtiles` | HTTP Range for the map tiles |
 | `/hi/*` … `/gu/*` | a translated page that left the export redirects to the English one |
 | `/api/*` | the Tell-us form and the shared-link counter (`/api/hit`) |
 

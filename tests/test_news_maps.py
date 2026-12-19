@@ -330,3 +330,33 @@ def test_the_roads_of_today_are_drawn_beside_the_planned_line(tmp_path):
     assert (80.1, 26.08) in spec["keep_points"] and (80.0, 26.004) in spec["keep_points"]
     svg, *_ = R.picture(spec, pc)
     assert 'stroke="#7b4f9d" stroke-width="5"' in svg and "Today: the old road (about 30 km)" in svg
+
+
+def test_the_live_map_carries_the_picture_s_plan(tmp_path):
+    """News 2.4 (owner, 19 Dec 2026: "can't we be drawing in actual maps so that user can zoom in and all"): the plan
+    the PNG is drawn from goes to the site as GeoJSON lines (today's roads under the story's own), the places, the
+    legend and caption, and a box at least ~8 km across; nothing to draw gives no live map."""
+    ctx = _ctx(tmp_path)
+    old = [[80.0, 26.004], [80.1, 26.08], [80.2, 25.996]]
+    story = _road_story(route={"kind": "road", "ref": "NH 27", "km": 25,
+                               "ends": [{"name": "Alpha", "lon": 80.0, "lat": 26.004},
+                                        {"name": "Bravo", "lon": 80.2, "lat": 25.996}]},
+                        today=[{"label": "Today: the old road", "colour": "#7b4f9d", "lines": [old]}])
+    pc = _country()
+    p = M.plan(ctx, story, pc, log=lambda *_: None)
+    live = M.live_map(p, story)
+    roles = [f["properties"]["role"] for f in live["lines"]["features"]]
+    assert roles == ["today", "story"]                       # drawn in this order: the story's line on top
+    today = live["lines"]["features"][0]["properties"]
+    assert today == {"role": "today", "colour": "#7b4f9d", "label": "Today: the old road"}
+    assert live["lines"]["features"][1]["properties"]["colour"] == M.STORY
+    assert {pl["name"] for pl in live["places"]} >= {"Alpha", "Bravo"}
+    assert live["ref"] == "NH 27" and live["caption"] == M.caption_of(p, story)
+    assert [it["text"] for it in live["legend"]] == [it["text"] for it in M.legend_of(p, story)]
+    w, s_, e, n = live["bbox"]
+    assert w <= 80.0 and e >= 80.2 and s_ <= 25.996 and n >= 26.08
+    # a short stretch is framed with room around it, never at street level
+    bare = {"basis": "osm_road", "kind": "road", "lines": [], "labels": [], "others": [], "ends": [], "ref": None}
+    tiny = M.live_map({**bare, "lines": [{"c": [[80.0, 26.0], [80.001, 26.0]], "dash": False}]}, {})
+    assert tiny["bbox"][3] - tiny["bbox"][1] >= 0.08 - 1e-9 and tiny["ref"] is None
+    assert M.live_map(bare, {}) is None

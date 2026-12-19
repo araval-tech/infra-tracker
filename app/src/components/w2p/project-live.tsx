@@ -49,11 +49,13 @@ export function ProjectLive({geometry, bbox, approximate, name, fill, className}
   );
   useMapIntent({
     camera: cam ? {bounds: cam} : 'india',
-    layers: {highways: true, metro: false, rail: false, fast: false, state: false},
+    // the works around it too, faintly: the corridor's other packages, other highways, railways, metro lines
+    layers: {highways: true, metro: true, rail: true, fast: true, state: true},
     approx: 'show',
     opening: 'none',
     map: {
       variant: 'project',
+      neighbours: true,
       selected: geometry ? {geometry, approximate} : null,
       ariaLabel: t('list.label', {label: t('project.on_map'), text: name}),
       tools,

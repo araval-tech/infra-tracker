@@ -11,7 +11,8 @@ OpenStreetMap context):
   - a share card for the link previews (1200 x 630): the same traced map beside the story's facts.
 
 plan() works out what to draw (and says why when a line is not drawn); story_pictures() draws it. A story's stored
-map (news_stories.map) may carry, besides the older keys (contract "news 2.3", docs/data-contract.md):
+map (news_stories.map) may carry, besides the older keys (contract "news 2.3", docs/data-contract.md; news 2.4 adds
+the site's live map of the same plan, live_map()):
   trace   {points [[lon, lat] ...], source, basis, url?, km?, kind "document" | "osm_road" | "osm_rail"}
   route   {kind road | rail, ref "NH 227A", ends [{name, lon?, lat?}], km, centre {name, lon, lat}?}
   places  [{name, lon, lat, kind town | station | point, sub?}]   places to name (their points given)
@@ -657,6 +658,48 @@ def share_svg(map_svg: str, *, tag: str, facts: list[tuple[str, str]], title: st
             + "</svg>")
 
 
+def live_map(plan_: dict, story: dict) -> dict | None:
+    """The same map for the site's live map (news 2.4, owner 19-Dec-2026: "can't we be drawing in actual maps so that
+    user can zoom in and all"): the lines as GeoJSON (the story's own, the road's other packages, the roads of today),
+    the places to name, the end marks, the legend and caption the picture has, and the box to frame. The site draws it
+    over its own basemap and tracked projects; the PNG stays for share cards and devices that get no live map. None
+    when there is nothing to draw."""
+    m = story.get("map") or {}
+    feats: list[dict] = []
+
+    def add(coords, **props):
+        c = [[round(p[0], 5), round(p[1], 5)] for p in coords if p and len(p) >= 2]
+        if len(c) >= 2:
+            feats.append({"type": "Feature", "properties": props, "geometry": {"type": "LineString", "coordinates": c}})
+    for t in _today(m):                     # under the story's own line, thinner, a colour each
+        for ln in t["lines"]:
+            add(ln, role="today", colour=t.get("colour") or TODAY, label=t["label"])
+    for o in plan_.get("others") or []:     # the road's other packages, grey
+        add(o, role="other", colour=OTHERS)
+    for ln in plan_.get("lines") or []:
+        add(ln["c"], role="story", colour=STORY, dash=bool(ln.get("dash")))
+    places = [{"name": lb["name"], "lon": round(lb["lon"], 5), "lat": round(lb["lat"], 5), "kind": lb.get("kind") or "town",
+               **({"sub": lb["sub"]} if lb.get("sub") else {})} for lb in plan_.get("labels") or []
+              if lb.get("lon") is not None and lb.get("lat") is not None]
+    if not feats and not places:
+        return None
+    pts = [c for f in feats if f["properties"]["role"] != "other" for c in f["geometry"]["coordinates"]]
+    pts += [[p["lon"], p["lat"]] for p in places]
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    # at least ~8 km across: a 2 km stretch is framed with its town, not at street level
+    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    hw = max((max(xs) - min(xs)) / 2, 0.04 / max(0.2, math.cos(math.radians(cy))))
+    hh = max((max(ys) - min(ys)) / 2, 0.04)
+    return {"v": 1, "kind": plan_.get("kind") or "road", "basis": plan_.get("basis"),
+            "bbox": [round(cx - hw, 4), round(cy - hh, 4), round(cx + hw, 4), round(cy + hh, 4)],
+            "lines": {"type": "FeatureCollection", "features": feats}, "places": places,
+            "ends": [{k: round(e[k], 5) for k in ("lon", "lat", "ang") if e.get(k) is not None}
+                     for e in plan_.get("ends") or []],
+            "ref": plan_.get("ref") if plan_.get("lines") else None,
+            "legend": legend_of(plan_, story), "caption": caption_of(plan_, story),
+            "credit": (m.get("credit") if _new_style(m) else None) or _what(plan_, story)}
+
+
 def story_pictures(ctx, story: dict, article: dict, pc, *, tag: str, facts: list[tuple[str, str]],
                    log=print) -> dict[str, dict]:
     """{route_map: {png, w, h, caption, lead, plan}, share: {png, w, h}} for a rail or road story, or {} when
@@ -677,7 +720,8 @@ def story_pictures(ctx, story: dict, article: dict, pc, *, tag: str, facts: list
     data, w, h = got
     # the map leads the article when it draws the route, or names the stretch's two ends
     lead = bool(p["lines"]) or sum(1 for lb in p["labels"] if lb.get("kind") != "point") >= 2
-    out = {"route_map": {"png": data, "w": w, "h": h, "caption": caption_of(p, story), "lead": lead, "plan": p}}
+    out = {"route_map": {"png": data, "w": w, "h": h, "caption": caption_of(p, story), "lead": lead, "plan": p,
+                         "live": live_map(p, story)}}
     try:
         ssvg, _w, _h = R.picture(spec_for(ctx, story, article, p, size=SHARE_MAP, legend=False, locator=False), pc)
         shot = _png(share_svg(ssvg, tag=tag, facts=facts, title=article.get("headline") or ""))

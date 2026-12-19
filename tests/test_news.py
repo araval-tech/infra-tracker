@@ -302,7 +302,7 @@ def test_export_writes_only_approved_articles(tmp_path, monkeypatch):
     assert [r["id"] for r in ix["rows"]] == ["aaa"] and ix["by_project"] == {"x": [ix["rows"][0]["slug"]]}
     full = _json.loads((tmp_path / "news" / "s" / (ix["rows"][0]["slug"] + ".json")).read_text())
     assert [s["url"] for s in full["sources"]] == ["https://sansad.in/x.pdf"]  # never a news site
-    assert full["links"] == [] and ix["by_builder"] == {} and ix["note"] == "news 2.3"
+    assert full["links"] == [] and ix["by_builder"] == {} and ix["note"] == "news 2.4"
     news_export.build(eng, ctx, tmp_path, preview_drafts=True, log=lambda *_: None)
     assert len(_json.loads((tmp_path / "news" / "index.json").read_text())["rows"]) == 2
 
@@ -736,7 +736,16 @@ def test_export_writes_the_traced_map_and_its_share_card(tmp_path, monkeypatch):
     # the link preview's card (news 2.3): its own file, named in the article, never among its pictures
     assert full["share"]["src"].startswith("data/news/img/s3-share-") and full["share"]["src"].endswith(".png")
     assert (tmp_path / "news" / "img" / full["share"]["src"].rsplit("/", 1)[1]).exists()
-    assert full["note"] == "news 2.3"
+    assert full["note"] == "news 2.4"
+    # news 2.4: the same map for the site's live map, in its own file (loaded only when a reader gets a live map)
+    live = pic["live"]
+    assert live["src"].startswith("data/news/map/s3-") and live["src"].endswith(".json")
+    plan = _json.loads((tmp_path / "news" / "map" / live["src"].rsplit("/", 1)[1]).read_text())
+    assert plan["bbox"] == live["bbox"] and plan["kind"] == "rail" and plan["basis"] == "document"
+    story_lines = [f for f in plan["lines"]["features"] if f["properties"]["role"] == "story"]
+    assert len(story_lines) == 1 and story_lines[0]["properties"]["dash"] is True   # traced from a document: dashed
+    assert plan["caption"] == pic["caption"] and plan["legend"][0]["text"].startswith("This story")
+    assert full["pictures"][1].get("live") is None                                 # the timeline has none
 
 
 def test_geocoder_reads_the_national_context(tmp_path):

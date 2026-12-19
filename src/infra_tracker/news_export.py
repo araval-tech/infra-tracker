@@ -2,7 +2,7 @@
 
     uv run tracker news export [--out app/public/data] [--preview-drafts]
 
-Writes, under <out>/news/ (contract "news 2.3", app/scripts/prepare-news.mjs reads it):
+Writes, under <out>/news/ (contract "news 2.4", app/scripts/prepare-news.mjs reads it):
   index.json        {note, generated_at, count, rows: [{id, slug, type, sector, states, date, published, headline,
                     dek, image, projects}], by_project: {project id: [slug, ...]}, by_builder: {builder slug:
                     [slug, ...]}} newest first
@@ -18,6 +18,10 @@ Writes, under <out>/news/ (contract "news 2.3", app/scripts/prepare-news.mjs rea
                     only, sized for a phone (news_maps.py; the older SVG map where the national context is not on
                     the machine), and img/<id>-share-<fingerprint>.png, the link preview's card (1200 x 630: the
                     same traced map beside the story's facts), named in the article as share {src, w, h}
+  map/<id>-<fingerprint>.json  (news 2.4) the route_map's plan for the site's live map (news_maps.live_map): the
+                    lines as GeoJSON, the places, end marks, legend, caption and the box to frame; named in the
+                    route_map picture as live {src, bbox}. The site loads it only when the reader gets a live map;
+                    the PNG stays for share cards, the low tier and pages without script
 Nothing else: a draft, a rejected or a dropped article is never written. `--preview-drafts` (a local preview only,
 never for the published bundle) writes the drafts whose last version passed its checks as if approved.
 """
@@ -34,9 +38,9 @@ from . import db, news_ai, news_links, news_preview
 from .news_detect import Ctx, LABEL, official_source
 from .news_store import headline_slug, load
 
-# 2.3: picture kind route_map (a PNG) and the article's share card. 2.2: picture kind line_map (a PNG).
-# 2.1: links in the text (news_links.py) and index.by_builder
-NOTE = "news 2.3"
+# 2.4: the route_map's live map (map/<id>-<fingerprint>.json, picture.live). 2.3: picture kind route_map (a PNG) and
+# the article's share card. 2.2: picture kind line_map (a PNG). 2.1: links in the text (news_links.py), index.by_builder
+NOTE = "news 2.4"
 PRIMARY = ("official", "court", "filing", "tracker")
 
 
@@ -62,6 +66,7 @@ def build(engine, ctx: Ctx, out_dir: Path, *, preview_drafts: bool = False, log=
     shutil.rmtree(tmp, ignore_errors=True)
     (tmp / "s").mkdir(parents=True)
     (tmp / "img").mkdir()
+    (tmp / "map").mkdir()
     rows, by_project, by_builder = [], {}, {}
     for s in stories:
         a = news_ai.latest_article(engine, s["id"])
@@ -91,7 +96,13 @@ def build(engine, ctx: Ctx, out_dir: Path, *, preview_drafts: bool = False, log=
                 (tmp / "img" / name).write_text(p["svg"], encoding="utf-8")
                 m = re.search(r'viewBox="0 0 (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)"', p["svg"])
                 w, h = (round(float(m.group(1))), round(float(m.group(2)))) if m else (1200, 640)
-            pictures.append({"kind": k, "src": f"data/news/img/{name}", "caption": p["caption"], "w": w, "h": h})
+            pic = {"kind": k, "src": f"data/news/img/{name}", "caption": p["caption"], "w": w, "h": h}
+            if p.get("live"):     # the same map, live on the site (news 2.4)
+                body = json.dumps(p["live"], ensure_ascii=False, separators=(",", ":"))
+                mname = f"{s['id']}-{hashlib.sha256(body.encode('utf-8')).hexdigest()[:10]}.json"
+                (tmp / "map" / mname).write_text(body, encoding="utf-8")
+                pic["live"] = {"src": f"data/news/map/{mname}", "bbox": p["live"]["bbox"]}
+            pictures.append(pic)
         share = None
         if (pics.get("share") or {}).get("png"):     # the link preview's card: the traced map beside the facts
             sp = pics["share"]

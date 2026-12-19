@@ -39,10 +39,10 @@ export function OverlayLive({overlay, bbox, name, legend, cards}: {overlay: Over
   );
   useMapIntent({
     camera: cam ? {bounds: cam} : 'india',
-    layers: {highways: true, metro: false, rail: false, fast: false, state: false},
+    layers: {highways: true, metro: true, rail: true, fast: true, state: true},
     approx: 'show',
     opening: 'none',
-    map: {variant: 'project', overlay, ariaLabel: t('list.label', {label: t('project.on_map'), text: name}), tools, popup: pick.popup, picked: pick.picked, ...pick.handlers, onReady: () => setReady(true), onError: () => setFailed(true)},
+    map: {variant: 'project', neighbours: true, overlay, ariaLabel: t('list.label', {label: t('project.on_map'), text: name}), tools, popup: pick.popup, picked: pick.picked, ...pick.handlers, onReady: () => setReady(true), onError: () => setFailed(true)},
   });
   return (
     <MapSlot className="proj-map w2-map">

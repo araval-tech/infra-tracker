@@ -189,6 +189,20 @@ last 90 days (`tender_status.py`). Every count of live tenders follows (index / 
 `tender_out`). Project tender history gains the outcome `bids_closed` (the closing date passed; an award, lowest bid
 or re-tender still comes first); `closed` now means the source delisted the tender before its closing date (or gave
 none). The site says "Bids closed <date>" and keeps the closing date.
+News 2.4 (2026-12-19), additive only: a `route_map` picture may carry `live` {src, bbox}, the same map for the site's
+live map (owner, 19 December 2026: "can't we be drawing in actual maps so that user can zoom in and all"):
+`news/map/<id>-<fingerprint>.json` (`news_maps.live_map`) = {v: 1, kind (road | rail), basis, bbox [w, s, e, n] (the
+box to frame, at least ~8 km across), lines (GeoJSON FeatureCollection of LineStrings; properties role story | other |
+today, colour (hex), dash (story only), label (today only)), places [{name, lon, lat, kind (town | station | end |
+point), sub?}], ends [{lon, lat, ang}] (a mark across the road at each end), ref ("NH 31D" or null), legend [{colour,
+dash?, width?, opacity?, text}], caption, credit}. The site draws it over its own basemap and the tracked projects
+and keeps the PNG for link previews, the low device tier and pages without script. A reader of 2.3 ignores `live`.
+The files carry `note: "news 2.4"`.
+Detail basemap (2026-12-19, outside the contract's numbered versions, written by `tracker basemap build`, not by the
+citizen export): `geo/detail.pmtiles` (vector tiles, zoom 5-10, about 17 MiB, at most 24 MiB) and `geo/detail.json`
+(inputs' sha256, file sha256, tiles and bytes per zoom), OpenStreetMap's roads, railways, rivers, lakes and places
+clipped to the Survey of India land (basemap.py has the layers). The site uses it when present and draws the map
+without it when not.
 News 2.3 (2026-12-19), additive only, the citizen contract's version unchanged: a rail or road news article's map is
 traced where the road or railway runs (owner, 19 December 2026: "Maps are bad", "I would prefer traced maps", "Like with
 metro guy"): picture kind `route_map`, a PNG (`news/img/<id>-route_map-<fingerprint>.png`), map only and sized for a
@@ -2102,7 +2116,8 @@ news/s/<slug>.json   row + { projects [{kind, id, href, name}], draft_preview (t
         give them) | null, paragraphs, bullets, table {columns, rows} | null}], key_facts [{label, value}],
         timeline [{date, event}], sources [{name, url, tier, date}] (official and primary documents and our own pages
         only; never a news site), sign_off {text, href}, pictures [{kind (line_map | route_map | map | estimated_map |
-        chart | timeline), src, caption, w, h}], share {src, w, h} (news 2.3; only with a route_map), size (big | small),
+        chart | timeline), src, caption, w, h, live {src, bbox} (news 2.4; route_map only)}], share {src, w, h}
+        (news 2.3; only with a route_map), size (big | small),
         links [{text, href, kind (builder | package | metro | rail | corridor), name}] (2.42) }
 news/img/<id>-<kind>-<fingerprint>.svg   the pictures, drawn by code from our own data (no photos, no map tiles); the
                      name carries a fingerprint of the content, so a redrawn picture gets a new address (read `src`,
@@ -2117,6 +2132,7 @@ news/img/<id>-<kind>-<fingerprint>.svg   the pictures, drawn by code from our ow
                      line to trace it names the places and draws none: a rail or road story's two ends are never joined
                      by a straight line (an earlier estimated_map PNG did; it is no longer written).
                      news/img/<id>-share-<fingerprint>.png (news 2.3): the article's `share` card for link previews
+news/map/<id>-<fingerprint>.json   (news 2.4) a route_map's live map: lines, places, ends, legend, caption, bbox
 ```
 
 `links` (2.42, `news_links.py`): the first mention, in reading order (lede, key facts' values, then each section's

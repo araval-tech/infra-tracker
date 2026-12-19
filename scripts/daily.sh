@@ -51,6 +51,9 @@
 #                              translated and judged by headless Claude Code first (capped; no model API call;
 #                              name_i18n.py, i18n_cc.py)
 #   4a. tracker news export   the news articles the owner approved, into the citizen export (drafts never)
+#   4a'. tracker basemap build the detail basemap under the site's map (OpenStreetMap roads, railways, water, towns:
+#                              basemap.py, app/public/data/geo/detail.pmtiles), made again only when the national
+#                              context, the Survey of India land or the rules changed; it travels in the data bundle
 #   5. publish + deploy        the citizen data as a bundle on the GitHub release data-latest (scripts/publish-data.sh),
 #                              then the deploy workflow (.github/workflows/deploy.yml) builds master with it and deploys;
 #                              this job waits for it, then IndexNow. The site is never built or deployed here: if
@@ -262,6 +265,11 @@ step citizen "$UV" run --frozen tracker citizen-export --out app/public/data \
 # 4a. news: only the articles the owner approved (`tracker news approve`) go into the export, with their pictures
 #     (news_export.py; contract "news 2.0", app/scripts/prepare-news.mjs). Drafts are never written here. Exits 0.
 step news-export "$UV" run --frozen tracker news export
+# 4a'. the detail basemap (basemap.py): returns at once unless the national OpenStreetMap context (refreshed by hand:
+#     tracker corridors national-context <extract>), the Survey of India land or its rules changed; then about a
+#     minute (tippecanoe: the binary or the docker image). No context or no tippecanoe on this machine: a note, exit 0,
+#     and the bundle keeps the file it has (the site draws its map without one)
+step basemap "$UV" run --frozen --group geo tracker basemap build --if-changed
 # 4b. data-gap audit, report only (read-only on the DB, no fetching): data/audit/<date>.json + .md
 step audit "$UV" run --frozen tracker audit run
 # 5. The site. Built and deployed only by GitHub Actions (.github/workflows/deploy.yml, docs/deploy.md) from master and

@@ -596,10 +596,13 @@ export function TransitMap({data, bbox, name, legend, cards, stations, highways 
 
   useMapIntent({
     camera: target ? {bounds: target} : 'india',
-    layers: {highways},
+    // rail pages: the works around the line too, faintly (highways, other railways, metro lines, state roads);
+    // metro pages keep to their city's own drawn lines
+    layers: highways ? {highways: true, metro: true, rail: true, fast: true, state: true} : {highways},
     opening: 'none',
     map: {
       variant: 'project',
+      neighbours: highways,
       overlay,
       overlayHover: hover,
       popup: pick.popup,

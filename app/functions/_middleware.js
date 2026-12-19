@@ -1,4 +1,4 @@
-// Runs only on the paths listed in public/_routes.json: the R2 files (BLOB below), the two .pmtiles files (Range),
+// Runs only on the paths listed in public/_routes.json: the R2 files (BLOB below), the .pmtiles files (Range),
 // the translated pages (the lost-copy redirect at the end) and /api/*. Every other request is a static file that
 // Pages serves without a Function, so it does not count against the free plan's 100,000 Functions requests a day
 // (before 03-Dec-2026 this ran on every request and came near that limit; docs/deploy.md). Something new here that

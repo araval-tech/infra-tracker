@@ -1096,6 +1096,37 @@ def _ctx_key(path: Path | None = None) -> str | None:
     return hashlib.sha256(p.read_bytes()).hexdigest()[:24]
 
 
+# The drawing processes, by memory (19 December 2026: 8 forked workers under a 5.9 GB export ran the 14 GB server out
+# of memory). With the parent's objects frozen out of the collector (gc.freeze in attach), a worker writes only what it
+# builds and the pages of the context it reads: measured on a 2.9 GB parent, 4 workers, real cards, 380-540 MB a
+# worker for a few dozen pictures each, 850 MB at the most over two thousand (every object of the context touched and
+# every grid layer built: 384 MB). Without the freeze each worker copied 1.5-1.7 GB of the 2.9 GB, about half the parent.
+WORKER_MB = 1536     # one worker: the most measured (850 MB) with headroom
+PARENT_MB = 2048     # left free for the export itself while the workers draw (it pickles the cards it sends them)
+
+
+def _mem_available_mb(path: str = "/proc/meminfo") -> int | None:
+    """MemAvailable in MB, or None where there is no /proc/meminfo (not Linux)"""
+    try:
+        with open(path, encoding="ascii") as f:
+            for line in f:
+                if line.startswith("MemAvailable:"):
+                    return int(line.split()[1]) // 1024
+    except (OSError, ValueError, IndexError):
+        return None
+    return None
+
+
+def _pool_size(workers: int, jobs: int, available_mb: int | None) -> int:
+    """How many processes draw `jobs` pictures: one per 20 pictures, at most `workers` and 8, and as many as
+    `available_mb` holds after the parent's share; 1 (in the parent, one after another) when fewer than 2 fit.
+    Unknown memory (not Linux): by the count alone."""
+    procs = max(1, min(workers, 8, jobs // 20 or 1))
+    if available_mb is not None:
+        procs = min(procs, (available_mb - PARENT_MB) // WORKER_MB)
+    return procs if procs >= 2 else 1
+
+
 def attach(files: dict, *, context_path: Path | None = None, workers: int = 12, only: set[str] | None = None,
            log=print) -> dict:
     """The export step: a picture for every highway package, corridor and rail card in `files` that can be drawn.
@@ -1173,15 +1204,27 @@ def attach(files: dict, *, context_path: Path | None = None, workers: int = 12, 
         #    picture of the country, seconds for a day's changes)
         work = [(card, key, spec) for card, _rel, _b, key, spec in todo]
         results: dict[str, tuple] = {}
-        procs = max(1, min(workers, 8, len(work) // 20 or 1))
+        available = _mem_available_mb()
+        procs = _pool_size(workers, len(work), available)
+        log(f"pictures: drawing {len(work)} in {procs} process{'es' if procs > 1 else ''} "
+            f"(MemAvailable {f'{available} MB' if available is not None else 'unknown'})")
         if procs > 1:
+            import gc
             import multiprocessing as mp
             from concurrent.futures import ProcessPoolExecutor
-            with ProcessPoolExecutor(max_workers=procs, mp_context=mp.get_context("fork")) as pp:
-                for n, res in enumerate(pp.map(_draw_job, work, chunksize=8)):
-                    results[res[0]] = res
-                    if n and n % 500 == 0:
-                        log(f"pictures: {n} of {len(work)} drawn, {time.monotonic() - t0:.0f} s")
+            # the workers share the parent's pages until one side writes to them: a collection that walks the
+            # parent's objects writes to every one, and each worker would copy the whole export (the freeze keeps
+            # the collector, in the workers and in the parent, off everything made before the fork)
+            gc.collect()
+            gc.freeze()
+            try:
+                with ProcessPoolExecutor(max_workers=procs, mp_context=mp.get_context("fork")) as pp:
+                    for n, res in enumerate(pp.map(_draw_job, work, chunksize=8)):
+                        results[res[0]] = res
+                        if n and n % 500 == 0:
+                            log(f"pictures: {n} of {len(work)} drawn, {time.monotonic() - t0:.0f} s")
+            finally:
+                gc.unfreeze()
         else:
             for job in work:
                 res = _draw_job(job)

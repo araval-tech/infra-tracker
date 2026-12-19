@@ -263,6 +263,97 @@ def test_attach_in_the_export_and_the_cache(tmp_path, monkeypatch):
     assert "picture" not in files3["projects/nhai-a.json"]
 
 
+# ---------------------------------------------------------------------- drawing processes by memory (OOM, 19 Dec 2026)
+def test_pool_size_by_memory():
+    W, P = RP.WORKER_MB, RP.PARENT_MB
+    # plenty: by the count, as before (one process per 20 pictures, at most `workers` and 8)
+    assert RP._pool_size(12, 4000, 64_000) == 8
+    assert RP._pool_size(12, 60, 64_000) == 3
+    assert RP._pool_size(2, 4000, 64_000) == 2
+    assert RP._pool_size(12, 30, 64_000) == 1
+    # tight: as many as fit after the parent's share
+    assert RP._pool_size(12, 4000, P + 3 * W + W // 2) == 3
+    assert RP._pool_size(12, 4000, P + 2 * W) == 2
+    # too little for two: drawn in the parent, one after another
+    assert RP._pool_size(12, 4000, P + 2 * W - 1) == 1
+    assert RP._pool_size(12, 4000, P + W) == 1
+    assert RP._pool_size(12, 4000, P // 2) == 1
+    assert RP._pool_size(12, 4000, 0) == 1
+    # memory unknown (not Linux): by the count alone
+    assert RP._pool_size(12, 4000, None) == 8
+
+
+def test_mem_available_from_proc_meminfo(tmp_path):
+    f = tmp_path / "meminfo"
+    f.write_text("MemTotal:       14680064 kB\nMemFree:          524288 kB\nMemAvailable:    8388608 kB\n")
+    assert RP._mem_available_mb(str(f)) == 8192
+    f.write_text("MemTotal:       14680064 kB\n")
+    assert RP._mem_available_mb(str(f)) is None
+    assert RP._mem_available_mb(str(tmp_path / "missing")) is None
+
+
+def test_attach_forks_with_the_collector_frozen_and_only_when_memory_allows(tmp_path, monkeypatch):
+    import concurrent.futures
+    import gc
+    ctx_path = _context(tmp_path)
+    monkeypatch.setattr(RP, "CACHE_DIR", tmp_path / "cache")
+    from infra_tracker import corridor_pictures
+    monkeypatch.setattr(corridor_pictures, "svg_to_png", _fake_png)
+    seen = {}
+
+    class Pool:     # the process pool, in this process: what attach asked of it, and the collector while it ran
+        def __init__(self, max_workers, mp_context):
+            seen["procs"] = max_workers
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def map(self, fn, jobs, chunksize=1):
+            seen["frozen"] = gc.get_freeze_count()
+            if seen.get("fail"):
+                raise RuntimeError("a worker died")
+            return map(fn, jobs)
+    monkeypatch.setattr(concurrent.futures, "ProcessPoolExecutor", Pool)
+
+    def files():
+        a, b, cor = _corridor()
+        out = {"projects/nhai-a.json": a, "projects/nhai-b.json": b, "projects/corridor-road.json": cor,
+               "rail/projects/rail-x-alpha-charlie-doubling.json": {"id": "rail-x-alpha-charlie-doubling",
+                                                                    "name": "Alpha – Charlie doubling",
+                                                                    "facts": {"kind": "doubling", "length_km": 20}}}
+        for i in range(40):     # 40 more to draw: enough for two processes
+            out[f"rail/projects/rail-x-bypass-{i}.json"] = {"id": f"rail-x-bypass-{i}", "name": f"Bypass line {i}"}
+        return out
+
+    # plenty of memory: two processes, the parent's objects frozen while they draw, thawed after
+    lines = []
+    monkeypatch.setattr(RP, "_mem_available_mb", lambda: 64_000)
+    f1 = files()
+    stats = RP.attach(f1, context_path=ctx_path, workers=2, log=lines.append)
+    assert seen["procs"] == 2 and seen["frozen"] > 0 and gc.get_freeze_count() == 0
+    assert "pictures: drawing 44 in 2 processes (MemAvailable 64000 MB)" in lines
+    assert stats["drawn"] == 4 and stats["no_route"] == 40
+    # too little for two: drawn in the parent, the same pictures
+    seen.clear()
+    lines.clear()
+    monkeypatch.setattr(RP, "CACHE_DIR", tmp_path / "cache2")
+    monkeypatch.setattr(RP, "_mem_available_mb", lambda: RP.PARENT_MB + RP.WORKER_MB)
+    f2 = files()
+    assert RP.attach(f2, context_path=ctx_path, workers=2, log=lines.append) == stats
+    assert seen == {} and f"pictures: drawing 44 in 1 process (MemAvailable {RP.PARENT_MB + RP.WORKER_MB} MB)" in lines
+    assert all(f2[k] == f1[k] for k in f1 if k.endswith(RP.EXT)) and sum(k.endswith(RP.EXT) for k in f1) == 4
+    # a pool that fails still thaws the collector
+    monkeypatch.setattr(RP, "CACHE_DIR", tmp_path / "cache3")
+    monkeypatch.setattr(RP, "_mem_available_mb", lambda: 64_000)
+    seen["fail"] = True
+    with pytest.raises(RuntimeError):
+        RP.attach(files(), context_path=ctx_path, workers=2, log=lambda m: None)
+    assert seen["frozen"] > 0 and gc.get_freeze_count() == 0
+
+
 def _webp(dest, w=3, h=2):
     from PIL import Image
     Image.new("RGB", (w, h), "#ffffff").save(dest, "WEBP", quality=85, method=6)

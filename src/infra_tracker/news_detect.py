@@ -555,6 +555,19 @@ def _tender_common(ctx: Ctx, r: dict, d: dict) -> tuple[list[str], list[dict]]:
     return lines, items
 
 
+def _tender_map(ctx: Ctx, r: dict, geoms: list, st: list[str]) -> dict:
+    """The map of a one-tender story: its project's line; with no line, the district town's point and, when the title
+    names its stretch ("from Dhulawat (HORC station) to New Tauru"), the two ends for an estimated map, looked up
+    when the pictures are drawn (as d_bids_closed does for its packages; news_preview.pictures)."""
+    mp = map_for(geoms, kind="tender", states=st, points=[] if any(geoms) else _tender_point(ctx, r))
+    if not any(geoms):
+        ends = stretch_ends(_title(r)) or stretch_ends(clean(r.get("title"), 300))
+        if ends and not any(NM.MARKER in e for e in ends):
+            mp["segments"] = [{"label": "", "a": ends[0], "b": ends[1]}]
+            mp["estimated"] = True
+    return mp
+
+
 def d_tenders(ctx: Ctx) -> list[Story]:
     out = []
     d_ = ctx.d
@@ -612,8 +625,7 @@ def d_tenders(ctx: Ctx) -> list[Story]:
             event_date=pub, items=items, lines=lines, sources=[src],
             panel=[k for k in ("tender_value", "bids_due", "agency") if any(i["k"] == k for i in items)][:3],
             projects=projects, tender={"id": r["id"], "href": f"/tenders/t/?id={r['id']}", "title": _title(r)},
-            map=map_for(geoms, kind="tender", states=st, points=[] if any(geoms) else _tender_point(ctx, r)),
-            weight=WEIGHT["tender"] + min(3.0, (value or 0) / 1e10)))
+            map=_tender_map(ctx, r, geoms, st), weight=WEIGHT["tender"] + min(3.0, (value or 0) / 1e10)))
     return out
 
 
@@ -675,8 +687,7 @@ def d_extensions(ctx: Ctx) -> list[Story]:
             states=st, event_date=on, items=items, lines=lines, sources=[src],
             panel=["extensions", "bids_due", "tender_value" if value else "bids_due_first"],
             projects=projects, tender={"id": r["id"], "href": f"/tenders/t/?id={r['id']}", "title": _title(r)},
-            map=map_for(geoms, kind="tender", states=st, points=[] if any(geoms) else _tender_point(ctx, r)),
-            weight=WEIGHT["tender_extended"] + min(2.0, n / 5)))
+            map=_tender_map(ctx, r, geoms, st), weight=WEIGHT["tender_extended"] + min(2.0, n / 5)))
     return out
 
 

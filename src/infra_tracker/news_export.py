@@ -13,7 +13,9 @@ Writes, under <out>/news/ (contract "news 2.2", app/scripts/prepare-news.mjs rea
                     each builder, package, line or corridor with a page of ours, news_links.py)
   img/<id>-<kind>-<fingerprint>.svg  the article's pictures, drawn by news_pictures.py from our own data (the name
                     carries a fingerprint of the content); img/<id>-line_map-<fingerprint>.png (news 2.2) the
-                    style-v2 map of a metro story's drawn lines, as the line pages show it
+                    style-v2 map of a metro story's drawn lines, as the line pages show it; a rail or road story's
+                    img/<id>-estimated_map-<fingerprint>.png, its stretch in the style of the rail and highway pages
+                    (route_pictures.py; the SVG where the national context is not on the machine)
 Nothing else: a draft, a rejected or a dropped article is never written. `--preview-drafts` (a local preview only,
 never for the published bundle) writes the drafts whose last version passed its checks as if approved.
 """
@@ -65,8 +67,8 @@ def build(engine, ctx: Ctx, out_dir: Path, *, preview_drafts: bool = False, log=
         art = a["article"]
         slug = s.get("slug") or ((str(s.get("event_date") or "")[:10] + "-" + headline_slug(art["headline"])).strip("-"))
         pics = news_preview.pictures(ctx, engine, s, art, log=log)
-        # a style-v2 line map leads when there is one (news_preview.pictures); else the writer's choice
-        hero = "line_map" if "line_map" in pics else (art.get("picture") or {}).get("kind")
+        # a style-v2 map leads when there is one (news_preview.hero_of); else the writer's choice
+        hero = news_preview.hero_of(pics, art)
         order = ([hero] if hero in pics else []) + [k for k in ("line_map", "map", "estimated_map", "chart", "timeline")
                                                      if k in pics and k != hero]
         pictures = []

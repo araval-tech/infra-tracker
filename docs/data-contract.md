@@ -2101,7 +2101,10 @@ news/s/<slug>.json   row + { projects [{kind, id, href, name}], draft_preview (t
 news/img/<id>-<kind>-<fingerprint>.svg   the pictures, drawn by code from our own data (no photos, no map tiles); the
                      name carries a fingerprint of the content, so a redrawn picture gets a new address (read `src`,
                      never build the name); 2.43: news/img/<id>-line_map-<fingerprint>.png, the style-v2 map of the story's drawn metro lines (our own
-                     drawing on OpenStreetMap data, as the line pages show it)
+                     drawing on OpenStreetMap data, as the line pages show it); a rail or road story's estimated_map
+                     may be a PNG too (19 December 2026, same contract): news/img/<id>-estimated_map-<fingerprint>.png,
+                     a straight dashed line between the two ends of its stretch in the style of the rail and highway
+                     project pictures (route_pictures.py over the national OpenStreetMap context; read `src`)
 ```
 
 `links` (2.42, `news_links.py`): the first mention, in reading order (lede, key facts' values, then each section's

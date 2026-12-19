@@ -12,6 +12,7 @@ from __future__ import annotations
 import base64
 import html
 import json
+import math
 import re
 from datetime import date
 from pathlib import Path
@@ -130,7 +131,9 @@ def pictures(ctx: Ctx, engine, story: dict, article: dict, *, log=print) -> dict
     """{kind: {svg | png, caption, w?, h?}} for the story: line_map / map / estimated_map / chart / timeline (what the
     data allows). line_map, a metro story whose lines are drawn (data/corridors/), is the style-v2 map the line pages
     show (corridor_style2.story_picture, a PNG) and takes the place of the older map and estimated_map (owner,
-    10-Dec-2026: "why is this old map")."""
+    10-Dec-2026: "why is this old map"). A rail or road story's estimated_map is a PNG too, in the style-v2 regional
+    style of the rail and highway project pages (_route_map), when the national OpenStreetMap context is on the
+    machine; else, and for a metro story, the older SVG over the city's metro lines."""
     out: dict[str, dict] = {}
     lm = _line_map(ctx, story, article)
     if lm:
@@ -222,8 +225,8 @@ def pictures(ctx: Ctx, engine, story: dict, article: dict, *, log=print) -> dict
             x0, y0, x1, y1 = P.bbox_of(city_lines)
             area = (round(y0 - 0.12, 3), round(x0 - 0.15, 3), round(y1 + 0.12, 3), round(x1 + 0.15, 3))
             stations = [p for p in pts if x0 - 0.02 <= p[0] <= x1 + 0.02 and y0 - 0.02 <= p[1] <= y1 + 0.02]
-        else:
-            area = (6.5, 68.0, 37.2, 97.5)
+        else:  # the story's states (a village name recurs across the country), else India
+            area = _states_area(ex, story.get("states") or []) or (6.5, 68.0, 37.2, 97.5)
         # an end that already carries its point (pa / pb, [lon, lat]: a story stored by hand, e.g. a port that the
         # geocoder's places do not hold) is used as it is; the others are looked up
         given = {s[k]: {"lon": s[p][0], "lat": s[p][1], "how": "given", "matched": s[k]}
@@ -238,12 +241,19 @@ def pictures(ctx: Ctx, engine, story: dict, article: dict, *, log=print) -> dict
         if not drawn:  # one end alone is no map
             log(f"preview: no estimated map for {story['id']} (no stretch with both ends found: {', '.join(missing)})")
         else:
-            svg = P.estimated_map(export_dir=ex, segments=segments, tag=tag, facts=facts, title=title,
-                                  context_lines=city_lines, stations=stations, legend=m.get("legend"))
             # a story whose ends do not come from tenders (an announced route, say) says where they come from itself
             cap = m.get("caption") or (f"Approximate route from the tenders' stretch names, not the official alignment"
                                        + (f" ({len(drawn)} of {len(segs)} packages)." if len(drawn) < len(segs) else "."))
-            out["estimated_map"] = {"svg": svg, "caption": cap, "found": found}
+            rm = None if city_lines or story.get("sector") == "metro" else \
+                _route_map(ctx, story, segments, found, m, tag, title, log=log)
+            if rm:
+                if not m.get("caption"):
+                    cap += " Map data © OpenStreetMap contributors."
+                out["estimated_map"] = {**rm, "caption": cap, "found": found}
+            else:
+                svg = P.estimated_map(export_dir=ex, segments=segments, tag=tag, facts=facts, title=title,
+                                      context_lines=city_lines, stations=stations, legend=m.get("legend"))
+                out["estimated_map"] = {"svg": svg, "caption": cap, "found": found}
     ch = (story["facts"].get("chart") or {})
     if ch.get("bars"):
         out["chart"] = {"svg": P.chart(ch["bars"], title=ch["title"], unit=ch["unit"], total=ch.get("total")),
@@ -256,6 +266,83 @@ def pictures(ctx: Ctx, engine, story: dict, article: dict, *, log=print) -> dict
 
 
 _PKG_REF = re.compile(r"^(.+?) tender reference:", re.I)
+DEFAULT_LEGEND = "Approximate route from the tender’s stretch names, not the official alignment"
+END_CREDIT = {"given": "the story's sources", "GeoNames": "GeoNames (CC BY 4.0)"}
+
+
+def _states_area(export_dir: str, states: list[str], pad: float = 0.3) -> tuple | None:
+    """(south, west, north, east) around the states' outlines (geo/states.geojson, by slug), or None."""
+    pts = [p for f in P._geo(export_dir, "geo/states.geojson") if (f.get("properties") or {}).get("slug") in states
+           for ring in P.lines_of(f.get("geometry")) for p in ring]
+    if not pts:
+        return None
+    x0, y0, x1, y1 = P.bbox_of([pts])
+    return round(y0 - pad, 3), round(x0 - pad, 3), round(y1 + pad, 3), round(x1 + pad, 3)
+
+
+def _national_context():
+    """The national OpenStreetMap context (picture_context.py), or None when it has not been made on this machine."""
+    from . import picture_context
+    return picture_context.load()
+
+
+def _route_map(ctx: Ctx, story: dict, segments: list[dict], found: dict, m: dict, tag: str, headline: str, *,
+               log=print) -> dict | None:
+    """A rail or road story's estimated stretches in the style-v2 regional style of the rail and highway project
+    pages (route_pictures.picture over the national OpenStreetMap context): a straight dashed line between each
+    stretch's two ends, a rail stretch's ends as stations, a road's as end marks, its number on each when the story
+    has several. {png, w, h}, or None with no national context or no SVG renderer on the machine (the older SVG
+    estimated map stands in). The story's map may carry its own title, sub and credit for the picture."""
+    from . import corridor_style2 as S2, route_pictures as R
+    drawn = [s for s in segments if s.get("pa") and s.get("pb")]
+    pc = _national_context() if drawn else None
+    if pc is None:
+        return None
+    rail = story.get("sector") == "rail"
+    col = R.RAIL if rail else R.HW
+    own, stations, ends, seen = [], [], [], set()
+    for s in drawn:
+        a, b = [round(float(x), 5) for x in s["pa"][:2]], [round(float(x), 5) for x in s["pb"][:2]]
+        mid = [round((a[0] + b[0]) / 2, 5), round((a[1] + b[1]) / 2, 5)]    # a number sits half-way
+        own.append({"c": [a, mid, b], "dash": True, "label": (s.get("label") or None) if len(drawn) > 1 else None})
+        k = math.cos(math.radians((a[1] + b[1]) / 2))
+        for nm, p, q in ((s["a"], a, b), (s["b"], b, a)):
+            if (nm, tuple(p)) in seen:
+                continue
+            seen.add((nm, tuple(p)))
+            if rail:
+                stations.append({"name": nm, "lon": p[0], "lat": p[1], "end": True})
+            else:
+                ends.append({"lon": p[0], "lat": p[1], "label": nm,
+                             "ang": round(math.atan2(q[1] - p[1], (q[0] - p[0]) * k), 3)})
+    if m.get("title"):
+        title = m["title"]
+    elif len(drawn) == 1:
+        title = f"{drawn[0]['a']} – {drawn[0]['b']}"
+    else:
+        title = headline
+    title = R._clip_title(title)
+    sub = m.get("sub") or tag
+    hows = [END_CREDIT.get(f["how"], "OpenStreetMap" if "OpenStreetMap" in f["how"] else f["how"])
+            for nm in dict.fromkeys(n for s in drawn for n in (s["a"], s["b"])) if (f := found.get(nm))]
+    credit = m.get("credit") or "end points: " + ", ".join(dict.fromkeys(hows))
+    spec = {"kind": "rail" if rail else "road", "id": f"news-{story.get('id')}", "title": title, "sub": sub,
+            "colour": col, "own": own, "others": [], "stations": stations, "ends": ends, "ticks": [], "own_nh": [],
+            "lang": R.lang_for([ctx.state_name(x) for x in story.get("states") or []]), "credit": credit,
+            "legend": [{"colour": col, "dash": True, "text": m.get("legend") or DEFAULT_LEGEND}],
+            "chip_w": max(R._tw(title, 16, True), R._tw(sub, 13)) + 44}
+    try:
+        svg, w, h = R.picture(spec, pc)
+    except Exception as exc:  # noqa: BLE001 - a picture is never worth a failed export: the older map stands in
+        log(f"preview: no regional map for {story.get('id')} ({type(exc).__name__}: {exc})")
+        return None
+    import hashlib
+    key = hashlib.sha256(svg.encode("utf-8")).hexdigest()[:32]
+    S2.CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    png = S2.CACHE_DIR / f"{key}.png"
+    if not png.exists() and not S2.to_png(svg, png):
+        return None
+    return {"png": png.read_bytes(), "w": w, "h": h}
 
 
 def _line_map(ctx: Ctx, story: dict, article: dict) -> dict | None:
@@ -287,6 +374,18 @@ def _system_name(ctx: Ctx, story: dict) -> str | None:
     return None
 
 
+def hero_of(pics: dict, article: dict) -> str | None:
+    """The picture an article leads with: a style-v2 map when there is one (owner, 10-Dec-2026: "why is this old
+    map"), a metro story's line_map or a rail or road story's estimated_map drawn as a PNG (the writer may have chosen
+    another picture when no map could be drawn yet); else the writer's choice."""
+    if "line_map" in pics:
+        return "line_map"
+    if (pics.get("estimated_map") or {}).get("png"):
+        return "estimated_map"
+    k = (article.get("picture") or {}).get("kind")
+    return k if k in pics else None
+
+
 def figure(p: dict) -> str:
     """One picture for the review page: an SVG inline, a PNG as a data URI."""
     if p.get("png"):
@@ -313,7 +412,8 @@ def article_html(story: dict, row: dict, research: dict | None, pics: dict, *, a
     kick = " · ".join(x for x in (SECTOR.get(story["sector"]), LABEL.get(story["type"]),
                                   ", ".join(s.replace("-", " ").title() for s in story.get("states") or [])) if x)
     hero_kind = (a.get("picture") or {}).get("kind")
-    order = ["line_map"] if "line_map" in pics else [hero_kind] if hero_kind in pics else []
+    lead = hero_of(pics, a)
+    order = [lead] if lead else []
     order += [k for k in ("estimated_map", "map", "chart") if k in pics and k not in order]
     hero = order[0] if order else None
     out = [f'<article id="{esc(story["id"]) if anchor else ""}">']

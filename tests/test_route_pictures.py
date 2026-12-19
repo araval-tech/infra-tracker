@@ -112,6 +112,24 @@ def test_rail_route_along_the_railway(tmp_path):
 
 
 # ---------------------------------------------------------------------------------------------- highway pictures
+def test_one_place_mapped_twice_is_labelled_once():
+    """OpenStreetMap maps Tauru twice, as Tauru and Taoru 800 m apart (19-Dec-2026): one label; two villages whose
+    names differ by a last vowel (Rampur, Rampura) are two places."""
+    assert RP.same_spelling("Tauru", "Taoru") and RP.same_spelling("Swaroopganj", "Swarupganj")
+    assert not RP.same_spelling("Rampur", "Rampura") and not RP.same_spelling("Kheri", "Khera")
+    assert not RP.same_spelling("Tira", "Tauru") and not RP.same_spelling("Sohna", "Sona")
+    ctx = PC.Context({"places": [["Tauru", 1, round(76.9506 * E5), round(28.2109 * E5), {}],
+                                 ["Taoru", 1, round(76.9447 * E5), round(28.2041 * E5), {}],
+                                 ["Rampur", 3, round(76.985 * E5), round(28.222 * E5), {}],
+                                 ["Rampura", 3, round(76.990 * E5), round(28.214 * E5), {}]]})
+    spec = {"kind": "rail", "id": "t", "title": "A – B", "sub": None, "colour": RP.RAIL, "others": [], "own_nh": [],
+            "own": [{"c": [[76.9772, 28.2339], [76.97, 28.2012]], "dash": True}], "stations": [], "lang": None,
+            "credit": "test", "legend": [], "chip_w": 80}
+    svg, _w, _h = RP.picture(spec, ctx)
+    assert (">TAURU<" in svg) != (">TAORU<" in svg)
+    assert ">Rampur<" in svg and ">Rampura<" in svg
+
+
 def test_chainage_and_road_numbers():
     assert RP.chainage_ends("Delhi-Vadodara (Pkg-01) (Ch. 0+000 to Ch. 18+461) [Sohna road]") == (0.0, 18.461)
     assert RP.chainage_ends("from Km 12.300 to Km 45.600") == (12.3, 45.6)

@@ -144,6 +144,22 @@ def nh_label(ref: str) -> list[str]:
     return out
 
 
+SAME_PLACE_KM = 2.0     # two labels of near-identical spelling closer than this are one place mapped twice
+
+
+def same_spelling(a: str, b: str) -> bool:
+    """Two spellings of one name ('Tauru' / 'Taoru', 'Swaroopganj' / 'Swarupganj'): the same consonants, the same
+    first and last letter (a last vowel makes another name: Rampur / Rampura, Kheri / Khera) and at most about one
+    letter in five different."""
+    from difflib import SequenceMatcher
+    ka, kb = re.sub(r"[^a-z]", "", a.lower()), re.sub(r"[^a-z]", "", b.lower())
+    if ka == kb:
+        return True
+    if min(len(ka), len(kb)) < 4 or ka[0] != kb[0] or ka[-1] != kb[-1] or skeleton(ka) != skeleton(kb):
+        return False
+    return SequenceMatcher(None, ka, kb).ratio() >= 0.8
+
+
 def lang_for(states: list[str]) -> str | None:
     for s in states or []:
         if s in STATE_LANG:
@@ -460,10 +476,14 @@ def picture(spec: dict, ctx) -> tuple[str, int, int]:
         if rank == 3 and d > 300:
             continue
         cand.append(((min(rank, 2) if rank < 3 else 3, d if rank else 0), nm, rank, x, y, loc))
+    placed: list[tuple[str, float, float]] = []
     for _key, nm, rank, x, y, loc in sorted(cand, key=lambda c: c[0]):
         if places_left <= 0 or nm.lower() in seen:
             continue
         if rank == 3 and villages_left <= 0:
+            continue
+        # one place mapped twice under two spellings (Tauru and Taoru, 800 m apart): its first label only
+        if any(math.dist((x, y), (x2, y2)) * kmpp <= SAME_PLACE_KM and same_spelling(nm, n2) for n2, x2, y2 in placed):
             continue
         r = {0: 4.6, 1: 3.6, 2: 2.6, 3: 2.4}[rank]
         if not lab.free((x - r, y - r, x + r, y + r)):
@@ -477,6 +497,7 @@ def picture(spec: dict, ctx) -> tuple[str, int, int]:
             lab.boxes.pop()
             continue
         seen.add(nm.lower())
+        placed.append((nm, x, y))
         dots.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{"#fff" if rank <= 1 else C["place"]}" '
                     f'stroke="{C["ink"] if rank <= 1 else "#fff"}" stroke-width="{1.8 if rank <= 1 else 1}"/>')
         names.append(t)

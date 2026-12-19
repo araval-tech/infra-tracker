@@ -6,19 +6,23 @@ looked up, in this order, and the first good answer is used:
   cache     every earlier answer (table geocode_cache): a name is asked of a service once
             (never Nominatim: its robots.txt disallows /search for every agent, checked 09-Dec-2026; nor Wikidata or
             the GeoNames download server, which disallow automated use too)
+  context   the national OpenStreetMap extract on this machine (picture_context.py, data/osm/national/context.json.gz):
+            its towns, villages and suburbs, and its railway stations by any of their names; a name that several
+            places far apart carry in the area is left to the next step rather than guessed
   overpass  OpenStreetMap via a public Overpass instance whose robots.txt allows it (config/news.toml [geocode]
             overpass, else OVERPASS): one query per area for all the names still missing, places and named junctions
-            first
+            first; the last step (on 19-Dec-2026 both instances answered an error page: their database was down)
 A name variant drops the words a tender adds to a place ("Dead End", "North", "West", "Circle", "Sports Complex"),
-and a spelling variant is tried (Sawarkar / Savarkar). An answer is used only when its own name is the place's name
-(not a shop or a building that contains it) and it lies in the area searched. A name not found is reported, and the
-map leaves that end off and says so (news_pictures.py).
+and a spelling variant is tried (Sawarkar / Savarkar, Tauru / Taoru). An answer is used only when its own name is
+the place's name (not a shop or a building that contains it) and it lies in the area searched. A name not found is
+reported, and the map leaves that end off and says so (news_pictures.py).
 Data from OpenStreetMap © OpenStreetMap contributors (ODbL); GeoNames (CC BY 4.0).
 """
 from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 import unicodedata
 from pathlib import Path
@@ -33,7 +37,11 @@ PLACE_KINDS = {"suburb", "neighbourhood", "quarter", "village", "hamlet", "local
 JUNCTION_WORDS = ("circle", "chowk", "chowkdi", "chokdi", "char rasta", "cross road", "crossroads", "junction")
 SUFFIXES = ("dead end", "metro station", "station", "north", "south", "east", "west", "circle", "gam", "sports complex",
             "complex", "chowk", "junction", "cross roads", "char rasta")
-SPELLINGS = (("sawarkar", "savarkar"), ("savarkar", "sawarkar"), ("faisal", "faisal"), ("nagar", " nagar"))
+SPELLINGS = (("sawarkar", "savarkar"), ("savarkar", "sawarkar"), ("faisal", "faisal"), ("nagar", " nagar"),
+             ("tauru", "taoru"), ("taoru", "tauru"))
+CONTEXT_HOW = "OpenStreetMap (national extract)"
+CONTEXT_KIND = {0: "city", 1: "town", 2: "suburb", 3: "village"}
+SAME_PLACE_KM = 3.0  # answers of one name closer than this are one place (a village's node and its station, say)
 
 
 def norm(s: str | None) -> str:
@@ -129,6 +137,43 @@ def _good(answer: dict, variant: str, area: tuple) -> bool:
     return False
 
 
+# ------------------------------------------------------------------------------------------------ the national extract
+def _km(a: dict, b: dict) -> float:
+    k = math.cos(math.radians((a["lat"] + b["lat"]) / 2))
+    return math.hypot((a["lon"] - b["lon"]) * k, a["lat"] - b["lat"]) * 111.2
+
+
+def context_points(pc, area: tuple) -> dict[str, list[dict]]:
+    """{normalized name: [{name, lon, lat, kind, rank}]}: the national context's places (any rank) and railway
+    stations (their name and every other name OpenStreetMap gives them) inside the area (south, west, north, east)."""
+    from .picture_context import E5
+    s, w, n, e = area
+    box = (w, s, e, n)
+    out: dict[str, list[dict]] = {}
+    for nm, rank, lon, lat, _loc in pc.places_in(box):
+        out.setdefault(norm(nm), []).append({"name": nm, "lon": lon, "lat": lat, "kind": CONTEXT_KIND.get(rank, "place"),
+                                             "rank": rank})
+    for st in pc.stations_in(box):
+        nm, alts = st[0], st[1]
+        for a in dict.fromkeys([nm, *(alts or "").split("|")]):
+            if a:
+                out.setdefault(norm(a), []).append({"name": a, "lon": st[3] / E5, "lat": st[4] / E5,
+                                                    "kind": st[5] or "station", "rank": 1})
+    return out
+
+
+def context_pick(cands: list[dict]) -> dict | None:
+    """One answer among the places of a name: all of them one place (within SAME_PLACE_KM), else the bigger places'
+    (a town before villages of the same name) when those are one place; None when the name is ambiguous."""
+    if not cands:
+        return None
+    for group in (cands, [c for c in cands if c["rank"] == min(x["rank"] for x in cands)]):
+        if all(_km(group[0], c) <= SAME_PLACE_KM for c in group[1:]):
+            # a station before the place of the same name (a rail stretch's end is its station)
+            return sorted(group, key=lambda c: (c["kind"] not in ("station", "halt"), c["rank"]))[0]
+    return None
+
+
 # ------------------------------------------------------------------------------------------------ Overpass
 def overpass_query(names: list[str], area: tuple) -> str:
     s, w, n, e = area
@@ -177,8 +222,9 @@ def fetch_overpass(engine, names: list[str], area: tuple, cfg: dict | None = Non
 
 # ------------------------------------------------------------------------------------------------ resolve
 def resolve(engine, names: list[str], area: tuple, *, export_dir: Path, cfg: dict | None = None,
-            online: bool = True, log=print) -> dict[str, dict | None]:
-    """{name: {lon, lat, how, matched} or None}."""
+            online: bool = True, context=None, log=print) -> dict[str, dict | None]:
+    """{name: {lon, lat, how, matched} or None}. `context`: the national extract (picture_context.Context; default
+    the one on this machine, none when it has not been made)."""
     cfg = cfg or {}
     pts = [p for p in own_points(export_dir) if _in(area, p["lat"], p["lon"])]
     by_name: dict[str, list[dict]] = {}
@@ -206,6 +252,20 @@ def resolve(engine, names: list[str], area: tuple, *, export_dir: Path, cfg: dic
         out[nm] = found
         if found is None:
             missing.append(nm)
+    if missing:
+        if context is None:
+            from . import picture_context
+            context = picture_context.load()
+        idx = context_points(context, area) if context is not None else {}
+        for nm in list(missing):
+            for v in variants(nm):
+                x = context_pick(idx.get(v) or [])
+                if x:
+                    out[nm] = {"lon": x["lon"], "lat": x["lat"], "how": CONTEXT_HOW, "matched": x["name"]}
+                    missing.remove(nm)
+                    break
+                if len(idx.get(v) or []) > 1:
+                    log(f"geocode: {nm!r}: {len(idx[v])} places named {v!r} in the area, too far apart to choose one")
     if missing and online:
         answers = fetch_overpass(engine, missing, area, cfg, log=log)
         for nm in missing:

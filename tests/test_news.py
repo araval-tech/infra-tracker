@@ -565,6 +565,7 @@ def test_estimated_map_from_ends_given_with_the_story(tmp_path, monkeypatch):
              "facts": {"lines": []},
              "map": {"estimated": True, "caption": cap, "legend": legend, "segments": [
                  {"label": "", "a": "Deesa", "b": "Pipavav Port", "pa": [72.1793, 24.2561], "pb": [71.4979, 20.9253]}]}}
+    monkeypatch.setattr(news_preview, "_national_context", lambda: None)  # the older SVG: no national context here
     ctx = N.Ctx(tmp_path, None, date(2026, 12, 17), cfg={"detect": dict(N.DEFAULTS), "official_hosts": []})
     pics = news_preview.pictures(ctx, None, story, {"headline": "h", "timeline": []}, log=lambda *_: None)
     assert pics["estimated_map"]["caption"] == cap
@@ -589,3 +590,158 @@ def test_bids_closed_only_from_a_portal_read_after_the_deadline(tmp_path):
     # CPPP was last read on 28 November: its 10 December deadline may have moved since, so no story
     assert [s.subject for s in st] == ["bids_closed:tender:nhai-1"]
     assert ctx.skipped["bids_closed: the portal was not read after the deadline"] == 1
+
+
+# ------------------------------------------------------------------------------------------------ maps of works we do not hold
+HRIDC_TITLE = ("Construction of new BG Electrified Line from Dhulawat (HORC station) to New Tauru (DFCCIL station) "
+               "excluding yards consisting of Earthwork, Blanketing, Bridges (Minor and Major), Retaining wall")
+
+
+def test_one_tender_story_takes_its_stretch_for_an_estimated_map(tmp_path):
+    """HRIDC's tender HORC/C-7 (published 18-Dec-2026 with no map): its line is no project of ours, so the stretch
+    its title names is the story's map, looked up when the pictures are drawn, as for a bids-closed story's packages."""
+    d = tmp_path / "data"
+    (d / "tenders").mkdir(parents=True)
+    row = {"id": "hridc-c-7", "portal": "hridc_web", "org": "Haryana Rail Infrastructure Development Corporation Limited",
+           "sector": "rail", "kind": "works", "state": "Haryana", "published": "2026-12-10", "status": "live",
+           "closing_original": "2027-01-12T15:00", "title": HRIDC_TITLE, "est_cost_inr": 1510200000,
+           "est_cost_basis": "tender_value", "est_cost_is_estimate": False}
+    rows = [row, {**row, "id": "hridc-yard", "title": "Signalling and telecommunication works for the Dhulawat yard"}]
+    (d / "tenders" / "haryana.json").write_text(json.dumps({"rows": rows}))
+    ctx = N.Ctx(d, None, date(2026, 12, 12), cfg={"detect": dict(N.DEFAULTS), "official_hosts": []})
+    by = {s.tender["id"]: s for s in N.detect(ctx, only=["tender"])}
+    m = by["hridc-c-7"].map
+    assert m["segments"] == [{"label": "", "a": "Dhulawat (HORC station)", "b": "New Tauru"}] and m["estimated"] is True
+    assert m["kind"] == "tender" and m["lines"] == []
+    assert "segments" not in by["hridc-yard"].map and not by["hridc-yard"].map.get("estimated")  # no "from ... to"
+    # a tender of a project we draw keeps its project's line, no estimate
+    line = {"type": "LineString", "coordinates": [[76.9, 28.2], [77.0, 28.3]]}
+    mp = N._tender_map(ctx, row, [line], ["haryana"])
+    assert mp["lines"] and "segments" not in mp
+
+
+def _hridc_context():
+    """A few kilometres of the national context around Tauru: two spellings of the town (OpenStreetMap maps it twice),
+    a national highway, the freight corridor's railway."""
+    from infra_tracker import picture_context as PC
+    e5 = PC.E5
+    return PC.Context({"source": "t", "made_at": "t",
+                       "places": [["Tauru", 1, round(76.9506 * e5), round(28.2109 * e5), {"hi": "तावडू"}],
+                                  ["Taoru", 1, round(76.9447 * e5), round(28.2041 * e5), {}]],
+                       "roads": [[0, "NH 919", "", PC.flat([(76.90, 28.215), (77.02, 28.222)])]],
+                       "rivers": [], "areas": [], "airports": [],
+                       "rail": {"edges": [[1, 2, 0, 15000, PC.flat([(76.90, 28.198), (77.05, 28.205)])]],
+                                "stations": []}})
+
+
+def _hridc_story(**segment) -> dict:
+    return {"id": "s3", "sector": "rail", "type": "tender", "states": ["haryana"], "projects": [], "facts": {"lines": []},
+            "map": {"kind": "tender", "estimated": True, "segments": [{"label": "", "a": "Dhulawat (HORC)",
+                                                                         "b": "New Tauru (DFC)", **segment}]}}
+
+
+def test_rail_story_estimated_map_is_the_regional_picture(tmp_path, monkeypatch):
+    """Owner, 19-Dec-2026 (the Dhulawat - New Tauru link, published with no map): a rail or road story's estimated map
+    is drawn as the rail and highway project pages are (route_pictures, style v2 over the national OpenStreetMap
+    context), a PNG like line_map; with no national context on the machine, the older SVG stands in."""
+    from infra_tracker import corridor_style2 as S2, news_preview
+    drawn = []
+
+    def fake_png(svg, dest):
+        drawn.append(svg)
+        Path(dest).write_bytes(b"\x89PNG fake")
+        return True
+    monkeypatch.setattr(S2, "to_png", fake_png)
+    monkeypatch.setattr(S2, "CACHE_DIR", tmp_path / "cache")
+    monkeypatch.setattr(news_preview, "_national_context", _hridc_context)
+    cap = "Dashed: a straight line between Dhulawat station and New Tauru station, not the link's alignment."
+    story = _hridc_story(pa=[76.9772, 28.2339], pb=[76.9700, 28.2012])
+    story["map"].update(caption=cap, legend="Straight line between the link's two stations, not the official alignment")
+    ctx = N.Ctx(tmp_path, None, date(2026, 12, 19), cfg={"detect": dict(N.DEFAULTS), "official_hosts": []})
+    pics = news_preview.pictures(ctx, None, story, {"headline": "h", "timeline": []}, log=lambda *_: None)
+    em = pics["estimated_map"]
+    assert em["png"] == b"\x89PNG fake" and em["caption"] == cap and (em["w"], em["h"]) == (900, 1120)
+    assert em["found"]["Dhulawat (HORC)"]["how"] == "given"
+    svg = drawn[0]
+    assert ">Dhulawat (HORC) – New Tauru (DFC)<" in svg and ">Rail · Tender floated<" in svg   # the title chip
+    assert ">Dhulawat (HORC)<" in svg and ">New Tauru (DFC)<" in svg                           # the two end stations
+    assert 'stroke="#6a4ea3" stroke-width="8" stroke-linejoin="round" stroke-dasharray="14 9"' in svg   # rail, dashed
+    assert ">Straight line between the link&#x27;s two stations, not the official alignment<" in svg
+    assert "end points: the story&#x27;s sources" in svg and ">NH 919<" in svg
+    assert (">TAURU<" in svg) != (">TAORU<" in svg)          # one town mapped twice is labelled once
+    assert news_preview.figure(em).startswith("<figure><img")
+    # a road story: the highways' blue, the ends marked across the line; the default words when the story gives none
+    road = _hridc_story(pa=[76.9772, 28.2339], pb=[76.9700, 28.2012])
+    road.update(sector="road", id="s4")
+    pics = news_preview.pictures(ctx, None, road, {"headline": "h", "timeline": []}, log=lambda *_: None)
+    svg = drawn[-1]
+    assert 'stroke="#1f5aa6" stroke-width="8"' in svg and "stretch names, not the official alignment" in svg
+    assert pics["estimated_map"]["caption"].endswith("Map data © OpenStreetMap contributors.")
+    # no national context on the machine: the older SVG map
+    monkeypatch.setattr(news_preview, "_national_context", lambda: None)
+    pics = news_preview.pictures(ctx, None, story, {"headline": "h", "timeline": []}, log=lambda *_: None)
+    assert pics["estimated_map"]["svg"].startswith("<svg") and "png" not in pics["estimated_map"]
+
+
+def test_export_writes_the_regional_estimated_map_as_png(tmp_path, monkeypatch):
+    import json as _json
+    from infra_tracker import corridor_style2 as S2, db as _db, news_export, news_preview, news_store
+    monkeypatch.setattr(S2, "to_png", lambda svg, dest: Path(dest).write_bytes(b"\x89PNG fake") or True)
+    monkeypatch.setattr(S2, "CACHE_DIR", tmp_path / "cache")
+    monkeypatch.setattr(news_preview, "_national_context", _hridc_context)
+    monkeypatch.setattr(news_store, "MATERIAL_DIR", tmp_path / "material")
+    story = _hridc_story(pa=[76.9772, 28.2339], pb=[76.9700, 28.2012])
+    eng = _db.get_engine(f"sqlite:///{tmp_path / 't.db'}")
+    # the writer chose the timeline: no map could be drawn when the article was written
+    tl = [{"date": "2026-11-28", "event": "Original notice"}, {"date": "2026-12-10", "event": "Bidding opens"},
+          {"date": "2027-01-12", "event": "Bids due"}]
+    art = {"headline": "HRIDC Invites Bids", "dek": "d", "lede": "l", "sections": [], "key_facts": [], "timeline": tl,
+           "picture": {"kind": "timeline", "title": "", "labels": [], "caption": ""}, "size": "small",
+           "sources": [], "sign_off": None}
+    with eng.begin() as conn:
+        conn.execute(_db.news_stories.insert().values(
+            id="s3", key="s3", subject="s3", type="tender", sector="rail", states='["haryana"]',
+            event_date="2026-12-10", facts=_json.dumps({"items": [], "lines": []}), sources="[]", projects="[]",
+            map=_json.dumps(story["map"]), status="approved", status_at="2026-12-18T00:00:00+00:00",
+            detector_version="t", detected_at="t"))
+        conn.execute(_db.news_articles.insert().values(
+            id="s3:en:1", story_id="s3", lang="en", attempt=1, article=_json.dumps(art), mech_check="[]",
+            check='{"ok": true, "problems": []}', status="ok", prompt_hash="h", written_at="t"))
+    ctx = N.Ctx(tmp_path, eng, date(2026, 12, 19), cfg={"detect": dict(N.DEFAULTS), "official_hosts": []})
+    news_export.build(eng, ctx, tmp_path, log=lambda *_: None)
+    ix = _json.loads((tmp_path / "news" / "index.json").read_text())
+    full = _json.loads((tmp_path / "news" / "s" / f"{ix['rows'][0]['slug']}.json").read_text())
+    assert [p["kind"] for p in full["pictures"]] == ["estimated_map", "timeline"]   # the style-v2 map leads
+    pic = full["pictures"][0]
+    assert pic["src"].endswith(".png") and (pic["w"], pic["h"]) == (900, 1120)
+    assert ix["rows"][0]["image"] == pic["src"]
+    assert (tmp_path / "news" / "img" / pic["src"].rsplit("/", 1)[1]).read_bytes() == b"\x89PNG fake"
+
+
+def test_geocoder_reads_the_national_context(tmp_path):
+    """Overpass was down on 19-Dec-2026 (both instances: "runtime error: open64 ... osm3s_osm_base"): the national
+    extract's towns, villages and railway stations (any of their names) answer first; a name that several places far
+    apart carry is not guessed."""
+    from infra_tracker import db as _db, picture_context as PC
+    e5 = PC.E5
+    pc = PC.Context({"places": [["Taoru", 1, round(76.9447 * e5), round(28.2041 * e5), {}],
+                                ["Kheri", 3, round(76.913 * e5), round(28.163 * e5), {}],
+                                ["Kheri", 3, round(76.400 * e5), round(28.900 * e5), {}],
+                                ["Garhi Harsaru", 3, round(76.9380 * e5), round(28.4452 * e5), {}]],
+                     "rail": {"stations": [["Garhi Harsaru Junction", "Garhi Harsaru|GHH Junction", "GHH",
+                                            round(76.9395 * e5), round(28.4436 * e5), "station", 1]]}})
+    assert "taoru" in G.variants("New Tauru") and "tauru" in G.variants("Taoru")
+    eng = _db.get_engine(f"sqlite:///{tmp_path / 't.db'}")
+    logs = []
+    area = (27.35, 74.17, 31.23, 77.9)  # Haryana, padded
+    got = G.resolve(eng, ["New Tauru", "Garhi Harsaru", "Kheri", "Sohna"], area, export_dir=tmp_path, online=False,
+                    context=pc, log=logs.append)
+    assert got["New Tauru"] == {"lon": 76.9447, "lat": 28.2041, "how": G.CONTEXT_HOW, "matched": "Taoru"}
+    # the village and its station by another name are one place: the station
+    assert got["Garhi Harsaru"]["matched"] == "Garhi Harsaru" and got["Garhi Harsaru"]["lon"] == 76.9395
+    assert got["Kheri"] is None and "too far apart" in logs[0]
+    assert got["Sohna"] is None
+    # only inside the area searched
+    assert G.resolve(eng, ["Taoru"], (20.0, 70.0, 21.0, 71.0), export_dir=tmp_path, online=False,
+                     context=pc)["Taoru"] is None
+

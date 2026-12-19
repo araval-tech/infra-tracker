@@ -124,6 +124,9 @@ def test_check_numbers_and_dates():
     assert news_check.check_article({**good, "sources": hridc}, facts) == []
     aiib = [{"name": "AIIB project document", "url": "https://www.aiib.org/en/projects/x.pdf", "tier": "official"}]
     assert news_check.check_article({**good, "sources": aiib}, facts) == []
+    # 19-Dec-2026: the Maharashtra government's press-release portal is an official source, not a news outlet
+    dgipr = [{"name": "DGIPR Maharashtra", "url": "https://mahasamvad.in/225671/", "tier": "official"}]
+    assert news_check.check_article({**good, "sources": dgipr}, facts) == []
     rounded = dict(good, lede="About 4.9% done; ₹1,465 crore; 14.8 bn")
     assert news_check.check_article(rounded, facts) == []
     bad = dict(good, lede="In 2027 about 99 km and on 21 November 2026", sections=[{"subhead": "x", "paragraphs": []}])

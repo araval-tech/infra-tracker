@@ -300,6 +300,9 @@ _OFFICIAL_HOST = re.compile(r"(?:^|\.)(?:gov\.in|nic\.in|sansad\.in|nhidcl\.com|
                             # agencies whose own sites we read (tender lists, 17-Dec-2026): stories cite them
                             r"hridc\.co\.in|msrdc\.in|rites\.com|mpmetrorail\.com|konkanrailway\.com|mmrcl\.com|"
                             r"metrorailnagpur\.com|bhubaneswarmetro\.in|nprocure\.com|"
+                            # state governments' own press-release portals (Maharashtra DGIPR, Mahasamvad: Cabinet
+                            # committee decisions, 19-Dec-2026)
+                            r"mahasamvad\.in|"
                             # the lenders' own project and procurement documents (AIIB for the Haryana Orbital Rail, ...)
                             r"aiib\.org|adb\.org|worldbank\.org|jica\.go\.jp|eib\.org|ndb\.int)$", re.I)
 RAIL_OFFICIAL = ("rail_sansad", "rail_pib", "rail_official", "rail_budget")

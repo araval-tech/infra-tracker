@@ -61,7 +61,7 @@ CONFIG_FILE = config.REPO_ROOT / "config" / "news.toml"
 LANGS = ("hi", "bn", "mr", "te", "ta", "gu")
 
 TYPES = ("milestone", "tender", "tender_extended", "bids_closed", "lowest_bidder", "award", "cost_revised", "work_started", "trial_run", "opened",
-         "completed", "cancelled", "delayed", "newly_late", "press_release")
+         "completed", "cancelled", "delayed", "newly_late", "press_release", "status")
 FACT_LABEL = {
     "tender_value": "Tender value", "contract_value": "Contract value", "bid_value": "Lowest bid",
     "cost_before": "Earlier cost", "cost_now": "Revised cost", "cost_change": "Change", "agency": "Agency",
@@ -78,6 +78,7 @@ LABEL = {
     "trial_run": "Trial run", "opened": "Opened", "completed": "Completed", "cancelled": "Contract cancelled",
     "delayed": "Deadline pushed back", "newly_late": "Past its deadline", "press_release": "Press release",
     "milestone": "Construction milestone",
+    "status": "Where it stands",    # an owner-requested look at a project with no new event (stored by hand, not detected)
 }
 # stories of one family about the same project are one story (a status change and a reported completion of one road)
 FAMILY = {"work_started": "progress", "opened": "open", "trial_run": "open", "completed": "done", "cancelled": "cancel",
@@ -85,7 +86,7 @@ FAMILY = {"work_started": "progress", "opened": "open", "trial_run": "open", "co
 # importance, for the order of the digest and the per-run cap
 WEIGHT = {"milestone": 7, "award": 9, "lowest_bidder": 8, "opened": 8, "cancelled": 8, "completed": 7, "work_started": 7,
           "trial_run": 7, "bids_closed": 7, "cost_revised": 6, "delayed": 6, "tender": 5, "newly_late": 5, "tender_extended": 4,
-          "press_release": 3}
+          "press_release": 3, "status": 3}
 
 DEFAULTS = {
     "window_days": 14, "max_age_days": 30, "max_age_months": 2,

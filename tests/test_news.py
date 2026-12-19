@@ -857,3 +857,10 @@ def test_geocoder_keeps_our_geonames_places_inside_the_story_s_states(tmp_path):
     got = G.resolve(eng, ["Farukh Nagar", "Loni"], area, export_dir=tmp_path, online=False, context=pc)
     assert got["Farukh Nagar"]["lon"] == 77.37 and got["Loni"]["matched"] == "Loni"
 
+
+
+def test_every_story_type_has_a_label():
+    """Each story type shows a label on the site (type_label), including the hand-stored 'status' story."""
+    from infra_tracker import news_detect as N
+    assert all(t in N.LABEL and t in N.WEIGHT for t in N.TYPES)
+    assert N.LABEL["status"] == "Where it stands"

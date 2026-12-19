@@ -745,3 +745,54 @@ def test_geocoder_reads_the_national_context(tmp_path):
     assert G.resolve(eng, ["Taoru"], (20.0, 70.0, 21.0, 71.0), export_dir=tmp_path, online=False,
                      context=pc)["Taoru"] is None
 
+
+
+def test_geocoder_keeps_answers_inside_the_story_s_states(tmp_path, monkeypatch):
+    """Owner, 19-Dec-2026: a wrong state's end is worse than no map ("Farukhnagar" had matched a Farukh Nagar in Uttar
+    Pradesh for a Haryana story, inside Haryana's box). An answer of the national extract or of Overpass is kept only
+    inside the story's states' outlines; the "several places far apart" rule applies to what is left."""
+    from infra_tracker import db as _db, picture_context as PC
+    e5 = PC.E5
+    geo = tmp_path / "geo"
+    geo.mkdir()
+    square = lambda x0, x1: [[[x0, 28.0], [x1, 28.0], [x1, 29.0], [x0, 29.0], [x0, 28.0]]]  # noqa: E731
+    geo.joinpath("states.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": [
+        {"type": "Feature", "properties": {"slug": "haryana"}, "geometry": {"type": "Polygon", "coordinates": square(76.0, 77.2)}},
+        {"type": "Feature", "properties": {"slug": "uttar-pradesh"},
+         "geometry": {"type": "MultiPolygon", "coordinates": [square(77.2, 78.5)]}}]}))
+    pc = PC.Context({"places": [["Farukh Nagar", 3, round(77.37 * e5), round(28.73 * e5), {}],    # Uttar Pradesh
+                                ["Farukh Nagar", 3, round(76.82 * e5), round(28.45 * e5), {}],    # Haryana
+                                ["Loni", 1, round(77.29 * e5), round(28.75 * e5), {}]]})          # Uttar Pradesh only
+    eng = _db.get_engine(f"sqlite:///{tmp_path / 't.db'}")
+    area = (27.7, 75.7, 29.3, 78.0)   # Haryana's box, padded: it takes in a strip of Uttar Pradesh
+    logs = []
+    got = G.resolve(eng, ["Farukh Nagar", "Loni"], area, export_dir=tmp_path, online=False, context=pc,
+                    states=["haryana"], log=logs.append)
+    assert got["Farukh Nagar"] == {"lon": 76.82, "lat": 28.45, "how": G.CONTEXT_HOW, "matched": "Farukh Nagar"}
+    assert got["Loni"] is None
+    # without the story's states (or their outlines) the box decides: two far apart, so none; Loni in the box
+    got = G.resolve(eng, ["Farukh Nagar", "Loni"], area, export_dir=tmp_path, online=False, context=pc, log=logs.append)
+    assert got["Farukh Nagar"] is None and "too far apart" in logs[-1] and got["Loni"]["matched"] == "Loni"
+    assert G.state_shapes(tmp_path / "nowhere", ["haryana"]) is None and G.state_shapes(tmp_path, []) is None
+    # Overpass answers too, fresh or remembered
+    answers = [{"name": "Sohna", "lat": 28.25, "lon": 77.30, "kind": "town", "osm": "node/1"},     # Uttar Pradesh
+               {"name": "Sohna", "lat": 28.25, "lon": 77.07, "kind": "town", "osm": "node/2"}]     # Haryana
+    monkeypatch.setattr(G, "fetch_overpass", lambda *a, **k: answers)
+    got = G.resolve(eng, ["Sohna"], area, export_dir=tmp_path, context=pc, states=["haryana"], log=logs.append)
+    assert got["Sohna"]["osm"] == "node/2"
+    G.remember(eng, "overpass_name", "palwal", None, [{"name": "Palwal", "lat": 28.4, "lon": 77.5, "kind": "town"}])
+    monkeypatch.setattr(G, "fetch_overpass", lambda *a, **k: [])
+    assert G.resolve(eng, ["Palwal"], area, export_dir=tmp_path, context=pc, states=["haryana"])["Palwal"] is None
+
+
+def test_pictures_look_up_a_rail_or_road_story_s_ends_in_its_states(tmp_path, monkeypatch):
+    from infra_tracker import news_geocode, news_preview
+    seen = []
+
+    def fake(engine, names, area, **k):
+        seen.append((sorted(names), k.get("states")))
+        return {}
+    monkeypatch.setattr(news_geocode, "resolve", fake)
+    ctx = N.Ctx(tmp_path, None, date(2026, 12, 19), cfg={"detect": dict(N.DEFAULTS), "official_hosts": []})
+    news_preview.pictures(ctx, None, _hridc_story(), {"headline": "h", "timeline": []}, log=lambda *_: None)
+    assert seen == [(["Dhulawat (HORC)", "New Tauru (DFC)"], ["haryana"])]

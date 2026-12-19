@@ -231,8 +231,11 @@ def pictures(ctx: Ctx, engine, story: dict, article: dict, *, log=print) -> dict
         # geocoder's places do not hold) is used as it is; the others are looked up
         given = {s[k]: {"lon": s[p][0], "lat": s[p][1], "how": "given", "matched": s[k]}
                  for s in segs for k, p in (("a", "pa"), ("b", "pb")) if s.get(p)}
+        # a rail or road story's ends only inside its states (a metro line may cross into the next state: its city's
+        # box decides)
         found = news_geocode.resolve(engine, [n for n in names if n not in given], area, export_dir=ctx.root,
-                                     cfg=ctx.cfg, log=log) if len(given) < len(names) else {}
+                                     cfg=ctx.cfg, states=None if city_lines else story.get("states") or None,
+                                     log=log) if len(given) < len(names) else {}
         found = {**found, **given}
         segments = [{**s, "pa": [found[s["a"]]["lon"], found[s["a"]]["lat"]] if found.get(s["a"]) else None,
                      "pb": [found[s["b"]]["lon"], found[s["b"]]["lat"]] if found.get(s["b"]) else None} for s in segs]

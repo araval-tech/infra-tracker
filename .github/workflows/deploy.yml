@@ -257,12 +257,19 @@ jobs:
           path: app/.cache/og
           key: og-v1-${{ hashFiles('app/.cache/og/*.png') }}
       # checks (deploy-check.mjs) -> _release.txt -> tar + zstd in parts under 1.9 GB + site-manifest.json, in the
-      # workspace (on the runner's second disk, as the build); the step's output `release` is the release name
+      # workspace (on the runner's second disk, as the build); the step's output `release` is the release name.
+      # SERVER_PICTURES_SPLIT (repository variable, "1" = on; docs/deploy-server.md, "The pictures in their own
+      # parts"): the drawn pictures go into parts of their own, named after the pictures bundle restored above, which
+      # publish uploads and the server downloads only when that bundle changed. Unset: one archive, as before. Only
+      # after the server's puller is updated: an older one refuses such a release (it deploys nothing).
       - name: Pack the release (scripts/deploy-server.sh pack)
         id: pack
         working-directory: .
         run: scripts/deploy-server.sh pack app/out "$GITHUB_WORKSPACE/.site-server"
-      # the parts, then the manifest, then the previous deploy's parts deleted (the script's header says why that order)
+        env:
+          SERVER_PICTURES_SPLIT: ${{ vars.SERVER_PICTURES_SPLIT == '1' && '1' || '' }}
+      # the parts, then the manifest, then the previous deploy's parts deleted (the script's header says why that order);
+      # pictures in their own parts are uploaded only when the release does not hold them yet
       - name: Publish to the release site-server
         working-directory: .
         run: scripts/deploy-server.sh publish "$GITHUB_WORKSPACE/.site-server"

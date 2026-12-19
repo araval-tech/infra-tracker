@@ -15,6 +15,11 @@
 #   3. checks what nginx must do: pages in every language, headers, types, compression, Range, redirects (www, http,
 #      slash, index.html, ?lang=, lost translations), noindex off the canonical host, the visitor's address from
 #      CF-Connecting-IP, the rate limit, the access log
+#   4. the pictures in their own parts (SERVER_PICTURES_SPLIT=1, a stand-in for fetch-data.mjs's pictures bundle):
+#      the first release with them (downloaded, hard links to pictures/<sha12>/, the picture check); the same pictures
+#      again (publish uploads nothing; deployed from a local folder without the picture parts); new pictures (the new
+#      set downloaded, the previous release's kept); the old set gone from GitHub and the server once unused; the
+#      switch off again (format 1, picture assets deleted)
 # Prints PASS or FAIL; takes the containers down at the end (KEEP_SMOKE=1 leaves them up). The work dir stays.
 # KCH_SUBNET (default 192.168.250.0/28 here) and SMOKE_PORT (18088) must be free on this machine.
 set -uo pipefail
@@ -70,7 +75,13 @@ synthetic() { # dir
     page "$l/tenders/t/index.html" "$l" Tender
     for t in nh-1-demo nh-2-demo; do page "$l/p/$t/index.html" "$l" "$t"; done
   done
-  mkdir -p "$e/data/geo" "$e/geo" "$e/vendor" "$e/_next/static/css" "$e/og" "$e/sitemaps"
+  mkdir -p "$e/data/geo" "$e/geo" "$e/vendor" "$e/_next/static/css" "$e/og" "$e/sitemaps" "$e/data/projects" "$e/data/rail/projects"
+  # drawn pictures (contract 2.44): a WebP header and noise; a project file beside them, and a WebP elsewhere
+  picture() { { printf 'RIFF\0\0\0\0WEBPVP8 '; head -c 4096 /dev/urandom; } >"$1"; }
+  for t in nh-1-demo nh-2-demo; do picture "$e/data/projects/$t.webp"; done
+  picture "$e/data/rail/projects/rail-1-demo.webp"
+  printf '{"id": "nh-1-demo"}\n' >"$e/data/projects/nh-1-demo.json"
+  picture "$e/og/card.webp"
   printf '{"generated_at": "%s", "contract_version": "smoke", "pad": "%s"}\n' "$(date -u +%FT%TZ)" "$(printf 'x%.0s' $(seq 1 2000))" >"$e/data/index.json"
   printf '# Data contract\n\n%s\n' "$(printf 'Line. %.0s' $(seq 1 300))" >"$e/data/DATA_CONTRACT.md"
   printf '{"type": "FeatureCollection", "features": []}\n' >"$e/data/geo/roads.geojson"
@@ -163,6 +174,12 @@ PY
 }
 case "\$1 \$2" in
   "release view") [ -d "\$D" ] || exit 1; [[ " \$* " != *" --json "* ]] || ls -1 "\$D" ;;
+  "release download")
+    pat=""
+    to=""
+    while [ \$# -gt 0 ]; do case "\$1" in -p) pat="\$2"; shift 2 ;; -O) to="\$2"; shift 2 ;; *) shift ;; esac; done
+    [ -f "\$D/\$pat" ] || exit 1
+    cp "\$D/\$pat" "\$to" ;;
   "release create") mkdir -p "\$D"; regen ;;
   "release upload") cp "\$4" "\$D/\$(basename "\$4")"; regen ;;
   "release delete-asset") rm -f "\$D/\$4"; regen ;;
@@ -170,15 +187,42 @@ case "\$1 \$2" in
 esac
 EOF
 chmod 755 "$WORK/bin/gh"
-publish() { # pack the export and publish it; prints the release name ($WORK/last-dist: where it was packed)
-  local dist line
+publish() { # [split] pack the export and publish it; prints the release name ($WORK/last-dist: where it was packed)
+  # split: SERVER_PICTURES_SPLIT=1, the pictures bundle in $WORK/pictures (pictures_cache)
+  local dist line split=""
+  [ "${1:-}" != split ] || split=1
   sleep 1 # one release name a second
   dist="$WORK/dist-$(date +%s)"
   echo "$dist" >"$WORK/last-dist"
-  line="$(ALLOW_OLDER_DATA=1 ALLOW_SHRINK=1 "$ROOT/scripts/deploy-server.sh" pack "$OUT" "$dist" 2>"$WORK/pack.err" | grep '^release=')" ||
+  line="$(SERVER_PICTURES_SPLIT="$split" PICTURES_DIR="$WORK/pictures" ALLOW_OLDER_DATA=1 ALLOW_SHRINK=1 \
+    "$ROOT/scripts/deploy-server.sh" pack "$OUT" "$dist" 2>"$WORK/pack.err" | grep '^release=')" ||
     { cat "$WORK/pack.err" >&2; return 1; }
   PATH="$WORK/bin:$PATH" "$ROOT/scripts/deploy-server.sh" publish "$dist" >"$WORK/publish.log" 2>&1 || { cat "$WORK/publish.log" >&2; return 1; }
   echo "${line#release=}"
+}
+# the export's pictures as a pictures bundle in $WORK/pictures, as fetch-data.mjs leaves it (pictures.json, .bundle.json;
+# <sha12> the manifest's hash, as scripts/publish-data.sh names it); prints <sha12>
+pictures_cache() {
+  python3 -I - "$OUT" "$WORK/pictures" <<'EOF'
+import hashlib, json, os, sys
+out, cache = sys.argv[1:]
+files = []
+for d in ('data/projects', 'data/rail/projects'):
+    for n in os.listdir(os.path.join(out, d)) if os.path.isdir(os.path.join(out, d)) else []:
+        if n.endswith('.webp'):
+            b = open(os.path.join(out, d, n), 'rb').read()
+            files.append({'path': f'{d}/{n}', 'size': len(b), 'sha256': hashlib.sha256(b).hexdigest()})
+files.sort(key=lambda f: f['path'])
+raw = (json.dumps({'format': 1, 'files': files}) + '\n').encode()
+sha = hashlib.sha256(raw).hexdigest()
+os.makedirs(cache, exist_ok=True)
+with open(os.path.join(cache, 'pictures.json'), 'wb') as fh:
+    fh.write(raw)
+with open(os.path.join(cache, '.bundle.json'), 'w') as fh:
+    json.dump({'format': 1, 'asset': f'site-pictures-{sha[:12]}.tar', 'sha256': hashlib.sha256(sha.encode()).hexdigest(),
+               'manifest_sha256': sha, 'files': len(files), 'bytes': sum(f['size'] for f in files)}, fh)
+print(sha[:12])
+EOF
 }
 
 echo "== start web and puller (bridge $SUBNET, 127.0.0.1:$PORT)"
@@ -376,6 +420,81 @@ want "another visitor meanwhile" "$(req /about/ -H 'CF-Connecting-IP: 198.51.100
 sleep 11
 codes="$(for _ in $(seq 1 160); do curl -s -o /dev/null -w '%{http_code}\n' -H "Host: $HOST" -H 'CF-Connecting-IP: 198.51.100.7' "http://$WEB/data/index.json" & done; wait)"
 want "160 data requests at once: none limited" "$(grep -c 429 <<<"$codes")" 0
+
+# ---- 4. the pictures in their own parts (SERVER_PICTURES_SPLIT=1, manifest format 2) ------------------------------
+pic="$(cd "$OUT" && find data/projects data/rail/projects -maxdepth 1 -name '*.webp' 2>/dev/null | sort | head -1)"
+npics="$(cd "$OUT" && find data/projects data/rail/projects -maxdepth 1 -name '*.webp' 2>/dev/null | wc -l)"
+manifest_says() { python3 -I -c 'import json, sys; m = json.load(open(sys.argv[1])); print(m["format"], (m.get("pictures") or {}).get("name", "-"))' "$1/site-manifest.json"; }
+on_release() { ls "$WORK/gh/download" | grep -c "^site-pictures-${1:-}"; }
+from_folder() { # deploy the last packed release from a local folder, without its picture parts: kch-pull may not want them
+  mkdir -p "$SITE_DIR/src" && cp "$(cat "$WORK/last-dist")"/* "$SITE_DIR/src/" && rm -f "$SITE_DIR/src/site-pictures-"*.part-*
+  pull -e KCH_SOURCE_DIR=/srv/site/src
+  rm -rf "$SITE_DIR/src"
+}
+if [ -z "$pic" ]; then
+  bad "the export has no drawn pictures (data/projects/*.webp): nothing to test"
+else
+  echo "== pictures in their own parts: the first release with them ($npics pictures)"
+  s1="$(pictures_cache)"
+  q1="$(publish split)" || bad "pack/publish"
+  d1="$(cat "$WORK/last-dist")"
+  want "manifest" "$(manifest_says "$d1")" "2 site-pictures-$s1"
+  want "no picture in the site parts" "$(cat "$d1/$q1".tar.zst.part-* | zstd -q -dc --long=27 | tar -t | grep -cE '^\./data/(rail/)?projects/[^/]+\.webp$')" 0
+  want "the rest of those folders, and other WebP, in the site parts" "$(cat "$d1/$q1".tar.zst.part-* | zstd -q -dc --long=27 | tar -t | grep -cE '^\./(data/projects/nh-1-demo\.json|og/card\.webp)$')" 2
+  want "every picture in their own parts" "$(cat "$d1/site-pictures-$s1".tar.zst.part-* | zstd -q -dc | tar -t | grep -c '\.webp$')" "$npics"
+  want "on the release: their part and description" "$(on_release "$s1")" 2
+  out="$(pull)"
+  has "deployed $q1" "live: $q1" "$out"
+  has "the pictures downloaded" "pictures site-pictures-$s1: $npics files, 1 parts, 0 MiB to download" "$out"
+  has "a picture checked before the switch" "ok   200 image/webp candidate.kch.invalid/data/" "$out"
+  has "and after it" "ok   200 image/webp $HOST/data/" "$out"
+  want "picture sets on disk" "$(ls "$SITE_DIR/pictures" | tr '\n' ' ')" "$s1 "
+  want "a picture in the release is a hard link to its set" "$(stat -c %i "$SITE_DIR/releases/$q1/$pic")" "$(stat -c %i "$SITE_DIR/pictures/$s1/$pic")"
+  want "the release has every picture" "$(cd "$SITE_DIR/releases/$q1" && find data/projects data/rail/projects -maxdepth 1 -name '*.webp' | wc -l)" "$npics"
+
+  echo "== the same pictures again: neither uploaded nor downloaded"
+  ups="$(grep -c "release upload .*site-pictures-$s1" "$WORK/gh/ops.log")"
+  q2="$(publish split)" || bad "pack/publish"
+  has "publish finds them on the release" "pictures site-pictures-$s1: on the release already" "$(cat "$WORK/publish.log")"
+  want "no picture upload" "$(grep -c "release upload .*site-pictures-$s1" "$WORK/gh/ops.log")" "$ups"
+  out="$(from_folder)"
+  has "deployed $q2 from a folder without the picture parts" "live: $q2" "$out"
+  has "the pictures not downloaded" "pictures site-pictures-$s1: on disk already" "$out"
+  want "the same picture file in both releases and the set" "$(stat -c %i "$SITE_DIR/releases/$q1/$pic") $(stat -c %i "$SITE_DIR/releases/$q2/$pic")" "$(stat -c %i "$SITE_DIR/pictures/$s1/$pic") $(stat -c %i "$SITE_DIR/pictures/$s1/$pic")"
+
+  echo "== new pictures: the new set downloaded; the previous release's set stays"
+  printf 'changed' >>"$OUT/$pic"
+  s2="$(pictures_cache)"
+  [ "$s2" != "$s1" ] && ok "a new pictures bundle $s2" || bad "the pictures bundle did not change"
+  q3="$(publish split)" || bad "pack/publish"
+  has "publish uploads them" "uploading site-pictures-$s2.tar.zst.part-000" "$(cat "$WORK/publish.log")"
+  want "on the release: the new set and the one the replaced manifest named" "$(on_release "$s2") $(on_release "$s1")" "2 2"
+  out="$(pull)"
+  has "deployed $q3" "live: $q3" "$out"
+  has "the new pictures downloaded" "pictures site-pictures-$s2: $npics files, 1 parts" "$out"
+  want "picture sets on disk" "$(ls "$SITE_DIR/pictures" | tr '\n' ' ')" "$(printf '%s\n' "$s1" "$s2" | sort | tr '\n' ' ')"
+  want "the changed picture is served" "$(req "/$pic" >/dev/null; tail -c 7 "$WORK/body")" changed
+
+  echo "== the old set goes once nothing uses it (release and server)"
+  q4="$(publish split)" || bad "pack/publish"
+  want "on the release: only the new set" "$(on_release "$s2") $(on_release "$s1")" "2 0"
+  out="$(from_folder)"
+  has "deployed $q4" "live: $q4" "$out"
+  has "the pictures not downloaded" "pictures site-pictures-$s2: on disk already" "$out"
+  has "prune" "prune: 1 picture set\(s\) deleted; on disk: $s2" "$out"
+  want "releases" "$(ls "$SITE_DIR/releases" | tr '\n' ' ')" "$q3 $q4 "
+  want "picture sets on disk" "$(ls "$SITE_DIR/pictures" | tr '\n' ' ')" "$s2 "
+  has "kch-pull status lists them" "pictures=$s2" "$(dc exec -T puller kch-pull status 2>&1)"
+
+  echo "== the switch off again: format 1, the pictures back in the site parts"
+  q5="$(publish)" || bad "pack/publish"
+  want "manifest" "$(manifest_says "$(cat "$WORK/last-dist")")" "1 -"
+  want "no pictures left on the release" "$(on_release)" 0
+  out="$(pull)"
+  has "deployed $q5" "live: $q5" "$out"
+  has "a picture checked" "ok   200 image/webp $HOST/data/" "$out"
+  want "the release has every picture" "$(cd "$SITE_DIR/releases/$q5" && find data/projects data/rail/projects -maxdepth 1 -name '*.webp' | wc -l)" "$npics"
+fi
 
 echo
 [ "$fails" = 0 ] && echo "smoke-test: PASS" || echo "smoke-test: FAIL ($fails)"

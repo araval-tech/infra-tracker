@@ -1,9 +1,10 @@
-// Before `next build`: the approved news articles (backend `tracker news export`, contract "news 2.2", in
+// Before `next build`: the approved news articles (backend `tracker news export`, contract "news 2.3", in
 // public/data/news/) into .data/ for the pages, the share images and the RSS feed.
 //
 //   .data/news.json            the index (rows newest first, by_project: project id -> article slugs)
 //   .data/news/<slug>.json     one article
-//   public/news/img/<id>.png   the article's first picture as a 1200 px PNG (Open Graph); the pages show the SVGs
+//   public/news/img/<id>.png   the article's share card (2.3: its traced map beside its facts), else its first
+//                              picture, as a 1200 px PNG (Open Graph); the pages show the pictures themselves
 //   public/news/rss.xml        RSS 2.0 of the newest 50 articles (SITE_URL)
 // No export (or no approved article yet): an empty index and no public/news/ at all (no feed, no images); the pages
 // then build only placeholders, and scripts/postbuild.mjs removes /news/ from the export, so the live site has no
@@ -20,7 +21,7 @@ const DATA = join(ROOT, '.data');
 const PUB = join(ROOT, 'public', 'news');
 const SITE = (process.env.SITE_URL ?? 'https://kaamchaluhai.in').replace(/\/$/, '');
 
-const empty = {note: 'news 2.2', count: 0, rows: [], by_project: {}, by_builder: {}};
+const empty = {note: 'news 2.3', count: 0, rows: [], by_project: {}, by_builder: {}};
 const index = existsSync(join(SRC, 'index.json')) ? JSON.parse(readFileSync(join(SRC, 'index.json'), 'utf8')) : empty;
 mkdirSync(DATA, {recursive: true});
 rmSync(join(DATA, 'news'), {recursive: true, force: true});
@@ -39,7 +40,7 @@ for (const r of index.rows) {
   if (!existsSync(f)) continue;
   const a = JSON.parse(readFileSync(f, 'utf8'));
   writeFileSync(join(DATA, 'news', r.slug + '.json'), JSON.stringify(a));
-  const first = (a.pictures ?? [])[0];
+  const first = a.share ?? (a.pictures ?? [])[0];
   if (first) {
     const svg = join(ROOT, 'public', first.src);
     if (existsSync(svg)) {

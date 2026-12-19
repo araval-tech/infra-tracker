@@ -189,6 +189,12 @@ last 90 days (`tender_status.py`). Every count of live tenders follows (index / 
 `tender_out`). Project tender history gains the outcome `bids_closed` (the closing date passed; an award, lowest bid
 or re-tender still comes first); `closed` now means the source delisted the tender before its closing date (or gave
 none). The site says "Bids closed <date>" and keeps the closing date.
+News 2.3 (2026-12-19), additive only, the citizen contract's version unchanged: a rail or road news article's map is
+traced where the road or railway runs (owner, 19 December 2026: "Maps are bad", "I would prefer traced maps", "Like with
+metro guy"): picture kind `route_map`, a PNG (`news/img/<id>-route_map-<fingerprint>.png`), map only and sized for a
+phone, in place of the older `map` / `estimated_map`; the article gains `share` {src, w, h}, the link preview's card
+(1200 x 630: the same traced map beside the story's facts), which is never among its `pictures`. The news files carry
+`note: "news 2.3"`. A reader of 2.2 shows the pictures as before and ignores `share` (see "News" in 2.39).
 2.45 (2026-12-17), additive only (see "2.45: the agencies' own lists: documents and NIT details"): tender rows
 from four more publishers' own lists (`portal` cmrl_web, hridc_web, brpnnl_web, msrdc_web); a tender detail file of an agency's
 own list (`source` "site") lists its documents as links on the publisher's website (`docs` [{name, url, kb}],
@@ -2095,16 +2101,22 @@ row = { id, slug, type, type_label, sector ("road" | "metro" | "rail"), states, 
 news/s/<slug>.json   row + { projects [{kind, id, href, name}], draft_preview (true only in a local preview), lede, sections [{subhead, note (where a block's facts come from, when only reports
         give them) | null, paragraphs, bullets, table {columns, rows} | null}], key_facts [{label, value}],
         timeline [{date, event}], sources [{name, url, tier, date}] (official and primary documents and our own pages
-        only; never a news site), sign_off {text, href}, pictures [{kind (line_map | map | estimated_map | chart | timeline),
-        src, caption, w, h}], size (big | small),
+        only; never a news site), sign_off {text, href}, pictures [{kind (line_map | route_map | map | estimated_map |
+        chart | timeline), src, caption, w, h}], share {src, w, h} (news 2.3; only with a route_map), size (big | small),
         links [{text, href, kind (builder | package | metro | rail | corridor), name}] (2.42) }
 news/img/<id>-<kind>-<fingerprint>.svg   the pictures, drawn by code from our own data (no photos, no map tiles); the
                      name carries a fingerprint of the content, so a redrawn picture gets a new address (read `src`,
                      never build the name); 2.43: news/img/<id>-line_map-<fingerprint>.png, the style-v2 map of the story's drawn metro lines (our own
-                     drawing on OpenStreetMap data, as the line pages show it); a rail or road story's estimated_map
-                     may be a PNG too (19 December 2026, same contract): news/img/<id>-estimated_map-<fingerprint>.png,
-                     a straight dashed line between the two ends of its stretch in the style of the rail and highway
-                     project pictures (route_pictures.py over the national OpenStreetMap context; read `src`)
+                     drawing on OpenStreetMap data, as the line pages show it); news 2.3:
+                     news/img/<id>-route_map-<fingerprint>.png, a rail or road story's road or railway traced where it
+                     runs, in the same style (news_maps.py over the national OpenStreetMap context): the project's own
+                     line, the OpenStreetMap road carrying the story's highway number or the railway between the places
+                     the record names (kept only within 25 % of the stated length), or a line Kaam Chalu Hai traced from
+                     an official document (dashed, credited); the story's places named first, the road's number, a
+                     locator of India in a corner; drawn 600-640 px wide and shown at 1.5 times (900-960 px). With no
+                     line to trace it names the places and draws none: a rail or road story's two ends are never joined
+                     by a straight line (an earlier estimated_map PNG did; it is no longer written).
+                     news/img/<id>-share-<fingerprint>.png (news 2.3): the article's `share` card for link previews
 ```
 
 `links` (2.42, `news_links.py`): the first mention, in reading order (lede, key facts' values, then each section's

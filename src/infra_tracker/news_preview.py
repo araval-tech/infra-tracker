@@ -12,7 +12,6 @@ from __future__ import annotations
 import base64
 import html
 import json
-import math
 import re
 from datetime import date
 from pathlib import Path
@@ -99,6 +98,8 @@ def _facts_for_panel(story: dict, article: dict) -> list[tuple[str, str]]:
             val = crore_text(v)
         elif t == "date":
             val = date_text(v)
+        elif t == "pct" and k == "progress":      # work done: a share, not a change
+            val = f"{v:g}%"
         elif t == "pct":
             val = f"{'+' if v > 0 else ''}{v}%"
         elif t == "msg":
@@ -128,12 +129,14 @@ def _facts_for_panel(story: dict, article: dict) -> list[tuple[str, str]]:
 
 
 def pictures(ctx: Ctx, engine, story: dict, article: dict, *, log=print) -> dict[str, dict]:
-    """{kind: {svg | png, caption, w?, h?}} for the story: line_map / map / estimated_map / chart / timeline (what the
-    data allows). line_map, a metro story whose lines are drawn (data/corridors/), is the style-v2 map the line pages
-    show (corridor_style2.story_picture, a PNG) and takes the place of the older map and estimated_map (owner,
-    10-Dec-2026: "why is this old map"). A rail or road story's estimated_map is a PNG too, in the style-v2 regional
-    style of the rail and highway project pages (_route_map), when the national OpenStreetMap context is on the
-    machine; else, and for a metro story, the older SVG over the city's metro lines."""
+    """{kind: {svg | png, caption, w?, h?}} for the story: line_map / route_map / map / estimated_map / chart /
+    timeline (what the data allows), and share (the link preview's card, not shown in the article). line_map, a
+    metro story whose lines are drawn (data/corridors/), is the style-v2 map the line pages show
+    (corridor_style2.story_picture, a PNG) and takes the place of the older map and estimated_map (owner,
+    10-Dec-2026: "why is this old map"). A rail or road story's route_map (news_maps.py, owner 19-Dec-2026: "I would
+    prefer traced maps") is its road or railway traced where it runs, in the same style, map only and sized for a
+    phone, with a share card beside it, when the national OpenStreetMap context is on the machine; else the older
+    SVG maps stand in (a straight line between two ends only where a story still asks for one)."""
     out: dict[str, dict] = {}
     lm = _line_map(ctx, story, article)
     if lm:
@@ -144,6 +147,35 @@ def pictures(ctx: Ctx, engine, story: dict, article: dict, *, log=print) -> dict
     projects = story.get("projects") or []
     facts = _facts_for_panel(story, article)
     title = article.get("headline") or ""
+    pc = _national_context() if not lm and story.get("sector") != "metro" else None
+    if pc is not None:
+        from . import news_maps
+        got = news_maps.story_pictures(ctx, story, article, pc, tag=tag, facts=facts, log=log)
+        if got:
+            out.update(got)
+            _small_pictures(out, story, article)
+            return out
+    _older_maps(ctx, engine, story, article, out, lm, ex, tag, m, projects, facts, title, log)
+    _small_pictures(out, story, article)
+    return out
+
+
+def _small_pictures(out: dict, story: dict, article: dict) -> None:
+    """The chart (a bids-closed story's packages) and the timeline."""
+    ch = (story["facts"].get("chart") or {})
+    if ch.get("bars"):
+        out["chart"] = {"svg": P.chart(ch["bars"], title=ch["title"], unit=ch["unit"], total=ch.get("total")),
+                        "caption": "Chart: Kaam Chalu Hai, from the tender notices."}
+    tl = article.get("timeline") or []
+    if len(tl) >= 3:
+        out["timeline"] = {"svg": P.timeline(tl, title="How it got here"),
+                           "caption": "Timeline: Kaam Chalu Hai, from the sources below."}
+
+
+def _older_maps(ctx: Ctx, engine, story: dict, article: dict, out: dict, lm, ex: str, tag: str, m: dict,
+                projects: list, facts: list, title: str, log) -> None:
+    """The maps drawn before the traced ones (no national context on the machine, or a metro story): a package
+    map, a drawn corridor, an estimated map from the stretch names."""
     # a map of the story's package / line against its neighbours
     mains = [] if lm else [p for p in projects if p["kind"] in ("highway", "metro", "rail")
                            and _card_geom(ctx, p["kind"], p["id"])]
@@ -202,7 +234,11 @@ def pictures(ctx: Ctx, engine, story: dict, article: dict, *, log=print) -> dict
                   "the official alignment. ")
                + "Grey: metro lines running or being built. Map data © OpenStreetMap contributors.")
         out["estimated_map"] = {"svg": svg, "caption": cap, "found": {}}
-    # an estimated map from the tenders' stretch names (or a metro line's two ends when it is not mapped yet)
+    # an estimated map from the tenders' stretch names (or a metro line's two ends when it is not mapped yet): a metro
+    # story's only; a rail or road story's two ends are never joined by a straight line (owner, 19-Dec-2026), its map
+    # is traced (news_maps.py) or not drawn
+    if story.get("sector") != "metro":
+        return
     segs = [] if "estimated_map" in out or lm else m.get("segments") or []
     estimated = bool(m.get("estimated"))
     if not segs and not mains and "estimated_map" not in out and not lm:
@@ -247,30 +283,12 @@ def pictures(ctx: Ctx, engine, story: dict, article: dict, *, log=print) -> dict
             # a story whose ends do not come from tenders (an announced route, say) says where they come from itself
             cap = m.get("caption") or (f"Approximate route from the tenders' stretch names, not the official alignment"
                                        + (f" ({len(drawn)} of {len(segs)} packages)." if len(drawn) < len(segs) else "."))
-            rm = None if city_lines or story.get("sector") == "metro" else \
-                _route_map(ctx, story, segments, found, m, tag, title, log=log)
-            if rm:
-                if not m.get("caption"):
-                    cap += " Map data © OpenStreetMap contributors."
-                out["estimated_map"] = {**rm, "caption": cap, "found": found}
-            else:
-                svg = P.estimated_map(export_dir=ex, segments=segments, tag=tag, facts=facts, title=title,
-                                      context_lines=city_lines, stations=stations, legend=m.get("legend"))
-                out["estimated_map"] = {"svg": svg, "caption": cap, "found": found}
-    ch = (story["facts"].get("chart") or {})
-    if ch.get("bars"):
-        out["chart"] = {"svg": P.chart(ch["bars"], title=ch["title"], unit=ch["unit"], total=ch.get("total")),
-                        "caption": "Chart: Kaam Chalu Hai, from the tender notices."}
-    tl = article.get("timeline") or []
-    if len(tl) >= 3:
-        out["timeline"] = {"svg": P.timeline(tl, title="How it got here"),
-                           "caption": "Timeline: Kaam Chalu Hai, from the sources below."}
-    return out
+            svg = P.estimated_map(export_dir=ex, segments=segments, tag=tag, facts=facts, title=title,
+                                  context_lines=city_lines, stations=stations, legend=m.get("legend"))
+            out["estimated_map"] = {"svg": svg, "caption": cap, "found": found}
 
 
 _PKG_REF = re.compile(r"^(.+?) tender reference:", re.I)
-DEFAULT_LEGEND = "Approximate route from the tender’s stretch names, not the official alignment"
-END_CREDIT = {"given": "the story's sources", "GeoNames": "GeoNames (CC BY 4.0)"}
 
 
 def _states_area(export_dir: str, states: list[str], pad: float = 0.3) -> tuple | None:
@@ -287,65 +305,6 @@ def _national_context():
     """The national OpenStreetMap context (picture_context.py), or None when it has not been made on this machine."""
     from . import picture_context
     return picture_context.load()
-
-
-def _route_map(ctx: Ctx, story: dict, segments: list[dict], found: dict, m: dict, tag: str, headline: str, *,
-               log=print) -> dict | None:
-    """A rail or road story's estimated stretches in the style-v2 regional style of the rail and highway project
-    pages (route_pictures.picture over the national OpenStreetMap context): a straight dashed line between each
-    stretch's two ends, a rail stretch's ends as stations, a road's as end marks, its number on each when the story
-    has several. {png, w, h}, or None with no national context or no SVG renderer on the machine (the older SVG
-    estimated map stands in). The story's map may carry its own title, sub and credit for the picture."""
-    from . import corridor_style2 as S2, route_pictures as R
-    drawn = [s for s in segments if s.get("pa") and s.get("pb")]
-    pc = _national_context() if drawn else None
-    if pc is None:
-        return None
-    rail = story.get("sector") == "rail"
-    col = R.RAIL if rail else R.HW
-    own, stations, ends, seen = [], [], [], set()
-    for s in drawn:
-        a, b = [round(float(x), 5) for x in s["pa"][:2]], [round(float(x), 5) for x in s["pb"][:2]]
-        mid = [round((a[0] + b[0]) / 2, 5), round((a[1] + b[1]) / 2, 5)]    # a number sits half-way
-        own.append({"c": [a, mid, b], "dash": True, "label": (s.get("label") or None) if len(drawn) > 1 else None})
-        k = math.cos(math.radians((a[1] + b[1]) / 2))
-        for nm, p, q in ((s["a"], a, b), (s["b"], b, a)):
-            if (nm, tuple(p)) in seen:
-                continue
-            seen.add((nm, tuple(p)))
-            if rail:
-                stations.append({"name": nm, "lon": p[0], "lat": p[1], "end": True})
-            else:
-                ends.append({"lon": p[0], "lat": p[1], "label": nm,
-                             "ang": round(math.atan2(q[1] - p[1], (q[0] - p[0]) * k), 3)})
-    if m.get("title"):
-        title = m["title"]
-    elif len(drawn) == 1:
-        title = f"{drawn[0]['a']} – {drawn[0]['b']}"
-    else:
-        title = headline
-    title = R._clip_title(title)
-    sub = m.get("sub") or tag
-    hows = [END_CREDIT.get(f["how"], "OpenStreetMap" if "OpenStreetMap" in f["how"] else f["how"])
-            for nm in dict.fromkeys(n for s in drawn for n in (s["a"], s["b"])) if (f := found.get(nm))]
-    credit = m.get("credit") or "end points: " + ", ".join(dict.fromkeys(hows))
-    spec = {"kind": "rail" if rail else "road", "id": f"news-{story.get('id')}", "title": title, "sub": sub,
-            "colour": col, "own": own, "others": [], "stations": stations, "ends": ends, "ticks": [], "own_nh": [],
-            "lang": R.lang_for([ctx.state_name(x) for x in story.get("states") or []]), "credit": credit,
-            "legend": [{"colour": col, "dash": True, "text": m.get("legend") or DEFAULT_LEGEND}],
-            "chip_w": max(R._tw(title, 16, True), R._tw(sub, 13)) + 44}
-    try:
-        svg, w, h = R.picture(spec, pc)
-    except Exception as exc:  # noqa: BLE001 - a picture is never worth a failed export: the older map stands in
-        log(f"preview: no regional map for {story.get('id')} ({type(exc).__name__}: {exc})")
-        return None
-    import hashlib
-    key = hashlib.sha256(svg.encode("utf-8")).hexdigest()[:32]
-    S2.CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    png = S2.CACHE_DIR / f"{key}.png"
-    if not png.exists() and not S2.to_png(svg, png):
-        return None
-    return {"png": png.read_bytes(), "w": w, "h": h}
 
 
 def _line_map(ctx: Ctx, story: dict, article: dict) -> dict | None:
@@ -383,6 +342,8 @@ def hero_of(pics: dict, article: dict) -> str | None:
     another picture when no map could be drawn yet); else the writer's choice."""
     if "line_map" in pics:
         return "line_map"
+    if (pics.get("route_map") or {}).get("lead"):
+        return "route_map"
     if (pics.get("estimated_map") or {}).get("png"):
         return "estimated_map"
     k = (article.get("picture") or {}).get("kind")
@@ -417,7 +378,7 @@ def article_html(story: dict, row: dict, research: dict | None, pics: dict, *, a
     hero_kind = (a.get("picture") or {}).get("kind")
     lead = hero_of(pics, a)
     order = [lead] if lead else []
-    order += [k for k in ("estimated_map", "map", "chart") if k in pics and k not in order]
+    order += [k for k in ("route_map", "estimated_map", "map", "chart") if k in pics and k not in order]
     hero = order[0] if order else None
     out = [f'<article id="{esc(story["id"]) if anchor else ""}">']
     if row["status"] != "ok":
@@ -498,6 +459,12 @@ def article_html(story: dict, row: dict, research: dict | None, pics: dict, *, a
             rv.append(f"<p>Conflict, {esc(c.get('about'))}: {esc(vs)}</p>")
         for q in research.get("open_questions") or []:
             rv.append(f"<p>Open question: {esc(q)}</p>")
+    if "route_map" in pics:
+        pl = pics["route_map"].get("plan") or {}
+        rv.append(f"<p>Map: {esc(pl.get('basis'))}"
+                  + (f", {pl['km']:g} km drawn" if pl.get("km") else "")
+                  + (f" against {pl['stated_km']:g} km stated" if pl.get("stated_km") else "") + ". "
+                  + esc("; ".join(pl.get("why") or [])) + "</p>")
     if "estimated_map" in pics:
         f = pics["estimated_map"].get("found") or {}
         rv.append("<p>Estimated map end points: " + esc("; ".join(
@@ -528,7 +495,9 @@ def render(engine, ctx: Ctx, stories: list[dict], out_dir: Path, *, notes: list[
         research = news_ai.stored_research(engine, s["id"])
         pics = pictures(ctx, engine, s, row["article"], log=log)
         for k, v in pics.items():
-            if v.get("png"):
+            if k == "share":
+                (out_dir / "pictures" / f"{s['id']}-share.png").write_bytes(v["png"])
+            elif v.get("png"):
                 (out_dir / "pictures" / f"{s['id']}-{k}.png").write_bytes(v["png"])
             else:
                 (out_dir / "pictures" / f"{s['id']}-{k}.svg").write_text(v["svg"], encoding="utf-8")

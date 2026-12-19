@@ -75,10 +75,11 @@ def _text(x, y, text, size, weight, fill, anchor="start", halo=C["halo"], hw=4.0
 
 
 def _label2(lab: Lab, x, y, name, local, size, weight, fill, gap, force=False, caps=False, spacing=0.0,
-            allow_soft=False):
-    """A name with its local-language form below it, in the first free spot around (x, y)."""
+            allow_soft=False, wfac: float = 1.0):
+    """A name with its local-language form below it, in the first free spot around (x, y). `wfac` widens the
+    estimate of the name's width (capitals run wider than _tw's average letter)."""
     name_t = name.upper() if caps else name
-    w1 = _tw(name_t, size, weight >= 700) + spacing * len(name_t)
+    w1 = _tw(name_t, size, weight >= 700) * wfac + spacing * len(name_t)
     s2 = size * 0.82
     w2 = _tw(local, s2, local=True) if local else 0
     w, h = max(w1, w2) + 6, size + 4 + (s2 + 3 if local else 0)

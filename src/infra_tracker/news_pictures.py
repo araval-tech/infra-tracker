@@ -6,8 +6,8 @@
   estimated map  for a project that is not built or not mapped yet: the end points the tenders name, looked up
                  (news_geocode.py), joined by straight dashed lines over the existing network, labelled plainly
                  "Approximate route from the tender's stretch names, not the official alignment"; an end not found
-                 is left off and named in the caption. A rail or road story's is drawn in the rail and highway
-                 pages' style instead where the national context is on the machine (news_preview._route_map)
+                 is left off and named in the caption. A metro story's only: a rail or road story's map is
+                 traced where the road or railway runs (news_maps.py), never a straight line between two ends
   corridor map   a drawn corridor (data/corridors/, news_corridors.py): the agency's route from its tender drawings
                  solid, our estimate from the stations it names dashed, the city's metro lines in grey
   timeline       the article's dated events, oldest first

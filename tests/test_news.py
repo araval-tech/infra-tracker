@@ -11,6 +11,14 @@ import pytest
 from infra_tracker import news_ai, news_check, news_detect as N, news_geocode as G, news_pictures as P
 
 
+@pytest.fixture(autouse=True)
+def _no_national_context(monkeypatch):
+    """No test reads this machine's national OpenStreetMap context (data/osm/national/, 45 MB, not on every machine):
+    a test that draws a traced map gives its own."""
+    from infra_tracker import news_preview
+    monkeypatch.setattr(news_preview, "_national_context", lambda: None)
+
+
 # ------------------------------------------------------------------------------------------------ helpers
 def test_money_and_dates_in_words():
     assert N.crore_text(14650000000) == "₹1,465 crore"
@@ -291,7 +299,7 @@ def test_export_writes_only_approved_articles(tmp_path, monkeypatch):
     assert [r["id"] for r in ix["rows"]] == ["aaa"] and ix["by_project"] == {"x": [ix["rows"][0]["slug"]]}
     full = _json.loads((tmp_path / "news" / "s" / (ix["rows"][0]["slug"] + ".json")).read_text())
     assert [s["url"] for s in full["sources"]] == ["https://sansad.in/x.pdf"]  # never a news site
-    assert full["links"] == [] and ix["by_builder"] == {} and ix["note"] == "news 2.2"
+    assert full["links"] == [] and ix["by_builder"] == {} and ix["note"] == "news 2.3"
     news_export.build(eng, ctx, tmp_path, preview_drafts=True, log=lambda *_: None)
     assert len(_json.loads((tmp_path / "news" / "index.json").read_text())["rows"]) == 2
 
@@ -551,27 +559,34 @@ def test_metro_story_leads_with_the_style2_line_map(tmp_path, monkeypatch):
     assert html.startswith("<figure><img") and "data:image/png;base64," in html
 
 
-def test_estimated_map_from_ends_given_with_the_story(tmp_path, monkeypatch):
-    """Owner, 17-Dec-2026 ("we would need the maps atleast"): a story stored by hand for a road we do not hold (the
-    Namo Shakti Expressway) gives its two ends' points and its own caption; nothing is looked up for them."""
-    from infra_tracker import news_geocode, news_preview
+def test_two_ends_alone_are_never_joined_by_a_straight_line(tmp_path, monkeypatch):
+    """Owner, 19-Dec-2026 ("Maps are bad", "I would prefer traced maps"): a road story stored by hand with its two
+    ends' points (the Namo Shakti Expressway, route not published) gets no straight line between them: with no
+    national context on the machine, no estimated map at all (the timeline stands); with it, a traced map that names
+    the two ends and draws no line (news_maps.py)."""
+    from infra_tracker import corridor_style2 as S2, news_geocode, news_preview
 
     def no_lookup(*a, **k):
         raise AssertionError("both ends were given; nothing to look up")
     monkeypatch.setattr(news_geocode, "resolve", no_lookup)
-    cap = "Straight dashed line between the two ends the release names, not the official alignment."
-    legend = "Straight line between the two ends named, not the official route"
     story = {"id": "s2", "sector": "highway", "type": "press_release", "states": ["gujarat"], "projects": [],
              "facts": {"lines": []},
-             "map": {"estimated": True, "caption": cap, "legend": legend, "segments": [
+             "map": {"estimated": True, "caption": "Dashed: a straight line between the two ends.", "segments": [
                  {"label": "", "a": "Deesa", "b": "Pipavav Port", "pa": [72.1793, 24.2561], "pb": [71.4979, 20.9253]}]}}
-    monkeypatch.setattr(news_preview, "_national_context", lambda: None)  # the older SVG: no national context here
     ctx = N.Ctx(tmp_path, None, date(2026, 12, 17), cfg={"detect": dict(N.DEFAULTS), "official_hosts": []})
-    pics = news_preview.pictures(ctx, None, story, {"headline": "h", "timeline": []}, log=lambda *_: None)
-    assert pics["estimated_map"]["caption"] == cap
-    svg = pics["estimated_map"]["svg"]
-    assert svg.startswith("<svg") and "Pipavav Port" in svg and "Straight line between the two ends" in svg
-    assert "stretch names" not in svg and "Metro lines" not in svg  # no tenders, no metro lines here
+    tl = [{"date": "2025-02-20", "event": "a"}, {"date": "2026-12-15", "event": "b"}, {"date": "2026-12-16", "event": "c"}]
+    pics = news_preview.pictures(ctx, None, story, {"headline": "h", "timeline": tl}, log=lambda *_: None)
+    assert list(pics) == ["timeline"]
+    drawn = []
+    monkeypatch.setattr(S2, "to_png", lambda svg, dest: drawn.append(svg) or Path(dest).write_bytes(b"\x89PNG") or True)
+    monkeypatch.setattr(S2, "CACHE_DIR", tmp_path / "cache")
+    monkeypatch.setattr(news_preview, "_national_context", _hridc_context)
+    pics = news_preview.pictures(ctx, None, story, {"headline": "h", "timeline": tl}, log=lambda *_: None)
+    rm = pics["route_map"]
+    assert rm["plan"]["lines"] == [] and rm["lead"] is True          # the two ends named: the map leads
+    assert "straight line" not in rm["caption"] and "not drawn" in rm["caption"]   # the older words are not reused
+    svg = drawn[0]
+    assert ">Deesa<" in svg and ">Pipavav Port<" in svg and 'stroke-dasharray="14 9"' not in svg
 
 
 def test_bids_closed_only_from_a_portal_read_after_the_deadline(tmp_path):
@@ -640,10 +655,15 @@ def _hridc_story(**segment) -> dict:
                                                                          "b": "New Tauru (DFC)", **segment}]}}
 
 
-def test_rail_story_estimated_map_is_the_regional_picture(tmp_path, monkeypatch):
-    """Owner, 19-Dec-2026 (the Dhulawat - New Tauru link, published with no map): a rail or road story's estimated map
-    is drawn as the rail and highway project pages are (route_pictures, style v2 over the national OpenStreetMap
-    context), a PNG like line_map; with no national context on the machine, the older SVG stands in."""
+HRIDC_TRACE = [[76.97598, 28.235], [76.98046, 28.2275], [76.98194, 28.21788], [76.98317, 28.2066],
+               [76.98163, 28.20356], [76.97744, 28.20287]]
+
+
+def test_rail_story_with_a_traced_line_is_the_style2_map(tmp_path, monkeypatch):
+    """Owner, 19-Dec-2026 ("Like with metro guy"): the Dhulawat - New Tauru link, which OpenStreetMap does not have,
+    is drawn from the points we traced from HRIDC's report (map.trace), dashed and credited, its two stations named,
+    in the stories' orange; map only, drawn at 600 px and shown at 900 (a phone reads it); the railway being built
+    (HORC) drawn too; the share card beside the facts."""
     from infra_tracker import corridor_style2 as S2, news_preview
     drawn = []
 
@@ -654,43 +674,38 @@ def test_rail_story_estimated_map_is_the_regional_picture(tmp_path, monkeypatch)
     monkeypatch.setattr(S2, "to_png", fake_png)
     monkeypatch.setattr(S2, "CACHE_DIR", tmp_path / "cache")
     monkeypatch.setattr(news_preview, "_national_context", _hridc_context)
-    cap = "Dashed: a straight line between Dhulawat station and New Tauru station, not the link's alignment."
-    story = _hridc_story(pa=[76.9772, 28.2339], pb=[76.9700, 28.2012])
-    story["map"].update(caption=cap, legend="Straight line between the link's two stations, not the official alignment")
+    story = _hridc_story()
+    story["map"] = {"kind": "tender", "trace": {"kind": "document", "points": HRIDC_TRACE, "km": 4.61,
+                                                "rail_building": True, "source": "HRIDC's ESIA addendum (Feb 2025)"},
+                    "places": [{"name": "Dhulawat (HORC)", "lon": 76.97598, "lat": 28.235, "kind": "station"},
+                               {"name": "New Tauru (DFC)", "lon": 76.96736, "lat": 28.20163, "kind": "station"}]}
     ctx = N.Ctx(tmp_path, None, date(2026, 12, 19), cfg={"detect": dict(N.DEFAULTS), "official_hosts": []})
     pics = news_preview.pictures(ctx, None, story, {"headline": "h", "timeline": []}, log=lambda *_: None)
-    em = pics["estimated_map"]
-    assert em["png"] == b"\x89PNG fake" and em["caption"] == cap and (em["w"], em["h"]) == (900, 1120)
-    assert em["found"]["Dhulawat (HORC)"]["how"] == "given"
+    rm = pics["route_map"]
+    assert rm["png"] == b"\x89PNG fake" and rm["plan"]["basis"] == "document" and rm["lead"] is True
+    assert news_preview.hero_of(pics, {}) == "route_map" and "estimated_map" not in pics and "map" not in pics
+    assert "as we traced it from HRIDC's ESIA addendum (Feb 2025), not a surveyed alignment" in rm["caption"]
     svg = drawn[0]
-    assert ">Dhulawat (HORC) – New Tauru (DFC)<" in svg and ">Rail · Tender floated<" in svg   # the title chip
-    assert ">Dhulawat (HORC)<" in svg and ">New Tauru (DFC)<" in svg                           # the two end stations
-    assert 'stroke="#6a4ea3" stroke-width="8" stroke-linejoin="round" stroke-dasharray="14 9"' in svg   # rail, dashed
-    assert ">Straight line between the link&#x27;s two stations, not the official alignment<" in svg
-    assert "end points: the story&#x27;s sources" in svg and ">NH 919<" in svg
-    assert (">TAURU<" in svg) != (">TAORU<" in svg)          # one town mapped twice is labelled once
-    assert news_preview.figure(em).startswith("<figure><img")
-    # a road story: the highways' blue, the ends marked across the line; the default words when the story gives none
-    road = _hridc_story(pa=[76.9772, 28.2339], pb=[76.9700, 28.2012])
-    road.update(sector="road", id="s4")
-    pics = news_preview.pictures(ctx, None, road, {"headline": "h", "timeline": []}, log=lambda *_: None)
-    svg = drawn[-1]
-    assert 'stroke="#1f5aa6" stroke-width="8"' in svg and "stretch names, not the official alignment" in svg
-    assert pics["estimated_map"]["caption"].endswith("Map data © OpenStreetMap contributors.")
-    # no national context on the machine: the older SVG map
-    monkeypatch.setattr(news_preview, "_national_context", lambda: None)
-    pics = news_preview.pictures(ctx, None, story, {"headline": "h", "timeline": []}, log=lambda *_: None)
-    assert pics["estimated_map"]["svg"].startswith("<svg") and "png" not in pics["estimated_map"]
+    assert 'width="900" height="1125" viewBox="0 0 600 750"' in svg                       # drawn 600, shown 900
+    assert 'stroke="#c2410c" stroke-width="8" stroke-linejoin="round" stroke-dasharray="14 9"' in svg   # dashed
+    assert ">Dhulawat (HORC)<" in svg and ">New Tauru (DFC)<" in svg
+    assert "traced by Kaam Chalu Hai from HRIDC" in svg and ">Railway being built<" in svg
+    assert ">Dhulawat – New Tauru<" in svg                                                # the title chip
+    share = drawn[1:]
+    assert pics["share"]["png"] == b"\x89PNG fake" and any('viewBox="0 0 1200 630"' in x for x in share)
+    assert news_preview.figure(rm).startswith("<figure><img")
 
 
-def test_export_writes_the_regional_estimated_map_as_png(tmp_path, monkeypatch):
+def test_export_writes_the_traced_map_and_its_share_card(tmp_path, monkeypatch):
     import json as _json
     from infra_tracker import corridor_style2 as S2, db as _db, news_export, news_preview, news_store
     monkeypatch.setattr(S2, "to_png", lambda svg, dest: Path(dest).write_bytes(b"\x89PNG fake") or True)
     monkeypatch.setattr(S2, "CACHE_DIR", tmp_path / "cache")
     monkeypatch.setattr(news_preview, "_national_context", _hridc_context)
     monkeypatch.setattr(news_store, "MATERIAL_DIR", tmp_path / "material")
-    story = _hridc_story(pa=[76.9772, 28.2339], pb=[76.9700, 28.2012])
+    story = _hridc_story()
+    story["map"] = {"kind": "tender", "trace": {"kind": "document", "points": HRIDC_TRACE, "km": 4.61,
+                                                "source": "HRIDC's ESIA addendum (Feb 2025)"}}
     eng = _db.get_engine(f"sqlite:///{tmp_path / 't.db'}")
     # the writer chose the timeline: no map could be drawn when the article was written
     tl = [{"date": "2026-11-28", "event": "Original notice"}, {"date": "2026-12-10", "event": "Bidding opens"},
@@ -711,11 +726,14 @@ def test_export_writes_the_regional_estimated_map_as_png(tmp_path, monkeypatch):
     news_export.build(eng, ctx, tmp_path, log=lambda *_: None)
     ix = _json.loads((tmp_path / "news" / "index.json").read_text())
     full = _json.loads((tmp_path / "news" / "s" / f"{ix['rows'][0]['slug']}.json").read_text())
-    assert [p["kind"] for p in full["pictures"]] == ["estimated_map", "timeline"]   # the style-v2 map leads
+    assert [p["kind"] for p in full["pictures"]] == ["route_map", "timeline"]   # the traced map leads
     pic = full["pictures"][0]
-    assert pic["src"].endswith(".png") and (pic["w"], pic["h"]) == (900, 1120)
-    assert ix["rows"][0]["image"] == pic["src"]
+    assert pic["src"].endswith(".png") and "-route_map-" in pic["src"] and ix["rows"][0]["image"] == pic["src"]
     assert (tmp_path / "news" / "img" / pic["src"].rsplit("/", 1)[1]).read_bytes() == b"\x89PNG fake"
+    # the link preview's card (news 2.3): its own file, named in the article, never among its pictures
+    assert full["share"]["src"].startswith("data/news/img/s3-share-") and full["share"]["src"].endswith(".png")
+    assert (tmp_path / "news" / "img" / full["share"]["src"].rsplit("/", 1)[1]).exists()
+    assert full["note"] == "news 2.3"
 
 
 def test_geocoder_reads_the_national_context(tmp_path):
@@ -785,17 +803,29 @@ def test_geocoder_keeps_answers_inside_the_story_s_states(tmp_path, monkeypatch)
     assert G.resolve(eng, ["Palwal"], area, export_dir=tmp_path, context=pc, states=["haryana"])["Palwal"] is None
 
 
-def test_pictures_look_up_a_rail_or_road_story_s_ends_in_its_states(tmp_path, monkeypatch):
-    from infra_tracker import news_geocode, news_preview
-    seen = []
-
-    def fake(engine, names, area, **k):
-        seen.append((sorted(names), k.get("states")))
-        return {}
-    monkeypatch.setattr(news_geocode, "resolve", fake)
+def test_traced_map_looks_up_the_story_s_places_in_its_states(tmp_path):
+    """A wrong state's end is worse than no map (owner, 19-Dec-2026): the traced map's places come from the story's
+    states only; a name two places far apart carry is left off unless one lies by the story's line."""
+    from infra_tracker import news_maps, picture_context as PC
+    geo = tmp_path / "geo"
+    geo.mkdir()
+    square = lambda x0, x1: [[[x0, 28.0], [x1, 28.0], [x1, 29.0], [x0, 29.0], [x0, 28.0]]]  # noqa: E731
+    geo.joinpath("states.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": [
+        {"type": "Feature", "properties": {"slug": "haryana"}, "geometry": {"type": "Polygon", "coordinates": square(76.0, 77.2)}},
+        {"type": "Feature", "properties": {"slug": "uttar-pradesh"}, "geometry": {"type": "Polygon", "coordinates": square(77.2, 78.5)}}]}))
+    e5 = PC.E5
+    pc = PC.Context({"places": [["Loni", 1, round(77.29 * e5), round(28.75 * e5), {}],
+                                ["Rampur", 3, round(76.30 * e5), round(28.20 * e5), {}],
+                                ["Rampur", 3, round(76.90 * e5), round(28.80 * e5), {}],
+                                ["Tauru", 1, round(76.95 * e5), round(28.21 * e5), {}]]})
     ctx = N.Ctx(tmp_path, None, date(2026, 12, 19), cfg={"detect": dict(N.DEFAULTS), "official_hosts": []})
-    news_preview.pictures(ctx, None, _hridc_story(), {"headline": "h", "timeline": []}, log=lambda *_: None)
-    assert seen == [(["Dhulawat (HORC)", "New Tauru (DFC)"], ["haryana"])]
+    got = news_maps.find_places(ctx, pc, ["Loni", "Rampur", "Taoru"], ["haryana"], log=lambda *_: None)
+    assert got["Loni"] is None                                       # in Uttar Pradesh only
+    assert got["Rampur"] is None                                     # two villages far apart: neither
+    assert got["Taoru"]["matched"] == "Tauru"                        # a town spelled another way
+    near = [[76.88, 28.79], [76.92, 28.81]]                          # a line passing the second Rampur
+    got = news_maps.find_places(ctx, pc, ["Rampur"], ["haryana"], near=near, log=lambda *_: None)
+    assert (got["Rampur"]["lon"], got["Rampur"]["lat"]) == (76.9, 28.8)
 
 
 def test_geocoder_keeps_our_geonames_places_inside_the_story_s_states(tmp_path):

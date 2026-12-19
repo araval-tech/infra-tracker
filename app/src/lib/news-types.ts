@@ -1,4 +1,4 @@
-// News article shapes (contract "news 2.2", scripts/prepare-news.mjs). No node imports: client components may use them.
+// News article shapes (contract "news 2.3", scripts/prepare-news.mjs). No node imports: client components may use them.
 export type NewsRow = {
   id: string;
   slug: string;
@@ -21,6 +21,8 @@ export type NewsArticle = Omit<NewsRow, 'projects'> & {
   sources: {name: string; url: string; tier: string; date: string | null}[];
   sign_off: {text: string; href: string | null} | null;
   pictures: {kind: string; src: string; caption: string; w?: number; h?: number}[];
+  /** 2.3: the link preview's card (the traced map beside the story's facts); never shown in the article */
+  share?: {src: string; w?: number; h?: number};
   projects: {kind: string; id: string; href: string | null; name: string}[];
   draft_preview?: boolean;
   /** 2.1: the first mention of each builder, package, line or corridor with a page of ours (lib/news-links.ts) */

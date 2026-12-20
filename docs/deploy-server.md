@@ -66,6 +66,10 @@ flowchart LR
 - **Tell us** (`deploy/worker/`): the same code as the Pages Function, as a Worker on the route
   `kaamchaluhai.in/api/*` with the same D1 binding, so reports keep flowing into D1 and `tracker reports pull` does
   not change. Deployed by its own workflow (`deploy-worker.yml`), by hand.
+  The daily run reads the reports with an API token limited to D1 on the Araval account, kept on the server in
+  `~/.config/araval-cf/d1-reports.token` (mode 600; made in the Cloudflare dashboard on 20-Dec-2026). Without that
+  file `tracker reports pull` falls back to the wrangler OAuth login, which breaks whenever another machine
+  refreshes the same login.
 
 ## What a server build is (measured 05-Dec-2026, same data, this machine)
 

@@ -8,8 +8,11 @@ data/reports/<today>.json as an array of the contract objects plus id and receiv
 in data/reports-pull-state.json, outside data/reports/ so a *.json glob there sees only report files.
 It also deletes the rate-limit counter rows of past minutes (rate_hits), so none outlives a daily run.
 
-wrangler always runs with the Araval login (XDG_CONFIG_HOME=~/.config/araval-cf), never the default one, and
-without any CLOUDFLARE_API_TOKEN from the environment.
+wrangler runs against the Araval account only: with the D1 token in ~/.config/araval-cf/d1-reports.token when that
+file exists (an API token limited to D1 on that account, mode 600; the daily run on the server uses it, because an
+OAuth login shared between two machines breaks when either refreshes it), else with the Araval OAuth login
+(XDG_CONFIG_HOME=~/.config/araval-cf). Never the default wrangler login, and never a CLOUDFLARE_API_TOKEN, API key or
+e-mail from the environment.
 """
 
 from __future__ import annotations
@@ -33,6 +36,8 @@ WRANGLER = os.environ.get("TRACKER_WRANGLER", "wrangler@4.168.0")
 APP_DIR = REPO_ROOT / "app"  # holds wrangler.toml (the REPORTS binding)
 OUT_DIR = DATA_DIR / "reports"
 STATE_FILE = DATA_DIR / "reports-pull-state.json"
+# an API token limited to D1 on the Araval account (Cloudflare dashboard, 20-Dec-2026), mode 600; absent: OAuth login
+TOKEN_FILE = Path(os.environ.get("TRACKER_D1_TOKEN_FILE") or Path.home() / ".config" / "araval-cf" / "d1-reports.token")
 FIELDS = ("id", "received_at", "page_id", "page_url", "kind", "since", "link", "text", "data_date")
 
 
@@ -48,11 +53,33 @@ def _npx() -> str:
     return cands[-1]
 
 
-def _d1(sql: str) -> list[dict]:
-    """Run one statement on the remote D1 database; return its result rows."""
+def _token(path: Path | None = None) -> str | None:
+    """The D1 token from TOKEN_FILE, or None when there is no such file (then wrangler uses the OAuth login)."""
+    path = path or TOKEN_FILE
+    try:
+        if path.stat().st_mode & 0o077:
+            raise RuntimeError(f"{path} is readable by others: chmod 600 it")
+        token = path.read_text().strip()
+    except FileNotFoundError:
+        return None
+    if not token:
+        raise RuntimeError(f"{path} is empty")
+    return token
+
+
+def _d1_env(token: str | None) -> dict[str, str]:
+    """wrangler's environment: the Araval account, with the D1 token when there is one, else the Araval login."""
     env = {k: v for k, v in os.environ.items() if k not in ("CLOUDFLARE_API_TOKEN", "CLOUDFLARE_API_KEY", "CLOUDFLARE_EMAIL")}
     env["XDG_CONFIG_HOME"] = str(Path.home() / ".config" / "araval-cf")
     env["CLOUDFLARE_ACCOUNT_ID"] = ACCOUNT_ID
+    if token:
+        env["CLOUDFLARE_API_TOKEN"] = token
+    return env
+
+
+def _d1(sql: str) -> list[dict]:
+    """Run one statement on the remote D1 database; return its result rows."""
+    env = _d1_env(_token())
     npx = _npx()
     env["PATH"] = str(Path(npx).parent) + os.pathsep + env.get("PATH", "")
     proc = subprocess.run(

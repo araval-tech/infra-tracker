@@ -5,9 +5,15 @@
 #   previous                     the release before it (where a rollback goes)
 #   releases/<name>/             the releases on disk: the newest KEEP_RELEASES (2), never the live or previous one
 #   incoming/, staging/          the parts being downloaded, a release being unpacked (emptied after each deploy)
+#   pictures/<sha12>/            the drawn pictures of a format-2 release (below), kept by their bundle's name; each
+#                                release that has them holds hard links to these files, not copies
 #   status.json                  the live release, the last round and the last error (`kch-pull status`)
 #   failed                       releases that failed: never tried again (a newer one is; `kch-pull retry` forgets)
 # Release names are <UTC time>-<commit>, e.g. 20261206T101500Z-c1a8736, so sorting by name sorts by age.
+# Two kinds of manifest (scripts/deploy-server.sh pack): format 1, the whole site in its parts; format 2, the site
+# without its drawn pictures (contract 2.44: about 320 MB of WebP that seldom change), which come in parts of their own
+# (the manifest's `pictures`: name site-pictures-<sha12>, sha, files, bytes, the folders they go in, parts). A puller
+# older than format 2 refuses one as "not a site manifest" and deploys nothing, so it never serves a site without them.
 #
 #   kch-pull loop     the container's command: a round now, then every KCH_INTERVAL s (300) + up to KCH_JITTER s (60)
 #   kch-pull run      one round:
@@ -16,19 +22,24 @@
 #        (measured 06-Dec-2026): a round is one of the 60 requests an hour each address gets, about 12 an hour here.
 #        The release's asset site-manifest.json names the release and its parts (size, sha256)
 #     2. stop if that release is live or failed before
-#     3. stop (and log why) unless the disk has room for the parts + 1.2 x the unpacked size + KCH_DISK_MARGIN_MB (2048)
+#     3. stop (and log why) unless the disk has room for the parts + 1.2 x the unpacked size + KCH_DISK_MARGIN_MB (2048);
+#        pictures already in pictures/ count nothing (they are not downloaded again)
 #     4. download the parts into incoming/ (a part already there with the right sha256 is kept), check every sha256,
-#        unpack (zstd | tar) into staging/
+#        unpack (zstd | tar) into staging/. Format 2: the same for the picture parts, unless pictures/<sha12>/ holds
+#        that set already; unpacked into pictures/ and checked (as many files as the manifest says, each in one of its
+#        folders, no links), then renamed into place, so a set there is always complete
 #     5. rsync into releases/<name>/ with --link-dest to the live release, then to staging/: a file the live release
-#        has the same becomes a hard link to it, any other a hard link to staging's copy (no second copy on disk)
+#        has the same becomes a hard link to it, any other a hard link to staging's copy (no second copy on disk).
+#        Format 2: then the pictures, as hard links to pictures/<sha12>/ (cp -l: the same file system, no copy)
 #     6. check the release through nginx BEFORE the switch (Host candidate.kch.invalid, root site/candidate), switch
 #        `current` (one rename), check it again as kaamchaluhai.in: home 200, /_release.txt names the release, a
-#        project page, the Hindi copy of it, data, the sitemap, a 404, a Range request on the map file. A failed
-#        check switches back to the release before and marks the release failed.
-#     7. delete failed releases, keep the newest KEEP_RELEASES
+#        project page, the Hindi copy of it, data, a drawn picture (200, image/webp), the sitemap, a 404, a Range
+#        request on the map file. A failed check switches back to the release before and marks the release failed.
+#     7. delete failed releases, keep the newest KEEP_RELEASES; then delete the picture sets no release on disk uses
+#        any more (a set in use has files with more than one link; the live and previous releases' sets always stay)
 #     A download, checksum or unpack that fails is tried again the next round, up to KCH_MAX_ATTEMPTS (3) times for
 #     the same release; then it is marked failed. A GitHub or network error is just tried again.
-#   kch-pull status                  status.json, the releases on disk, free disk
+#   kch-pull status                  status.json, the releases and picture sets on disk, free disk
 #   kch-pull check                   the checks against the live release
 #   kch-pull rollback [<release>]    back to the previous release (or the one named); the release it leaves is marked
 #                                    failed, so the next round does not put it back
@@ -60,8 +71,10 @@ UA="kaamchaluhai-pull/1 (+https://github.com/araval-tech/infra-tracker)"
 REL="$BASE/releases"
 INCOMING="$BASE/incoming"
 STAGING="$BASE/staging"
+PICS="$BASE/pictures"
 NAME_RE='^[0-9]{8}T[0-9]{6}Z-[0-9a-f]{7,40}$'
 PART_RE='^[0-9]{8}T[0-9]{6}Z-[0-9a-f]{7,40}[.]tar[.]zst[.]part-[0-9]{2,4}$'
+PICS_PART_RE='^site-pictures-[0-9a-f]{12}[.]tar[.]zst[.]part-[0-9]{2,4}$'
 NUM_RE='^[0-9]+$'
 
 CURL=(curl -q -sS -A "$UA" --connect-timeout 20)
@@ -86,6 +99,7 @@ live() {
 }
 prev() { cat "$BASE/previous" 2>/dev/null || true; }
 releases() { find "$REL" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null | grep -E "$NAME_RE" | sort || true; }
+picture_sets() { find "$PICS" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null | grep -E '^[0-9a-f]{12}$' | sort || true; }
 complete() { [ -f "$REL/$1/index.html" ] && [ -f "$REL/$1/404.html" ] && [ "$(head -n 1 "$REL/$1/_release.txt" 2>/dev/null)" = "$1" ]; }
 # <link> -> releases/<release> in one rename; relative, so it resolves the same in the nginx container
 point() {
@@ -113,6 +127,7 @@ free_kib() { df -Pk "$BASE" | awk 'NR == 2 {print $4}'; }
 # status.json: what `kch-pull status` and a look from the server show; the last error stays until another one
 PUBLISHED=""
 DEPLOYED=""
+PICS_SET="" # the pictures set (pictures/<sha12>) of the format-2 release being deployed: the checks ask for one of it
 status() { # state message [error]
   local now old
   now="$(date -u +%FT%TZ)"
@@ -134,7 +149,7 @@ status() { # state message [error]
 
 # ---- checks through nginx -------------------------------------------------------------------------------------------
 checks() { # host release -> the number of failed checks (0: all good), one line per check
-  local host="$1" name="$2" dir="$REL/$2" fails=0 tmp proj="" d stamp
+  local host="$1" name="$2" dir="$REL/$2" fails=0 tmp proj="" d stamp pic got
   tmp="$(mktemp)"
   expect() { # status path [curl options...]
     local want="$1" p="$2" got
@@ -159,6 +174,16 @@ checks() { # host release -> the number of failed checks (0: all good), one line
     fails=$((fails + 1))
   fi
   [ ! -f "$dir/data/index.json" ] || expect 200 /data/index.json
+  # a drawn picture (contract 2.44), served as a picture: for a format-2 release one of its set (linked in step 5)
+  if [ -n "$PICS_SET" ]; then
+    pic="$(cd "$PICS_SET" && find . -type f -name '*.webp' -printf '%P\n' -quit 2>/dev/null || true)"
+  else
+    pic="$(cd "$dir" && find data -type f -name '*.webp' -print -quit 2>/dev/null || true)"
+  fi
+  if [ -n "$pic" ]; then
+    got="$(curl -q -s --max-time 20 -H "Host: $host" -o /dev/null -w '%{http_code} %{content_type}' "$CHECK_URL/$pic" 2>/dev/null || true)"
+    if [ "$got" = "200 image/webp" ]; then log "ok   $got $host/$pic"; else log "FAIL ${got:-no answer} $host/$pic (want 200 image/webp)"; fails=$((fails + 1)); fi
+  fi
   [ ! -f "$dir/sitemap.xml" ] || expect 200 /sitemap.xml
   expect 404 /kch-health-no-such-page/
   [ ! -f "$dir/geo/basemap.pmtiles" ] || expect 206 /geo/basemap.pmtiles -r 0-15
@@ -192,7 +217,7 @@ attempt_failed() { # release message: counts against the release; after MAX_ATTE
 release_failed() { # release message: never tried again; its folder is removed unless it is live
   mark_failed "$1"
   [ "$1" = "$(live)" ] || [ "$1" = "$(prev)" ] || rm -rf -- "${REL:?}/$1"
-  rm -rf -- "$STAGING" "${INCOMING:?}"/*
+  rm -rf -- "$STAGING" "${INCOMING:?}"/* "${PICS:?}"/.new-*
   decided
   log "error: release $1 failed: $2; not tried again (kch-pull retry $1 to try once more)" >&2
   status failed "release $1 failed: $2" "$1: $2"
@@ -260,8 +285,9 @@ fetch_part() { # name size sha256
 }
 
 cmd_run() {
-  local name unpacked long n=0 total=0 missing=0 need free was old_prev start p size sha part fails
-  local -a parts=() files=() opts=()
+  local name unpacked long format n=0 total=0 missing=0 need free was old_prev start p size sha part fails
+  local pics="" psha pcount pbytes pset pnew pn stray get_pics=0 ptotal=0 pmissing=0 pneed=0
+  local -a parts=() files=() opts=() pdirs=() pparts=() pfiles=() keep_in=()
   [ "$(id -u)" != 0 ] || die "not as root: the site folder belongs to its owner (docker compose exec puller kch-pull ...)"
   [ -d "$BASE" ] || die "$BASE is not there (KCH_BASE)"
   mkdir -p "$REL" "$INCOMING"
@@ -274,16 +300,27 @@ cmd_run() {
 
   # 1. the published release
   fetch_manifest
-  jq -e -r --arg nre "$NAME_RE" --arg pre "$PART_RE" '
+  jq -e -r --arg nre "$NAME_RE" --arg pre "$PART_RE" --arg ppre "$PICS_PART_RE" '
     def nat: type == "number" and . >= 0 and . == floor;
-    if .format == 1 and (.release | type == "string" and test($nre)) and (.unpacked_bytes | nat) and (.zstd_long | nat)
-       and (.parts | type == "array" and length > 0)
-       and all(.parts[]; (.name | type == "string" and test($pre)) and (.size | nat) and (.sha256 | type == "string" and test("^[0-9a-f]{64}$")))
-    then "\(.release) \(.unpacked_bytes) \(.zstd_long)", (.parts[] | "\(.name) \(.size) \(.sha256)")
+    def part($re): (.name | type == "string" and test($re)) and (.size | nat) and (.sha256 | type == "string" and test("^[0-9a-f]{64}$"));
+    # format 2: the drawn pictures in parts of their own, named after their bundle (the header)
+    def pictures: type == "object" and (.sha | type == "string" and test("^[0-9a-f]{64}$")) and .name == "site-pictures-\(.sha[0:12])"
+       and (.files | nat) and .files > 0 and (.bytes | nat)
+       and (.paths | type == "array" and length > 0 and all(.[]; type == "string" and test("^[a-z0-9_-]+(/[a-z0-9_-]+)*$")))
+       and (.parts | type == "array" and length > 0 and all(.[]; part($ppre)));
+    if (.format == 1 or (.format == 2 and (.pictures | pictures)))
+       and (.release | type == "string" and test($nre)) and (.unpacked_bytes | nat) and (.zstd_long | nat)
+       and (.parts | type == "array" and length > 0) and all(.parts[]; part($pre))
+    then "\(.release) \(.unpacked_bytes) \(.zstd_long) \(.format)", (.parts[] | "\(.name) \(.size) \(.sha256)")
     else error("not a site manifest") end' "$TMP/manifest.json" >"$TMP/manifest.txt" 2>"$TMP/err" ||
     retry_later "site-manifest.json is not a site manifest: $(head -c 200 "$TMP/err")"
-  read -r name unpacked long <"$TMP/manifest.txt"
+  read -r name unpacked long format <"$TMP/manifest.txt"
   mapfile -t parts < <(tail -n +2 "$TMP/manifest.txt")
+  if [ "$format" = 2 ]; then
+    jq -r '.pictures | "\(.name) \(.sha) \(.files) \(.bytes)", (.paths | join(" ")), (.parts[] | "\(.name) \(.size) \(.sha256)")' \
+      "$TMP/manifest.json" >"$TMP/pictures.txt"
+    { read -r pics psha pcount pbytes; read -r -a pdirs; mapfile -t pparts; } <"$TMP/pictures.txt"
+  fi
   PUBLISHED="$name"
   was="$(live)"
 
@@ -310,11 +347,33 @@ cmd_run() {
     n=$((n + 1))
   done
   log "published: $name ($n parts, $((total / 1048576)) MiB packed, $((unpacked / 1048576)) MiB unpacked); live: ${was:-none}"
+  if [ -n "$pics" ]; then
+    pset="$PICS/${psha:0:12}"
+    PICS_SET="$pset"
+    for p in "${pparts[@]}"; do
+      read -r part size sha <<<"$p"
+      [[ "$part" == "$pics".tar.zst.part-* ]] || release_failed "$name" "part $part is not of the pictures $pics"
+      ptotal=$((ptotal + size))
+      if [ ! -f "$INCOMING/$part" ] || [ "$(stat -c %s "$INCOMING/$part")" != "$size" ]; then pmissing=$((pmissing + size)); fi
+      pfiles+=("$INCOMING/$part")
+    done
+    # a set in pictures/ is complete (step 4 renames it into place only once checked): those are not downloaded again
+    if [ -d "$pset" ] && [ "$(find "$pset" -type f | wc -l)" = "$pcount" ]; then
+      log "pictures $pics: on disk already (pictures/${psha:0:12}, $pcount files), not downloaded again"
+    else
+      get_pics=1
+      pneed=$((pmissing + pbytes * 12 / 10))
+      log "pictures $pics: $pcount files, ${#pparts[@]} parts, $((ptotal / 1048576)) MiB to download"
+    fi
+  fi
 
   # 3. room on the disk: what is left of earlier rounds goes first
-  find "$INCOMING" -mindepth 1 -maxdepth 1 ! -name "$name.tar.zst.part-*" -exec rm -rf -- {} +
-  rm -rf -- "$STAGING"
-  need=$(((missing + unpacked * 12 / 10) / 1024 + MARGIN_MB * 1024))
+  keep_in=(! -name "$name.tar.zst.part-*")
+  [ "$get_pics" = 0 ] || keep_in+=(! -name "$pics.tar.zst.part-*")
+  find "$INCOMING" -mindepth 1 -maxdepth 1 "${keep_in[@]}" -exec rm -rf -- {} +
+  rm -rf -- "$STAGING" "${PICS:?}"/.new-*
+  # pictures already on disk count nothing (pneed 0)
+  need=$(((missing + unpacked * 12 / 10 + pneed) / 1024 + MARGIN_MB * 1024))
   free="$(free_kib)"
   if [ "$free" -lt "$need" ]; then
     log "error: not enough disk for $name: $((free / 1048576)) GiB free, $((need / 1048576)) GiB needed (parts + 1.2 x unpacked + ${MARGIN_MB} MiB); free some, or lower KEEP_RELEASES" >&2
@@ -328,6 +387,12 @@ cmd_run() {
     read -r part size sha <<<"$p"
     fetch_part "$part" "$size" "$sha" || attempt_failed "$name" "part $part: $(head -c 300 "$TMP/err")"
   done
+  if [ "$get_pics" = 1 ]; then
+    for p in "${pparts[@]}"; do
+      read -r part size sha <<<"$p"
+      fetch_part "$part" "$size" "$sha" || attempt_failed "$name" "part $part: $(head -c 300 "$TMP/err")"
+    done
+  fi
   log "downloaded in $((SECONDS - start)) s"
   start=$SECONDS
   mkdir -p "$STAGING"
@@ -341,6 +406,26 @@ cmd_run() {
   [ -f "$STAGING/index.html" ] && [ -f "$STAGING/404.html" ] || release_failed "$name" "the archive has no index.html or 404.html"
   [ "$(head -n 1 "$STAGING/_release.txt" 2>/dev/null)" = "$name" ] || release_failed "$name" "its _release.txt does not name $name"
   log "unpacked in $((SECONDS - start)) s: $(find "$STAGING" -type f | wc -l) files"
+  if [ "$get_pics" = 1 ]; then
+    # the pictures into pictures/.new-<sha12>, checked, then renamed into place
+    start=$SECONDS
+    pnew="$PICS/.new-${psha:0:12}"
+    mkdir -p "$pnew"
+    if ! cat -- "${pfiles[@]}" | zstd -q -d -c --long="$long" | tar -x -f - -C "$pnew" --no-same-owner --no-same-permissions 2>"$TMP/err"; then
+      rm -rf -- "$STAGING" "$pnew"
+      attempt_failed "$name" "unpacking the pictures failed: $(head -c 300 "$TMP/err")"
+    fi
+    rm -f -- "${pfiles[@]}"
+    chmod -R u=rwX,go=rX "$pnew"
+    [ -z "$(find "$pnew" ! -type f ! -type d -print -quit)" ] || release_failed "$name" "the pictures archive holds links or special files"
+    stray="$(cd "$pnew" && find . -type f -printf '%h\n' | sed 's|^\./||' | grep -vxF -f <(printf '%s\n' "${pdirs[@]}") | head -n 1 || true)"
+    [ -z "$stray" ] || release_failed "$name" "the pictures archive has files in '$stray', not in ${pdirs[*]}"
+    pn="$(find "$pnew" -type f | wc -l)"
+    [ "$pn" = "$pcount" ] || release_failed "$name" "the pictures archive holds $pn files, not $pcount"
+    rm -rf -- "$pset"
+    mv -T -- "$pnew" "$pset"
+    log "pictures unpacked in $((SECONDS - start)) s: $pn files in pictures/${psha:0:12}"
+  fi
 
   # 5. the release folder: hard links to the live release where a file is the same, else to staging's copy
   start=$SECONDS
@@ -352,8 +437,13 @@ cmd_run() {
     attempt_failed "$name" "rsync failed: $(head -c 300 "$TMP/err")"
   fi
   rm -rf -- "$STAGING"
+  # the pictures: hard links to their set (the same file system), no second copy
+  if [ -n "$pics" ] && ! cp -R -l -- "$pset/." "$REL/$name/" 2>"$TMP/err"; then
+    rm -rf -- "${REL:?}/$name"
+    attempt_failed "$name" "linking the pictures failed: $(head -c 300 "$TMP/err")"
+  fi
   complete "$name" || release_failed "$name" "releases/$name is incomplete after the copy"
-  log "releases/$name ready in $((SECONDS - start)) s (hard links to ${was:-nothing} where unchanged)"
+  log "releases/$name ready in $((SECONDS - start)) s (hard links to ${was:-nothing} where unchanged${pics:+; the pictures to pictures/${psha:0:12}})"
 
   # 6. check before the switch, switch, check after
   if [ "$PRECHECK" = 1 ]; then
@@ -410,6 +500,17 @@ prune() {
     gone=$((gone + 1))
   done
   log "prune: $gone deleted; on disk: $(releases | tr '\n' ' ')"
+  # picture sets: one is in use while a release on disk holds hard links to its files (more than one link), so the
+  # live and previous releases' sets stay; one that no release uses any more goes (deleting one in use would free
+  # nothing and only make the next release with those pictures download them again)
+  [ -n "$(picture_sets)" ] || return 0
+  gone=0
+  for r in $(picture_sets); do
+    [ -z "$(find "$PICS/$r" -type f -links +1 -print -quit)" ] || continue
+    rm -rf -- "${PICS:?}/$r"
+    gone=$((gone + 1))
+  done
+  log "prune: $gone picture set(s) deleted; on disk: $(picture_sets | tr '\n' ' ')"
 }
 
 cmd_loop() {
@@ -462,6 +563,7 @@ cmd_status() {
   echo "current=$(live)"
   echo "previous=$(prev)"
   echo "releases=$(releases | tr '\n' ' ')"
+  echo "pictures=$(picture_sets | tr '\n' ' ')"
   echo "failed=$(tr '\n' ' ' <"$BASE/failed" 2>/dev/null || true)"
   echo "free=$(($(free_kib) / 1048576)) GiB"
 }

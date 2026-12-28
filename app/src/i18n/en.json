@@ -637,7 +637,8 @@
       "other": "Tender deadlines pushed back {n} times, by up to {span}."
     },
     "awards_hidden": "The tender portal hides award results behind a captcha, so awards may show up late.",
-    "location_approx": "{agency} hasn't published the route. The map shows an approximate line placed from the corridor, not the real alignment."
+    "location_approx": "{agency} hasn't published the route. The map shows an approximate line placed from the corridor, not the real alignment.",
+    "location_traced": "{agency} hasn't published the route. The map shows the road it is on, traced between the places its record names."
   },
   "glossary": {
     "title": "Words used here",
@@ -824,6 +825,10 @@
     "rail_tip": "{name}",
     "osm_credit": "Metro and rail: <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">© OpenStreetMap contributors</a> (ODbL)",
     "osm_credit_roads": "State expressway routes: <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">© OpenStreetMap contributors</a> (ODbL)",
+    "osm_credit_base": "Roads, railways, water and towns: <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">© OpenStreetMap contributors</a> (ODbL)",
+    "story_open": "Zoom in on the map",
+    "story_label": "The story's map: drag to move it, pinch or use + and − to zoom",
+    "story_failed": "The live map didn't load: this is the drawn map.",
     "stations_hint": "Zoom in to see stations",
     "legend_exact": "Route",
     "legend_approx": "Approximate line",
@@ -1191,7 +1196,8 @@
       "robots": "robots.txt disallows",
       "unsupported": "no open list",
       "maintenance": "under maintenance",
-      "not_run": "not run yet"
+      "not_run": "not run yet",
+      "aggregator": "an aggregator's open data"
     },
     "filters": "Filter tenders",
     "sector_all": "All kinds of work",
@@ -1292,7 +1298,8 @@
       "show_all": "Show all {n}",
       "show_less": "Show fewer",
       "source": "Source",
-      "to_award_on": "To be awarded (NHAI list, {date})"
+      "to_award_on": "To be awarded (NHAI list, {date})",
+      "closing_passed": "Closing date passed {date}, per {name} as last read on {read}"
     },
     "district_label": "District",
     "district_pick": "Pick a district",
@@ -1495,6 +1502,11 @@
           "1": "Open the department's tender list:",
           "2": "Find the reference {ref}.",
           "3": "The list links no documents: the office it names has them, or the state's e-procurement portal."
+        },
+        "aggregator": {
+          "1": "Open the notice on {portal}:",
+          "2": "It links the original notice on the portal (Tender ID {id}).",
+          "3": "The portal itself shows a captcha before its tender lists, so this copy is not checked against it."
         }
       },
       "captcha": "Who bid and at what price is behind a captcha on the portal; we do not read it. An award shows on the project page once NHAI's lists or the company's filing name it.",
@@ -1527,6 +1539,16 @@
         "robots": "its robots.txt asks crawlers not to",
         "unsupported": "it has no open list we can read"
       }
+    },
+    "agg": {
+      "line": "Via {name} ({host}, {licence}), read from {portal}; not checked against the portal, which shows us a captcha",
+      "closed": "Closing date passed {date}, per {name} as last read on {read}",
+      "count": {
+        "one": "Of these, {n} comes via {name} ({host}, {licence}): it read it from a portal that shows us a captcha, and we could not check it there.",
+        "other": "Of these, {n} come via {name} ({host}, {licence}): it read them from portals that show us a captcha, and we could not check them there."
+      },
+      "title": "Where this tender comes from",
+      "detail": "{name} ({host}) read this notice from {portal} and shares it under {licence}. We could not check it against {portal}: the portal shows us a captcha."
     }
   },
   "src": {

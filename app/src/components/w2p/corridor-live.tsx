@@ -132,11 +132,13 @@ export function CorridorLive({slug, overlay, bbox, name, legend, cards, fly, tic
   );
   useMapIntent({
     camera: cam ? {bounds: cam} : 'india',
-    layers: {highways: true, metro: false, rail: false, fast: false, state: false},
+    // the works around the corridor too, faintly (other highways, railways, metro lines, state roads)
+    layers: {highways: true, metro: true, rail: true, fast: true, state: true},
     approx: 'show',
     opening: 'none',
     map: {
       variant: 'project',
+      neighbours: true,
       overlay,
       overlayHover: hover,
       ariaLabel: t('list.label', {label: t('project.on_map'), text: name}),

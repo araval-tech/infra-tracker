@@ -33,6 +33,9 @@ function outcome(t: T, r: TenderRow): string {
     // an award, a lowest bid or a re-tender has its own key and comes first
     case 'bids_closed':
       return d ? t('tenders.history.bids_closed', {date: d}) : t('tenders.bids_closed');
+    // contract 2.45: read via FreeTender's open data, its closing date as we last read it: never "bids closed"
+    case 'closing_passed':
+      return t('tenders.history.closing_passed', {date: d ?? '', name: r.agg?.name ?? 'FreeTender', read: o.read ? date(t, o.read) : ''});
     case 'closed':
       return d ? t('tenders.history.closed', {date: d}) : t('tenders.history.closed_nodate');
     case 'awarded':

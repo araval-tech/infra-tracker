@@ -64,6 +64,17 @@
   --map-contour: #9aa585;
   --map-relief-strength: 0.3;
   --map-glow: 0;
+  /* the detail basemap (components/map/detail.ts): quiet under the tracked lines, which keep the colour */
+  --map-water: #c6d9d6;
+  --map-river: #a9c7c6;
+  --map-road: #f7f6ea;
+  --map-road-sh: #f2ecc9;
+  --map-road-nh: #eedca0;
+  --map-road-edge: #c3c8aa;
+  --map-rail: #8c8a7b;
+  --map-shield: #fbfaf3;
+  --map-shield-edge: #8f9a7e;
+  --map-shield-ink: #3b4c37;
   /* what only one theme draws (display values): the Atlas badge and contour motif, the Night stone */
   --atlas-only: inline-flex;
   --night-only: none;
@@ -143,6 +154,16 @@
     --map-contour: #3b3f33;
   --map-relief-strength: 0.6;
   --map-glow: 1;
+    --map-water: #1b2a2d;
+    --map-river: #23383b;
+    --map-road: #2b2e26;
+    --map-road-sh: #36352b;
+    --map-road-nh: #4a4431;
+    --map-road-edge: #141512;
+    --map-rail: #625f52;
+    --map-shield: #2a2c25;
+    --map-shield-edge: #6d705f;
+    --map-shield-ink: #d8d3c4;
   --atlas-only: none;
   --night-only: inline-flex;
   --contours: none;
@@ -200,6 +221,16 @@
   --map-contour: #3b3f33;
   --map-relief-strength: 0.6;
   --map-glow: 1;
+  --map-water: #1b2a2d;
+  --map-river: #23383b;
+  --map-road: #2b2e26;
+  --map-road-sh: #36352b;
+  --map-road-nh: #4a4431;
+  --map-road-edge: #141512;
+  --map-rail: #625f52;
+  --map-shield: #2a2c25;
+  --map-shield-edge: #6d705f;
+  --map-shield-ink: #d8d3c4;
   --atlas-only: none;
   --night-only: inline-flex;
   --contours: none;
@@ -242,6 +273,7 @@ p { margin: 0; text-wrap: pretty; }
 .skip { position: absolute; left: 12px; top: -60px; z-index: 50; background: var(--cap); color: var(--cap-ink); padding: 10px 14px; border-radius: 6px; font-weight: 600; text-decoration: none; }
 .skip:focus { top: 12px; }
 .tnum { font-variant-numeric: tabular-nums; }
+.tbl td.tnum { white-space: nowrap; } /* a count never breaks at its comma ("8,202") */
 .nowrap { white-space: nowrap; }
 .about-short { display: none; }
 @media (max-width: 520px) {
@@ -941,6 +973,8 @@ a.pkg-in:hover { background: var(--surface); }
 .check { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; min-height: 40px; padding: 0 4px; cursor: pointer; }
 .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
 .tn-count { font-size: 14px; color: var(--muted); }
+/* contract 2.45: the attribution of rows read via an aggregator (FreeTender), under a count and on a row */
+.tn-agg-count { font-size: 14px; color: var(--ink-2); margin: 4px 0 8px; }
 .tn-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
 .tn { padding: 12px 2px 13px; border-bottom: 1px solid var(--line); display: grid; gap: 4px; }
 .tn-top { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }

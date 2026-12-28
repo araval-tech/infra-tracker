@@ -94,11 +94,12 @@ export function NhLive({ids, bbox, name, layers = 'roads', tally, tallyLabel}: {
   useMapIntent({
     camera: cam ? {bounds: cam} : 'india',
     highlight: layers === 'state' ? null : lit ?? [],
-    layers: layers === 'state' ? {highways: true, metro: false, rail: false, fast: false, state: true} : {highways: true, metro: false, rail: false, fast: false, state: false},
+    layers: layers === 'state' ? {highways: true, metro: false, rail: false, fast: false, state: true} : {highways: true, metro: true, rail: true, fast: true, state: true},
     approx: 'hide',
     opening: 'none',
     map: {
       variant: 'project',
+      neighbours: layers !== 'state',
       ariaLabel: t('list.label', {label: t('project.on_map'), text: name}),
       insets: inset ? {bottom: inset} : null,
       tools,

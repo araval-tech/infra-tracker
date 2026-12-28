@@ -147,7 +147,8 @@ export type ProjectView = {
   milestones?: Milestones | null;
   crumbs?: Crumb[];
   pkg?: {label: string | null; km: [number | null, number | null]; chain: string; role: string | null; of: number | null} | null;
-  approx?: {geometry: Geometry; note: Msg | null; method: string | null; bbox: [number, number, number, number] | null} | null;
+  /** a line where NHAI publishes none: approximate (dashed), or `traced` where the road runs (2.46, drawn solid) */
+  approx?: {geometry: Geometry; note: Msg | null; method: string | null; bbox: [number, number, number, number] | null; traced?: boolean} | null;
   /** contract 2.30: the NH number comes from MoSPI's Flash Report, not the agency's record (the note and its source id) */
   nh_note?: {msg: Msg; source: string} | null;
   area?: {state: string | null; district: string | null; districts: string[]};

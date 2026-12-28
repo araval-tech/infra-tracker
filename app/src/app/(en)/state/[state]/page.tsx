@@ -4,6 +4,8 @@ import {notFound} from 'next/navigation';
 import {num, date, daySpan, list, dots} from '@/i18n';
 import {getBrowse, getMeta, getChanges, getOfficialUc, hasPage} from '@/lib/data';
 import {getHub, getHubs, hubParts, type Hub} from '@/lib/hub';
+import {AggCount} from '@/components/tenders/aggregator';
+import {getTenders} from '@/lib/data';
 import {stateBox, drawnIds} from '@/lib/hubs-data';
 import {withBase} from '@/components/link';
 import {HBars} from '@/components/firms/viz';
@@ -72,6 +74,7 @@ export default async function StateHub({params}: {params: Promise<{state: string
     ...(h.lines.length ? [{text: t('hub.p_metro', {n: num(h.lines.length)})}] : []),
   ];
   const railRest = [...h.rail].sort((a, x) => x.late - a.late || Number(x.s === 'under_construction') - Number(a.s === 'under_construction') || (x.km ?? 0) - (a.km ?? 0));
+  const aggregator = getTenders()?.aggregators?.[0] ?? null;
   const topDistricts = [...(h.tenders?.districts ?? [])].filter((d) => d.name && d.live).sort((a, x) => x.live - a.live).slice(0, 8);
   // the living map: the state's box and its highway routes (lit; the rest of India steps back)
   const bbox = stateBox(h.name);
@@ -241,7 +244,10 @@ export default async function StateHub({params}: {params: Promise<{state: string
 
       {h.tenders?.live ? (
         <Section id="s-tenders" title={t('hub.tenders_title')}>
-          <p>{t('hub.tenders_line', {live: num(h.tenders.live), moved: num(h.tenders.extended), n: h.tenders.live})}</p>
+          {/* moved: of the open ones (contract 2.35's extended_live), beside the open count */}
+          <p>{t('hub.tenders_line', {live: num(h.tenders.live), moved: num(h.tenders.extended_live ?? h.tenders.extended), n: h.tenders.live})}</p>
+          {/* contract 2.45: how many of these came via FreeTender, and its licence */}
+          {h.tenders.via_agg_live && aggregator ? <AggCount n={h.tenders.via_agg_live} a={aggregator} t={t} /> : null}
           {topDistricts.length ? (
             <>
               <HBars id="c-districts" title={t('hub.tenders_districts')} rows={topDistricts.map((d) => ({key: d.slug, label: t.place(d.name!), href: tendersHref(h.slug, d.slug), value: d.live, text: num(d.live)}))} />

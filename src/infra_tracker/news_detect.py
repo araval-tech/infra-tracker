@@ -61,7 +61,7 @@ CONFIG_FILE = config.REPO_ROOT / "config" / "news.toml"
 LANGS = ("hi", "bn", "mr", "te", "ta", "gu")
 
 TYPES = ("milestone", "tender", "tender_extended", "bids_closed", "lowest_bidder", "award", "cost_revised", "work_started", "trial_run", "opened",
-         "completed", "cancelled", "delayed", "newly_late", "press_release")
+         "completed", "cancelled", "delayed", "newly_late", "press_release", "status")
 FACT_LABEL = {
     "tender_value": "Tender value", "contract_value": "Contract value", "bid_value": "Lowest bid",
     "cost_before": "Earlier cost", "cost_now": "Revised cost", "cost_change": "Change", "agency": "Agency",
@@ -78,6 +78,7 @@ LABEL = {
     "trial_run": "Trial run", "opened": "Opened", "completed": "Completed", "cancelled": "Contract cancelled",
     "delayed": "Deadline pushed back", "newly_late": "Past its deadline", "press_release": "Press release",
     "milestone": "Construction milestone",
+    "status": "Where it stands",    # an owner-requested look at a project with no new event (stored by hand, not detected)
 }
 # stories of one family about the same project are one story (a status change and a reported completion of one road)
 FAMILY = {"work_started": "progress", "opened": "open", "trial_run": "open", "completed": "done", "cancelled": "cancel",
@@ -85,7 +86,7 @@ FAMILY = {"work_started": "progress", "opened": "open", "trial_run": "open", "co
 # importance, for the order of the digest and the per-run cap
 WEIGHT = {"milestone": 7, "award": 9, "lowest_bidder": 8, "opened": 8, "cancelled": 8, "completed": 7, "work_started": 7,
           "trial_run": 7, "bids_closed": 7, "cost_revised": 6, "delayed": 6, "tender": 5, "newly_late": 5, "tender_extended": 4,
-          "press_release": 3}
+          "press_release": 3, "status": 3}
 
 DEFAULTS = {
     "window_days": 14, "max_age_days": 30, "max_age_months": 2,
@@ -437,6 +438,8 @@ def map_for(geoms: list[dict | None], *, kind: str, states: list[str], points: l
 
 # ------------------------------------------------------------------------------------------------ tenders
 def _tender_rows(ctx: Ctx) -> list[dict]:
+    """The tender rows stories may be built from. Rows read from FreeTender's open data (contract 2.45, `aggregator`)
+    are not among them: a copy we could not check against its portal makes no story."""
     rows = []
     for rel in ctx.files.names("tenders/"):
         if rel.startswith("tenders/d/") or rel.endswith("index.json"):
@@ -445,6 +448,9 @@ def _tender_rows(ctx: Ctx) -> list[dict]:
         rows.extend(d.get("rows") or [])
     seen, out = set(), []
     for r in rows:
+        if r.get("aggregator"):
+            ctx.skip("tenders: read via an aggregator (FreeTender), not checked against the portal")
+            continue
         if r.get("id") and r["id"] not in seen:
             seen.add(r["id"])
             out.append(r)
@@ -550,6 +556,19 @@ def _tender_common(ctx: Ctx, r: dict, d: dict) -> tuple[list[str], list[dict]]:
     return lines, items
 
 
+def _tender_map(ctx: Ctx, r: dict, geoms: list, st: list[str]) -> dict:
+    """The map of a one-tender story: its project's line; with no line, the district town's point and, when the title
+    names its stretch ("from Dhulawat (HORC station) to New Tauru"), the two ends for an estimated map, looked up
+    when the pictures are drawn (as d_bids_closed does for its packages; news_preview.pictures)."""
+    mp = map_for(geoms, kind="tender", states=st, points=[] if any(geoms) else _tender_point(ctx, r))
+    if not any(geoms):
+        ends = stretch_ends(_title(r)) or stretch_ends(clean(r.get("title"), 300))
+        if ends and not any(NM.MARKER in e for e in ends):
+            mp["segments"] = [{"label": "", "a": ends[0], "b": ends[1]}]
+            mp["estimated"] = True
+    return mp
+
+
 def d_tenders(ctx: Ctx) -> list[Story]:
     out = []
     d_ = ctx.d
@@ -607,8 +626,7 @@ def d_tenders(ctx: Ctx) -> list[Story]:
             event_date=pub, items=items, lines=lines, sources=[src],
             panel=[k for k in ("tender_value", "bids_due", "agency") if any(i["k"] == k for i in items)][:3],
             projects=projects, tender={"id": r["id"], "href": f"/tenders/t/?id={r['id']}", "title": _title(r)},
-            map=map_for(geoms, kind="tender", states=st, points=[] if any(geoms) else _tender_point(ctx, r)),
-            weight=WEIGHT["tender"] + min(3.0, (value or 0) / 1e10)))
+            map=_tender_map(ctx, r, geoms, st), weight=WEIGHT["tender"] + min(3.0, (value or 0) / 1e10)))
     return out
 
 
@@ -670,8 +688,7 @@ def d_extensions(ctx: Ctx) -> list[Story]:
             states=st, event_date=on, items=items, lines=lines, sources=[src],
             panel=["extensions", "bids_due", "tender_value" if value else "bids_due_first"],
             projects=projects, tender={"id": r["id"], "href": f"/tenders/t/?id={r['id']}", "title": _title(r)},
-            map=map_for(geoms, kind="tender", states=st, points=[] if any(geoms) else _tender_point(ctx, r)),
-            weight=WEIGHT["tender_extended"] + min(2.0, n / 5)))
+            map=_tender_map(ctx, r, geoms, st), weight=WEIGHT["tender_extended"] + min(2.0, n / 5)))
     return out
 
 

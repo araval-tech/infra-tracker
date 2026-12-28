@@ -1,0 +1,118 @@
+# FreeTender's open data (sources/freetender.py; `tracker tenders freetender`, daily after `tracker tenders sites` and
+# before `tracker tenders link`). The owner's decision of 17-Dec-2026 ("use its data"): FreeTender (freetender.net)
+# publishes the notices it collects as one gzipped CSV per month under CC BY 4.0 ("Please credit FreeTender
+# (freetender.net) with a link"). Its developers page asks for the files, never its search pages ("No scraping of
+# search pages is needed"), at most one poll every 15 minutes, with caching: we read the files only, once a day.
+# Survey and measurements: docs/research/tender-sources-2026-12-17.md, "FreeTender's open data".
+#
+# Every row we keep is shown "via FreeTender (freetender.net, CC BY 4.0)", linked, with the portal FreeTender read it
+# from, and the note that we could not check it against that portal (the portal shows us a captcha since 24-Nov-2026).
+
+[source]
+name = "FreeTender"
+site = "https://freetender.net"
+open_data = "https://freetender.net/open-data"
+files = "https://freetender.net/svc/open-data/"                                          # the machine-readable list
+file_url = "https://freetender.net/media/open-data/freetender-tenders-{month}.csv.gz"    # {month} = YYYY-MM
+licence = "CC BY 4.0"
+licence_url = "https://creativecommons.org/licenses/by/4.0/"
+credit = "FreeTender (freetender.net)"
+min_interval = 2.5          # seconds between requests to freetender.net (a run makes 3 or 4)
+max_bytes = 200000000       # a file larger than this (compressed) is not read
+months_back = 1             # this month's file and the one before: FreeTender rewrites past months' files too
+# Measured on 17-Dec-2026 (the research doc): FreeTender's closing dates do / do not follow the portals' corrigenda.
+# false: a row past its closing date reads "closing date passed, per FreeTender as last read on <date>", never "bids
+# closed", and no news story is built from FreeTender's rows.
+carries_corrigenda = false
+
+# FreeTender's `source` text -> the portal it read the notice from: our key in config/portals.toml (its org rules,
+# overrides and state decide what is kept, as for a tender read from that portal), its name as shown. A source not
+# listed here is not kept (GeM bids, Defence, Coal India, NTPC, IOC, banks, BSNL, POWERGRID, the World Bank, NGO
+# boards ...: goods, services or out of scope); the run counts their rows (`other_source`), so a portal FreeTender
+# starts reading shows up. These are the sources of India's rows in the December 2026 file.
+[[portal]]
+source = "Uttar Pradesh — eTender"
+key = "up"
+[[portal]]
+source = "Tamil Nadu — tntenders"
+key = "tn"
+[[portal]]
+source = "Kerala — etenders"
+key = "kl"
+[[portal]]
+source = "Punjab — eProc"
+key = "pb"
+[[portal]]
+source = "Jammu & Kashmir — jktenders"
+key = "jk"
+[[portal]]
+source = "Haryana — etenders"
+key = "hr"
+[[portal]]
+source = "West Bengal — wbtenders"
+key = "wb"
+[[portal]]
+source = "Madhya Pradesh — mptenders"
+key = "mp"
+[[portal]]
+source = "Rajasthan — eProc"
+key = "rj"
+[[portal]]
+source = "eProcurement (NIC) — etenders.gov.in"
+key = "cppp"            # our "cppp" is etenders.gov.in (central PSUs)
+[[portal]]
+source = "CPPP — Central Public Procurement Portal"
+key = "eprocure"        # eprocure.gov.in (central ministries and departments)
+[[portal]]
+source = "Himachal Pradesh — hptenders"
+key = "hp"
+[[portal]]
+source = "Delhi — Govt Procurement"
+key = "dl"
+[[portal]]
+source = "Jharkhand — jharkhandtenders"
+key = "jh"
+[[portal]]
+source = "Odisha — tendersodisha"
+key = "od"
+[[portal]]
+source = "Assam — assamtenders"
+key = "as"
+[[portal]]
+source = "Tripura — tripuratenders"
+key = "tr"
+[[portal]]
+source = "Puducherry — pudutenders"
+key = "py"
+[[portal]]
+source = "Ladakh — tenders"
+key = "la"
+[[portal]]
+source = "Arunachal Pradesh — arunachaltenders"
+key = "ar"
+# PMGSY's rural road works (pmgsytenders.gov.in, a GePNIC portal we never crawled): every notice is a road work
+[[portal]]
+source = "PMGSY — pmgsytenders"
+key = "pmgsy"
+name = "PMGSY Tenders (rural roads)"
+app = "https://pmgsytenders.gov.in/nicgep/app"
+include_all = "road"
+# PMGSY's notices name no state: the state of the agency that put the work out (the buyer's first part), where it is
+# plain; any other is located from its title like a CPPP tender
+states = [
+  { pattern = '^UPRRDA\b', state = "Uttar Pradesh" },
+  { pattern = '^CGRRDA\b', state = "Chhattisgarh" },
+  { pattern = '^WBSRDA\b', state = "West Bengal" },
+  { pattern = '(?i)\bkashmir\b|\bjammu\b', state = "Jammu and Kashmir" },
+  { pattern = '(?i)panchayat raj - AP$', state = "Andhra Pradesh" },
+  { pattern = '^CE-ASM$', state = "Assam" },
+  { pattern = '(?i)rural works department - bihar', state = "Bihar" },
+  { pattern = '^Rajasthan$', state = "Rajasthan" },
+  { pattern = '(?i)uttara?k?h?and', state = "Uttarakhand" },
+  { pattern = '(?i)mizoram', state = "Mizoram" },
+  { pattern = '(?i)^nagaland', state = "Nagaland" },
+  { pattern = '^KSRRDA\b', state = "Karnataka" },
+  { pattern = '(?i)^madhya pradesh', state = "Madhya Pradesh" },
+  { pattern = '^JSRRDA\b', state = "Jharkhand" },
+  { pattern = '^HPPWD$', state = "Himachal Pradesh" },
+]

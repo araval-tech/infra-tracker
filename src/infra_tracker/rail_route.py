@@ -214,6 +214,10 @@ class Network:
         return out[::-1] if rev else out
 
     # ------------------------------------------------------------------ stations
+    # route_traces.py sets this: stations for a name the stations' own spellings do not give (a spelling of it near
+    # the project's states, the station of the town of that name); None keeps the pictures' own matching
+    fallback = None
+
     def candidates(self, token: str, near: tuple | None = None) -> list[int]:
         """Stations named like the token: the ones nearest the registry's own point first (within 25 km)."""
         found = []
@@ -223,6 +227,8 @@ class Network:
         k = norm_station(token)
         if not found and len(skeleton(k)) >= 4:
             found = list(dict.fromkeys(self.by_skel.get(skeleton(k), [])))
+        if not found and self.fallback is not None:
+            found = list(dict.fromkeys(self.fallback(self, token, near)))
         if near:
             found = [i for i in found if haversine_km(near, self.station_lonlat(i)) <= 25]
             found.sort(key=lambda i: haversine_km(near, self.station_lonlat(i)))
@@ -385,11 +391,18 @@ def trim(line: list, a, b, km: float = 1.5, tail_km: float = 3.0) -> list:
     return out if len(out) >= 2 else line
 
 
-def route_card(net: Network, card: dict) -> Route | None:
+def route_card(net: Network, card: dict, why: list | None = None, *, built: bool = False) -> Route | None:
     """The project's line along OpenStreetMap's railway, or None (see the module's rules). A name with several
-    stretches is routed stretch by stretch, every stretch must be found; a stretch through vias leg by leg."""
+    stretches is routed stretch by stretch, every stretch must be found; a stretch through vias leg by leg. `why`
+    gets the reason there is no route; `built` (a new line its record says is commissioned: OpenStreetMap maps it as
+    railway, not as one being built) lets a new line run on the railway as long as it is about as long as published
+    (0.8-1.2 times) and no more than 1.6 times the straight distance plus 10 km."""
+    def no(reason: str) -> None:
+        if why is not None:
+            why.append(reason)
     secs = sections(card)
     if not secs:
+        no("the name gives no two places")
         return None
     facts = card.get("facts") or {}
     km = facts.get("length_km")
@@ -404,6 +417,7 @@ def route_card(net: Network, card: dict) -> Route | None:
         cands = [net.candidates(t, near_a if k == 0 else near_b if k == len(sec) - 1 else None)
                  for k, t in enumerate(sec)]
         if not cands[0] or not cands[-1]:
+            no("no station found for " + " / ".join(t for t, c in ((sec[0], cands[0]), (sec[-1], cands[-1])) if not c))
             return None
         stops = [c for k, c in enumerate(cands) if c or k in (0, len(sec) - 1)]   # a via not found is left out
         line: list = []
@@ -412,6 +426,8 @@ def route_card(net: Network, card: dict) -> Route | None:
             a = [first_pick] if k and (first_pick := last) is not None else stops[k]
             leg = _leg(net, a, stops[k + 1], new)
             if leg is None:
+                no(f"no railway joins {sec[k] if k < len(sec) else '?'} and {sec[k + 1] if k + 1 < len(sec) else '?'} "
+                   "without going round")
                 return None
             _sc, coords, rkm, rnew, (i, j), st = leg
             line += coords[1:] if line else coords
@@ -438,12 +454,16 @@ def route_card(net: Network, card: dict) -> Route | None:
                                                        "ref": st[2] or None, "end": True})
         stations += got
     if km and total > 1.5 * km + 5:
+        no(f"{total:.0f} km along the railway against {km:g} km published: it goes round by another line")
         return None
     if winding and not (km and 0.75 * km <= total <= 1.3 * km):   # a hill line winds: only as long as published
+        no(f"the railway winds ({total:.0f} km for {straight:.0f} km straight) and no published length agrees")
         return None
     share = total_new / total if total else 0.0
-    if new and share < 0.6 and (kind in STRICT or not (km and 0.8 * km <= total <= 1.2 * km
-                                                      and total <= 1.25 * straight + 5)):
+    straight_enough = total <= (1.6 * straight + 10 if built else 1.25 * straight + 5)
+    if new and share < 0.6 and (kind in STRICT or not (km and 0.8 * km <= total <= 1.2 * km and straight_enough)):
+        no(f"a new line: only {share:.0%} of the route is railway OpenStreetMap maps as being built or planned, "
+           "and the rest would follow another line")
         return None
     seen: dict[str, dict] = {}
     sts = []

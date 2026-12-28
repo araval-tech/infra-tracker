@@ -29,6 +29,7 @@ SEO, R2, languages, the redesign and its performance budgets).
 - [NHIDCL monthly status register](#nhidcl-monthly-status-register)
 - [MoSPI monthly Flash Report (road works of Rs 150 crore and above)](#mospi-monthly-flash-report-road-works-of-rs-150-crore-and-above)
 - [NH network map (approximate routes along the NH)](#nh-network-map-approximate-routes-along-the-nh)
+- [Traced lines for every project](#traced-lines-for-every-project)
 - [NHAI "Completed & PCC/PCOD Issue" list (opening evidence)](#nhai-completed--pccpcod-issue-list-opening-evidence)
 - [The Metro Rail Guy (specialist tier)](#the-metro-rail-guy-specialist-tier)
 - [Daily schedule (the maintainer's machine)](#daily-schedule-the-maintainers-machine)
@@ -90,6 +91,10 @@ The full list of sources, how each is read and which ones are blocked or skipped
 - **The basemap** (`app/public/geo/basemap.pmtiles`, `india-lo.geojson`) is built by `app/scripts/geo/build_basemap.py`
   from that Survey of India outline and the internal state edges of the NHAI Data Lake's state layer, clipped 2 km
   inside the outline. It contains no OpenStreetMap data. Provenance and hashes: `app/public/geo/geo-manifest.json`.
+- **The detail basemap** (`app/public/data/geo/detail.pmtiles`, 19-Dec-2026): OpenStreetMap's roads, railways,
+  rivers, lakes and towns under the map, built by `tracker basemap build` (`src/infra_tracker/basemap.py`) from the
+  national OpenStreetMap context and clipped to the Survey of India land of the basemap above (widened by 1 km). It
+  draws no boundary. Credit: © OpenStreetMap contributors (ODbL). See `app/MAP_NOTES.md`.
 - **Routes**: NHAI, MoRTH and NHIDCL highway routes come from the NHAI Data Lake. Approximate lines are drawn dashed
   and labelled as approximate; a project with no published route is not drawn. Some approximate lines follow the NH on
   the Data Lake's own NH network map (`nh_network_of_india_new`) between two places named in the work's title (places:
@@ -217,6 +222,8 @@ uv run tracker datagov status            # datasets catalogued / kept / skipped,
 uv run tracker mospi run                 # MoSPI Flash Report: publications list (weekly), the newest PDF when new -> link -> MoRTH records -> publish
 uv run tracker mospi status --held       # road, railway and metro rows of the newest edition without a 1:1 record (and why); relink: offline
 uv run tracker mospi nh-network          # NHAI Data Lake NH network map (monthly) -> nh_network (approximate routes along the NH)
+uv run tracker traces run                # a traced line for every project without one (route_traces.py; ~2 min, no network)
+uv run tracker traces status             # per group: traced, rejected by the checks, not traced and why (also: rejects, show <id>)
 uv run tracker metro daily               # metro / RRTS: crawl (rules only) -> facts -> registry snapshot (daily)
 uv run tracker metro crawl -s pib -s sansad   # some metro sources (pib sansad corp news osm wiki); --offline re-parses OSM
 uv run tracker metro extract --force     # re-run the deterministic extractors over every stored metro document
@@ -465,8 +472,8 @@ date). ≥ 2.5 s between requests to one host; about 30 requests a day.
   09-Dec-2026 (14 non-transport dropped under `mixed_mandate`; 4 of the 12 transport titles are its own overseas
   partner EOIs (Europe, the Americas, the SADC region, Central & West Africa), dropped too: 8 works kept).
 - Not built (links to CPPP / GePNIC only, robots, TLS, stale, no list): MoRTH, IRCON, NCRTC (live tenders), UPEIDA,
-  DFCCIL (robots), KRCL, MRVC, MSRDC, GSRDC, TNRDC, KRDCL (moved to `krdcl.in`, stale 2021; its tenders are on KPPP,
-  below), APRDC, MPRDC, HSRDC, RSRDC, RBDCK, KSHIP (links out; KPPP); metro corporations
+  DFCCIL (robots), KRCL (no list of its own: IREPS), MRVC, GSRDC, TNRDC, KRDCL (moved to `krdcl.in`, stale 2021; its tenders are on KPPP,
+  below), APRDC (certificate expired), MPRDC (its list needs a CSRF-token POST; held from MP Tenders), HSRDC, RSRDC, RBDCK, KSHIP (links out; KPPP); metro corporations
   in `config/metro_tender_pages.toml` (KMRL usable, not built; Bhubaneswar's API needs a key).
 
 ### Karnataka's KPPP (since 10-Dec-2026)
@@ -503,6 +510,87 @@ education ...), water 575, bus corporations 465, power and housing 375, non-tran
 departments 58); no CPPP twin. KRDCL, KSHIP, K-RIDE and "National Highways" had no live tender that day. KPPP's home
 page counted 5,902 live tenders (goods included) a minute later, when the searches listed 3,703 works, 1,535
 services and 868 goods.
+
+### More own lists and the tender details they publish (since 17-Dec-2026, contract 2.45)
+
+Survey of 17-Dec-2026 (`docs/research/tender-sources-2026-12-17.md`; every verdict is a `[[site]]` note in
+`config/state_tender_pages.toml`, the metro corporations' in `config/metro_tender_pages.toml`). Same module, config
+and step. Three more sites:
+
+- **CMRL** (`cmrl_web`, reader `cmrl_nit`): CMRL's e-tenders run on CPPP (behind the captcha), but its own
+  "Notice Inviting Tenders (NIT)" pages list them too. Two index pages (Project, O & M) link one WordPress page per
+  category (31 in all); the first page of each (newest first) is read: cards with the heading (reference and work),
+  "Published Date" and "Last Submission Date & Time" (month first: `metro_corp_tenders.parse_dates` reads
+  "December 29, 2026 3:00 pm"), and the documents named by the heading they sit under ("NIT Tender", "Corrigendum 1",
+  "Pre Bid"). Identity: the WordPress post id (a quotation has no number). `complete = false`: older pages are never
+  read, so nothing is delisted (the closing date decides). The awards stay with the metro step (site `cmrl` there).
+- **HRIDC** (`hridc_web`, a table): the Haryana Orbital Rail Corridor's packages and other works; the reference cell
+  also prints the Haryana e-tender id (`split_ref`: "Tender No. HORC/C-7/Tender/2026/01 Tender ID: 2026_HBC_563454_1").
+  Haryana's portal files HRIDC under the umbrella "Haryana Board Corporation", so `org_match` is also tried on a held
+  tender's org chain.
+- **BRPNNL** (`brpnnl_web`, a table): the first page of Bihar's bridge corporation's grid (its page 2 and its
+  "[See Corrigendum!]" links are form post-backs, never sent: the marker becomes a corrigendum by name);
+  `complete = false`; an `include` override as a bridge corporation.
+- **MSRDC** (`msrdc_web`, a table, since the TLS follow-up of 17-Dec-2026): the first page of MSRDC's ASP.NET grid
+  (number, name, publication and last-submission dates, notice PDF; page 2 is a post-back, never sent),
+  `complete = false`. msrdc.in serves its hosting platform's certificate (`*.mahaonline.gov.in`): read under
+  `config/tls/hosts.toml`'s `cert_name` (below). The notices are found by file name ("T2973NIT.pdf"); a notice that
+  prints the cost of several works in one table ("Cost of Work (in Rs. Millions)", 17 packages) gives no single value,
+  and a fee printed after "Bid Security" is not taken for the EMD.
+- A document link that the site's robots.txt disallows is dropped before it is stored, linked or fetched
+  (`SiteCrawler._robots_docs`).
+
+Details, for every own-website site:
+
+- **Documents** (`detail.documents`, `site_documents`): the links a row (or its own page) gives, kept when they are on
+  the publisher's own website (https, its host), a document file or an upload folder; a portal's session link is not
+  a document; a land, plot or khasra document is never linked or requested (`LAND`, by name and address). The detail
+  file lists them with their links (`docs_public`).
+- **NIT** (`nit_pdf = true`, `_nits`): for each open row, its notice (a revised NIT first, then a link named or filed
+  as NIT / SPN / notice, then the link on the reference number) is read once per document: the first `pdf_pages`
+  pages, at most `max_pdfs` a site a run, at most `pdf_max_bytes`; `metro_corp_tenders.parse_nit` gives the
+  approximate cost (with its GST basis), the EMD and the period ("Duration of Contract 456 days"; an amount split
+  as "INR 1, 50,00,000/-" is one amount). They fill what the list does not print (`tender_value_from` "NIT", a
+  `tender_estimate` cost citing the NIT). Only the text, phones and e-mail addresses cut, is stored; a scanned NIT is
+  remembered and not fetched again.
+- **RVNL**: the notice summary's bid security, period of completion and bid opening date-time. **NHAI**: the detail
+  call's documents (file links and sizes) and "EMD Value" when filled. **RITES**: the "View" links of its documents.
+  **NHSRCL**: the addenda's links, and its "Awarded Tenders" tab (same GET, reader `nhsrcl_awards`, the five newest:
+  firm and awarded amount) into `award_items` with `value_cr`. **NHIDCL**: the tender page's document links, and a
+  bid due date printed with a later revised date is a `bid_due_extended` event (extractor `page`).
+- **Extensions across copies** (`_move_events`): a row with `same_as` whose closing date is later than the portal's
+  frozen copy gets a `bid_due_extended` event (extractor `twin`, the copy and both dates in its data), so the row's
+  extensions count it (`extensions_basis` "diff").
+- **Awards on tenders**: an award row whose reference names a held tender of the publisher (its own list's or the
+  portal's copy) becomes a `contract_awarded` event on it, with an `awarded_bid` cost when the amount is printed.
+
+### FreeTender's open data (since 17-Dec-2026, contract 2.45)
+
+The owner's decision of 17-Dec-2026 ("use its data"). `sources/freetender.py`, `config/freetender.toml`,
+`tracker tenders freetender` (daily after `tracker tenders sites`, before `tracker tenders link`; fails soft). FreeTender
+(freetender.net) publishes the notices it collects as one gzipped CSV per month under CC BY 4.0 and asks for the files,
+not its search pages. A run reads its list of files (`/svc/open-data/`), then this month's and last month's file (it
+rewrites past months too), each only when the list shows a new size or row count; robots.txt first, the shared
+client, `Accept-Encoding: identity` (the file as stored), ≥ 2.5 s apart; the CSV is read as a stream.
+
+A row is kept when it is India's, comes from one of 21 mapped sources (20 GePNIC portals and PMGSY; not GeM, Defence,
+PSUs, banks, the World Bank), invites bids (not an award, grant or auction) and passes the original portal's org rules
+(config/portals.toml, its overrides first) and the title classifier as a tender read from that portal would; PMGSY rows
+take their state from the buyer agency (`states`). Title and buyer (FreeTender's " · "-joined org chain) are cleaned
+(`gepnic.scrub`) before anything is stored; the raw store keeps the kept rows that are new or changed, cleaned.
+Duplicates: the Tender ID at the end of FreeTender's notice address against the GePNIC copies and the agencies' printed
+CPPP ids, else title and closing day: stored with `same_as` (the export lists one copy of a group: the latest closing
+day; on a tie the agency's list, then the portal's copy, then FreeTender's). Only the closing **day** is kept
+(FreeTender's times mix India's time and UTC under one "+00:00"). Rows -> `tenders` (source `freetender`, id
+`freetender:<its id>`), versions (a later closing date in a later file is a `bid_due_extended` diff event), a
+`bid_due_extended` "twin" event when it closes later than the portal's frozen copy, `tender_meta` (portal `freetender`,
+native id the portal's Tender ID), the stated value as a `tender_estimate` cost; `detail.freetender` keeps its id,
+file, first / last seen day and every closing date seen. No award is read from it (its Indian rows have none).
+
+Export (contract 2.45): `row.aggregator` (licence, link, the portal it was read from, the day last read, not checked);
+the site says so on every row, detail panel, history entry and count, and, since its dates do not follow every
+corrigendum (`carries_corrigenda = false`, measured 17-Dec-2026), "closing date passed, per FreeTender as last read
+on <day>", never "bids closed"; no news story is built from its rows (`news_detect._tender_rows`).
 
 ### Readable tender titles (contract 2.34)
 
@@ -777,7 +865,8 @@ sentence, so 694 projects use `ir`.
 `config/state_expressways.toml` (agencies, the expressways each builds, the pages to read, title aliases, OSM name
 patterns), `sources/state_expressway_*.py`, `tracker sx run | crawl | snapshot | show | status`; source survey in
 `docs/research/state-expressways.md` (usable: UPEIDA, HSIIDC, PIB; event log only: Mahasamvad, news; blocked by TLS:
-MSRDC, MMRDA, MPRDC; blocked by robots.txt: TNRDC, Mahatenders; most other states publish nothing usable).
+MMRDA, MPRDC (both readable since 17-Dec-2026, not built for expressway facts); MSRDC's site is readable since
+17-Dec-2026 under `config/tls/hosts.toml` (its tender list is read; its project pages are not); blocked by robots.txt: TNRDC, Mahatenders; most other states publish nothing usable).
 
 ```
 state_expressway_agency       agency pages (fetched unstored, cleaned of navigation / footer / contact data, then
@@ -836,6 +925,11 @@ with name:* tags, into `data/osm/metro-<extract>.json.gz`, git-ignored) and the 
 --source osm`). The step reads the newest scan; with none on disk it keeps the last recorded copy. The corridor
 drawings (`config/corridor_drawings/`) read the same scan and the street maps read the extract itself
 (`tracker corridors basemap`).
+The same extract feeds the national context (`uv run --frozen tracker corridors national-context
+~/Downloads/india-<yymmdd>.osm.pbf`, about 15 minutes, `data/osm/national/context.json.gz`) that the route pictures,
+the news maps and the site's **detail basemap** read: the next daily run sees the new context and builds
+`app/public/data/geo/detail.pmtiles` again (`tracker basemap build --if-changed`, about a minute with tippecanoe;
+`--force` by hand), and the data bundle carries it to both hosts.
 
 **Facts** (`metro_facts`): subject (`line:` / `project:` / `system:`), field, value, the exact quote, `verified` (the
 quote occurs in the stored source, whitespace-insensitive, and the figure / date occurs in the quote), tier (official
@@ -1075,7 +1169,9 @@ two ends are the closest end points of the neighbours; rejected when the straigh
 else by package order and length, else along the work's own NH on the Data Lake's NH network map between two places
 of its name (see "NH network map" below), else a straight line between the two end places in the name found in
 GeoNames (same state, distance 0.35–1.1 × the length). Not done: OpenStreetMap linear referencing (needed for spurs whose
-villages GeoNames does not have, e.g. the VME spur Pkg XIV–XVII).
+villages GeoNames does not have, e.g. the VME spur Pkg XIV–XVII). Since 20 December 2026 the export draws none of the
+straight ones (chainage, sequence, end places): a traced line instead where one passes its checks (see "Traced lines
+for every project"), else no line.
 
 **Sources** (documents shared with the seed crawlers: same `documents` rows, source names and keys). PIB: the JSON
 search behind Advanced Search, one year window at a time, every release of MoRTH (69), PMO (3), Cabinet / CCD / CCEA /
@@ -1218,6 +1314,12 @@ relink | status [--unmatched]`, daily step `nhidcl` (before `enrich`). Survey an
 * **Access.** robots.txt allows it; NHIDCL's copyright policy allows reproduction with prominent acknowledgement. The
   server sends the wrong intermediate certificates; the Sectigo DV R36 intermediate its leaf names (AIA) is pinned in
   `config/tls/` and the chain must still reach a certifi root (partial chains refused; verification never disabled).
+  The same folder's `hosts.toml` lists per-host exceptions read by every `PoliteClient` (`http.tls_hosts`), each
+  with its reason and the day it was checked: `legacy_renegotiation` (a server without RFC 5746 secure
+  renegotiation: KRCL, MP Metro, MPRDC) sets `OP_LEGACY_SERVER_CONNECT` and nothing else; `cert_name` (msrdc.in →
+  `mahaonline.gov.in`, the hosting platform's certificate) verifies the chain as always and then requires exactly that
+  name in the certificate's subjectAltName instead of the URL's host. Both are mounted for the listed hosts only; a
+  caller's own transport (tests, the pinned-intermediate sources) serves every host itself.
 * **Privacy.** The e-mail column is dropped while the table is read, every cell is cleaned of phone numbers / e-mails,
   and the PDF is never written to disk: the raw store keeps the cleaned table (JSON). A contractor cell without a
   company word may be a proprietor's own name and is withheld (22 rows on 30-09-2026).
@@ -1343,6 +1445,69 @@ name had several candidates), note "Approximate line along NH-x on NHAI's map of
 labelled approximate like every other approximate route; the network itself is not drawn. First run: 28 routes (of
 463 route-less NH works; most work names give no two places).
 
+## Traced lines for every project
+
+Owner, 20 December 2026: "Yes trace all the lines". Every project should show its real route the way the metro lines
+are traced station by station, and never a straight line between two ends. `route_traces.py`, `tracker traces run |
+status | rejects | show`, daily step `traces` (after `enrich`, before the exports; ~2 minutes, ~1.3 GB, no network).
+It reads the DB and the national OpenStreetMap context (`data/osm/national/context.json.gz`, picture_context.py;
+made by hand from an India extract) and writes only the table `route_traces`: one row per project tried, the line
+kept or the reason there is none. Without the context it changes nothing.
+
+The owner's rules, in order:
+
+1. **Project geometry we hold.** NHAI's alignment (Data Lake) stays as it is. A state expressway's packages
+   (`Expressways`) are cut from the expressway's own mapped line (OpenStreetMap ways by its name,
+   state_expressway_geo.py; one carriageway, the shortest way over its pieces between its farthest ends, loose ends
+   within 1.5 km joined) at each package's chainage as the agency or its builder publishes it (`sx_facts`; never a
+   figure from The Metro Rail Guy), gaps filled from the neighbours and the package's length, scaled to the drawn
+   length; chainage 0 at the end nearest the expressway's published start place.
+2. **The OpenStreetMap road with the NH / SH number** between the two places the record's name gives
+   (`Highways`; `end_pairs`: "from km 0+800 (Kandulijan Gaon) to km 27+701 (Simen Chapori)", "A to B section",
+   corridors.place_pairs, news_maps.stretch_sections; states, road words and OCR's "lmphal" mended). The places are
+   looked up only along that road (cells of ~5 km around it): OpenStreetMap's towns, villages and stations by every
+   name, then GeoNames' populated places with their alternate spellings, then a spelling of the name (`similar`:
+   same first letter, 0.8 alike, a short name's last letter the same), inside the record's states (the Data Lake's
+   state outlines). The way is news_trace.RoadNet's: a metre on the record's highway costs 1, off it more, and at
+   least 60 % of it must run on the highway. Where OpenStreetMap does not tag the road with its number, NHAI's own NH
+   network map (nh_network.py) gives the corridor and the line (basis `nh_network`).
+3. **OpenStreetMap's railway** between the stations a rail project's name gives (`Rail`; rail_route.route_card: a
+   new line only on railway OpenStreetMap maps as being built or planned, unless the record says it is
+   commissioned). A name the stations' own spellings do not give is looked for as a spelling of a station's name in
+   the project's states ("Godhara" is Godhra, "Kayankulam" Kayamkulam), then as a town or village with a station
+   within 4 km.
+4. **Waypoints from official documents** (a DPR, an ESIA, a gazette's villages, a press release), marked
+   approximate: not automated; the metro lines mapped station by station (corridor_mapped.py) are this rule.
+5. Else **no line**: a rail card keeps its end stations (`geometry_info.method` "ends") and its picture draws them
+   alone; a highway card says the route is not published.
+
+**Checks** (`check`), every new line, a failure stored with its reason (`tracker traces rejects`): its length within
+20 % of the official length where one is held (without one, at most 1.8 x the straight distance between its ends);
+each end within 6 km of the place named for it (a station: 3 km); no gap over 1 km between its pieces (stretches a
+name gives apart excepted) and no step over 25 km; no part running back over itself (an out-and-back spike at an end
+is cut away first, `despike`), and at most 3.2 x the straight distance even where the length agrees. A highway whose
+named places lie farther apart than its length allows names a longer stretch than the work (a package of a section):
+rejected by the length check, not traced.
+
+**The exports.** Highway cards: `route_approx` with `traced: true`, its `note` saying what it follows and between
+which places, drawn solid (app: `approx.traced`; national map `a: 0`) and credited to OpenStreetMap (and GeoNames
+where a place came from it); a record traced without a kept line has no line, and a record never traced keeps an
+NH-network line. Rail cards: `geometry` the traced line (`geometry_info.method` "osm_route", the stations along it),
+used by the picture too (route_pictures.card_route). State expressway packages: `geometry` (`parent_cut`). A
+straight line between two ends is no longer exported anywhere (corridor_routes' corridor_chainage, corridor_sequence
+and endpoints_geonames, rail station lines, state expressways' place-to-place lines).
+
+**What stays without a line, and why** (first run, see `tracker traces status`): highway records that name only a km
+range (no place), or a stretch longer than the work (a package of a section), or places OpenStreetMap and GeoNames do
+not have, or roads OpenStreetMap does not tag with the NH number on the stretch; structures (bridges, tunnels, spots
+under 1.5 km) are places, not lines; rail projects whose new line OpenStreetMap does not map yet (it would follow
+another railway), whose name gives one place (a bypass, a yard, a bridge), or whose published length counts something
+else (track-km of a 3rd and 4th line); expressway packages with no published chainage or length (Ganga Expressway's
+groups, Gorakhpur Link's packages); metro lines with no official station positions (Hyderabad Phase II, Jaipur
+Phase 2, Nagpur Phase 2, Bhubaneswar, the Golden Line's Kalindi Kunj extension). Kanpur Metro Line 2, drawn station
+by station from UPMRC's documents and held since 9 December under the drawings' 15 % check, is shown since
+20 December under the owner's 20 % (-17.7 %).
+
 ## NHAI "Completed & PCC/PCOD Issue" list (opening evidence)
 
 The MIS page (shared with `tracker awards`) links one completed-projects PDF a month (~1,740 rows, no completion
@@ -1377,6 +1542,7 @@ sources), `tracker link` (rule-based; the LLM step is never run by the job: `LLM
 new contractor filings; before `tracker enrich daily`), `tracker mospi run` (MoSPI's Flash Report, list weekly; right
 after `tracker link`, before the metro and rail snapshots that read its railway and metro rows, so a new edition reaches
 those pages the same day) and `tracker mospi nh-network` (the NH network map, monthly; before `tracker enrich daily`),
+`tracker traces run` (traced lines, after `tracker enrich daily` and the rail and sx snapshots, before the exports),
 `tracker export` and
 `tracker citizen-export`, under a lock (`data/daily.lock`), logging to
 `data/logs/daily-YYYY-MM-DD.log` (kept 60 days). A failed step does not stop the later ones. Installed as a systemd
@@ -1418,6 +1584,9 @@ loginctl show-user "$USER" -p Linger                        # Linger=yes: runs e
   `portal_orgs` (every org seen per portal, with its tender count, decision, rule, reason, rows listed / kept),
   `tender_meta` (per tender: portal, sector, kind, mode, state + basis, district + basis, rules version),
   `tender_project_links` (tender -> citizen project id, per linker, score, reasons, accepted | review).
+- `route_traces` — one row per project tried by `tracker traces run`: kept or not, basis (osm_road | nh_network |
+  osm_rail | project), what it follows, the line (GeoJSON), km against the official km, the named ends found, the
+  stage and reason when there is no line, the checks' measures, the context it was traced on.
 - `corridor_corridors`, `corridor_members`, `corridor_routes` (corridors, their packages, approximate routes) and
   `enrich_doc_links`, `enrich_events`, `enrich_costs` (the `events` / `costs` model per project or corridor, many to
   many: the link step re-assigns the shared `events` / `costs` to one tracker project per item), `enrich_news_plan`,
@@ -1563,6 +1732,7 @@ src/infra_tracker/
   geo.py                      pure-Python simplification, midpoint, bbox, point-in-polygon
   citizen_export.py           DB -> app/public/data (contract v2) + PMTiles
   corridors.py enrich_*.py    corridors, approximate routes, enrichment crawls / matching / extraction / export (2.6)
+  route_traces.py traces_cli.py  traced lines for every project (NH road, railway, expressway package; checks; 2.46)
   places.py                   GeoNames originals (fetched once) -> geo/places.geojson for map labels
   export.py                   DB -> JSON for the analyst web UI (web/)
 scripts/daily.sh, scripts/systemd/   daily job + its systemd user units

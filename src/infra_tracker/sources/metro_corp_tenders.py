@@ -220,6 +220,9 @@ _DMY = re.compile(r"(?<!\d)(\d{1,2})\s*([./-])\s*(\d{1,2})\s*[./-]\s*(\d{4})(?!\
 _MONTHS = {m: i for i, m in enumerate(("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"), 1)}
 _DMONY = re.compile(r"(?<!\d)(\d{1,2})(?:st|nd|rd|th)?[\s\-./,]*(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)"
                     r"[a-z]*\.?[\s\-./,]*(\d{4})(?!\d)" + _TIME, re.I)
+# "November 21, 2026", "December 29, 2026 3:00 pm" (CMRL's NIT lists: month first, then the day and a comma)
+_MONDY = re.compile(r"(?<![a-z])(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?"
+                    r"\s+(\d{4})(?!\d)" + _TIME, re.I)
 _REF_PREFIX = re.compile(r"^\s*(?:tender\s*(?:notice\s*)?no\.?|ifb\s*no\.?|rfp\s*no\.?|eoi\s*no\.?|nit\s*no\.?|"
                          r"gem\s*bid\s*no\.?|bid\s*no\.?)\s*[:.\-]?\s*", re.I)
 _SLASH_REF = re.compile(r"(?<![A-Za-z0-9])[A-Z][A-Za-z0-9&().+_\-]*(?:\s*/\s*[A-Za-z0-9&().+_\-]+){2,}")
@@ -227,7 +230,7 @@ _CPPP_ID = re.compile(r"\b\d{4}_[A-Z][A-Z0-9]+_\s?\d+_\d+\b")
 _TENDER_ID_TXT = re.compile(r"\(?\s*(?:e\s*-?\s*)?tender\s*id\s*[:.\-]?\s*\d{4}_[A-Z][A-Z0-9]+_\s?\d+_\d+\s*\)?\s*-?",
                             re.I)
 _DATE_WORD = re.compile(r"\b(?:dated|date|dt)\s*[:.\-]?\s*(?=\d)", re.I)
-_CORR_DOC = re.compile(r"addend|corrigend|clarification|press[\s\-]*notification|extension|amendment|revised|"
+_CORR_DOC = re.compile(r"addend|corrigend|corregend|clarification|press[\s\-]*notification|extension|amendment|revised|"
                        r"\bcorri?\.?(?=\s*[-–_\d]|$)", re.I)
 _NIT_DOC = re.compile(r"\bNIT\b|notice\s+inviting|tender\s+notice|e-?tender\s+notice|\bRFP\b|tender\s+document", re.I)
 _EMPTY_ROW = re.compile(r"^\s*no\s+.*\bavailable\b", re.I)
@@ -295,6 +298,8 @@ def _iso(y: int, mo: int, d: int, m: re.Match, g: int) -> str | None:
         ampm = (m.group(g + 2) or "").lower()
         if ampm == "pm" and h < 12:
             h += 12
+        elif ampm == "am" and h == 12:  # "12:00 am" is midnight
+            h = 0
         if h < 24 and mi < 60:
             iso += f"T{h:02d}:{mi:02d}"
     return iso
@@ -328,6 +333,11 @@ def parse_dates(text: str | None, order: str = "dmy") -> list[str]:
     for m in _DMONY.finditer(text or ""):
         iso = _iso(int(m.group(3)), _MONTHS[m.group(2).lower()[:3]], int(m.group(1)), m, 4)
         if iso:
+            hits.append((m.start(), iso))
+    taken = {i for i, _ in hits}
+    for m in _MONDY.finditer(text or ""):
+        iso = _iso(int(m.group(3)), _MONTHS[m.group(1).lower()[:3]], int(m.group(2)), m, 4)
+        if iso and not any(m.start() <= i < m.end() for i in taken):
             hits.append((m.start(), iso))
     return [iso for _, iso in sorted(hits)]
 
@@ -461,6 +471,18 @@ def _qualifies(fields: set[str]) -> str | None:
     return None
 
 
+def undouble(text: str) -> str:
+    """A cell whose whole text is printed twice in a row (MP Metro: '... Metro Rail projectAppointment of ...
+    Metro Rail project'), once."""
+    t = (text or "").strip()
+    n = len(t)
+    if n >= 40 and n % 2 == 0 and t[: n // 2] == t[n // 2:]:
+        return t[: n // 2].strip()
+    if n >= 41 and n % 2 == 1 and t[: n // 2] == t[n // 2 + 1:] and t[n // 2].isspace():
+        return t[: n // 2].strip()
+    return text
+
+
 def parse_tables(html: str, base_url: str, overrides: dict[str, str] | None = None) -> dict:
     """{"live": [row], "awarded": [row], "tables": [html of each table read]} from one page."""
     tree = LexborHTMLParser(html)
@@ -492,7 +514,7 @@ def parse_tables(html: str, base_url: str, overrides: dict[str, str] | None = No
                 if f in (None, "docs", "serial"):
                     continue
                 if f == "title":
-                    vals[f] = cell_text(c, drop="ul, ol, table, a, img")
+                    vals[f] = undouble(cell_text(c, drop="ul, ol, table, a, img"))
                 elif f == "contractor":  # links in the cell are letters / "See more", not the contractor
                     vals[f] = re.sub(r"(?i)\s*see\s*more\b.*$", "", cell_text(c, drop="a, ul, ol, table, img")
                                      or cell_text(c))
@@ -610,41 +632,112 @@ def clean_contractor(s: str | None) -> str | None:
 _COST_LABEL = re.compile(r"(?:approximate|approx\.?|estimated|tentative|probable)\s+(?:cost|value|amount)"
                          r"(?:\s+of\s+(?:the\s+)?(?:work|contract|project|tender))?|(?:cost|value)\s+of\s+(?:the\s+)?work|"
                          r"\btender\s+value|estimated\s+contract\s+value", re.I)
-_PERIOD = re.compile(r"(?:completion\s+period|period\s+of\s+(?:completion|contract|work)|contract\s+period|"
-                     r"time\s+(?:for|of)\s+completion)(?:\s+of\s+(?:the\s+)?(?:work|contract))?\W{0,15}"
+_PERIOD = re.compile(r"(?:completion\s+period|period\s+(?:of|for)\s+(?:the\s+)?(?:completion|contract|work)|"
+                     r"contract\s+period|time\s+(?:for|of)\s+completion|duration\s+of\s+(?:the\s+)?(?:contract|work))"
+                     r"(?:\s+of\s+(?:the\s+)?(?:work|contract))?\W{0,15}"
                      r"(\d{1,4}(?:\.\d)?)\s*\(?[a-z ]{0,20}\)?\s*(days?|weeks?|months?|years?)\b", re.I)
 _PERIOD_DAYS = {"day": 1, "week": 7, "month": 30, "year": 365}
 _EMD_LABEL = re.compile(r"\b(?:bid|tender)\s+security|earnest\s+money(?:\s+deposit)?|\bEMD\b", re.I)
+# NHIDCL's and NHAI's EPC notices print the work in a table whose header carries the unit: "Estimated Cost exclusive of
+# GST (Rs. In Crore) | Bid Security (Rs in Crore) | Completion period | Maintenance period", the row "... 2765.71 27.66
+# 48 months 120 months" (the work's description in between)
+_COST_HEAD = re.compile(r"(?:estimated|approximate)\s+(?:project\s+)?cost\b(?P<gst>[^()]{0,40})\(\s*(?:rs\.?|inr|₹)\s*in\s+"
+                        r"(?P<unit>crores?|lakhs?)\s*\)(?P<rest>.{0,120}?)(?=completion|construction\s+period|period)",
+                        re.I | re.S)
+# a notice whose table header names the cost and then the bid security, the amounts in the row below (HRIDC's press
+# notice: "Name of Work | Total Cost | Tender Security (EMD) | Cost of Tender Document | ... | Completion Period" over
+# "Construction of ... | INR 151.02 Cr. | INR 3,02,04,600/- | INR 1,00,000/- | ... | 18 (Eighteen) Months")
+_TABLE_HEAD = re.compile(r"(?:total|estimated|approximate|tender)\s+(?:cost|value)\b[^\d₹]{0,40}?"
+                         r"(?:tender|bid)\s+security|(?:total|estimated|approximate|tender)\s+(?:cost|value)\b"
+                         r"[^\d₹]{0,40}?(?:earnest\s+money|\bEMD\b)", re.I | re.S)
+_ROW_PERIOD = re.compile(r"(?<![\d.])(\d{1,3})\s*(?:\(\s*[a-z -]+\s*\)\s*)?(months?|days?|years?)\b", re.I)
+_COST_ROW = re.compile(r"(?<![\d.,/+-])(\d{1,6}\.\d{1,3})\s+(?:(\d{1,3}(?:,\d{2,3})+(?:\.\d+)?|\d{1,5}(?:\.\d{1,3})?)\s+)?"
+                       r"(\d{1,3})\s*(months?|days?|years?)\b", re.I)
+
+
+# a cost column's unit in its header: "Cost of Work (in Rs. Millions)" (MSRDC), "(Rs. in Crore)"
+_HEAD_UNIT = re.compile(r"\(\s*(?:in\s+)?(?:rs\.?|inr|₹)?\s*(?:in\s+)?(millions?|crores?|lakhs?)\s*\)", re.I)
+_UNIT_MULT = {"million": 1e6, "crore": 1e7, "lakh": 1e5}
+_FEE = re.compile(r"(?i)\bfees?\b|cost\s+of\s+(?:the\s+)?(?:tender|bid|rfp)\s+document")
 
 
 def parse_nit(text: str) -> dict:
     """{approx_cost_inr, approx_cost_text, incl_gst, emd, period_days, period_text} from a NIT's text (first
     pages). Pune's NITs state the EMD but no cost; GMRC's state the approximate cost of work."""
     t = re.sub(r"[ \t\r\f\v]+", " ", text or "")
+    # an amount whose digit groups a line break split ("INR 1, 50,00,000/-", CMRL's NITs) is one amount
+    t = re.sub(r"(?<=\d),\s+(?=\d{2},\d{2},\d{3}\b|\d{2},\d{3}\b)", ",", t)
     out: dict = {}
     for m in _COST_LABEL.finditer(t):
         window = t[m.end(): m.end() + 160]
-        found = parse_amounts(window, min_rupees=1e4)
+        unit = _HEAD_UNIT.match(window.lstrip(" :-"))  # "Cost of Work (in Rs. Millions)": a column header
+        found = parse_amounts(window, min_rupees=1 if unit else 1e4)
         if not found:
             continue
         a = found[0]
         after = window[a["end"]: a["end"] + 60]
+        before = window[: a["start"]]  # "Approximate Value of Work (including GST) INR 152.03 Crores"
+        if unit:  # its unit applies to the bare amounts below it
+            several = parse_amounts(t[m.end(): m.end() + 1500], min_rupees=1)
+            if len(several) >= 3:  # one notice for several works (MSRDC's 17 EPC packages): no single cost
+                out["several_works"] = len(several)
+                break
+            if not re.search(r"(?i)crore|lakh|million|\bcr\b", a["raw"]):
+                a = {**a, "raw": f"{_norm(unit.group(0))} {a['raw']}", "amount_inr": float(
+                    re.sub(r"[^\d.]", "", a["raw"]) or 0) * _UNIT_MULT[unit.group(1).lower().rstrip("s")]}
         gst = None
-        if re.search(r"(?i)excl\w*\.?\s*(?:of\s+)?gst|without\s+gst", after):
+        if re.search(r"(?i)excl\w*\.?\s*(?:of\s+)?gst|without\s+gst", after) or \
+                re.search(r"(?i)\(\s*excl\w*\.?\s*(?:of\s+)?gst\s*\)", before):
             gst = False
-        elif re.search(r"(?i)incl\w*\.?\s*(?:of\s+)?gst|with\s+gst", after):
+        elif re.search(r"(?i)incl\w*\.?\s*(?:of\s+)?gst|with\s+gst", after) or \
+                re.search(r"(?i)\(\s*incl\w*\.?\s*(?:of\s+)?gst\s*\)", before):
             gst = True
         paren = re.match(r"\s*/?-?\s*(\([^)]{0,40}\))", after)
         out.update(approx_cost_inr=int(round(a["amount_inr"])),
                    approx_cost_text=_norm(m.group(0) + " " + a["raw"] + (" " + paren.group(1) if paren else "")),
                    incl_gst=gst)
         break
+    if "approx_cost_inr" not in out and (h := _COST_HEAD.search(t)):  # the notice's table (NHIDCL / NHAI EPC)
+        row = _COST_ROW.search(t, h.end(), h.end() + 1500)
+        if row:
+            mult = 1e7 if h.group("unit").lower().startswith("crore") else 1e5
+            gst = (False if re.search(r"(?i)excl", h.group("gst")) else True if re.search(r"(?i)incl", h.group("gst"))
+                   else None)
+            out.update(approx_cost_inr=int(round(float(row.group(1)) * mult)),
+                       approx_cost_text=_norm(f"Estimated Cost (Rs. in {h.group('unit')}) {row.group(1)}"), incl_gst=gst)
+            sec = re.search(r"(?i)(?:bid\s+security|\bEMD\b)\s*\(([^)]{0,30})\)", h.group("rest"))
+            if row.group(2) and sec:  # its own unit: "(Rs in Crore)", "(in Rs)"
+                u = sec.group(1).lower()
+                emult = 1e7 if "crore" in u else 1e5 if "lakh" in u else 1
+                out["emd"] = int(round(float(row.group(2).replace(",", "")) * emult))
+            n = int(row.group(3))
+            unit = row.group(4).lower().rstrip("s")
+            out.update(period_days=n * _PERIOD_DAYS[unit], period_text=_norm(f"{row.group(3)} {row.group(4)}"))
+    if "approx_cost_inr" not in out and (h := _TABLE_HEAD.search(t)):
+        tail = t[h.end(): h.end() + 1500]
+        found = [a for a in parse_amounts(tail, min_rupees=1e3)]
+        if found and found[0]["amount_inr"] >= 1e5:
+            cost = found[0]
+            out.update(approx_cost_inr=int(round(cost["amount_inr"])),
+                       approx_cost_text=_norm(f"{_norm(t[h.start(): h.start() + 30]).split(' ')[0].title()} Cost "
+                                              f"{cost['raw']}"), incl_gst=None)
+            if len(found) > 1 and found[1]["amount_inr"] < cost["amount_inr"]:
+                out["emd"] = int(round(found[1]["amount_inr"]))
+            if "period_days" not in out and (pm2 := _ROW_PERIOD.search(tail, found[-1]["end"] if found else 0)):
+                n, unit = int(pm2.group(1)), pm2.group(2).lower().rstrip("s")
+                if n:
+                    out.update(period_days=n * _PERIOD_DAYS[unit], period_text=_norm(pm2.group(0)))
     for m in _EMD_LABEL.finditer(t):
+        if "emd" in out:
+            break
         found = parse_amounts(t[m.end(): m.end() + 120], min_rupees=1e3)
+        # "Bid Security, receipt of online payment of RFP Fee Rs. 10,00,000/-": a fee, not the security
+        if found and _FEE.search(t[m.end(): m.end() + found[0]["start"]]):
+            continue
         if found:
             out["emd"] = int(round(found[0]["amount_inr"]))
             break
-    pm = _PERIOD.search(t)
+    pm = _PERIOD.search(t) if "period_days" not in out else None
     if pm:
         n, unit = float(pm.group(1)), pm.group(2).lower().rstrip("s")
         out.update(period_days=int(round(n * _PERIOD_DAYS[unit])), period_text=_norm(pm.group(0))[:80])

@@ -1,4 +1,4 @@
-# Citizen data contract v2.44
+# Citizen data contract v2.46
 
 Written by the backend (`uv run tracker citizen-export`, daily via `scripts/daily.sh`) into `app/public/data/`.
 This document is kept in git as `docs/data-contract.md`; every export copies it to `app/public/data/DATA_CONTRACT.md`
@@ -189,6 +189,50 @@ last 90 days (`tender_status.py`). Every count of live tenders follows (index / 
 `tender_out`). Project tender history gains the outcome `bids_closed` (the closing date passed; an award, lowest bid
 or re-tender still comes first); `closed` now means the source delisted the tender before its closing date (or gave
 none). The site says "Bids closed <date>" and keeps the closing date.
+News 2.4 (2026-12-19), additive only: a `route_map` picture may carry `live` {src, bbox}, the same map for the site's
+live map (owner, 19 December 2026: "can't we be drawing in actual maps so that user can zoom in and all"):
+`news/map/<id>-<fingerprint>.json` (`news_maps.live_map`) = {v: 1, kind (road | rail), basis, bbox [w, s, e, n] (the
+box to frame, at least ~8 km across), lines (GeoJSON FeatureCollection of LineStrings; properties role story | other |
+today, colour (hex), dash (story only), label (today only)), places [{name, lon, lat, kind (town | station | end |
+point), sub?}], ends [{lon, lat, ang}] (a mark across the road at each end), ref ("NH 31D" or null), legend [{colour,
+dash?, width?, opacity?, text}], caption, credit}. The site draws it over its own basemap and the tracked projects
+and keeps the PNG for link previews, the low device tier and pages without script. A reader of 2.3 ignores `live`.
+The files carry `note: "news 2.4"`.
+Detail basemap (2026-12-19, outside the contract's numbered versions, written by `tracker basemap build`, not by the
+citizen export): `geo/detail.pmtiles` (vector tiles, zoom 5-10, about 17 MiB, at most 24 MiB) and `geo/detail.json`
+(inputs' sha256, file sha256, tiles and bytes per zoom), OpenStreetMap's roads, railways, rivers, lakes and places
+clipped to the Survey of India land (basemap.py has the layers). The site uses it when present and draws the map
+without it when not.
+News 2.3 (2026-12-19), additive only, the citizen contract's version unchanged: a rail or road news article's map is
+traced where the road or railway runs (owner, 19 December 2026: "Maps are bad", "I would prefer traced maps", "Like with
+metro guy"): picture kind `route_map`, a PNG (`news/img/<id>-route_map-<fingerprint>.png`), map only and sized for a
+phone, in place of the older `map` / `estimated_map`; the article gains `share` {src, w, h}, the link preview's card
+(1200 x 630: the same traced map beside the story's facts), which is never among its `pictures`. The news files carry
+`note: "news 2.3"`. A reader of 2.2 shows the pictures as before and ignores `share` (see "News" in 2.39).
+2.46 (2026-12-20), additive only: traced lines (owner, 20 December 2026: "Yes trace all the lines"; route_traces.py,
+`tracker traces run`). A highway card's `route_approx` may carry `traced: true` and `ends` [{name, lon, lat}]: the
+line runs along the road with the record's NH number between the two places its name gives (OpenStreetMap's road,
+`method` "osm_road", or NHAI's NH network map, "nh_network"), checked against the official length (20 %), its named
+ends, jumps and zigzags; draw it solid like a route, with its `note`, never as NHAI's alignment (`label` says
+"Traced route"). `geo/approx.geojson` features of such lines have `approx: false` and `traced: true`. A rail card's
+`geometry_info.method` may be "osm_route" (`approximate: false`: the line along OpenStreetMap's railway between the
+stations its name gives, with `km` and `along` [{name, lon, lat, km, end}], the stations on it) or "ends"
+(`geometry` null: no line could be traced; `ends` [{name, lon, lat}] are its end stations, drawn as points only). A
+state expressway package's `geometry_info.method` may be "parent_cut" (its piece of the expressway's own mapped line,
+cut at its published chainage). A straight line between two ends is no longer exported anywhere: `route_approx`
+methods corridor_chainage, corridor_sequence and endpoints_geonames, rail station lines and state expressway
+place-to-place lines are dropped (the card then has no line); rail pictures' `basis` may be "ends".
+2.45 (2026-12-17), additive only (see "2.45: the agencies' own lists: documents and NIT details"): tender rows
+from four more publishers' own lists (`portal` cmrl_web, hridc_web, brpnnl_web, msrdc_web); a tender detail file of an agency's
+own list (`source` "site") lists its documents as links on the publisher's website (`docs` [{name, url, kb}],
+`docs_public` true), and its `money.value` (`value_basis` "approx_cost"), `money.emd` and `terms.period_days` may come
+from the notice inviting tenders (NIT) the list links, read once per document. Rows may show extensions found by
+comparing the agency's page with the portal's frozen copy (`extensions_basis` "diff"). Tender rows read from
+FreeTender's open data (CC BY 4.0; the owner's decision of 17-Dec-2026): `portal` "freetender", a row `aggregator`
+object (who gave it, its licence, its notice page, the portal it was read from, the day we last read it, not checked
+against the portal), the detail file's `source` "aggregator" and `aggregator`, project tender history outcome
+`closing_passed`, totals `via_aggregator` / `via_aggregator_live`, `tenders/index.json` `aggregators`, and the portals
+list's status "aggregator".
 2.44 (2026-12-12), additive only: a drawn picture of every highway package, highway corridor and rail project the
 data allows (owner, 12 December 2026: "we need to draw up all railway or highways similar to metro"): WebP files
 `projects/<id>.webp`, `projects/corridor-<slug>.webp` and `rail/projects/<id>.webp`, named on the card as `picture`
@@ -533,7 +577,11 @@ row = {
   tender_id, ref     the portal's Tender ID and the tender reference number, as published
   portal             index.portals[].key; besides CPPP / GePNIC portal keys, a metro corporation's own tender page
                      (2.9): gmrc (GMRC, Ahmedabad / Gandhinagar / Surat), punemetro (Maha-Metro, Pune); their `url`
-                     is the corporation's live tenders page
+                     is the corporation's live tenders page; and an agency's own list or portal
+                     (config/state_tender_pages.toml): cgpwd, apcrda, nhai_web, nhidcl_web, nhsrcl_web, rvnl_web,
+                     kride_web, rites_web, kppp, and since 2.45 cmrl_web (CMRL's notices inviting tenders), hridc_web
+                     (HRIDC, Haryana Orbital Rail Corridor), brpnnl_web (Bihar's bridge corporation, its list's first
+                     page), msrdc_web (MSRDC, Maharashtra, its list's first page); and (2.45) freetender: rows read from FreeTender's open data, each with `aggregator`
   org                the organisation (for an umbrella org such as "Haryana Government", the department)
   title
   sector             road | bridge | metro | rail | other_transport
@@ -559,7 +607,16 @@ row = {
                      closing date passed, whatever the source last said: the site says "Bids closed <date>"), or it
                      left the live list (closed, cancelled or under evaluation; results are not public) (2.38)
   project            the citizen project id (projects/<id>.json) the tender is linked to, or null
-  url                the portal's public "Tenders by Organisation" page (GePNIC links only work inside one session)
+  url                the portal's public "Tenders by Organisation" page (GePNIC links only work inside one session); a
+                     FreeTender row's: its notice page on freetender.net (it links the portal's notice)
+  aggregator         (2.45, only on rows read from FreeTender's open data) { name ("FreeTender"), site
+                     ("https://freetender.net"), licence ("CC BY 4.0"), licence_url, credit, page (the notice page there),
+                     origin (the portal it read the notice from, as we name it), read (the day we last read the file that
+                     holds it), checked (false: we could not check it against the portal, which shows us a captcha),
+                     corrigenda (whether its closing dates follow the portals' corrigenda: false) }. Show it on the row:
+                     "Via FreeTender (freetender.net, CC BY 4.0), read from <origin>; not checked against the portal",
+                     linked; past its closing date say "closing date passed, per FreeTender as last read on <read>",
+                     never "bids closed", while `corrigenda` is false
 }
 ```
 
@@ -581,8 +638,11 @@ a tender row's Details toggle and by `/tenders/t/?id=<id>`. `tenders/index.json`
 
 ```
 v            shape version (1): changes only with the shape, never with the day
-id, tender_id, ref, portal, url (the portal's organisation page), page (a metro corporation's tender page, https)
-source       "gepnic" | "cppp" | "metro"
+id, tender_id, ref, portal, url (the portal's organisation page), page (a metro corporation's tender page, or the
+             agency's own list or tender page, https)
+source       "gepnic" | "cppp" | "metro" | "site" (an agency's own list or portal: config/state_tender_pages.toml) |
+             "aggregator" (2.45: FreeTender's open data; `page` is its notice page; no documents)
+aggregator   (2.45, source "aggregator" only) the row's `aggregator` without `read` (the file stays stable day to day)
 title        as in the row (private names withheld); work: the published work description when it differs
 org, org_chain [the organisation's units, top first], sector, kind
 dates        {published, docs_from, docs_to, prebid, clar_from, clar_to, bids_from, bids_to, open}: ISO dates or
@@ -592,15 +652,18 @@ closing_original   the first bid deadline when it moved
 moves        [{no (corrigendum), on (its publication), <date key>: [from, to], ...}]: the dates each Date
              corrigendum moved, the last 30
 corrigenda   [{no, title, type}] as the detail page lists them
-money        {value (published: CPPP "Tender Value" or a metro NIT's approximate cost; never the EMD-derived estimate,
-             which moves with every crawl: the row has it), value_basis, emd, emd_pct, emd_exempt, fee, fee_exempt,
-             processing_fee}: rupees; absent when not given
+money        {value (published: CPPP "Tender Value", an agency list's estimate, or a metro / agency NIT's approximate
+             cost; never the EMD-derived estimate, which moves with every crawl: the row has it), value_basis
+             (tender_value | approx_cost: the NIT's approximate cost of work), emd (the portal's, the agency list's or
+             its NIT's bid security), emd_pct, emd_exempt, fee, fee_exempt, processing_fee}: rupees; absent when not
+             given
 terms        {tender_type, contract, form, category, product, sub_category, period_days, validity_days, covers,
              tenderer_class}
 where        {location, district, state, office (the inviting office's address), office_pin}
 docs         [{name, desc, kb}] from "NIT Document" / "Work Item Documents" (names and sizes only: they download on
-             the portal behind a captcha), or, for a metro corporation, [{name, url (https, on its own website), kb}];
-             docs_more: how many past the first 40; docs_public: true when the urls are direct links
+             the portal behind a captcha), or, for a metro corporation and (2.45) an agency's own list, [{name, url
+             (https, on its own website), kb}]; docs_more: how many past the first 40; docs_public: true when the urls
+             are direct links
 project      null | {id, name}: the linked project (the row's `project`)
 ```
 
@@ -708,8 +771,8 @@ sources        [{source, label, kind (official | news | config | community), url
                  facts [{field, value, quote, quote_verified, scope ("project" | "combined" | "release"), unverified}]}]
 cost_lineage   [{kind, cost_cr, amount_inr, basis, as_of, source, source_label, source_url, evidence, scope_note,
                  combined, header, list, quote_verified}]        every cost figure, oldest first
-geometry_info  { approximate (bool | null), method ("osm_ways" | "station_line"), source, licence, stations [...],
-                 text, attribution }
+geometry_info  { approximate (bool | null), method ("osm_ways" | "station_line" | "osm_route" (2.46) | "ends" (2.46)),
+                 source, licence, stations [...], text, attribution, km? along? (osm_route), ends? reason? (ends) }
 ```
 
 Costs: `sanctioned_cr` is the Cabinet / CCEA figure for that project alone. When PIB gave only one total for several
@@ -1184,9 +1247,10 @@ story[]       exactly 8 sections in this order, each {key, label, lines [{key, p
               sourced; otherwise the registry's late text, "not applicable yet", or "complete in NHAI's data; no
               sourced opening date".
 sources       { <story key>: [{source, label, url}] }   the sources behind each story section
-route_approx  null | { geometry (LineString, straight), method (corridor_chainage | corridor_sequence |
-                endpoints_geonames), note (says how it was placed), confidence, label, attribution }
-              only for cards without an NHAI route; never draw it like a real route
+route_approx  null | { geometry (LineString), method (nh_network | osm_road (2.46); corridor_chainage |
+                corridor_sequence | endpoints_geonames: straight, no longer exported since 2.46), note (says how it
+                was placed), confidence, label, attribution, traced? (2.46: true), ends? (2.46) }
+              only for cards without an NHAI route; never draw it as NHAI's alignment; a traced one solid
 ```
 
 `projects.min.json` rows also carry `corridor` (most specific corridor id | null), `corridor_name`, `route_approx`
@@ -2065,13 +2129,24 @@ row = { id, slug, type, type_label, sector ("road" | "metro" | "rail"), states, 
 news/s/<slug>.json   row + { projects [{kind, id, href, name}], draft_preview (true only in a local preview), lede, sections [{subhead, note (where a block's facts come from, when only reports
         give them) | null, paragraphs, bullets, table {columns, rows} | null}], key_facts [{label, value}],
         timeline [{date, event}], sources [{name, url, tier, date}] (official and primary documents and our own pages
-        only; never a news site), sign_off {text, href}, pictures [{kind (line_map | map | estimated_map | chart | timeline),
-        src, caption, w, h}], size (big | small),
+        only; never a news site), sign_off {text, href}, pictures [{kind (line_map | route_map | map | estimated_map |
+        chart | timeline), src, caption, w, h, live {src, bbox} (news 2.4; route_map only)}], share {src, w, h}
+        (news 2.3; only with a route_map), size (big | small),
         links [{text, href, kind (builder | package | metro | rail | corridor), name}] (2.42) }
 news/img/<id>-<kind>-<fingerprint>.svg   the pictures, drawn by code from our own data (no photos, no map tiles); the
                      name carries a fingerprint of the content, so a redrawn picture gets a new address (read `src`,
                      never build the name); 2.43: news/img/<id>-line_map-<fingerprint>.png, the style-v2 map of the story's drawn metro lines (our own
-                     drawing on OpenStreetMap data, as the line pages show it)
+                     drawing on OpenStreetMap data, as the line pages show it); news 2.3:
+                     news/img/<id>-route_map-<fingerprint>.png, a rail or road story's road or railway traced where it
+                     runs, in the same style (news_maps.py over the national OpenStreetMap context): the project's own
+                     line, the OpenStreetMap road carrying the story's highway number or the railway between the places
+                     the record names (kept only within 25 % of the stated length), or a line Kaam Chalu Hai traced from
+                     an official document (dashed, credited); the story's places named first, the road's number, a
+                     locator of India in a corner; drawn 600-640 px wide and shown at 1.5 times (900-960 px). With no
+                     line to trace it names the places and draws none: a rail or road story's two ends are never joined
+                     by a straight line (an earlier estimated_map PNG did; it is no longer written).
+                     news/img/<id>-share-<fingerprint>.png (news 2.3): the article's `share` card for link previews
+news/map/<id>-<fingerprint>.json   (news 2.4) a route_map's live map: lines, places, ends, legend, caption, bbox
 ```
 
 `links` (2.42, `news_links.py`): the first mention, in reading order (lede, key facts' values, then each section's
@@ -2086,6 +2161,65 @@ words exactly as printed; the site links the first whole-word occurrence of each
 
 **Metro routes drawn from `data/corridors/`**: see `metro/lines.min.json` `route` "corridor" and the card's
 `metro.route.corridor` in "Metro and RRTS (2.4)".
+
+## 2.45: the agencies' own lists: documents and NIT details
+
+Survey of 17-Dec-2026: `docs/research/tender-sources-2026-12-17.md`. Since the GePNIC portals put a captcha in front of
+every tender list (24-Nov-2026), the agencies' own lists are the only live tender sources; three more are read:
+
+```
+portal       state          what the list gives
+cmrl_web     Tamil Nadu     CMRL's notices inviting tenders (Project and O & M, the first page of each category):
+                            reference, work, published and last-submission dates, NIT / corrigendum / pre-bid links
+hridc_web    Haryana        HRIDC's active tenders (Haryana Orbital Rail Corridor): reference with its Haryana e-tender
+                            id, work, start and end date, corrigenda and documents
+brpnnl_web   Bihar          the first page of BRPNNL's tender grid (bridges): reference, work, expiry date, notice PDF
+msrdc_web    Maharashtra    the first page of MSRDC's tender grid: number, work, publication and last-submission
+                            dates, notice PDF (EMD and period from the notice; no single value for a notice that prints
+                            the cost of several works)
+```
+
+MP Metro's awarded-tenders table (Bhopal, Indore: date of the letter of award, contractor, no amount) is read by the
+metro step (corporation `mpmrcl`) as award facts on the metro pages, like CMRL's; it adds no tender row.
+
+What the detail file (`tenders/d/<id>.json`, `source` "site") gains, from the publisher's own pages only:
+
+- `docs`: the documents the list or the tender's own page links (NIT, corrigenda, addenda, BOQ, drawings) as
+  [{name, url, kb}] on the publisher's website (https, its own host); `docs_public` true. A portal's session link is
+  never a document; a land-acquisition, plot or khasra document is never linked (nor requested).
+- `money.value` with `value_basis` "approx_cost", `money.emd` and `terms.period_days` from the NIT when the list prints
+  none: the first pages of each open tender's NIT (a PDF on the publisher's site) are read once per document for
+  the approximate cost of work, the bid security / EMD and the period of completion. RVNL's list states the bid
+  security and the period in its notice summary, NHAI's tender detail sometimes the EMD; they are taken from there.
+- the bid opening date where the list gives one (RVNL's notice).
+
+Row fields, no new key: `est_cost_*` follows the NIT's value (basis `tender_value`, not an estimate); `extensions`
+(`extensions_basis` "diff") also counts a bid due date the agency's page moved past the portal's copy of the same
+tender (same reference or e-tender id; the portal's copy is frozen at its last read of 28-Nov-2026), and a revised
+bid due date the agency's own page prints (NHIDCL). Only one copy of such a pair is listed (unchanged since 2.35: the
+agency's, unless the portal's copy closes later).
+
+### FreeTender's open data (2.45)
+
+The owner decided on 17-Dec-2026 to use FreeTender's open data (freetender.net/open-data, monthly CSV files, CC BY
+4.0): FreeTender read these notices from the GePNIC portals (and PMGSY's), which show us a captcha. `sources/freetender.py`
+keeps India's transport works by the original portal's org rules and the title classifier (`config/freetender.toml`).
+
+```
+row.portal          "freetender"; row.tender_id the portal's Tender ID ("2026_MPRDC_552830_1"); row.ref null
+row.aggregator      see the row above; also on most_extended entries and on project tender history entries
+row.closing_*       a day ("2027-01-11"): FreeTender's times mix India's time and UTC under one label, so no time
+row.extensions      a later closing date in a later file, or later than the portal's frozen copy (basis "diff")
+detail.source       "aggregator"; detail.page FreeTender's notice page; detail.aggregator (no `read`)
+history outcome     closing_passed {date, read}: past its closing date, per FreeTender as last read (never
+                    bids_closed while FreeTender's dates do not follow every corrigendum)
+index.totals        via_aggregator, via_aggregator_live (of the transport rows / the live ones); also on states[]
+index.aggregators   [{key, name, site, licence, licence_url, credit, corrigenda, last_read}]
+index.portals[]     key "freetender", status "aggregator", last_read: the day its files were last read
+```
+
+Copies of one tender (the portal's frozen copy, an agency's own list, FreeTender's) are listed once: the latest closing
+day; on a tie the agency's own list, then the portal's copy, then FreeTender's. FreeTender's rows make no news story.
 
 ## 2.44: drawn pictures of highways and rail
 

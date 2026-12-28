@@ -2,8 +2,8 @@
 
 ## What the map is drawn from
 
-The map uses no third-party basemap and no tile service. Every layer comes from an official source or from
-the project data:
+The map uses no third-party basemap and no tile service. Every layer comes from an official source, from
+OpenStreetMap through our own files, or from the project data:
 
 | Layer | Source | Notes |
 |---|---|---|
@@ -15,6 +15,8 @@ the project data:
 | Metro and RRTS lines (2.4) | Backend `public/data/geo/metro.geojson` and `geo/metro-stations.geojson`: OpenStreetMap route relations (`route=subway / light_rail / monorail`, the Namo Bharat train routes) and metro ways under construction (**© OpenStreetMap contributors**; this derived layer is licensed **ODbL**) | Property `route`: `osm` = mapped route; `approximate` = only construction ways, or a length far from the official one (draw it so it looks approximate, e.g. dashed). Lines with no OSM geometry (`route: "none"`, 43 of 101 on 09-Nov-2026) are **not drawn**; their pages say so. Credit "© OpenStreetMap contributors" in the attribution control whenever metro lines or stations are shown. Never a boundary. |
 | Fast trains (2.7) | `d/fast.json`, written by `scripts/prepare-data.mjs` from the rail export's `cat: "fast"` lines (`geo/rail.geojson`) and the metro export's (`geo/metro.geojson`, `geo/metro-stations.geojson`) (**© OpenStreetMap contributors, ODbL**) | The Mumbai–Ahmedabad HSR and the Delhi–Meerut Namo Bharat, drawn as the railway symbol; a station shared with a metro line stays in the metro layer. Never a boundary. |
 | Rail lines (2.3) | Backend `public/data/geo/rail.geojson`: OpenStreetMap ways (**© OpenStreetMap contributors, ODbL**) where a corridor is mapped, else **approximate** straight lines through the stations named in the project (station points from OSM, or GeoNames RSTN, CC BY 4.0) | Every feature has `approximate`; approximate lines must look approximate (e.g. dashed) and never stand in for the alignment. Credit "© OpenStreetMap contributors" in the attribution control whenever rail lines are shown. Never a boundary. |
+
+| Detail basemap: roads, railways, rivers, lakes, towns (19-Dec-2026) | `public/data/geo/detail.pmtiles` (backend `tracker basemap build`, `basemap.py`): OpenStreetMap through the national context (**© OpenStreetMap contributors, ODbL**), clipped to the SoI land widened by 1 km | Zoom 5-10 (overzoomed past 10), about 17 MiB, read by range requests, under the state lines and the tracked lines (`components/map/detail.ts`). Layers `water`, `river`, `rail` (k 0 in use, 1 being built), `road` (k 0 expressway, 1 national highway, 2 state highway, 3 other main road, 4 other road; `r` the number, from zoom 8), `place` (towns and villages from zoom 9 / 10, with names in the site's languages where mapped). Road numbers are MapLibre text in a 4.6 KB cut of Barlow Condensed (`font-faces`, no glyph server); town names go to the DOM labels after the GeoNames places. **Never a boundary**: OSM's administrative boundaries are never read. Not on the low device tier. |
 
 | Approximate highway routes (2.6) | Backend `public/data/geo/approx.geojson` / each card's `route_approx`: straight segments placed by kilometre chainage between neighbouring packages, or between two named end places (GeoNames) | Drawn **only on corridor and project pages**, dashed and faded, with a legend pill and a tooltip ("Approximate line: not the real alignment"). Never on the national map. |
 
@@ -29,6 +31,11 @@ but that point is never drawn as a project.
   `land` (SoI polygon) and `states` (internal lines, one feature per pair of neighbouring states with properties
   `kind`, `a`, `b`). About 265 KB, read by HTTP range requests.
 - `public/geo/india-lo.geojson`: the same two layers at national resolution, used when the host can't serve ranges.
+- `public/data/geo/detail.pmtiles` + `detail.json` (in the data bundle, not in git): the detail basemap above and
+  what it was built from (inputs' sha256, tiles and bytes per zoom). Built on the data machine by
+  `uv run --frozen --group geo tracker basemap build` from `data/osm/national/context.json.gz` and this folder's
+  `basemap.pmtiles` (its zoom-8 SoI land is the clip); the daily run calls it with `--if-changed`. The site asks for
+  it only when the build saw it (`NEXT_PUBLIC_DETAIL_MAP`, next.config.ts).
 - `public/geo/states.json`: state label points (inside each state, on SoI land) and bounding boxes for search.
 - `public/geo/geo-manifest.json`: provenance of every input and output (URLs, sha256, tolerances, licences).
 - `public/d/places.json` (~135 KB, ~48 KB gzip): written by `scripts/prepare-data.mjs` from the backend's
@@ -61,6 +68,12 @@ The share images (`scripts/og-images.mjs`) draw India from the same SoI land lay
 - Place names come from GeoNames (CC BY 4.0). Credit "Places: GeoNames (CC BY 4.0)" is in the map's attribution
   control (folded behind the (i) button on narrow maps), the footer and `THIRD_PARTY_NOTICES.md`. Only places
   GeoNames codes as India are used; no names are added in disputed areas.
+- The detail basemap's OpenStreetMap features are clipped to the SoI land widened by 1 km (the 1:16M outline
+  leaves some coastal roads and ports in the sea; a 1 km margin keeps them without letting the extract's margin
+  beyond a land border in). On 19-Dec-2026, 0.35 % of the roads' and railways' points lay outside the SoI land, 0.22 %
+  more than 1 km outside: mostly beyond the land borders with Bangladesh, Bhutan and Nepal, and some port roads of the
+  Gulf of Kutch that the outline leaves in the sea. Those are dropped.
+  Credit "Roads, railways, water and towns: © OpenStreetMap contributors (ODbL)" in the attribution control.
 - No external tile service, key or billing for the map itself. MapLibre GL is self-hosted from `public/vendor/maplibre/`.
   One exception since 01-Dec-2026: on the **high device tier only**, the home page's living map draws relief from the
   public AWS Terrain Tiles (terrarium, SRTM / GMTED2010 / ETOPO1, public domain; credited "Relief: AWS Terrain Tiles

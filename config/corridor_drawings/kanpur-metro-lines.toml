@@ -1,7 +1,8 @@
 # Kanpur Metro Corridor 2 (Blue Line), Agriculture University – Barra-8, mapped station by station
-# (src/infra_tracker/corridor_mapped.py), the way the owner approved for Delhi's Golden Line. Held: drawn 7.08 km from
-# Agriculture University to Barra-8 (station to station) against the corridor's 8.6 km (-17.7 %, fails the 15 %
-# check). Replaces the traced line of kanpur-metro.toml (held back since 9 December 2026).
+# (src/infra_tracker/corridor_mapped.py), the way the owner approved for Delhi's Golden Line. Drawn 7.08 km from
+# Agriculture University to Barra-8 (station to station) against the corridor's 8.6 km (-17.7 %): held under the
+# drawings' 15 % check until 20 December 2026, shown since under the owner's check for traced lines (20 %). Replaces
+# the traced line of kanpur-metro.toml (held back since 9 December 2026).
 # Looked at again on 10 December 2026: UPMRC's scope for package KNPCC-12 (as The Metro Rail Guy quotes it) puts the
 # line's chainages at Barra-8 (7528.566 m) and the depot end of the 557.8 m viaduct at Agriculture University
 # ((-)855.339 m): 8.38 km between the two end stations themselves. The shortfall is in the drawn line, not in what
@@ -60,7 +61,10 @@ where = "\"second corridor from 'Chandrashekar Azad Agriculture University to Ba
 id = "2"
 name = "Corridor 2 (Blue Line): Agriculture University – Barra-8"
 metro_line = "upmrc-kanpur-line-2"
-publish = false     # held: the length check fails (-17.7 %); the drawn line is 1.3 km short of the chainages (tmrg-knpcc12)
+# shown since 20 December 2026: the owner's check for every traced line is the official length within about 20 %
+# ("Yes trace all the lines"); drawn 7.08 km against 8.6 km (-17.7 %), its ends at OpenStreetMap's station nodes of
+# the official end stations, no jump, no zigzag. It was held from 9 December under the drawings' stricter 15 % check
+# (corridor_draw.TOLERANCE, unchanged for the other drawings)
 official_km = 8.6
 km_source = "pib2021"
 # one track of the works as OpenStreetMap contributors map them ("Line 2 – Chandra Shekher Azad University to

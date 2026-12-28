@@ -6,13 +6,23 @@ blocked and the request is not retried with other headers.
 
 Every response body is written to data/raw/<source>/<yyyy-mm-dd>/<sha256>.<ext>
 (deduplicated by content hash) with a metadata row in `fetches`.
+
+TLS is always verified (certificate chain to a certifi root, host name). The hosts in config/tls/hosts.toml, each with
+its reason and the day it was checked, are read through a transport mounted for that host alone (`ssl_context_for`):
+a server without RFC 5746 secure renegotiation gets OP_LEGACY_SERVER_CONNECT, and a site served under its hosting
+platform's certificate must present exactly the configured name instead of its own (the chain verified as always). A
+caller's own transport (tests, the sources that pin intermediates) handles every host itself.
 """
 
 from __future__ import annotations
 
+import codecs
 import hashlib
 import mimetypes
+import os
+import ssl
 import time
+import tomllib
 import urllib.robotparser
 import uuid
 from dataclasses import dataclass
@@ -41,6 +51,99 @@ class Blocked(FetchError):
 BLOCKED_STATUSES = (401, 403, 451)
 # Identity headers this client never lets a caller override (no browser user-agent, no borrowed Referer).
 _FIXED_HEADERS = {"user-agent", "referer"}
+TLS_DIR = config.REPO_ROOT / "config" / "tls"
+TLS_HOSTS_FILE = Path(os.environ.get("TRACKER_TLS_HOSTS_FILE", TLS_DIR / "hosts.toml"))
+
+
+def _host_key(netloc: str) -> str:
+    """The throttle key of a host: lower case, the default https/http port dropped (msrdc.in redirects to
+    msrdc.in:443, the same server)."""
+    h = netloc.lower()
+    return h[:-4] if h.endswith(":443") else h[:-3] if h.endswith(":80") else h
+
+
+def robots_text(r: httpx.Response) -> str:
+    """A robots.txt body as text, its byte-order mark honoured (msrdc.in serves UTF-16); otherwise httpx's decoding."""
+    for bom, enc in ((codecs.BOM_UTF8, "utf-8-sig"), (codecs.BOM_UTF16_LE, "utf-16"), (codecs.BOM_UTF16_BE, "utf-16")):
+        if r.content.startswith(bom):
+            return r.content.decode(enc, errors="replace")
+    return r.text
+
+
+def cert_names(cert: dict) -> list[str]:
+    """The DNS names of a verified peer certificate (getpeercert()), lower case."""
+    return [v.lower() for k, v in (cert or {}).get("subjectAltName", ()) if k == "DNS"]
+
+
+def check_cert_name(cert: dict, name: str) -> None:
+    """Raise ssl.SSLCertVerificationError unless the certificate carries exactly `name` in its subjectAltName (no
+    wildcard matching: the configured name must be printed in the certificate)."""
+    if not cert or name.lower() not in cert_names(cert):
+        raise ssl.SSLCertVerificationError(
+            f"certificate names {cert_names(cert)} do not include the expected {name!r}")
+
+
+def _named(base: type, name: str) -> type:
+    """A subclass of ssl.SSLSocket / ssl.SSLObject that, once the handshake has verified the chain, requires the peer
+    certificate to carry `name`."""
+    def do_handshake(self, *a, **kw):
+        base.do_handshake(self, *a, **kw)
+        check_cert_name(self.getpeercert(), name)
+    return type(f"Named{base.__name__}", (base,), {"do_handshake": do_handshake, "expected_cert_name": name})
+
+
+def tls_context(*, legacy: bool = False, cert_name: str | None = None, tls_dir: Path | None = None,
+                cafile: str | None = None) -> ssl.SSLContext:
+    """certifi's roots (or `cafile`) plus the CA-published intermediates pinned in config/tls; an intermediate is never
+    a trust anchor (partial chains refused). The chain is always verified (CERT_REQUIRED).
+      legacy: also OP_LEGACY_SERVER_CONNECT (a server without RFC 5746 secure renegotiation is accepted).
+      cert_name: the certificate must carry this name instead of the URL's host: OpenSSL's host check is replaced by
+        an exact subjectAltName check run right after every handshake (_named); nothing else changes.
+    Without cert_name the host name is checked as always (check_hostname)."""
+    import certifi
+
+    ctx = ssl.create_default_context(cafile=cafile or certifi.where())
+    for pem in sorted(Path(tls_dir or TLS_DIR).glob("*.pem")):
+        ctx.load_verify_locations(cafile=str(pem))
+    ctx.verify_flags &= ~ssl.VERIFY_X509_PARTIAL_CHAIN
+    if legacy:
+        ctx.options |= ssl.OP_LEGACY_SERVER_CONNECT
+    if cert_name:
+        ctx.check_hostname = False  # replaced, not dropped: the named socket checks cert_name after the handshake
+        ctx.sslsocket_class = _named(ssl.SSLSocket, cert_name)
+        ctx.sslobject_class = _named(ssl.SSLObject, cert_name)
+    named = getattr(ctx.sslsocket_class, "expected_cert_name", None) == cert_name and cert_name
+    if ctx.verify_mode != ssl.CERT_REQUIRED or not (ctx.check_hostname or named):
+        raise RuntimeError("TLS verification must stay on")
+    return ctx
+
+
+def tls_hosts(path: Path | None = None) -> dict[str, dict]:
+    """{host: {legacy_renegotiation, cert_name, reason, checked}} of config/tls/hosts.toml (lower case, no port); {}
+    without the file. An entry needs a host, at least one exception, its reason and the day it was checked."""
+    try:
+        with open(path or TLS_HOSTS_FILE, "rb") as fh:
+            raw = tomllib.load(fh)
+    except OSError:
+        return {}
+    out = {}
+    for h in raw.get("host", []):
+        host = str(h.get("host") or "").strip().lower()
+        legacy, name = bool(h.get("legacy_renegotiation")), (str(h.get("cert_name") or "").strip().lower() or None)
+        if (not host or "/" in host or ":" in host or not (legacy or name) or not h.get("reason")
+                or not h.get("checked") or (name and ("*" in name or "/" in name))):
+            raise ValueError(f"config/tls/hosts.toml: an entry needs host, legacy_renegotiation and/or cert_name, "
+                             f"reason and checked: {h!r}")
+        out[host] = {"legacy_renegotiation": legacy, "cert_name": name, "reason": h["reason"],
+                     "checked": str(h["checked"])}
+    return out
+
+
+def ssl_context_for(host: str, path: Path | None = None) -> ssl.SSLContext | None:
+    """The TLS context of one host listed in config/tls/hosts.toml; None (httpx's default: certifi's roots, host name
+    checked) for every other host."""
+    h = tls_hosts(path).get(host.lower().split(":")[0])
+    return tls_context(legacy=h["legacy_renegotiation"], cert_name=h["cert_name"]) if h else None
 
 
 @dataclass
@@ -98,11 +201,18 @@ class PoliteClient:
         self._sleep = sleep
         self._last: dict[str, float] = {}
         self._robots: dict[str, urllib.robotparser.RobotFileParser | None] = {}
+        # the hosts in config/tls/hosts.toml get their own transport (ssl_context_for: chain always verified); a
+        # caller's own transport (tests, the pinned-intermediate sources) serves every host itself
+        mounts = None
+        if transport is None:
+            mounts = {f"https://{h}": httpx.HTTPTransport(verify=ssl_context_for(h), retries=0) for h in tls_hosts()}
+            mounts = mounts or None
         self.client = httpx.Client(
             headers={"User-Agent": self.user_agent, "Accept-Language": "en-IN,en;q=0.8"},
             timeout=timeout,
             follow_redirects=True,
             transport=transport,
+            mounts=mounts,
         )
         self.request_count = 0
 
@@ -117,6 +227,7 @@ class PoliteClient:
 
     # -- politeness -----------------------------------------------------
     def _throttle(self, host: str) -> None:
+        host = _host_key(host)
         interval = config.HOST_MIN_INTERVAL.get(host, config.DEFAULT_MIN_INTERVAL)
         last = self._last.get(host)
         if last is not None:
@@ -136,7 +247,7 @@ class PoliteClient:
                 self._throttle(parts.netloc)
                 r = self.client.get(origin + "/robots.txt")
                 if r.status_code == 200:
-                    rp.parse(r.text.splitlines())
+                    rp.parse(robots_text(r).splitlines())
                 elif 400 <= r.status_code < 500:
                     rp.parse([])  # no robots.txt: everything allowed
                 else:

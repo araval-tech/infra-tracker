@@ -6,7 +6,8 @@
   estimated map  for a project that is not built or not mapped yet: the end points the tenders name, looked up
                  (news_geocode.py), joined by straight dashed lines over the existing network, labelled plainly
                  "Approximate route from the tender's stretch names, not the official alignment"; an end not found
-                 is left off and named in the caption
+                 is left off and named in the caption. A metro story's only: a rail or road story's map is
+                 traced where the road or railway runs (news_maps.py), never a straight line between two ends
   corridor map   a drawn corridor (data/corridors/, news_corridors.py): the agency's route from its tender drawings
                  solid, our estimate from the stations it names dashed, the city's metro lines in grey
   timeline       the article's dated events, oldest first
@@ -274,9 +275,11 @@ def package_map(*, export_dir: str, main: list[dict], neighbours: list[dict], ta
 
 
 def estimated_map(*, export_dir: str, segments: list[dict], tag: str, facts: list[tuple[str, str]], title: str,
-                  context_lines: list[list] = (), stations: list[list] = (), h: int = 680) -> str:
+                  context_lines: list[list] = (), stations: list[list] = (), h: int = 680,
+                  legend: str | None = None) -> str:
     """segments: [{label, a: name, b: name, pa: [lon, lat] | None, pb: ...}]; straight dashed lines between the ends
-    that were found, a dot for an end found alone; context_lines: the city's existing metro lines."""
+    that were found, a dot for an end found alone; context_lines: the city's existing metro lines (their key row only
+    when there are some); legend: the dashed line's key when its ends do not come from tenders."""
     mapw = 800
     pts = [s["pa"] for s in segments if s.get("pa")] + [s["pb"] for s in segments if s.get("pb")]
     v = View([pts], w=mapw, h=h - 60, min_span=0.12, pad=1.45)
@@ -345,9 +348,10 @@ def estimated_map(*, export_dir: str, segments: list[dict], tag: str, facts: lis
     body.append(f'<rect x="0" y="{h - 60}" width="{mapw}" height="60" fill="{C["surface"]}"/>'
                 f'<path d="M22,{h - 38}h40" stroke="{C["estimate"]}" stroke-width="6" stroke-dasharray="13 8"/>'
                 f'<text x="74" y="{h - 32}" font-size="17" font-weight="700" fill="{C["estimate"]}">'
-                f'Approximate route from the tender\'s stretch names, not the official alignment</text>'
-                f'<path d="M22,{h - 14}h40" stroke="#9f8bd0" stroke-width="6"/>'
-                f'<text x="74" y="{h - 8}" font-size="16" fill="{C["ink"]}">Metro lines running or being built (OpenStreetMap)</text>')
+                f'{esc(legend or "Approximate route from the tender’s stretch names, not the official alignment")}</text>'
+                + (f'<path d="M22,{h - 14}h40" stroke="#9f8bd0" stroke-width="6"/>'
+                   f'<text x="74" y="{h - 8}" font-size="16" fill="{C["ink"]}">Metro lines running or being built '
+                   f'(OpenStreetMap)</text>' if context_lines else ""))
     body += _panel(mapw, W - mapw, h, tag, facts, "kaamchaluhai.in")
     return _svg(h, [f'<rect width="{W}" height="{h}" fill="{C["ground"]}"/>', *body], title)
 

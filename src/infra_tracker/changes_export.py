@@ -296,7 +296,15 @@ NO_STATUS = ("not_confirmed", "not_published", None, "")
 _OFFICIAL_HOST = re.compile(r"(?:^|\.)(?:gov\.in|nic\.in|sansad\.in|nhidcl\.com|bseindia\.com|nseindia\.com|"
                             r"gujaratmetrorail\.com|chennaimetrorail\.org|delhimetrorail\.com|bmrc\.co\.in|"
                             r"kochimetro\.org|punemetrorail\.org|mahametro\.org|ncrtc\.in|nhsrcl\.in|rvnl\.org|"
-                            r"ircon\.org|kride\.in|upeida\.up\.gov\.in|indianrailways\.gov\.in)$", re.I)
+                            r"ircon\.org|kride\.in|upeida\.up\.gov\.in|indianrailways\.gov\.in|"
+                            # agencies whose own sites we read (tender lists, 17-Dec-2026): stories cite them
+                            r"hridc\.co\.in|msrdc\.in|rites\.com|mpmetrorail\.com|konkanrailway\.com|mmrcl\.com|"
+                            r"metrorailnagpur\.com|bhubaneswarmetro\.in|nprocure\.com|"
+                            # state governments' own press-release portals (Maharashtra DGIPR, Mahasamvad: Cabinet
+                            # committee decisions, 19-Dec-2026)
+                            r"mahasamvad\.in|"
+                            # the lenders' own project and procurement documents (AIIB for the Haryana Orbital Rail, ...)
+                            r"aiib\.org|adb\.org|worldbank\.org|jica\.go\.jp|eib\.org|ndb\.int)$", re.I)
 RAIL_OFFICIAL = ("rail_sansad", "rail_pib", "rail_official", "rail_budget")
 TIER_RANK = {"official": 0, "reported": 1}
 HEADLINE_TIERS = ("official",)

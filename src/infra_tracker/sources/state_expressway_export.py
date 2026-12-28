@@ -372,6 +372,9 @@ def build_files(eng, today: date, contract_version: str) -> dict:
             return {}
         if not rows:
             return {}
+        # a package's piece of its expressway's mapped line (route_traces.py); never a straight line
+        from ..route_traces import overlay_sx
+        overlay_sx(conn, rows)
         ids = {r["id"] for r in rows}
         ev = defaultdict(list)
         for e in conn.execute(select(db.events).where(db.events.c.item_type == "registry",

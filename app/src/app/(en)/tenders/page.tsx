@@ -11,6 +11,7 @@ import {here} from '@/lib/lang-links';
 import {HBars} from '@/components/firms/viz';
 import {HubMotion} from '@/components/hubs/hub-motion';
 import {WithOutage, mostlyUnread} from '@/components/tenders/outage-note';
+import {AggCount} from '@/components/tenders/aggregator';
 import '@/components/hubs/hubs.css';
 import '@/components/hubs/tenders.css';
 
@@ -53,6 +54,8 @@ export default async function TendersIndex({params}: {params: Promise<{lang?: st
           {t('list.dot') + (out ? t('tenders.outage.last_read', {date: date(t, out.read)}) : t('frame.note.as_of', {date: date(t, s.as_of)}))}
         </AsOf>
       </WithOutage>
+      {/* contract 2.45: how many of the live tenders came via FreeTender, and its licence */}
+      {s.aggregators?.[0] && s.totals.via_aggregator_live ? <AggCount n={s.totals.via_aggregator_live} a={s.aggregators[0]} t={t} /> : null}
       <Section id="t-list" title={t('tenders.search.label')}>
         <TenderSearch
           asOf={s.as_of}

@@ -12,6 +12,9 @@
 #       tracker metro tenders-crawl  metro corporations' own tender pages (config/metro_tender_pages.toml) -> tenders + award facts
 #       tracker tenders sites  agencies' own tender pages (config/state_tender_pages.toml: state departments', and the
 #                              central agencies' since 09-Dec-2026: NHAI, NHIDCL, NHSRCL, RVNL, K-RIDE) -> tenders + award_items
+#       tracker tenders freetender  FreeTender's open data (config/freetender.toml, CC BY 4.0; owner's decision of
+#                              17-Dec-2026): this month's and last month's files, India's transport works -> tenders
+#                              (shown "via FreeTender", not checked against the portals)
 #   2a'. tracker rail run      rail: PIB, Lok Sabha answers, NHSRCL / RVNL / IRCON / K-RIDE -> rail snapshot (+ history,
 #                              events, costs, approximate lines) -> "rail" tender links
 #   2a''. tracker sx run       state-built expressways (UPEIDA, HSIIDC, ...): agency pages + progress PDFs (re-read at
@@ -37,6 +40,10 @@
 #                              -> enrich_events / enrich_costs (extractor datagov), unmatched rows held
 #   2c. tracker enrich daily   corridors, sourced events / costs for every project, reconciliation inputs (the model
 #                              <= 100 `claude -p` runs)
+#   2c'. tracker traces run    a traced line for every project without one of its own (route_traces.py: the road with
+#                              its NH number, the railway between its stations, an expressway package's piece of its
+#                              expressway; each checked against its official length and named ends; never a
+#                              straight line), from the national OpenStreetMap context on this machine; ~2 minutes
 #   The model steps (2b-t, 2b', 2c) run headless Claude Code (`claude -p`, the machine's Claude subscription login, no
 #   tools, JSON out; claude_cli.py), never a paid API: at most 3 runs at a time and none started after 20 minutes in
 #   each step; a usage limit, a missing login or the time limit leaves the rest for the next day and never fails the
@@ -48,6 +55,9 @@
 #                              translated and judged by headless Claude Code first (capped; no model API call;
 #                              name_i18n.py, i18n_cc.py)
 #   4a. tracker news export   the news articles the owner approved, into the citizen export (drafts never)
+#   4a'. tracker basemap build the detail basemap under the site's map (OpenStreetMap roads, railways, water, towns:
+#                              basemap.py, app/public/data/geo/detail.pmtiles), made again only when the national
+#                              context, the Survey of India land or the rules changed; it travels in the data bundle
 #   5. publish + deploy        the citizen data as a bundle on the GitHub release data-latest (scripts/publish-data.sh),
 #                              then the deploy workflow (.github/workflows/deploy.yml) builds master with it and deploys;
 #                              this job waits for it, then IndexNow. The site is never built or deployed here: if
@@ -189,6 +199,12 @@ step metro-tenders "$UV" run --frozen tracker metro tenders-crawl
 #      each); >= 2.5 s between requests to one host, about 30 requests a day -> tenders (+ versions, events, published
 #      estimate, corrigenda by name) and award_items; before `tenders link`
 step tender-sites "$UV" run --frozen tracker tenders sites
+# 2a-ft. FreeTender's open data (freetender.net/open-data, CC BY 4.0): the list of files, then this month's and last
+#      month's CSV (31-61 MB gzipped; a file FreeTender's list shows unchanged is not fetched), >= 2.5 s apart; India's
+#      rows from the GePNIC portals (and PMGSY), kept by each portal's org rules and the title classifier, deduped
+#      against the tenders held (same Tender ID, else title and closing day) -> tenders (source freetender, + versions,
+#      events, the stated value); fails soft like the other tender steps; before `tenders link`
+step tender-freetender "$UV" run --frozen tracker tenders freetender
 step rail   "$UV" run --frozen tracker rail run
 step sx      "$UV" run --frozen tracker sx run
 # state & city roads (sources/sh_*.py): city roads first (RBDCK's crawl feeds both layers: flyovers -> city roads, ROBs /
@@ -230,6 +246,13 @@ step nh-network "$UV" run --frozen tracker mospi nh-network
 #     (~83 Bing + ~45 GDELT queries), tender -> package links, corrections, rule extraction; the enrichment model step
 #     runs headless Claude Code (<= 100 runs a day, 3 at a time, <= 20 min) and stops at the first usage-limit error
 step enrich  "$UV" run --frozen tracker enrich daily --llm-calls 100 --llm-budget 1
+# 2c'. traced lines (route_traces.py; owner, 20-Dec-2026: "trace all the lines"): every NHAI / MoRTH / NHIDCL record
+#     without NHAI's alignment, every rail project and every state expressway package, traced on the national
+#     OpenStreetMap context (data/osm/national, made by hand) and kept only when its length, ends and shape pass the
+#     checks; the rest keep no line and the reason is stored (`tracker traces status`). Reads the DB and the context,
+#     writes only the route_traces table; no network. After `enrich` (corridors) and the rail / sx snapshots, before
+#     the exports, which draw the kept lines. No context on the machine: a note, exit 0, the stored traces stay
+step traces  "$UV" run --frozen tracker traces run
 # 2d. no names of individuals in the store: a contractor value that may be a person's own name (a proprietor) becomes
 #     a constant marker, in the columns, the rows' quotes and the lists' texts (names.py; safe to run again); tender
 #     titles get today's rules and the stored model reviews (title_review.py), in the tender's every stored copy
@@ -253,6 +276,11 @@ step citizen "$UV" run --frozen tracker citizen-export --out app/public/data \
 # 4a. news: only the articles the owner approved (`tracker news approve`) go into the export, with their pictures
 #     (news_export.py; contract "news 2.0", app/scripts/prepare-news.mjs). Drafts are never written here. Exits 0.
 step news-export "$UV" run --frozen tracker news export
+# 4a'. the detail basemap (basemap.py): returns at once unless the national OpenStreetMap context (refreshed by hand:
+#     tracker corridors national-context <extract>), the Survey of India land or its rules changed; then about a
+#     minute (tippecanoe: the binary or the docker image). No context or no tippecanoe on this machine: a note, exit 0,
+#     and the bundle keeps the file it has (the site draws its map without one)
+step basemap "$UV" run --frozen --group geo tracker basemap build --if-changed
 # 4b. data-gap audit, report only (read-only on the DB, no fetching): data/audit/<date>.json + .md
 step audit "$UV" run --frozen tracker audit run
 # 5. The site. Built and deployed only by GitHub Actions (.github/workflows/deploy.yml, docs/deploy.md) from master and

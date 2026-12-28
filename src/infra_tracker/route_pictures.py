@@ -40,6 +40,7 @@ RAIL = "#6a4ea3"               # the site's rail colour (globals.css --rail)
 RAIL_CTX = "#7d776b"           # other railways
 RIVER_INK = "#3b7fb0"
 SHIELD_RULE = "#c98a3f"
+STATE_INK = "#8b7fa3"          # state boundaries on a news story's map
 PLACES_SHOWN = 16
 STATE_LANG = {"Gujarat": "gu", "Maharashtra": "mr", "West Bengal": "bn", "Telangana": "te", "Andhra Pradesh": "te",
               "Tamil Nadu": "ta", "Karnataka": "kn", "Kerala": "ml", "Odisha": "or", "Punjab": "pa", "Assam": "as",
@@ -144,6 +145,22 @@ def nh_label(ref: str) -> list[str]:
     return out
 
 
+SAME_PLACE_KM = 2.0     # two labels of near-identical spelling closer than this are one place mapped twice
+
+
+def same_spelling(a: str, b: str) -> bool:
+    """Two spellings of one name ('Tauru' / 'Taoru', 'Swaroopganj' / 'Swarupganj'): the same consonants, the same
+    first and last letter (a last vowel makes another name: Rampur / Rampura, Kheri / Khera) and at most about one
+    letter in five different."""
+    from difflib import SequenceMatcher
+    ka, kb = re.sub(r"[^a-z]", "", a.lower()), re.sub(r"[^a-z]", "", b.lower())
+    if ka == kb:
+        return True
+    if min(len(ka), len(kb)) < 4 or ka[0] != kb[0] or ka[-1] != kb[-1] or skeleton(ka) != skeleton(kb):
+        return False
+    return SequenceMatcher(None, ka, kb).ratio() >= 0.8
+
+
 def lang_for(states: list[str]) -> str | None:
     for s in states or []:
         if s in STATE_LANG:
@@ -198,17 +215,35 @@ def _dense(pts: list, step: float) -> list:
 
 # ------------------------------------------------------------------------------------------------ the picture
 def picture(spec: dict, ctx) -> tuple[str, int, int]:
-    """One picture from a spec (highway_spec / corridor_spec / rail_spec) over the national context -> (SVG, w, h)."""
+    """One picture from a spec (highway_spec / corridor_spec / rail_spec, or a news story's, news_maps.py) over the
+    national context -> (SVG, w, h). A news story's spec may add (none of these changes the other pictures):
+      focus [[lon, lat] ...]   more points to frame (a map of named places with no line)
+      size (w, h), scale       the drawing's size, and the factor it is shown at (w, h returned are the shown size:
+                               a 600 px drawing at 1.5 reads on a phone, its type 1.5 times the line pages')
+      labels [{name, lon, lat, kind end | town | station, sub}]   the story's own places, named first and largest
+      shield "NH 31D"          the road's own number, beside it
+      states [{name, rings}]   state boundaries in view, dashed, and the states' names when two meet in view
+      locator {rings, hl, name} a small map of India (hl: the story's states) with the picture's box, in a corner
+      context [{c, colour}]    other roads to compare (a news map's roads of today): thinner, under the work
+      rail_kinds (0, 1)        railways being built too (dashed); others_colour; places_shown
+      keep_clear True          the view moved and widened until the line's ends, its end marks and the story's
+                               places are clear of the title chip, legend, scale, credit and locator"""
     own = spec["own"]
-    focus = [c for o in own for c in o["c"]]
+    focus = [c for o in own for c in o["c"]] + [list(p) for p in spec.get("focus") or []]
     xs, ys = [p[0] for p in focus], [p[1] for p in focus]
     box = (min(xs), min(ys), max(xs), max(ys))
     diag = _km((box[0], box[1]), (box[2], box[3]))
-    box = _grow(box, max(2.5, diag * 0.12))
+    box = _grow(box, max(spec.get("min_grow_km", 2.5), diag * 0.12))
     k = math.cos(math.radians((box[1] + box[3]) / 2))
     tall = (box[3] - box[1]) / max(1e-9, (box[2] - box[0]) * k)
-    w, h = (900, 1120) if tall > 1.25 else (1000, 940) if tall > 0.8 else (1200, 760)
-    v = View(box, w, h, pad=0.04)
+    if spec.get("size"):
+        w, h = spec["size"]
+    else:
+        w, h = (900, 1120) if tall > 1.25 else (1000, 940) if tall > 0.8 else (1200, 760)
+    v = View(box, w, h, pad=spec.get("pad", 0.04))
+    if spec.get("keep_clear"):
+        v = _clear_view(spec, box, v, w, h,
+                        24 + 15 * (len(_credit_lines(spec["credit"], w, wrap=bool(spec.get("size")))) - 1))
     kmpp = v.km_per_px()
     road_classes = (0, 1, 2) if kmpp < 0.08 else (0, 1) if kmpp < 0.45 else (0,)
     # villages at a district's scale, suburbs only at a city's, towns at a state's, else cities alone
@@ -249,6 +284,17 @@ def picture(spec: dict, ctx) -> tuple[str, int, int]:
         body.append(f'<path d="{d}" fill="none" stroke="{RAIL_CTX}" stroke-width="2.6" stroke-linejoin="round"/>'
                     f'<path d="{d}" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="5 7" '
                     f'stroke-linejoin="round"/>')
+    building = [_vpath(v, c) for kind, c in cx["rail"] if kind == 1 and 1 in (spec.get("rail_kinds") or ())
+                and _meets(v, c)]
+    if building:     # a railway being built: the same ink, broken
+        body.append(f'<path d="{"".join(building)}" fill="none" stroke="{RAIL_CTX}" stroke-width="2.6" '
+                    f'stroke-dasharray="7 5" stroke-linejoin="round"/>')
+    # state boundaries (a news story's map): dashed, under the roads
+    for st in spec.get("states") or []:
+        ds = [_vpath(v, r) for r in st.get("rings") or [] if len(r) > 1 and _meets(v, r)]
+        if ds:
+            body.append(f'<path d="{"".join(ds)}" fill="none" stroke="{STATE_INK}" stroke-width="1.6" '
+                        f'stroke-dasharray="8 4 2 4" stroke-linejoin="round"/>')
     # roads: the trunk roads orange, primary yellow, secondary white; thinner the wider the view
     widths = ({0: (6.4, 4.4), 1: (5.0, 3.2), 2: (3.6, 2.0)} if kmpp < 0.12 else {0: (5.0, 3.3), 1: (3.6, 2.2)}
               if kmpp < 0.45 else {0: (3.4, 2.1)})
@@ -268,19 +314,27 @@ def picture(spec: dict, ctx) -> tuple[str, int, int]:
                         f'stroke-linecap="round" stroke-linejoin="round"/>')
     # the rest of the corridor, paler; then the work itself (casings first: no seams)
     others_px: list = []
+    ocol = spec.get("others_colour") or col
     for o in spec.get("others") or []:
         if _meets(v, o):
             d = _vpath(v, o)
             body.append(f'<path d="{d}" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" '
-                        f'stroke-linejoin="round" opacity="0.7"/><path d="{d}" fill="none" stroke="{col}" '
+                        f'stroke-linejoin="round" opacity="0.7"/><path d="{d}" fill="none" stroke="{ocol}" '
                         f'stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>')
             pts = [v.P(c) for c in o]
             for a, b in zip(pts, pts[1:]):
                 n = max(1, int(math.dist(a, b) / 10))
                 others_px.extend((a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(n + 1))
+    for o in spec.get("context") or []:
+        if _meets(v, o["c"]):
+            d = _vpath(v, o["c"])
+            body.append(f'<path d="{d}" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" '
+                        f'stroke-linejoin="round" opacity="0.85"/><path d="{d}" fill="none" stroke="{o["colour"]}" '
+                        f'stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>')
     # one path per look (a route digitised in thousands of pieces stays one element)
-    body.append(f'<path d="{"".join(_vpath(v, o["c"], 0.8) for o in own)}" fill="none" stroke="#fff" '
-                f'stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>')
+    if own:
+        body.append(f'<path d="{"".join(_vpath(v, o["c"], 0.8) for o in own)}" fill="none" stroke="#fff" '
+                    f'stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>')
     looks: dict[tuple, list[str]] = {}
     for o in own:
         looks.setdefault((o.get("colour") or col, bool(o.get("dash"))), []).append(_vpath(v, o["c"], 0.8))
@@ -320,13 +374,51 @@ def picture(spec: dict, ctx) -> tuple[str, int, int]:
                 break
         return best
     lab.boxes.append((0, 0, spec.get("chip_w", 0) + 30, 74 if spec.get("sub") else 58))   # the title chip
-    lab.boxes.append((0, h - 30, w, h))                                                  # the credit strip
-    lab.boxes.append((0, h - 58, 190, h))                                                # the scale
+    credit_lines = _credit_lines(spec["credit"], w, wrap=bool(spec.get("size")))
+    strip = 24 + 15 * (len(credit_lines) - 1)
+    lab.boxes.append((0, h - strip - 6, w, h))                                           # the credit strip
+    lab.boxes.append((0, h - strip - 34, 190, h))                                        # the scale
     legend = spec.get("legend") or []
     if legend:
-        lab.boxes.append((0, h - 70 - 24 * len(legend), 330, h - 50))
+        lw0 = max(_tw(x["text"], 13.5) for x in legend) + 86     # a news map's legend: its own width
+        lab.boxes.append((0, h - strip - 46 - 24 * len(legend), lw0 + 20 if spec.get("size") else 330, h - strip - 26))
     names, dots, marks = [], [], []
     seen_names: set[str] = set()
+    # 0. a news story's map: the locator's corner kept free, then the story's own places, named first and largest
+    loc_box = _locator_box(spec, v, w, h, strip, line_px) if spec.get("locator") else None
+    if loc_box and spec.get("keep_clear") and any(
+            loc_box[0] - r < x < loc_box[2] + r and loc_box[1] - r < y < loc_box[3] + r
+            for x, y, r in ((*v.P((lon, lat)), r) for lon, lat, r in _must_show(spec))):
+        loc_box = None      # no room left for the inset off the story: none
+    if loc_box:
+        lab.boxes.append((loc_box[0] - 4, loc_box[1] - 4, loc_box[2] + 4, loc_box[3] + 4))
+    for pl in spec.get("labels") or []:
+        x, y = v.P((pl["lon"], pl["lat"]))
+        if not (8 <= x <= w - 8 and 8 <= y <= h - 8):
+            continue
+        kind = pl.get("kind") or "town"
+        r = {"station": 9.5, "town": 6.0, "end": 0.0, "point": 5.0}.get(kind, 6.0)
+        if r:
+            lab.block(x, y, r + 1)
+        t = _story_label(lab, x, y, pl["name"], pl.get("sub") or "", r + 6 if r else 13)
+        if kind == "station":
+            dots.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="#fff" stroke="{col}" stroke-width="3.6"/>'
+                        f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.6" fill="{col}"/>')
+        elif kind in ("town", "point"):
+            dots.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="#fff" stroke="{C["ink"]}" '
+                        f'stroke-width="2.6"/>'
+                        + (f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2.2" fill="{C["ink"]}"/>' if kind == "town" else ""))
+        names.append(t)
+        seen_names.add(pl["name"].lower())
+        for part in re.split(r"[\s(),]+", pl["name"].lower()):
+            if len(part) >= 4:
+                seen_names.add(part)
+    # the road's own number, beside it (a news story's map), and never over the line's ends
+    if spec.get("keep_clear"):
+        for lon, lat in _line_ends(spec):
+            lab.block(*v.P((lon, lat)), 12)
+    if spec.get("shield"):
+        marks.extend(_own_shields(lab, spec["shield"], line_px, w, h, col))
     # 1. the ends and the km marks; an end with no chainage is named by the place the name gives there
     end_names = _end_places(spec, ctx)
     for n, e in enumerate(spec.get("ends") or []):
@@ -449,8 +541,8 @@ def picture(spec: dict, ctx) -> tuple[str, int, int]:
                        f'text-anchor="middle" font-size="11.5" font-weight="800" fill="{C["ink"]}">{esc(lb)}</text>')
     # 5. towns and villages: cities first, then the nearest the work; a dot each
     local_lang = spec.get("lang")
-    places_left = PLACES_SHOWN
-    villages_left = 10
+    places_left = spec.get("places_shown", PLACES_SHOWN)
+    villages_left = spec.get("villages_shown", 10)
     cand = []
     for nm, rank, x0, y0, loc in cx["places"]:
         x, y = v.P((x0, y0))
@@ -460,10 +552,14 @@ def picture(spec: dict, ctx) -> tuple[str, int, int]:
         if rank == 3 and d > 300:
             continue
         cand.append(((min(rank, 2) if rank < 3 else 3, d if rank else 0), nm, rank, x, y, loc))
+    placed: list[tuple[str, float, float]] = []
     for _key, nm, rank, x, y, loc in sorted(cand, key=lambda c: c[0]):
         if places_left <= 0 or nm.lower() in seen:
             continue
         if rank == 3 and villages_left <= 0:
+            continue
+        # one place mapped twice under two spellings (Tauru and Taoru, 800 m apart): its first label only
+        if any(math.dist((x, y), (x2, y2)) * kmpp <= SAME_PLACE_KM and same_spelling(nm, n2) for n2, x2, y2 in placed):
             continue
         r = {0: 4.6, 1: 3.6, 2: 2.6, 3: 2.4}[rank]
         if not lab.free((x - r, y - r, x + r, y + r)):
@@ -472,11 +568,13 @@ def picture(spec: dict, ctx) -> tuple[str, int, int]:
         local = (loc or {}).get(local_lang, "") if (local_lang and rank <= 1) else ""
         size = {0: 15, 1: 13, 2: 11.5, 3: 11}[rank]
         t = _label2(lab, x, y, nm, local, size, 700 if rank <= 1 else 600, C["place"] if rank else C["ink"], r + 4,
-                    caps=rank <= 1, spacing=0.8 if rank <= 1 else 0.0)
+                    caps=rank <= 1, spacing=0.8 if rank <= 1 else 0.0,
+                    wfac=1.2 if rank <= 1 and spec.get("size") else 1.0)
         if not t:
             lab.boxes.pop()
             continue
         seen.add(nm.lower())
+        placed.append((nm, x, y))
         dots.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{"#fff" if rank <= 1 else C["place"]}" '
                     f'stroke="{C["ink"] if rank <= 1 else "#fff"}" stroke-width="{1.8 if rank <= 1 else 1}"/>')
         names.append(t)
@@ -510,6 +608,8 @@ def picture(spec: dict, ctx) -> tuple[str, int, int]:
                                    f'dy="4" font-size="12" font-style="italic" font-weight="600" fill="{RIVER_INK}" '
                                    f'stroke="{C["halo"]}" stroke-width="3" paint-order="stroke">{esc(nm)}</text>')
                 break
+    # 6b. the states' names where two meet in view (a news story's map)
+    state_names = _state_names(spec.get("states") or [], v, lab, w, h, off_line) if spec.get("states") else []
     # 7. airports
     icons = []
     airports_left = 2 if kmpp > 0.3 else 4
@@ -539,13 +639,16 @@ def picture(spec: dict, ctx) -> tuple[str, int, int]:
     leg = ""
     if legend:
         lh = 24 * len(legend) + 12
-        ly = h - 62 - lh
+        ly = h - strip - 38 - lh
         lw = max(_tw(x["text"], 13.5) for x in legend) + 86
         leg = f'<rect x="14" y="{ly}" width="{lw:.0f}" height="{lh}" rx="8" fill="{C["chip"]}" stroke="{C["chip_rule"]}"/>'
         for i, it in enumerate(legend):
             yy = ly + 20 + 24 * i
             dash = ' stroke-dasharray="9 6"' if it.get("dash") else ""
-            if it.get("colours"):    # two tones, half each
+            if it.get("dot"):        # places with no line between them (a rail project's end stations)
+                leg += (f'<circle cx="38" cy="{yy}" r="6" fill="#fff" stroke="{it["colour"]}" stroke-width="3"/>'
+                        f'<circle cx="54" cy="{yy}" r="6" fill="#fff" stroke="{it["colour"]}" stroke-width="3"/>')
+            elif it.get("colours"):    # two tones, half each
                 leg += "".join(f'<path d="M{28 + 17 * k},{yy}h17" stroke="{c}" stroke-width="7"/>'
                                for k, c in enumerate(it["colours"]))
             else:
@@ -553,14 +656,276 @@ def picture(spec: dict, ctx) -> tuple[str, int, int]:
                         f'stroke-linecap="{"butt" if it.get("dash") else "round"}" opacity="{it.get("opacity", 1)}"'
                         f'{dash}/>')
             leg += f'<text x="72" y="{yy + 4.5}" font-size="13.5" fill="{C["ink"]}">{esc(it["text"])}</text>'
-    credit = (f'<rect x="0" y="{h - 24}" width="{w}" height="24" fill="#ffffff" opacity="0.82"/>'
-              f'<text x="{w - 12}" y="{h - 8}" text-anchor="end" font-size="11.5" fill="{C["muted"]}">'
-              f'Map data © OpenStreetMap contributors · {esc(spec["credit"])} · Kaam Chalu Hai</text>'
-              + S2._scale2(v, 14, h - 38))
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
+    credit = (f'<rect x="0" y="{h - strip}" width="{w}" height="{strip}" fill="#ffffff" opacity="0.82"/>'
+              + "".join(f'<text x="{w - 12}" y="{h - 8 - 15 * (len(credit_lines) - 1 - i)}" text-anchor="end" '
+                        f'font-size="11.5" fill="{C["muted"]}">{esc(t)}</text>' for i, t in enumerate(credit_lines))
+              + S2._scale2(v, 14, h - strip - 14))
+    inset = _locator(spec["locator"], v, loc_box) if loc_box else ""
+    scale = float(spec.get("scale") or 1)
+    sw, sh = (round(w * scale), round(h * scale)) if scale != 1 else (w, h)
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{sw}" height="{sh}" viewBox="0 0 {w} {h}" '
            f'font-family="{FONT}">' + "".join(body) + "".join(marks) + "".join(icons) + "".join(dots) + "".join(shields)
-           + "".join(river_names) + "".join(n for n in names if n) + chip + leg + credit + "</svg>")
-    return svg, w, h
+           + "".join(river_names) + "".join(state_names) + "".join(n for n in names if n) + chip + leg + inset + credit
+           + "</svg>")
+    return svg, sw, sh
+
+
+# ------------------------------------------------------------------------------------------------ a news story's map
+def _credit_lines(credit: str, w: int, wrap: bool = False) -> list[str]:
+    """The credit strip's text: one line, or (a news map, too long for its width) the map data's credit, then ours."""
+    one = f"Map data © OpenStreetMap contributors · {credit} · Kaam Chalu Hai"
+    if not wrap or _tw(one, 11.5) <= w - 24:
+        return [one]
+    return ["Map data © OpenStreetMap contributors · Kaam Chalu Hai", _clip_title(credit, int((w - 24) / 6.3))]
+
+
+def _story_label(lab: Lab, x: float, y: float, name: str, sub: str, gap: float) -> str:
+    """One of the story's own places: large and bold, in the first free spot around it (wider rings next), and
+    always inside the frame: where nothing is free, beside it anyway, kept off the frame's edges."""
+    size, s2 = 17.0, 12.5
+    w1 = _tw(name, size, True) + 6
+    w2 = _tw(sub, s2) + 6 if sub else 0
+    bw, bh = max(w1, w2), size + 5 + (s2 + 3 if sub else 0)
+    got = None
+    for g in (gap, gap + 10, gap + 24):
+        got = lab.spot(x, y, bw, bh, g, allow_soft=True)
+        if got:
+            break
+    if not got:   # forced: the nearer side that stays in the frame
+        bx = x + gap if x + gap + bw <= lab.w - 8 else x - gap - bw
+        bx = max(8, min(lab.w - 8 - bw, bx))
+        by = max(8, min(lab.h - 8 - bh, y - bh / 2))
+        got = (bx, by, "start")
+        lab.boxes.append((bx, by, bx + bw, by + bh))
+    bx, by, anchor = got
+    tx = bx + 3 if anchor == "start" else bx + bw - 3 if anchor == "end" else bx + bw / 2
+    out = S2._text(tx, by + size, name, size, 800, C["ink"], anchor, hw=4.5)
+    if sub:
+        out += S2._text(tx, by + size + s2 + 3, sub, s2, 600, C["muted"], anchor, hw=3.5)
+    return out
+
+
+def _own_shields(lab: Lab, label: str, line_px: list, w: int, h: int, col: str) -> list[str]:
+    """The road's own number in a shield beside its line, near the middle (else a third of the way along); up to two
+    when the line is long."""
+    if len(line_px) < 4:
+        return []
+    out = []
+    tw = _tw(label, 13, True) + 16
+    order = [0.5, 0.35, 0.65, 0.2, 0.8]
+    placed: list[tuple] = []
+    for frac in order:
+        if len(out) >= (2 if len(line_px) > 90 and "/" not in label else 1):
+            break
+        i = int(frac * (len(line_px) - 1))
+        x, y = line_px[i]
+        a, b = line_px[max(0, i - 3)], line_px[min(len(line_px) - 1, i + 3)]
+        ang = math.atan2(b[1] - a[1], b[0] - a[0])
+        nx, ny = -math.sin(ang), math.cos(ang)          # across the line
+        if any(math.dist((x, y), q) < 160 for q in placed):
+            continue
+        for soft, off in [(True, o) for o in (26, -26, 40, -40, 56, -56)] + [(False, o) for o in (26, -26)]:
+            cx, cy = x + nx * off, y + ny * off
+            bx = (cx - tw / 2, cy - 11.5, cx + tw / 2, cy + 11.5)
+            if lab.free(bx, soft=soft):     # off the line where it can be (it bends), else beside it anyway
+                lab.boxes.append(bx)
+                placed.append((x, y))
+                out.append(f'<rect x="{bx[0]:.1f}" y="{bx[1]:.1f}" width="{tw:.1f}" height="23" rx="5" fill="#fff" '
+                           f'stroke="{col}" stroke-width="2.4"/><text x="{cx:.1f}" y="{cy + 4.8:.1f}" '
+                           f'text-anchor="middle" font-size="13" font-weight="800" fill="{C["ink"]}">{esc(label)}</text>')
+                break
+    return out
+
+
+def _state_names(states: list[dict], v: View, lab: Lab, w: int, h: int, off_line) -> list[str]:
+    """The names of the states in view, where two or more are: each in a free spot well inside its own part of the
+    picture, away from the story's line."""
+    from .news_geocode import _in_ring
+    inside: dict[str, list] = {}
+    step = 36
+    for st in states:
+        rings = [r for r in st.get("rings") or [] if len(r) > 3]
+        for gy in range(60, h - 60, step):
+            for gx in range(40, w - 40, step):
+                lon = v.cx + (gx - w / 2) / v.s / v.k
+                lat = v.cy - (gy - h / 2) / v.s
+                if any(_in_ring(r, lon, lat) for r in rings):
+                    inside.setdefault(st["name"], []).append((gx, gy))
+    if len(inside) < 2:
+        return []
+    out = []
+    for name, pts in inside.items():
+        txt = name.upper()
+        tw = _tw(txt, 13, True) + 1.6 * len(txt)
+        # well inside: the spot with the most of its own state's grid around it, then the farthest from the line
+        own = set(pts)
+        scored = sorted(pts, key=lambda p: (-sum((p[0] + dx * step, p[1] + dy * step) in own for dx in (-2, -1, 0, 1, 2)
+                                                 for dy in (-1, 0, 1)), -min(off_line(*p), 300)))
+        for x, y in scored[:40]:
+            bx = (x - tw / 2, y - 10, x + tw / 2, y + 8)
+            if lab.free(bx):
+                lab.boxes.append(bx)
+                out.append(f'<text x="{x:.1f}" y="{y + 4:.1f}" text-anchor="middle" font-size="13" font-weight="700" '
+                           f'letter-spacing="1.6" fill="{STATE_INK}" stroke="{C["halo"]}" stroke-width="3.5" '
+                           f'paint-order="stroke">{esc(txt)}</text>')
+                break
+    return out
+
+
+LOC_W, LOC_H = 112, 128       # the locator inset (India), drawing pixels
+
+
+def _locator_box(spec: dict, v: View, w: int, h: int, strip: int, line_px: list) -> tuple | None:
+    """The corner for the locator inset: the top right unless the story's line or places run there, then the other
+    corners (below the title chip on the left, above the legend), the one with the least of the story in it."""
+    loc = spec["locator"]
+    lw, lh = LOC_W, LOC_H + (16 if loc.get("name") else 0)
+    chip_h = 74 if spec.get("sub") else 58
+    legend = spec.get("legend") or []
+    leg_top = h - strip - 46 - 24 * len(legend) if legend else h - strip - 40
+    cands = [(w - lw - 12, 12), (w - lw - 12, h - strip - lh - 12), (12, chip_h + 10), (12, leg_top - lh - 10)]
+    pts = line_px + [v.P((p["lon"], p["lat"])) for p in spec.get("labels") or []]
+
+    def inside(c):
+        x0, y0 = c
+        return sum(1 for x, y in pts if x0 - 20 <= x <= x0 + lw + 20 and y0 - 20 <= y <= y0 + lh + 20)
+    best = min(cands, key=lambda c: (inside(c), cands.index(c)))
+    if best[1] < 0 or inside(best) > len(pts) * 0.15 + 2:
+        return None
+    return best[0], best[1], best[0] + lw, best[1] + lh
+
+
+def _line_px(own: list, v: View, w: int, h: int) -> list:
+    """the story's line every ~10 px, in the frame (as picture() samples it)"""
+    out = []
+    for o in own:
+        pts = [v.P(c) for c in o["c"]]
+        for a, b in zip(pts, pts[1:]):
+            n = max(1, int(math.dist(a, b) / 10))
+            for i in range(n + 1):
+                x, y = a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n
+                if -10 <= x <= w + 10 and -10 <= y <= h + 10:
+                    out.append((x, y))
+    return out
+
+
+CLEAR_PX = 6     # room kept between the story's ends and places and the frame's chips and boxes
+
+
+def _line_ends(spec: dict) -> list[tuple[float, float]]:
+    """the story's line's two far ends, and its end marks"""
+    return ([tuple(e[:2]) for e in extreme_ends([o["c"] for o in spec["own"]]) or ()]
+            + [(e["lon"], e["lat"]) for e in spec.get("ends") or []])
+
+
+def _must_show(spec: dict) -> list[tuple[float, float, float]]:
+    """(lon, lat, radius px) of what a news map must not hide: the line's ends and end marks, and the story's own
+    places."""
+    out = [(lon, lat, 12.0) for lon, lat in _line_ends(spec)]
+    out += [(pl["lon"], pl["lat"], {"station": 10.5, "town": 7.0, "point": 6.0}.get(pl.get("kind") or "town", 8.0))
+            for pl in spec.get("labels") or []]
+    out += [(lon, lat, 10.0) for lon, lat in spec.get("keep_points") or []]    # e.g. the far points of today's roads
+    return out
+
+
+def _furniture(spec: dict, v: View, w: int, h: int, strip: int) -> list[tuple[tuple, str, str]]:
+    """The frame's boxes in drawing px, each with the ways a point under it gets out (the frame's inside): the title
+    chip, the legend, the scale, the credit strip and the locator inset where it would go in this view."""
+    out = [((0, 0, spec.get("chip_w", 0) + 30, 74 if spec.get("sub") else 58), "down", "right"),
+           ((0, h - strip - 6, w, h), "up", ""),
+           ((0, h - strip - 34, 190, h), "up", "right")]
+    legend = spec.get("legend") or []
+    if legend:
+        lw0 = max(_tw(x["text"], 13.5) for x in legend) + 86
+        out.append(((0, h - strip - 50 - 24 * len(legend), lw0 + 20, h - strip - 26), "up", "right"))
+    if spec.get("locator"):
+        lb = _locator_box(spec, v, w, h, strip, _line_px(spec["own"], v, w, h))
+        if lb:
+            out.append(((lb[0] - 4, lb[1] - 4, lb[2] + 4, lb[3] + 4), "down" if lb[1] < h / 2 else "up",
+                        "right" if lb[0] < w / 2 else "left"))
+    return out
+
+
+def _under(spec: dict, v: View, w: int, h: int, strip: int) -> dict[str, float]:
+    """How many px each side of the view must give (a side: the room to add there) for nothing the map must show to
+    sit under the frame's boxes: per point, the shortest way out of the box it is under."""
+    need = {"top": 0.0, "bottom": 0.0, "left": 0.0, "right": 0.0}
+    side_of = {"up": "bottom", "down": "top", "right": "left", "left": "right"}
+    boxes = _furniture(spec, v, w, h, strip)
+    for lon, lat, r in _must_show(spec):
+        x, y = v.P((lon, lat))
+        for (x0, y0, x1, y1), *ways in boxes:
+            m = r + CLEAR_PX
+            if not (x0 - m < x < x1 + m and y0 - m < y < y1 + m):
+                continue
+            px = {"up": y - (y0 - m), "down": y1 + m - y, "right": x1 + m - x, "left": x - (x0 - m)}
+            way = min((wy for wy in ways if wy), key=lambda wy: px[wy])
+            need[side_of[way]] = max(need[side_of[way]], px[way])
+    return need
+
+
+def _clear_view(spec: dict, box: tuple, v: View, w: int, h: int, strip: int) -> View:
+    """A news map's view moved and widened, a few steps at most, until the line's ends, its end marks and the story's
+    places stay clear of the title chip, the legend, the scale, the credit and the locator (19-Dec-2026: the Namo
+    Shakti line ended under the legend, its end label floating with no mark)."""
+    pad = spec.get("pad", 0.04)
+    for _step in range(12):
+        need = _under(spec, v, w, h, strip)
+        if not any(need.values()):
+            break
+        x0, y0, x1, y1 = box
+        k = math.cos(math.radians((y0 + y1) / 2))
+        by_height = h / max(1e-9, (y1 - y0) * (1 + 2 * pad)) <= w / max(1e-9, (x1 - x0) * k * (1 + 2 * pad))
+        # px to degrees at this scale; the view is centred on the box, so the side that does not set the scale
+        # moves by half of what it is given
+        dy = (2 + need["top"] + need["bottom"]) / v.s * (1 if by_height else 2)
+        dx = (2 + need["left"] + need["right"]) / v.s / k * (2 if by_height else 1)
+        tot_y, tot_x = max(1e-9, need["top"] + need["bottom"]), max(1e-9, need["left"] + need["right"])
+        box = (x0 - dx * need["left"] / tot_x, y0 - dy * need["bottom"] / tot_y,
+               x1 + dx * need["right"] / tot_x, y1 + dy * need["top"] / tot_y)
+        v = View(box, w, h, pad=pad)
+    return v
+
+
+def _locator(loc: dict, v: View, box: tuple) -> str:
+    """A small map of India: every state's outline, the story's states darker, a red box where the picture is."""
+    rings, hl = loc.get("rings") or [], loc.get("hl") or []
+    allp = [p for r in rings for p in r]
+    if not allp:
+        return ""
+    x0, y0 = min(p[0] for p in allp), min(p[1] for p in allp)
+    x1, y1 = max(p[0] for p in allp), max(p[1] for p in allp)
+    k = math.cos(math.radians((y0 + y1) / 2))
+    bx0, by0, bx1, by1 = box
+    pad = 6
+    iw, ih = bx1 - bx0 - 2 * pad, LOC_H - 2 * pad
+    s = min(iw / ((x1 - x0) * k), ih / (y1 - y0))
+    ox = bx0 + pad + (iw - (x1 - x0) * k * s) / 2
+    oy = by0 + pad + (ih - (y1 - y0) * s) / 2
+
+    def P(p):
+        return ox + (p[0] - x0) * k * s, oy + (y1 - p[1]) * s
+
+    def path(rs):
+        return "".join("M" + "L".join(f"{x:.1f},{y:.1f}" for x, y in (P(p) for p in r)) + "Z" for r in rs if len(r) > 2)
+    out = [f'<rect x="{bx0:.1f}" y="{by0:.1f}" width="{bx1 - bx0:.1f}" height="{by1 - by0:.1f}" rx="8" fill="#fff" '
+           f'fill-opacity="0.92" stroke="{C["chip_rule"]}"/>',
+           f'<path d="{path(rings)}" fill="#ece6d6" stroke="#b9b09a" stroke-width="0.6" stroke-linejoin="round"/>']
+    if hl:
+        out.append(f'<path d="{path(hl)}" fill="#d9c7a3" stroke="#8a7a5a" stroke-width="0.8" stroke-linejoin="round"/>')
+    vx0, vy0, vx1, vy1 = v.box
+    (ax, ay), (bx_, by_) = P((vx0, vy1)), P((vx1, vy0))
+    if bx_ - ax < 7:
+        ax, bx_ = (ax + bx_) / 2 - 3.5, (ax + bx_) / 2 + 3.5
+    if by_ - ay < 7:
+        ay, by_ = (ay + by_) / 2 - 3.5, (ay + by_) / 2 + 3.5
+    out.append(f'<rect x="{ax:.1f}" y="{ay:.1f}" width="{bx_ - ax:.1f}" height="{by_ - ay:.1f}" fill="none" '
+               f'stroke="#fff" stroke-width="4"/><rect x="{ax:.1f}" y="{ay:.1f}" width="{bx_ - ax:.1f}" '
+               f'height="{by_ - ay:.1f}" fill="none" stroke="#c2410c" stroke-width="2.2"/>')
+    if loc.get("name"):
+        out.append(f'<text x="{(bx0 + bx1) / 2:.1f}" y="{by1 - 6:.1f}" text-anchor="middle" font-size="11.5" '
+                   f'font-weight="700" letter-spacing="0.6" fill="{C["ink"]}">{esc(loc["name"].upper())}</text>')
+    return "".join(out)
 
 
 # ------------------------------------------------------------------------------------------------ specs
@@ -631,10 +996,12 @@ def highway_spec(card: dict, corridor: dict | None, cards: dict[str, dict]) -> d
     """A highway package's picture: its route (or approximate line) strong, its corridor's other packages paler,
     its chainage ends and km marks when they can be placed truthfully."""
     geom = card.get("geometry")
-    approx = False
+    approx = traced = False
     if not parts_of(geom):
-        geom = (card.get("route_approx") or {}).get("geometry")
-        approx = True
+        ra = card.get("route_approx") or {}
+        geom = ra.get("geometry")
+        traced = bool(ra.get("traced"))      # traced where the road runs (route_traces.py): drawn solid
+        approx = not traced
     parts = _round(parts_of(geom))
     if not parts:
         return None
@@ -723,10 +1090,18 @@ def highway_spec(card: dict, corridor: dict | None, cards: dict[str, dict]) -> d
                   {"colour": HW, "opacity": 0.45, "width": 5, "text": "Other packages of the road"}]
     if approx:
         legend = [{"colour": HW, "dash": True, "text": "Approximate line, not the alignment"}]
+    if traced:
+        legend = [{"colour": HW, "text": "Traced along the road between the places its record names"}]
     states = (card.get("plain") or {}).get("where", {}).get("states") or card.get("states") or []
     src = "route: NHAI Data Lake" if not approx else "approximate line: ours"
+    if traced:
+        src = ("line: traced by us along NHAI's NH network map" if (card.get("route_approx") or {}).get("method")
+               == "nh_network" else "line: traced by us along OpenStreetMap's road")
     if (card.get("source") or {}).get("key") == "state_expressways":
-        src = "approximate line: ours"
+        sgi = (card.get("sx") or {}).get("geometry_info") or {}
+        src = ("line: the expressway as OpenStreetMap maps it, cut at the package's published chainage"
+               if sgi.get("method") == "parent_cut" else "route: OpenStreetMap" if not approx
+               else "approximate line: ours")
     places = [x for x in re.split(r"\s+[–-]\s+|(?<=[a-z])-(?=[A-Z])", short_name(card.get("name") or "")) if x]
     return {"kind": "road", "id": card["id"], "title": title, "sub": " · ".join(sub_bits) or None, "colour": HW,
             "own": [{"c": p, "dash": approx} for p in parts], "others": others, "ends": ends, "ticks": ticks,
@@ -769,12 +1144,40 @@ def corridor_spec(card: dict, cards: dict[str, dict]) -> dict | None:
             "chip_w": max(_tw(title, 16, True), _tw(sub, 13)) + 44}
 
 
+def card_route(card: dict):
+    """The line the export traced for a rail card (route_traces.py; geometry_info method "osm_route") as a
+    rail_route.Route, so its picture draws the same line as its map; None for any other card."""
+    gi = card.get("geometry_info") or {}
+    if gi.get("method") != "osm_route" or not parts_of(card.get("geometry")):
+        return None
+    from .rail_route import Route
+    parts = parts_of(card.get("geometry"))
+    along = [s for s in gi.get("along") or [] if s.get("lon") is not None]
+    ends = tuple(s["name"] for s in along if s.get("end"))
+    return Route(coords=parts[0] if len(parts) == 1 else parts, km=round(gi.get("km") or length_km(parts), 1),
+                 stations=along, ends=ends, share_new=0.0)
+
+
 def rail_spec(card: dict, route) -> dict | None:
-    """A rail project's picture: along the railway (rail_route.Route) with its stations, or the registry's straight
-    line, dashed."""
+    """A rail project's picture: along the railway (rail_route.Route) with its stations; with no line traced, its
+    end stations alone (never a straight line between them: owner, 20-Dec-2026)."""
     facts = card.get("facts") or {}
     title = _clip_title(card.get("name") or "")
     sub_bits = [((facts.get("kind_label") or "").strip() or None)]
+    gi = card.get("geometry_info") or {}
+    if not route and gi.get("method") == "ends":
+        ends = [e for e in gi.get("ends") or [] if e.get("lon") is not None and e.get("name")]
+        if len(ends) < 2:
+            return None
+        stations = [{"name": e["name"], "lon": e["lon"], "lat": e["lat"], "end": True} for e in ends]
+        if facts.get("length_km"):
+            sub_bits.append(f'{facts["length_km"]:g} km published')
+        sub = " · ".join(x for x in sub_bits if x)
+        return {"kind": "rail", "id": card["id"], "title": title, "sub": sub or None, "colour": RAIL, "own": [],
+                "focus": [[e["lon"], e["lat"]] for e in ends], "others": [], "stations": stations, "own_nh": [],
+                "lang": lang_for(card.get("states") or []), "credit": "end stations: OpenStreetMap / GeoNames",
+                "legend": [{"colour": RAIL, "dot": True, "text": "End stations only: the line is not traced"}],
+                "chip_w": max(_tw(title, 16, True), _tw(sub, 13)) + 44}
     if route:
         lines = route.coords if route.coords and isinstance(route.coords[0][0], (list, tuple)) else [route.coords]
         own = [{"c": c} for c in lines]
@@ -845,6 +1248,37 @@ def _ctx_key(path: Path | None = None) -> str | None:
     return hashlib.sha256(p.read_bytes()).hexdigest()[:24]
 
 
+# The drawing processes, by memory (19 December 2026: 8 forked workers under a 5.9 GB export ran the 14 GB server out
+# of memory). With the parent's objects frozen out of the collector (gc.freeze in attach), a worker writes only what it
+# builds and the pages of the context it reads: measured on a 2.9 GB parent, 4 workers, real cards, 380-540 MB a
+# worker for a few dozen pictures each, 850 MB at the most over two thousand (every object of the context touched and
+# every grid layer built: 384 MB). Without the freeze each worker copied 1.5-1.7 GB of the 2.9 GB, about half the parent.
+WORKER_MB = 1536     # one worker: the most measured (850 MB) with headroom
+PARENT_MB = 2048     # left free for the export itself while the workers draw (it pickles the cards it sends them)
+
+
+def _mem_available_mb(path: str = "/proc/meminfo") -> int | None:
+    """MemAvailable in MB, or None where there is no /proc/meminfo (not Linux)"""
+    try:
+        with open(path, encoding="ascii") as f:
+            for line in f:
+                if line.startswith("MemAvailable:"):
+                    return int(line.split()[1]) // 1024
+    except (OSError, ValueError, IndexError):
+        return None
+    return None
+
+
+def _pool_size(workers: int, jobs: int, available_mb: int | None) -> int:
+    """How many processes draw `jobs` pictures: one per 20 pictures, at most `workers` and 8, and as many as
+    `available_mb` holds after the parent's share; 1 (in the parent, one after another) when fewer than 2 fit.
+    Unknown memory (not Linux): by the count alone."""
+    procs = max(1, min(workers, 8, jobs // 20 or 1))
+    if available_mb is not None:
+        procs = min(procs, (available_mb - PARENT_MB) // WORKER_MB)
+    return procs if procs >= 2 else 1
+
+
 def attach(files: dict, *, context_path: Path | None = None, workers: int = 12, only: set[str] | None = None,
            log=print) -> dict:
     """The export step: a picture for every highway package, corridor and rail card in `files` that can be drawn.
@@ -894,7 +1328,9 @@ def attach(files: dict, *, context_path: Path | None = None, workers: int = 12, 
                 continue
             inputs = {k: card.get(k) for k in ("name", "geometry", "states")}
             inputs["facts"] = {k: (card.get("facts") or {}).get(k) for k in ("kind", "kind_label", "length_km")}
-            inputs["stations"] = [s.get("name") for s in (card.get("geometry_info") or {}).get("stations") or []]
+            gi = card.get("geometry_info") or {}
+            inputs["stations"] = [s.get("name") for s in gi.get("stations") or []]
+            inputs["traced"] = [gi.get("method"), gi.get("along"), gi.get("ends")]
             jobs.append((card, f"rail/projects/{pid}{EXT}", None, _key(inputs, ctx_key), None))
     todo = []
     for card, pic_rel, basis, key, spec in jobs:
@@ -915,22 +1351,35 @@ def attach(files: dict, *, context_path: Path | None = None, workers: int = 12, 
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         global _CTX, _NET
         _CTX = context()
-        if any(spec is None for *_x, spec in todo):
+        if any(spec is None and not card_route(card) and (card.get("geometry_info") or {}).get("method") != "ends"
+               for card, *_x, spec in todo):
             from . import rail_route as RR
             _NET = RR.Network(_CTX)
         # 1. draw: SVGs to disk, in forked processes that share the context loaded above (a few minutes for every
         #    picture of the country, seconds for a day's changes)
         work = [(card, key, spec) for card, _rel, _b, key, spec in todo]
         results: dict[str, tuple] = {}
-        procs = max(1, min(workers, 8, len(work) // 20 or 1))
+        available = _mem_available_mb()
+        procs = _pool_size(workers, len(work), available)
+        log(f"pictures: drawing {len(work)} in {procs} process{'es' if procs > 1 else ''} "
+            f"(MemAvailable {f'{available} MB' if available is not None else 'unknown'})")
         if procs > 1:
+            import gc
             import multiprocessing as mp
             from concurrent.futures import ProcessPoolExecutor
-            with ProcessPoolExecutor(max_workers=procs, mp_context=mp.get_context("fork")) as pp:
-                for n, res in enumerate(pp.map(_draw_job, work, chunksize=8)):
-                    results[res[0]] = res
-                    if n and n % 500 == 0:
-                        log(f"pictures: {n} of {len(work)} drawn, {time.monotonic() - t0:.0f} s")
+            # the workers share the parent's pages until one side writes to them: a collection that walks the
+            # parent's objects writes to every one, and each worker would copy the whole export (the freeze keeps
+            # the collector, in the workers and in the parent, off everything made before the fork)
+            gc.collect()
+            gc.freeze()
+            try:
+                with ProcessPoolExecutor(max_workers=procs, mp_context=mp.get_context("fork")) as pp:
+                    for n, res in enumerate(pp.map(_draw_job, work, chunksize=8)):
+                        results[res[0]] = res
+                        if n and n % 500 == 0:
+                            log(f"pictures: {n} of {len(work)} drawn, {time.monotonic() - t0:.0f} s")
+            finally:
+                gc.unfreeze()
         else:
             for job in work:
                 res = _draw_job(job)
@@ -980,14 +1429,17 @@ def _draw_job(job) -> tuple:
     try:
         if spec is None:
             from . import rail_route as RR
-            try:
-                route = RR.route_card(_NET, card)
-            except Exception:   # noqa: BLE001 (one odd project must not stop the export: its straight line)
-                route = None
+            route = card_route(card)
+            gi = card.get("geometry_info") or {}
+            if route is None and gi.get("method") not in ("ends",) and _NET is not None:
+                try:
+                    route = RR.route_card(_NET, card)
+                except Exception:   # noqa: BLE001 (one odd project must not stop the export)
+                    route = None
             spec = rail_spec(card, route)
             if not spec:
                 return key, None, "none", None
-            basis = "osm_rail" if route else "straight"
+            basis = "osm_rail" if route else "ends" if not spec["own"] else "straight"
         svg, _w, _h = picture(spec, _CTX)
         (CACHE_DIR / f"{key}.svg").write_text(svg, encoding="utf-8")
         return key, basis, "ok", None

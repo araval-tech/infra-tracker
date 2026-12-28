@@ -166,13 +166,9 @@ def ensure_tables(eng) -> None:
 # ---------------------------------------------------------------------------
 
 def ssl_context(tls_dir: Path = TLS_DIR) -> ssl.SSLContext:
-    import certifi
-
-    ctx = ssl.create_default_context(cafile=certifi.where())
-    for pem in sorted(Path(tls_dir).glob("*.pem")):
-        ctx.load_verify_locations(cafile=str(pem))
-    ctx.verify_flags &= ~ssl.VERIFY_X509_PARTIAL_CHAIN  # an intermediate is never a trust anchor
-    return ctx
+    """certifi's roots + the pinned intermediates, partial chains refused (http.tls_context)."""
+    from ..http import tls_context
+    return tls_context(tls_dir=Path(tls_dir))
 
 
 def client(eng, run_id: str | None = None) -> PoliteClient:

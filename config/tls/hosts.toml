@@ -1,0 +1,53 @@
+# Per-host TLS exceptions read by http.PoliteClient (http.tls_hosts). Every other host gets httpx's defaults.
+#
+# Certificate verification is never turned off. Each entry changes one named thing and records why and when it was
+# checked by hand (`openssl s_client -connect <host>:443 -servername <host>`):
+#
+#   legacy_renegotiation = true
+#     The server does not support RFC 5746 secure renegotiation, which OpenSSL 3 refuses by default ("unsafe legacy
+#     renegotiation disabled"). OP_LEGACY_SERVER_CONNECT is set; the chain is still verified against certifi's roots
+#     (and the intermediates pinned in this folder) and the host name still checked (CERT_REQUIRED, check_hostname).
+#
+#   cert_name = "<name>"
+#     The host serves a valid certificate issued for its hosting platform's name, not its own. The chain is verified as
+#     always (CERT_REQUIRED, certifi, partial chains refused) and the certificate must then carry exactly this name in
+#     its subjectAltName; any other certificate fails. The request itself is unchanged (SNI and Host are the URL host).
+#
+# A certificate that is expired, self-signed or chains to no trusted root never goes here (APRDC's expired on
+# 15-Nov-2026 and stays blocked).
+
+[[host]]
+host = "konkanrailway.com"
+legacy_renegotiation = true
+reason = "Konkan Railway Corporation: certificate valid, no RFC 5746 secure renegotiation (www.konkanrailway.com does not resolve)"
+checked = "2026-12-17"
+
+[[host]]
+host = "mpmetrorail.com"
+legacy_renegotiation = true
+reason = "Madhya Pradesh Metro Rail Corporation (Bhopal, Indore): certificate valid, no RFC 5746 secure renegotiation"
+checked = "2026-12-17"
+
+[[host]]
+host = "www.mpmetrorail.com"
+legacy_renegotiation = true
+reason = "Madhya Pradesh Metro Rail Corporation, www name: certificate valid, no RFC 5746 secure renegotiation"
+checked = "2026-12-17"
+
+[[host]]
+host = "mprdc.gov.in"
+legacy_renegotiation = true
+reason = "Madhya Pradesh Road Development Corporation: certificate valid, no RFC 5746 secure renegotiation"
+checked = "2026-12-17"
+
+[[host]]
+host = "www.mprdc.gov.in"
+legacy_renegotiation = true
+reason = "Madhya Pradesh Road Development Corporation, www name: certificate valid, no RFC 5746 secure renegotiation"
+checked = "2026-12-17"
+
+[[host]]
+host = "msrdc.in"
+cert_name = "mahaonline.gov.in"
+reason = "Maharashtra State Road Development Corporation, hosted on the state's MahaOnline platform: it serves MahaOnline's GlobalSign certificate (GlobalSign GCC R46 DV TLS CA 2025, valid 19-Sep-2026 to 06-Apr-2027, names *.mahaonline.gov.in and mahaonline.gov.in), whose chain verifies; www.msrdc.in answers 404"
+checked = "2026-12-17"

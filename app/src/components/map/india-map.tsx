@@ -1,6 +1,6 @@
 'use client';
-// India map drawn only from official layers (Survey of India outline, internal state lines) plus our project lines.
-// No third-party tiles, no keys. MapLibre is imported natively from /vendor/maplibre so the page and its worker
+// India map drawn only from official layers (Survey of India outline, internal state lines) plus our project lines,
+// over our own detail basemap (OpenStreetMap roads, railways, water and towns: ./detail.ts). No third-party tiles, no keys. MapLibre is imported natively from /vendor/maplibre so the page and its worker
 // share one cached copy. Lines are GPU layers; labels (states, cities, towns) are a DOM overlay with our own collision
 // pass (labels.ts) so Indic scripts will shape correctly when Hindi / Telugu labels arrive.
 import {useEffect, useLayoutEffect, useRef, useState} from 'react';
@@ -12,6 +12,7 @@ import {loadLines} from './lines';
 import {LabelLayer, type LabelItem, type MarkerLabel} from './labels';
 import {loadPlaces, segKm, loadPlaceNames} from './places';
 import {loadMetroLayer, loadRailLayer, loadFastLayer, loadStateLayer} from './layers';
+import {DETAIL_SOURCE, addShieldImage, detailLayers, detailUrl, fontFaces, geoIndex, paintDetail, shieldLayer, tilePlaces, type GeoIndex} from './detail';
 import {useT} from '../i18n-client';
 import {num} from '@/i18n';
 import {Plus, Minus} from '../icons';
@@ -131,6 +132,17 @@ type Props = {
   /** approximate highway lines (a package placed on its corridor's chainage): drawn dotted and faded (default), or
    *  left off the map ('hide') */
   approx?: 'show' | 'hide';
+  /** project, corridor and news maps: the other tracked works in view (rail, fast trains, metro and state roads, as
+   *  well as the other highways) drawn faintly and tappable, so the map around the subject is one map; metro lines and
+   *  state roads load only once the camera is close enough to show them */
+  neighbours?: boolean;
+  /** the closest a fit may frame its box (default 9.6: a highway package; a news story's short stretch goes nearer) */
+  fitMaxZoom?: number;
+  /** the detail basemap (roads, railways, water, towns: ./detail.ts); default on, except on the low tier */
+  detail?: boolean;
+  /** a map inside an article (a news story's): one finger and a plain wheel scroll the page, two fingers or ctrl /
+   *  ⌘ + wheel move the map (MapLibre's cooperative gestures, with their hint), so reading on never gets stuck */
+  cooperative?: boolean;
 };
 
 const INDIA: [number, number, number, number] = [68.1, 6.7, 97.45, 37.1];
@@ -182,6 +194,10 @@ const SROAD_PICK = ['sr-line', 'sr-approx'];
 /** home: metro, rail and fast trains, faded while the map lights one highway status (key pick or story chapter) */
 const OTHER_LAYERS = [...METRO_LAYERS, ...RAIL_LAYERS, ...FAST_LAYERS, ...SROAD_LAYERS];
 const OTHER_FADE = 0.06;
+/** project, corridor and news maps (`neighbours`): the other works drawn at this share of their usual opacity */
+const NEIGHBOUR_OP = 0.3;
+/** ...and metro lines and state roads only from this zoom (a city or a district in view): less to load for a rural road */
+const NEIGHBOUR_NEAR = 8;
 const RAIL_STATUS_CODE: Record<string, number> = {under_construction: 0, partly_commissioned: 1, sanctioned: 2, sanctioned_not_started: 2, commissioned: 3, not_published: 4};
 const EXTRA = ['r-morth', 'r-nhidcl'];
 const EXTRA_OP = 0.5;
@@ -326,6 +342,8 @@ export default function IndiaMap(props: Props) {
   live.current = props;
   const ready = useRef(false);
   const [isReady, setIsReady] = useState(false);
+  /** neighbours: the camera is close enough for metro lines and state roads */
+  const [near, setNear] = useState(false);
   const [zoom, setZoom] = useState<{z: number; min: number; max: number}>({z: 0, min: 0, max: props.maxZoom ?? MAX_ZOOM});
   const introState = useRef<{running: boolean; raf: number; timers: number[]}>({running: false, raf: 0, timers: []});
   const routeTowns = useRef<[number, number][]>([]); // project page: towns near the route, framed with it
@@ -358,6 +376,10 @@ export default function IndiaMap(props: Props) {
   const reliefRef = useRef(false);
   const touchRef = useRef<() => void>(() => {});
   const openingLoop = useRef<FrameLoop | null>(null);
+  /** the detail basemap is in the style (./detail.ts); its towns go to the labels from the tiles in view */
+  const detailOn = useRef(false);
+  const geoIdx = useRef<GeoIndex | null>(null);
+  const townsTimer = useRef(0);
   const layerData = useRef<{metro?: GeoJSON.FeatureCollection; metroStn?: GeoJSON.FeatureCollection; rail?: GeoJSON.FeatureCollection; state?: GeoJSON.FeatureCollection; fast?: GeoJSON.FeatureCollection; fastStn?: GeoJSON.FeatureCollection}>({});
 
   // ---------------------------------------------------------------- create
@@ -411,6 +433,10 @@ export default function IndiaMap(props: Props) {
       // how the map arrives: the opening shot once per visit, else a flight from the previous page's camera
       const tier = P.tier ?? currentTier();
       const relief = !!P.relief && tier === 'high';
+      // the detail basemap (roads, railways, water, towns), when this build has it; never on the low tier
+      const dUrl = (P.detail ?? tier !== 'low') ? detailUrl() : null;
+      if (dUrl) protocol.add(new PMTiles(dUrl));
+      detailOn.current = !!dUrl;
       reliefRef.current = relief;
       const prev = P.continuity !== false ? previousCamera() : null;
       const handOver = prev && !prev.samePage ? prev : null;
@@ -426,6 +452,7 @@ export default function IndiaMap(props: Props) {
         return (vector ? hit : ['all', ['==', ['get', 'layer'], 'states'], hit]) as unknown as ML.FilterSpecification;
       };
       stateFilterRef.current = stateFilter;
+      const detailParts = detailLayers(c);
       const layers: ML.LayerSpecification[] = [
         {id: 'bg', type: 'background', paint: {'background-color': c('--map-sea')}},
         {
@@ -435,6 +462,7 @@ export default function IndiaMap(props: Props) {
           ...(vector ? {'source-layer': 'land'} : {filter: ['==', ['get', 'layer'], 'land']}),
           paint: {'fill-color': c('--map-land'), 'fill-antialias': true},
         } as unknown as ML.LayerSpecification,
+        ...(dUrl ? detailParts.under : []),
         {
           id: 'states-band',
           type: 'line',
@@ -448,6 +476,7 @@ export default function IndiaMap(props: Props) {
             'line-opacity': introHidden ? 0 : STATE_OP['states-band'],
           },
         } as unknown as ML.LayerSpecification,
+        ...(dUrl ? detailParts.over : []),
         {
           id: 'states-hl',
           type: 'line',
@@ -607,6 +636,9 @@ export default function IndiaMap(props: Props) {
         },
       );
 
+      // the road numbers over everything drawn (the labels are the DOM's, above the canvas)
+      if (dUrl) layers.push(shieldLayer(c));
+
       const empty: GeoJSON.FeatureCollection = {type: 'FeatureCollection', features: []};
       const selFeature = (g: Geometry | undefined) =>
         g ? ({type: 'FeatureCollection', features: [{type: 'Feature', properties: {}, geometry: g}]} as GeoJSON.FeatureCollection) : empty;
@@ -644,7 +676,9 @@ export default function IndiaMap(props: Props) {
             ov: {type: 'geojson', data: P.overlay?.lines ?? empty, ...(P.overlay?.attribution ? {attribution: P.overlay.attribution} : {})},
             'ov-pts': {type: 'geojson', data: P.overlay?.points ?? empty},
             picked: {type: 'geojson', data: empty},
+            ...(dUrl ? {[DETAIL_SOURCE]: {type: 'vector', url: 'pmtiles://' + dUrl, attribution: t('map.osm_credit_base')}} : {}),
           },
+          ...(dUrl ? {'font-faces': fontFaces()} : {}),
           layers: relief ? withRelief(layers, c, introHidden) : layers,
           ...(relief ? {projection: {type: 'globe'}, sky: skyOf(c)} : {}),
         },
@@ -660,7 +694,7 @@ export default function IndiaMap(props: Props) {
         renderWorldCopies: false,
         // the globe turns freely in the opening; the flat map keeps to the box around India
         ...(relief ? {maxPitch: 60} : {maxBounds: boundsFor(live.current.insets, live.current.stage, live.current.topClear)}),
-        cooperativeGestures: false,
+        cooperativeGestures: !!P.cooperative,
         fadeDuration: 0,
         maxZoom: props.maxZoom ?? MAX_ZOOM,
         locale: {
@@ -675,13 +709,18 @@ export default function IndiaMap(props: Props) {
         return;
       }
       const map = created;
+      // the road numbers' marker (./detail.ts) is drawn here, when the style first asks for it
+      if (detailOn.current)
+        map.setMissingStyleImageResolver((id: string) => {
+          if (id === 'kch-shield') addShieldImage(map, c);
+        });
       // the shell's sheet and bar over a full-bleed map: the camera's centre is the middle of what is left in view
       if (live.current.stage) map.setPadding(live.current.stage);
       // narrow layouts: a plain wheel over the map scrolls the page (stop it before MapLibre's handler sees it)
       box.current.addEventListener(
         'wheel',
         (e: WheelEvent) => {
-          if (!mq!.matches && !e.ctrlKey && !e.metaKey) e.stopPropagation();
+          if ((!mq!.matches || live.current.cooperative) && !e.ctrlKey && !e.metaKey) e.stopPropagation();
         },
         {capture: true, passive: true},
       );
@@ -798,6 +837,7 @@ export default function IndiaMap(props: Props) {
         paintRail(map);
         paintFast(map);
         paintState(map);
+        paintDetail(map, c);
         if (map.getLayer('hillshade')) {
           map.setPaintProperty('hillshade', 'hillshade-shadow-color', c('--map-relief-shadow'));
           map.setPaintProperty('hillshade', 'hillshade-highlight-color', c('--map-relief-highlight'));
@@ -842,6 +882,21 @@ export default function IndiaMap(props: Props) {
       const lab = loc && ['hi', 'bn', 'mr', 'te', 'ta', 'gu'].includes(loc) ? loc : t.locale;
       if (lab !== 'en') labels.setLocale(lab);
       loadLabelData(labels);
+      if (detailOn.current) {
+        // towns and villages from the detail tiles in view, once the tiles are in (debounced: tiles arrive in bursts)
+        const towns = () => {
+          clearTimeout(townsTimer.current);
+          townsTimer.current = window.setTimeout(() => {
+            if (labelsRef.current !== labels) return;
+            labels.setItems('town', map.getZoom() >= 9 ? tilePlaces(map, geoIdx.current) : []);
+            labels.update(true);
+          }, 180);
+        };
+        map.on('moveend', towns);
+        map.on('sourcedata', (e) => {
+          if (e.sourceId === DETAIL_SOURCE && e.isSourceLoaded && map.getZoom() >= 9) towns();
+        });
+      }
 
       // pick + hover (hit area ±12 px so a thin line is easy to tap)
       // only layers that are shown (a hidden filter category is never picked)
@@ -1046,6 +1101,7 @@ export default function IndiaMap(props: Props) {
       map.on('moveend', () => {
         labels.update(true);
         syncZoom(map);
+        if (live.current.neighbours) setNear(map.getZoom() >= NEIGHBOUR_NEAR);
       });
       map.on('resize', () => {
         labels.resize();
@@ -1057,6 +1113,7 @@ export default function IndiaMap(props: Props) {
     })();
     return () => {
       disposed = true;
+      clearTimeout(townsTimer.current);
       cancelAnimationFrame(introState.current.raf);
       introState.current.timers.forEach(clearTimeout);
       ro?.disconnect();
@@ -1104,7 +1161,7 @@ export default function IndiaMap(props: Props) {
     ];
     if (reliefRef.current) {
       // the living map keeps its tilt and relief: national view tilted more, a route less
-      const cam = map.cameraForBounds(bounds, {padding: pad, ...(b ? {maxZoom: 9.6} : {})});
+      const cam = map.cameraForBounds(bounds, {padding: pad, ...(b ? {maxZoom: live.current.fitMaxZoom ?? 9.6} : {})});
       if (!cam?.center) return;
       const pitch = b ? (wide ? 30 : 20) : wide ? 38 : 24;
       const ctr = ml().LngLat.convert(cam.center);
@@ -1117,7 +1174,7 @@ export default function IndiaMap(props: Props) {
       else setRelief(map, ex);
       return;
     }
-    map.fitBounds(bounds, {padding: pad, ...(b ? {maxZoom: 9.6} : {}), duration, essential: true, curve: 1.35});
+    map.fitBounds(bounds, {padding: pad, ...(b ? {maxZoom: live.current.fitMaxZoom ?? 9.6} : {}), duration, essential: true, curve: 1.35});
   }
 
   /** the terrain's exaggeration (created once, then only its exaggeration moves) */
@@ -1441,6 +1498,10 @@ export default function IndiaMap(props: Props) {
   const othersFaded = () => live.current.variant === 'home' && (!!live.current.cue || !!live.current.quiet);
   function applyOthersFade(map: ML.Map) {
     const fade = othersFaded();
+    // a project, corridor or news map: the other works stay tappable, at half their opacity (none of these opacities
+    // is a zoom expression, so a product is a valid one)
+    const faint = !fade && !!live.current.neighbours && live.current.variant === 'project';
+    const scaled = (v: ML.DataDrivenPropertyValueSpecification<number>) => (typeof v === 'number' ? v * NEIGHBOUR_OP : (['*', NEIGHBOUR_OP, v] as unknown as Expr));
     for (const id of OTHER_LAYERS) {
       const ly = map.getLayer(id);
       if (!ly) continue;
@@ -1448,7 +1509,8 @@ export default function IndiaMap(props: Props) {
       for (const p of props) {
         const k = id + '|' + p;
         if (!othersBase.current.has(k)) othersBase.current.set(k, (map.getPaintProperty(id, p) as ML.DataDrivenPropertyValueSpecification<number> | undefined) ?? 1);
-        map.setPaintProperty(id, p, fade ? OTHER_FADE : othersBase.current.get(k));
+        const base = othersBase.current.get(k)!;
+        map.setPaintProperty(id, p, fade ? OTHER_FADE : faint ? scaled(base) : base);
       }
     }
   }
@@ -1813,7 +1875,8 @@ export default function IndiaMap(props: Props) {
   const layerKey = JSON.stringify(props.layers ?? null) + (props.approx ?? '');
   useEffect(() => {
     const map = mapRef.current;
-    const L = props.layers;
+    // the low tier keeps its maps as light as before: no neighbouring works (their data is a few hundred KB)
+    const L = props.neighbours && (props.tier ?? currentTier()) === 'low' && props.layers ? {...props.layers, metro: false, rail: false, fast: false, state: false} : props.layers;
     if (!map || !isReady || !L) return;
     const vis = (ids: string[], on: boolean) => ids.forEach((id) => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'));
     // roads and expressways share the status layers: a filter clause keeps the ones that are on; both off hides them
@@ -1827,7 +1890,9 @@ export default function IndiaMap(props: Props) {
         retry = window.setTimeout(later, 500);
         return;
       }
-      if (L.metro)
+      // neighbours (project, corridor and news maps): metro lines and state roads once a city or district is in view
+      const metroNow = !live.current.neighbours || map.getZoom() >= NEIGHBOUR_NEAR || !!metroAdded.current;
+      if (L.metro && metroNow)
         ensureMetro(map)
           .then(() => {
             vis(METRO_LAYERS, !!live.current.layers?.metro);
@@ -1836,7 +1901,7 @@ export default function IndiaMap(props: Props) {
             applyStationLabels();
           })
           .catch(() => {});
-      else {
+      else if (!L.metro) {
         vis(METRO_LAYERS, false);
         applyMetroCities(map);
         applyStationLabels();
@@ -1849,7 +1914,7 @@ export default function IndiaMap(props: Props) {
           })
           .catch(() => {});
       else vis(RAIL_LAYERS, false);
-      if (L.state)
+      if (L.state && (!live.current.neighbours || map.getZoom() >= NEIGHBOUR_NEAR || !!stateAdded.current))
         ensureState(map)
           .then(() => {
             vis(SROAD_LAYERS, !!live.current.layers?.state);
@@ -1857,7 +1922,7 @@ export default function IndiaMap(props: Props) {
             props.onLayerState?.('state', 'ready');
           })
           .catch(() => props.onLayerState?.('state', 'failed'));
-      else vis(SROAD_LAYERS, false);
+      else if (!L.state) vis(SROAD_LAYERS, false);
       if (L.fast)
         ensureFast(map)
           .then(() => {
@@ -1874,7 +1939,7 @@ export default function IndiaMap(props: Props) {
     later();
     return () => clearTimeout(retry);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [layerKey, isReady]);
+  }, [layerKey, isReady, near]);
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !isReady || !map.getSource('ov')) return;
@@ -2066,6 +2131,7 @@ export default function IndiaMap(props: Props) {
           items.push({id: 'p:' + i, kind: 'place', text: pl.name[i], local, lon: pl.lon[i], lat: pl.lat[i], minZoom: pl.minZoom[i], cls: pl.cls[i], order: i});
         }
         placeBase.current = items;
+        geoIdx.current = geoIndex(items);
         labels.setItems('place', withContext(items));
         applyRoute(labels);
         labels.update(true);

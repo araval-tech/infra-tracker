@@ -47,7 +47,7 @@ name = "Maharashtra State Road Development Corporation"
 state = "Maharashtra"
 site = "https://msrdc.in/"
 usable = false
-note = "msrdc.in serves a certificate for *.mahaonline.gov.in (hostname mismatch); certificate checks are never disabled. msrdc.org is NOT MSRDC (a real-estate blog on that domain). Facts come from PIB; Maharashtra DGIPR (Mahasamvad) and news go to the event log"
+note = "msrdc.in is hosted on the state's MahaOnline platform and serves its certificate (*.mahaonline.gov.in). Since 17-Dec-2026 it is read with the chain verified and the certificate required to carry mahaonline.gov.in (config/tls/hosts.toml; certificate checks are never disabled): its tender list is read by state_tender_pages (msrdc_web). Its project pages (Site/Common/ProjectListDetails.aspx: Samruddhi, Mumbai-Pune Expressway, flyovers) are not read for expressway facts yet. msrdc.org is NOT MSRDC (a real-estate blog on that domain). Facts come from PIB; Maharashtra DGIPR (Mahasamvad) and news go to the event log"
 
 [[agency]]
 key = "HSIIDC"
@@ -261,7 +261,7 @@ pib = ["Vindhya"]
 tender_terms = ['vindhya\W{0,3}purvanchal']
 news = ['"Vindhya-Purvanchal" expressway']
 
-# ---- Maharashtra (MSRDC: the agency site cannot be read, see [[agency]] MSRDC) ----
+# ---- Maharashtra (MSRDC: the agency's project pages are not read, see [[agency]] MSRDC) ----
 [[expressway]]
 id = "samruddhi-mahamarg"
 name = "Mumbai–Nagpur Samruddhi Mahamarg (Hindu Hrudaysamrat Balasaheb Thackeray Maharashtra Samruddhi Mahamarg)"

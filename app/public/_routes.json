@@ -9,6 +9,7 @@
     "/og/*",
     "/geo/basemap.pmtiles",
     "/data/geo/routes.pmtiles",
+    "/data/geo/detail.pmtiles",
     "/hi/*",
     "/bn/*",
     "/mr/*",

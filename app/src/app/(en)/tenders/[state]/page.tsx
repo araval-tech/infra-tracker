@@ -3,6 +3,7 @@ import {pageMeta, pageLd, describe, sentence} from '@/lib/seo';
 import {notFound} from 'next/navigation';
 import {num, date} from '@/i18n';
 import {getTenders, getPages, getMeta} from '@/lib/data';
+import {AggCount} from '@/components/tenders/aggregator';
 import {PageFrame, PageHead, AsOf, More, Fold, type AnswerPart, NextSteps} from '@/components/frame/frame';
 import Link from '@/components/link';
 import {stateSteps} from '@/lib/next-steps';
@@ -64,6 +65,8 @@ export default async function StateTendersPage({params}: {params: Promise<{state
           {t('list.dot') + (out ? t('tenders.outage.last_read', {date: date(t, out.read)}) : t('frame.note.as_of', {date: date(t, all.as_of)}))}
         </AsOf>
       </WithOutage>
+      {/* contract 2.45: how many of the state's live tenders came via FreeTender, and its licence */}
+      {s.via_agg_live && all.aggregators?.[0] ? <AggCount n={s.via_agg_live} a={all.aggregators[0]} t={t} /> : null}
       {/* the state's own tender portal is not read (contract 2.35): the tenders here are the central portal's and the
           agencies' own sites we read, not all of the state's */}
       {s.own_portal_not_read ? (

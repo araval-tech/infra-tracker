@@ -431,3 +431,35 @@ def test_export_closes_a_site_listing_read_after_its_closing_day():
     assert tender_export.site_closed(corp, "2024-03-21T18:00", "2026-12-05T04:43:51+00:00")
     assert not tender_export.site_closed(corp, "2026-12-05T18:00", "2026-12-05T04:43:51+00:00")
     assert not tender_export.site_closed(gep, "2024-03-21T18:00", "2026-12-05T04:43:51+00:00")
+
+
+MPMRCL_AWARDED = "https://mpmetrorail.com/awarded-tenders"
+
+
+def test_mpmrcl_awards_dates_no_letters_fetched(meng, cat):
+    """MP Metro's awarded-tenders table (the real config): letter-of-award dates, a title the page prints twice read
+    once, and none of the letters (PDFs under /uploads/, robots-disallowed) ever requested."""
+    calls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        calls.append(url)
+        if url.endswith("/robots.txt"):
+            return httpx.Response(200, text="User-agent: *\nDisallow: /uploads/\nDisallow: /api/\nDisallow: /manage/\n")
+        if url == MPMRCL_AWARDED:
+            return httpx.Response(200, text=fx("metro_mpmrcl_awarded.html"), headers={"content-type": "text/html"})
+        return httpx.Response(404, text="not found")
+
+    res = m.crawl(meng, {"corps": ["mpmrcl"]}, log=lambda *a: None, transport=httpx.MockTransport(handler),
+                  sleep=lambda s: None, rules=load_portals().rules, cat=cat)
+    assert res["corps"]["mpmrcl"]["status"] == "works", res
+    assert calls == ["https://mpmetrorail.com/robots.txt", MPMRCL_AWARDED]
+    with meng.connect() as conn:
+        aw = [f for f in ms.load_facts(conn) if f["field"] == "award"]
+    assert len(aw) == 5 and all(f["verified"] for f in aw)
+    by_ref = {f["value"]["ref_no"]: f for f in aw}
+    noise = by_ref["2192/MPMRCL/2025/Package BHIN-22R"]
+    assert noise["as_of"] == "2026-03-17" and noise["value"]["nit_date"] == "2025-09-09"
+    assert noise["value"]["text"].count("Noise & Vibration") == 1
+    assert by_ref["197/MPMRCL/2022/Package BH&IN-03A"]["value"].get("date") is None  # the page prints no award date
+    assert not any("/uploads/" in str(f["value"]) for f in aw)

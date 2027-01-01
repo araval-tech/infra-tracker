@@ -193,6 +193,13 @@ def awards_on_road(ctx: Ctx, story: dict) -> list[str]:
     return out
 
 
+def _days_between(old: str, new: str) -> int | None:
+    a, b = iso10(old), iso10(new)
+    if not a or not b or len(a) != 10 or len(b) != 10:
+        return None
+    return (date.fromisoformat(b) - date.fromisoformat(a)).days
+
+
 def date_moves(ctx: Ctx, pid: str, today: date) -> list[str]:
     card = ctx.card("highway", pid) or {}
     moves = []
@@ -203,11 +210,13 @@ def date_moves(ctx: Ctx, pid: str, today: date) -> list[str]:
     out = []
     first = (card.get("source") or {}).get("first_seen")
     if moves:
-        days = [(date.fromisoformat(n[:10]) - date.fromisoformat(o[:10])).days for _s, o, n in moves]
+        # the record gives some dates as a month only ("2026-12"): no day count for those
+        days = [_days_between(o, n) for _s, o, n in moves]
         times = {1: "once", 2: "twice"}.get(len(moves), f"{len(moves)} times")
         out.append(f"The scheduled completion date has moved {times}: " + "; ".join(
-                       f"on {date_text(s)} from {date_text(o)} to {date_text(n)}, {d} days later" for (s, o, n), d in
-                       zip(moves, days)) + ".")
+                       f"on {date_text(s)} from {date_text(o)} to {date_text(n)}"
+                       + ("" if d is None else f", {abs(d)} days {'later' if d >= 0 else 'earlier'}")
+                       for (s, o, n), d in zip(moves, days)) + ".")
     st = card.get("status") or {}
     if st.get("late_by_days"):
         out.append(f"Against the scheduled date in the record, the work is {st['late_by_days']} days late.")

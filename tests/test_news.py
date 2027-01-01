@@ -876,3 +876,17 @@ def test_every_story_type_has_a_label():
     from infra_tracker import news_detect as N
     assert all(t in N.LABEL and t in N.WEIGHT for t in N.TYPES)
     assert N.LABEL["status"] == "Where it stands"
+
+
+def test_date_moves_with_a_month_only_date():
+    from types import SimpleNamespace
+    from infra_tracker.news_analysis import date_moves
+
+    def said(old, new):
+        ch = {"field": "scheduled_completion_date", "old": old, "new": new}
+        card = {"history": [{"snapshot_date": "2026-12-30", "changes": [ch]}]}
+        return date_moves(SimpleNamespace(card=lambda _k, _i: card), "x", date(2027, 1, 1))[0]
+
+    assert said("2026-12", "2027-03-31").endswith("from December 2026 to 31 March 2027.")
+    assert said("2026-12-01", "2026-12-31").endswith("to 31 December 2026, 30 days later.")
+    assert said("2026-12-31", "2026-12-01").endswith("to 1 December 2026, 30 days earlier.")
